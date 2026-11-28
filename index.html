@@ -329,15 +329,19 @@ footer .wrap>div:last-child{border-top:1px solid var(--edge);padding-top:16px;fo
 :root[data-theme="light"] .weekly-overdue-icon,:root[data-theme="light"] .weekly-overdue-copy strong,:root[data-theme="light"] .weekly-overdue-count{color:#b42336}
 @media(max-width:600px){.weekly-overdue-reminder{grid-template-columns:auto minmax(0,1fr) auto;gap:9px;padding:11px}.weekly-overdue-action{grid-column:1/-1;width:100%;padding:9px 12px}}
 @media(max-width:380px){.weekly-overdue-reminder{gap:7px;padding:9px}.weekly-overdue-icon{width:32px;height:32px}.weekly-overdue-copy strong{font-size:13px}}
-.weekly-overdue-celebration{display:flex;align-items:center;gap:11px;padding:13px;border:1px solid rgba(53,201,149,.35);border-radius:16px;background:linear-gradient(110deg,rgba(53,201,149,.12),var(--bg) 72%);animation:weekly-celebrate .65s cubic-bezier(.2,.8,.2,1) both}
+.weekly-overdue-celebration{position:relative;overflow:hidden;display:flex;align-items:center;gap:11px;padding:13px;border:1px solid rgba(53,201,149,.35);border-radius:16px;background:linear-gradient(110deg,rgba(53,201,149,.12),var(--bg) 72%);animation:weekly-celebrate .65s cubic-bezier(.2,.8,.2,1) both}
 .weekly-overdue-celebration[hidden]{display:none}
 .weekly-celebration-icon{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:12px;background:rgba(53,201,149,.15);color:#35c995;font-size:19px;font-weight:800}
 .weekly-overdue-celebration strong{font-size:14px;line-height:1.55}
 .weekly-celebration-spark{margin-inline-start:auto;color:var(--cyan);font-size:20px;animation:weekly-sparkle .8s ease-in-out 2}
+.weekly-overdue-celebration>*:not(.weekly-confetti-layer){position:relative;z-index:1}
+.weekly-confetti-layer{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.weekly-confetti-piece{position:absolute;top:50%;left:50%;width:6px;height:8px;border-radius:2px;background:var(--confetti-color);opacity:0;animation:weekly-confetti-pop .95s ease-out var(--confetti-delay,0ms) forwards}
 :root[data-theme="light"] .weekly-celebration-icon{color:#087f5b}
 @keyframes weekly-celebrate{0%{opacity:0;transform:translateY(7px) scale(.97)}65%{opacity:1;transform:translateY(-2px) scale(1.02)}100%{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes weekly-sparkle{0%,100%{transform:scale(.8) rotate(-12deg);opacity:.65}50%{transform:scale(1.2) rotate(12deg);opacity:1}}
-@media(prefers-reduced-motion:reduce){.weekly-overdue-celebration,.weekly-celebration-spark{animation:none}}
+@keyframes weekly-confetti-pop{0%{opacity:0;transform:translate(0,0) rotate(0)}12%{opacity:1}100%{opacity:0;transform:translate(var(--confetti-x),var(--confetti-y)) rotate(var(--confetti-rotation))}}
+@media(prefers-reduced-motion:reduce){.weekly-overdue-celebration,.weekly-celebration-spark,.weekly-confetti-piece{animation:none}}
 @media(max-width:600px){.weekly-plan{gap:12px;padding:14px;border-radius:19px}.weekly-plan-heading{gap:9px}.weekly-plan-icon{width:38px;height:38px;border-radius:13px}.weekly-plan h4{font-size:17px}.weekly-plan-note{font-size:12px}.weekly-progress{padding:10px 11px}.weekly-summary{gap:7px}.weekly-stat{padding:9px 5px;border-radius:13px}.weekly-stat b{font-size:19px}.weekly-stat span{font-size:10px}.weekly-item{grid-template-columns:minmax(0,1fr) auto;gap:9px;min-height:60px;padding:11px;border-radius:14px}.weekly-badge{min-width:62px;max-width:82px;padding:6px 7px;font-size:10px}}
 @media(max-width:380px){.weekly-plan{padding:12px}.weekly-plan-heading{gap:8px}.weekly-plan-icon{width:34px;height:34px;font-size:17px}.weekly-plan h4{font-size:16px}.weekly-plan-note{font-size:11px}.weekly-summary{gap:5px}.weekly-stat{padding:8px 3px}.weekly-stat span{font-size:9px}.weekly-item{gap:7px;padding:10px}.weekly-badge{min-width:56px;max-width:72px;font-size:9px}}
 @media(prefers-reduced-motion:reduce){.weekly-progress-track span,.weekly-item{transition:none}}
@@ -510,6 +514,7 @@ footer .wrap>div:last-child{border-top:1px solid var(--edge);padding-top:16px;fo
             <span class="weekly-celebration-icon" aria-hidden="true">✓</span>
             <strong>أحسنت! أنهيت كل الدروس المتأخرة.</strong>
             <span class="weekly-celebration-spark" aria-hidden="true">✦ ✧</span>
+            <span class="weekly-confetti-layer" id="weekly-overdue-confetti" aria-hidden="true"></span>
           </div>
           <div class="weekly-progress">
             <div class="weekly-progress-meta"><span>إنجاز الخطة حتى الآن</span><strong id="weekly-progress-value">0%</strong></div>
@@ -972,14 +977,39 @@ var CONFIG = {
   const weeklyOverdueCount = document.getElementById("weekly-overdue-count");
   const weeklyOverdueAction = document.getElementById("weekly-overdue-action");
   const weeklyOverdueCelebration = document.getElementById("weekly-overdue-celebration");
+  const weeklyConfettiLayer = document.getElementById("weekly-overdue-confetti");
   let weeklyPlanEntries = [];
   let overdueLessonTarget = null;
   let previousOverdueCount = null;
+  let weeklyConfettiTimer = null;
 
   if (weeklyOverdueAction) weeklyOverdueAction.addEventListener("click", function () {
     const lessonRef = lessonRefs.find(function (r) { return r.l.id === overdueLessonTarget; });
     if (lessonRef) lessonRef.btn.click();
   });
+
+  function burstWeeklyConfetti() {
+    if (!weeklyConfettiLayer || !window.matchMedia || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (weeklyConfettiTimer) window.clearTimeout(weeklyConfettiTimer);
+    weeklyConfettiLayer.textContent = "";
+    const palette = ["#12C8DC", "#35C995", "#E58B8B", "#FFD166"];
+    const pieces = [[-54,-22,-200],[-43,-36,160],[-30,-15,250],[-15,-41,-130],[-2,-26,190],[12,-38,220],[28,-18,-170],[45,-31,140],[57,-10,280],[-47,16,180],[-26,22,-240],[-8,10,160],[14,20,-140],[33,14,260],[50,5,-150],[2,-48,120]];
+    pieces.forEach(function (vector, index) {
+      const piece = document.createElement("span");
+      piece.className = "weekly-confetti-piece";
+      piece.style.setProperty("--confetti-x", vector[0] + "px");
+      piece.style.setProperty("--confetti-y", vector[1] + "px");
+      piece.style.setProperty("--confetti-rotation", vector[2] + "deg");
+      piece.style.setProperty("--confetti-delay", (index % 4) * 24 + "ms");
+      piece.style.setProperty("--confetti-color", palette[index % palette.length]);
+      if (index % 3 === 0) piece.style.width = "4px";
+      weeklyConfettiLayer.appendChild(piece);
+    });
+    weeklyConfettiTimer = window.setTimeout(function () {
+      weeklyConfettiLayer.textContent = "";
+      weeklyConfettiTimer = null;
+    }, 1300);
+  }
 
   async function loadProgress() {
     const { data, error } = await client.from("lesson_progress").select("lesson_id");
@@ -1037,7 +1067,10 @@ var CONFIG = {
       if (weeklyOverdueCount.textContent !== countText) weeklyOverdueCount.textContent = countText;
     }
     if (weeklyOverdueCelebration && previousOverdueCount !== null) {
-      if (previousOverdueCount > 0 && overdueCount === 0) weeklyOverdueCelebration.hidden = false;
+      if (previousOverdueCount > 0 && overdueCount === 0) {
+        weeklyOverdueCelebration.hidden = false;
+        burstWeeklyConfetti();
+      }
       else if (overdueCount > 0) weeklyOverdueCelebration.hidden = true;
     }
     previousOverdueCount = overdueCount;
