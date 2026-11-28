@@ -282,21 +282,45 @@ footer .wrap>div:last-child{border-top:1px solid var(--edge);padding-top:16px;fo
 .overall{border:1px solid var(--edge);border-radius:16px;padding:12px;font-size:14px}
 #lesson-done{margin-top:10px}
 
-.weekly-plan{display:grid;gap:12px;margin-top:18px;padding:16px;border:1px solid var(--edge);border-radius:18px;background:var(--panel)}
+.weekly-plan{position:relative;display:grid;gap:14px;margin-top:18px;padding:18px;overflow:hidden;border:1px solid rgba(18,200,220,.24);border-radius:22px;background:linear-gradient(145deg,rgba(18,200,220,.08),transparent 48%),var(--panel);box-shadow:0 14px 36px rgba(0,0,0,.12)}
+.weekly-plan::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:3px;background:linear-gradient(180deg,#7BE9F2,var(--cyan),transparent)}
 .weekly-plan h4,.weekly-plan h5{margin:0}
-.weekly-summary{display:flex;gap:10px;flex-wrap:wrap}
-.weekly-stat{flex:1 1 125px;padding:12px;border:1px solid var(--edge);border-radius:13px;background:var(--bg)}
-.weekly-stat b{display:block;font-size:20px;color:var(--cyan)}
-.weekly-stat span{font-size:12px;color:var(--muted)}
-.weekly-group{display:grid;gap:8px;margin-top:5px}
-.weekly-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border:1px solid var(--edge);border-radius:12px;background:var(--bg)}
-.weekly-item-main{display:grid;gap:3px}
+.weekly-plan-heading{display:flex;align-items:center;gap:12px;min-width:0}
+.weekly-plan-icon{display:grid;place-items:center;flex:none;width:42px;height:42px;border:1px solid rgba(18,200,220,.3);border-radius:14px;background:rgba(18,200,220,.12);color:var(--cyan);font-size:20px;font-weight:700}
+.weekly-plan-heading-copy{min-width:0}
+.weekly-plan h4{font-size:19px;line-height:1.45}
+.weekly-plan-note{margin:4px 0 0;color:var(--muted);font-size:13px;line-height:1.6}
+.weekly-progress{padding:12px 14px;border:1px solid var(--edge);border-radius:16px;background:var(--bg)}
+.weekly-progress-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;font-size:12px;color:var(--muted)}
+.weekly-progress-meta strong{flex:none;color:var(--cyan);font-size:16px;font-variant-numeric:tabular-nums}
+.weekly-progress-track{height:9px;overflow:hidden;border-radius:999px;background:var(--edge);direction:rtl}
+.weekly-progress-track span{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--cyan),#7BE9F2);transition:width .35s ease}
+.weekly-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.weekly-stat{min-width:0;padding:11px 8px;border:1px solid var(--edge);border-radius:15px;background:var(--bg);text-align:center}
+.weekly-stat b{display:block;font-size:21px;line-height:1.3;color:var(--cyan);font-variant-numeric:tabular-nums}
+.weekly-stat span{display:block;margin-top:3px;font-size:11px;line-height:1.45;color:var(--muted)}
+.weekly-stat.overdue b{color:#e58b8b}
+.weekly-stat.complete b{color:#35c995}
+.weekly-group{display:grid;gap:9px;margin-top:2px}
+.weekly-group h5{padding-inline:2px;font-size:14px}
+.weekly-item{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;min-height:62px;padding:12px;border:1px solid var(--edge);border-radius:16px;background:var(--bg);transition:border-color .18s,box-shadow .18s,transform .18s}
+.weekly-item-main{display:grid;gap:4px;min-width:0}
+.weekly-item-main strong{font-size:14px;line-height:1.5;overflow-wrap:anywhere}
 .weekly-item[role="button"]{cursor:pointer}
-.weekly-item small{color:var(--muted)}
-.weekly-badge{white-space:nowrap;font-size:12px;color:var(--cyan)}
-.weekly-badge.late{color:#e58b8b}
-.weekly-empty{color:var(--muted);font-size:14px}
-@media(max-width:600px){.weekly-plan{padding:12px}.weekly-item{align-items:flex-start;flex-direction:column}.weekly-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
+.weekly-item[role="button"]:hover,.weekly-item[role="button"]:focus-visible{border-color:var(--cyan);box-shadow:0 5px 18px rgba(18,200,220,.12);outline:0;transform:translateY(-1px)}
+.weekly-item small{color:var(--muted);font-size:11px;line-height:1.5}
+.weekly-item.is-late{border-color:rgba(229,139,139,.4);background:linear-gradient(100deg,rgba(229,139,139,.08),var(--bg) 55%)}
+.weekly-item.is-complete{border-color:rgba(53,201,149,.28)}
+.weekly-item.is-upcoming{border-style:dashed;opacity:.82}
+.weekly-badge{display:inline-flex;align-items:center;justify-content:center;max-width:100px;min-width:68px;padding:6px 9px;border:1px solid rgba(18,200,220,.22);border-radius:999px;background:rgba(18,200,220,.09);color:var(--cyan);font-size:11px;line-height:1.35;text-align:center;white-space:normal}
+.weekly-badge.overdue{border-color:rgba(229,139,139,.35);background:rgba(229,139,139,.1);color:#e58b8b}
+.weekly-badge.complete{border-color:rgba(53,201,149,.3);background:rgba(53,201,149,.09);color:#35c995}
+:root[data-theme="light"] .weekly-stat.overdue b,:root[data-theme="light"] .weekly-badge.overdue{color:#b42336}
+:root[data-theme="light"] .weekly-stat.complete b,:root[data-theme="light"] .weekly-badge.complete{color:#087f5b}
+.weekly-empty{margin:0;padding:14px;border:1px dashed var(--edge);border-radius:15px;background:rgba(18,200,220,.04);color:var(--muted);font-size:13px;line-height:1.7}
+@media(max-width:600px){.weekly-plan{gap:12px;padding:14px;border-radius:19px}.weekly-plan-heading{gap:9px}.weekly-plan-icon{width:38px;height:38px;border-radius:13px}.weekly-plan h4{font-size:17px}.weekly-plan-note{font-size:12px}.weekly-progress{padding:10px 11px}.weekly-summary{gap:7px}.weekly-stat{padding:9px 5px;border-radius:13px}.weekly-stat b{font-size:19px}.weekly-stat span{font-size:10px}.weekly-item{grid-template-columns:minmax(0,1fr) auto;gap:9px;min-height:60px;padding:11px;border-radius:14px}.weekly-badge{min-width:62px;max-width:82px;padding:6px 7px;font-size:10px}}
+@media(max-width:380px){.weekly-plan{padding:12px}.weekly-plan-heading{gap:8px}.weekly-plan-icon{width:34px;height:34px;font-size:17px}.weekly-plan h4{font-size:16px}.weekly-plan-note{font-size:11px}.weekly-summary{gap:5px}.weekly-stat{padding:8px 3px}.weekly-stat span{font-size:9px}.weekly-item{gap:7px;padding:10px}.weekly-badge{min-width:56px;max-width:72px;font-size:9px}}
+@media(prefers-reduced-motion:reduce){.weekly-progress-track span,.weekly-item{transition:none}}
 .exam-area{display:grid;gap:14px;margin-top:18px;padding:16px;border:1px solid var(--edge);border-radius:18px;background:var(--panel)}
 .exam-area h4,.exam-area h5{margin:0}
 .exam-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
@@ -446,8 +470,17 @@ footer .wrap>div:last-child{border-top:1px solid var(--edge);padding-top:16px;fo
         <button class="btn" id="lesson-done" type="button" hidden><span></span></button>
         <div id="courses-list"></div>
         <section class="weekly-plan" id="weekly-plan" aria-labelledby="weekly-plan-title" hidden>
-          <h4 id="weekly-plan-title">خطتك الأسبوعية</h4>
-          <p class="exam-muted" id="weekly-plan-note">تابع دروس الأسبوع وابدأ بالمهام المتأخرة أولًا.</p>
+          <div class="weekly-plan-heading">
+            <span class="weekly-plan-icon" aria-hidden="true">✓</span>
+            <div class="weekly-plan-heading-copy">
+              <h4 id="weekly-plan-title">خطتك الأسبوعية</h4>
+              <p class="weekly-plan-note" id="weekly-plan-note">تابع دروس الأسبوع وابدأ بالمهام المتأخرة أولًا.</p>
+            </div>
+          </div>
+          <div class="weekly-progress">
+            <div class="weekly-progress-meta"><span>إنجاز الخطة حتى الآن</span><strong id="weekly-progress-value">0%</strong></div>
+            <div class="weekly-progress-track" id="weekly-progress-track" role="progressbar" aria-label="إنجاز الخطة الأسبوعية" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="weekly-progress-fill"></span></div>
+          </div>
           <div id="weekly-plan-summary" class="weekly-summary"></div>
           <div id="weekly-plan-list" class="weekly-group"></div>
         </section>
@@ -653,6 +686,7 @@ var CONFIG = {
     "إضافة سؤال وإجابته الصحيحة":"Add a Question and Correct Answer","اختر الامتحان":"Choose an exam","نص السؤال":"Question text","اكتب كل اختيار في سطر مستقل (اختياران على الأقل)":"Enter each option on a separate line (at least two options)","اختيار 1":"Option 1\nOption 2\nOption 3","رقم الإجابة الصحيحة كما تظهر للطالب (يبدأ من 1)":"Correct answer number as shown to the student (starts at 1)","إضافة السؤال":"Add Question",
     "خطتك الأسبوعية":"Your Weekly Plan","تابع دروس الأسبوع وابدأ بالمهام المتأخرة أولًا.":"Track this week's lessons and start with overdue tasks first.","إضافة درس إلى الخطة الأسبوعية":"Add a Lesson to the Weekly Plan","اختر الصف":"Choose your grade","أولى ثانوي":"Grade 10","تانية ثانوي":"Grade 11","تالتة ثانوي":"Grade 12","اختر الكورس":"Choose a course","اختر الدرس":"Choose a lesson","بداية الأسبوع (السبت)":"Week starts (Saturday)","ترتيب الدرس في الأسبوع":"Lesson order this week","إضافة للخطة":"Add to Plan"
   };
+  arToEn["إنجاز الخطة حتى الآن"] = "Plan progress so far";
   var enToAr = {};
   Object.keys(arToEn).forEach(function (key) { enToAr[arToEn[key]] = key; });
 
@@ -893,6 +927,9 @@ var CONFIG = {
   const weeklyPlan = document.getElementById("weekly-plan");
   const weeklyPlanList = document.getElementById("weekly-plan-list");
   const weeklyPlanSummary = document.getElementById("weekly-plan-summary");
+  const weeklyProgressTrack = document.getElementById("weekly-progress-track");
+  const weeklyProgressFill = document.getElementById("weekly-progress-fill");
+  const weeklyProgressValue = document.getElementById("weekly-progress-value");
   let weeklyPlanEntries = [];
 
   async function loadProgress() {
@@ -942,8 +979,20 @@ var CONFIG = {
     const open = due.filter(function (x) { return !progress.has(x.lesson_id); });
     const late = open.filter(function (x) { return x.week_start < weekStart; });
     const thisWeek = due.filter(function (x) { return x.week_start === weekStart; });
-    [[t("المتأخر", "Overdue"), late.length], [t("خطة الأسبوع", "This week"), thisWeek.length], [t("مكتمل", "Completed"), due.length-open.length]].forEach(function (pair) {
-      const stat = mk("div", "weekly-stat"); stat.append(mk("b", "", String(pair[1])), mk("span", "", pair[0])); weeklyPlanSummary.appendChild(stat);
+    const completedCount = due.length - open.length;
+    const progressPercent = due.length ? Math.round(completedCount / due.length * 100) : 0;
+    if (weeklyProgressValue) weeklyProgressValue.textContent = progressPercent + "%";
+    if (weeklyProgressFill) weeklyProgressFill.style.width = progressPercent + "%";
+    if (weeklyProgressTrack) {
+      weeklyProgressTrack.setAttribute("aria-valuenow", String(progressPercent));
+      weeklyProgressTrack.setAttribute("aria-label", t("إنجاز الخطة الأسبوعية", "Weekly plan progress"));
+    }
+    [
+      { tone: "overdue", label: t("المتأخر", "Overdue"), value: late.length },
+      { tone: "current", label: t("خطة الأسبوع", "This week"), value: thisWeek.length },
+      { tone: "complete", label: t("مكتمل", "Completed"), value: completedCount }
+    ].forEach(function (item) {
+      const stat = mk("div", "weekly-stat " + item.tone); stat.append(mk("b", "", String(item.value)), mk("span", "", item.label)); weeklyPlanSummary.appendChild(stat);
     });
     if (!weeklyPlanEntries.length) {
       weeklyPlanList.appendChild(mk("p", "weekly-empty", t("مفيش خطة منشورة لصفك حاليًا. هتظهر هنا أول ما المدرس يضيفها.", "No weekly plan is published for your grade yet. It will appear here when your teacher adds it.")));
@@ -955,10 +1004,11 @@ var CONFIG = {
     if (open.length) weeklyPlanList.appendChild(mk("h5", "", t("ابدأ بهذه الدروس", "Start with these lessons")));
     visible.forEach(function (entry) {
       const done = progress.has(entry.lesson_id), isLate = !done && entry.week_start < weekStart;
-      const row = mk("div", "weekly-item");
+      const tone = done ? "complete" : isLate ? "overdue" : "current";
+      const row = mk("div", "weekly-item " + (done ? "is-complete" : isLate ? "is-late" : "is-current"));
       const main = mk("div", "weekly-item-main");
       main.append(mk("strong", "", entry.title), mk("small", "", entry.course_title + " · " + new Date(entry.week_start+"T00:00:00").toLocaleDateString(document.documentElement.lang === "en" ? "en" : "ar-EG", {day:"numeric",month:"short"})));
-      const badge = mk("span", "weekly-badge" + (isLate ? " late" : ""), done ? t("مكتمل ✓", "Completed ✓") : (isLate ? t("متأخر · ابدأ به", "Overdue · Start here") : t("هذا الأسبوع", "This week")));
+      const badge = mk("span", "weekly-badge " + tone, done ? t("مكتمل ✓", "Completed ✓") : (isLate ? t("متأخر · ابدأ به", "Overdue · Start here") : t("هذا الأسبوع", "This week")));
       row.append(main,badge);
       const lessonRef = lessonRefs.find(function (r) { return r.l.id === entry.lesson_id; });
       if (!done && lessonRef) { row.tabIndex=0; row.setAttribute("role","button"); row.setAttribute("aria-label",t("افتح الدرس: ","Open lesson: ")+entry.title); row.addEventListener("click",function(){ lessonRef.btn.click(); }); row.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();lessonRef.btn.click();}}); }
@@ -967,9 +1017,9 @@ var CONFIG = {
     if (upcoming.length) {
       weeklyPlanList.appendChild(mk("h5", "", t("الأسابيع القادمة", "Upcoming weeks")));
       upcoming.forEach(function (entry) {
-        const row=mk("div","weekly-item"), main=mk("div","weekly-item-main");
+        const row=mk("div","weekly-item is-upcoming"), main=mk("div","weekly-item-main");
         main.append(mk("strong","",entry.title),mk("small","",entry.course_title+" · "+new Date(entry.week_start+"T00:00:00").toLocaleDateString(document.documentElement.lang === "en" ? "en" : "ar-EG",{day:"numeric",month:"short"})));
-        row.append(main,mk("span","weekly-badge",t("قادم", "Upcoming"))); weeklyPlanList.appendChild(row);
+        row.append(main,mk("span","weekly-badge upcoming",t("قادم", "Upcoming"))); weeklyPlanList.appendChild(row);
       });
     }
     if (!open.length && visible.length) weeklyPlanList.prepend(mk("p","weekly-empty",t("ممتاز! أنهيت كل دروس الخطة حتى الآن.","Great work! You have completed all scheduled lessons so far.")));
