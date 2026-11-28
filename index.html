@@ -318,6 +318,17 @@ footer .wrap>div:last-child{border-top:1px solid var(--edge);padding-top:16px;fo
 :root[data-theme="light"] .weekly-stat.overdue b,:root[data-theme="light"] .weekly-badge.overdue{color:#b42336}
 :root[data-theme="light"] .weekly-stat.complete b,:root[data-theme="light"] .weekly-badge.complete{color:#087f5b}
 .weekly-empty{margin:0;padding:14px;border:1px dashed var(--edge);border-radius:15px;background:rgba(18,200,220,.04);color:var(--muted);font-size:13px;line-height:1.7}
+.weekly-overdue-reminder{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:13px;border:1px solid rgba(229,139,139,.38);border-radius:16px;background:linear-gradient(110deg,rgba(229,139,139,.1),var(--bg) 72%)}
+.weekly-overdue-reminder[hidden]{display:none}
+.weekly-overdue-icon{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:12px;background:rgba(229,139,139,.14);color:#e58b8b;font-size:19px;font-weight:800}
+.weekly-overdue-copy{min-width:0}
+.weekly-overdue-copy strong{display:block;color:#e58b8b;font-size:14px;line-height:1.45}
+.weekly-overdue-copy p{margin:3px 0 0;color:var(--muted);font-size:12px;line-height:1.55}
+.weekly-overdue-count{display:inline-grid;place-items:center;min-width:32px;height:32px;margin-inline-end:4px;padding:0 8px;border:1px solid rgba(229,139,139,.32);border-radius:999px;background:rgba(229,139,139,.1);color:#e58b8b;font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}
+.weekly-overdue-action{padding:9px 15px;white-space:nowrap}
+:root[data-theme="light"] .weekly-overdue-icon,:root[data-theme="light"] .weekly-overdue-copy strong,:root[data-theme="light"] .weekly-overdue-count{color:#b42336}
+@media(max-width:600px){.weekly-overdue-reminder{grid-template-columns:auto minmax(0,1fr) auto;gap:9px;padding:11px}.weekly-overdue-action{grid-column:1/-1;width:100%;padding:9px 12px}}
+@media(max-width:380px){.weekly-overdue-reminder{gap:7px;padding:9px}.weekly-overdue-icon{width:32px;height:32px}.weekly-overdue-copy strong{font-size:13px}}
 @media(max-width:600px){.weekly-plan{gap:12px;padding:14px;border-radius:19px}.weekly-plan-heading{gap:9px}.weekly-plan-icon{width:38px;height:38px;border-radius:13px}.weekly-plan h4{font-size:17px}.weekly-plan-note{font-size:12px}.weekly-progress{padding:10px 11px}.weekly-summary{gap:7px}.weekly-stat{padding:9px 5px;border-radius:13px}.weekly-stat b{font-size:19px}.weekly-stat span{font-size:10px}.weekly-item{grid-template-columns:minmax(0,1fr) auto;gap:9px;min-height:60px;padding:11px;border-radius:14px}.weekly-badge{min-width:62px;max-width:82px;padding:6px 7px;font-size:10px}}
 @media(max-width:380px){.weekly-plan{padding:12px}.weekly-plan-heading{gap:8px}.weekly-plan-icon{width:34px;height:34px;font-size:17px}.weekly-plan h4{font-size:16px}.weekly-plan-note{font-size:11px}.weekly-summary{gap:5px}.weekly-stat{padding:8px 3px}.weekly-stat span{font-size:9px}.weekly-item{gap:7px;padding:10px}.weekly-badge{min-width:56px;max-width:72px;font-size:9px}}
 @media(prefers-reduced-motion:reduce){.weekly-progress-track span,.weekly-item{transition:none}}
@@ -476,6 +487,15 @@ footer .wrap>div:last-child{border-top:1px solid var(--edge);padding-top:16px;fo
               <h4 id="weekly-plan-title">خطتك الأسبوعية</h4>
               <p class="weekly-plan-note" id="weekly-plan-note">تابع دروس الأسبوع وابدأ بالمهام المتأخرة أولًا.</p>
             </div>
+          </div>
+          <div class="weekly-overdue-reminder" id="weekly-overdue-reminder" hidden>
+            <span class="weekly-overdue-icon" aria-hidden="true">!</span>
+            <div class="weekly-overdue-copy" role="status" aria-live="polite" aria-atomic="true">
+              <strong>عندك دروس متأخرة</strong>
+              <p><span class="weekly-overdue-count" id="weekly-overdue-count">0</span> دروس متأخرة في خطتك</p>
+              <p>ابدأ بالأقدم، وسيختفي التنبيه بعد إتمامها.</p>
+            </div>
+            <button class="btn btn-outline weekly-overdue-action" id="weekly-overdue-action" type="button"><span>ابدأ بأقدم درس</span></button>
           </div>
           <div class="weekly-progress">
             <div class="weekly-progress-meta"><span>إنجاز الخطة حتى الآن</span><strong id="weekly-progress-value">0%</strong></div>
@@ -687,9 +707,12 @@ var CONFIG = {
     "خطتك الأسبوعية":"Your Weekly Plan","تابع دروس الأسبوع وابدأ بالمهام المتأخرة أولًا.":"Track this week's lessons and start with overdue tasks first.","إضافة درس إلى الخطة الأسبوعية":"Add a Lesson to the Weekly Plan","اختر الصف":"Choose your grade","أولى ثانوي":"Grade 10","تانية ثانوي":"Grade 11","تالتة ثانوي":"Grade 12","اختر الكورس":"Choose a course","اختر الدرس":"Choose a lesson","بداية الأسبوع (السبت)":"Week starts (Saturday)","ترتيب الدرس في الأسبوع":"Lesson order this week","إضافة للخطة":"Add to Plan"
   };
   arToEn["إنجاز الخطة حتى الآن"] = "Plan progress so far";
+  arToEn["عندك دروس متأخرة"] = "You have overdue lessons";
+  arToEn["دروس متأخرة في خطتك"] = "overdue lessons in your plan";
+  arToEn["ابدأ بالأقدم، وسيختفي التنبيه بعد إتمامها."] = "Start with the oldest lesson; this reminder clears once they're complete.";
+  arToEn["ابدأ بأقدم درس"] = "Start oldest lesson";
   var enToAr = {};
   Object.keys(arToEn).forEach(function (key) { enToAr[arToEn[key]] = key; });
-
   function translatePage(lang) {
     var toEnglish = lang === "en";
     var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -930,7 +953,16 @@ var CONFIG = {
   const weeklyProgressTrack = document.getElementById("weekly-progress-track");
   const weeklyProgressFill = document.getElementById("weekly-progress-fill");
   const weeklyProgressValue = document.getElementById("weekly-progress-value");
+  const weeklyOverdueReminder = document.getElementById("weekly-overdue-reminder");
+  const weeklyOverdueCount = document.getElementById("weekly-overdue-count");
+  const weeklyOverdueAction = document.getElementById("weekly-overdue-action");
   let weeklyPlanEntries = [];
+  let overdueLessonTarget = null;
+
+  if (weeklyOverdueAction) weeklyOverdueAction.addEventListener("click", function () {
+    const lessonRef = lessonRefs.find(function (r) { return r.l.id === overdueLessonTarget; });
+    if (lessonRef) lessonRef.btn.click();
+  });
 
   async function loadProgress() {
     const { data, error } = await client.from("lesson_progress").select("lesson_id");
@@ -978,6 +1010,14 @@ var CONFIG = {
     const due = weeklyPlanEntries.filter(function (x) { return x.week_start <= weekStart; });
     const open = due.filter(function (x) { return !progress.has(x.lesson_id); });
     const late = open.filter(function (x) { return x.week_start < weekStart; });
+    const oldestLate = late.slice().sort(function (a,b) { return a.week_start.localeCompare(b.week_start) || a.position-b.position; })[0];
+    const oldestLateRef = oldestLate && lessonRefs.find(function (r) { return r.l.id === oldestLate.lesson_id; });
+    overdueLessonTarget = oldestLateRef ? oldestLateRef.l.id : null;
+    if (weeklyOverdueReminder) weeklyOverdueReminder.hidden = !oldestLateRef;
+    if (weeklyOverdueCount) {
+      const countText = oldestLateRef ? String(late.length) : "0";
+      if (weeklyOverdueCount.textContent !== countText) weeklyOverdueCount.textContent = countText;
+    }
     const thisWeek = due.filter(function (x) { return x.week_start === weekStart; });
     const completedCount = due.length - open.length;
     const progressPercent = due.length ? Math.round(completedCount / due.length * 100) : 0;
