@@ -362,8 +362,7 @@ footer .wrap>div:last-child{border-top:1px solid var(--edge);padding-top:16px;fo
           <button type="button" class="auth-tab" id="show-signup" role="tab" aria-selected="false">حساب جديد</button>
         </div>
         <form id="login-form" class="auth-form">
-          <label for="login-email">البريد الإلكتروني</label>
-          <input id="login-email" name="email" type="email" autocomplete="email" required placeholder="name@example.com">
+          <label for="login-phone">رقم الموبايل</label> <input id="login-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" required placeholder="01xxxxxxxxx">
           <label for="login-password">كلمة المرور</label>
           <input id="login-password" name="password" type="password" autocomplete="current-password" minlength="8" required placeholder="8 أحرف على الأقل">
           <button class="btn auth-submit" type="submit"><span>دخول</span></button>
@@ -379,8 +378,7 @@ footer .wrap>div:last-child{border-top:1px solid var(--edge);padding-top:16px;fo
             <option value="grade11">تانية ثانوي</option>
             <option value="grade12">تالتة ثانوي</option>
           </select>
-          <button class="btn" type="button" id="su-next"><span>التالي</span></button></div><div id="su2" hidden><label for="signup-email">البريد الإلكتروني</label>
-          <input id="signup-email" name="email" type="email" autocomplete="email" required placeholder="name@example.com">
+          <button class="btn" type="button" id="su-next"><span>التالي</span></button></div><div id="su2" hidden><label for="signup-phone">رقم الموبايل</label> <input id="signup-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" required placeholder="01xxxxxxxxx">
           <label for="signup-password">كلمة المرور</label>
           <input id="signup-password" name="password" type="password" autocomplete="new-password" minlength="8" required placeholder="8 أحرف على الأقل">
           <button class="btn btn-outline" type="button" id="su-back"><span>رجوع</span></button> <button class="btn auth-submit" type="submit"><span>إنشاء الحساب</span></button></div>
@@ -544,7 +542,7 @@ var CONFIG = {
     "الكورسات":"Courses","إزاي تشترك":"How to Join","أسئلة شائعة":"FAQ","تواصل معانا":"Contact",
     "Raise Your English":"Raise Your English",
     "اتعلّم الإنجليزي بطريقة أوضح وأسهل، من خلال شرح مبسّط وتدريبات ومراجعات للمرحلة الثانوية.":"Learn English with clear explanations, focused practice, and revision for secondary-school students.",
-    "اتعلّم إنجليزي مع":"Learn English with","طالب":"Students","مشاهدة":"Views","مشترك":"Subscribers","كورساتي":"My Courses","اشترك دلوقتي":"Join Now","استكشف المنصة":"Explore the Platform",
+    "اتعلّم إنجليزي مع":"Learn English with","طالب":"Students","مشاهدة":"Views","مشترك":"Subscribers","كورساتي":"My Courses","رقم الموبايل":"Mobile number","اشترك دلوقتي":"Join Now","استكشف المنصة":"Explore the Platform",
     "ليه Englirise؟":"Why Englirise?","ركّز على الفهم والتطبيق، مش الحفظ وبس.":"Focus on understanding and practice, not memorization alone.",
     "قواعد تتفهم مش تتحفظ، بأمثلة من الامتحان.":"Understand grammar through examples inspired by exam questions.",
     "مفردات بنراجعها بطريقة تخليها تثبت.":"Build vocabulary through meaningful review.",
@@ -1008,11 +1006,11 @@ var CONFIG = {
     signupForm.hidden = true;
     document.querySelector(".auth-tabs").hidden = true;
     dashboard.hidden = false;
-    const name = data.full_name || user.email;
+    const name = data.full_name || userPhone(user);
     document.getElementById("student-welcome").textContent = "أهلًا، " + name;
     const grades = { grade10: "أولى ثانوي", grade11: "تانية ثانوي", grade12: "تالتة ثانوي" };
     document.getElementById("student-details").textContent =
-      "البريد: " + user.email + (data.grade ? " — الصف: " + (grades[data.grade] || data.grade) : "");
+      "الموبايل: " + userPhone(user) + (data.grade ? " — الصف: " + (grades[data.grade] || data.grade) : "");
     say("تم تسجيل الدخول بنجاح.", "success");
     loadCourses();
     loadAdmin(user);
@@ -1047,15 +1045,45 @@ var CONFIG = {
     say("تم تغيير كلمة المرور بنجاح.", "success");
   });
 
+
+  const PHONE_DOMAIN = "gmail.com"; // internal login identity only; no emails are sent to it
+  function phoneToEmail(raw) {
+    let d = String(raw).replace(/[٠-٩]/g, function (c) { return c.charCodeAt(0) - 1632; })
+      .replace(/[۰-۹]/g, function (c) { return c.charCodeAt(0) - 1776; }).replace(/\D/g, "");
+    if (d.indexOf("0020") === 0) d = d.slice(4);
+    if (d.length === 12 && d.indexOf("20") === 0) d = "0" + d.slice(2);
+    if (d.length === 10 && d.charAt(0) === "1") d = "0" + d;
+    if (!/^01[0125]\d{8}$/.test(d)) return null;
+    return { phone: d, email: "englirise." + d + "@" + PHONE_DOMAIN };
+  }
+  function userPhone(u) {
+    const m = u.user_metadata && u.user_metadata.phone;
+    if (m) return m;
+    const x = /^englirise\.(\d+)@/.exec(u.email || "");
+    return x ? x[1] : "";
+  }
+  function arErr(msg) {
+    msg = String(msg || "");
+    if (/invalid login credentials/i.test(msg)) return "رقم الموبايل أو كلمة المرور غلط.";
+    if (/already registered|already been registered/i.test(msg)) return "الرقم ده مسجّل قبل كده. سجّل دخول بدل ما تعمل حساب جديد.";
+    if (/not confirmed/i.test(msg)) return "الحساب لسه مش مفعّل. كلّم الأستاذ.";
+    if (/password should be/i.test(msg)) return "كلمة المرور ضعيفة. اكتب 8 أحرف على الأقل.";
+    if (/rate limit|too many/i.test(msg)) return "محاولات كتير. استنى شوية وجرّب تاني.";
+    if (/invalid/i.test(msg) && /email/i.test(msg)) return "تعذر إنشاء الحساب (خطأ في إعداد النظام). ابلغ الأستاذ.";
+    return msg;
+  }
+
   loginForm.addEventListener("submit", async function (event) {
     event.preventDefault();
     const form = new FormData(loginForm);
     say("جارٍ تسجيل الدخول...");
+    const id = phoneToEmail(form.get("phone"));
+    if (!id) return say("اكتب رقم موبايل مصري صحيح (11 رقم يبدأ بـ 01).", "error");
     const { data, error } = await client.auth.signInWithPassword({
-      email: String(form.get("email")).trim(),
+      email: id.email,
       password: String(form.get("password"))
     });
-    if (error) return say(error.message, "error");
+    if (error) return say(arErr(error.message), "error");
     await loadProfile(data.user);
   });
 
@@ -1063,36 +1091,30 @@ var CONFIG = {
     event.preventDefault();
     const form = new FormData(signupForm);
     say("جارٍ إنشاء الحساب...");
-    const email = String(form.get("email")).trim();
+    const id = phoneToEmail(form.get("phone"));
+    if (!id) return say("اكتب رقم موبايل مصري صحيح (11 رقم يبدأ بـ 01).", "error");
     const fullName = String(form.get("full_name")).trim();
     const grade = String(form.get("grade"));
     const password = String(form.get("password"));
     const { data, error } = await client.auth.signUp({
-      email: email,
+      email: id.email,
       password: password,
       options: {
-        data: { full_name: fullName, grade: grade },
-        emailRedirectTo: window.location.origin + window.location.pathname
+        data: { full_name: fullName, grade: grade, phone: id.phone }
       }
     });
-    if (error) return say(error.message, "error");
+    if (error) return say(arErr(error.message), "error");
     if (data.session) {
       say("تم إنشاء الحساب. جاري تجهيز ملفك...", "success");
       await loadProfile(data.user);
     } else {
       showTab("login");
-      say("تم إنشاء الحساب. افتح رسالة التأكيد التي أرسلناها إلى بريدك الإلكتروني، ثم سجّل الدخول.", "success");
+      say("تم إنشاء الحساب. سجّل دخولك برقم الموبايل وكلمة المرور.", "success");
     }
   });
 
-  document.getElementById("forgot-password").addEventListener("click", async function () {
-    const email = document.getElementById("login-email").value.trim();
-    if (!email) return say("اكتب بريدك الإلكتروني أولًا، ثم اضغط نسيت كلمة المرور.", "error");
-    const { error } = await client.auth.resetPasswordForEmail(email, {
-      redirectTo: window.location.origin + window.location.pathname
-    });
-    if (error) return say(error.message, "error");
-    say("لو البريد مسجل، هتوصلك رسالة لإعادة تعيين كلمة المرور.", "success");
+  document.getElementById("forgot-password").addEventListener("click", function () {
+    say("لو نسيت كلمة المرور، كلّم الأستاذ على تليجرام أو واتساب وهيغيّرها لك.", "success");
   });
 
   signoutButton.addEventListener("click", async function () {
