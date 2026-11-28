@@ -281,6 +281,26 @@ footer .wrap>div:last-child{border-top:1px solid var(--edge);padding-top:16px;fo
 .lesson-btn.done{border-color:var(--cyan);color:var(--cyan)}
 .overall{border:1px solid var(--edge);border-radius:16px;padding:12px;font-size:14px}
 #lesson-done{margin-top:10px}
+
+.exam-area{display:grid;gap:14px;margin-top:18px;padding:16px;border:1px solid var(--edge);border-radius:18px;background:var(--panel)}
+.exam-area h4,.exam-area h5{margin:0}
+.exam-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.exam-card,.exam-question{border:1px solid var(--edge);border-radius:14px;padding:14px;background:var(--bg)}
+.exam-card p{color:var(--muted);margin:7px 0 12px}
+.exam-question{margin:12px 0}
+.exam-question legend{font-weight:700;padding:0 6px}
+.exam-choice{display:flex;gap:9px;align-items:flex-start;padding:10px;margin:7px 0;border:1px solid var(--edge);border-radius:10px;cursor:pointer}
+.exam-choice input{margin-top:5px;accent-color:var(--cyan)}
+.exam-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.exam-progress,.exam-muted{color:var(--muted);font-size:14px}
+.exam-result{border:1px solid var(--cyan);border-radius:14px;padding:14px;background:rgba(18,200,220,.08)}
+.exam-form textarea{width:100%;box-sizing:border-box;padding:11px 12px;border-radius:12px;border:1px solid var(--edge);background:var(--bg);color:var(--ink);font:inherit;min-height:110px;resize:vertical}
+.exam-admin-list{display:grid;gap:10px;margin-top:14px}
+.exam-admin-card{border:1px solid var(--edge);border-radius:14px;padding:12px}
+.exam-admin-card .adm-row{margin:0}
+.exam-admin-card .adm-row button{white-space:nowrap}
+@media(max-width:600px){.exam-area{padding:12px}.exam-card,.exam-question{padding:12px}.exam-controls .btn{width:100%;text-align:center}}
+
 </style>
 </head>
 <body>
@@ -410,6 +430,16 @@ footer .wrap>div:last-child{border-top:1px solid var(--edge);padding-top:16px;fo
         <div class="lesson-player" id="lesson-player" hidden></div>
         <button class="btn" id="lesson-done" type="button" hidden><span></span></button>
         <div id="courses-list"></div>
+        <section class="exam-area" id="student-exams" aria-labelledby="student-exams-title" hidden>
+          <h4 id="student-exams-title">امتحانات صفك</h4>
+          <p class="exam-muted" id="exam-list-note">اختر امتحانًا منشورًا لصفك وابدأ الحل.</p>
+          <div class="exam-grid" id="exam-list"></div>
+          <div id="exam-player" hidden></div>
+          <div class="exam-area" id="exam-results" hidden>
+            <h5 id="exam-results-title">نتايجي</h5>
+            <div id="exam-results-list" class="exam-grid"></div>
+          </div>
+        </section>
       </div>
       <div class="my-courses admin-panel" id="admin-panel" hidden>
         <h4>لوحة المدرس</h4>
@@ -425,12 +455,27 @@ footer .wrap>div:last-child{border-top:1px solid var(--edge);padding-top:16px;fo
           <input name="youtube_url" required type="url" placeholder="رابط فيديو يوتيوب (Unlisted)">
           <label class="chk"><input type="checkbox" name="published" checked> نشر الدرس للطلاب</label>
           <button class="btn" type="submit"><span>إضافة الدرس</span></button></form>
+        <form id="exam-form" class="adm-form exam-form"><b>إنشاء امتحان</b>
+          <select name="grade" required><option value="">اختر الصف</option><option value="grade10">أولى ثانوي</option><option value="grade11">تانية ثانوي</option><option value="grade12">تالتة ثانوي</option></select>
+          <input name="title" required maxlength="160" placeholder="عنوان الامتحان">
+          <textarea name="description" maxlength="600" placeholder="وصف مختصر (اختياري)"></textarea>
+          <label class="chk"><input type="checkbox" name="published"> نشر الامتحان للطلاب</label>
+          <button class="btn" type="submit"><span>إنشاء الامتحان</span></button></form>
+        <form id="exam-question-form" class="adm-form exam-form"><b>إضافة سؤال وإجابته الصحيحة</b>
+          <select name="exam_id" id="adm-exam-select" required><option value="">اختر الامتحان</option></select>
+          <input name="question" required maxlength="1200" placeholder="نص السؤال">
+          <label for="exam-options" class="exam-muted">اكتب كل اختيار في سطر مستقل (اختياران على الأقل)</label>
+          <textarea id="exam-options" name="options" required placeholder="اختيار 1&#10;اختيار 2&#10;اختيار 3"></textarea>
+          <label for="exam-correct-index">رقم الإجابة الصحيحة كما تظهر للطالب (يبدأ من 1)</label>
+          <input id="exam-correct-index" name="correct_index" type="number" min="1" step="1" required value="1">
+          <button class="btn" type="submit"><span>إضافة السؤال</span></button></form>
+        <div id="exam-admin-list" class="exam-admin-list"></div>
         <div id="adm-list"></div>
         <p class="auth-message" id="adm-msg"></p>
       </div>
     </div>
 
-    <p class="hub-note">تقدر تسجّل حساب وتدخل وتشوف دروس صفّك. الامتحانات وحفظ الدرجات هيتضافوا قريبًا.</p>
+    <p class="hub-note">تقدر تسجّل دخولك وتشوف دروس صفّك وتحل الامتحانات المنشورة وتتابع درجاتك.</p>
   </div>
 </section>
 
@@ -545,7 +590,7 @@ var CONFIG = {
     "الاختبارات والدرجات":"Tests & Grades","امتحانات إلكترونية ونتائج محفوظة لمتابعة التقدم.":"Online exams and saved results to track progress.",
     "متابعة المستوى":"Progress Tracking","تقارير أداء توضّح نقاط القوة والموضوعات التي تحتاج مراجعة.":"Progress reports highlighting strengths and topics to review.",
     "قريبًا":"Coming soon","ابدأ الآن":"Start now",
-    "تقدر تسجّل حساب وتدخل وتشوف دروس صفّك. الامتحانات وحفظ الدرجات هيتضافوا قريبًا.":"You can create an account, sign in and watch your grade's lessons. Exams and saved grades are coming soon.",
+    "تقدر تسجّل دخولك وتشوف دروس صفّك وتحل الامتحانات المنشورة وتتابع درجاتك.":"Sign in to view your grade's lessons, take published exams, and track your results.",
     "اختار صفّك وابدأ. كورسات صفّك بتظهر لك بعد تسجيل الدخول.":"Pick your grade and start. Your grade's courses appear after you sign in.",
     "أولى ثانوي":"Grade 10","تانية ثانوي":"Grade 11","تالتة ثانوي":"Grade 12",
     "أساس قوي في القواعد والقراءة والكتابة.":"Build a strong foundation in grammar, reading, and writing.",
@@ -572,7 +617,10 @@ var CONFIG = {
     "تسجيل الدخول":"Sign In","حساب جديد":"Create Account","البريد الإلكتروني":"Email Address","كلمة المرور":"Password","8 أحرف على الأقل":"At least 8 characters",
     "دخول":"Sign In","نسيت كلمة المرور؟":"Forgot password?","الاسم بالكامل":"Full Name","اسم الطالب":"Student name","الصف الدراسي":"Grade",
     "اختر الصف":"Choose your grade","أولى ثانوي":"Grade 10","تانية ثانوي":"Grade 11","تالتة ثانوي":"Grade 12",
-    "إنشاء الحساب":"Create Account","أهلًا بك":"Welcome","حسابك جاهز.":"Your account is ready.","تسجيل الخروج":"Sign Out"
+    "إنشاء الحساب":"Create Account","أهلًا بك":"Welcome","حسابك جاهز.":"Your account is ready.","تسجيل الخروج":"Sign Out",
+    "امتحانات صفك":"Exams for Your Grade","اختر امتحانًا منشورًا لصفك وابدأ الحل.":"Choose a published exam for your grade and begin.","نتايجي":"My Results",
+    "إنشاء امتحان":"Create an Exam","اختر الصف":"Choose your grade","عنوان الامتحان":"Exam title","وصف مختصر (اختياري)":"Short description (optional)","نشر الامتحان للطلاب":"Publish exam for students",
+    "إضافة سؤال وإجابته الصحيحة":"Add a Question and Correct Answer","اختر الامتحان":"Choose an exam","نص السؤال":"Question text","اكتب كل اختيار في سطر مستقل (اختياران على الأقل)":"Enter each option on a separate line (at least two options)","اختيار 1":"Option 1\nOption 2\nOption 3","رقم الإجابة الصحيحة كما تظهر للطالب (يبدأ من 1)":"Correct answer number as shown to the student (starts at 1)","إضافة السؤال":"Add Question"
   };
   var enToAr = {};
   Object.keys(arToEn).forEach(function (key) { enToAr[arToEn[key]] = key; });
@@ -913,9 +961,210 @@ var CONFIG = {
   const admList = document.getElementById("adm-list");
   const admSelect = document.getElementById("adm-course-select");
   const GRADES = { grade10: "أولى ثانوي", grade11: "تانية ثانوي", grade12: "تالتة ثانوي" };
+  const examAdminList = document.getElementById("exam-admin-list");
+  const examAdminSelect = document.getElementById("adm-exam-select");
+  const studentExams = document.getElementById("student-exams");
+  const examList = document.getElementById("exam-list");
+  const examPlayer = document.getElementById("exam-player");
+  const examResults = document.getElementById("exam-results");
+  const examResultsList = document.getElementById("exam-results-list");
+  let studentGrade = null;
+  let examTitleById = {};
+  function t(ar, en) { return document.documentElement.lang === "en" ? en : ar; }
   function admSay(t, type) { admMsg.textContent = t; admMsg.className = "auth-message" + (type ? " " + type : ""); }
-  function mk(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+  function mk(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined && text !== null) e.textContent = text; return e; }
   function admBtn(label, cls, fn) { const b = mk("button", cls, label); b.type = "button"; b.addEventListener("click", fn); return b; }
+
+  async function loadStudentExams(grade) {
+    studentGrade = grade || null;
+    studentExams.hidden = !studentGrade;
+    examPlayer.hidden = true;
+    if (!studentGrade) return;
+    examList.textContent = "";
+    const loading = mk("p", "exam-muted", t("جارٍ تحميل الامتحانات...", "Loading exams..."));
+    examList.appendChild(loading);
+    const { data: exams, error } = await client.from("exams")
+      .select("id, grade, title, description, position")
+      .eq("published", true).eq("grade", studentGrade).order("position");
+    examList.textContent = "";
+    if (error) {
+      examList.appendChild(mk("p", "exam-muted", t("تعذر تحميل الامتحانات. حاول مرة أخرى بعد قليل.", "Could not load exams. Please try again shortly.")));
+      return;
+    }
+    examTitleById = {};
+    (exams || []).forEach(function (exam) {
+      examTitleById[exam.id] = exam.title;
+      const card = mk("article", "exam-card");
+      card.appendChild(mk("h5", "", exam.title));
+      if (exam.description) card.appendChild(mk("p", "", exam.description));
+      const start = mk("button", "btn", t("ابدأ الامتحان", "Start exam"));
+      start.type = "button";
+      start.addEventListener("click", function () { startExam(exam); });
+      card.appendChild(start);
+      examList.appendChild(card);
+    });
+    if (!exams || !exams.length) examList.appendChild(mk("p", "exam-muted", t("لا توجد امتحانات منشورة لصفك حاليًا.", "There are no published exams for your grade yet.")));
+    await loadExamResults();
+  }
+
+  async function startExam(exam) {
+    examPlayer.hidden = false;
+    examPlayer.textContent = "";
+    examList.hidden = true;
+    const loading = mk("p", "exam-muted", t("جارٍ تحميل الأسئلة...", "Loading questions..."));
+    examPlayer.appendChild(loading);
+    const { data: questions, error } = await client.from("exam_questions")
+      .select("id, position, question, options")
+      .eq("exam_id", exam.id).order("position");
+    examPlayer.textContent = "";
+    if (error || !questions || !questions.length) {
+      examPlayer.appendChild(mk("p", "exam-muted", t("تعذر تحميل أسئلة هذا الامتحان.", "Could not load this exam's questions.")));
+      examPlayer.appendChild(admBtn(t("رجوع للامتحانات", "Back to exams"), "", function () { examPlayer.hidden = true; examList.hidden = false; }));
+      return;
+    }
+    const safeQuestions = questions.filter(function (q) { return Array.isArray(q.options) && q.options.length >= 2; });
+    if (safeQuestions.length !== questions.length) {
+      examPlayer.appendChild(mk("p", "exam-muted", t("بعض الأسئلة غير مكتملة. أبلغ المدرس قبل بدء الامتحان.", "Some questions are incomplete. Please contact your teacher before taking this exam.")));
+      examPlayer.appendChild(admBtn(t("رجوع للامتحانات", "Back to exams"), "", function () { examPlayer.hidden = true; examList.hidden = false; }));
+      return;
+    }
+    const form = document.createElement("form");
+    form.className = "exam-form";
+    form.appendChild(mk("h5", "", exam.title));
+    form.appendChild(mk("p", "exam-progress", t("عدد الأسئلة: ", "Questions: ") + safeQuestions.length));
+    safeQuestions.forEach(function (q, index) {
+      const field = document.createElement("fieldset");
+      field.className = "exam-question";
+      const legend = document.createElement("legend");
+      legend.textContent = (index + 1) + ". " + q.question;
+      field.appendChild(legend);
+      q.options.forEach(function (option, choiceIndex) {
+        const label = mk("label", "exam-choice");
+        const radio = document.createElement("input");
+        radio.type = "radio"; radio.name = "question-" + q.id; radio.value = String(choiceIndex); radio.required = true;
+        label.append(radio, mk("span", "", String(option)));
+        field.appendChild(label);
+      });
+      form.appendChild(field);
+    });
+    const controls = mk("div", "exam-controls");
+    const submit = mk("button", "btn", t("تسليم الامتحان", "Submit exam"));
+    submit.type = "submit";
+    const cancel = admBtn(t("إلغاء", "Cancel"), "", function () { examPlayer.hidden = true; examList.hidden = false; });
+    controls.append(submit, cancel);
+    form.appendChild(controls);
+    const status = mk("p", "auth-message"); status.setAttribute("role", "status"); status.setAttribute("aria-live", "polite");
+    form.appendChild(status);
+    form.addEventListener("submit", async function (event) {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+      submit.disabled = true;
+      status.textContent = t("جارٍ تصحيح إجاباتك وحفظ النتيجة...", "Grading your answers and saving the result...");
+      const answers = safeQuestions.map(function (q) {
+        const selected = form.querySelector('input[name="question-' + q.id + '"]:checked');
+        return { question_id: q.id, selected_index: Number(selected.value) };
+      });
+      const { data, error } = await client.rpc("submit_exam", { p_exam_id: exam.id, p_answers: answers });
+      if (error) {
+        submit.disabled = false;
+        status.textContent = t("تعذر تسليم الامتحان: ", "Could not submit the exam: ") + error.message;
+        status.classList.add("error");
+        return;
+      }
+      const result = Array.isArray(data) ? data[0] : data;
+      if (!result) {
+        status.textContent = t("تم التسليم، لكن تعذر عرض النتيجة الآن.", "Submitted, but the result could not be displayed yet.");
+        return;
+      }
+      const output = mk("div", "exam-result");
+      output.appendChild(mk("strong", "", t("نتيجتك: ", "Your score: ") + result.score + " / " + result.total));
+      form.replaceWith(output);
+      await loadExamResults();
+    });
+    examPlayer.appendChild(form);
+  }
+
+  async function loadExamResults() {
+    if (!studentGrade) return;
+    const { data, error } = await client.from("exam_results")
+      .select("id, exam_id, score, total, created_at").order("created_at", { ascending: false }).limit(10);
+    examResults.hidden = false;
+    examResultsList.textContent = "";
+    if (error) {
+      examResultsList.appendChild(mk("p", "exam-muted", t("تعذر تحميل نتائجك.", "Could not load your results.")));
+      return;
+    }
+    if (!data || !data.length) {
+      examResultsList.appendChild(mk("p", "exam-muted", t("لم تسلّم أي امتحان بعد.", "You have not submitted an exam yet.")));
+      return;
+    }
+    data.forEach(function (r) {
+      const card = mk("article", "exam-card");
+      card.appendChild(mk("strong", "", examTitleById[r.exam_id] || t("امتحان", "Exam")));
+      const when = new Date(r.created_at).toLocaleDateString(document.documentElement.lang === "en" ? "en" : "ar-EG");
+      card.appendChild(mk("p", "", t("الدرجة: ", "Score: ") + r.score + " / " + r.total + " · " + when));
+      examResultsList.appendChild(card);
+    });
+  }
+
+  async function refreshAdminExams() {
+    const { data: exams, error } = await client.from("exams").select("id, grade, title, published, position").order("grade").order("position");
+    if (error) { examAdminList.textContent = t("تعذر تحميل الامتحانات.", "Could not load exams."); return; }
+    const first = mk("option", "", t("اختر الامتحان", "Choose an exam")); first.value = "";
+    examAdminSelect.textContent = ""; examAdminSelect.appendChild(first);
+    examAdminList.textContent = "";
+    (exams || []).forEach(function (exam) {
+      const option = mk("option", "", (GRADES[exam.grade] || exam.grade) + " — " + exam.title);
+      option.value = exam.id; examAdminSelect.appendChild(option);
+      const card = mk("article", "exam-admin-card");
+      const row = mk("div", "adm-row");
+      row.append(mk("strong", "", exam.title), mk("span", "adm-tag", GRADES[exam.grade] || exam.grade), mk("span", "adm-tag", exam.published ? t("منشور", "Published") : t("مخفي", "Hidden")));
+      row.appendChild(admBtn(exam.published ? t("إخفاء", "Unpublish") : t("نشر", "Publish"), "", async function () {
+        const { error: updateError } = await client.from("exams").update({ published: !exam.published }).eq("id", exam.id);
+        if (updateError) admSay(t("تعذر تحديث حالة الامتحان: ", "Could not update exam: ") + updateError.message, "error");
+        else { admSay(t("تم تحديث حالة الامتحان.", "Exam status updated."), "success"); refreshAdminExams(); }
+      }));
+      card.appendChild(row); examAdminList.appendChild(card);
+    });
+    if (!exams || !exams.length) examAdminList.appendChild(mk("p", "exam-muted", t("لم تُنشئ امتحانات بعد.", "No exams created yet.")));
+  }
+
+  document.getElementById("exam-form").addEventListener("submit", async function (event) {
+    event.preventDefault();
+    const form = event.target, values = new FormData(form);
+    admSay(t("جارٍ إنشاء الامتحان...", "Creating exam..."));
+    const { error } = await client.from("exams").insert({
+      grade: values.get("grade"), title: String(values.get("title")).trim(),
+      description: String(values.get("description") || "").trim(),
+      published: form.elements.published.checked, position: Math.floor(Date.now() / 1000)
+    });
+    if (error) return admSay(t("تعذر إنشاء الامتحان: ", "Could not create exam: ") + error.message, "error");
+    form.reset(); admSay(t("تم إنشاء الامتحان. أضف أسئلته من النموذج التالي.", "Exam created. Add its questions using the form below."), "success");
+    await refreshAdminExams();
+  });
+
+  document.getElementById("exam-question-form").addEventListener("submit", async function (event) {
+    event.preventDefault();
+    const form = event.target, values = new FormData(form);
+    const options = String(values.get("options")).split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean);
+    const correctIndex = Number(values.get("correct_index")) - 1;
+    if (options.length < 2 || correctIndex < 0 || correctIndex >= options.length) {
+      return admSay(t("تأكد من وجود اختيارين على الأقل وأن رقم الإجابة الصحيحة يقع ضمنها.", "Enter at least two options and a correct-answer number within that range."), "error");
+    }
+    const examId = String(values.get("exam_id"));
+    const { data: inserted, error } = await client.from("exam_questions").insert({
+      exam_id: examId, question: String(values.get("question")).trim(), options: options, position: Math.floor(Date.now() / 1000)
+    }).select("id").single();
+    if (error) return admSay(t("تعذر إضافة السؤال: ", "Could not add question: ") + error.message, "error");
+    const { error: answerError } = await client.from("exam_answers").insert({ question_id: inserted.id, correct_index: correctIndex });
+    if (answerError) {
+      await client.from("exam_questions").delete().eq("id", inserted.id);
+      return admSay(t("لم تُحفظ الإجابة الصحيحة، وتم التراجع عن السؤال: ", "Could not save the correct answer; the question was rolled back: ") + answerError.message, "error");
+    }
+    const keepExam = examId;
+    form.reset(); form.elements.exam_id.value = keepExam; form.elements.correct_index.value = "1";
+    admSay(t("تمت إضافة السؤال والإجابة الصحيحة.", "Question and correct answer added."), "success");
+  });
 
   async function refreshAdmin() {
     const { data: courses, error } = await client.from("courses").select("id, grade, title, published").order("grade").order("position");
@@ -952,6 +1201,7 @@ var CONFIG = {
     if (!data) return;
     adminPanel.hidden = false;
     refreshAdmin();
+    refreshAdminExams();
   }
 
   document.getElementById("course-form").addEventListener("submit", async function (e) {
@@ -1004,6 +1254,7 @@ var CONFIG = {
       "الموبايل: " + userPhone(user) + (data.grade ? " — الصف: " + (grades[data.grade] || data.grade) : "");
     say("تم تسجيل الدخول بنجاح.", "success");
     loadCourses();
+    loadStudentExams(data.grade);
     loadAdmin(user);
   }
 
