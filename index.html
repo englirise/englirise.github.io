@@ -282,6 +282,21 @@ footer .wrap>div:last-child{border-top:1px solid var(--edge);padding-top:16px;fo
 .overall{border:1px solid var(--edge);border-radius:16px;padding:12px;font-size:14px}
 #lesson-done{margin-top:10px}
 
+.weekly-plan{display:grid;gap:12px;margin-top:18px;padding:16px;border:1px solid var(--edge);border-radius:18px;background:var(--panel)}
+.weekly-plan h4,.weekly-plan h5{margin:0}
+.weekly-summary{display:flex;gap:10px;flex-wrap:wrap}
+.weekly-stat{flex:1 1 125px;padding:12px;border:1px solid var(--edge);border-radius:13px;background:var(--bg)}
+.weekly-stat b{display:block;font-size:20px;color:var(--cyan)}
+.weekly-stat span{font-size:12px;color:var(--muted)}
+.weekly-group{display:grid;gap:8px;margin-top:5px}
+.weekly-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border:1px solid var(--edge);border-radius:12px;background:var(--bg)}
+.weekly-item-main{display:grid;gap:3px}
+.weekly-item[role="button"]{cursor:pointer}
+.weekly-item small{color:var(--muted)}
+.weekly-badge{white-space:nowrap;font-size:12px;color:var(--cyan)}
+.weekly-badge.late{color:#e58b8b}
+.weekly-empty{color:var(--muted);font-size:14px}
+@media(max-width:600px){.weekly-plan{padding:12px}.weekly-item{align-items:flex-start;flex-direction:column}.weekly-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
 .exam-area{display:grid;gap:14px;margin-top:18px;padding:16px;border:1px solid var(--edge);border-radius:18px;background:var(--panel)}
 .exam-area h4,.exam-area h5{margin:0}
 .exam-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
@@ -430,6 +445,12 @@ footer .wrap>div:last-child{border-top:1px solid var(--edge);padding-top:16px;fo
         <div class="lesson-player" id="lesson-player" hidden></div>
         <button class="btn" id="lesson-done" type="button" hidden><span></span></button>
         <div id="courses-list"></div>
+        <section class="weekly-plan" id="weekly-plan" aria-labelledby="weekly-plan-title" hidden>
+          <h4 id="weekly-plan-title">خطتك الأسبوعية</h4>
+          <p class="exam-muted" id="weekly-plan-note">تابع دروس الأسبوع وابدأ بالمهام المتأخرة أولًا.</p>
+          <div id="weekly-plan-summary" class="weekly-summary"></div>
+          <div id="weekly-plan-list" class="weekly-group"></div>
+        </section>
         <section class="exam-area" id="student-exams" aria-labelledby="student-exams-title" hidden>
           <h4 id="student-exams-title">امتحانات صفك</h4>
           <p class="exam-muted" id="exam-list-note">اختر امتحانًا منشورًا لصفك وابدأ الحل.</p>
@@ -470,6 +491,15 @@ footer .wrap>div:last-child{border-top:1px solid var(--edge);padding-top:16px;fo
           <input id="exam-correct-index" name="correct_index" type="number" min="1" step="1" required value="1">
           <button class="btn" type="submit"><span>إضافة السؤال</span></button></form>
         <div id="exam-admin-list" class="exam-admin-list"></div>
+        <form id="weekly-plan-form" class="adm-form"><b>إضافة درس إلى الخطة الأسبوعية</b>
+          <select name="grade" id="weekly-grade" required><option value="">اختر الصف</option><option value="grade10">أولى ثانوي</option><option value="grade11">تانية ثانوي</option><option value="grade12">تالتة ثانوي</option></select>
+          <select name="course_id" id="weekly-course" required><option value="">اختر الكورس</option></select>
+          <select name="lesson_id" id="weekly-lesson" required><option value="">اختر الدرس</option></select>
+          <label for="weekly-date">بداية الأسبوع (السبت)</label><input id="weekly-date" name="week_start" type="date" required>
+          <label for="weekly-position">ترتيب الدرس في الأسبوع</label>
+          <input id="weekly-position" name="position" type="number" min="0" step="1" value="0">
+          <button class="btn" type="submit"><span>إضافة للخطة</span></button></form>
+        <div id="weekly-admin-list" class="exam-admin-list"></div>
         <div id="adm-list"></div>
         <p class="auth-message" id="adm-msg"></p>
       </div>
@@ -620,7 +650,8 @@ var CONFIG = {
     "إنشاء الحساب":"Create Account","أهلًا بك":"Welcome","حسابك جاهز.":"Your account is ready.","تسجيل الخروج":"Sign Out",
     "امتحانات صفك":"Exams for Your Grade","اختر امتحانًا منشورًا لصفك وابدأ الحل.":"Choose a published exam for your grade and begin.","نتايجي":"My Results",
     "إنشاء امتحان":"Create an Exam","اختر الصف":"Choose your grade","عنوان الامتحان":"Exam title","وصف مختصر (اختياري)":"Short description (optional)","نشر الامتحان للطلاب":"Publish exam for students",
-    "إضافة سؤال وإجابته الصحيحة":"Add a Question and Correct Answer","اختر الامتحان":"Choose an exam","نص السؤال":"Question text","اكتب كل اختيار في سطر مستقل (اختياران على الأقل)":"Enter each option on a separate line (at least two options)","اختيار 1":"Option 1\nOption 2\nOption 3","رقم الإجابة الصحيحة كما تظهر للطالب (يبدأ من 1)":"Correct answer number as shown to the student (starts at 1)","إضافة السؤال":"Add Question"
+    "إضافة سؤال وإجابته الصحيحة":"Add a Question and Correct Answer","اختر الامتحان":"Choose an exam","نص السؤال":"Question text","اكتب كل اختيار في سطر مستقل (اختياران على الأقل)":"Enter each option on a separate line (at least two options)","اختيار 1":"Option 1\nOption 2\nOption 3","رقم الإجابة الصحيحة كما تظهر للطالب (يبدأ من 1)":"Correct answer number as shown to the student (starts at 1)","إضافة السؤال":"Add Question",
+    "خطتك الأسبوعية":"Your Weekly Plan","تابع دروس الأسبوع وابدأ بالمهام المتأخرة أولًا.":"Track this week's lessons and start with overdue tasks first.","إضافة درس إلى الخطة الأسبوعية":"Add a Lesson to the Weekly Plan","اختر الصف":"Choose your grade","أولى ثانوي":"Grade 10","تانية ثانوي":"Grade 11","تالتة ثانوي":"Grade 12","اختر الكورس":"Choose a course","اختر الدرس":"Choose a lesson","بداية الأسبوع (السبت)":"Week starts (Saturday)","ترتيب الدرس في الأسبوع":"Lesson order this week","إضافة للخطة":"Add to Plan"
   };
   var enToAr = {};
   Object.keys(arToEn).forEach(function (key) { enToAr[arToEn[key]] = key; });
@@ -859,6 +890,10 @@ var CONFIG = {
   let lessonRefs = [], courseRefs = [];
   const doneBtn = document.getElementById("lesson-done");
   const overall = document.getElementById("overall");
+  const weeklyPlan = document.getElementById("weekly-plan");
+  const weeklyPlanList = document.getElementById("weekly-plan-list");
+  const weeklyPlanSummary = document.getElementById("weekly-plan-summary");
+  let weeklyPlanEntries = [];
 
   async function loadProgress() {
     const { data, error } = await client.from("lesson_progress").select("lesson_id");
@@ -886,6 +921,72 @@ var CONFIG = {
       doneBtn.hidden = !progressOK;
       doneBtn.firstChild.textContent = progress.has(current) ? "إلغاء علامة الإنجاز" : "✓ خلّصت الدرس";
     }
+    renderWeeklyPlan();
+  }
+
+  function localDateKey(d) {
+    return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+  }
+  function currentWeekStart() {
+    const d = new Date();
+    d.setHours(0,0,0,0);
+    d.setDate(d.getDate() - ((d.getDay()+1)%7));
+    return localDateKey(d);
+  }
+  function renderWeeklyPlan() {
+    if (!weeklyPlan || weeklyPlan.hidden) return;
+    weeklyPlanList.textContent = "";
+    weeklyPlanSummary.textContent = "";
+    const weekStart = currentWeekStart();
+    const due = weeklyPlanEntries.filter(function (x) { return x.week_start <= weekStart; });
+    const open = due.filter(function (x) { return !progress.has(x.lesson_id); });
+    const late = open.filter(function (x) { return x.week_start < weekStart; });
+    const thisWeek = due.filter(function (x) { return x.week_start === weekStart; });
+    [[t("المتأخر", "Overdue"), late.length], [t("خطة الأسبوع", "This week"), thisWeek.length], [t("مكتمل", "Completed"), due.length-open.length]].forEach(function (pair) {
+      const stat = mk("div", "weekly-stat"); stat.append(mk("b", "", String(pair[1])), mk("span", "", pair[0])); weeklyPlanSummary.appendChild(stat);
+    });
+    if (!weeklyPlanEntries.length) {
+      weeklyPlanList.appendChild(mk("p", "weekly-empty", t("مفيش خطة منشورة لصفك حاليًا. هتظهر هنا أول ما المدرس يضيفها.", "No weekly plan is published for your grade yet. It will appear here when your teacher adds it.")));
+      return;
+    }
+    const sorted = weeklyPlanEntries.slice().sort(function (a,b) { return a.week_start.localeCompare(b.week_start) || a.position-b.position; });
+    const visible = sorted.filter(function (x) { return x.week_start <= weekStart; });
+    const upcoming = sorted.filter(function (x) { return x.week_start > weekStart; });
+    if (open.length) weeklyPlanList.appendChild(mk("h5", "", t("ابدأ بهذه الدروس", "Start with these lessons")));
+    visible.forEach(function (entry) {
+      const done = progress.has(entry.lesson_id), isLate = !done && entry.week_start < weekStart;
+      const row = mk("div", "weekly-item");
+      const main = mk("div", "weekly-item-main");
+      main.append(mk("strong", "", entry.title), mk("small", "", entry.course_title + " · " + new Date(entry.week_start+"T00:00:00").toLocaleDateString(document.documentElement.lang === "en" ? "en" : "ar-EG", {day:"numeric",month:"short"})));
+      const badge = mk("span", "weekly-badge" + (isLate ? " late" : ""), done ? t("مكتمل ✓", "Completed ✓") : (isLate ? t("متأخر · ابدأ به", "Overdue · Start here") : t("هذا الأسبوع", "This week")));
+      row.append(main,badge);
+      const lessonRef = lessonRefs.find(function (r) { return r.l.id === entry.lesson_id; });
+      if (!done && lessonRef) { row.tabIndex=0; row.setAttribute("role","button"); row.setAttribute("aria-label",t("افتح الدرس: ","Open lesson: ")+entry.title); row.addEventListener("click",function(){ lessonRef.btn.click(); }); row.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();lessonRef.btn.click();}}); }
+      weeklyPlanList.appendChild(row);
+    });
+    if (upcoming.length) {
+      weeklyPlanList.appendChild(mk("h5", "", t("الأسابيع القادمة", "Upcoming weeks")));
+      upcoming.forEach(function (entry) {
+        const row=mk("div","weekly-item"), main=mk("div","weekly-item-main");
+        main.append(mk("strong","",entry.title),mk("small","",entry.course_title+" · "+new Date(entry.week_start+"T00:00:00").toLocaleDateString(document.documentElement.lang === "en" ? "en" : "ar-EG",{day:"numeric",month:"short"})));
+        row.append(main,mk("span","weekly-badge",t("قادم", "Upcoming"))); weeklyPlanList.appendChild(row);
+      });
+    }
+    if (!open.length && visible.length) weeklyPlanList.prepend(mk("p","weekly-empty",t("ممتاز! أنهيت كل دروس الخطة حتى الآن.","Great work! You have completed all scheduled lessons so far.")));
+  }
+  async function loadStudentWeeklyPlan(grade) {
+    weeklyPlan.hidden = !grade;
+    if (!grade) return;
+    weeklyPlanList.textContent = ""; weeklyPlanList.appendChild(mk("p","weekly-empty",t("جارٍ تحميل الخطة...","Loading your plan...")));
+    const {data,error}=await client.from("weekly_lesson_plan").select("id, grade, lesson_id, week_start, position").eq("grade",grade).order("week_start").order("position");
+    if (error) { weeklyPlanEntries=[]; weeklyPlan.hidden=true; weeklyPlanList.textContent=""; return; }
+    weeklyPlanEntries=(data||[]).map(function (entry) {
+      const ref=lessonRefs.find(function (r) { return r.l.id===entry.lesson_id; });
+      if (!ref) return null;
+      const course=courseRefs.find(function (c) { return c.id===ref.l.course_id; });
+      return Object.assign({},entry,{title:ref.l.title,course_title:course ? course.title : t("الكورس","Course")});
+    }).filter(Boolean);
+    renderWeeklyPlan();
   }
 
   doneBtn.addEventListener("click", async function () {
@@ -949,7 +1050,7 @@ var CONFIG = {
         card.appendChild(b);
         ids.push(l.id); lessonRefs.push({ btn: b, l: l });
       });
-      courseRefs.push({ ids: ids, fill: fill, note: note, bar: bar });
+      courseRefs.push({ id: c.id, title: c.title, ids: ids, fill: fill, note: note, bar: bar });
       coursesList.appendChild(card);
     });
     paint();
@@ -961,6 +1062,7 @@ var CONFIG = {
   const admList = document.getElementById("adm-list");
   const admSelect = document.getElementById("adm-course-select");
   const GRADES = { grade10: "أولى ثانوي", grade11: "تانية ثانوي", grade12: "تالتة ثانوي" };
+  (function(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+((6-d.getDay()+7)%7));const field=document.getElementById("weekly-date");if(field)field.value=localDateKey(d);})();
   const examAdminList = document.getElementById("exam-admin-list");
   const examAdminSelect = document.getElementById("adm-exam-select");
   const studentExams = document.getElementById("student-exams");
@@ -968,6 +1070,12 @@ var CONFIG = {
   const examPlayer = document.getElementById("exam-player");
   const examResults = document.getElementById("exam-results");
   const examResultsList = document.getElementById("exam-results-list");
+  const weeklyForm = document.getElementById("weekly-plan-form");
+  const weeklyGradeSelect = document.getElementById("weekly-grade");
+  const weeklyCourseSelect = document.getElementById("weekly-course");
+  const weeklyLessonSelect = document.getElementById("weekly-lesson");
+  const weeklyAdminList = document.getElementById("weekly-admin-list");
+  let adminCourses = [], adminLessons = [];
   let studentGrade = null;
   let examTitleById = {};
   function t(ar, en) { return document.documentElement.lang === "en" ? en : ar; }
@@ -1170,6 +1278,8 @@ var CONFIG = {
     const { data: courses, error } = await client.from("courses").select("id, grade, title, published").order("grade").order("position");
     if (error) return admSay("تعذر تحميل الكورسات: " + error.message, "error");
     const { data: lessons } = await client.from("lessons").select("id, course_id, title, published").order("position");
+    adminCourses = courses || []; adminLessons = lessons || [];
+    updateWeeklyCourseChoices();
     admSelect.textContent = "";
     const first = mk("option", "", "اختر الكورس"); first.value = ""; admSelect.appendChild(first);
     admList.textContent = "";
@@ -1193,6 +1303,44 @@ var CONFIG = {
       admList.appendChild(box);
     });
   }
+  function updateWeeklyCourseChoices() {
+    const grade = weeklyGradeSelect.value;
+    weeklyCourseSelect.textContent = "";
+    const first = mk("option", "", t("اختر الكورس", "Choose a course")); first.value = ""; weeklyCourseSelect.appendChild(first);
+    adminCourses.filter(function(c){ return c.grade === grade; }).forEach(function(c){const o=mk("option","",c.title);o.value=c.id;weeklyCourseSelect.appendChild(o);});
+    updateWeeklyLessonChoices();
+  }
+  function updateWeeklyLessonChoices() {
+    weeklyLessonSelect.textContent = "";
+    const first=mk("option","",t("اختر الدرس", "Choose a lesson"));first.value="";weeklyLessonSelect.appendChild(first);
+    adminLessons.filter(function(l){return l.course_id===weeklyCourseSelect.value && l.published;}).forEach(function(l){const o=mk("option","",l.title);o.value=l.id;weeklyLessonSelect.appendChild(o);});
+  }
+  weeklyGradeSelect.addEventListener("change", updateWeeklyCourseChoices);
+  weeklyCourseSelect.addEventListener("change", updateWeeklyLessonChoices);
+
+  async function refreshWeeklyAdmin() {
+    const {data:items,error}=await client.from("weekly_lesson_plan").select("id, grade, lesson_id, week_start, position").order("week_start",{ascending:false}).order("position");
+    weeklyAdminList.textContent="";
+    if(error){weeklyAdminList.appendChild(mk("p","exam-muted",t("تعذر تحميل الخطة الأسبوعية. شغّل إعداد قاعدة البيانات أولًا.","Could not load the weekly plan. Apply the database setup first.")));return;}
+    const byId={};adminLessons.forEach(function(l){byId[l.id]=l;});
+    (items||[]).forEach(function(item){
+      const lesson=byId[item.lesson_id];
+      const row=mk("div","exam-admin-card"), line=mk("div","adm-row");
+      line.append(mk("strong","",lesson?lesson.title:t("درس محذوف","Deleted lesson")),mk("span","adm-tag",GRADES[item.grade]||item.grade),mk("span","adm-tag",item.week_start));
+      line.appendChild(admBtn(t("حذف من الخطة","Remove from plan"),"del",async function(){if(!confirm(t("تحذف هذا الدرس من الخطة الأسبوعية؟","Remove this lesson from the weekly plan?")))return;const {error:delError}=await client.from("weekly_lesson_plan").delete().eq("id",item.id);if(delError)admSay(t("تعذر الحذف: ","Could not delete: ")+delError.message,"error");else{admSay(t("تم حذف الدرس من الخطة.","Lesson removed from the plan."),"success");refreshWeeklyAdmin();}}));
+      row.appendChild(line);weeklyAdminList.appendChild(row);
+    });
+    if(!items||!items.length)weeklyAdminList.appendChild(mk("p","exam-muted",t("لم تضف دروسًا للخطة الأسبوعية بعد.","No lessons have been added to the weekly plan yet.")));
+  }
+  weeklyForm.addEventListener("submit",async function(event){
+    event.preventDefault();const values=new FormData(weeklyForm),grade=String(values.get("grade")),courseId=String(values.get("course_id")),lessonId=String(values.get("lesson_id")),weekStart=String(values.get("week_start"));
+    const lesson=adminLessons.find(function(l){return l.id===lessonId;});
+    if(!lesson||lesson.course_id!==courseId||!lesson.published)return admSay(t("اختر درسًا منشورًا من الكورس المحدد.","Choose a published lesson from the selected course."),"error");
+    admSay(t("جارٍ إضافة الدرس إلى الخطة...","Adding lesson to the plan..."));
+    const {error}=await client.from("weekly_lesson_plan").insert({grade:grade,lesson_id:lessonId,week_start:weekStart,position:Number(values.get("position")||0)});
+    if(error)return admSay(t("تعذر إضافة الدرس: ","Could not add lesson: ")+error.message,"error");
+    const keepGrade=grade;weeklyForm.reset();weeklyGradeSelect.value=keepGrade;updateWeeklyCourseChoices();admSay(t("تمت إضافة الدرس إلى الخطة الأسبوعية.","Lesson added to the weekly plan."),"success");refreshWeeklyAdmin();
+  });
   function afterChange() { refreshAdmin(); loadCourses(); }
 
   async function loadAdmin(user) {
@@ -1200,8 +1348,9 @@ var CONFIG = {
     const { data } = await client.from("admins").select("user_id").eq("user_id", user.id).maybeSingle();
     if (!data) return;
     adminPanel.hidden = false;
-    refreshAdmin();
+    await refreshAdmin();
     refreshAdminExams();
+    refreshWeeklyAdmin();
   }
 
   document.getElementById("course-form").addEventListener("submit", async function (e) {
@@ -1253,7 +1402,8 @@ var CONFIG = {
     document.getElementById("student-details").textContent =
       "الموبايل: " + userPhone(user) + (data.grade ? " — الصف: " + (grades[data.grade] || data.grade) : "");
     say("تم تسجيل الدخول بنجاح.", "success");
-    loadCourses();
+    await loadCourses();
+    loadStudentWeeklyPlan(data.grade);
     loadStudentExams(data.grade);
     loadAdmin(user);
   }
@@ -1364,6 +1514,7 @@ var CONFIG = {
     if (error) return say(error.message, "error");
     dashboard.hidden = true;
     myCourses.hidden = true; adminPanel.hidden = true;
+    weeklyPlan.hidden = true; weeklyPlanEntries = []; weeklyPlanList.textContent = "";
     document.querySelector(".auth-tabs").hidden = false;
     showTab("login");
     say("تم تسجيل الخروج.", "success");
@@ -1373,6 +1524,7 @@ var CONFIG = {
     if (event === "PASSWORD_RECOVERY") showRecovery();
     if (event === "SIGNED_OUT") {
       myCourses.hidden = true; adminPanel.hidden = true;
+      weeklyPlan.hidden = true; weeklyPlanEntries = []; weeklyPlanList.textContent = "";
       recoveryForm.hidden = true;
       dashboard.hidden = true;
       document.querySelector(".auth-tabs").hidden = false;
