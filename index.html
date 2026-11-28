@@ -437,20 +437,15 @@ footer .wrap>div:last-child{border-top:1px solid var(--edge);padding-top:16px;fo
 <section id="courses">
   <div class="wrap">
     <h2>الكورسات</h2>
-    <p class="sub">اختار صفّك، واستعرض الموضوعات المتاحة في خطّة الكورس.</p>
+    <p class="sub">اختار صفّك وابدأ. كورسات صفّك بتظهر لك بعد تسجيل الدخول.</p>
     <div class="grid">
       <article class="course">
         <div class="vis" aria-hidden="true"><b>1</b></div>
         <div class="cb">
           <h3>أولى ثانوي</h3>
           <p>أساس قوي في القواعد والقراءة والكتابة.</p>
-          <button class="btn tgl" aria-expanded="false" aria-controls="u1"><span>شوف الدروس</span></button> <a class="btn btn-outline" href="#student-hub"><span>ابدأ الآن</span></a>
-          <div class="units" id="u1">
-            <details open><summary>الوحدة 1: Present Tenses</summary><ul><li>المضارع البسيط <span class="soon">قريبًا</span></li><li>المضارع المستمر <span class="soon">قريبًا</span></li></ul></details>
-            <details><summary>الوحدة 2: Past Tenses</summary><ul><li>الماضي البسيط <span class="soon">قريبًا</span></li><li>الماضي المستمر <span class="soon">قريبًا</span></li></ul></details>
-            <details><summary>الوحدة 3: Reading</summary><ul><li>إزاي تجاوب أسئلة الفهم <span class="soon">قريبًا</span></li></ul></details>
-            <details><summary>الوحدة 4: Writing</summary><ul><li>كتابة فقرة مرتبة <span class="soon">قريبًا</span></li></ul></details>
-          </div>
+          <div class="pub-list" data-grade="grade10" aria-live="polite"></div>
+          <a class="btn go-grade" data-grade="grade10" href="#student-hub"><span>ابدأ الآن</span></a>
         </div>
       </article>
       <article class="course">
@@ -458,13 +453,8 @@ footer .wrap>div:last-child{border-top:1px solid var(--edge);padding-top:16px;fo
         <div class="cb">
           <h3>تانية ثانوي</h3>
           <p>قواعد متقدمة وكتابة بمستوى الامتحان.</p>
-          <button class="btn tgl" aria-expanded="false" aria-controls="u2"><span>شوف الدروس</span></button> <a class="btn btn-outline" href="#student-hub"><span>ابدأ الآن</span></a>
-          <div class="units" id="u2">
-            <details open><summary>الوحدة 1: Perfect Tenses</summary><ul><li>المضارع التام <span class="soon">قريبًا</span></li><li>الماضي التام <span class="soon">قريبًا</span></li></ul></details>
-            <details><summary>الوحدة 2: Conditionals</summary><ul><li>If Type 1, 2, 3 <span class="soon">قريبًا</span></li></ul></details>
-            <details><summary>الوحدة 3: Passive & Reported Speech</summary><ul><li>المبني للمجهول <span class="soon">قريبًا</span></li><li>الكلام المنقول <span class="soon">قريبًا</span></li></ul></details>
-            <details><summary>الوحدة 4: Writing</summary><ul><li>الإيميل والمقال والقصة <span class="soon">قريبًا</span></li></ul></details>
-          </div>
+          <div class="pub-list" data-grade="grade11" aria-live="polite"></div>
+          <a class="btn go-grade" data-grade="grade11" href="#student-hub"><span>ابدأ الآن</span></a>
         </div>
       </article>
       <article class="course">
@@ -472,13 +462,8 @@ footer .wrap>div:last-child{border-top:1px solid var(--edge);padding-top:16px;fo
         <div class="cb">
           <h3>تالتة ثانوي</h3>
           <p>مراجعة شاملة وتدريب مكثف على نظام الامتحان.</p>
-          <button class="btn tgl" aria-expanded="false" aria-controls="u3"><span>شوف الدروس</span></button> <a class="btn btn-outline" href="#student-hub"><span>ابدأ الآن</span></a>
-          <div class="units" id="u3">
-            <details open><summary>الوحدة 1: Tenses Review</summary><ul><li>مراجعة الأزمنة كلها <span class="soon">قريبًا</span></li></ul></details>
-            <details><summary>الوحدة 2: Modals & Conditionals</summary><ul><li>الأفعال الناقصة <span class="soon">قريبًا</span></li><li>If Type 1, 2, 3 <span class="soon">قريبًا</span></li></ul></details>
-            <details><summary>الوحدة 3: Reading & Translation</summary><ul><li>القطعة والترجمة <span class="soon">قريبًا</span></li></ul></details>
-            <details><summary>الوحدة 4: Writing</summary><ul><li>المقال والإيميل والقصة <span class="soon">قريبًا</span></li></ul></details>
-          </div>
+          <div class="pub-list" data-grade="grade12" aria-live="polite"></div>
+          <a class="btn go-grade" data-grade="grade12" href="#student-hub"><span>ابدأ الآن</span></a>
         </div>
       </article>
     </div>
@@ -503,7 +488,7 @@ footer .wrap>div:last-child{border-top:1px solid var(--edge);padding-top:16px;fo
     <p class="sub">أكتر الأسئلة اللي بتوصلنا.</p>
     <details open><summary>الكورسات دي لمين؟</summary><p>لطلاب أولى ثانوي وتانية ثانوي وتالتة ثانوي، بشرح مبسط وأمثلة من الامتحان.</p></details>
     <details><summary>إزاي أشترك؟</summary><p>كلمنا على واتساب وهنوضحلك الخطوات.</p></details>
-    <details><summary>الدروس نازلة كلها؟</summary><p>الخطة مبدئية، والدروس بتنزل تباعًا. أي درس عليه "قريبًا" لسه مانزلش.</p></details>
+    <details><summary>الدروس نازلة كلها؟</summary><p>الدروس بتنزل تباعًا. اللي نزل بيظهر لك في «كورساتي» بعد تسجيل الدخول.</p></details>
     <details><summary>سعر الكورس كام؟</summary><p>الأسعار هتتعلن مع فتح التسجيل. تقدر تسأل على واتساب.</p></details>
   </div>
 </section>
@@ -559,9 +544,9 @@ var CONFIG = {
     "الدروس والواجبات":"Lessons & Assignments","شرح منظم، ملفات مساعدة، وتدريبات بعد كل درس.":"Organized lessons, supporting materials, and practice after each lesson.",
     "الاختبارات والدرجات":"Tests & Grades","امتحانات إلكترونية ونتائج محفوظة لمتابعة التقدم.":"Online exams and saved results to track progress.",
     "متابعة المستوى":"Progress Tracking","تقارير أداء توضّح نقاط القوة والموضوعات التي تحتاج مراجعة.":"Progress reports highlighting strengths and topics to review.",
-    "قريبًا":"Coming soon",
+    "قريبًا":"Coming soon","ابدأ الآن":"Start now",
     "تقدر تسجّل حساب وتدخل وتشوف دروس صفّك. الامتحانات وحفظ الدرجات هيتضافوا قريبًا.":"You can create an account, sign in and watch your grade's lessons. Exams and saved grades are coming soon.",
-    "اختار صفّك، واستعرض الموضوعات المتاحة في خطّة الكورس.":"Choose your grade and explore the planned course topics.",
+    "اختار صفّك وابدأ. كورسات صفّك بتظهر لك بعد تسجيل الدخول.":"Pick your grade and start. Your grade's courses appear after you sign in.",
     "أولى ثانوي":"Grade 10","تانية ثانوي":"Grade 11","تالتة ثانوي":"Grade 12",
     "أساس قوي في القواعد والقراءة والكتابة.":"Build a strong foundation in grammar, reading, and writing.",
     "قواعد متقدمة وكتابة بمستوى الامتحان.":"Advanced grammar and exam-level writing.",
@@ -575,7 +560,7 @@ var CONFIG = {
     "أسئلة شائعة":"Frequently Asked Questions","أكتر الأسئلة اللي بتوصلنا.":"Answers to common questions.",
     "الكورسات دي لمين؟":"Who are these courses for?","لطلاب أولى ثانوي وتانية ثانوي وتالتة ثانوي، بشرح مبسط وأمثلة من الامتحان.":"For Grade 10, Grade 11, and Grade 12 students, with clear explanations and exam-style examples.",
     "إزاي أشترك؟":"How can I enroll?","كلمنا على واتساب وهنوضحلك الخطوات.":"Contact us on WhatsApp and we will guide you through the steps.",
-    "الدروس نازلة كلها؟":"Are all lessons available?","الخطة مبدئية، والدروس بتنزل تباعًا. أي درس عليه \"قريبًا\" لسه مانزلش.":"This is an initial course plan. Lessons will be added gradually. Any item marked “Coming soon” is not available yet.",
+    "الدروس نازلة كلها؟":"Are all lessons available?","الدروس بتنزل تباعًا. اللي نزل بيظهر لك في «كورساتي» بعد تسجيل الدخول.":"Lessons are added gradually. Whatever is available appears under “My Courses” after you sign in.",
     "سعر الكورس كام؟":"How much does the course cost?","الأسعار هتتعلن مع فتح التسجيل. تقدر تسأل على واتساب.":"Prices will be announced when enrollment opens. You can ask us on WhatsApp.",
     "ابدأ معانا":"Start with Us","للاستفسار عن الكورسات وطريقة الاشتراك، اختار وسيلة التواصل المناسبة.":"For course and enrollment inquiries, choose your preferred contact method.",
     "تابع Englirise على السوشيال ميديا":"Follow Englirise on Social Media",
@@ -811,7 +796,7 @@ var CONFIG = {
     return;
   }
 
-  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); window.__sb = client;
 
   function youtubeId(url) {
     const m = String(url).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/);
@@ -1164,7 +1149,53 @@ var CONFIG = {
     go(1);
   })();
 </script>
+<a id="wa-float" href="https://wa.me/201558582141?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B4%D8%AA%D8%B1%D9%83%20%D9%81%D9%8A%20%D9%83%D9%88%D8%B1%D8%B3%D8%A7%D8%AA%20Englirise" target="_blank" rel="noopener" aria-label="تواصل معنا على واتساب"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></a>
+<script>
+(function () {
+  var lists = document.querySelectorAll(".pub-list");
+  function en() { return document.documentElement.lang === "en"; }
+  function fill(by) {
+    Array.prototype.forEach.call(lists, function (box) {
+      var items = by[box.getAttribute("data-grade")] || [];
+      box.textContent = "";
+      if (!items.length) {
+        var p = document.createElement("p"); p.className = "none";
+        p.textContent = en() ? "Lessons are added gradually. Sign in to follow your grade." : "الدروس بتنزل تباعًا. سجّل دخولك وتابع صفّك.";
+        box.appendChild(p); return;
+      }
+      items.forEach(function (t) { var d = document.createElement("div"); d.className = "pl"; d.textContent = t; box.appendChild(d); });
+    });
+  }
+  async function load() {
+    var by = {};
+    try {
+      if (window.__sb) {
+        var r = await window.__sb.from("courses").select("grade, title").eq("published", true).order("position");
+        if (!r.error && r.data) r.data.forEach(function (c) { (by[c.grade] = by[c.grade] || []).push(c.title); });
+      }
+    } catch (e) {}
+    fill(by);
+  }
+  load();
+  if (window.__sb) window.__sb.auth.onAuthStateChange(function () { setTimeout(load, 0); });
+  Array.prototype.forEach.call(document.querySelectorAll(".go-grade"), function (a) {
+    a.addEventListener("click", function () {
+      var sel = document.getElementById("signup-grade"), dash = document.getElementById("student-dashboard"), tab = document.getElementById("show-signup");
+      if (sel && a.getAttribute("data-grade")) sel.value = a.getAttribute("data-grade");
+      if (tab && dash && dash.hidden) tab.click();
+    });
+  });
+})();
+</script>
 <style>
+#wa-float{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:55;width:56px;height:56px;border-radius:50%;background:#25D366;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(0,0,0,.35);transition:transform .15s}
+#wa-float:active{transform:scale(.94)}
+#wa-float svg{width:30px;height:30px;fill:#fff}
+body:has(#pwa-tip.show) #wa-float{bottom:calc(env(safe-area-inset-bottom,0px) + 92px)}
+.pub-list{margin:12px 0 14px;display:grid;gap:8px}
+.pub-list .pl{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--edge);border-radius:12px;padding:8px 12px;font-size:14px;line-height:1.6}
+.pub-list .pl::before{content:"\25B6";color:var(--cyan);font-size:11px}
+.pub-list .none{color:var(--muted);font-size:14px;margin:0}
 #pwa-tip{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:60;max-width:460px;margin:0 auto;display:none;align-items:center;gap:10px;background:var(--panel);color:var(--ink);border:1px solid var(--edge);border-radius:18px;padding:10px 14px;box-shadow:0 12px 30px rgba(0,0,0,.35);font-size:14px;line-height:1.6}
 #pwa-tip.show{display:flex}
 #pwa-tip span{flex:1}
