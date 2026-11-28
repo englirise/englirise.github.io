@@ -7,6 +7,12 @@
 <meta name="description" content="منصة Englirise مع أ/ كريم فراج: شرح مبسط وتدريبات وامتحانات في اللغة الإنجليزية لأولى ثانوي وتانية ثانوي وتالتة ثانوي.">
 <meta name="keywords" content="كريم فراج, Englirise, انجليزي ثانوية عامة, انجليزي تالتة ثانوي, انجليزي تانية ثانوي, انجليزي اولى ثانوي, مدرس انجليزي">
 <meta name="theme-color" content="#050C14">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Englirise">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ar_EG">
 <meta property="og:site_name" content="Englirise">
@@ -1157,6 +1163,51 @@ var CONFIG = {
     f.addEventListener("reset", function () { go(1); });
     go(1);
   })();
+</script>
+<style>
+#pwa-tip{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:60;max-width:460px;margin:0 auto;display:none;align-items:center;gap:10px;background:var(--panel);color:var(--ink);border:1px solid var(--edge);border-radius:18px;padding:10px 14px;box-shadow:0 12px 30px rgba(0,0,0,.35);font-size:14px;line-height:1.6}
+#pwa-tip.show{display:flex}
+#pwa-tip span{flex:1}
+#pwa-tip button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:8px 14px}
+#pwa-install{background:var(--cyan);color:var(--onc);font-weight:700}
+#pwa-close{background:transparent;color:var(--muted);font-size:18px;padding:4px 8px!important}
+</style>
+<div id="pwa-tip" role="status" dir="rtl"><span id="pwa-msg"></span><button type="button" id="pwa-install" hidden>تثبيت</button><button type="button" id="pwa-close" aria-label="إغلاق">✕</button></div>
+<script>
+(function () {
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+    window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
+  }
+  var standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  if (standalone) return;
+  var tip = document.getElementById("pwa-tip"), msg = document.getElementById("pwa-msg");
+  var btn = document.getElementById("pwa-install"), closeBtn = document.getElementById("pwa-close");
+  var KEY = "englirise_pwa_hint_closed", deferred = null;
+  function closed() { try { return localStorage.getItem(KEY) === "1"; } catch (e) { return false; } }
+  function remember() { try { localStorage.setItem(KEY, "1"); } catch (e) {} }
+  closeBtn.addEventListener("click", function () { tip.classList.remove("show"); remember(); });
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    deferred = e;
+    if (closed()) return;
+    msg.textContent = "ثبّت Englirise على موبايلك كأنه تطبيق";
+    btn.hidden = false;
+    tip.classList.add("show");
+  });
+  btn.addEventListener("click", function () {
+    if (!deferred) return;
+    deferred.prompt();
+    deferred.userChoice.then(function () { deferred = null; tip.classList.remove("show"); remember(); });
+  });
+  window.addEventListener("appinstalled", function () { tip.classList.remove("show"); remember(); });
+  var ua = navigator.userAgent || "";
+  var isIOS = /iPhone|iPad|iPod/.test(ua) && !window.MSStream;
+  var isSafari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+  if (isIOS && isSafari && !closed()) {
+    msg.textContent = "للتثبيت: دوس زرار المشاركة ثم «إضافة إلى الشاشة الرئيسية»";
+    setTimeout(function () { tip.classList.add("show"); }, 2500);
+  }
+})();
 </script>
 </body>
 </html>
