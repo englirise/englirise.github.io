@@ -329,6 +329,15 @@ footer .wrap>div:last-child{border-top:1px solid var(--edge);padding-top:16px;fo
 :root[data-theme="light"] .weekly-overdue-icon,:root[data-theme="light"] .weekly-overdue-copy strong,:root[data-theme="light"] .weekly-overdue-count{color:#b42336}
 @media(max-width:600px){.weekly-overdue-reminder{grid-template-columns:auto minmax(0,1fr) auto;gap:9px;padding:11px}.weekly-overdue-action{grid-column:1/-1;width:100%;padding:9px 12px}}
 @media(max-width:380px){.weekly-overdue-reminder{gap:7px;padding:9px}.weekly-overdue-icon{width:32px;height:32px}.weekly-overdue-copy strong{font-size:13px}}
+.weekly-overdue-celebration{display:flex;align-items:center;gap:11px;padding:13px;border:1px solid rgba(53,201,149,.35);border-radius:16px;background:linear-gradient(110deg,rgba(53,201,149,.12),var(--bg) 72%);animation:weekly-celebrate .65s cubic-bezier(.2,.8,.2,1) both}
+.weekly-overdue-celebration[hidden]{display:none}
+.weekly-celebration-icon{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:12px;background:rgba(53,201,149,.15);color:#35c995;font-size:19px;font-weight:800}
+.weekly-overdue-celebration strong{font-size:14px;line-height:1.55}
+.weekly-celebration-spark{margin-inline-start:auto;color:var(--cyan);font-size:20px;animation:weekly-sparkle .8s ease-in-out 2}
+:root[data-theme="light"] .weekly-celebration-icon{color:#087f5b}
+@keyframes weekly-celebrate{0%{opacity:0;transform:translateY(7px) scale(.97)}65%{opacity:1;transform:translateY(-2px) scale(1.02)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes weekly-sparkle{0%,100%{transform:scale(.8) rotate(-12deg);opacity:.65}50%{transform:scale(1.2) rotate(12deg);opacity:1}}
+@media(prefers-reduced-motion:reduce){.weekly-overdue-celebration,.weekly-celebration-spark{animation:none}}
 @media(max-width:600px){.weekly-plan{gap:12px;padding:14px;border-radius:19px}.weekly-plan-heading{gap:9px}.weekly-plan-icon{width:38px;height:38px;border-radius:13px}.weekly-plan h4{font-size:17px}.weekly-plan-note{font-size:12px}.weekly-progress{padding:10px 11px}.weekly-summary{gap:7px}.weekly-stat{padding:9px 5px;border-radius:13px}.weekly-stat b{font-size:19px}.weekly-stat span{font-size:10px}.weekly-item{grid-template-columns:minmax(0,1fr) auto;gap:9px;min-height:60px;padding:11px;border-radius:14px}.weekly-badge{min-width:62px;max-width:82px;padding:6px 7px;font-size:10px}}
 @media(max-width:380px){.weekly-plan{padding:12px}.weekly-plan-heading{gap:8px}.weekly-plan-icon{width:34px;height:34px;font-size:17px}.weekly-plan h4{font-size:16px}.weekly-plan-note{font-size:11px}.weekly-summary{gap:5px}.weekly-stat{padding:8px 3px}.weekly-stat span{font-size:9px}.weekly-item{gap:7px;padding:10px}.weekly-badge{min-width:56px;max-width:72px;font-size:9px}}
 @media(prefers-reduced-motion:reduce){.weekly-progress-track span,.weekly-item{transition:none}}
@@ -496,6 +505,11 @@ footer .wrap>div:last-child{border-top:1px solid var(--edge);padding-top:16px;fo
               <p>ابدأ بالأقدم، وسيختفي التنبيه بعد إتمامها.</p>
             </div>
             <button class="btn btn-outline weekly-overdue-action" id="weekly-overdue-action" type="button"><span>ابدأ بأقدم درس</span></button>
+          </div>
+          <div class="weekly-overdue-celebration" id="weekly-overdue-celebration" hidden role="status" aria-live="polite" aria-atomic="true">
+            <span class="weekly-celebration-icon" aria-hidden="true">✓</span>
+            <strong>أحسنت! أنهيت كل الدروس المتأخرة.</strong>
+            <span class="weekly-celebration-spark" aria-hidden="true">✦ ✧</span>
           </div>
           <div class="weekly-progress">
             <div class="weekly-progress-meta"><span>إنجاز الخطة حتى الآن</span><strong id="weekly-progress-value">0%</strong></div>
@@ -711,6 +725,7 @@ var CONFIG = {
   arToEn["دروس متأخرة في خطتك"] = "overdue lessons in your plan";
   arToEn["ابدأ بالأقدم، وسيختفي التنبيه بعد إتمامها."] = "Start with the oldest lesson; this reminder clears once they're complete.";
   arToEn["ابدأ بأقدم درس"] = "Start oldest lesson";
+  arToEn["أحسنت! أنهيت كل الدروس المتأخرة."] = "Great job! You finished all your overdue lessons.";
   var enToAr = {};
   Object.keys(arToEn).forEach(function (key) { enToAr[arToEn[key]] = key; });
   function translatePage(lang) {
@@ -956,8 +971,10 @@ var CONFIG = {
   const weeklyOverdueReminder = document.getElementById("weekly-overdue-reminder");
   const weeklyOverdueCount = document.getElementById("weekly-overdue-count");
   const weeklyOverdueAction = document.getElementById("weekly-overdue-action");
+  const weeklyOverdueCelebration = document.getElementById("weekly-overdue-celebration");
   let weeklyPlanEntries = [];
   let overdueLessonTarget = null;
+  let previousOverdueCount = null;
 
   if (weeklyOverdueAction) weeklyOverdueAction.addEventListener("click", function () {
     const lessonRef = lessonRefs.find(function (r) { return r.l.id === overdueLessonTarget; });
@@ -1013,11 +1030,17 @@ var CONFIG = {
     const oldestLate = late.slice().sort(function (a,b) { return a.week_start.localeCompare(b.week_start) || a.position-b.position; })[0];
     const oldestLateRef = oldestLate && lessonRefs.find(function (r) { return r.l.id === oldestLate.lesson_id; });
     overdueLessonTarget = oldestLateRef ? oldestLateRef.l.id : null;
+    const overdueCount = oldestLateRef ? late.length : 0;
     if (weeklyOverdueReminder) weeklyOverdueReminder.hidden = !oldestLateRef;
     if (weeklyOverdueCount) {
-      const countText = oldestLateRef ? String(late.length) : "0";
+      const countText = String(overdueCount);
       if (weeklyOverdueCount.textContent !== countText) weeklyOverdueCount.textContent = countText;
     }
+    if (weeklyOverdueCelebration && previousOverdueCount !== null) {
+      if (previousOverdueCount > 0 && overdueCount === 0) weeklyOverdueCelebration.hidden = false;
+      else if (overdueCount > 0) weeklyOverdueCelebration.hidden = true;
+    }
+    previousOverdueCount = overdueCount;
     const thisWeek = due.filter(function (x) { return x.week_start === weekStart; });
     const completedCount = due.length - open.length;
     const progressPercent = due.length ? Math.round(completedCount / due.length * 100) : 0;
