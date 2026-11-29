@@ -61,6 +61,7 @@ const db = supabase.createClient(
 );
 const app = document.getElementById('app');
 let profile = null;
+const GRADES = { grade10: 'أولى ثانوي', grade11: 'تانية ثانوي', grade12: 'تالتة ثانوي' };
 
 function h(tag, props, ...kids){
   const e = document.createElement(tag);
@@ -152,6 +153,11 @@ function route(){
   const p = await db.from('profiles').select('full_name,grade').eq('id', session.user.id).maybeSingle();
   profile = p.data;
   if (!profile || !profile.grade) return msg('لسه ماتحددش صفّك الدراسي. كلّم أ/ كريم عشان يفعّل حسابك.');
+  const asked = new URLSearchParams(location.search).get('grade');
+  if (asked && GRADES[asked] && asked !== profile.grade) {
+    return msg('الكورسات دي لطلاب ' + GRADES[asked] + '. حسابك مسجّل في ' + (GRADES[profile.grade] || 'صف تاني') + '.',
+      {href:'course.html', label:'افتح كورسات صفّي'});
+  }
   window.addEventListener('hashchange', route);
   route();
 })();
