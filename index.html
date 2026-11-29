@@ -290,6 +290,11 @@ footer .wrap>div:last-child{border-top:1px solid var(--edge);padding-top:16px;fo
 .weekly-plan-heading-copy{min-width:0}
 .weekly-plan h4{font-size:19px;line-height:1.45}
 .weekly-plan-note{margin:4px 0 0;color:var(--muted);font-size:13px;line-height:1.6}
+.weekly-haptics-option{justify-self:start;display:flex;align-items:center;gap:7px;max-width:100%;padding:6px 10px;border:1px solid var(--edge);border-radius:999px;background:var(--bg);cursor:pointer;user-select:none}
+.weekly-haptics-option[hidden]{display:none}
+.weekly-haptics-option input{width:16px;height:16px;margin:0;accent-color:var(--cyan)}
+.weekly-haptics-option span{color:var(--muted);font-size:11px;line-height:1.35}
+.weekly-haptics-option:focus-within{outline:2px solid var(--cyan);outline-offset:2px}
 .weekly-progress{padding:12px 14px;border:1px solid var(--edge);border-radius:16px;background:var(--bg)}
 .weekly-progress-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;font-size:12px;color:var(--muted)}
 .weekly-progress-meta strong{flex:none;color:var(--cyan);font-size:16px;font-variant-numeric:tabular-nums}
@@ -501,6 +506,10 @@ footer .wrap>div:last-child{border-top:1px solid var(--edge);padding-top:16px;fo
               <p class="weekly-plan-note" id="weekly-plan-note">تابع دروس الأسبوع وابدأ بالمهام المتأخرة أولًا.</p>
             </div>
           </div>
+          <label class="weekly-haptics-option" id="weekly-haptics-option" hidden>
+            <input id="weekly-haptics-toggle" type="checkbox">
+            <span>اهتزاز عند إكمال المتأخرات</span>
+          </label>
           <div class="weekly-overdue-reminder" id="weekly-overdue-reminder" hidden>
             <span class="weekly-overdue-icon" aria-hidden="true">!</span>
             <div class="weekly-overdue-copy" role="status" aria-live="polite" aria-atomic="true">
@@ -731,6 +740,7 @@ var CONFIG = {
   arToEn["ابدأ بالأقدم، وسيختفي التنبيه بعد إتمامها."] = "Start with the oldest lesson; this reminder clears once they're complete.";
   arToEn["ابدأ بأقدم درس"] = "Start oldest lesson";
   arToEn["أحسنت! أنهيت كل الدروس المتأخرة."] = "Great job! You finished all your overdue lessons.";
+  arToEn["اهتزاز عند إكمال المتأخرات"] = "Vibrate when overdue lessons are completed";
   var enToAr = {};
   Object.keys(arToEn).forEach(function (key) { enToAr[arToEn[key]] = key; });
   function translatePage(lang) {
@@ -978,15 +988,30 @@ var CONFIG = {
   const weeklyOverdueAction = document.getElementById("weekly-overdue-action");
   const weeklyOverdueCelebration = document.getElementById("weekly-overdue-celebration");
   const weeklyConfettiLayer = document.getElementById("weekly-overdue-confetti");
+  const weeklyHapticsOption = document.getElementById("weekly-haptics-option");
+  const weeklyHapticsToggle = document.getElementById("weekly-haptics-toggle");
   let weeklyPlanEntries = [];
   let overdueLessonTarget = null;
   let previousOverdueCount = null;
   let weeklyConfettiTimer = null;
 
+  if (weeklyHapticsOption && weeklyHapticsToggle && typeof navigator.vibrate === "function") {
+    weeklyHapticsOption.hidden = false;
+    try { weeklyHapticsToggle.checked = localStorage.getItem("weekly-overdue-haptics") === "on"; } catch (e) {}
+    weeklyHapticsToggle.addEventListener("change", function () {
+      try { localStorage.setItem("weekly-overdue-haptics", this.checked ? "on" : "off"); } catch (e) {}
+    });
+  }
+
   if (weeklyOverdueAction) weeklyOverdueAction.addEventListener("click", function () {
     const lessonRef = lessonRefs.find(function (r) { return r.l.id === overdueLessonTarget; });
     if (lessonRef) lessonRef.btn.click();
   });
+
+  function pulseWeeklyHaptics() {
+    if (!weeklyHapticsToggle || !weeklyHapticsToggle.checked || typeof navigator.vibrate !== "function") return;
+    try { navigator.vibrate(35); } catch (e) {}
+  }
 
   function burstWeeklyConfetti() {
     if (!weeklyConfettiLayer || !window.matchMedia || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -1070,6 +1095,7 @@ var CONFIG = {
       if (previousOverdueCount > 0 && overdueCount === 0) {
         weeklyOverdueCelebration.hidden = false;
         burstWeeklyConfetti();
+        pulseWeeklyHaptics();
       }
       else if (overdueCount > 0) weeklyOverdueCelebration.hidden = true;
     }
