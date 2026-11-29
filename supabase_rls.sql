@@ -1,9 +1,7 @@
--- Englirise RLS hardening migration
--- Verified against the live public schema on 2026-11-29.
--- This migration changes policies only; it does not delete application data.
--- Note: public.lesson_progress is not present in the live schema, so it is
--- intentionally not referenced here. The frontend currently calls that table;
--- create it in a separate schema migration after confirming its data model.
+-- Englirise RLS hardening and lesson progress migration
+-- Verified against the live public schema on 2026-11-30.
+-- This migration creates the lesson progress table and changes policies only;
+-- it does not delete application data.
 
 create or replace function public.is_admin()
 returns boolean
@@ -198,3 +196,43 @@ using (
       and c.grade::text = weekly_lesson_plan.grade
   )
 );
+
+-- Lesson progress: each authenticated student can manage only their own
+-- completion records. The composite key prevents duplicate completions.
+create table if not exists public.lesson_progress (
+  user_id uuid not null default auth.uid()
+    references auth.users(id) on delete cascade,
+  lesson_id uuid not null
+    references public.lessons(id) on delete cascade,
+  completed_at timestamptz not null default now(),
+  primary key (user_id, lesson_id)
+);
+
+create index if not exists lesson_progress_lesson_id_idx
+on public.lesson_progress (lesson_id);
+
+alter table public.lesson_progress enable row level security;
+
+revoke all on table public.lesson_progress from anon;
+grant select, insert, update, delete on table public.lesson_progress to authenticated;
+
+drop policy if exists "Users read own lesson progress" on public.lesson_progress;
+create policy "Users read own lesson progress"
+on public.lesson_progress for select to authenticated
+using (user_id = auth.uid());
+
+drop policy if exists "Users insert own lesson progress" on public.lesson_progress;
+create policy "Users insert own lesson progress"
+on public.lesson_progress for insert to authenticated
+with check (user_id = auth.uid());
+
+drop policy if exists "Users delete own lesson progress" on public.lesson_progress;
+create policy "Users delete own lesson progress"
+on public.lesson_progress for delete to authenticated
+using (user_id = auth.uid());
+
+drop policy if exists "Admins manage lesson progress" on public.lesson_progress;
+create policy "Admins manage lesson progress"
+on public.lesson_progress for all to authenticated
+using (public.is_admin())
+with check (public.is_admin());
