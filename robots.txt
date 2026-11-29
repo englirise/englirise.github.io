@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://englirise.github.io/sitemap.xml

@@ -1,0 +1,240 @@
+var CONFIG = {
+  whatsapp: "https://wa.me/201558582141?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B4%D8%AA%D8%B1%D9%83%20%D9%81%D9%8A%20%D9%83%D9%88%D8%B1%D8%B3%D8%A7%D8%AA%20Englirise",
+  telegram: "https://t.me/+201558582141",
+  youtube: "https://youtube.com/@englirisekareemfarrag?si=IuMA9s7EIcxjmHI4",
+  facebook: "https://www.facebook.com/share/1NAsK1J85s/",
+  instagram: "https://www.instagram.com/englirise__kareem_farrag?evlk=ajA2Ym0wcTlweXg2",
+  stats: [["طالب","50"],["مشاهدة","20,000"],["مشترك","400"]]
+};
+
+(function () {
+
+  var currentLang = "ar";
+  var arToEn = {
+    "الرئيسية":"Home","ليه Englirise؟":"Why Englirise?","بوابة الطالب":"Student Portal",
+    "الكورسات":"Courses","إزاي تشترك":"How to Join","أسئلة شائعة":"FAQ","تواصل معانا":"Contact",
+    "Raise Your English":"Raise Your English",
+    "اتعلّم الإنجليزي بطريقة أوضح وأسهل، من خلال شرح مبسّط وتدريبات ومراجعات للمرحلة الثانوية.":"Learn English with clear explanations, focused practice, and revision for secondary-school students.",
+    "اتعلّم إنجليزي مع":"Learn English with","طالب":"Students","مشاهدة":"Views","مشترك":"Subscribers","كورساتي":"My Courses","رقم الموبايل":"Mobile number","اشترك دلوقتي":"Join Now","استكشف المنصة":"Explore the Platform",
+    "ليه Englirise؟":"Why Englirise?","ركّز على الفهم والتطبيق، مش الحفظ وبس.":"Focus on understanding and practice, not memorization alone.",
+    "قواعد تتفهم مش تتحفظ، بأمثلة من الامتحان.":"Understand grammar through examples inspired by exam questions.",
+    "مفردات بنراجعها بطريقة تخليها تثبت.":"Build vocabulary through meaningful review.",
+    "تدريبات متنوعة تساعدك تطبّق اللي اتعلمته وتستعد للامتحان.":"Practice what you learn and prepare for your exams.",
+    "بنجهّز تجربة تعليمية متكاملة تجمع الدروس والاختبارات والدرجات في مكان واحد.":"We are preparing a complete learning experience that brings lessons, tests, and grades together.",
+    "المرحلة الأولى — تجهيز المنصة":"Phase 1 — Platform Preparation",
+    "حساب الطالب":"Student Account","ملف شخصي، بيانات الطالب، والكورسات المسجّل فيها.":"A personal profile, student details, and enrolled courses.",
+    "الدروس والواجبات":"Lessons & Assignments","شرح منظم، ملفات مساعدة، وتدريبات بعد كل درس.":"Organized lessons, supporting materials, and practice after each lesson.",
+    "الاختبارات والدرجات":"Tests & Grades","امتحانات إلكترونية ونتائج محفوظة لمتابعة التقدم.":"Online exams and saved results to track progress.",
+    "متابعة المستوى":"Progress Tracking","تقارير أداء توضّح نقاط القوة والموضوعات التي تحتاج مراجعة.":"Progress reports highlighting strengths and topics to review.",
+    "قريبًا":"Coming soon","ابدأ الآن":"Start now",
+    "تقدر تسجّل دخولك وتشوف دروس صفّك وتحل الامتحانات المنشورة وتتابع درجاتك.":"Sign in to view your grade's lessons, take published exams, and track your results.",
+    "اختار صفّك وابدأ. كورسات صفّك بتظهر لك بعد تسجيل الدخول.":"Pick your grade and start. Your grade's courses appear after you sign in.",
+    "أولى ثانوي":"Grade 10","تانية ثانوي":"Grade 11","تالتة ثانوي":"Grade 12",
+    "أساس قوي في القواعد والقراءة والكتابة.":"Build a strong foundation in grammar, reading, and writing.",
+    "قواعد متقدمة وكتابة بمستوى الامتحان.":"Advanced grammar and exam-level writing.",
+    "مراجعة شاملة وتدريب مكثف على نظام الامتحان.":"Comprehensive revision and focused exam practice.",
+    "شوف الدروس":"View Lessons","إخفاء الدروس":"Hide Lessons",
+    "ابدأ في 3 خطوات":"Get Started in 3 Steps","من أول ما تختار كورسك لحد ما تبدأ مذاكرة.":"From choosing your course to starting your learning journey.",
+    "اختار كورسك":"Choose Your Course","كلمنا":"Contact Us","ابدأ المذاكرة":"Start Learning",
+    "أولى ثانوي أو تانية ثانوي أو تالتة ثانوي.":"Grade 10, Grade 11, or Grade 12.",
+    "ابعتلنا على واتساب وهنوضحلك طريقة الاشتراك.":"Message us on WhatsApp and we will explain how to enroll.",
+    "شوف الدروس، حل التدريبات، وراجع على طول.":"Watch lessons, complete practice, and keep revising.",
+    "أسئلة شائعة":"Frequently Asked Questions","أكتر الأسئلة اللي بتوصلنا.":"Answers to common questions.",
+    "الكورسات دي لمين؟":"Who are these courses for?","لطلاب أولى ثانوي وتانية ثانوي وتالتة ثانوي، بشرح مبسط وأمثلة من الامتحان.":"For Grade 10, Grade 11, and Grade 12 students, with clear explanations and exam-style examples.",
+    "إزاي أشترك؟":"How can I enroll?","كلمنا على واتساب وهنوضحلك الخطوات.":"Contact us on WhatsApp and we will guide you through the steps.",
+    "الدروس نازلة كلها؟":"Are all lessons available?","الدروس بتنزل تباعًا. اللي نزل بيظهر لك في «كورساتي» بعد تسجيل الدخول.":"Lessons are added gradually. Whatever is available appears under “My Courses” after you sign in.",
+    "سعر الكورس كام؟":"How much does the course cost?","الأسعار هتتعلن مع فتح التسجيل. تقدر تسأل على واتساب.":"Prices will be announced when enrollment opens. You can ask us on WhatsApp.",
+    "ابدأ معانا":"Start with Us","للاستفسار عن الكورسات وطريقة الاشتراك، اختار وسيلة التواصل المناسبة.":"For course and enrollment inquiries, choose your preferred contact method.",
+    "تابع Englirise على السوشيال ميديا":"Follow Englirise on Social Media",
+    "جميع الحقوق محفوظة.":"All rights reserved.","الصفحات":"Pages",
+    "واتساب":"WhatsApp","قناة تيليجرام":"Telegram Channel","قناة يوتيوب":"YouTube Channel",
+    "فيسبوك":"Facebook","إنستجرام":"Instagram","يوتيوب":"YouTube","تيليجرام":"Telegram",
+    "تابع Englirise على السوشيال ميديا":"Follow Englirise on Social Media",
+    "منطقة دخول الطالب":"Student Sign-in Area","أنشئ حسابك أو سجّل دخولك لمتابعة ملفك الدراسي. التسجيل متاح للطلاب فقط في هذه المرحلة.":"Create an account or sign in to view your student profile. Student registration is available in this phase.",
+    "تسجيل الدخول":"Sign In","حساب جديد":"Create Account","البريد الإلكتروني":"Email Address","كلمة المرور":"Password","8 أحرف على الأقل":"At least 8 characters",
+    "دخول":"Sign In","نسيت كلمة المرور؟":"Forgot password?","الاسم بالكامل":"Full Name","اسم الطالب":"Student name","الصف الدراسي":"Grade",
+    "اختر الصف":"Choose your grade","أولى ثانوي":"Grade 10","تانية ثانوي":"Grade 11","تالتة ثانوي":"Grade 12",
+    "إنشاء الحساب":"Create Account","أهلًا بك":"Welcome","حسابك جاهز.":"Your account is ready.","تسجيل الخروج":"Sign Out",
+    "امتحانات صفك":"Exams for Your Grade","اختر امتحانًا منشورًا لصفك وابدأ الحل.":"Choose a published exam for your grade and begin.","نتايجي":"My Results",
+    "إنشاء امتحان":"Create an Exam","اختر الصف":"Choose your grade","عنوان الامتحان":"Exam title","وصف مختصر (اختياري)":"Short description (optional)","نشر الامتحان للطلاب":"Publish exam for students",
+    "إضافة سؤال وإجابته الصحيحة":"Add a Question and Correct Answer","اختر الامتحان":"Choose an exam","نص السؤال":"Question text","اكتب كل اختيار في سطر مستقل (اختياران على الأقل)":"Enter each option on a separate line (at least two options)","اختيار 1":"Option 1\nOption 2\nOption 3","رقم الإجابة الصحيحة كما تظهر للطالب (يبدأ من 1)":"Correct answer number as shown to the student (starts at 1)","إضافة السؤال":"Add Question",
+    "خطتك الأسبوعية":"Your Weekly Plan","تابع دروس الأسبوع وابدأ بالمهام المتأخرة أولًا.":"Track this week's lessons and start with overdue tasks first.","إضافة درس إلى الخطة الأسبوعية":"Add a Lesson to the Weekly Plan","اختر الصف":"Choose your grade","أولى ثانوي":"Grade 10","تانية ثانوي":"Grade 11","تالتة ثانوي":"Grade 12","اختر الكورس":"Choose a course","اختر الدرس":"Choose a lesson","بداية الأسبوع (السبت)":"Week starts (Saturday)","ترتيب الدرس في الأسبوع":"Lesson order this week","إضافة للخطة":"Add to Plan"
+  };
+  arToEn["إنجاز الخطة حتى الآن"] = "Plan progress so far";
+  arToEn["عندك دروس متأخرة"] = "You have overdue lessons";
+  arToEn["دروس متأخرة في خطتك"] = "overdue lessons in your plan";
+  arToEn["ابدأ بالأقدم، وسيختفي التنبيه بعد إتمامها."] = "Start with the oldest lesson; this reminder clears once they're complete.";
+  arToEn["ابدأ بأقدم درس"] = "Start oldest lesson";
+  arToEn["أحسنت! أنهيت كل الدروس المتأخرة."] = "Great job! You finished all your overdue lessons.";
+  arToEn["اهتزاز عند إكمال المتأخرات"] = "Vibrate when overdue lessons are completed";
+  arToEn["تذكير يومي بالدروس المتأخرة"] = "Daily overdue reminder";
+  arToEn["يظهر إشعار مرة واحدة يوميًا عند فتح المنصة إذا كانت لديك دروس متأخرة، ولا يعمل أثناء إغلاقها."] = "Shows once a day when you open the site if lessons are overdue; it won't notify you while the site is closed.";
+  arToEn["الإشعارات محظورة في المتصفح. اسمح بها من إعدادات الموقع ثم حاول مرة أخرى."] = "Notifications are blocked in your browser. Allow them in site settings, then try again.";
+  var enToAr = {};
+  Object.keys(arToEn).forEach(function (key) { enToAr[arToEn[key]] = key; });
+  function translatePage(lang) {
+    var toEnglish = lang === "en";
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    var nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(function (node) {
+      var raw = node.nodeValue;
+      var trimmed = raw.trim();
+      var translated = (toEnglish ? arToEn : enToAr)[trimmed];
+      if (translated) node.nodeValue = raw.replace(trimmed, translated);
+    });
+    currentLang = lang;
+    document.documentElement.lang = toEnglish ? "en" : "ar";
+    document.documentElement.dir = toEnglish ? "ltr" : "rtl";
+    document.title = toEnglish ? "EngliriseKareemFarrag | Raise Your English" : "EngliriseKareemFarrag | Raise Your English";
+    var languageButton = document.getElementById("langButton");
+    if (languageButton) {
+      languageButton.textContent = toEnglish ? "AR" : "EN";
+      languageButton.setAttribute("aria-label", toEnglish ? "التبديل إلى العربية" : "Switch to English");
+      languageButton.title = toEnglish ? "العربية" : "English";
+    }
+    var menu = document.getElementById("menu");
+    if (menu) menu.setAttribute("aria-label", toEnglish ? "Main menu" : "القائمة");
+    try { localStorage.setItem("site-language", lang); } catch (e) {}
+  }
+
+  var root = document.documentElement;
+  var themeButton = document.getElementById("tb");
+  var menuButton = document.getElementById("mb");
+  var menu = document.getElementById("menu");
+
+  try {
+    var savedTheme = localStorage.getItem("theme");
+    if (savedTheme === "light" || savedTheme === "dark") {
+      root.setAttribute("data-theme", savedTheme);
+    }
+  } catch (e) {}
+
+  function updateThemeLabel() {
+    var isLight = root.getAttribute("data-theme") === "light";
+    themeButton.setAttribute("aria-label", isLight ? "تفعيل الوضع الداكن" : "تفعيل الوضع الفاتح");
+    themeButton.setAttribute("title", isLight ? "الوضع الداكن" : "الوضع الفاتح");
+  }
+  updateThemeLabel();
+  var languageButton = document.getElementById("langButton");
+  if (languageButton) languageButton.addEventListener("click", function () { translatePage(currentLang === "ar" ? "en" : "ar"); });
+  try { if (localStorage.getItem("site-language") === "en") translatePage("en"); } catch (e) {}
+
+  themeButton.addEventListener("click", function () {
+    var nextTheme = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+    root.setAttribute("data-theme", nextTheme);
+    try { localStorage.setItem("theme", nextTheme); } catch (e) {}
+    updateThemeLabel();
+  });
+
+  function closeMenu() {
+    menu.classList.remove("open");
+    menuButton.setAttribute("aria-expanded", "false");
+  }
+
+  menuButton.addEventListener("click", function () {
+    var isOpen = menu.classList.toggle("open");
+    menuButton.setAttribute("aria-expanded", String(isOpen));
+  });
+
+  menu.addEventListener("click", function (event) {
+    if (event.target.closest("a")) closeMenu();
+  });
+
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") closeMenu();
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll(".tgl"), function (button) {
+    button.addEventListener("click", function () {
+      var units = document.getElementById(button.getAttribute("aria-controls"));
+      var isOpen = units.classList.toggle("open");
+      button.setAttribute("aria-expanded", String(isOpen));
+      button.querySelector("span").textContent = isOpen ? "إخفاء الدروس" : "شوف الدروس";
+    });
+  });
+
+  function makeLink(label, href, className) {
+    var anchor = document.createElement("a");
+    anchor.href = href;
+    anchor.target = "_blank";
+    anchor.rel = "noopener noreferrer";
+    if (className) anchor.className = className;
+    anchor.setAttribute("aria-label", label);
+    return anchor;
+  }
+
+  var actions = document.getElementById("actions");
+  var socialTargets = [
+    document.getElementById("contact-social"),
+    document.getElementById("social")
+  ];
+
+  [
+    [currentLang === "en" ? "WhatsApp" : "واتساب", CONFIG.whatsapp],
+    [currentLang === "en" ? "Telegram Channel" : "قناة تيليجرام", CONFIG.telegram],
+    [currentLang === "en" ? "YouTube Channel" : "قناة يوتيوب", CONFIG.youtube]
+  ].forEach(function (item) {
+    if (!item[1]) return;
+    var anchor = makeLink(item[0], item[1], "btn");
+    var span = document.createElement("span");
+    span.textContent = item[0];
+    anchor.appendChild(span);
+    actions.appendChild(anchor);
+  });
+
+  if (CONFIG.whatsapp || CONFIG.telegram || CONFIG.youtube) {
+    document.getElementById("note").textContent =
+      "للاستفسار عن الكورسات وطريقة الاشتراك، اختار وسيلة التواصل المناسبة.";
+  }
+
+  [
+    [currentLang === "en" ? "Facebook" : "فيسبوك", CONFIG.facebook, "f"],
+    [currentLang === "en" ? "Instagram" : "إنستجرام", CONFIG.instagram, "◎"],
+    [currentLang === "en" ? "YouTube" : "يوتيوب", CONFIG.youtube, "▶"],
+    [currentLang === "en" ? "Telegram" : "تيليجرام", CONFIG.telegram, "T"],
+    [currentLang === "en" ? "WhatsApp" : "واتساب", CONFIG.whatsapp, "◉"]
+  ].forEach(function (item) {
+    if (!item[1]) return;
+
+    socialTargets.forEach(function (target) {
+      if (!target) return;
+      var anchor = makeLink(item[0], item[1], "social-link");
+      var icon = document.createElement("span");
+      icon.className = "social-icon";
+      icon.setAttribute("aria-hidden", "true");
+      icon.textContent = item[2];
+
+      var label = document.createElement("span");
+      label.className = "social-name";
+      label.textContent = item[0];
+
+      anchor.appendChild(icon);
+      anchor.appendChild(label);
+      target.appendChild(anchor);
+    });
+  });
+
+  if (CONFIG.telegram) {
+    var telegramButton = makeLink("فتح قناة تيليجرام", CONFIG.telegram, "tg");
+    telegramButton.innerHTML =
+      '<svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>';
+    document.body.appendChild(telegramButton);
+  }
+
+  var stats = document.getElementById("stats");
+  CONFIG.stats.forEach(function (item) {
+    if (!Array.isArray(item) || item.length < 2) return;
+    var wrapper = document.createElement("div");
+    var value = document.createElement("b");
+    var label = document.createElement("small");
+    value.textContent = item[1];
+    label.textContent = item[0];
+    wrapper.appendChild(value);
+    wrapper.appendChild(label);
+    stats.appendChild(wrapper);
+  });
+
+  var year = document.getElementById("year");
+  if (year) year.textContent = new Date().getFullYear();
+})();
