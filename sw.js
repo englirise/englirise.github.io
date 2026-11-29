@@ -16,6 +16,20 @@ self.addEventListener("activate", function (e) {
   );
 });
 
+self.addEventListener("notificationclick", function (event) {
+  event.notification.close();
+  var target = event.notification.data && event.notification.data.url
+    ? new URL(event.notification.data.url, self.registration.scope).href
+    : self.registration.scope;
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (clientList) {
+      var client = clientList.length ? clientList[0] : null;
+      if (client && "focus" in client) return client.focus();
+      if (self.clients.openWindow) return self.clients.openWindow(target);
+    })
+  );
+});
+
 self.addEventListener("fetch", function (e) {
   var req = e.request;
   if (req.method !== "GET") return;

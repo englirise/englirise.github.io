@@ -295,6 +295,7 @@ footer .wrap>div:last-child{border-top:1px solid var(--edge);padding-top:16px;fo
 .weekly-haptics-option input{width:16px;height:16px;margin:0;accent-color:var(--cyan)}
 .weekly-haptics-option span{color:var(--muted);font-size:11px;line-height:1.35}
 .weekly-haptics-option:focus-within{outline:2px solid var(--cyan);outline-offset:2px}
+.weekly-daily-reminder-note{margin:-4px 0 0;padding-inline-start:8px;color:var(--muted);font-size:11px;line-height:1.5;max-width:620px}
 .weekly-progress{padding:12px 14px;border:1px solid var(--edge);border-radius:16px;background:var(--bg)}
 .weekly-progress-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;font-size:12px;color:var(--muted)}
 .weekly-progress-meta strong{flex:none;color:var(--cyan);font-size:16px;font-variant-numeric:tabular-nums}
@@ -510,6 +511,11 @@ footer .wrap>div:last-child{border-top:1px solid var(--edge);padding-top:16px;fo
             <input id="weekly-haptics-toggle" type="checkbox">
             <span>اهتزاز عند إكمال المتأخرات</span>
           </label>
+          <label class="weekly-haptics-option" id="weekly-daily-reminder-option" hidden>
+            <input id="weekly-daily-reminder-toggle" type="checkbox">
+            <span>تذكير يومي بالدروس المتأخرة</span>
+          </label>
+          <p class="weekly-daily-reminder-note" id="weekly-daily-reminder-note" hidden>يظهر إشعار مرة واحدة يوميًا عند فتح المنصة إذا كانت لديك دروس متأخرة، ولا يعمل أثناء إغلاقها.</p>
           <div class="weekly-overdue-reminder" id="weekly-overdue-reminder" hidden>
             <span class="weekly-overdue-icon" aria-hidden="true">!</span>
             <div class="weekly-overdue-copy" role="status" aria-live="polite" aria-atomic="true">
@@ -741,6 +747,9 @@ var CONFIG = {
   arToEn["ابدأ بأقدم درس"] = "Start oldest lesson";
   arToEn["أحسنت! أنهيت كل الدروس المتأخرة."] = "Great job! You finished all your overdue lessons.";
   arToEn["اهتزاز عند إكمال المتأخرات"] = "Vibrate when overdue lessons are completed";
+  arToEn["تذكير يومي بالدروس المتأخرة"] = "Daily overdue reminder";
+  arToEn["يظهر إشعار مرة واحدة يوميًا عند فتح المنصة إذا كانت لديك دروس متأخرة، ولا يعمل أثناء إغلاقها."] = "Shows once a day when you open the site if lessons are overdue; it won't notify you while the site is closed.";
+  arToEn["الإشعارات محظورة في المتصفح. اسمح بها من إعدادات الموقع ثم حاول مرة أخرى."] = "Notifications are blocked in your browser. Allow them in site settings, then try again.";
   var enToAr = {};
   Object.keys(arToEn).forEach(function (key) { enToAr[arToEn[key]] = key; });
   function translatePage(lang) {
@@ -990,16 +999,97 @@ var CONFIG = {
   const weeklyConfettiLayer = document.getElementById("weekly-overdue-confetti");
   const weeklyHapticsOption = document.getElementById("weekly-haptics-option");
   const weeklyHapticsToggle = document.getElementById("weekly-haptics-toggle");
+  const weeklyDailyReminderOption = document.getElementById("weekly-daily-reminder-option");
+  const weeklyDailyReminderToggle = document.getElementById("weekly-daily-reminder-toggle");
+  const weeklyDailyReminderNote = document.getElementById("weekly-daily-reminder-note");
+  const dailyReminderSupported = Boolean(window.isSecureContext && ("Notification" in window) && ("serviceWorker" in navigator));
   let weeklyPlanEntries = [];
   let overdueLessonTarget = null;
   let previousOverdueCount = null;
   let weeklyConfettiTimer = null;
+  let activeReminderUserId = null;
+  let lastKnownOverdueCount = 0;
+  let dailyReminderPendingKey = "";
+  let dailyReminderSentKey = "";
 
   if (weeklyHapticsOption && weeklyHapticsToggle && typeof navigator.vibrate === "function") {
     weeklyHapticsOption.hidden = false;
     try { weeklyHapticsToggle.checked = localStorage.getItem("weekly-overdue-haptics") === "on"; } catch (e) {}
     weeklyHapticsToggle.addEventListener("change", function () {
       try { localStorage.setItem("weekly-overdue-haptics", this.checked ? "on" : "off"); } catch (e) {}
+    });
+  }
+
+  function setDailyReminderAccount(userId) {
+    activeReminderUserId = userId || null;
+    lastKnownOverdueCount = 0;
+    if (!weeklyDailyReminderToggle) return;
+    let enabled = false;
+    try { enabled = !!activeReminderUserId && localStorage.getItem("weekly-overdue-daily-reminder-enabled:" + activeReminderUserId) === "on"; } catch (e) {}
+    weeklyDailyReminderToggle.checked = !!(enabled && dailyReminderSupported && Notification.permission === "granted");
+    if (weeklyDailyReminderNote) weeklyDailyReminderNote.textContent = t("يظهر إشعار مرة واحدة يوميًا عند فتح المنصة إذا كانت لديك دروس متأخرة، ولا يعمل أثناء إغلاقها.", "Shows once a day when you open the site if lessons are overdue; it won't notify you while the site is closed.");
+  }
+
+  function maybeShowDailyOverdueReminder(overdueCount) {
+    const userId = activeReminderUserId;
+    if (!dailyReminderSupported || !weeklyDailyReminderToggle || !weeklyDailyReminderToggle.checked || !userId || overdueCount < 1 || Notification.permission !== "granted") return;
+    const today = localDateKey(new Date());
+    const sentKey = "weekly-overdue-daily-reminder-last:" + userId;
+    const pendingKey = userId + ":" + today;
+    if (dailyReminderSentKey === pendingKey || dailyReminderPendingKey === pendingKey) return;
+    try { if (localStorage.getItem(sentKey) === today) return; } catch (e) {}
+    dailyReminderPendingKey = pendingKey;
+    navigator.serviceWorker.ready.then(function (registration) {
+      if (activeReminderUserId !== userId || !weeklyDailyReminderToggle.checked || Notification.permission !== "granted") return;
+      try { if (localStorage.getItem(sentKey) === today) return; } catch (e) {}
+      return registration.showNotification(t("تذكير يومي من Englirise", "Your daily Englirise reminder"), {
+        body: t("لديك " + overdueCount + " دروس متأخرة. افتح خطتك الأسبوعية وابدأ بأقدم درس.", "You have " + overdueCount + " overdue lessons. Open your weekly plan and start with the oldest one."),
+        icon: "./icon-192.png",
+        badge: "./icon-192.png",
+        tag: "weekly-overdue-daily",
+        renotify: false,
+        data: { url: "./" }
+      }).then(function () {
+        dailyReminderSentKey = pendingKey;
+        try { localStorage.setItem(sentKey, today); } catch (e) {}
+      });
+    }).catch(function () {}).then(function () {
+      if (dailyReminderPendingKey === pendingKey) dailyReminderPendingKey = "";
+    });
+  }
+
+  if (dailyReminderSupported && weeklyDailyReminderOption && weeklyDailyReminderToggle && weeklyDailyReminderNote) {
+    weeklyDailyReminderOption.hidden = false;
+    weeklyDailyReminderNote.hidden = false;
+    weeklyDailyReminderToggle.addEventListener("change", function () {
+      const toggle = this;
+      const userId = activeReminderUserId;
+      if (!toggle.checked) {
+        if (userId) { try { localStorage.setItem("weekly-overdue-daily-reminder-enabled:" + userId, "off"); } catch (e) {} }
+        weeklyDailyReminderNote.textContent = t("يظهر إشعار مرة واحدة يوميًا عند فتح المنصة إذا كانت لديك دروس متأخرة، ولا يعمل أثناء إغلاقها.", "Shows once a day when you open the site if lessons are overdue; it won't notify you while the site is closed.");
+        return;
+      }
+      if (!userId) { toggle.checked = false; return; }
+      toggle.disabled = true;
+      let permissionRequest;
+      try { permissionRequest = Notification.permission === "granted" ? Promise.resolve("granted") : Notification.requestPermission(); }
+      catch (e) { permissionRequest = Promise.reject(e); }
+      permissionRequest.then(function (permission) {
+        if (activeReminderUserId !== userId) { toggle.checked = false; return; }
+        if (permission !== "granted") {
+          toggle.checked = false;
+          try { localStorage.setItem("weekly-overdue-daily-reminder-enabled:" + userId, "off"); } catch (e) {}
+          if (permission === "denied") weeklyDailyReminderNote.textContent = t("الإشعارات محظورة في المتصفح. اسمح بها من إعدادات الموقع ثم حاول مرة أخرى.", "Notifications are blocked in your browser. Allow them in site settings, then try again.");
+          return;
+        }
+        try { localStorage.setItem("weekly-overdue-daily-reminder-enabled:" + userId, "on"); } catch (e) {}
+        weeklyDailyReminderNote.textContent = t("يظهر إشعار مرة واحدة يوميًا عند فتح المنصة إذا كانت لديك دروس متأخرة، ولا يعمل أثناء إغلاقها.", "Shows once a day when you open the site if lessons are overdue; it won't notify you while the site is closed.");
+        maybeShowDailyOverdueReminder(lastKnownOverdueCount);
+      }).catch(function () {
+        toggle.checked = false;
+      }).then(function () {
+        toggle.disabled = false;
+      });
     });
   }
 
@@ -1086,6 +1176,8 @@ var CONFIG = {
     const oldestLateRef = oldestLate && lessonRefs.find(function (r) { return r.l.id === oldestLate.lesson_id; });
     overdueLessonTarget = oldestLateRef ? oldestLateRef.l.id : null;
     const overdueCount = oldestLateRef ? late.length : 0;
+    lastKnownOverdueCount = overdueCount;
+    maybeShowDailyOverdueReminder(overdueCount);
     if (weeklyOverdueReminder) weeklyOverdueReminder.hidden = !oldestLateRef;
     if (weeklyOverdueCount) {
       const countText = String(overdueCount);
@@ -1564,6 +1656,7 @@ var CONFIG = {
       return;
     }
 
+    setDailyReminderAccount(user.id);
     loginForm.hidden = true;
     signupForm.hidden = true;
     document.querySelector(".auth-tabs").hidden = true;
@@ -1684,6 +1777,7 @@ var CONFIG = {
   signoutButton.addEventListener("click", async function () {
     const { error } = await client.auth.signOut();
     if (error) return say(error.message, "error");
+    setDailyReminderAccount(null);
     dashboard.hidden = true;
     myCourses.hidden = true; adminPanel.hidden = true;
     weeklyPlan.hidden = true; weeklyPlanEntries = []; weeklyPlanList.textContent = "";
@@ -1695,6 +1789,7 @@ var CONFIG = {
   client.auth.onAuthStateChange(function (event, session) {
     if (event === "PASSWORD_RECOVERY") showRecovery();
     if (event === "SIGNED_OUT") {
+      setDailyReminderAccount(null);
       myCourses.hidden = true; adminPanel.hidden = true;
       weeklyPlan.hidden = true; weeklyPlanEntries = []; weeklyPlanList.textContent = "";
       recoveryForm.hidden = true;
