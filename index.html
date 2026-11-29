@@ -1915,5 +1915,18 @@ document.querySelectorAll('a[href="#student-hub"]').forEach(function (a) {
   if (a.textContent.trim() === 'ابدأ الآن') a.href = 'course.html';
 });
   </script>
+  <script>
+document.querySelectorAll('#courses a').forEach(function (a) {
+  if (a.textContent.trim() !== 'ابدأ الآن') return;
+  var card = a.parentElement, t = '';
+  while (card && card !== document.body) {
+    t = card.textContent;
+    if (/أولى|تانية|تالتة/.test(t)) break;
+    card = card.parentElement;
+  }
+  var g = /أولى/.test(t) ? 'grade10' : /تانية/.test(t) ? 'grade11' : /تالتة/.test(t) ? 'grade12' : '';
+  if (g) a.href = 'course.html?grade=' + g;
+});
+  </script>
 </body>
 </html>
