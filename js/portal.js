@@ -1386,6 +1386,7 @@
       wrStudent.value = keep;
       renderWeeklyReport();
       fillExamReminder();
+      renderFollowUp();
     } catch (error) {
       wrBody.textContent = "";
       wrBody.appendChild(mk("p", "exam-muted exam-result-load-error", "تعذر تحميل بيانات التقرير: " + (error && error.message ? error.message : String(error))));
@@ -1542,6 +1543,73 @@
       erBody.appendChild(phoneEditor(p, function () { const t = tpl.value, ex = erExam.value; renderExamReminder(); const t2 = erBody.querySelector("textarea"); if (t2) t2.value = t; }));
     });
   }
+  // Students needing follow-up (admin only). Read-only, uses data already loaded for the weekly report. Sends nothing.
+  // Signals: no lesson "finish" press or exam submit for 7+ days (real logins/views are not tracked), latest exam clearly below earlier ones, 2+ published exams of the grade not submitted.
+  const fuBody = document.getElementById("follow-up-body");
+  const fuGrade = document.getElementById("follow-up-grade");
+  function renderFollowUp() {
+    if (!fuBody || !wrData) return;
+    fuBody.textContent = "";
+    const gradeFilter = fuGrade ? fuGrade.value : "";
+    const now = Date.now();
+    const lastBy = {}, resBy = {}, takenBy = {};
+    wrData.progress.forEach(function (x) { const ts = Date.parse(x.completed_at); if (!Number.isNaN(ts) && ts > (lastBy[x.user_id] || 0)) lastBy[x.user_id] = ts; });
+    wrData.results.forEach(function (r) {
+      const ts = Date.parse(r.created_at);
+      if (!Number.isNaN(ts) && ts > (lastBy[r.user_id] || 0)) lastBy[r.user_id] = ts;
+      (takenBy[r.user_id] = takenBy[r.user_id] || new Set()).add(r.exam_id);
+      if (r.total > 0 && !Number.isNaN(ts)) (resBy[r.user_id] = resBy[r.user_id] || []).push({ ts: ts, pct: r.score / r.total * 100 });
+    });
+    const rows = [];
+    wrData.profiles.forEach(function (p) {
+      if (p.id === wrUserId || (gradeFilter && p.grade !== gradeFilter)) return;
+      const flags = [], notes = [];
+      const last = lastBy[p.id] || 0;
+      const idle = last ? Math.floor((now - last) / 86400000) : null;
+      if (!last) { flags.push("idle"); notes.push("لم يبدأ أي درس أو امتحان بعد"); }
+      else if (idle >= 7) { flags.push("idle"); notes.push("آخر نشاط من " + idle + " يوم"); }
+      const rs = (resBy[p.id] || []).slice().sort(function (a, b) { return a.ts - b.ts; });
+      let drop = null;
+      if (rs.length >= 2) {
+        const prev = rs.slice(0, -1), avg = prev.reduce(function (a, r) { return a + r.pct; }, 0) / prev.length;
+        const cur = rs[rs.length - 1].pct;
+        if (avg - cur >= 15) { drop = { avg: avg, cur: cur }; flags.push("drop"); notes.push("آخر امتحان " + Math.round(cur) + "% بعد متوسط " + Math.round(avg) + "%"); }
+      }
+      const taken = takenBy[p.id] || new Set();
+      const missing = wrData.exams.filter(function (e) { return e.published && e.grade === p.grade && !taken.has(e.id); });
+      if (missing.length >= 2) { flags.push("missing"); notes.push(missing.length + " امتحانات لم تُسلَّم"); }
+      if (flags.length) rows.push({ p: p, flags: flags, notes: notes, last: last, idle: idle, drop: drop, missing: missing });
+    });
+    rows.sort(function (a, b) { return b.flags.length - a.flags.length || (a.last || 0) - (b.last || 0); });
+    fuBody.appendChild(mk("p", "exam-muted", rows.length ? "عدد الطلاب المحتاجين متابعة: " + rows.length + ". الأكتر إشارات أولًا. \"نشاط\" = ضغط زر إنهاء درس أو تسليم امتحان (المنصة لا تسجّل الدخول أو المشاهدة). \"لم يُسلَّم\" ليس له موعد نهائي." : "لا يوجد طلاب محتاجين متابعة حاليًا."));
+    rows.forEach(function (r) {
+      const p = r.p;
+      const msgParts = ["السلام عليكم، بخصوص الطالب/ة " + (p.full_name || "الطالب") + " على منصة Englirise:"];
+      if (r.flags.indexOf("idle") >= 0) msgParts.push(r.last ? "- لم يسجّل نشاطًا على المنصة من " + r.idle + " يوم." : "- لسه ما بدأش في الدروس أو الامتحانات على المنصة.");
+      if (r.drop) msgParts.push("- مستواه في آخر امتحان نزل عن المعتاد (" + Math.round(r.drop.cur) + "% بعد متوسط " + Math.round(r.drop.avg) + "%).");
+      if (r.flags.indexOf("missing") >= 0) msgParts.push("- لسه ما سلّمش: " + r.missing.map(function (e) { return e.title; }).join("، ") + ".");
+      msgParts.push("ياريت نتابع معاه الفترة الجاية، وأنا موجود لأي سؤال.", "مستر كريم فراج");
+      const card = mk("article", "exam-admin-result-card follow-up-card");
+      const details = mk("div", "exam-admin-result-details");
+      details.appendChild(mk("strong", "exam-admin-result-student", p.full_name || "طالب"));
+      details.appendChild(mk("span", "exam-admin-result-meta", (GRADES[p.grade] || p.grade || "-") + " · " + r.notes.join(" · ")));
+      const ta = document.createElement("textarea");
+      ta.className = "weekly-report-text"; ta.rows = 8; ta.value = msgParts.join("\n"); ta.setAttribute("aria-label", "نص الرسالة");
+      const actions = mk("div", "exam-results-actions");
+      const copy = mk("button", "exam-text-button", "نسخ"); copy.type = "button";
+      copy.addEventListener("click", async function () {
+        try { await navigator.clipboard.writeText(ta.value); } catch (e) { ta.select(); document.execCommand("copy"); }
+        copy.textContent = "تم ✓"; setTimeout(function () { copy.textContent = "نسخ"; }, 2000);
+      });
+      const wa = mk("button", "exam-text-button", parentPhones[p.id] ? "واتساب لولي الأمر" : "واتساب"); wa.type = "button";
+      wa.addEventListener("click", function () { window.open(waLink(p.id, ta.value), "_blank", "noopener"); });
+      actions.append(copy, wa);
+      details.append(ta, actions, phoneEditor(p, function () { renderFollowUp(); }));
+      card.appendChild(details);
+      fuBody.appendChild(card);
+    });
+  }
+  if (fuGrade) fuGrade.addEventListener("change", renderFollowUp);
   if (erExam) erExam.addEventListener("change", renderExamReminder);
   if (wrStudent) wrStudent.addEventListener("change", renderWeeklyReport);
   if (wrWeek) wrWeek.addEventListener("change", renderWeeklyReport);
