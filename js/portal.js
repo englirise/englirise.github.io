@@ -1463,6 +1463,7 @@
       renderWeeklyReport();
       fillExamReminder();
       renderFollowUp();
+      renderAllReports();
     } catch (error) {
       wrBody.textContent = "";
       wrBody.appendChild(mk("p", "exam-muted exam-result-load-error", "تعذر تحميل بيانات التقرير: " + (error && error.message ? error.message : String(error))));
@@ -1510,17 +1511,11 @@
     box.append(inp, save, msg);
     return box;
   }
-  function renderWeeklyReport() {
-    if (!wrBody || !wrData) return;
-    wrBody.textContent = "";
-    const sid = wrStudent.value;
-    if (!sid) { wrBody.appendChild(mk("p", "exam-muted", "اختر طالبًا.")); return; }
-    const prof = wrData.profiles.find(function (p) { return p.id === sid; });
-    if (!prof) return;
-    const ws = wrWeek.value;
+  // Builds the weekly report for one student from wrData. Shared by the per-student view and the all-students view.
+  function wrBuildReport(prof, ws) {
+    const sid = prof.id;
     const startMs = new Date(ws + "T00:00:00").getTime(), endMs = startMs + 7 * 86400000;
     const inWeek = function (iso) { const ts = Date.parse(iso); return !Number.isNaN(ts) && ts >= startMs && ts < endMs; };
-    const titleOf = {}; wrData.lessons.forEach(function (l) { titleOf[l.id] = l.title; });
     const examOf = {}; wrData.exams.forEach(function (e) { examOf[e.id] = e; });
     const doneSet = new Set(); const doneThisWeek = [];
     wrData.progress.forEach(function (p) {
@@ -1550,13 +1545,24 @@
     if (notTaken.length) L.push("⚠️ امتحانات لم تُسلَّم بعد: " + notTaken.map(function (e) { return e.title; }).join("، "));
     L.push("");
     L.push("مستر كريم فراج - Englirise");
-    const text = L.join("\n");
+    return { text: L.join("\n"), planWeek: planWeek, planWeekDone: planWeekDone, late: late, weekResults: weekResults, notTaken: notTaken };
+  }
+  function renderWeeklyReport() {
+    if (!wrBody || !wrData) return;
+    wrBody.textContent = "";
+    const sid = wrStudent.value;
+    if (!sid) { wrBody.appendChild(mk("p", "exam-muted", "اختر طالبًا.")); return; }
+    const prof = wrData.profiles.find(function (p) { return p.id === sid; });
+    if (!prof) return;
+    const ws = wrWeek.value;
+    const rep = wrBuildReport(prof, ws);
+    const text = rep.text;
     const card = mk("div", "weekly-report-card");
     const stat = function (label, value) { const r = mk("div", "weekly-report-row"); r.append(mk("span", "", label), mk("strong", "", value)); card.appendChild(r); };
-    stat("دروس الخطة المعلَّمة \"خلّصت\"", planWeek.length ? planWeekDone.length + " من " + planWeek.length : "لا توجد خطة لهذا الأسبوع");
-    stat("دروس متأخرة", String(late.length));
-    stat("امتحانات سلّمها هذا الأسبوع", String(weekResults.length));
-    stat("امتحانات لم تُسلَّم بعد", String(notTaken.length));
+    stat("دروس الخطة المعلَّمة \"خلّصت\"", rep.planWeek.length ? rep.planWeekDone.length + " من " + rep.planWeek.length : "لا توجد خطة لهذا الأسبوع");
+    stat("دروس متأخرة", String(rep.late.length));
+    stat("امتحانات سلّمها هذا الأسبوع", String(rep.weekResults.length));
+    stat("امتحانات لم تُسلَّم بعد", String(rep.notTaken.length));
     card.appendChild(mk("p", "exam-muted", "\"خلّصت\" = الطالب ضغط زر إنهاء الدرس. المنصة لا تسجّل المشاهدة الفعلية. \"لم تُسلَّم\" = لم يحلّها بعد (الامتحانات ليس لها موعد نهائي)."));
     const ta = document.createElement("textarea");
     ta.className = "weekly-report-text"; ta.rows = 10; ta.value = text; ta.setAttribute("aria-label", "نص الرسالة");
@@ -1685,6 +1691,51 @@
       fuBody.appendChild(card);
     });
   }
+  // All-students weekly reports (admin only). Same report as the per-student view, for every student at once. Read-only; Kareem sends each message himself. Sends nothing.
+  const arWeek = document.getElementById("all-reports-week");
+  const arGrade = document.getElementById("all-reports-grade");
+  const arBody = document.getElementById("all-reports-body");
+  function arFillWeeks() {
+    if (!arWeek || arWeek.options.length) return;
+    for (let i = 0; i < 8; i++) {
+      const k = wrWeekKey(i), end = new Date(k + "T00:00:00"); end.setDate(end.getDate() + 6);
+      const o = document.createElement("option");
+      o.value = k; o.textContent = k + " → " + localDateKey(end) + (i === 0 ? " (الأسبوع الحالي)" : "");
+      arWeek.appendChild(o);
+    }
+  }
+  function renderAllReports() {
+    if (!arBody || !wrData) return;
+    arFillWeeks();
+    arBody.textContent = "";
+    const ws = arWeek.value, gf = arGrade ? arGrade.value : "";
+    const list = wrData.profiles.filter(function (p) { return p.id !== wrUserId && (!gf || p.grade === gf); })
+      .sort(function (a, b) { return String(a.full_name || "").localeCompare(String(b.full_name || ""), "ar"); });
+    arBody.appendChild(mk("p", "exam-muted", "عدد الطلاب: " + list.length + " · الأسبوع: " + ws + ". عدّي عليهم واحد ورا التاني؛ كل رسالة جاهزة وإنت اللي تبعتها. مفيش حاجة بتتبعت تلقائيًا."));
+    list.forEach(function (p) {
+      const rep = wrBuildReport(p, ws);
+      const card = mk("article", "exam-admin-result-card follow-up-card");
+      const details = mk("div", "exam-admin-result-details");
+      details.appendChild(mk("strong", "exam-admin-result-student", p.full_name || "طالب"));
+      details.appendChild(mk("span", "exam-admin-result-meta", (GRADES[p.grade] || p.grade || "-") + " · الخطة: " + (rep.planWeek.length ? rep.planWeekDone.length + " من " + rep.planWeek.length : "لا توجد") + " · متأخر: " + rep.late.length + " · امتحانات الأسبوع: " + rep.weekResults.length + " · لم تُسلَّم: " + rep.notTaken.length));
+      const ta = document.createElement("textarea");
+      ta.className = "weekly-report-text"; ta.rows = 8; ta.value = rep.text; ta.setAttribute("aria-label", "نص الرسالة");
+      const actions = mk("div", "exam-results-actions");
+      const copy = mk("button", "exam-text-button", "نسخ التقرير"); copy.type = "button";
+      copy.addEventListener("click", async function () {
+        try { await navigator.clipboard.writeText(ta.value); } catch (e) { ta.select(); document.execCommand("copy"); }
+        copy.textContent = "تم ✓"; setTimeout(function () { copy.textContent = "نسخ التقرير"; }, 2000);
+      });
+      const wa = mk("button", "exam-text-button", parentPhones[p.id] ? "واتساب لولي الأمر" : "واتساب"); wa.type = "button";
+      wa.addEventListener("click", function () { window.open(waLink(p.id, ta.value), "_blank", "noopener"); });
+      actions.append(copy, wa);
+      details.append(ta, actions, phoneEditor(p, function () { renderAllReports(); }));
+      card.appendChild(details);
+      arBody.appendChild(card);
+    });
+  }
+  if (arWeek) arWeek.addEventListener("change", renderAllReports);
+  if (arGrade) arGrade.addEventListener("change", renderAllReports);
   if (fuGrade) fuGrade.addEventListener("change", renderFollowUp);
   if (erExam) erExam.addEventListener("change", renderExamReminder);
   if (wrStudent) wrStudent.addEventListener("change", renderWeeklyReport);
