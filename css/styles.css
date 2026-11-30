@@ -490,3 +490,10 @@ body:has(#pwa-tip.show) #wa-float{bottom:calc(env(safe-area-inset-bottom,0px) + 
 .top-board-rank{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:rgba(18,200,220,.15);color:var(--cyan);font-weight:800}
 .top-board-pct{margin-inline-start:auto;color:var(--cyan);font-weight:800}
 .top-board-opt{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
+.ach-card{border:1px solid var(--edge);border-radius:16px;padding:12px;margin:10px 0;display:grid;gap:8px}
+.ach-streak{font-size:18px;font-weight:800;color:var(--cyan)}
+.ach-badges{display:flex;flex-wrap:wrap;gap:8px}
+.ach-badge{border:1px solid var(--edge);border-radius:12px;padding:8px 12px;font-size:13px;background:var(--bg)}
+.ach-badge.on{border-color:var(--cyan);color:var(--cyan);font-weight:700}
+.ach-badge.off{opacity:.45}
+

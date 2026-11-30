@@ -58,7 +58,7 @@
   const coursesList = document.getElementById("courses-list");
   const player = document.getElementById("lesson-player");
 
-  let progress = new Set(), progressOK = false, current = null;
+  let progress = new Set(), progressOK = false, current = null, lessonDates = [];
   let lessonRefs = [], courseRefs = [];
   const doneBtn = document.getElementById("lesson-done");
   const overall = document.getElementById("overall");
@@ -203,9 +203,45 @@
   }
 
   async function loadProgress() {
-    const { data, error } = await client.from("lesson_progress").select("lesson_id");
+    const { data, error } = await client.from("lesson_progress").select("lesson_id, completed_at");
     progressOK = !error;
     progress = new Set(error ? [] : data.map(function (r) { return r.lesson_id; }));
+    lessonDates = error ? [] : data.map(function (r) { return r.completed_at; });
+  }
+
+  // Study streak and badges. Uses only the student's own rows (lesson_progress.completed_at, exam_results.created_at).
+  // A study day = a day (device local time) with a lesson marked done or an exam submitted. No login tracking.
+  async function loadAchievements() {
+    const card = document.getElementById("ach-card");
+    if (!card) return;
+    const ex = await client.from("exam_results").select("score, total, created_at");
+    if (!progressOK || ex.error) { card.hidden = true; return; }
+    const exams = ex.data || [];
+    const days = new Set();
+    lessonDates.concat(exams.map(function (r) { return r.created_at; })).forEach(function (v) {
+      const d = new Date(v);
+      if (!isNaN(d)) days.add(localDateKey(d));
+    });
+    const day = new Date(); day.setHours(12, 0, 0, 0);
+    if (!days.has(localDateKey(day))) day.setDate(day.getDate() - 1); // today not studied yet: streak still alive until midnight
+    let streak = 0;
+    while (days.has(localDateKey(day))) { streak++; day.setDate(day.getDate() - 1); }
+    const doneToday = days.has(localDateKey(new Date()));
+    document.getElementById("ach-streak-num").textContent = String(streak);
+    document.getElementById("ach-streak-note").textContent = streak === 0
+      ? "خلّص درس أو سلّم امتحان النهارده عشان تبدأ سلسلتك."
+      : (doneToday ? "برافو! كمّل بكرة عشان السلسلة تفضل." : "ذاكر النهارده عشان السلسلة ما تنقطعش.");
+    const lessons = lessonDates.length;
+    const best = exams.reduce(function (m, r) { return r.total ? Math.max(m, r.score * 100 / r.total) : m; }, 0);
+    const badges = [
+      ["أول درس", lessons >= 1], ["5 دروس", lessons >= 5], ["25 درس", lessons >= 25],
+      ["أول امتحان", exams.length >= 1], ["امتحان 90%+", best >= 90],
+      ["3 أيام متتالية", streak >= 3], ["7 أيام متتالية", streak >= 7]
+    ];
+    const box = document.getElementById("ach-badges");
+    box.textContent = "";
+    badges.forEach(function (b) { box.appendChild(mk("span", "ach-badge " + (b[1] ? "on" : "off"), (b[1] ? "🏅 " : "🔒 ") + b[0])); });
+    card.hidden = false;
   }
 
   function paint() {
@@ -336,7 +372,9 @@
     const { error } = had ? await q.delete().eq("lesson_id", current) : await q.insert({ lesson_id: current });
     if (error) return say("تعذر حفظ التقدّم: " + error.message, "error");
     if (had) progress.delete(current); else progress.add(current);
+    await loadProgress();
     paint();
+    loadAchievements();
   });
 
   function playLesson(btn, id, lessonId) {
@@ -362,6 +400,7 @@
     const { data: lessons } = await client
       .from("lessons").select("id, course_id, title, youtube_url").eq("published", true).order("position");
     await loadProgress();
+    loadAchievements();
     coursesList.textContent = "";
     player.hidden = true; player.textContent = ""; doneBtn.hidden = true; current = null;
     lessonRefs = []; courseRefs = [];
@@ -477,6 +516,7 @@
     });
     if (!exams || !exams.length) examList.appendChild(mk("p", "exam-muted", t("لا توجد امتحانات منشورة لصفك حاليًا.", "There are no published exams for your grade yet.")));
     await loadExamResults();
+    loadAchievements();
     loadTopBoard();
   }
 
