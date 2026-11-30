@@ -405,6 +405,9 @@
   (function(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+((6-d.getDay()+7)%7));const field=document.getElementById("weekly-date");if(field)field.value=localDateKey(d);})();
   const examAdminList = document.getElementById("exam-admin-list");
   const examAdminSelect = document.getElementById("adm-exam-select");
+  const examAdminResultsList = document.getElementById("exam-admin-results-list");
+  const examResultsFilter = document.getElementById("exam-results-filter");
+  const examResultsRefreshButton = document.getElementById("exam-results-refresh");
   const studentExams = document.getElementById("student-exams");
   const examList = document.getElementById("exam-list");
   const examPlayer = document.getElementById("exam-player");
@@ -424,6 +427,7 @@
   const weeklyAdminList = document.getElementById("weekly-admin-list");
   let adminCourses = [], adminLessons = [];
   let adminExamRecords = [], currentAdminQuestions = [], selectedAdminExamId = "";
+  let adminResultLoadToken = 0;
   const MAX_EXAM_OPTIONS = 8;
   let studentGrade = null;
   let examTitleById = {};
@@ -715,6 +719,7 @@
     });
     const integrityAvailable = !questionResult.error && !answerResult.error;
     adminExamRecords = exams;
+    updateExamResultsFilter();
     const placeholder = mk("option", "", t("اختر الامتحان", "Choose an exam"));
     placeholder.value = "";
     examAdminSelect.textContent = "";
@@ -734,6 +739,93 @@
     examAdminSelect.value = selected;
     selectedAdminExamId = selected;
     await loadAdminExamQuestions(selected, false);
+  }
+
+  function updateExamResultsFilter() {
+    const previous = examResultsFilter.value;
+    examResultsFilter.textContent = "";
+    const allOption = mk("option", "", t("كل الامتحانات", "All exams"));
+    allOption.value = "";
+    examResultsFilter.appendChild(allOption);
+    adminExamRecords.forEach(function (exam) {
+      const option = mk("option", "", (GRADES[exam.grade] || exam.grade) + " — " + exam.title);
+      option.value = exam.id;
+      examResultsFilter.appendChild(option);
+    });
+    examResultsFilter.value = adminExamRecords.some(function (exam) { return exam.id === previous; }) ? previous : "";
+  }
+
+  async function refreshAdminExamResults() {
+    const loadToken = ++adminResultLoadToken;
+    const selectedExamId = examResultsFilter.value;
+    examAdminResultsList.textContent = "";
+    examAdminResultsList.setAttribute("aria-busy", "true");
+    examAdminResultsList.appendChild(mk("p", "exam-muted", t("جارٍ تحميل النتائج...", "Loading results...")));
+    examResultsRefreshButton.disabled = true;
+    try {
+      let query = client.from("exam_results")
+        .select("id, user_id, exam_id, score, total, created_at")
+        .order("created_at", { ascending: false })
+        .limit(100);
+      if (selectedExamId) query = query.eq("exam_id", selectedExamId);
+      const { data: results, error } = await query;
+      if (loadToken !== adminResultLoadToken) return;
+      if (error) {
+        examAdminResultsList.textContent = "";
+        examAdminResultsList.appendChild(mk("p", "exam-muted exam-result-load-error", t("تعذر تحميل نتائج الطلاب: ", "Could not load student results: ") + error.message));
+        return;
+      }
+      if (!results || !results.length) {
+        examAdminResultsList.textContent = "";
+        examAdminResultsList.appendChild(mk("p", "exam-muted", t("لا توجد نتائج لهذا الاختيار حتى الآن.", "No results for this selection yet.")));
+        return;
+      }
+      const userIds = Array.from(new Set(results.map(function (result) { return result.user_id; }).filter(Boolean)));
+      let profiles = [], profileError = null;
+      if (userIds.length) {
+        const profileResponse = await client.from("profiles").select("id, full_name").in("id", userIds);
+        profiles = profileResponse.data || [];
+        profileError = profileResponse.error;
+      }
+      if (loadToken !== adminResultLoadToken) return;
+      const profileById = {};
+      profiles.forEach(function (profile) { profileById[profile.id] = profile; });
+      const examById = {};
+      adminExamRecords.forEach(function (exam) { examById[exam.id] = exam; });
+      const locale = document.documentElement.lang === "en" ? "en-US" : "ar-EG";
+      examAdminResultsList.textContent = "";
+      results.forEach(function (result) {
+        const exam = examById[result.exam_id];
+        const profile = profileById[result.user_id];
+        const studentName = profile && profile.full_name ? profile.full_name : t("الطالب", "Student") + " · " + String(result.user_id || "").slice(0, 8);
+        const card = mk("article", "exam-admin-result-card");
+        const details = mk("div", "exam-admin-result-details");
+        details.appendChild(mk("strong", "exam-admin-result-student", studentName));
+        details.appendChild(mk("span", "exam-admin-result-exam", exam ? exam.title : t("امتحان غير متاح", "Exam unavailable")));
+        const grade = exam ? (GRADES[exam.grade] || exam.grade) : t("صف غير متاح", "Grade unavailable");
+        const createdAt = result.created_at ? new Date(result.created_at) : null;
+        const dateLabel = createdAt && !Number.isNaN(createdAt.getTime())
+          ? new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(createdAt)
+          : t("تاريخ غير متاح", "Date unavailable");
+        details.appendChild(mk("span", "exam-admin-result-meta", grade + " · " + dateLabel));
+        const score = mk("strong", "exam-admin-result-score", String(result.score) + " / " + String(result.total));
+        score.setAttribute("aria-label", t("الدرجة: ", "Score: ") + String(result.score) + " / " + String(result.total));
+        card.append(details, score);
+        examAdminResultsList.appendChild(card);
+      });
+      if (profileError) examAdminResultsList.appendChild(mk("p", "exam-muted", t("تعذر تحميل بعض أسماء الطلاب؛ تظهر معرفات مختصرة بدلًا منها.", "Some student names could not be loaded; shortened IDs are shown instead.")));
+      if (results.length === 100) examAdminResultsList.appendChild(mk("p", "exam-muted exam-results-limit-note", t("تعرض أحدث 100 نتيجة. استخدم التصفية لتضييق القائمة.", "Showing the latest 100 results. Use the filter to narrow the list.")));
+    } catch (error) {
+      if (loadToken === adminResultLoadToken) {
+        examAdminResultsList.textContent = "";
+        examAdminResultsList.appendChild(mk("p", "exam-muted exam-result-load-error", t("تعذر تحميل نتائج الطلاب: ", "Could not load student results: ") + (error && error.message ? error.message : String(error))));
+      }
+    } finally {
+      if (loadToken === adminResultLoadToken) {
+        examAdminResultsList.setAttribute("aria-busy", "false");
+        examResultsRefreshButton.disabled = false;
+      }
+    }
   }
 
   async function loadAdminExamQuestions(examId, clearForm) {
@@ -812,6 +904,8 @@
     loadAdminExamQuestions(examAdminSelect.value, true);
   });
   examRefreshButton.addEventListener("click", refreshAdminExams);
+  examResultsFilter.addEventListener("change", refreshAdminExamResults);
+  examResultsRefreshButton.addEventListener("click", refreshAdminExamResults);
   examAddOptionButton.addEventListener("click", function () {
     if (examOptionInputs().length < MAX_EXAM_OPTIONS) addExamOptionField("");
   });
@@ -956,7 +1050,8 @@
     if (!data) return;
     adminPanel.hidden = false;
     await refreshAdmin();
-    refreshAdminExams();
+    await refreshAdminExams();
+    await refreshAdminExamResults();
     refreshWeeklyAdmin();
   }
 

@@ -278,6 +278,15 @@
               <div id="exam-question-list" class="exam-question-list" aria-live="polite"><p class="exam-muted">ستظهر الأسئلة هنا بعد اختيار امتحان.</p></div>
             </div>
           </section>
+          <section class="exam-results-admin" aria-labelledby="exam-admin-results-title">
+            <div class="exam-library-heading">
+              <div><span class="exam-step">04</span><div><h5 id="exam-admin-results-title">نتائج الطلاب</h5><p class="exam-muted">راجع الدرجات وأسماء الطلاب حسب الامتحان.</p></div></div>
+              <button id="exam-results-refresh" class="exam-text-button" type="button">تحديث النتائج</button>
+            </div>
+            <label for="exam-results-filter">تصفية حسب الامتحان</label>
+            <select id="exam-results-filter" aria-controls="exam-admin-results-list"><option value="">كل الامتحانات</option></select>
+            <div id="exam-admin-results-list" class="exam-admin-results-list" aria-live="polite" aria-busy="false"><p class="exam-muted">ستظهر النتائج بعد أن ينهي الطلاب امتحانًا.</p></div>
+          </section>
         </section>
         <form id="weekly-plan-form" class="adm-form"><b>إضافة درس إلى الخطة الأسبوعية</b>
           <select name="grade" id="weekly-grade" required><option value="">اختر الصف</option><option value="grade10">أولى ثانوي</option><option value="grade11">تانية ثانوي</option><option value="grade12">تالتة ثانوي</option></select>

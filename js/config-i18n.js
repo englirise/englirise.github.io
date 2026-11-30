@@ -67,6 +67,24 @@ var CONFIG = {
     "نص الاختيار 1":"Option text 1","نص الاختيار 2":"Option text 2","نص الاختيار 3":"Option text 3","نص الاختيار 4":"Option text 4","نص الاختيار 5":"Option text 5","نص الاختيار 6":"Option text 6","نص الاختيار 7":"Option text 7","نص الاختيار 8":"Option text 8",
     "حذف الاختيار 1":"Remove option 1","حذف الاختيار 2":"Remove option 2","حذف الاختيار 3":"Remove option 3","حذف الاختيار 4":"Remove option 4","حذف الاختيار 5":"Remove option 5","حذف الاختيار 6":"Remove option 6","حذف الاختيار 7":"Remove option 7","حذف الاختيار 8":"Remove option 8"
   });
+  Object.assign(arToEn, {
+    "نتائج الطلاب":"Student results",
+    "راجع الدرجات وأسماء الطلاب حسب الامتحان.":"Review student names and scores by exam.",
+    "تحديث النتائج":"Refresh results",
+    "تصفية حسب الامتحان":"Filter by exam",
+    "كل الامتحانات":"All exams",
+    "ستظهر النتائج بعد أن ينهي الطلاب امتحانًا.":"Results will appear after students complete an exam.",
+    "جارٍ تحميل النتائج...":"Loading results...",
+    "تعذر تحميل نتائج الطلاب: ":"Could not load student results: ",
+    "لا توجد نتائج لهذا الاختيار حتى الآن.":"No results for this selection yet.",
+    "الطالب":"Student",
+    "امتحان غير متاح":"Exam unavailable",
+    "صف غير متاح":"Grade unavailable",
+    "تاريخ غير متاح":"Date unavailable",
+    "الدرجة: ":"Score: ",
+    "تعذر تحميل بعض أسماء الطلاب؛ تظهر معرفات مختصرة بدلًا منها.":"Some student names could not be loaded; shortened IDs are shown instead.",
+    "تعرض أحدث 100 نتيجة. استخدم التصفية لتضييق القائمة.":"Showing the latest 100 results. Use the filter to narrow the list."
+  });
   arToEn["إنجاز الخطة حتى الآن"] = "Plan progress so far";
   arToEn["عندك دروس متأخرة"] = "You have overdue lessons";
   arToEn["دروس متأخرة في خطتك"] = "overdue lessons in your plan";
