@@ -483,6 +483,7 @@ body:has(#pwa-tip.show) #wa-float{bottom:calc(env(safe-area-inset-bottom,0px) + 
 .parent-phone-editor{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:4px 0 8px}
 .parent-phone-editor input{flex:1;min-width:150px;padding:6px 8px}
 .follow-up-body{display:grid;gap:10px}
+.all-reports-body{display:grid;gap:10px}
 .follow-up-card{border-color:#e0a030}
 .follow-up-card .weekly-report-text{width:100%;margin-top:8px}
 .top-board-list{list-style:none;margin:10px 0;padding:0;display:grid;gap:8px}
