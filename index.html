@@ -281,7 +281,10 @@
           <section class="exam-results-admin" aria-labelledby="exam-admin-results-title">
             <div class="exam-library-heading">
               <div><span class="exam-step">04</span><div><h5 id="exam-admin-results-title">نتائج الطلاب</h5><p class="exam-muted">راجع الدرجات وأسماء الطلاب حسب الامتحان.</p></div></div>
-              <button id="exam-results-refresh" class="exam-text-button" type="button">تحديث النتائج</button>
+              <div class="exam-results-actions">
+                <button id="exam-results-export" class="exam-text-button" type="button" disabled>تصدير CSV</button>
+                <button id="exam-results-refresh" class="exam-text-button" type="button">تحديث النتائج</button>
+              </div>
             </div>
             <label for="exam-results-filter">تصفية حسب الامتحان</label>
             <select id="exam-results-filter" aria-controls="exam-admin-results-list"><option value="">كل الامتحانات</option></select>

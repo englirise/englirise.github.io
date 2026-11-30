@@ -407,6 +407,7 @@
   const examAdminSelect = document.getElementById("adm-exam-select");
   const examAdminResultsList = document.getElementById("exam-admin-results-list");
   const examResultsFilter = document.getElementById("exam-results-filter");
+  const examResultsExportButton = document.getElementById("exam-results-export");
   const examResultsRefreshButton = document.getElementById("exam-results-refresh");
   const studentExams = document.getElementById("student-exams");
   const examList = document.getElementById("exam-list");
@@ -428,6 +429,7 @@
   let adminCourses = [], adminLessons = [];
   let adminExamRecords = [], currentAdminQuestions = [], selectedAdminExamId = "";
   let adminResultLoadToken = 0;
+  let currentAdminResultsForExport = [];
   const MAX_EXAM_OPTIONS = 8;
   let studentGrade = null;
   let examTitleById = {};
@@ -755,9 +757,35 @@
     examResultsFilter.value = adminExamRecords.some(function (exam) { return exam.id === previous; }) ? previous : "";
   }
 
+  function csvCell(value) {
+    let text = String(value == null ? "" : value);
+    if (/^[\u0000-\u0020]*[=+\-@]/.test(text)) text = "'" + text;
+    return '"' + text.replace(/"/g, '""') + '"';
+  }
+
+  function exportAdminExamResults() {
+    if (!currentAdminResultsForExport.length) return;
+    const headers = [t("اسم الطالب", "Student name"), t("الامتحان", "Exam"), t("الصف", "Grade"), t("الدرجة", "Score"), t("من", "Out of"), t("تاريخ المحاولة", "Submitted at")];
+    const lines = [headers].concat(currentAdminResultsForExport.map(function (result) {
+      return [result.studentName, result.examTitle, result.grade, result.score, result.total, result.createdAt];
+    })).map(function (row) { return row.map(csvCell).join(","); });
+    const blob = new Blob(["\uFEFF", lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "englirise-exam-results-" + new Date().toISOString().slice(0, 10) + ".csv";
+    link.hidden = true;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
   async function refreshAdminExamResults() {
     const loadToken = ++adminResultLoadToken;
     const selectedExamId = examResultsFilter.value;
+    currentAdminResultsForExport = [];
+    examResultsExportButton.disabled = true;
     examAdminResultsList.textContent = "";
     examAdminResultsList.setAttribute("aria-busy", "true");
     examAdminResultsList.appendChild(mk("p", "exam-muted", t("جارٍ تحميل النتائج...", "Loading results...")));
@@ -794,15 +822,18 @@
       adminExamRecords.forEach(function (exam) { examById[exam.id] = exam; });
       const locale = document.documentElement.lang === "en" ? "en-US" : "ar-EG";
       examAdminResultsList.textContent = "";
+      const exportRows = [];
       results.forEach(function (result) {
         const exam = examById[result.exam_id];
         const profile = profileById[result.user_id];
         const studentName = profile && profile.full_name ? profile.full_name : t("الطالب", "Student") + " · " + String(result.user_id || "").slice(0, 8);
+        const examTitle = exam ? exam.title : t("امتحان غير متاح", "Exam unavailable");
+        const grade = exam ? (GRADES[exam.grade] || exam.grade) : t("صف غير متاح", "Grade unavailable");
+        exportRows.push({ studentName: studentName, examTitle: examTitle, grade: grade, score: result.score, total: result.total, createdAt: result.created_at || "" });
         const card = mk("article", "exam-admin-result-card");
         const details = mk("div", "exam-admin-result-details");
         details.appendChild(mk("strong", "exam-admin-result-student", studentName));
-        details.appendChild(mk("span", "exam-admin-result-exam", exam ? exam.title : t("امتحان غير متاح", "Exam unavailable")));
-        const grade = exam ? (GRADES[exam.grade] || exam.grade) : t("صف غير متاح", "Grade unavailable");
+        details.appendChild(mk("span", "exam-admin-result-exam", examTitle));
         const createdAt = result.created_at ? new Date(result.created_at) : null;
         const dateLabel = createdAt && !Number.isNaN(createdAt.getTime())
           ? new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(createdAt)
@@ -813,10 +844,14 @@
         card.append(details, score);
         examAdminResultsList.appendChild(card);
       });
+      currentAdminResultsForExport = exportRows;
+      examResultsExportButton.disabled = !exportRows.length;
       if (profileError) examAdminResultsList.appendChild(mk("p", "exam-muted", t("تعذر تحميل بعض أسماء الطلاب؛ تظهر معرفات مختصرة بدلًا منها.", "Some student names could not be loaded; shortened IDs are shown instead.")));
-      if (results.length === 100) examAdminResultsList.appendChild(mk("p", "exam-muted exam-results-limit-note", t("تعرض أحدث 100 نتيجة. استخدم التصفية لتضييق القائمة.", "Showing the latest 100 results. Use the filter to narrow the list.")));
+      if (results.length === 100) examAdminResultsList.appendChild(mk("p", "exam-muted exam-results-limit-note", t("يعرض العرض والتصدير أحدث 100 نتيجة. استخدم التصفية لتضييق القائمة.", "The list and export include the latest 100 results. Use the filter to narrow the list.")));
     } catch (error) {
       if (loadToken === adminResultLoadToken) {
+        currentAdminResultsForExport = [];
+        examResultsExportButton.disabled = true;
         examAdminResultsList.textContent = "";
         examAdminResultsList.appendChild(mk("p", "exam-muted exam-result-load-error", t("تعذر تحميل نتائج الطلاب: ", "Could not load student results: ") + (error && error.message ? error.message : String(error))));
       }
@@ -905,6 +940,7 @@
   });
   examRefreshButton.addEventListener("click", refreshAdminExams);
   examResultsFilter.addEventListener("change", refreshAdminExamResults);
+  examResultsExportButton.addEventListener("click", exportAdminExamResults);
   examResultsRefreshButton.addEventListener("click", refreshAdminExamResults);
   examAddOptionButton.addEventListener("click", function () {
     if (examOptionInputs().length < MAX_EXAM_OPTIONS) addExamOptionField("");

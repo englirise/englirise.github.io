@@ -70,6 +70,7 @@ var CONFIG = {
   Object.assign(arToEn, {
     "نتائج الطلاب":"Student results",
     "راجع الدرجات وأسماء الطلاب حسب الامتحان.":"Review student names and scores by exam.",
+    "تصدير CSV":"Export CSV",
     "تحديث النتائج":"Refresh results",
     "تصفية حسب الامتحان":"Filter by exam",
     "كل الامتحانات":"All exams",
@@ -83,7 +84,7 @@ var CONFIG = {
     "تاريخ غير متاح":"Date unavailable",
     "الدرجة: ":"Score: ",
     "تعذر تحميل بعض أسماء الطلاب؛ تظهر معرفات مختصرة بدلًا منها.":"Some student names could not be loaded; shortened IDs are shown instead.",
-    "تعرض أحدث 100 نتيجة. استخدم التصفية لتضييق القائمة.":"Showing the latest 100 results. Use the filter to narrow the list."
+    "يعرض العرض والتصدير أحدث 100 نتيجة. استخدم التصفية لتضييق القائمة.":"The list and export include the latest 100 results. Use the filter to narrow the list."
   });
   arToEn["إنجاز الخطة حتى الآن"] = "Plan progress so far";
   arToEn["عندك دروس متأخرة"] = "You have overdue lessons";
