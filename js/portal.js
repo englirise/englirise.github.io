@@ -477,6 +477,7 @@
     });
     if (!exams || !exams.length) examList.appendChild(mk("p", "exam-muted", t("لا توجد امتحانات منشورة لصفك حاليًا.", "There are no published exams for your grade yet.")));
     await loadExamResults();
+    loadTopBoard();
   }
 
   async function startExam(exam) {
@@ -590,6 +591,41 @@
       box.appendChild(item);
     });
     output.appendChild(box);
+  }
+
+  // Weekly top-5 board. Data only via the weekly_top_students() function (first name + percent, same grade).
+  async function loadTopBoard() {
+    const box = document.getElementById("top-board");
+    const list = document.getElementById("top-board-list");
+    const opt = document.getElementById("top-board-optout");
+    if (!box || !list || !opt) return;
+    box.hidden = true;
+    const { data, error } = await client.rpc("weekly_top_students");
+    if (error) return; // function not installed yet or failed: show nothing
+    const me = (await client.auth.getUser()).data.user;
+    let optedOut = false;
+    if (me) {
+      const o = await client.from("leaderboard_optout").select("student_id").eq("student_id", me.id).maybeSingle();
+      optedOut = !!(o && o.data);
+      opt.onchange = async function () {
+        opt.disabled = true;
+        const r = opt.checked
+          ? await client.from("leaderboard_optout").upsert({ student_id: me.id })
+          : await client.from("leaderboard_optout").delete().eq("student_id", me.id);
+        opt.disabled = false;
+        if (r.error) { opt.checked = !opt.checked; return; }
+        loadTopBoard();
+      };
+    }
+    opt.checked = optedOut;
+    list.textContent = "";
+    (data || []).forEach(function (r) {
+      const li = mk("li", "top-board-item");
+      li.append(mk("span", "top-board-rank", String(r.rnk)), mk("strong", "", r.first_name), mk("span", "top-board-pct", r.pct + "%"));
+      list.appendChild(li);
+    });
+    if (!data || !data.length) list.appendChild(mk("li", "exam-muted", t("لسه مفيش نتائج الأسبوع ده.", "No results this week yet.")));
+    box.hidden = false;
   }
 
   async function loadExamResults() {
