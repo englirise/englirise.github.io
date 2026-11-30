@@ -461,4 +461,6 @@ body:has(#pwa-tip.show) #wa-float{bottom:calc(env(safe-area-inset-bottom,0px) + 
 .teacher-dash-student.is-idle{border-color:#e0a030}
 .teacher-dash-bar{height:6px;margin-top:6px;border-radius:4px;background:rgba(127,127,127,.25);overflow:hidden}
 .teacher-dash-bar span{display:block;height:100%;background:#12c8dc}
+.teacher-dash-bar-wrong span{background:#e0584a}
+.teacher-dash-missed .exam-admin-result-student{font-weight:600;line-height:1.5}
 .teacher-dash-right{display:grid;gap:2px;text-align:end}
