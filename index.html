@@ -212,7 +212,7 @@
         </section>
       </div>
       <div class="my-courses admin-panel" id="admin-panel" hidden>
-        <h4>لوحة المدرس</h4>
+        <h4>لوحة المدير</h4>
         <form id="course-form" class="adm-form"><b>إضافة كورس</b>
           <select name="grade" required><option value="">الصف</option><option value="grade10">أولى ثانوي</option><option value="grade11">تانية ثانوي</option><option value="grade12">تالتة ثانوي</option></select>
           <input name="title" required maxlength="120" placeholder="اسم الكورس">
@@ -225,21 +225,60 @@
           <input name="youtube_url" required type="url" placeholder="رابط فيديو يوتيوب (Unlisted)">
           <label class="chk"><input type="checkbox" name="published" checked> نشر الدرس للطلاب</label>
           <button class="btn" type="submit"><span>إضافة الدرس</span></button></form>
-        <form id="exam-form" class="adm-form exam-form"><b>إنشاء امتحان</b>
-          <select name="grade" required><option value="">اختر الصف</option><option value="grade10">أولى ثانوي</option><option value="grade11">تانية ثانوي</option><option value="grade12">تالتة ثانوي</option></select>
-          <input name="title" required maxlength="160" placeholder="عنوان الامتحان">
-          <textarea name="description" maxlength="600" placeholder="وصف مختصر (اختياري)"></textarea>
-          <label class="chk"><input type="checkbox" name="published"> نشر الامتحان للطلاب</label>
-          <button class="btn" type="submit"><span>إنشاء الامتحان</span></button></form>
-        <form id="exam-question-form" class="adm-form exam-form"><b>إضافة سؤال وإجابته الصحيحة</b>
-          <select name="exam_id" id="adm-exam-select" required><option value="">اختر الامتحان</option></select>
-          <input name="question" required maxlength="1200" placeholder="نص السؤال">
-          <label for="exam-options" class="exam-muted">اكتب كل اختيار في سطر مستقل (اختياران على الأقل)</label>
-          <textarea id="exam-options" name="options" required placeholder="اختيار 1&#10;اختيار 2&#10;اختيار 3"></textarea>
-          <label for="exam-correct-index">رقم الإجابة الصحيحة كما تظهر للطالب (يبدأ من 1)</label>
-          <input id="exam-correct-index" name="correct_index" type="number" min="1" step="1" required value="1">
-          <button class="btn" type="submit"><span>إضافة السؤال</span></button></form>
-        <div id="exam-admin-list" class="exam-admin-list"></div>
+        <section class="exam-admin-area" aria-labelledby="exam-manager-title">
+          <header class="exam-admin-heading">
+            <div>
+              <span class="eyebrow">EXAM STUDIO</span>
+              <h5 id="exam-manager-title">مركز الامتحانات</h5>
+              <p>أنشئ امتحانًا، أضف الأسئلة ومفاتيح الإجابة، ثم انشره لطلاب الصف.</p>
+            </div>
+            <span class="exam-admin-mark" aria-hidden="true">01</span>
+          </header>
+          <div class="exam-admin-grid">
+            <form id="exam-form" class="adm-form exam-form exam-create-form">
+              <b>إنشاء امتحان</b>
+              <label for="exam-grade">الصف الدراسي</label>
+              <select id="exam-grade" name="grade" required><option value="">اختر الصف</option><option value="grade10">أولى ثانوي</option><option value="grade11">تانية ثانوي</option><option value="grade12">تالتة ثانوي</option></select>
+              <label for="exam-title">عنوان الامتحان</label>
+              <input id="exam-title" name="title" required maxlength="160" placeholder="مثال: اختبار الوحدة الأولى">
+              <label for="exam-description">وصف مختصر <span>(اختياري)</span></label>
+              <textarea id="exam-description" name="description" maxlength="600" rows="3" placeholder="موضوعات الامتحان أو تعليمات للطلاب"></textarea>
+              <p class="exam-muted exam-draft-note">سيُنشأ الامتحان كمسودة. انشره بعد إضافة الأسئلة ومفاتيح الإجابة.</p>
+              <button class="btn" type="submit"><span>إنشاء مسودة</span></button>
+            </form>
+            <div class="exam-library">
+              <div class="exam-library-heading">
+                <div><span class="exam-step">02</span><h5>امتحاناتك</h5></div>
+                <button id="exam-refresh" class="exam-text-button" type="button">تحديث القائمة</button>
+              </div>
+              <div id="exam-admin-list" class="exam-admin-list" aria-live="polite"></div>
+            </div>
+          </div>
+          <section class="exam-question-editor" aria-labelledby="exam-question-editor-title">
+            <div class="exam-library-heading">
+              <div><span class="exam-step">03</span><div><h5 id="exam-question-editor-title">محرر الأسئلة</h5><p class="exam-muted">اختر مسودة لإضافة الأسئلة؛ الإجابة الصحيحة لا تظهر للطلاب.</p></div></div>
+            </div>
+            <label for="adm-exam-select">الامتحان المراد تحريره</label>
+            <select id="adm-exam-select" aria-describedby="exam-editor-note" required><option value="">اختر الامتحان</option></select>
+            <p id="exam-editor-note" class="exam-editor-note" role="status" aria-live="polite">اختر امتحانًا من القائمة لعرض الأسئلة وإضافتها.</p>
+            <form id="exam-question-form" class="adm-form exam-form exam-question-form" hidden>
+              <label for="exam-question-text">نص السؤال</label>
+              <textarea id="exam-question-text" name="question" required maxlength="1200" rows="3"></textarea>
+              <div class="exam-options-heading">
+                <div><b>الاختيارات</b><span class="exam-muted"> أضف من 2 إلى 8 اختيارات.</span></div>
+                <button id="exam-add-option" class="exam-text-button" type="button">+ إضافة اختيار</button>
+              </div>
+              <div id="exam-option-fields" class="exam-option-fields"></div>
+              <label for="exam-correct-index">الإجابة الصحيحة</label>
+              <select id="exam-correct-index" name="correct_index" required><option value="">اختر الإجابة الصحيحة</option></select>
+              <button class="btn" type="submit"><span>حفظ السؤال</span></button>
+            </form>
+            <div class="exam-question-bank">
+              <h6>أسئلة هذا الامتحان</h6>
+              <div id="exam-question-list" class="exam-question-list" aria-live="polite"><p class="exam-muted">ستظهر الأسئلة هنا بعد اختيار امتحان.</p></div>
+            </div>
+          </section>
+        </section>
         <form id="weekly-plan-form" class="adm-form"><b>إضافة درس إلى الخطة الأسبوعية</b>
           <select name="grade" id="weekly-grade" required><option value="">اختر الصف</option><option value="grade10">أولى ثانوي</option><option value="grade11">تانية ثانوي</option><option value="grade12">تالتة ثانوي</option></select>
           <select name="course_id" id="weekly-course" required><option value="">اختر الكورس</option></select>

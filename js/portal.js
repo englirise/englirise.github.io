@@ -410,12 +410,21 @@
   const examPlayer = document.getElementById("exam-player");
   const examResults = document.getElementById("exam-results");
   const examResultsList = document.getElementById("exam-results-list");
+  const examRefreshButton = document.getElementById("exam-refresh");
+  const examQuestionForm = document.getElementById("exam-question-form");
+  const examOptionFields = document.getElementById("exam-option-fields");
+  const examCorrectIndex = document.getElementById("exam-correct-index");
+  const examAddOptionButton = document.getElementById("exam-add-option");
+  const examQuestionList = document.getElementById("exam-question-list");
+  const examEditorNote = document.getElementById("exam-editor-note");
   const weeklyForm = document.getElementById("weekly-plan-form");
   const weeklyGradeSelect = document.getElementById("weekly-grade");
   const weeklyCourseSelect = document.getElementById("weekly-course");
   const weeklyLessonSelect = document.getElementById("weekly-lesson");
   const weeklyAdminList = document.getElementById("weekly-admin-list");
   let adminCourses = [], adminLessons = [];
+  let adminExamRecords = [], currentAdminQuestions = [], selectedAdminExamId = "";
+  const MAX_EXAM_OPTIONS = 8;
   let studentGrade = null;
   let examTitleById = {};
   function t(ar, en) { return document.documentElement.lang === "en" ? en : ar; }
@@ -555,63 +564,321 @@
     });
   }
 
-  async function refreshAdminExams() {
-    const { data: exams, error } = await client.from("exams").select("id, grade, title, published, position").order("grade").order("position");
-    if (error) { examAdminList.textContent = t("تعذر تحميل الامتحانات.", "Could not load exams."); return; }
-    const first = mk("option", "", t("اختر الامتحان", "Choose an exam")); first.value = "";
-    examAdminSelect.textContent = ""; examAdminSelect.appendChild(first);
-    examAdminList.textContent = "";
-    (exams || []).forEach(function (exam) {
-      const option = mk("option", "", (GRADES[exam.grade] || exam.grade) + " — " + exam.title);
-      option.value = exam.id; examAdminSelect.appendChild(option);
-      const card = mk("article", "exam-admin-card");
-      const row = mk("div", "adm-row");
-      row.append(mk("strong", "", exam.title), mk("span", "adm-tag", GRADES[exam.grade] || exam.grade), mk("span", "adm-tag", exam.published ? t("منشور", "Published") : t("مخفي", "Hidden")));
-      row.appendChild(admBtn(exam.published ? t("إخفاء", "Unpublish") : t("نشر", "Publish"), "", async function () {
-        const { error: updateError } = await client.from("exams").update({ published: !exam.published }).eq("id", exam.id);
-        if (updateError) admSay(t("تعذر تحديث حالة الامتحان: ", "Could not update exam: ") + updateError.message, "error");
-        else { admSay(t("تم تحديث حالة الامتحان.", "Exam status updated."), "success"); refreshAdminExams(); }
-      }));
-      card.appendChild(row); examAdminList.appendChild(card);
-    });
-    if (!exams || !exams.length) examAdminList.appendChild(mk("p", "exam-muted", t("لم تُنشئ امتحانات بعد.", "No exams created yet.")));
+  function examOptionInputs() {
+    return Array.prototype.slice.call(examOptionFields.querySelectorAll("[data-exam-option]"));
   }
+
+  function refreshCorrectAnswerOptions(preferredValue) {
+    const selectedValue = preferredValue === undefined ? examCorrectIndex.value : preferredValue;
+    const inputs = examOptionInputs();
+    examCorrectIndex.textContent = "";
+    const placeholder = mk("option", "", t("اختر الإجابة الصحيحة", "Choose the correct answer"));
+    placeholder.value = "";
+    examCorrectIndex.appendChild(placeholder);
+    inputs.forEach(function (input, index) {
+      const row = input.closest(".exam-option-row");
+      const label = row && row.querySelector(".exam-option-label");
+      const removeButton = row && row.querySelector(".exam-remove-option");
+      if (label && label.firstChild) label.firstChild.nodeValue = t("اختيار ", "Option ") + (index + 1);
+      input.setAttribute("aria-label", t("نص الاختيار ", "Option text ") + (index + 1));
+      if (removeButton) removeButton.setAttribute("aria-label", t("حذف الاختيار ", "Remove option ") + (index + 1));
+      const option = mk("option", "", t("الاختيار ", "Option ") + (index + 1));
+      option.value = String(index);
+      examCorrectIndex.appendChild(option);
+    });
+    examCorrectIndex.value = inputs.some(function (_, index) { return String(index) === selectedValue; }) ? selectedValue : "";
+    examAddOptionButton.disabled = inputs.length >= MAX_EXAM_OPTIONS;
+    examOptionFields.querySelectorAll(".exam-remove-option").forEach(function (button) {
+      button.disabled = inputs.length <= 2;
+    });
+  }
+
+  function addExamOptionField(value) {
+    const index = examOptionInputs().length;
+    const row = mk("div", "exam-option-row");
+    const label = mk("label", "exam-option-label", t("اختيار ", "Option ") + (index + 1));
+    const input = document.createElement("input");
+    input.type = "text";
+    input.maxLength = 300;
+    input.required = true;
+    input.autocomplete = "off";
+    input.dataset.examOption = "true";
+    input.value = value || "";
+    input.setAttribute("aria-label", t("نص الاختيار ", "Option text ") + (index + 1));
+    label.appendChild(input);
+    const remove = admBtn(t("حذف", "Remove"), "exam-remove-option", function () {
+      const inputs = examOptionInputs();
+      if (inputs.length <= 2) return;
+      const removedIndex = inputs.indexOf(input);
+      const selected = examCorrectIndex.value;
+      let next = selected;
+      if (selected !== "") {
+        const selectedIndex = Number(selected);
+        if (selectedIndex === removedIndex) next = "";
+        else if (selectedIndex > removedIndex) next = String(selectedIndex - 1);
+      }
+      row.remove();
+      refreshCorrectAnswerOptions(next);
+    });
+    remove.setAttribute("aria-label", t("حذف الاختيار ", "Remove option ") + (index + 1));
+    row.append(label, remove);
+    examOptionFields.appendChild(row);
+    refreshCorrectAnswerOptions();
+  }
+
+  function resetExamQuestionForm() {
+    examQuestionForm.reset();
+    examOptionFields.textContent = "";
+    for (let index = 0; index < 4; index += 1) addExamOptionField("");
+    refreshCorrectAnswerOptions("");
+  }
+
+  function questionCountLabel(count, answeredCount) {
+    return t("الأسئلة: ", "Questions: ") + count + " · " + t("مفاتيح محفوظة: ", "Answer keys: ") + answeredCount;
+  }
+
+  async function checkExamReadiness(examId) {
+    const { data: questions, error: questionError } = await client.from("exam_questions")
+      .select("id").eq("exam_id", examId);
+    if (questionError) return { ready: false, error: questionError };
+    const questionIds = (questions || []).map(function (question) { return question.id; });
+    if (!questionIds.length) return { ready: false, count: 0, answeredCount: 0 };
+    const { data: answers, error: answerError } = await client.from("exam_answers")
+      .select("question_id").in("question_id", questionIds);
+    if (answerError) return { ready: false, error: answerError, count: questionIds.length, answeredCount: 0 };
+    const answered = new Set((answers || []).map(function (answer) { return answer.question_id; }));
+    return { ready: answered.size === questionIds.length, count: questionIds.length, answeredCount: answered.size };
+  }
+
+  function renderExamAdminCard(exam, counts, answerCounts, integrityAvailable) {
+    const count = counts[exam.id] || 0;
+    const answeredCount = answerCounts[exam.id] || 0;
+    const ready = integrityAvailable && count > 0 && answeredCount === count;
+    const card = mk("article", "exam-admin-card exam-library-card");
+    const heading = mk("div", "exam-admin-card-heading");
+    const copy = mk("div", "exam-library-copy");
+    copy.append(mk("strong", "", exam.title), mk("span", "exam-muted", (GRADES[exam.grade] || exam.grade) + " · " + questionCountLabel(count, answeredCount)));
+    const status = mk("span", "exam-status-pill" + (exam.published ? " is-published" : ""), exam.published ? t("منشور", "Published") : t("مسودة", "Draft"));
+    heading.append(copy, status);
+    const actions = mk("div", "exam-card-actions");
+    actions.appendChild(admBtn(t("إدارة الأسئلة", "Manage questions"), "exam-manage-button", function () {
+      examAdminSelect.value = exam.id;
+      loadAdminExamQuestions(exam.id, true);
+      examAdminSelect.scrollIntoView({ behavior: "smooth", block: "center" });
+    }));
+    const publish = admBtn(exam.published ? t("إلغاء النشر", "Unpublish") : t("نشر للطلاب", "Publish to students"), "exam-publish-button", async function () {
+      if (!exam.published) {
+        const check = await checkExamReadiness(exam.id);
+        if (check.error) return admSay(t("تعذر التحقق من اكتمال الأسئلة ومفاتيح الإجابة: ", "Could not verify questions and answer keys: ") + check.error.message, "error");
+        if (!check.ready) return admSay(t("لا يمكن نشر الامتحان قبل إضافة سؤال واحد على الأقل وحفظ إجابة صحيحة لكل سؤال.", "Add at least one question and save a correct answer for every question before publishing."), "error");
+        if (!confirm(t("سيظهر هذا الامتحان للطلاب في الصف المحدد. هل تريد نشره؟", "This exam will become visible to students in its grade. Publish it?"))) return;
+      } else if (!confirm(t("سيختفي الامتحان عن الطلاب حتى تعيد نشره. هل تريد المتابعة؟", "Students will no longer see this exam until you publish it again. Continue?"))) return;
+      publish.disabled = true;
+      const { error } = await client.from("exams").update({ published: !exam.published }).eq("id", exam.id);
+      if (error) {
+        publish.disabled = false;
+        return admSay(t("تعذر تحديث حالة الامتحان: ", "Could not update exam: ") + error.message, "error");
+      }
+      admSay(t("تم تحديث حالة الامتحان.", "Exam status updated."), "success");
+      await refreshAdminExams();
+    });
+    publish.disabled = !exam.published && !ready;
+    if (publish.disabled) publish.title = t("أضف سؤالًا وإجابة صحيحة لكل سؤال أولًا", "Add at least one question and a correct answer for every question first");
+    actions.appendChild(publish);
+    card.append(heading, actions);
+    return card;
+  }
+
+  async function refreshAdminExams() {
+    const preferredId = examAdminSelect.value || selectedAdminExamId;
+    examAdminList.textContent = "";
+    examAdminList.appendChild(mk("p", "exam-muted", t("جارٍ تحميل الامتحانات...", "Loading exams...")));
+    const results = await Promise.all([
+      client.from("exams").select("id, grade, title, published, position").order("grade").order("position"),
+      client.from("exam_questions").select("id, exam_id"),
+      client.from("exam_answers").select("question_id")
+    ]);
+    const examResult = results[0], questionResult = results[1], answerResult = results[2];
+    if (examResult.error) {
+      examAdminList.textContent = t("تعذر تحميل الامتحانات: ", "Could not load exams: ") + examResult.error.message;
+      return;
+    }
+    const exams = examResult.data || [];
+    const counts = {}, answerCounts = {}, questionToExam = {};
+    (questionResult.data || []).forEach(function (question) {
+      counts[question.exam_id] = (counts[question.exam_id] || 0) + 1;
+      questionToExam[question.id] = question.exam_id;
+    });
+    (answerResult.data || []).forEach(function (answer) {
+      const examId = questionToExam[answer.question_id];
+      if (examId) answerCounts[examId] = (answerCounts[examId] || 0) + 1;
+    });
+    const integrityAvailable = !questionResult.error && !answerResult.error;
+    adminExamRecords = exams;
+    const placeholder = mk("option", "", t("اختر الامتحان", "Choose an exam"));
+    placeholder.value = "";
+    examAdminSelect.textContent = "";
+    examAdminSelect.appendChild(placeholder);
+    examAdminList.textContent = "";
+    exams.forEach(function (exam) {
+      const option = mk("option", "", (GRADES[exam.grade] || exam.grade) + " — " + exam.title + " · " + (counts[exam.id] || 0));
+      option.value = exam.id;
+      examAdminSelect.appendChild(option);
+      examAdminList.appendChild(renderExamAdminCard(exam, counts, answerCounts, integrityAvailable));
+    });
+    if (questionResult.error || answerResult.error) {
+      examAdminList.appendChild(mk("p", "exam-muted", t("تعذر التحقق من اكتمال الأسئلة ومفاتيح الإجابة؛ سيظل النشر متوقفًا حتى يتاح التحقق.", "Could not verify question and answer-key completeness; publishing remains disabled until this can be checked.")));
+    }
+    if (!exams.length) examAdminList.appendChild(mk("p", "exam-muted", t("لم تُنشئ امتحانات بعد. أنشئ مسودة للبدء.", "No exams yet. Create a draft to get started.")));
+    const selected = exams.some(function (exam) { return exam.id === preferredId; }) ? preferredId : "";
+    examAdminSelect.value = selected;
+    selectedAdminExamId = selected;
+    await loadAdminExamQuestions(selected, false);
+  }
+
+  async function loadAdminExamQuestions(examId, clearForm) {
+    selectedAdminExamId = examId || "";
+    currentAdminQuestions = [];
+    examQuestionList.textContent = "";
+    if (clearForm) resetExamQuestionForm();
+    if (!examId) {
+      examQuestionForm.hidden = true;
+      examEditorNote.textContent = t("اختر امتحانًا من القائمة لعرض الأسئلة وإضافتها.", "Choose an exam to review and add questions.");
+      examQuestionList.appendChild(mk("p", "exam-muted", t("ستظهر الأسئلة هنا بعد اختيار امتحان.", "Questions will appear here after you choose an exam.")));
+      return;
+    }
+    const exam = adminExamRecords.find(function (item) { return item.id === examId; });
+    examQuestionForm.hidden = false;
+    const controls = examQuestionForm.querySelectorAll("input, textarea, select, button");
+    controls.forEach(function (control) { control.disabled = Boolean(exam && exam.published); });
+    if (exam && exam.published) {
+      examEditorNote.textContent = t("هذا الامتحان منشور. ألغِ نشره من القائمة قبل تعديل أسئلته.", "This exam is published. Unpublish it from the list before changing its questions.");
+    } else {
+      examEditorNote.textContent = t("المسودة محددة. أضف الأسئلة ثم راجع مفاتيح الإجابة قبل النشر.", "Draft selected. Add questions and review answer keys before publishing.");
+    }
+    examQuestionList.appendChild(mk("p", "exam-muted", t("جارٍ تحميل الأسئلة...", "Loading questions...")));
+    const { data: questions, error } = await client.from("exam_questions")
+      .select("id, position, question, options").eq("exam_id", examId).order("position");
+    examQuestionList.textContent = "";
+    if (error) {
+      examQuestionList.appendChild(mk("p", "exam-muted", t("تعذر تحميل أسئلة الامتحان: ", "Could not load exam questions: ") + error.message));
+      return;
+    }
+    currentAdminQuestions = questions || [];
+    if (!currentAdminQuestions.length) {
+      examQuestionList.appendChild(mk("p", "exam-muted", t("لا توجد أسئلة بعد. أضف السؤال الأول من النموذج أعلاه.", "No questions yet. Add the first one using the form above.")));
+      return;
+    }
+    const ids = currentAdminQuestions.map(function (question) { return question.id; });
+    const { data: answers, error: answerError } = await client.from("exam_answers")
+      .select("question_id, correct_index").in("question_id", ids);
+    const answerMap = {};
+    (answers || []).forEach(function (answer) { answerMap[answer.question_id] = answer.correct_index; });
+    if (answerError) examQuestionList.appendChild(mk("p", "exam-muted", t("تعذر تحميل مفاتيح الإجابة؛ تحقق من صلاحيات الإدارة.", "Could not load answer keys; check administrator permissions.")));
+    currentAdminQuestions.forEach(function (question, index) {
+      const card = mk("article", "exam-question-admin-card");
+      const header = mk("div", "exam-question-admin-heading");
+      header.append(mk("span", "exam-question-number", String(index + 1).padStart(2, "0")), mk("strong", "", question.question));
+      card.appendChild(header);
+      const choices = mk("div", "exam-admin-options");
+      (Array.isArray(question.options) ? question.options : []).forEach(function (text, optionIndex) {
+        const correct = !answerError && answerMap[question.id] === optionIndex;
+        const choice = mk("div", "exam-admin-option" + (correct ? " is-correct" : ""));
+        choice.append(mk("span", "exam-admin-option-index", String(optionIndex + 1)), mk("span", "exam-admin-option-text", String(text)));
+        if (correct) choice.appendChild(mk("span", "exam-correct-tag", t("الإجابة الصحيحة", "Correct answer")));
+        choices.appendChild(choice);
+      });
+      card.appendChild(choices);
+      if (!answerError && answerMap[question.id] === undefined) card.appendChild(mk("p", "exam-missing-answer", t("لم يُحفظ مفتاح إجابة لهذا السؤال.", "No answer key is saved for this question.")));
+      const remove = admBtn(t("حذف السؤال", "Delete question"), "exam-delete-question", async function () {
+        if (exam && exam.published) return admSay(t("ألغِ نشر الامتحان قبل حذف أسئلته.", "Unpublish the exam before deleting its questions."), "error");
+        if (!confirm(t("سيُحذف السؤال ومفتاح إجابته. هل تريد المتابعة؟", "This question and its answer key will be deleted. Continue?"))) return;
+        remove.disabled = true;
+        const { error: deleteError } = await client.from("exam_questions").delete().eq("id", question.id);
+        if (deleteError) {
+          remove.disabled = false;
+          return admSay(t("تعذر حذف السؤال: ", "Could not delete question: ") + deleteError.message, "error");
+        }
+        admSay(t("تم حذف السؤال.", "Question deleted."), "success");
+        await refreshAdminExams();
+      });
+      remove.disabled = Boolean(exam && exam.published);
+      card.appendChild(remove);
+      examQuestionList.appendChild(card);
+    });
+  }
+
+  examAdminSelect.addEventListener("change", function () {
+    loadAdminExamQuestions(examAdminSelect.value, true);
+  });
+  examRefreshButton.addEventListener("click", refreshAdminExams);
+  examAddOptionButton.addEventListener("click", function () {
+    if (examOptionInputs().length < MAX_EXAM_OPTIONS) addExamOptionField("");
+  });
+  resetExamQuestionForm();
 
   document.getElementById("exam-form").addEventListener("submit", async function (event) {
     event.preventDefault();
     const form = event.target, values = new FormData(form);
-    admSay(t("جارٍ إنشاء الامتحان...", "Creating exam..."));
-    const { error } = await client.from("exams").insert({
+    const submit = form.querySelector('button[type="submit"]');
+    submit.disabled = true;
+    admSay(t("جارٍ إنشاء مسودة الامتحان...", "Creating exam draft..."));
+    const { data: inserted, error } = await client.from("exams").insert({
       grade: values.get("grade"), title: String(values.get("title")).trim(),
       description: String(values.get("description") || "").trim(),
-      published: form.elements.published.checked, position: Math.floor(Date.now() / 1000)
-    });
+      published: false, position: Math.floor(Date.now() / 1000)
+    }).select("id").single();
+    submit.disabled = false;
     if (error) return admSay(t("تعذر إنشاء الامتحان: ", "Could not create exam: ") + error.message, "error");
-    form.reset(); admSay(t("تم إنشاء الامتحان. أضف أسئلته من النموذج التالي.", "Exam created. Add its questions using the form below."), "success");
+    form.reset();
+    admSay(t("تم إنشاء المسودة. أضف الأسئلة ومفاتيح الإجابة من محرر الأسئلة.", "Draft created. Add questions and answer keys in the question editor."), "success");
     await refreshAdminExams();
+    if (inserted && inserted.id) {
+      examAdminSelect.value = inserted.id;
+      await loadAdminExamQuestions(inserted.id, true);
+      examAdminSelect.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
   });
 
-  document.getElementById("exam-question-form").addEventListener("submit", async function (event) {
+  examQuestionForm.addEventListener("submit", async function (event) {
     event.preventDefault();
-    const form = event.target, values = new FormData(form);
-    const options = String(values.get("options")).split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean);
-    const correctIndex = Number(values.get("correct_index")) - 1;
-    if (options.length < 2 || correctIndex < 0 || correctIndex >= options.length) {
-      return admSay(t("تأكد من وجود اختيارين على الأقل وأن رقم الإجابة الصحيحة يقع ضمنها.", "Enter at least two options and a correct-answer number within that range."), "error");
+    const examId = selectedAdminExamId;
+    const exam = adminExamRecords.find(function (item) { return item.id === examId; });
+    if (!examId || !exam) return admSay(t("اختر امتحانًا أولًا.", "Choose an exam first."), "error");
+    if (exam.published) return admSay(t("ألغِ نشر الامتحان قبل إضافة الأسئلة.", "Unpublish the exam before adding questions."), "error");
+    if (!examQuestionForm.reportValidity()) return;
+    const options = examOptionInputs().map(function (input) { return input.value.trim(); });
+    const correctIndex = Number(examCorrectIndex.value);
+    if (options.length < 2 || options.length > MAX_EXAM_OPTIONS || options.some(function (option) { return !option; }) || !Number.isInteger(correctIndex) || correctIndex < 0 || correctIndex >= options.length) {
+      return admSay(t("أكمل اختيارين على الأقل وحدد الإجابة الصحيحة من الاختيارات.", "Enter at least two complete options and choose the correct answer."), "error");
     }
-    const examId = String(values.get("exam_id"));
-    const { data: inserted, error } = await client.from("exam_questions").insert({
-      exam_id: examId, question: String(values.get("question")).trim(), options: options, position: Math.floor(Date.now() / 1000)
-    }).select("id").single();
-    if (error) return admSay(t("تعذر إضافة السؤال: ", "Could not add question: ") + error.message, "error");
-    const { error: answerError } = await client.from("exam_answers").insert({ question_id: inserted.id, correct_index: correctIndex });
-    if (answerError) {
-      await client.from("exam_questions").delete().eq("id", inserted.id);
-      return admSay(t("لم تُحفظ الإجابة الصحيحة، وتم التراجع عن السؤال: ", "Could not save the correct answer; the question was rolled back: ") + answerError.message, "error");
+    const submit = examQuestionForm.querySelector('button[type="submit"]');
+    submit.disabled = true;
+    admSay(t("جارٍ حفظ السؤال ومفتاح الإجابة...", "Saving the question and answer key..."));
+    const position = currentAdminQuestions.reduce(function (max, question) { return Math.max(max, Number(question.position) || 0); }, -1) + 1;
+    const { data: insertedQuestionId, error } = await client.rpc("admin_save_exam_question", {
+      p_exam_id: examId,
+      p_position: position,
+      p_question: String(new FormData(examQuestionForm).get("question")).trim(),
+      p_options: options,
+      p_correct_index: correctIndex
+    });
+    if (error) {
+      submit.disabled = false;
+      const notInstalled = error.code === "PGRST202" || error.code === "42883";
+      const message = notInstalled
+        ? t("دالة الحفظ الذرّي غير مثبّتة بعد؛ شغّل ملف SQL الخاص بها في Supabase. ", "The atomic-save function is not installed yet; run its SQL file in Supabase. ")
+        : t("تعذر حفظ السؤال ومفتاح الإجابة: ", "Could not save the question and answer key: ");
+      return admSay(message + error.message, "error");
     }
-    const keepExam = examId;
-    form.reset(); form.elements.exam_id.value = keepExam; form.elements.correct_index.value = "1";
-    admSay(t("تمت إضافة السؤال والإجابة الصحيحة.", "Question and correct answer added."), "success");
+    if (!insertedQuestionId) {
+      submit.disabled = false;
+      return admSay(t("لم تُرجع قاعدة البيانات معرّف السؤال بعد الحفظ.", "The database did not return a question ID after saving."), "error");
+    }
+    resetExamQuestionForm();
+    submit.disabled = false;
+    admSay(t("تم حفظ السؤال ومفتاح إجابته.", "Question and answer key saved."), "success");
+    await refreshAdminExams();
   });
 
   async function refreshAdmin() {

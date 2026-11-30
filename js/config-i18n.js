@@ -56,10 +56,17 @@ var CONFIG = {
     "اختر الصف":"Choose your grade","أولى ثانوي":"Grade 10","تانية ثانوي":"Grade 11","تالتة ثانوي":"Grade 12",
     "إنشاء الحساب":"Create Account","أهلًا بك":"Welcome","حسابك جاهز.":"Your account is ready.","تسجيل الخروج":"Sign Out",
     "امتحانات صفك":"Exams for Your Grade","اختر امتحانًا منشورًا لصفك وابدأ الحل.":"Choose a published exam for your grade and begin.","نتايجي":"My Results",
+    "لوحة المدير":"Administrator Dashboard","مركز الامتحانات":"Exam Studio","أنشئ امتحانًا، أضف الأسئلة ومفاتيح الإجابة، ثم انشره لطلاب الصف.":"Create an exam, add questions and answer keys, then publish it for the class.","الصف الدراسي":"Grade","مثال: اختبار الوحدة الأولى":"Example: Unit 1 Test","وصف مختصر":"Short description","(اختياري)":"(optional)","موضوعات الامتحان أو تعليمات للطلاب":"Exam topics or instructions for students","سيُنشأ الامتحان كمسودة. انشره بعد إضافة الأسئلة ومفاتيح الإجابة.":"The exam will be created as a draft. Publish it after adding questions and answer keys.","إنشاء مسودة":"Create draft","امتحاناتك":"Your exams","تحديث القائمة":"Refresh list","محرر الأسئلة":"Question editor","اختر مسودة لإضافة الأسئلة؛ الإجابة الصحيحة لا تظهر للطلاب.":"Choose a draft to add questions; correct answers are not shown to students.","الامتحان المراد تحريره":"Exam to edit","ستظهر الأسئلة هنا بعد اختيار امتحان.":"Questions will appear here after you choose an exam.","الاختيارات":"Answer choices","أضف من 2 إلى 8 اختيارات.":"Add 2 to 8 choices.","+ إضافة اختيار":"+ Add choice","اختر الإجابة الصحيحة":"Choose the correct answer","حفظ السؤال":"Save question","أسئلة هذا الامتحان":"Questions in this exam",
     "إنشاء امتحان":"Create an Exam","اختر الصف":"Choose your grade","عنوان الامتحان":"Exam title","وصف مختصر (اختياري)":"Short description (optional)","نشر الامتحان للطلاب":"Publish exam for students",
     "إضافة سؤال وإجابته الصحيحة":"Add a Question and Correct Answer","اختر الامتحان":"Choose an exam","نص السؤال":"Question text","اكتب كل اختيار في سطر مستقل (اختياران على الأقل)":"Enter each option on a separate line (at least two options)","اختيار 1":"Option 1\nOption 2\nOption 3","رقم الإجابة الصحيحة كما تظهر للطالب (يبدأ من 1)":"Correct answer number as shown to the student (starts at 1)","إضافة السؤال":"Add Question",
     "خطتك الأسبوعية":"Your Weekly Plan","تابع دروس الأسبوع وابدأ بالمهام المتأخرة أولًا.":"Track this week's lessons and start with overdue tasks first.","إضافة درس إلى الخطة الأسبوعية":"Add a Lesson to the Weekly Plan","اختر الصف":"Choose your grade","أولى ثانوي":"Grade 10","تانية ثانوي":"Grade 11","تالتة ثانوي":"Grade 12","اختر الكورس":"Choose a course","اختر الدرس":"Choose a lesson","بداية الأسبوع (السبت)":"Week starts (Saturday)","ترتيب الدرس في الأسبوع":"Lesson order this week","إضافة للخطة":"Add to Plan"
   };
+  Object.assign(arToEn, {
+    "اختيار 1":"Option 1","اختيار 2":"Option 2","اختيار 3":"Option 3","اختيار 4":"Option 4","اختيار 5":"Option 5","اختيار 6":"Option 6","اختيار 7":"Option 7","اختيار 8":"Option 8",
+    "الاختيار 1":"Option 1","الاختيار 2":"Option 2","الاختيار 3":"Option 3","الاختيار 4":"Option 4","الاختيار 5":"Option 5","الاختيار 6":"Option 6","الاختيار 7":"Option 7","الاختيار 8":"Option 8",
+    "نص الاختيار 1":"Option text 1","نص الاختيار 2":"Option text 2","نص الاختيار 3":"Option text 3","نص الاختيار 4":"Option text 4","نص الاختيار 5":"Option text 5","نص الاختيار 6":"Option text 6","نص الاختيار 7":"Option text 7","نص الاختيار 8":"Option text 8",
+    "حذف الاختيار 1":"Remove option 1","حذف الاختيار 2":"Remove option 2","حذف الاختيار 3":"Remove option 3","حذف الاختيار 4":"Remove option 4","حذف الاختيار 5":"Remove option 5","حذف الاختيار 6":"Remove option 6","حذف الاختيار 7":"Remove option 7","حذف الاختيار 8":"Remove option 8"
+  });
   arToEn["إنجاز الخطة حتى الآن"] = "Plan progress so far";
   arToEn["عندك دروس متأخرة"] = "You have overdue lessons";
   arToEn["دروس متأخرة في خطتك"] = "overdue lessons in your plan";
@@ -82,6 +89,13 @@ var CONFIG = {
       var trimmed = raw.trim();
       var translated = (toEnglish ? arToEn : enToAr)[trimmed];
       if (translated) node.nodeValue = raw.replace(trimmed, translated);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[placeholder], [title], [aria-label]"), function (element) {
+      ["placeholder", "title", "aria-label"].forEach(function (attribute) {
+        var value = element.getAttribute(attribute);
+        var translated = value && (toEnglish ? arToEn : enToAr)[value.trim()];
+        if (translated) element.setAttribute(attribute, translated);
+      });
     });
     currentLang = lang;
     document.documentElement.lang = toEnglish ? "en" : "ar";
