@@ -472,3 +472,8 @@ body:has(#pwa-tip.show) #wa-float{bottom:calc(env(safe-area-inset-bottom,0px) + 
 .exam-review-wrong{color:#e58b8b}
 .exam-review-right{color:#4cc38a;font-weight:700}
 .exam-review-why{color:var(--muted)}
+
+.weekly-report-body{display:grid;gap:10px}
+.weekly-report-card{display:grid;gap:4px;padding:12px;border:1px solid rgba(18,200,220,.25);border-radius:14px}
+.weekly-report-row{display:flex;justify-content:space-between;gap:12px;padding:4px 0}
+.weekly-report-text{width:100%;box-sizing:border-box;font:inherit;line-height:1.7;padding:10px;border-radius:12px;border:1px solid rgba(127,127,127,.4);background:transparent;color:inherit}

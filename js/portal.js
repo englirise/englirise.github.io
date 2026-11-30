@@ -1342,6 +1342,118 @@
   if (teacherDashGrade) teacherDashGrade.addEventListener("change", refreshTeacherDashboard);
 
 
+
+  // Weekly report per student (admin only). Read-only; builds a message Kareem copies or sends himself via WhatsApp.
+  // "Lessons finished" = the student pressed the finish button. Real lesson views are not tracked.
+  const wrStudent = document.getElementById("weekly-report-student");
+  const wrWeek = document.getElementById("weekly-report-week");
+  const wrBody = document.getElementById("weekly-report-body");
+  let wrData = null, wrUserId = "";
+  function wrWeekKey(offset) {
+    const d = new Date(); d.setHours(0,0,0,0);
+    d.setDate(d.getDate() - ((d.getDay()+1)%7) - offset*7);
+    return localDateKey(d);
+  }
+  function wrFillWeeks() {
+    if (!wrWeek || wrWeek.options.length) return;
+    for (let i = 0; i < 8; i++) {
+      const k = wrWeekKey(i), end = new Date(k + "T00:00:00"); end.setDate(end.getDate() + 6);
+      const o = document.createElement("option");
+      o.value = k; o.textContent = k + " → " + localDateKey(end) + (i === 0 ? " (الأسبوع الحالي)" : "");
+      wrWeek.appendChild(o);
+    }
+  }
+  async function loadWeeklyReportData() {
+    if (!wrStudent) return;
+    wrFillWeeks();
+    try {
+      const [profiles, lessons, progress, results, exams, plan] = await Promise.all([
+        dashFetchAll("profiles", "id, full_name, grade"),
+        dashFetchAll("lessons", "id, title"),
+        dashFetchAll("lesson_progress", "user_id, lesson_id, completed_at"),
+        dashFetchAll("exam_results", "user_id, exam_id, score, total, created_at"),
+        dashFetchAll("exams", "id, title, grade, published"),
+        dashFetchAll("weekly_lesson_plan", "grade, lesson_id, week_start")
+      ]);
+      wrData = { profiles: profiles, lessons: lessons, progress: progress, results: results, exams: exams, plan: plan };
+      const keep = wrStudent.value;
+      wrStudent.textContent = "";
+      wrStudent.appendChild(new Option("اختر الطالب", ""));
+      profiles.filter(function (p) { return p.id !== wrUserId; })
+        .sort(function (a, b) { return String(a.full_name || "").localeCompare(String(b.full_name || ""), "ar"); })
+        .forEach(function (p) { wrStudent.appendChild(new Option((p.full_name || "طالب") + " (" + (GRADES[p.grade] || p.grade || "-") + ")", p.id)); });
+      wrStudent.value = keep;
+      renderWeeklyReport();
+    } catch (error) {
+      wrBody.textContent = "";
+      wrBody.appendChild(mk("p", "exam-muted exam-result-load-error", "تعذر تحميل بيانات التقرير: " + (error && error.message ? error.message : String(error))));
+    }
+  }
+  function renderWeeklyReport() {
+    if (!wrBody || !wrData) return;
+    wrBody.textContent = "";
+    const sid = wrStudent.value;
+    if (!sid) { wrBody.appendChild(mk("p", "exam-muted", "اختر طالبًا.")); return; }
+    const prof = wrData.profiles.find(function (p) { return p.id === sid; });
+    if (!prof) return;
+    const ws = wrWeek.value;
+    const startMs = new Date(ws + "T00:00:00").getTime(), endMs = startMs + 7 * 86400000;
+    const inWeek = function (iso) { const ts = Date.parse(iso); return !Number.isNaN(ts) && ts >= startMs && ts < endMs; };
+    const titleOf = {}; wrData.lessons.forEach(function (l) { titleOf[l.id] = l.title; });
+    const examOf = {}; wrData.exams.forEach(function (e) { examOf[e.id] = e; });
+    const doneSet = new Set(); const doneThisWeek = [];
+    wrData.progress.forEach(function (p) {
+      if (p.user_id !== sid) return;
+      doneSet.add(p.lesson_id);
+      if (inWeek(p.completed_at)) doneThisWeek.push(p.lesson_id);
+    });
+    const planDue = wrData.plan.filter(function (x) { return x.grade === prof.grade && x.week_start <= ws; });
+    const planWeek = planDue.filter(function (x) { return x.week_start === ws; });
+    const planWeekDone = planWeek.filter(function (x) { return doneSet.has(x.lesson_id); });
+    const late = planDue.filter(function (x) { return x.week_start < ws && !doneSet.has(x.lesson_id); });
+    const myResults = wrData.results.filter(function (r) { return r.user_id === sid; });
+    const weekResults = myResults.filter(function (r) { return inWeek(r.created_at); });
+    const takenIds = new Set(myResults.map(function (r) { return r.exam_id; }));
+    const notTaken = wrData.exams.filter(function (e) { return e.published && e.grade === prof.grade && !takenIds.has(e.id); });
+    const L = [];
+    L.push("السلام عليكم، تقرير الأسبوع للطالب/ة: " + (prof.full_name || "الطالب"));
+    L.push("الأسبوع: " + ws);
+    L.push("");
+    if (planWeek.length) L.push("✅ دروس خطة الأسبوع: خلّص " + planWeekDone.length + " من " + planWeek.length);
+    else L.push("✅ دروس اتعلّم عليها \"خلّصت\" هذا الأسبوع: " + doneThisWeek.length);
+    if (late.length) L.push("⏳ دروس متأخرة من أسابيع سابقة: " + late.length);
+    if (weekResults.length) weekResults.forEach(function (r) {
+      const e = examOf[r.exam_id];
+      L.push("📝 " + (e ? e.title : "امتحان") + ": " + r.score + "/" + r.total);
+    }); else L.push("📝 لم يسلّم امتحانات هذا الأسبوع");
+    if (notTaken.length) L.push("⚠️ امتحانات لم تُسلَّم بعد: " + notTaken.map(function (e) { return e.title; }).join("، "));
+    L.push("");
+    L.push("مستر كريم فراج - Englirise");
+    const text = L.join("\n");
+    const card = mk("div", "weekly-report-card");
+    const stat = function (label, value) { const r = mk("div", "weekly-report-row"); r.append(mk("span", "", label), mk("strong", "", value)); card.appendChild(r); };
+    stat("دروس الخطة المعلَّمة \"خلّصت\"", planWeek.length ? planWeekDone.length + " من " + planWeek.length : "لا توجد خطة لهذا الأسبوع");
+    stat("دروس متأخرة", String(late.length));
+    stat("امتحانات سلّمها هذا الأسبوع", String(weekResults.length));
+    stat("امتحانات لم تُسلَّم بعد", String(notTaken.length));
+    card.appendChild(mk("p", "exam-muted", "\"خلّصت\" = الطالب ضغط زر إنهاء الدرس. المنصة لا تسجّل المشاهدة الفعلية. \"لم تُسلَّم\" = لم يحلّها بعد (الامتحانات ليس لها موعد نهائي)."));
+    const ta = document.createElement("textarea");
+    ta.className = "weekly-report-text"; ta.rows = 10; ta.value = text; ta.setAttribute("aria-label", "نص الرسالة");
+    const actions = mk("div", "exam-results-actions");
+    const copy = mk("button", "exam-text-button", "نسخ التقرير"); copy.type = "button";
+    copy.addEventListener("click", async function () {
+      try { await navigator.clipboard.writeText(ta.value); copy.textContent = "تم النسخ ✓"; }
+      catch (e) { ta.select(); document.execCommand("copy"); copy.textContent = "تم النسخ ✓"; }
+      setTimeout(function () { copy.textContent = "نسخ التقرير"; }, 2000);
+    });
+    const wa = mk("button", "exam-text-button", "فتح واتساب"); wa.type = "button";
+    wa.addEventListener("click", function () { window.open("https://wa.me/?text=" + encodeURIComponent(ta.value), "_blank", "noopener"); });
+    actions.append(copy, wa);
+    wrBody.append(card, ta, actions);
+  }
+  if (wrStudent) wrStudent.addEventListener("change", renderWeeklyReport);
+  if (wrWeek) wrWeek.addEventListener("change", renderWeeklyReport);
+
   async function loadAdmin(user) {
     adminPanel.hidden = true;
     const { data } = await client.from("admins").select("user_id").eq("user_id", user.id).maybeSingle();
@@ -1351,7 +1463,9 @@
     await refreshAdminExams();
     await refreshAdminExamResults();
     teacherDashUserId = user.id;
+    wrUserId = user.id;
     refreshTeacherDashboard();
+    loadWeeklyReportData();
     refreshWeeklyAdmin();
   }
 
