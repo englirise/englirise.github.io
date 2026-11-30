@@ -1332,6 +1332,87 @@
       teacherDashBody.appendChild(card);
     });
   }
+  // Admin export: whole-class CSV (opens in Excel). No phone numbers, parent contacts or emails.
+  function downloadCsv(rows, name) {
+    const lines = rows.map(function (row) { return row.map(csvCell).join(","); });
+    const blob = new Blob(["\uFEFF", lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = name + "-" + new Date().toISOString().slice(0, 10) + ".csv";
+    link.hidden = true;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+  async function exportStudentsCsv(kind) {
+    const status = document.getElementById("teacher-dash-export-status");
+    const buttons = document.querySelectorAll("[data-dash-export]");
+    buttons.forEach(function (b) { b.disabled = true; });
+    if (status) status.textContent = t("جارٍ تجهيز الملف...", "Preparing the file...");
+    try {
+      const [profiles, courses, lessons, progress, results, exams] = await Promise.all([
+        dashFetchAll("profiles", "id, full_name, grade"),
+        dashFetchAll("courses", "id, grade, published"),
+        dashFetchAll("lessons", "id, course_id, published"),
+        dashFetchAll("lesson_progress", "user_id, lesson_id, completed_at"),
+        dashFetchAll("exam_results", "user_id, exam_id, score, total, created_at"),
+        dashFetchAll("exams", "id, title, grade")
+      ]);
+      const gradeFilter = teacherDashGrade ? teacherDashGrade.value : "";
+      const students = profiles.filter(function (p) { return p.id !== teacherDashUserId && (!gradeFilter || p.grade === gradeFilter); });
+      const byId = {};
+      students.forEach(function (p) { byId[p.id] = p; });
+      const gradeName = function (g) { return GRADES[g] || g || ""; };
+      if (kind === "attempts") {
+        const examById = {};
+        exams.forEach(function (e) { examById[e.id] = e; });
+        const rows = [[t("اسم الطالب", "Student name"), t("الصف", "Grade"), t("الامتحان", "Exam"), t("الدرجة", "Score"), t("من", "Out of"), t("النسبة %", "Percent"), t("تاريخ المحاولة", "Submitted at")]];
+        results.filter(function (r) { return byId[r.user_id]; }).sort(function (a, b) { return String(b.created_at).localeCompare(String(a.created_at)); }).forEach(function (r) {
+          const p = byId[r.user_id], ex = examById[r.exam_id];
+          rows.push([p.full_name || "", gradeName(p.grade), ex ? ex.title : "", r.score, r.total, r.total > 0 ? Math.round(r.score / r.total * 100) : "", r.created_at || ""]);
+        });
+        downloadCsv(rows, "englirise-exam-attempts");
+        if (status) status.textContent = (rows.length - 1) + " " + t("محاولة في الملف", "attempts exported");
+      } else {
+        const courseGrade = {};
+        courses.forEach(function (c) { if (c.published) courseGrade[c.id] = c.grade; });
+        const lessonsByGrade = {}, lessonGrade = {};
+        lessons.forEach(function (l) {
+          const g = courseGrade[l.course_id];
+          if (!g || !l.published) return;
+          lessonGrade[l.id] = g;
+          lessonsByGrade[g] = (lessonsByGrade[g] || 0) + 1;
+        });
+        const doneBy = {}, lastBy = {}, examsBy = {};
+        progress.forEach(function (p) {
+          if (lessonGrade[p.lesson_id]) doneBy[p.user_id] = (doneBy[p.user_id] || 0) + 1;
+          const ts = Date.parse(p.completed_at);
+          if (!Number.isNaN(ts) && ts > (lastBy[p.user_id] || 0)) lastBy[p.user_id] = ts;
+        });
+        results.forEach(function (r) {
+          const ts = Date.parse(r.created_at);
+          if (!Number.isNaN(ts) && ts > (lastBy[r.user_id] || 0)) lastBy[r.user_id] = ts;
+          if (r.total > 0) (examsBy[r.user_id] = examsBy[r.user_id] || []).push(r.score / r.total * 100);
+        });
+        const rows = [[t("اسم الطالب", "Student name"), t("الصف", "Grade"), t("الدروس المكتملة", "Lessons done"), t("إجمالي دروس الصف", "Lessons in grade"), t("إنجاز الدروس %", "Lesson completion %"), t("عدد محاولات الامتحانات", "Exam attempts"), t("متوسط الامتحانات %", "Avg exam %"), t("آخر نشاط", "Last activity")]];
+        students.slice().sort(function (a, b) { return String(a.full_name || "").localeCompare(String(b.full_name || ""), "ar"); }).forEach(function (p) {
+          const total = lessonsByGrade[p.grade] || 0, done = doneBy[p.id] || 0, sc = examsBy[p.id] || [];
+          rows.push([p.full_name || "", gradeName(p.grade), done, total, total ? Math.min(100, Math.round(done / total * 100)) : "", sc.length, sc.length ? Math.round(sc.reduce(function (a, b) { return a + b; }, 0) / sc.length) : "", lastBy[p.id] ? new Date(lastBy[p.id]).toISOString().slice(0, 10) : ""]);
+        });
+        downloadCsv(rows, "englirise-students-summary");
+        if (status) status.textContent = (rows.length - 1) + " " + t("طالب في الملف", "students exported");
+      }
+    } catch (error) {
+      if (status) status.textContent = t("تعذر تجهيز الملف: ", "Could not prepare the file: ") + (error && error.message ? error.message : "");
+    } finally {
+      buttons.forEach(function (b) { b.disabled = false; });
+    }
+  }
+  document.querySelectorAll("[data-dash-export]").forEach(function (b) {
+    b.addEventListener("click", function () { exportStudentsCsv(b.getAttribute("data-dash-export")); });
+  });
   async function refreshTeacherDashboard() {
     if (!teacherDashBody) return;
     const token = ++teacherDashToken;

@@ -306,8 +306,11 @@
               <div><span class="exam-step">05</span><div><h5 id="teacher-dash-title">لوحة متابعة الطلاب</h5><p class="exam-muted">تقدم الدروس ومتوسط الامتحانات ومن لم يدخل من أسبوع.</p></div></div>
               <div class="exam-results-actions">
                 <button id="teacher-dash-refresh" class="exam-text-button" type="button">تحديث</button>
+                <button class="exam-text-button" type="button" data-dash-export="summary">تحميل ملخص الطلاب (Excel)</button>
+                <button class="exam-text-button" type="button" data-dash-export="attempts">تحميل كل محاولات الامتحانات (Excel)</button>
               </div>
             </div>
+            <p class="exam-muted" id="teacher-dash-export-status" aria-live="polite"></p>
             <label for="teacher-dash-grade">الصف</label>
             <select id="teacher-dash-grade"><option value="">كل الصفوف</option><option value="grade10">أولى ثانوي</option><option value="grade11">تانية ثانوي</option><option value="grade12">تالتة ثانوي</option></select>
             <div id="teacher-dash-body" class="teacher-dash-body" aria-live="polite" aria-busy="false"><p class="exam-muted">جارٍ التحميل...</p></div>
