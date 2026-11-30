@@ -42,6 +42,17 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
 .files h2{font-size:1.05rem;margin:0 0 8px}
 .file{display:block;padding:12px 0;color:var(--accent);text-decoration:none;border-bottom:1px solid var(--line)}
 .msg{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px}
+.pair-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:8px}
+.pair-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.pair-cover{position:relative;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#12395e,#0C1826)}
+.pair-units{font-size:1.5rem;font-weight:700}
+.pair-ribbon{position:absolute;top:10px;inset-inline-start:10px;background:var(--accent);color:#221a06;font-weight:700;font-size:.75rem;padding:1px 9px;border-radius:6px}
+.pair-body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px;flex:1}
+.pair-title{font-weight:700}
+.pair-meta{color:var(--muted);font-size:.85rem}
+.pair-list{margin-top:6px;border-top:1px solid var(--line)}
+.pair-list .row{padding:10px 2px}
+.pair-list .row .t{font-size:1rem}
 .msg a{color:var(--accent)}
 .empty{color:var(--muted);padding:24px 0}
 </style>
@@ -108,19 +119,49 @@ async function showCourses(){
   );
 }
 
+const PAIRS = [
+  { units: [1, 2], label: 'الوحدتين 1 و 2', cover: 'Units 1 & 2' },
+  { units: [3, 4], label: 'الوحدتين 3 و 4', cover: 'Units 3 & 4' },
+  { units: [5, 6], label: 'الوحدتين 5 و 6', cover: 'Units 5 & 6' }
+];
+
+function pairCard(label, cover, lessons){
+  return h('article',{class:'pair-card'},
+    h('div',{class:'pair-cover'},
+      h('span',{class:'pair-ribbon'},'مجاني'),
+      h('span',{class:'pair-units'}, cover)),
+    h('div',{class:'pair-body'},
+      h('div',{class:'pair-title'}, label),
+      h('div',{class:'pair-meta'}, lessons.length ? lessons.length + ' درس' : 'لسه فاضية'),
+      lessons.length
+        ? h('div',{class:'pair-list'}, lessons.map((x,i) => h('a',{class:'row',href:'#l-'+x.id}, h('span',{class:'n'}, String(i+1)), h('span',{class:'t'}, x.title))))
+        : h('p',{class:'empty'},'الدروس لسه هتنزل قريب.')));
+}
+
 async function showLessons(courseId){
   const [c, l] = await Promise.all([
     db.from('courses').select('title').eq('id', courseId).maybeSingle(),
-    db.from('lessons').select('id,title,position').eq('course_id', courseId).eq('published', true).order('position')
+    db.from('lessons').select('id,title,position,unit').eq('course_id', courseId).eq('published', true).order('position')
   ]);
   if (c.error || l.error || !c.data) return msg('الكورس ده مش متاح ليك.', {href:'#', label:'رجوع لكورساتي'});
+  if (!l.data.length) return show(
+    h('a',{class:'back',href:'#'},'رجوع لكورساتي'),
+    h('h1',{}, c.data.title),
+    h('p',{class:'empty'},'الدروس لسه هتنزل قريب.')
+  );
+  const assigned = new Set();
+  const cards = PAIRS.map(p => {
+    const ls = l.data.filter(x => p.units.includes(x.unit));
+    ls.forEach(x => assigned.add(x.id));
+    return pairCard(p.label, p.cover, ls);
+  });
+  const rest = l.data.filter(x => !assigned.has(x.id));
+  if (rest.length) cards.push(pairCard('دروس أخرى', 'More', rest));
   show(
     h('a',{class:'back',href:'#'},'رجوع لكورساتي'),
     h('h1',{}, c.data.title),
-    l.data.length ? h('p',{class:'sub'}, l.data.length + ' درس') : '',
-    ...(l.data.length
-      ? l.data.map((x,i) => h('a',{class:'row',href:'#l-'+x.id}, h('span',{class:'n'}, String(i+1)), h('span',{class:'t'}, x.title)))
-      : [h('p',{class:'empty'},'الدروس لسه هتنزل قريب.')])
+    h('p',{class:'sub'}, l.data.length + ' درس'),
+    h('div',{class:'pair-cards'}, cards)
   );
 }
 
