@@ -296,6 +296,16 @@ footer .wrap>div:last-child{border-top:1px solid var(--edge);padding-top:16px;fo
 :root[data-theme="light"] .weekly-stat.overdue b,:root[data-theme="light"] .weekly-badge.overdue{color:#b42336}
 :root[data-theme="light"] .weekly-stat.complete b,:root[data-theme="light"] .weekly-badge.complete{color:#087f5b}
 .weekly-empty{margin:0;padding:14px;border:1px dashed var(--edge);border-radius:15px;background:rgba(18,200,220,.04);color:var(--muted);font-size:13px;line-height:1.7}
+.weekly-continue{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:13px;border:1px solid rgba(18,200,220,.4);border-radius:16px;background:linear-gradient(110deg,rgba(18,200,220,.12),var(--bg) 72%)}
+.weekly-continue[hidden]{display:none}
+.weekly-continue-icon{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:12px;background:rgba(18,200,220,.16);color:var(--cyan);font-size:14px;font-weight:800}
+.weekly-continue-copy{min-width:0}
+.weekly-continue-copy strong{display:block;color:var(--cyan);font-size:14px;line-height:1.45}
+.weekly-continue-copy p{margin:3px 0 0;color:var(--muted);font-size:12px;line-height:1.55}
+.weekly-continue-lesson b{color:var(--ink);font-weight:700}
+.weekly-continue-action{padding:9px 15px;white-space:nowrap}
+@media(max-width:600px){.weekly-continue{grid-template-columns:auto minmax(0,1fr);gap:9px;padding:11px}.weekly-continue-action{grid-column:1/-1;width:100%;padding:9px 12px}}
+@media(max-width:380px){.weekly-continue{gap:7px;padding:9px}.weekly-continue-icon{width:32px;height:32px}.weekly-continue-copy strong{font-size:13px}}
 .weekly-overdue-reminder{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:13px;border:1px solid rgba(229,139,139,.38);border-radius:16px;background:linear-gradient(110deg,rgba(229,139,139,.1),var(--bg) 72%)}
 .weekly-overdue-reminder[hidden]{display:none}
 .weekly-overdue-icon{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:12px;background:rgba(229,139,139,.14);color:#e58b8b;font-size:19px;font-weight:800}
@@ -304,6 +314,7 @@ footer .wrap>div:last-child{border-top:1px solid var(--edge);padding-top:16px;fo
 .weekly-overdue-copy p{margin:3px 0 0;color:var(--muted);font-size:12px;line-height:1.55}
 .weekly-overdue-count{display:inline-grid;place-items:center;min-width:32px;height:32px;margin-inline-end:4px;padding:0 8px;border:1px solid rgba(229,139,139,.32);border-radius:999px;background:rgba(229,139,139,.1);color:#e58b8b;font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}
 .weekly-overdue-action{padding:9px 15px;white-space:nowrap}
+:root[data-theme="light"] .weekly-continue-icon,:root[data-theme="light"] .weekly-continue-copy strong{color:#066B79}
 :root[data-theme="light"] .weekly-overdue-icon,:root[data-theme="light"] .weekly-overdue-copy strong,:root[data-theme="light"] .weekly-overdue-count{color:#b42336}
 @media(max-width:600px){.weekly-overdue-reminder{grid-template-columns:auto minmax(0,1fr) auto;gap:9px;padding:11px}.weekly-overdue-action{grid-column:1/-1;width:100%;padding:9px 12px}}
 @media(max-width:380px){.weekly-overdue-reminder{gap:7px;padding:9px}.weekly-overdue-icon{width:32px;height:32px}.weekly-overdue-copy strong{font-size:13px}}

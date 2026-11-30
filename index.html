@@ -175,6 +175,15 @@
               <p class="weekly-plan-note" id="weekly-plan-note">تابع دروس الأسبوع وابدأ بالمهام المتأخرة أولًا.</p>
             </div>
           </div>
+          <div class="weekly-continue" id="weekly-continue" hidden>
+            <span class="weekly-continue-icon" aria-hidden="true">▶</span>
+            <div class="weekly-continue-copy" role="status" aria-live="polite" aria-atomic="true">
+              <strong>كمّل من هنا</strong>
+              <p id="weekly-continue-note"></p>
+              <p class="weekly-continue-lesson">درسك الجاي: <b id="weekly-continue-lesson"></b></p>
+            </div>
+            <button class="btn btn-outline weekly-continue-action" id="weekly-continue-action" type="button"><span>افتح الدرس</span></button>
+          </div>
           <label class="weekly-haptics-option" id="weekly-haptics-option" hidden>
             <input id="weekly-haptics-toggle" type="checkbox">
             <span>اهتزاز عند إكمال المتأخرات</span>

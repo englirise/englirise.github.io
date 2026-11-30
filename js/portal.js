@@ -71,6 +71,10 @@
   const weeklyOverdueReminder = document.getElementById("weekly-overdue-reminder");
   const weeklyOverdueCount = document.getElementById("weekly-overdue-count");
   const weeklyOverdueAction = document.getElementById("weekly-overdue-action");
+  const weeklyContinue = document.getElementById("weekly-continue");
+  const weeklyContinueNote = document.getElementById("weekly-continue-note");
+  const weeklyContinueLesson = document.getElementById("weekly-continue-lesson");
+  const weeklyContinueAction = document.getElementById("weekly-continue-action");
   const weeklyOverdueCelebration = document.getElementById("weekly-overdue-celebration");
   const weeklyConfettiLayer = document.getElementById("weekly-overdue-confetti");
   const weeklyHapticsOption = document.getElementById("weekly-haptics-option");
@@ -81,6 +85,7 @@
   const dailyReminderSupported = Boolean(window.isSecureContext && ("Notification" in window) && ("serviceWorker" in navigator));
   let weeklyPlanEntries = [];
   let overdueLessonTarget = null;
+  let continueLessonTarget = null;
   let previousOverdueCount = null;
   let weeklyConfettiTimer = null;
   let activeReminderUserId = null;
@@ -173,6 +178,23 @@
     const lessonRef = lessonRefs.find(function (r) { return r.l.id === overdueLessonTarget; });
     if (lessonRef) lessonRef.btn.click();
   });
+
+  if (weeklyContinueAction) weeklyContinueAction.addEventListener("click", function () {
+    const lessonRef = lessonRefs.find(function (r) { return r.l.id === continueLessonTarget; });
+    if (lessonRef) lessonRef.btn.click();
+  });
+
+  // Days (device local calendar days) since the student last marked a lesson done. Null when nothing is done yet.
+  function lastLessonGapDays() {
+    if (!lessonDates.length) return null;
+    let newest = 0;
+    lessonDates.forEach(function (v) { const ts = new Date(v).getTime(); if (ts > newest) newest = ts; });
+    if (!newest) return null;
+    const last = new Date(newest);
+    const a = new Date(last.getFullYear(), last.getMonth(), last.getDate());
+    const b = new Date(); b.setHours(0, 0, 0, 0);
+    return Math.round((b - a) / 86400000);
+  }
 
   function pulseWeeklyHaptics() {
     if (!weeklyHapticsToggle || !weeklyHapticsToggle.checked || typeof navigator.vibrate !== "function") return;
@@ -276,6 +298,28 @@
     d.setDate(d.getDate() - ((d.getDay()+1)%7));
     return localDateKey(d);
   }
+  // "كمّل من هنا" nudge: shows when the student still has an open lesson that is already due,
+  // has not marked any lesson done for 2+ days, and has no late lesson (the overdue banner covers that case).
+  // Uses only data already loaded for the weekly plan (weekly_lesson_plan + lesson_progress).
+  function renderContinueNudge(due, oldestLateRef) {
+    if (!weeklyContinue) return;
+    const openDue = due.filter(function (x) { return !progress.has(x.lesson_id); })
+      .sort(function (a, b) { return a.week_start.localeCompare(b.week_start) || a.position - b.position; });
+    const nextEntry = openDue[0] || null;
+    const nextRef = nextEntry ? lessonRefs.find(function (r) { return r.l.id === nextEntry.lesson_id; }) : null;
+    continueLessonTarget = nextRef ? nextRef.l.id : null;
+    const gap = lastLessonGapDays();
+    const show = Boolean(nextRef) && progressOK && !oldestLateRef && gap !== null && gap >= 2;
+    weeklyContinue.hidden = !show;
+    if (!show) return;
+    if (weeklyContinueLesson) weeklyContinueLesson.textContent = nextEntry.title || nextRef.l.title;
+    if (weeklyContinueNote) {
+      weeklyContinueNote.textContent = gap === 2
+        ? t("آخر درس خلّصته كان من يومين.", "Your last completed lesson was 2 days ago.")
+        : t("آخر درس خلّصته كان من " + gap + " أيام.", "Your last completed lesson was " + gap + " days ago.");
+    }
+  }
+
   function renderWeeklyPlan() {
     if (!weeklyPlan || weeklyPlan.hidden) return;
     weeklyPlanList.textContent = "";
@@ -304,6 +348,7 @@
       else if (overdueCount > 0) weeklyOverdueCelebration.hidden = true;
     }
     previousOverdueCount = overdueCount;
+    renderContinueNudge(due, oldestLateRef);
     const thisWeek = due.filter(function (x) { return x.week_start === weekStart; });
     const completedCount = due.length - open.length;
     const progressPercent = due.length ? Math.round(completedCount / due.length * 100) : 0;
