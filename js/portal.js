@@ -1384,6 +1384,7 @@
         .forEach(function (p) { wrStudent.appendChild(new Option((p.full_name || "طالب") + " (" + (GRADES[p.grade] || p.grade || "-") + ")", p.id)); });
       wrStudent.value = keep;
       renderWeeklyReport();
+      fillExamReminder();
     } catch (error) {
       wrBody.textContent = "";
       wrBody.appendChild(mk("p", "exam-muted exam-result-load-error", "تعذر تحميل بيانات التقرير: " + (error && error.message ? error.message : String(error))));
@@ -1451,6 +1452,53 @@
     actions.append(copy, wa);
     wrBody.append(card, ta, actions);
   }
+  // Exam reminder (admin only). Lists students of the exam's grade with no submitted result; builds a message per student.
+  // Nothing is sent by the site. wa.me has no number: Kareem picks the contact. "Not submitted" is not "missed" (no deadlines).
+  const erExam = document.getElementById("exam-reminder-exam");
+  const erBody = document.getElementById("exam-reminder-body");
+  function fillExamReminder() {
+    if (!erExam || !wrData) return;
+    const keep = erExam.value;
+    erExam.textContent = "";
+    erExam.appendChild(new Option("اختر الامتحان", ""));
+    wrData.exams.filter(function (e) { return e.published; })
+      .forEach(function (e) { erExam.appendChild(new Option(e.title + " (" + (GRADES[e.grade] || e.grade || "-") + ")", e.id)); });
+    erExam.value = keep;
+    renderExamReminder();
+  }
+  function renderExamReminder() {
+    if (!erBody || !wrData) return;
+    erBody.textContent = "";
+    const exam = wrData.exams.find(function (e) { return e.id === erExam.value; });
+    if (!exam) { erBody.appendChild(mk("p", "exam-muted", "اختر امتحانًا.")); return; }
+    const taken = new Set(wrData.results.filter(function (r) { return r.exam_id === exam.id; }).map(function (r) { return r.user_id; }));
+    const todo = wrData.profiles.filter(function (p) { return p.id !== wrUserId && p.grade === exam.grade && !taken.has(p.id); })
+      .sort(function (a, b) { return String(a.full_name || "").localeCompare(String(b.full_name || ""), "ar"); });
+    const total = wrData.profiles.filter(function (p) { return p.id !== wrUserId && p.grade === exam.grade; }).length;
+    erBody.appendChild(mk("p", "exam-muted", "لم يسلّم: " + todo.length + " من " + total + " طالب في " + (GRADES[exam.grade] || exam.grade) + ". \"لم يسلّم\" = لسه ما حلّهوش (مفيش موعد نهائي)."));
+    if (!todo.length) return;
+    const tpl = document.createElement("textarea");
+    tpl.className = "weekly-report-text"; tpl.rows = 4; tpl.setAttribute("aria-label", "نص التذكير");
+    tpl.value = "السلام عليكم، تذكير بسيط إن الطالب/ة {name} لسه ما حلّش امتحان \"" + exam.title + "\" على منصة Englirise. ياريت يحله في أقرب وقت. شكرًا.\nمستر كريم فراج";
+    erBody.appendChild(mk("p", "exam-muted", "نص الرسالة (عدّله لو حبيت، {name} بيتبدل باسم الطالب):"));
+    erBody.appendChild(tpl);
+    const msgFor = function (p) { return tpl.value.split("{name}").join(p.full_name || "الطالب"); };
+    todo.forEach(function (p) {
+      const row = mk("div", "exam-reminder-row");
+      row.appendChild(mk("span", "", p.full_name || "طالب"));
+      const copy = mk("button", "exam-text-button", "نسخ"); copy.type = "button";
+      copy.addEventListener("click", async function () {
+        const t = msgFor(p);
+        try { await navigator.clipboard.writeText(t); } catch (e) { tpl.select(); document.execCommand("copy"); }
+        copy.textContent = "تم ✓"; setTimeout(function () { copy.textContent = "نسخ"; }, 2000);
+      });
+      const wa = mk("button", "exam-text-button", "واتساب"); wa.type = "button";
+      wa.addEventListener("click", function () { window.open("https://wa.me/?text=" + encodeURIComponent(msgFor(p)), "_blank", "noopener"); });
+      row.append(copy, wa);
+      erBody.appendChild(row);
+    });
+  }
+  if (erExam) erExam.addEventListener("change", renderExamReminder);
   if (wrStudent) wrStudent.addEventListener("change", renderWeeklyReport);
   if (wrWeek) wrWeek.addEventListener("change", renderWeeklyReport);
 
