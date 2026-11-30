@@ -1197,7 +1197,7 @@
   async function refreshAdmin() {
     const { data: courses, error } = await client.from("courses").select("id, grade, title, published").order("grade").order("position");
     if (error) return admSay("تعذر تحميل الكورسات: " + error.message, "error");
-    const { data: lessons } = await client.from("lessons").select("id, course_id, title, published").order("position");
+    const { data: lessons } = await client.from("lessons").select("id, course_id, title, published, unit").order("position");
     adminCourses = courses || []; adminLessons = lessons || [];
     updateWeeklyCourseChoices();
     admSelect.textContent = "";
@@ -1215,7 +1215,7 @@
       box.appendChild(head);
       (lessons || []).filter(function (l) { return l.course_id === c.id; }).forEach(function (l) {
         const r = mk("div", "adm-row");
-        r.append(mk("span", "", "▶ " + l.title), mk("span", "adm-tag", l.published ? "منشور" : "مخفي"),
+        r.append(mk("span", "", "▶ " + (l.unit ? "[وحدة " + l.unit + "] " : "") + l.title), mk("span", "adm-tag", l.published ? "منشور" : "مخفي"),
           admBtn(l.published ? "إخفاء" : "نشر", "", async function () { await client.from("lessons").update({ published: !l.published }).eq("id", l.id); afterChange(); }),
           admBtn("حذف", "del", async function () { if (!confirm("حذف الدرس؟")) return; await client.from("lessons").delete().eq("id", l.id); afterChange(); }));
         box.appendChild(r);
@@ -1906,11 +1906,12 @@
     admSay("جارٍ الحفظ...");
     const { error } = await client.from("lessons").insert({
       course_id: v.get("course_id"), title: String(v.get("title")).trim(), youtube_url: String(v.get("youtube_url")).trim(),
+      unit: v.get("unit") ? Number(v.get("unit")) : null,
       published: f.elements.published.checked, position: Math.floor(Date.now() / 1000)
     });
     if (error) return admSay("تعذر الحفظ: " + error.message, "error");
-    const keep = f.elements.course_id.value;
-    f.reset(); f.elements.published.checked = true; f.elements.course_id.value = keep;
+    const keep = f.elements.course_id.value, keepUnit = f.elements.unit.value;
+    f.reset(); f.elements.published.checked = true; f.elements.course_id.value = keep; f.elements.unit.value = keepUnit;
     admSay("تمت إضافة الدرس.", "success"); afterChange();
   });
 
