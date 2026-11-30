@@ -539,6 +539,7 @@
         status.textContent = t("تم التسليم، لكن تعذر عرض النتيجة الآن.", "Submitted, but the result could not be displayed yet.");
         return;
       }
+      try { client.rpc("record_exam_answers", { p_exam_id: exam.id, p_answers: answers }).then(function () {}, function () {}); } catch (logError) {}
       const output = mk("div", "exam-result");
       output.appendChild(mk("strong", "", t("نتيجتك: ", "Your score: ") + result.score + " / " + result.total));
       form.replaceWith(output);
@@ -1102,6 +1103,53 @@
     box.append(mk("strong", "", value), mk("span", "", label));
     return box;
   }
+  // Most-missed questions: reads exam_attempt_answers (filled by record_exam_answers after each submit).
+  async function renderMostMissed(token, allowed, examById) {
+    teacherDashBody.appendChild(mk("h6", "", t("الأسئلة الأكتر غلطًا", "Most-missed questions")));
+    let attempts, questions;
+    try {
+      [attempts, questions] = await Promise.all([
+        dashFetchAll("exam_attempt_answers", "user_id, exam_id, question_id, is_correct"),
+        dashFetchAll("exam_questions", "id, exam_id, question, position")
+      ]);
+    } catch (error) {
+      if (token !== teacherDashToken) return;
+      teacherDashBody.appendChild(mk("p", "exam-muted", t("الميزة لسه مش متفعلة: شغّل ملف supabase_exam_attempt_answers.sql في Supabase.", "Not enabled yet: run supabase_exam_attempt_answers.sql in Supabase.")));
+      return;
+    }
+    if (token !== teacherDashToken) return;
+    const qById = {};
+    questions.forEach(function (q) { qById[q.id] = q; });
+    const stat = {};
+    attempts.forEach(function (a) {
+      const q = qById[a.question_id];
+      if (!q || !allowed[a.user_id] || !examById[a.exam_id]) return;
+      const s = stat[a.question_id] = stat[a.question_id] || { n: 0, wrong: 0 };
+      s.n += 1; if (!a.is_correct) s.wrong += 1;
+    });
+    const ids = Object.keys(stat).filter(function (id) { return stat[id].wrong > 0; }).sort(function (a, b) {
+      const ra = stat[a].wrong / stat[a].n, rb = stat[b].wrong / stat[b].n;
+      return rb - ra || stat[b].wrong - stat[a].wrong;
+    }).slice(0, 15);
+    if (!ids.length) {
+      teacherDashBody.appendChild(mk("p", "exam-muted", t("لا توجد بيانات بعد. تظهر هنا للامتحانات التي يحلها الطلاب بعد التفعيل.", "No data yet. It fills in from exams students take after this was enabled.")));
+      return;
+    }
+    ids.forEach(function (id) {
+      const s = stat[id], q = qById[id], ex = examById[q.exam_id];
+      const card = mk("article", "exam-admin-result-card teacher-dash-missed");
+      const details = mk("div", "exam-admin-result-details");
+      const qt = mk("strong", "exam-admin-result-student", q.question); qt.dir = "auto"; details.appendChild(qt);
+      details.appendChild(mk("span", "exam-admin-result-meta", ex.title + " · " + s.wrong + " " + t("غلط من", "wrong of") + " " + s.n + " " + t("محاولة", "attempts")));
+      const bar = mk("div", "teacher-dash-bar teacher-dash-bar-wrong");
+      const fill = mk("span", "");
+      fill.style.width = Math.round(s.wrong / s.n * 100) + "%";
+      bar.appendChild(fill);
+      details.appendChild(bar);
+      card.append(details, mk("strong", "exam-admin-result-score", "\u200E" + dashPct(s.wrong / s.n * 100)));
+      teacherDashBody.appendChild(card);
+    });
+  }
   async function refreshTeacherDashboard() {
     if (!teacherDashBody) return;
     const token = ++teacherDashToken;
@@ -1220,6 +1268,7 @@
         card.append(details, mk("strong", "exam-admin-result-score", dashPct(e.sum / e.n)));
         teacherDashBody.appendChild(card);
       });
+      await renderMostMissed(token, allowed, examById);
     } catch (error) {
       if (token !== teacherDashToken) return;
       teacherDashBody.textContent = "";
