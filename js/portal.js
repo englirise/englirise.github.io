@@ -539,13 +539,43 @@
         status.textContent = t("تم التسليم، لكن تعذر عرض النتيجة الآن.", "Submitted, but the result could not be displayed yet.");
         return;
       }
-      try { client.rpc("record_exam_answers", { p_exam_id: exam.id, p_answers: answers }).then(function () {}, function () {}); } catch (logError) {}
+      let logged = false;
+      try { const rec = await client.rpc("record_exam_answers", { p_exam_id: exam.id, p_answers: answers }); logged = !rec.error; } catch (logError) {}
       const output = mk("div", "exam-result");
       output.appendChild(mk("strong", "", t("نتيجتك: ", "Your score: ") + result.score + " / " + result.total));
       form.replaceWith(output);
+      if (logged) await showExamReview(output, exam, result);
       await loadExamResults();
     });
     examPlayer.appendChild(form);
+  }
+
+  // Review of the attempt just submitted: wrong questions only, with the right answer and an optional explanation.
+  async function showExamReview(output, exam, result) {
+    let rows = null;
+    try {
+      const res = await client.rpc("get_exam_review", { p_exam_id: exam.id });
+      if (!res.error) rows = res.data || [];
+    } catch (reviewError) {}
+    if (rows === null) return;
+    const box = mk("div", "exam-review");
+    if (!rows.length) {
+      if (Number(result.score) === Number(result.total)) box.appendChild(mk("p", "exam-muted", t("ممتاز! كل إجاباتك صحيحة.", "Great! All your answers are correct.")));
+      return output.appendChild(box), undefined;
+    }
+    box.appendChild(mk("h5", "", t("راجع أخطاءك", "Review your mistakes")));
+    rows.forEach(function (row, index) {
+      const item = mk("div", "exam-review-item");
+      item.appendChild(mk("p", "exam-review-q", (index + 1) + ". " + row.question));
+      const opts = Array.isArray(row.options) ? row.options : [];
+      item.appendChild(mk("p", "exam-review-wrong", t("إجابتك: ", "Your answer: ") + String(opts[row.selected_index] !== undefined ? opts[row.selected_index] : "")));
+      if (row.correct_index !== null && row.correct_index !== undefined && opts[row.correct_index] !== undefined) {
+        item.appendChild(mk("p", "exam-review-right", t("الإجابة الصحيحة: ", "Correct answer: ") + String(opts[row.correct_index])));
+      }
+      if (row.explanation) item.appendChild(mk("p", "exam-review-why", t("الشرح: ", "Why: ") + row.explanation));
+      box.appendChild(item);
+    });
+    output.appendChild(box);
   }
 
   async function loadExamResults() {
@@ -1006,9 +1036,16 @@
       submit.disabled = false;
       return admSay(t("لم تُرجع قاعدة البيانات معرّف السؤال بعد الحفظ.", "The database did not return a question ID after saving."), "error");
     }
+    const explanationText = String(new FormData(examQuestionForm).get("explanation") || "").trim();
+    let explanationFailed = false;
+    if (explanationText) {
+      const { error: whyError } = await client.rpc("admin_set_question_explanation", { p_question_id: insertedQuestionId, p_explanation: explanationText });
+      explanationFailed = !!whyError;
+    }
     resetExamQuestionForm();
     submit.disabled = false;
-    admSay(t("تم حفظ السؤال ومفتاح إجابته.", "Question and answer key saved."), "success");
+    if (explanationFailed) admSay(t("تم حفظ السؤال لكن تعذر حفظ الشرح (شغّل ملف supabase_exam_review.sql في Supabase).", "Question saved, but the explanation could not be saved (run supabase_exam_review.sql in Supabase)."), "error");
+    else admSay(t("تم حفظ السؤال ومفتاح إجابته.", "Question and answer key saved."), "success");
     await refreshAdminExams();
   });
 
