@@ -61,6 +61,7 @@ const db = supabase.createClient(
 );
 const app = document.getElementById('app');
 let profile = null;
+let isAdmin = false;
 const GRADES = { grade10: 'أولى ثانوي', grade11: 'تانية ثانوي', grade12: 'تالتة ثانوي' };
 
 function h(tag, props, ...kids){
@@ -91,16 +92,18 @@ function ytId(u){
 }
 
 async function showCourses(){
-  const { data, error } = await db.from('courses')
-    .select('id,title,description,position')
-    .eq('published', true).eq('grade', profile.grade).order('position');
+  let q = db.from('courses')
+    .select('id,title,description,position,grade')
+    .eq('published', true);
+  if (!isAdmin) q = q.eq('grade', profile.grade);
+  const { data, error } = await q.order('grade').order('position');
   if (error) return msg('حصلت مشكلة في تحميل الكورسات. جرّب تعمل تحديث للصفحة.');
   if (!data.length) return show(h('h1',{},'كورساتي'), h('p',{class:'empty'},'مفيش كورسات منزلة لصفّك لسه. هيظهروا هنا أول ما ينزلوا.'));
   show(
     h('h1',{},'كورساتي'),
     h('p',{class:'sub'}, profile.full_name ? 'أهلاً يا ' + profile.full_name : 'اختار كورس وكمّل مذاكرتك'),
     ...data.map(c => h('a',{class:'row',href:'#c-'+c.id},
-      h('span',{}, h('span',{class:'t'}, c.title), c.description ? h('span',{class:'d'}, c.description) : ''))
+      h('span',{}, h('span',{class:'t'}, isAdmin ? c.title + ' (' + (GRADES[c.grade] || c.grade) + ')' : c.title), c.description ? h('span',{class:'d'}, c.description) : ''))
     )
   );
 }
@@ -152,9 +155,12 @@ function route(){
   if (!session) return msg('سجّل دخولك الأول عشان تشوف كورساتك.', {href:'index.html#student-hub', label:'تسجيل الدخول'});
   const p = await db.from('profiles').select('full_name,grade').eq('id', session.user.id).maybeSingle();
   profile = p.data;
-  if (!profile || !profile.grade) return msg('لسه ماتحددش صفّك الدراسي. كلّم أ/ كريم عشان يفعّل حسابك.');
+  const adm = await db.from('admins').select('user_id').eq('user_id', session.user.id).maybeSingle();
+  isAdmin = !!(adm.data && !adm.error);
+  if (!profile) profile = { full_name: '', grade: null };
+  if (!isAdmin && !profile.grade) return msg('لسه ماتحددش صفّك الدراسي. كلّم أ/ كريم عشان يفعّل حسابك.');
   const asked = new URLSearchParams(location.search).get('grade');
-  if (asked && GRADES[asked] && asked !== profile.grade) {
+  if (!isAdmin && asked && GRADES[asked] && asked !== profile.grade) {
     return msg('الكورسات دي لطلاب ' + GRADES[asked] + '. حسابك مسجّل في ' + (GRADES[profile.grade] || 'صف تاني') + '.',
       {href:'course.html', label:'افتح كورسات صفّي'});
   }
