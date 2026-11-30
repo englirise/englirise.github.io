@@ -455,15 +455,24 @@
       return;
     }
     examTitleById = {};
+    // Exams this student already submitted (one attempt only). If this read fails the button stays and the server still blocks a second try.
+    const doneRes = await client.from("exam_results").select("exam_id, score, total");
+    const doneByExam = {};
+    ((doneRes && doneRes.data) || []).forEach(function (r) { doneByExam[r.exam_id] = r; });
     (exams || []).forEach(function (exam) {
       examTitleById[exam.id] = exam.title;
       const card = mk("article", "exam-card");
       card.appendChild(mk("h5", "", exam.title));
       if (exam.description) card.appendChild(mk("p", "", exam.description));
-      const start = mk("button", "btn", t("ابدأ الامتحان", "Start exam"));
-      start.type = "button";
-      start.addEventListener("click", function () { startExam(exam); });
-      card.appendChild(start);
+      const done = doneByExam[exam.id];
+      if (done) {
+        card.appendChild(mk("p", "exam-muted", t("سلّمت هذا الامتحان. درجتك: ", "You already submitted this exam. Score: ") + done.score + " / " + done.total));
+      } else {
+        const start = mk("button", "btn", t("ابدأ الامتحان", "Start exam"));
+        start.type = "button";
+        start.addEventListener("click", function () { startExam(exam); });
+        card.appendChild(start);
+      }
       examList.appendChild(card);
     });
     if (!exams || !exams.length) examList.appendChild(mk("p", "exam-muted", t("لا توجد امتحانات منشورة لصفك حاليًا.", "There are no published exams for your grade yet.")));
@@ -529,6 +538,11 @@
       });
       const { data, error } = await client.rpc("submit_exam", { p_exam_id: exam.id, p_answers: answers });
       if (error) {
+        if (/already_submitted|duplicate key|exam_results_one_attempt/.test(String(error.message || "")) || error.code === "23505") {
+          status.textContent = t("سلّمت هذا الامتحان قبل كده، ومينفعش تحله تاني. لو محتاج محاولة جديدة كلّم المدرس.", "You already submitted this exam. Ask your teacher if you need another try.");
+          status.classList.add("error");
+          return;
+        }
         submit.disabled = false;
         status.textContent = t("تعذر تسليم الامتحان: ", "Could not submit the exam: ") + error.message;
         status.classList.add("error");
@@ -873,6 +887,16 @@
         const score = mk("strong", "exam-admin-result-score", String(result.score) + " / " + String(result.total));
         score.setAttribute("aria-label", t("الدرجة: ", "Score: ") + String(result.score) + " / " + String(result.total));
         card.append(details, score);
+        const retry = mk("button", "exam-text-button", t("السماح بمحاولة جديدة", "Allow retry"));
+        retry.type = "button";
+        retry.addEventListener("click", async function () {
+          if (!window.confirm(t("هيتمسح ده النتيجة بتاعة " + studentName + " وهيقدر يحل الامتحان تاني. متأكد؟", "This deletes " + studentName + "'s result so they can take the exam again. Continue?"))) return;
+          retry.disabled = true;
+          const res = await client.rpc("admin_allow_exam_retry", { p_result_id: result.id });
+          if (res.error) { retry.disabled = false; window.alert(t("تعذر التنفيذ: ", "Could not do it: ") + res.error.message); return; }
+          refreshAdminExamResults();
+        });
+        card.appendChild(retry);
         examAdminResultsList.appendChild(card);
       });
       currentAdminResultsForExport = exportRows;
