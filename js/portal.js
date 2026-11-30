@@ -1080,6 +1080,158 @@
   });
   function afterChange() { refreshAdmin(); loadCourses(); }
 
+  // Teacher dashboard (admin only). Read-only: uses the same tables the admin already can read.
+  const teacherDashBody = document.getElementById("teacher-dash-body");
+  const teacherDashGrade = document.getElementById("teacher-dash-grade");
+  const teacherDashRefresh = document.getElementById("teacher-dash-refresh");
+  let teacherDashToken = 0, teacherDashUserId = "";
+  async function dashFetchAll(table, columns) {
+    const rows = [];
+    for (let from = 0; ; from += 1000) {
+      const { data, error } = await client.from(table).select(columns).range(from, from + 999);
+      if (error) throw error;
+      rows.push.apply(rows, data || []);
+      if (!data || data.length < 1000) break;
+    }
+    return rows;
+  }
+  function dashPct(n) { return Math.round(n) + "%"; }
+  function dashDays(ms) { return Math.floor(ms / 86400000); }
+  function dashStat(label, value) {
+    const box = mk("div", "teacher-dash-stat");
+    box.append(mk("strong", "", value), mk("span", "", label));
+    return box;
+  }
+  async function refreshTeacherDashboard() {
+    if (!teacherDashBody) return;
+    const token = ++teacherDashToken;
+    teacherDashBody.textContent = "";
+    teacherDashBody.setAttribute("aria-busy", "true");
+    teacherDashBody.appendChild(mk("p", "exam-muted", t("جارٍ التحميل...", "Loading...")));
+    try {
+      const [profiles, courses, lessons, progress, results, exams] = await Promise.all([
+        dashFetchAll("profiles", "id, full_name, grade"),
+        dashFetchAll("courses", "id, grade, published"),
+        dashFetchAll("lessons", "id, course_id, published"),
+        dashFetchAll("lesson_progress", "user_id, lesson_id, completed_at"),
+        dashFetchAll("exam_results", "user_id, exam_id, score, total, created_at"),
+        dashFetchAll("exams", "id, title, grade")
+      ]);
+      if (token !== teacherDashToken) return;
+      const gradeFilter = teacherDashGrade ? teacherDashGrade.value : "";
+      const courseGrade = {};
+      courses.forEach(function (c) { if (c.published) courseGrade[c.id] = c.grade; });
+      const lessonsByGrade = {}, lessonGrade = {};
+      lessons.forEach(function (l) {
+        const g = courseGrade[l.course_id];
+        if (!g || !l.published) return;
+        lessonGrade[l.id] = g;
+        lessonsByGrade[g] = (lessonsByGrade[g] || 0) + 1;
+      });
+      const doneBy = {}, lastBy = {}, examsBy = {};
+      progress.forEach(function (p) {
+        if (lessonGrade[p.lesson_id]) doneBy[p.user_id] = (doneBy[p.user_id] || 0) + 1;
+        const ts = Date.parse(p.completed_at);
+        if (!Number.isNaN(ts) && ts > (lastBy[p.user_id] || 0)) lastBy[p.user_id] = ts;
+      });
+      results.forEach(function (r) {
+        const ts = Date.parse(r.created_at);
+        if (!Number.isNaN(ts) && ts > (lastBy[r.user_id] || 0)) lastBy[r.user_id] = ts;
+        if (r.total > 0) (examsBy[r.user_id] = examsBy[r.user_id] || []).push(r.score / r.total * 100);
+      });
+      const now = Date.now();
+      const students = profiles.filter(function (p) {
+        return p.id !== teacherDashUserId && (!gradeFilter || p.grade === gradeFilter);
+      }).map(function (p) {
+        const total = lessonsByGrade[p.grade] || 0;
+        const done = doneBy[p.id] || 0;
+        const scores = examsBy[p.id] || [];
+        const last = lastBy[p.id] || 0;
+        return {
+          name: p.full_name || t("طالب", "Student"), grade: p.grade, total: total, done: done,
+          pct: total ? Math.min(100, done / total * 100) : 0,
+          avg: scores.length ? scores.reduce(function (a, b) { return a + b; }, 0) / scores.length : null,
+          last: last, idleDays: last ? dashDays(now - last) : null
+        };
+      });
+      students.sort(function (a, b) {
+        const ia = a.last ? a.last : 0, ib = b.last ? b.last : 0;
+        return ia - ib;
+      });
+      teacherDashBody.textContent = "";
+      if (!students.length) {
+        teacherDashBody.appendChild(mk("p", "exam-muted", t("لا يوجد طلاب في هذا الاختيار.", "No students for this selection.")));
+        return;
+      }
+      const idle = students.filter(function (s) { return !s.last || s.idleDays >= 7; });
+      const withAvg = students.filter(function (s) { return s.avg !== null; });
+      const avgPct = students.reduce(function (a, s) { return a + s.pct; }, 0) / students.length;
+      const stats = mk("div", "teacher-dash-stats");
+      stats.append(
+        dashStat(t("عدد الطلاب", "Students"), String(students.length)),
+        dashStat(t("متوسط إنجاز الدروس", "Avg lesson completion"), dashPct(avgPct)),
+        dashStat(t("متوسط الامتحانات", "Avg exam score"), withAvg.length ? dashPct(withAvg.reduce(function (a, s) { return a + s.avg; }, 0) / withAvg.length) : "-"),
+        dashStat(t("غير نشط 7 أيام+", "Inactive 7+ days"), String(idle.length))
+      );
+      teacherDashBody.appendChild(stats);
+
+      teacherDashBody.appendChild(mk("h6", "", t("الطلاب (الأقل نشاطًا أولًا)", "Students (least active first)")));
+      const locale = document.documentElement.lang === "en" ? "en-US" : "ar-EG";
+      students.forEach(function (s) {
+        const card = mk("article", "exam-admin-result-card teacher-dash-student" + ((!s.last || s.idleDays >= 7) ? " is-idle" : ""));
+        const details = mk("div", "exam-admin-result-details");
+        details.appendChild(mk("strong", "exam-admin-result-student", s.name));
+        let activity;
+        if (!s.last) activity = t("لم يبدأ بعد", "Not started");
+        else if (s.idleDays === 0) activity = t("نشط اليوم", "Active today");
+        else activity = t("آخر نشاط من " + s.idleDays + " يوم", s.idleDays + " days since last activity");
+        details.appendChild(mk("span", "exam-admin-result-meta", (GRADES[s.grade] || s.grade || "") + " · " + activity));
+        const bar = mk("div", "teacher-dash-bar");
+        const fill = mk("span", "");
+        fill.style.width = Math.round(s.pct) + "%";
+        bar.appendChild(fill);
+        details.appendChild(bar);
+        const right = mk("div", "teacher-dash-right");
+        right.appendChild(mk("strong", "exam-admin-result-score", "\u200E" + s.done + " / " + s.total + "\u200E " + t("درس", "lessons")));
+        right.appendChild(mk("span", "exam-muted", s.avg === null ? t("لا امتحانات", "No exams") : t("امتحانات: ", "Exams: ") + "\u200E" + dashPct(s.avg)));
+        card.append(details, right);
+        teacherDashBody.appendChild(card);
+      });
+
+      const examById = {};
+      exams.forEach(function (e) { examById[e.id] = e; });
+      const perExam = {};
+      const allowed = {};
+      profiles.forEach(function (p) { if (p.id !== teacherDashUserId && (!gradeFilter || p.grade === gradeFilter)) allowed[p.id] = true; });
+      results.forEach(function (r) {
+        if (!allowed[r.user_id] || !examById[r.exam_id] || !(r.total > 0)) return;
+        const e = perExam[r.exam_id] = perExam[r.exam_id] || { sum: 0, n: 0, users: {} };
+        e.sum += r.score / r.total * 100; e.n += 1; e.users[r.user_id] = true;
+      });
+      const examIds = Object.keys(perExam).sort(function (a, b) { return perExam[a].sum / perExam[a].n - perExam[b].sum / perExam[b].n; });
+      teacherDashBody.appendChild(mk("h6", "", t("متوسط كل امتحان (الأضعف أولًا)", "Average per exam (weakest first)")));
+      if (!examIds.length) teacherDashBody.appendChild(mk("p", "exam-muted", t("لا توجد نتائج امتحانات بعد.", "No exam results yet.")));
+      examIds.forEach(function (id) {
+        const e = perExam[id], ex = examById[id];
+        const card = mk("article", "exam-admin-result-card");
+        const details = mk("div", "exam-admin-result-details");
+        details.appendChild(mk("strong", "exam-admin-result-student", ex.title));
+        details.appendChild(mk("span", "exam-admin-result-meta", (GRADES[ex.grade] || ex.grade) + " · " + e.n + " " + t("محاولة", "attempts") + " · " + Object.keys(e.users).length + " " + t("طالب", "students")));
+        card.append(details, mk("strong", "exam-admin-result-score", dashPct(e.sum / e.n)));
+        teacherDashBody.appendChild(card);
+      });
+    } catch (error) {
+      if (token !== teacherDashToken) return;
+      teacherDashBody.textContent = "";
+      teacherDashBody.appendChild(mk("p", "exam-muted exam-result-load-error", t("تعذر تحميل لوحة المتابعة: ", "Could not load the dashboard: ") + (error && error.message ? error.message : String(error))));
+    } finally {
+      if (token === teacherDashToken) teacherDashBody.setAttribute("aria-busy", "false");
+    }
+  }
+  if (teacherDashRefresh) teacherDashRefresh.addEventListener("click", refreshTeacherDashboard);
+  if (teacherDashGrade) teacherDashGrade.addEventListener("change", refreshTeacherDashboard);
+
+
   async function loadAdmin(user) {
     adminPanel.hidden = true;
     const { data } = await client.from("admins").select("user_id").eq("user_id", user.id).maybeSingle();
@@ -1088,6 +1240,8 @@
     await refreshAdmin();
     await refreshAdminExams();
     await refreshAdminExamResults();
+    teacherDashUserId = user.id;
+    refreshTeacherDashboard();
     refreshWeeklyAdmin();
   }
 
