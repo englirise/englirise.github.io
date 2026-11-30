@@ -464,3 +464,11 @@ body:has(#pwa-tip.show) #wa-float{bottom:calc(env(safe-area-inset-bottom,0px) + 
 .teacher-dash-bar-wrong span{background:#e0584a}
 .teacher-dash-missed .exam-admin-result-student{font-weight:600;line-height:1.5}
 .teacher-dash-right{display:grid;gap:2px;text-align:end}
+
+.exam-review{margin-top:14px;display:grid;gap:10px}
+.exam-review-item{border:1px solid var(--edge);border-radius:12px;padding:12px;background:var(--bg)}
+.exam-review-item p{margin:4px 0}
+.exam-review-q{font-weight:700}
+.exam-review-wrong{color:#e58b8b}
+.exam-review-right{color:#4cc38a;font-weight:700}
+.exam-review-why{color:var(--muted)}
