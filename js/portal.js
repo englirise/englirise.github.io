@@ -1376,6 +1376,7 @@
         dashFetchAll("weekly_lesson_plan", "grade, lesson_id, week_start")
       ]);
       wrData = { profiles: profiles, lessons: lessons, progress: progress, results: results, exams: exams, plan: plan };
+      await loadParentPhones();
       const keep = wrStudent.value;
       wrStudent.textContent = "";
       wrStudent.appendChild(new Option("اختر الطالب", ""));
@@ -1389,6 +1390,48 @@
       wrBody.textContent = "";
       wrBody.appendChild(mk("p", "exam-muted exam-result-load-error", "تعذر تحميل بيانات التقرير: " + (error && error.message ? error.message : String(error))));
     }
+  }
+  // Parent phone numbers (admin only, table parent_contacts). Stored as 20XXXXXXXXXX. If the table does not exist yet, everything keeps working without numbers.
+  let parentPhones = {}, parentPhonesReady = false;
+  async function loadParentPhones() {
+    parentPhones = {}; parentPhonesReady = false;
+    try {
+      const rows = await dashFetchAll("parent_contacts", "student_id, parent_phone");
+      rows.forEach(function (r) { parentPhones[r.student_id] = r.parent_phone; });
+      parentPhonesReady = true;
+    } catch (e) { parentPhonesReady = false; }
+  }
+  function normEgPhone(raw) {
+    let d = String(raw || "").replace(/[٠-٩]/g, function (c) { return String(c.charCodeAt(0) - 1632); }).replace(/\D/g, "");
+    if (d.indexOf("0020") === 0) d = d.slice(2);
+    if (/^01[0125]\d{8}$/.test(d)) d = "2" + d;
+    return /^201[0125]\d{8}$/.test(d) ? d : "";
+  }
+  function waLink(studentId, text) { const n = parentPhones[studentId]; return "https://wa.me/" + (n || "") + "?text=" + encodeURIComponent(text); }
+  function phoneEditor(p, onSaved) {
+    const box = mk("div", "parent-phone-editor");
+    if (!parentPhonesReady) { box.appendChild(mk("span", "exam-muted", "أرقام أولياء الأمور لسه مش مفعّلة (محتاجة تشغيل ملف SQL).")); return box; }
+    const inp = document.createElement("input");
+    inp.type = "tel"; inp.inputMode = "numeric"; inp.placeholder = "رقم ولي الأمر 01xxxxxxxxx"; inp.setAttribute("aria-label", "رقم ولي الأمر");
+    const cur = parentPhones[p.id]; if (cur) inp.value = "0" + cur.slice(2);
+    const save = mk("button", "exam-text-button", "حفظ الرقم"); save.type = "button";
+    const msg = mk("span", "exam-muted", cur ? "محفوظ ✓" : "لا يوجد رقم");
+    save.addEventListener("click", async function () {
+      const raw = inp.value.trim();
+      if (!raw) {
+        if (!cur && !parentPhones[p.id]) { msg.textContent = "اكتب الرقم أولًا"; return; }
+        const del = await client.from("parent_contacts").delete().eq("student_id", p.id);
+        if (del.error) { msg.textContent = "تعذر الحذف: " + del.error.message; return; }
+        delete parentPhones[p.id]; msg.textContent = "تم حذف الرقم"; if (onSaved) onSaved(); return;
+      }
+      const n = normEgPhone(raw);
+      if (!n) { msg.textContent = "رقم غير صحيح (موبايل مصري 11 رقم)"; return; }
+      const up = await client.from("parent_contacts").upsert({ student_id: p.id, parent_phone: n, updated_at: new Date().toISOString() });
+      if (up.error) { msg.textContent = "تعذر الحفظ: " + up.error.message; return; }
+      parentPhones[p.id] = n; msg.textContent = "تم الحفظ ✓"; if (onSaved) onSaved();
+    });
+    box.append(inp, save, msg);
+    return box;
   }
   function renderWeeklyReport() {
     if (!wrBody || !wrData) return;
@@ -1447,10 +1490,10 @@
       catch (e) { ta.select(); document.execCommand("copy"); copy.textContent = "تم النسخ ✓"; }
       setTimeout(function () { copy.textContent = "نسخ التقرير"; }, 2000);
     });
-    const wa = mk("button", "exam-text-button", "فتح واتساب"); wa.type = "button";
-    wa.addEventListener("click", function () { window.open("https://wa.me/?text=" + encodeURIComponent(ta.value), "_blank", "noopener"); });
+    const wa = mk("button", "exam-text-button", parentPhones[sid] ? "واتساب لولي الأمر" : "فتح واتساب"); wa.type = "button";
+    wa.addEventListener("click", function () { window.open(waLink(sid, ta.value), "_blank", "noopener"); });
     actions.append(copy, wa);
-    wrBody.append(card, ta, actions);
+    wrBody.append(card, ta, actions, phoneEditor(prof, function () { renderWeeklyReport(); }));
   }
   // Exam reminder (admin only). Lists students of the exam's grade with no submitted result; builds a message per student.
   // Nothing is sent by the site. wa.me has no number: Kareem picks the contact. "Not submitted" is not "missed" (no deadlines).
@@ -1492,10 +1535,11 @@
         try { await navigator.clipboard.writeText(t); } catch (e) { tpl.select(); document.execCommand("copy"); }
         copy.textContent = "تم ✓"; setTimeout(function () { copy.textContent = "نسخ"; }, 2000);
       });
-      const wa = mk("button", "exam-text-button", "واتساب"); wa.type = "button";
-      wa.addEventListener("click", function () { window.open("https://wa.me/?text=" + encodeURIComponent(msgFor(p)), "_blank", "noopener"); });
+      const wa = mk("button", "exam-text-button", parentPhones[p.id] ? "واتساب لولي الأمر" : "واتساب"); wa.type = "button";
+      wa.addEventListener("click", function () { window.open(waLink(p.id, msgFor(p)), "_blank", "noopener"); });
       row.append(copy, wa);
       erBody.appendChild(row);
+      erBody.appendChild(phoneEditor(p, function () { const t = tpl.value, ex = erExam.value; renderExamReminder(); const t2 = erBody.querySelector("textarea"); if (t2) t2.value = t; }));
     });
   }
   if (erExam) erExam.addEventListener("change", renderExamReminder);

@@ -480,3 +480,5 @@ body:has(#pwa-tip.show) #wa-float{bottom:calc(env(safe-area-inset-bottom,0px) + 
 .exam-reminder-body{display:grid;gap:8px}
 .exam-reminder-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(127,127,127,.2)}
 .exam-reminder-row span{flex:1}
+.parent-phone-editor{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:4px 0 8px}
+.parent-phone-editor input{flex:1;min-width:150px;padding:6px 8px}
