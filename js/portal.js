@@ -1786,10 +1786,15 @@
   if (wrStudent) wrStudent.addEventListener("change", renderWeeklyReport);
   if (wrWeek) wrWeek.addEventListener("change", renderWeeklyReport);
 
-  async function loadAdmin(user) {
-    adminPanel.hidden = true;
+  async function isAdminAccount(user) {
     const { data } = await client.from("admins").select("user_id").eq("user_id", user.id).maybeSingle();
-    if (!data) return;
+    return !!data;
+  }
+
+  async function loadAdmin(user, admin) {
+    adminPanel.hidden = true;
+    if (typeof admin !== "boolean") admin = await isAdminAccount(user);
+    if (!admin) return;
     adminPanel.hidden = false;
     await refreshAdmin();
     await refreshAdminExams();
@@ -1840,6 +1845,7 @@
       return;
     }
 
+    const admin = await isAdminAccount(user);
     setDailyReminderAccount(user.id);
     loginForm.hidden = true;
     signupForm.hidden = true;
@@ -1849,12 +1855,12 @@
     document.getElementById("student-welcome").textContent = "أهلًا، " + name;
     const grades = { grade10: "أولى ثانوي", grade11: "تانية ثانوي", grade12: "تالتة ثانوي" };
     document.getElementById("student-details").textContent =
-      "الموبايل: " + userPhone(user) + (data.grade ? " — الصف: " + (grades[data.grade] || data.grade) : "");
+      "الموبايل: " + userPhone(user) + (!admin && data.grade ? " — الصف: " + (grades[data.grade] || data.grade) : "");
     say("تم تسجيل الدخول بنجاح.", "success");
     await loadCourses();
     loadStudentWeeklyPlan(data.grade);
     loadStudentExams(data.grade);
-    loadAdmin(user);
+    loadAdmin(user, admin);
   }
 
   function showRecovery() {
