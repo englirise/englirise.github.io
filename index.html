@@ -362,6 +362,11 @@
             </div>
             <label for="exam-results-filter">تصفية حسب الامتحان</label>
             <select id="exam-results-filter" aria-controls="exam-admin-results-list"><option value="">كل الامتحانات</option></select>
+            <div id="exam-results-summary" class="exam-results-summary" aria-live="polite" hidden>
+              <h6>ملخص الأداء</h6>
+              <div id="exam-results-summary-grid" class="exam-results-summary-grid"></div>
+              <p class="exam-results-summary-note">الإحصاءات محسوبة من النتائج المحمّلة حاليًا.</p>
+            </div>
             <div id="exam-admin-results-list" class="exam-admin-results-list" aria-live="polite" aria-busy="false"><p class="exam-muted">ستظهر النتائج بعد أن ينهي الطلاب امتحانًا.</p></div>
           </section>
         </section>

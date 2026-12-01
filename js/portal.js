@@ -493,6 +493,8 @@
   const examResultsFilter = document.getElementById("exam-results-filter");
   const examResultsExportButton = document.getElementById("exam-results-export");
   const examResultsRefreshButton = document.getElementById("exam-results-refresh");
+  const examResultsSummary = document.getElementById("exam-results-summary");
+  const examResultsSummaryGrid = document.getElementById("exam-results-summary-grid");
   const studentExams = document.getElementById("student-exams");
   const examList = document.getElementById("exam-list");
   const examPlayer = document.getElementById("exam-player");
@@ -947,11 +949,47 @@
     window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
   }
 
+  function renderAdminExamResultsSummary(results) {
+    examResultsSummaryGrid.textContent = "";
+    const valid = results.map(function (result) {
+      const score = Number(result.score), total = Number(result.total);
+      return { score: score, total: total, percentage: total > 0 ? (score / total) * 100 : NaN };
+    }).filter(function (result) { return Number.isFinite(result.percentage); });
+    const locale = document.documentElement.lang === "en" ? "en-US" : "ar-EG";
+    function formatPercent(value) {
+      return new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(value) + "%";
+    }
+    function addStat(label, value, detail) {
+      const card = mk("div", "exam-result-stat");
+      card.appendChild(mk("span", "", label));
+      card.appendChild(mk("strong", "", value));
+      if (detail) card.appendChild(mk("small", "", detail));
+      examResultsSummaryGrid.appendChild(card);
+    }
+    addStat(t("المحاولات", "Attempts"), new Intl.NumberFormat(locale).format(results.length));
+    if (valid.length) {
+      const average = valid.reduce(function (sum, result) { return sum + result.percentage; }, 0) / valid.length;
+      const best = valid.reduce(function (current, result) { return result.percentage > current.percentage ? result : current; });
+      const lowest = valid.reduce(function (current, result) { return result.percentage < current.percentage ? result : current; });
+      addStat(t("متوسط الدرجة", "Average score"), formatPercent(average));
+      addStat(t("أعلى نتيجة", "Highest result"), formatPercent(best.percentage), String(best.score) + " / " + String(best.total));
+      addStat(t("أقل نتيجة", "Lowest result"), formatPercent(lowest.percentage), String(lowest.score) + " / " + String(lowest.total));
+    } else {
+      const unavailable = t("غير متاح", "N/A");
+      addStat(t("متوسط الدرجة", "Average score"), unavailable);
+      addStat(t("أعلى نتيجة", "Highest result"), unavailable);
+      addStat(t("أقل نتيجة", "Lowest result"), unavailable);
+    }
+    examResultsSummary.hidden = false;
+  }
+
   async function refreshAdminExamResults() {
     const loadToken = ++adminResultLoadToken;
     const selectedExamId = examResultsFilter.value;
     currentAdminResultsForExport = [];
     examResultsExportButton.disabled = true;
+    examResultsSummaryGrid.textContent = "";
+    examResultsSummary.hidden = true;
     examAdminResultsList.textContent = "";
     examAdminResultsList.setAttribute("aria-busy", "true");
     examAdminResultsList.appendChild(mk("p", "exam-muted", t("جارٍ تحميل النتائج...", "Loading results...")));
@@ -988,6 +1026,7 @@
       adminExamRecords.forEach(function (exam) { examById[exam.id] = exam; });
       const locale = document.documentElement.lang === "en" ? "en-US" : "ar-EG";
       examAdminResultsList.textContent = "";
+      if (results.length) renderAdminExamResultsSummary(results);
       const exportRows = [];
       results.forEach(function (result) {
         const exam = examById[result.exam_id];
