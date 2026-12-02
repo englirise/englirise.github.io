@@ -507,6 +507,16 @@
   const examAddOptionButton = document.getElementById("exam-add-option");
   const examQuestionList = document.getElementById("exam-question-list");
   const examEditorNote = document.getElementById("exam-editor-note");
+  const examCsvFile = document.getElementById("exam-csv-file");
+  const examCsvPreview = document.getElementById("exam-csv-preview");
+  const examCsvImportButton = document.getElementById("exam-csv-import");
+  const examCsvSaveToBank = document.getElementById("exam-csv-save-to-bank");
+  const examBankList = document.getElementById("exam-bank-list");
+  const examBankUnit = document.getElementById("exam-bank-unit");
+  const examBankDifficulty = document.getElementById("exam-bank-difficulty");
+  const examBankSearch = document.getElementById("exam-bank-search");
+  const examPreviewDialog = document.getElementById("exam-preview-dialog");
+  const examPreviewBody = document.getElementById("exam-preview-body");
   const weeklyForm = document.getElementById("weekly-plan-form");
   const weeklyGradeSelect = document.getElementById("weekly-grade");
   const weeklyCourseSelect = document.getElementById("weekly-course");
@@ -516,6 +526,12 @@
   let adminExamRecords = [], currentAdminQuestions = [], selectedAdminExamId = "";
   let adminResultLoadToken = 0;
   let currentAdminResultsForExport = [];
+  let pendingCsvQuestions = [];
+  let csvReadToken = 0;
+  let adminBankQuestions = [];
+  let adminBankPage = 0;
+  let bankLoadToken = 0;
+  const ADMIN_BANK_PAGE_SIZE = 50;
   const MAX_EXAM_OPTIONS = 8;
   let studentGrade = null;
   let examTitleById = {};
@@ -533,7 +549,7 @@
     const loading = mk("p", "exam-muted", t("جارٍ تحميل الامتحانات...", "Loading exams..."));
     examList.appendChild(loading);
     const { data: exams, error } = await client.from("exams")
-      .select("id, grade, title, description, position")
+      .select("id, grade, title, description, position, opens_at, closes_at")
       .eq("published", true).eq("grade", studentGrade).order("position");
     examList.textContent = "";
     if (error) {
@@ -550,6 +566,10 @@
       const card = mk("article", "exam-card");
       card.appendChild(mk("h5", "", exam.title));
       if (exam.description) card.appendChild(mk("p", "", exam.description));
+      if (exam.closes_at) {
+        const locale = document.documentElement.lang === "en" ? "en-US" : "ar-EG";
+        card.appendChild(mk("p", "exam-muted exam-availability-note", t("متاح حتى: ", "Available until: ") + new Date(exam.closes_at).toLocaleString(locale)));
+      }
       const done = doneByExam[exam.id];
       if (done) {
         card.appendChild(mk("p", "exam-muted", t("سلّمت هذا الامتحان. درجتك: ", "You already submitted this exam. Score: ") + done.score + " / " + done.total));
@@ -651,6 +671,45 @@
     });
     examPlayer.appendChild(form);
   }
+
+  async function openExamPreview(exam) {
+    examPreviewBody.textContent = "";
+    examPreviewBody.appendChild(mk("p", "exam-muted", t("جارٍ تجهيز معاينة الطالب...", "Preparing student preview...")));
+    if (typeof examPreviewDialog.showModal === "function") examPreviewDialog.showModal();
+    else examPreviewDialog.setAttribute("open", "");
+    const { data: questions, error } = await client.from("exam_questions")
+      .select("id, position, question, options").eq("exam_id", exam.id).order("position");
+    examPreviewBody.textContent = "";
+    if (error) {
+      examPreviewBody.appendChild(mk("p", "exam-muted exam-result-load-error", t("تعذر تحميل المعاينة: ", "Could not load preview: ") + error.message));
+      return;
+    }
+    const form = document.createElement("div");
+    form.className = "exam-form exam-preview-form";
+    form.appendChild(mk("h3", "", exam.title));
+    if (exam.description) form.appendChild(mk("p", "exam-muted", exam.description));
+    form.appendChild(mk("p", "exam-progress", t("عدد الأسئلة: ", "Questions: ") + (questions || []).length));
+    if (!questions || !questions.length) form.appendChild(mk("p", "exam-muted", t("أضف أسئلة إلى المسودة لعرض معاينة الطالب.", "Add questions to this draft to preview the student view.")));
+    (questions || []).forEach(function (question, index) {
+      const field = document.createElement("fieldset"); field.className = "exam-question";
+      const legend = document.createElement("legend"); legend.textContent = (index + 1) + ". " + question.question; field.appendChild(legend);
+      (Array.isArray(question.options) ? question.options : []).forEach(function (option, optionIndex) {
+        const label = mk("label", "exam-choice");
+        const radio = document.createElement("input"); radio.type = "radio"; radio.name = "preview-" + question.id; radio.value = String(optionIndex);
+        label.append(radio, mk("span", "", String(option))); field.appendChild(label);
+      });
+      form.appendChild(field);
+    });
+    examPreviewBody.appendChild(form);
+  }
+  const examPreviewCloseButton = document.getElementById("exam-preview-close");
+  examPreviewCloseButton.addEventListener("click", function () {
+    if (typeof examPreviewDialog.close === "function") examPreviewDialog.close(); else examPreviewDialog.removeAttribute("open");
+  });
+  examPreviewDialog.addEventListener("click", function (event) {
+    if (event.target !== examPreviewDialog) return;
+    if (typeof examPreviewDialog.close === "function") examPreviewDialog.close(); else examPreviewDialog.removeAttribute("open");
+  });
 
   // Review of the attempt just submitted: wrong questions only, with the right answer and an optional explanation.
   async function showExamReview(output, exam, result) {
@@ -838,7 +897,23 @@
     actions.appendChild(admBtn(t("إدارة الأسئلة", "Manage questions"), "exam-manage-button", function () {
       examAdminSelect.value = exam.id;
       loadAdminExamQuestions(exam.id, true);
+      loadBankQuestions();
       examAdminSelect.scrollIntoView({ behavior: "smooth", block: "center" });
+    }));
+    actions.appendChild(admBtn(t("معاينة كطالب", "Preview as student"), "exam-preview-button", function () { openExamPreview(exam); }));
+    actions.appendChild(admBtn(t("نسخ الامتحان", "Duplicate exam"), "exam-duplicate-button", async function () {
+      const defaultTitle = t("نسخة من ", "Copy of ") + exam.title;
+      const title = window.prompt(t("اكتب عنوان المسودة الجديدة:", "Enter a title for the new draft:"), defaultTitle);
+      if (title === null) return;
+      const cleanTitle = title.trim();
+      if (!cleanTitle || cleanTitle.length > 160) return admSay(t("اكتب عنوانًا من 1 إلى 160 حرفًا.", "Enter a title between 1 and 160 characters."), "error");
+      this.disabled = true;
+      const { data, error } = await client.rpc("admin_duplicate_exam", { p_exam_id: exam.id, p_new_title: cleanTitle });
+      if (error) { this.disabled = false; return admSay(t("تعذر نسخ الامتحان: ", "Could not duplicate exam: ") + error.message, "error"); }
+      admSay(t("تم إنشاء نسخة كمسودة جديدة دون موعد فتح أو إغلاق.", "A new unscheduled draft copy was created."), "success");
+      await refreshAdminExams();
+      const newId = Array.isArray(data) ? data[0] : data;
+      if (newId) { examAdminSelect.value = newId; await loadAdminExamQuestions(newId, true); await loadBankQuestions(); }
     }));
     const publish = admBtn(exam.published ? t("إلغاء النشر", "Unpublish") : t("نشر للطلاب", "Publish to students"), "exam-publish-button", async function () {
       if (!exam.published) {
@@ -860,15 +935,252 @@
     if (publish.disabled) publish.title = t("أضف سؤالًا وإجابة صحيحة لكل سؤال أولًا", "Add at least one question and a correct answer for every question first");
     actions.appendChild(publish);
     card.append(heading, actions);
+    const schedule = mk("form", "exam-card-schedule");
+    const scheduleTitle = mk("strong", "", t("موعد الإتاحة للطلاب", "Student availability window"));
+    const opensLabel = mk("label", "", t("يفتح (التوقيت المحلي)", "Opens (local time)"));
+    const opens = document.createElement("input"); opens.type = "datetime-local"; opens.value = isoToLocalInput(exam.opens_at); opens.setAttribute("aria-label", opensLabel.textContent);
+    opensLabel.htmlFor = "exam-open-at-" + exam.id; opens.id = opensLabel.htmlFor;
+    const closesLabel = mk("label", "", t("يغلق (التوقيت المحلي)", "Closes (local time)"));
+    const closes = document.createElement("input"); closes.type = "datetime-local"; closes.value = isoToLocalInput(exam.closes_at); closes.setAttribute("aria-label", closesLabel.textContent);
+    closesLabel.htmlFor = "exam-close-at-" + exam.id; closes.id = closesLabel.htmlFor;
+    const scheduleSave = mk("button", "exam-text-button", t("حفظ الموعد", "Save schedule")); scheduleSave.type = "submit";
+    schedule.append(scheduleTitle, opensLabel, opens, closesLabel, closes, scheduleSave);
+    schedule.addEventListener("submit", async function (event) {
+      event.preventDefault();
+      const opensAt = localInputToIso(opens.value), closesAt = localInputToIso(closes.value);
+      if (opens.value && !opensAt || closes.value && !closesAt) return admSay(t("صيغة موعد الفتح أو الإغلاق غير صحيحة.", "The opening or closing date/time is invalid."), "error");
+      if (opensAt && closesAt && new Date(closesAt) <= new Date(opensAt)) return admSay(t("موعد الإغلاق يجب أن يكون بعد موعد الفتح.", "The closing time must be later than the opening time."), "error");
+      scheduleSave.disabled = true;
+      const { error } = await client.from("exams").update({ opens_at: opensAt, closes_at: closesAt }).eq("id", exam.id);
+      scheduleSave.disabled = false;
+      if (error) return admSay(t("تعذر حفظ الموعد: ", "Could not save schedule: ") + error.message, "error");
+      admSay(t("تم حفظ موعد الامتحان.", "Exam schedule saved."), "success");
+      await refreshAdminExams();
+    });
+    card.appendChild(schedule);
     return card;
   }
 
+  function isoToLocalInput(value) {
+    if (!value) return "";
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "";
+    const pad = function (n) { return String(n).padStart(2, "0"); };
+    return date.getFullYear() + "-" + pad(date.getMonth() + 1) + "-" + pad(date.getDate()) + "T" + pad(date.getHours()) + ":" + pad(date.getMinutes());
+  }
+  function localInputToIso(value) {
+    if (!value) return null;
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? null : date.toISOString();
+  }
+
+  function parseCsvRows(source) {
+    const text = String(source || "").replace(/^\uFEFF/, "");
+    const rows = []; let row = [], field = "", quoted = false, closedQuote = false;
+    for (let i = 0; i < text.length; i += 1) {
+      const ch = text[i];
+      if (quoted) {
+        if (ch === '"' && text[i + 1] === '"') { field += '"'; i += 1; }
+        else if (ch === '"') { quoted = false; closedQuote = true; }
+        else field += ch;
+      } else if (closedQuote) {
+        if (ch === ",") { row.push(field); field = ""; closedQuote = false; }
+        else if (ch === "\n" || ch === "\r") {
+          if (ch === "\r" && text[i + 1] === "\n") i += 1;
+          row.push(field); field = ""; closedQuote = false;
+          if (row.some(function (cell) { return String(cell).trim() !== ""; })) rows.push(row);
+          row = [];
+          if (rows.length > 101) throw new Error(t("الملف يتجاوز 100 سؤال.", "The file exceeds 100 questions."));
+        } else throw new Error(t("يوجد نص بعد إغلاق علامة الاقتباس قرب السطر ", "Unexpected text after a closing quote near row ") + (rows.length + 1));
+      } else if (ch === '"') {
+        if (field.length) throw new Error(t("علامة اقتباس في موضع غير صحيح قرب السطر ", "Unexpected quote near row ") + (rows.length + 1));
+        quoted = true;
+      } else if (ch === ",") { row.push(field); field = ""; }
+      else if (ch === "\n" || ch === "\r") {
+        if (ch === "\r" && text[i + 1] === "\n") i += 1;
+        row.push(field); field = "";
+        if (row.some(function (cell) { return String(cell).trim() !== ""; })) rows.push(row);
+        row = [];
+        if (rows.length > 101) throw new Error(t("الملف يتجاوز 100 سؤال.", "The file exceeds 100 questions."));
+      } else field += ch;
+    }
+    if (quoted) throw new Error(t("هناك حقل نصي غير مغلق بعلامة اقتباس.", "A quoted field is not closed."));
+    row.push(field);
+    if (row.some(function (cell) { return String(cell).trim() !== ""; })) rows.push(row);
+    if (!rows.length) throw new Error(t("الملف فارغ.", "The file is empty."));
+    return rows;
+  }
+  function normalizeCsvDigits(value) {
+    return String(value).replace(/[٠-٩۰-۹]/g, function (digit) {
+      const code = digit.charCodeAt(0);
+      return String(code >= 1776 ? code - 1776 : code - 1632);
+    });
+  }
+  function csvQuestionsFromText(text) {
+    const rows = parseCsvRows(text);
+    const headers = rows[0].map(function (value) { return String(value).trim().toLowerCase(); });
+    if (new Set(headers).size !== headers.length) throw new Error(t("يوجد اسم عمود مكرر في رأس الملف.", "The header contains a duplicate column name."));
+    const column = {};
+    headers.forEach(function (header, index) { column[header] = index; });
+    if (column.question === undefined || column.correct_index === undefined) throw new Error(t("يجب أن يحتوي رأس الملف على عمودي question وcorrect_index.", "The header must include question and correct_index."));
+    const optionColumns = [];
+    for (let n = 1; n <= MAX_EXAM_OPTIONS; n += 1) if (column["option" + n] !== undefined) optionColumns.push(n);
+    if (optionColumns.length < 2 || optionColumns.some(function (n, index) { return n !== index + 1; })) throw new Error(t("أضف أعمدة متتابعة من option1 إلى option8 (عمودان على الأقل).", "Add consecutive option1 to option8 columns (at least two)."));
+    const questions = [];
+    rows.slice(1).forEach(function (cells, rowIndex) {
+      const rowNumber = rowIndex + 2;
+      if (cells.slice(headers.length).some(function (cell) { return String(cell).trim() !== ""; })) throw new Error(t("السطر ", "Row ") + rowNumber + t(": يحتوي على بيانات بعد آخر عمود معروف.", ": contains data after the last recognized column."));
+      const get = function (name) { return column[name] === undefined ? "" : String(cells[column[name]] || "").trim(); };
+      const question = get("question");
+      const options = optionColumns.map(function (n) { return get("option" + n); });
+      while (options.length && !options[options.length - 1]) options.pop();
+      if (!question || question.length > 1200) throw new Error(t("السطر ", "Row ") + rowNumber + t(": نص السؤال مطلوب وبحد أقصى 1200 حرفًا.", ": question is required and limited to 1,200 characters."));
+      if (options.length < 2 || options.some(function (option) { return !option || option.length > 300; })) throw new Error(t("السطر ", "Row ") + rowNumber + t(": أدخل من 2 إلى 8 اختيارات غير فارغة، بحد أقصى 300 حرف لكل اختيار.", ": enter 2–8 non-empty options, each up to 300 characters."));
+      const rawCorrect = normalizeCsvDigits(get("correct_index"));
+      if (!/^[1-8]$/.test(rawCorrect)) throw new Error(t("السطر ", "Row ") + rowNumber + t(": correct_index رقم الاختيار الصحيح ويبدأ من 1.", ": correct_index must be the correct option number, starting at 1."));
+      const correct = Number(rawCorrect) - 1;
+      if (correct >= options.length) throw new Error(t("السطر ", "Row ") + rowNumber + t(": رقم الإجابة أكبر من عدد الاختيارات.", ": the answer number exceeds the number of options."));
+      const rawUnit = normalizeCsvDigits(get("unit"));
+      if (rawUnit && rawUnit !== "null" && !/^[1-6]$/.test(rawUnit)) throw new Error(t("السطر ", "Row ") + rowNumber + t(": الوحدة يجب أن تكون من 1 إلى 6 أو فارغة.", ": unit must be 1–6 or blank."));
+      let difficulty = get("difficulty").toLowerCase();
+      const difficultyMap = { "سهل": "easy", "متوسط": "medium", "صعب": "hard" };
+      difficulty = difficultyMap[difficulty] || difficulty;
+      if (difficulty && !["easy", "medium", "hard"].includes(difficulty)) throw new Error(t("السطر ", "Row ") + rowNumber + t(": difficulty يجب أن يكون easy أو medium أو hard.", ": difficulty must be easy, medium, or hard."));
+      const explanation = get("explanation");
+      if (explanation.length > 1000) throw new Error(t("السطر ", "Row ") + rowNumber + t(": الشرح يتجاوز 1000 حرف.", ": explanation exceeds 1,000 characters."));
+      questions.push({ question: question, options: options, correct_index: correct, unit: rawUnit ? Number(rawUnit) : null, difficulty: difficulty || null, explanation: explanation || null });
+    });
+    if (!questions.length || questions.length > 100) throw new Error(t("يجب أن يحتوي الملف على 1 إلى 100 سؤال.", "The file must contain 1–100 questions."));
+    return questions;
+  }
+  function renderCsvPreview(questions) {
+    examCsvPreview.textContent = "";
+    examCsvPreview.appendChild(mk("p", "exam-import-count", t("معاينة ", "Preview: ") + questions.length + t(" سؤالًا — لن تُحفظ حتى تضغط استيراد.", " questions — nothing is saved until you choose Import.")));
+    questions.forEach(function (question, index) {
+      const card = mk("article", "exam-csv-question");
+      card.appendChild(mk("strong", "", (index + 1) + ". " + question.question));
+      const list = mk("ol", "exam-csv-options");
+      question.options.forEach(function (option, optionIndex) {
+        const item = mk("li", optionIndex === question.correct_index ? "is-correct" : "", option);
+        if (optionIndex === question.correct_index) item.appendChild(mk("small", "", t("الإجابة الصحيحة", "Correct answer")));
+        list.appendChild(item);
+      });
+      card.appendChild(list);
+      const tags = [question.unit ? t("الوحدة ", "Unit ") + question.unit : "", question.difficulty || ""].filter(Boolean).join(" · ");
+      if (tags) card.appendChild(mk("small", "exam-muted", tags));
+      examCsvPreview.appendChild(card);
+    });
+  }
+  function offerCsvTemplate() {
+    const lines = [
+      ["question", "option1", "option2", "option3", "option4", "correct_index", "unit", "difficulty", "explanation"],
+      ["Example question (replace this row)", "First choice", "Second choice", "", "", "1", "1", "easy", "Optional explanation"]
+    ];
+    const csv = "\uFEFF" + lines.map(function (line) { return line.map(csvCell).join(","); }).join("\r\n");
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const link = document.createElement("a"); link.href = url; link.download = "englirise-questions-template.csv"; link.click();
+    window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+  document.getElementById("exam-csv-template").addEventListener("click", offerCsvTemplate);
+  examCsvFile.addEventListener("change", async function () {
+    const readToken = ++csvReadToken;
+    pendingCsvQuestions = []; examCsvImportButton.disabled = true; examCsvPreview.textContent = "";
+    const file = examCsvFile.files && examCsvFile.files[0];
+    if (!file) { examCsvPreview.appendChild(mk("p", "exam-muted", t("اختر ملفًا لعرض معاينة الأسئلة.", "Choose a file to preview questions."))); return; }
+    if (file.size > 5 * 1024 * 1024) { examCsvPreview.appendChild(mk("p", "exam-result-load-error", t("حجم الملف يجب ألا يتجاوز 5 ميجابايت.", "The file must not exceed 5 MB."))); return; }
+    try {
+      const source = await file.text();
+      if (readToken !== csvReadToken || file !== (examCsvFile.files && examCsvFile.files[0])) return;
+      pendingCsvQuestions = csvQuestionsFromText(source);
+      renderCsvPreview(pendingCsvQuestions);
+      const exam = adminExamRecords.find(function (item) { return item.id === selectedAdminExamId; });
+      examCsvImportButton.disabled = !exam || exam.published;
+      if (!exam) examCsvPreview.prepend(mk("p", "exam-result-load-error", t("اختر امتحانًا أولًا قبل الاستيراد.", "Choose an exam before importing.")));
+      else if (exam.published) examCsvPreview.prepend(mk("p", "exam-result-load-error", t("ألغِ نشر الامتحان قبل إضافة أسئلة.", "Unpublish the exam before adding questions.")));
+    } catch (error) {
+      if (readToken !== csvReadToken) return;
+      pendingCsvQuestions = [];
+      examCsvPreview.appendChild(mk("p", "exam-result-load-error", error.message || t("تعذر قراءة الملف.", "Could not read the file.")));
+    }
+  });
+  examCsvImportButton.addEventListener("click", async function () {
+    const exam = adminExamRecords.find(function (item) { return item.id === selectedAdminExamId; });
+    if (!exam || exam.published || !pendingCsvQuestions.length) return;
+    examCsvImportButton.disabled = true;
+    examCsvPreview.prepend(mk("p", "exam-muted", t("جارٍ استيراد الأسئلة والتحقق منها ذريًا...", "Importing and validating all questions atomically...")));
+    const { data, error } = await client.rpc("admin_import_exam_questions", {
+      p_exam_id: exam.id, p_questions: pendingCsvQuestions, p_save_to_bank: examCsvSaveToBank.checked
+    });
+    if (error) {
+      examCsvImportButton.disabled = false;
+      return examCsvPreview.prepend(mk("p", "exam-result-load-error", t("لم يُستورد أي سؤال. راجع الملف: ", "No questions were imported. Check the file: ") + error.message));
+    }
+    const imported = Number(data) || pendingCsvQuestions.length;
+    pendingCsvQuestions = []; examCsvFile.value = ""; examCsvPreview.textContent = "";
+    examCsvPreview.appendChild(mk("p", "exam-import-success", t("تم استيراد ", "Imported ") + imported + t(" سؤالًا بنجاح.", " questions successfully.")));
+    admSay(t("تم استيراد جميع الأسئلة. لم يتم حفظ أي جزء قبل نجاح العملية كاملة.", "All questions were imported; no partial data was saved."), "success");
+    await refreshAdminExams();
+  });
+
+  async function loadBankQuestions() {
+    const requestToken = ++bankLoadToken;
+    if (!examBankList) return;
+    const exam = adminExamRecords.find(function (item) { return item.id === selectedAdminExamId; });
+    examBankList.textContent = ""; adminBankQuestions = [];
+    if (!exam) { examBankList.appendChild(mk("p", "exam-muted", t("اختر مسودة امتحان لعرض أسئلة الصف المناسب.", "Choose an exam draft to view questions for its grade."))); return; }
+    examBankList.appendChild(mk("p", "exam-muted", t("جارٍ تحميل بنك الأسئلة...", "Loading question bank...")));
+    let query = client.from("exam_question_bank").select("id, grade, unit, difficulty, question, options, correct_index, explanation, created_at", { count: "exact" }).eq("grade", exam.grade).order("created_at", { ascending: false });
+    if (examBankUnit.value) query = query.eq("unit", Number(examBankUnit.value));
+    if (examBankDifficulty.value) query = query.eq("difficulty", examBankDifficulty.value);
+    const search = examBankSearch.value.trim();
+    if (search) query = query.ilike("question", "%" + search.replace(/[\\%_]/g, "\\$&") + "%");
+    const start = adminBankPage * ADMIN_BANK_PAGE_SIZE;
+    const { data, error, count } = await query.range(start, start + ADMIN_BANK_PAGE_SIZE - 1);
+    if (requestToken !== bankLoadToken) return;
+    examBankList.textContent = "";
+    if (error) { examBankList.appendChild(mk("p", "exam-result-load-error", t("تعذر تحميل بنك الأسئلة: ", "Could not load question bank: ") + error.message)); return; }
+    adminBankQuestions = data || [];
+    if (!adminBankQuestions.length) { examBankList.appendChild(mk("p", "exam-muted", t("لا توجد أسئلة مطابقة. احفظ أسئلة أو غيّر عوامل التصفية.", "No matching questions. Save questions to the bank or adjust filters."))); return; }
+    adminBankQuestions.forEach(function (item) {
+      const card = mk("article", "exam-bank-question-card");
+      card.appendChild(mk("strong", "", item.question));
+      card.appendChild(mk("p", "exam-muted", [GRADES[item.grade] || item.grade, item.unit ? t("الوحدة ", "Unit ") + item.unit : t("بدون وحدة", "No unit"), item.difficulty || t("صعوبة غير محددة", "Difficulty not set")].join(" · ")));
+      const correct = Array.isArray(item.options) ? item.options[item.correct_index] : "";
+      card.appendChild(mk("p", "exam-bank-answer", t("الإجابة الصحيحة: ", "Correct answer: ") + String(correct || "")));
+      if (item.explanation) card.appendChild(mk("p", "exam-muted", t("الشرح: ", "Explanation: ") + item.explanation));
+      const add = admBtn(t("أضف للمسودة", "Add to draft"), "exam-text-button", async function () {
+        const position = currentAdminQuestions.reduce(function (max, question) { return Math.max(max, Number(question.position) || 0); }, -1) + 1;
+        add.disabled = true;
+        const { error: addError } = await client.rpc("admin_add_bank_question_to_exam", { p_exam_id: exam.id, p_bank_question_id: item.id, p_position: position });
+        if (addError) { add.disabled = false; return admSay(t("تعذر إضافة السؤال: ", "Could not add question: ") + addError.message, "error"); }
+        admSay(t("تمت إضافة نسخة من السؤال إلى المسودة.", "A copy of the question was added to the draft."), "success");
+        await refreshAdminExams();
+      });
+      add.disabled = exam.published || currentAdminQuestions.some(function (question) { return question.bank_question_id === item.id; });
+      card.appendChild(add); examBankList.appendChild(card);
+    });
+    if (count > ADMIN_BANK_PAGE_SIZE) {
+      const pager = mk("div", "exam-bank-pagination");
+      const previous = admBtn(t("السابق", "Previous"), "exam-text-button", function () { adminBankPage = Math.max(0, adminBankPage - 1); loadBankQuestions(); });
+      const pages = Math.max(1, Math.ceil(count / ADMIN_BANK_PAGE_SIZE));
+      previous.disabled = adminBankPage === 0;
+      const next = admBtn(t("التالي", "Next"), "exam-text-button", function () { if (adminBankPage + 1 < pages) { adminBankPage += 1; loadBankQuestions(); } });
+      next.disabled = adminBankPage + 1 >= pages;
+      pager.append(previous, mk("span", "exam-muted", t("صفحة ", "Page ") + (adminBankPage + 1) + " / " + pages + " · " + t("عدد النتائج: ", "Results: ") + count), next);
+      examBankList.appendChild(pager);
+    }
+  }
+  document.getElementById("exam-bank-refresh").addEventListener("click", loadBankQuestions);
+  [examBankUnit, examBankDifficulty].forEach(function (select) { select.addEventListener("change", function () { adminBankPage = 0; loadBankQuestions(); }); });
+  examBankSearch.addEventListener("input", function () { adminBankPage = 0; window.clearTimeout(examBankSearch._timer); examBankSearch._timer = window.setTimeout(loadBankQuestions, 180); });
+
   async function refreshAdminExams() {
     const preferredId = examAdminSelect.value || selectedAdminExamId;
+    const previouslySelectedId = selectedAdminExamId;
     examAdminList.textContent = "";
     examAdminList.appendChild(mk("p", "exam-muted", t("جارٍ تحميل الامتحانات...", "Loading exams...")));
     const results = await Promise.all([
-      client.from("exams").select("id, grade, title, published, position").order("grade").order("position"),
+      client.from("exams").select("id, grade, title, published, position, opens_at, closes_at, description").order("grade").order("position"),
       client.from("exam_questions").select("id, exam_id"),
       client.from("exam_answers").select("question_id")
     ]);
@@ -906,9 +1218,13 @@
     }
     if (!exams.length) examAdminList.appendChild(mk("p", "exam-muted", t("لم تُنشئ امتحانات بعد. أنشئ مسودة للبدء.", "No exams yet. Create a draft to get started.")));
     const selected = exams.some(function (exam) { return exam.id === preferredId; }) ? preferredId : "";
+    if (selected !== previouslySelectedId) adminBankPage = 0;
     examAdminSelect.value = selected;
     selectedAdminExamId = selected;
+    const selectedExam = exams.find(function (exam) { return exam.id === selected; });
+    examCsvImportButton.disabled = !selectedExam || selectedExam.published || !pendingCsvQuestions.length;
     await loadAdminExamQuestions(selected, false);
+    await loadBankQuestions();
   }
 
   function updateExamResultsFilter() {
@@ -1100,7 +1416,7 @@
     }
     examQuestionList.appendChild(mk("p", "exam-muted", t("جارٍ تحميل الأسئلة...", "Loading questions...")));
     const { data: questions, error } = await client.from("exam_questions")
-      .select("id, position, question, options").eq("exam_id", examId).order("position");
+      .select("id, position, question, options, unit, difficulty, bank_question_id").eq("exam_id", examId).order("position");
     examQuestionList.textContent = "";
     if (error) {
       examQuestionList.appendChild(mk("p", "exam-muted", t("تعذر تحميل أسئلة الامتحان: ", "Could not load exam questions: ") + error.message));
@@ -1122,6 +1438,9 @@
       const header = mk("div", "exam-question-admin-heading");
       header.append(mk("span", "exam-question-number", String(index + 1).padStart(2, "0")), mk("strong", "", question.question));
       card.appendChild(header);
+      const tags = [question.unit ? t("الوحدة ", "Unit ") + question.unit : "", question.difficulty ? t({easy:"سهل",medium:"متوسط",hard:"صعب"}[question.difficulty], question.difficulty) : ""].filter(Boolean);
+      if (question.bank_question_id) tags.push(t("محفوظ في البنك ✓", "Saved in bank ✓"));
+      if (tags.length) card.appendChild(mk("p", "exam-muted exam-question-tags-note", tags.join(" · ")));
       const choices = mk("div", "exam-admin-options");
       (Array.isArray(question.options) ? question.options : []).forEach(function (text, optionIndex) {
         const correct = !answerError && answerMap[question.id] === optionIndex;
@@ -1145,13 +1464,30 @@
         await refreshAdminExams();
       });
       remove.disabled = Boolean(exam && exam.published);
-      card.appendChild(remove);
+      const questionActions = mk("div", "exam-question-actions");
+      questionActions.appendChild(remove);
+      if (!question.bank_question_id) {
+        const saveBank = admBtn(t("حفظ في بنك الأسئلة", "Save to question bank"), "exam-text-button", async function () {
+          saveBank.disabled = true;
+          const { error: bankError } = await client.rpc("admin_save_exam_question_to_bank", { p_question_id: question.id });
+          if (bankError) { saveBank.disabled = false; return admSay(t("تعذر حفظ السؤال في البنك: ", "Could not save question to bank: ") + bankError.message, "error"); }
+          admSay(t("تم حفظ السؤال في بنك الأسئلة.", "Question saved to the bank."), "success");
+          await refreshAdminExams();
+        });
+        saveBank.disabled = Boolean(exam && exam.published);
+        questionActions.appendChild(saveBank);
+      }
+      card.appendChild(questionActions);
       examQuestionList.appendChild(card);
     });
   }
 
   examAdminSelect.addEventListener("change", function () {
+    adminBankPage = 0;
     loadAdminExamQuestions(examAdminSelect.value, true);
+    loadBankQuestions();
+    const exam = adminExamRecords.find(function (item) { return item.id === examAdminSelect.value; });
+    examCsvImportButton.disabled = !exam || exam.published || !pendingCsvQuestions.length;
   });
   examRefreshButton.addEventListener("click", refreshAdminExams);
   examResultsFilter.addEventListener("change", refreshAdminExamResults);
@@ -1165,13 +1501,17 @@
   document.getElementById("exam-form").addEventListener("submit", async function (event) {
     event.preventDefault();
     const form = event.target, values = new FormData(form);
+    const opensAt = localInputToIso(String(values.get("opens_at") || ""));
+    const closesAt = localInputToIso(String(values.get("closes_at") || ""));
+    if (values.get("opens_at") && !opensAt || values.get("closes_at") && !closesAt) return admSay(t("صيغة موعد الفتح أو الإغلاق غير صحيحة.", "The opening or closing date/time is invalid."), "error");
+    if (opensAt && closesAt && new Date(closesAt) <= new Date(opensAt)) return admSay(t("موعد الإغلاق يجب أن يكون بعد موعد الفتح.", "The closing time must be later than the opening time."), "error");
     const submit = form.querySelector('button[type="submit"]');
     submit.disabled = true;
     admSay(t("جارٍ إنشاء مسودة الامتحان...", "Creating exam draft..."));
     const { data: inserted, error } = await client.from("exams").insert({
       grade: values.get("grade"), title: String(values.get("title")).trim(),
       description: String(values.get("description") || "").trim(),
-      published: false, position: Math.floor(Date.now() / 1000)
+      published: false, position: Math.floor(Date.now() / 1000), opens_at: opensAt, closes_at: closesAt
     }).select("id").single();
     submit.disabled = false;
     if (error) return admSay(t("تعذر إنشاء الامتحان: ", "Could not create exam: ") + error.message, "error");
@@ -1181,6 +1521,7 @@
     if (inserted && inserted.id) {
       examAdminSelect.value = inserted.id;
       await loadAdminExamQuestions(inserted.id, true);
+      await loadBankQuestions();
       examAdminSelect.scrollIntoView({ behavior: "smooth", block: "center" });
     }
   });
@@ -1201,12 +1542,17 @@
     submit.disabled = true;
     admSay(t("جارٍ حفظ السؤال ومفتاح الإجابة...", "Saving the question and answer key..."));
     const position = currentAdminQuestions.reduce(function (max, question) { return Math.max(max, Number(question.position) || 0); }, -1) + 1;
-    const { data: insertedQuestionId, error } = await client.rpc("admin_save_exam_question", {
+    const values = new FormData(examQuestionForm);
+    const { data: insertedQuestionId, error } = await client.rpc("admin_save_exam_question_v2", {
       p_exam_id: examId,
       p_position: position,
-      p_question: String(new FormData(examQuestionForm).get("question")).trim(),
+      p_question: String(values.get("question")).trim(),
       p_options: options,
-      p_correct_index: correctIndex
+      p_correct_index: correctIndex,
+      p_unit: values.get("unit") ? Number(values.get("unit")) : null,
+      p_difficulty: values.get("difficulty") || null,
+      p_explanation: String(values.get("explanation") || "").trim() || null,
+      p_save_to_bank: document.getElementById("exam-save-to-bank").checked
     });
     if (error) {
       submit.disabled = false;
@@ -1220,16 +1566,9 @@
       submit.disabled = false;
       return admSay(t("لم تُرجع قاعدة البيانات معرّف السؤال بعد الحفظ.", "The database did not return a question ID after saving."), "error");
     }
-    const explanationText = String(new FormData(examQuestionForm).get("explanation") || "").trim();
-    let explanationFailed = false;
-    if (explanationText) {
-      const { error: whyError } = await client.rpc("admin_set_question_explanation", { p_question_id: insertedQuestionId, p_explanation: explanationText });
-      explanationFailed = !!whyError;
-    }
     resetExamQuestionForm();
     submit.disabled = false;
-    if (explanationFailed) admSay(t("تم حفظ السؤال لكن تعذر حفظ الشرح (شغّل ملف supabase_exam_review.sql في Supabase).", "Question saved, but the explanation could not be saved (run supabase_exam_review.sql in Supabase)."), "error");
-    else admSay(t("تم حفظ السؤال ومفتاح إجابته.", "Question and answer key saved."), "success");
+    admSay(t("تم حفظ السؤال ومفتاح إجابته وبياناته بنجاح.", "Question, answer key, and metadata saved."), "success");
     await refreshAdminExams();
   });
 

@@ -469,6 +469,60 @@ body:has(#pwa-tip.show) #wa-float{bottom:calc(env(safe-area-inset-bottom,0px) + 
 :root[data-theme="light"] .exam-admin-option.is-correct{background:rgba(53,201,149,.1)}
 :root[data-theme="light"] .exam-admin-result-card{background:#fff}
 :root[data-theme="light"] .exam-result-stat{background:#fff}
+/* Exam-management add-ons: schedules, student preview, bulk CSV and reusable bank. */
+.exam-schedule-fields{display:grid;gap:7px;padding:11px;border:1px solid var(--edge);border-radius:12px;background:rgba(18,200,220,.035)}
+.exam-schedule-fields label,.exam-card-schedule label,.exam-bank-filters label{font-size:12px;font-weight:700;color:var(--muted)}
+.exam-schedule-fields input,.exam-card-schedule input,.exam-bank-filters input,.exam-bank-filters select{width:100%;min-height:42px;padding:8px 10px;border:1px solid var(--edge);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit}
+.exam-schedule-fields small{line-height:1.5}
+.exam-card-schedule{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding-top:10px;border-top:1px solid var(--edge)}
+.exam-card-schedule>strong{grid-column:1/-1;font-size:12px}
+.exam-card-schedule button{grid-column:1/-1;justify-self:start}
+.exam-question-tags{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px}
+.exam-question-tags label{font-size:12px;font-weight:700;color:var(--muted)}
+.exam-save-to-bank{justify-self:start}
+.exam-question-tags-note{margin:0;font-size:11px}
+.exam-question-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.exam-import-panel,.exam-bank-library{display:grid;gap:10px;padding:15px;border:1px solid rgba(18,200,220,.23);border-radius:16px;background:var(--panel)}
+.exam-import-panel h6,.exam-bank-library h6{margin:0;font-size:15px}
+.exam-import-help{margin:0;font-size:12px;line-height:1.7}
+.exam-import-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.exam-file-picker{display:inline-flex;align-items:center;min-height:38px;padding:6px 12px;border:1px solid var(--cyan);border-radius:11px;color:var(--cyan);font-size:12px;font-weight:700;cursor:pointer}
+#exam-csv-file{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+#exam-csv-file:focus-visible+.exam-file-picker{outline:2px solid var(--cyan);outline-offset:3px}
+.exam-csv-preview{display:grid;gap:8px;max-height:520px;overflow:auto;padding:2px}
+.exam-csv-preview>p{margin:0}
+.exam-import-count,.exam-import-success{font-weight:700;color:var(--cyan)}
+.exam-result-load-error{color:#e58b8b!important;overflow-wrap:anywhere}
+.exam-csv-question,.exam-bank-question-card{display:grid;gap:6px;padding:11px;border:1px solid var(--edge);border-radius:12px;background:var(--bg)}
+.exam-csv-question>strong,.exam-bank-question-card>strong{line-height:1.55;overflow-wrap:anywhere}
+.exam-csv-options{margin:0;padding-inline-start:28px}
+.exam-csv-options li{display:list-item;padding:3px 0;color:var(--muted);font-size:12px}
+.exam-csv-options li.is-correct{color:#35c995;font-weight:700}
+.exam-csv-options small{margin-inline-start:8px;font-size:10px}
+.exam-bank-filters{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:7px 9px}
+.exam-bank-filters label:nth-of-type(3){grid-column:1}
+.exam-bank-filters input[type="search"]{grid-column:2/-1}
+.exam-bank-library>.exam-text-button{justify-self:start}
+.exam-bank-pagination{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--edge)}
+.exam-bank-pagination span{font-size:12px}
+.exam-bank-question-card p{margin:0;font-size:12px}
+.exam-bank-answer{color:#35c995;font-weight:700}
+.exam-preview-dialog{width:min(820px,calc(100% - 24px));max-width:820px;max-height:min(90dvh,900px);padding:0;border:1px solid var(--edge);border-radius:20px;background:var(--panel);color:var(--ink);box-shadow:0 24px 80px rgba(0,0,0,.55)}
+.exam-preview-dialog::backdrop{background:rgba(1,8,14,.78);backdrop-filter:blur(3px)}
+.exam-preview-shell{display:grid;gap:12px;max-height:min(90dvh,900px);padding:clamp(14px,3vw,24px);overflow:auto}
+.exam-preview-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;border-bottom:1px solid var(--edge);padding-bottom:12px}
+.exam-preview-heading h2{margin:0;font-size:20px;text-align:start}
+.exam-preview-heading h2::after{display:none}
+.exam-preview-heading p{margin:4px 0 0;font-size:12px}
+.exam-preview-close{flex:none;width:40px;height:40px;border:1px solid var(--edge);border-radius:50%;background:transparent;color:var(--ink);font-size:25px;cursor:pointer}
+.exam-preview-body{min-width:0}
+.exam-preview-form{display:grid;gap:10px}
+.exam-preview-form h3{margin:0;font-size:20px}
+.exam-preview-form .exam-question{margin:0}
+.exam-preview-form .exam-choice{user-select:none}
+.exam-availability-note{margin:4px 0 10px;font-size:12px;font-weight:700;color:var(--cyan)}
+@media(max-width:600px){.exam-card-schedule{grid-template-columns:1fr}.exam-card-schedule button{width:100%}.exam-question-tags{grid-template-columns:1fr}.exam-bank-filters{grid-template-columns:1fr}.exam-bank-filters label:nth-of-type(3),.exam-bank-filters input[type="search"]{grid-column:auto}.exam-import-panel,.exam-bank-library{padding:12px}.exam-preview-dialog{width:calc(100% - 12px);max-height:94dvh;border-radius:16px}.exam-preview-shell{max-height:94dvh;padding:13px}.exam-preview-form .exam-choice{padding:9px}}
+:root[data-theme="light"] .exam-import-panel,:root[data-theme="light"] .exam-bank-library{background:#fff}
 @media(max-width:760px){.exam-admin-grid{grid-template-columns:1fr}.exam-admin-heading{align-items:flex-start}.exam-admin-mark{width:45px;height:45px;border-radius:15px}}
 @media(max-width:480px){.exam-admin-area{gap:13px;padding:13px;border-radius:19px}.exam-admin-heading h5{font-size:17px}.exam-admin-mark{width:38px;height:38px;font-size:14px}.exam-library,.exam-question-editor,.exam-results-admin{padding:12px;border-radius:15px}.exam-library-heading{align-items:center}.exam-library-heading h5{font-size:16px}.exam-step{width:30px;height:30px}.exam-admin-card-heading{align-items:flex-start}.exam-card-actions button{flex:1 1 auto}.exam-card-actions .exam-publish-button{margin-inline-start:0}.exam-options-heading{align-items:flex-start}.exam-options-heading .exam-text-button{flex:none}.exam-results-admin>.exam-library-heading{flex-wrap:wrap}.exam-results-actions{width:100%}.exam-results-actions .exam-text-button{flex:1}.exam-results-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.exam-correct-tag{font-size:9px}.exam-admin-result-card{align-items:flex-start;gap:8px;padding:10px}.exam-admin-result-score{min-width:64px;padding:6px 7px;font-size:12px}.exam-admin-result-student{font-size:13px}}
 :root[data-theme="light"] .exam-create-form,:root[data-theme="light"] .exam-question-form,:root[data-theme="light"] .exam-library-card,:root[data-theme="light"] .exam-question-admin-card{box-shadow:0 8px 24px rgba(10,60,90,.06)}
@@ -518,4 +572,3 @@ body:has(#pwa-tip.show) #wa-float{bottom:calc(env(safe-area-inset-bottom,0px) + 
 .ach-badge{border:1px solid var(--edge);border-radius:12px;padding:8px 12px;font-size:13px;background:var(--bg)}
 .ach-badge.on{border-color:var(--cyan);color:var(--cyan);font-weight:700}
 .ach-badge.off{opacity:.45}
-

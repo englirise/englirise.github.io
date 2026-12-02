@@ -265,6 +265,13 @@
               <input id="exam-title" name="title" required maxlength="160" placeholder="مثال: اختبار الوحدة الأولى">
               <label for="exam-description">وصف مختصر <span>(اختياري)</span></label>
               <textarea id="exam-description" name="description" maxlength="600" rows="3" placeholder="موضوعات الامتحان أو تعليمات للطلاب"></textarea>
+              <div class="exam-schedule-fields">
+                <label for="exam-opens-at">يفتح للطلاب (اختياري، بالتوقيت المحلي)</label>
+                <input id="exam-opens-at" name="opens_at" type="datetime-local">
+                <label for="exam-closes-at">يغلق أمام الطلاب (اختياري، بالتوقيت المحلي)</label>
+                <input id="exam-closes-at" name="closes_at" type="datetime-local">
+                <small class="exam-muted">اترك الموعد فارغًا إذا أردت إتاحة الامتحان فور نشره دون موعد إغلاق.</small>
+              </div>
               <p class="exam-muted exam-draft-note">سيُنشأ الامتحان كمسودة. انشره بعد إضافة الأسئلة ومفاتيح الإجابة.</p>
               <button class="btn" type="submit"><span>إنشاء مسودة</span></button>
             </form>
@@ -295,11 +302,43 @@
               <select id="exam-correct-index" name="correct_index" required><option value="">اختر الإجابة الصحيحة</option></select>
               <label for="exam-explanation">شرح قصير للإجابة الصحيحة (اختياري، يظهر للطالب بعد التسليم لو أخطأ)</label>
               <textarea id="exam-explanation" name="explanation" maxlength="1000" rows="2"></textarea>
+              <div class="exam-question-tags">
+                <label for="exam-question-unit">الوحدة (اختياري)</label>
+                <select id="exam-question-unit" name="unit"><option value="">بدون تحديد وحدة</option><option value="1">الوحدة 1</option><option value="2">الوحدة 2</option><option value="3">الوحدة 3</option><option value="4">الوحدة 4</option><option value="5">الوحدة 5</option><option value="6">الوحدة 6</option></select>
+                <label for="exam-question-difficulty">مستوى الصعوبة (اختياري)</label>
+                <select id="exam-question-difficulty" name="difficulty"><option value="">بدون تحديد</option><option value="easy">سهل</option><option value="medium">متوسط</option><option value="hard">صعب</option></select>
+              </div>
+              <label class="chk exam-save-to-bank"><input id="exam-save-to-bank" name="save_to_bank" type="checkbox"> احفظ السؤال في بنك الأسئلة لاستخدامه لاحقًا</label>
               <button class="btn" type="submit"><span>حفظ السؤال</span></button>
             </form>
+            <section class="exam-import-panel" aria-labelledby="exam-import-title">
+              <div class="exam-library-heading"><div><span class="exam-step">CSV</span><div><h6 id="exam-import-title">استيراد مجموعة أسئلة من CSV</h6><p class="exam-muted">راجع الأسئلة قبل الإضافة؛ إذا أخفق سؤال واحد فلن يُضاف أي سؤال.</p></div></div></div>
+              <p class="exam-muted exam-import-help">الأعمدة: question, option1 إلى option8، correct_index (رقم الاختيار من 1)، unit، difficulty (easy/medium/hard)، explanation. الحد الأقصى 100 سؤال في المرة الواحدة.</p>
+              <div class="exam-import-actions">
+                <input id="exam-csv-file" type="file" accept=".csv,text/csv">
+                <label class="exam-file-picker" for="exam-csv-file">اختيار ملف CSV</label>
+                <button id="exam-csv-template" class="exam-text-button" type="button">تحميل نموذج CSV</button>
+              </div>
+              <label class="chk exam-save-to-bank"><input id="exam-csv-save-to-bank" type="checkbox"> أضف نسخة من الأسئلة المستوردة إلى بنك الأسئلة</label>
+              <div id="exam-csv-preview" class="exam-csv-preview" aria-live="polite"><p class="exam-muted">اختر ملفًا لعرض معاينة الأسئلة.</p></div>
+              <button id="exam-csv-import" class="btn" type="button" disabled><span>استيراد الأسئلة المعروضة</span></button>
+            </section>
             <div class="exam-question-bank">
               <h6>أسئلة هذا الامتحان</h6>
               <div id="exam-question-list" class="exam-question-list" aria-live="polite"><p class="exam-muted">ستظهر الأسئلة هنا بعد اختيار امتحان.</p></div>
+              <section class="exam-bank-library" aria-labelledby="exam-bank-title">
+                <div class="exam-library-heading"><div><span class="exam-step">QB</span><div><h6 id="exam-bank-title">بنك الأسئلة القابل لإعادة الاستخدام</h6><p class="exam-muted">يُفلتر تلقائيًا حسب صف الامتحان. كل سؤال مرفق بمفتاحه وشرحه.</p></div></div></div>
+                <div class="exam-bank-filters">
+                  <label for="exam-bank-unit">الوحدة</label>
+                  <select id="exam-bank-unit"><option value="">كل الوحدات</option><option value="1">الوحدة 1</option><option value="2">الوحدة 2</option><option value="3">الوحدة 3</option><option value="4">الوحدة 4</option><option value="5">الوحدة 5</option><option value="6">الوحدة 6</option></select>
+                  <label for="exam-bank-difficulty">الصعوبة</label>
+                  <select id="exam-bank-difficulty"><option value="">كل المستويات</option><option value="easy">سهل</option><option value="medium">متوسط</option><option value="hard">صعب</option></select>
+                  <label for="exam-bank-search">بحث في السؤال</label>
+                  <input id="exam-bank-search" type="search" maxlength="100" placeholder="اكتب كلمة للبحث">
+                </div>
+                <button id="exam-bank-refresh" class="exam-text-button" type="button">تحديث بنك الأسئلة</button>
+                <div id="exam-bank-list" class="exam-question-list" aria-live="polite"><p class="exam-muted">اختر مسودة امتحان لعرض أسئلة الصف المناسب.</p></div>
+              </section>
             </div>
           </section>
           <section class="exam-results-admin teacher-dashboard" aria-labelledby="teacher-dash-title">
@@ -457,6 +496,13 @@
   </div>
 </section>
 </main>
+
+<dialog id="exam-preview-dialog" class="exam-preview-dialog" aria-labelledby="exam-preview-title">
+  <div class="exam-preview-shell">
+    <div class="exam-preview-heading"><div><span class="eyebrow">STUDENT VIEW</span><h2 id="exam-preview-title">معاينة الطالب</h2><p id="exam-preview-note" class="exam-muted">هذه معاينة فقط؛ لن تُحفظ الإجابات ولن تظهر مفاتيح الإجابة.</p></div><button id="exam-preview-close" class="exam-preview-close" type="button" aria-label="إغلاق المعاينة">×</button></div>
+    <div id="exam-preview-body" class="exam-preview-body"></div>
+  </div>
+</dialog>
 
 <footer>
   <div class="wrap">
