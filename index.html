@@ -137,6 +137,30 @@
         </div>
         <div class="lesson-player" id="lesson-player" hidden></div>
         <button class="btn" id="lesson-done" type="button" hidden><span></span></button>
+        <div class="ach-card" id="placement-card" hidden>
+          <h5>اختبار تحديد المستوى 🎯</h5>
+          <p class="exam-muted" id="placement-note">جاوب على شوية أسئلة سريعة ونعرف أنسب مستوى تبدأ منه.</p>
+          <button class="btn" type="button" id="placement-start"><span>ابدأ الاختبار</span></button>
+          <div id="placement-body"></div>
+        </div>
+        <div class="ach-card" id="daily-card" hidden>
+          <h5>تحدي النهاردة ⚡</h5>
+          <div id="daily-body"><p class="exam-muted">جارٍ التحميل...</p></div>
+        </div>
+        <div class="exam-area top-board" id="class-board" hidden>
+          <h5>لوحة شرف الصف 🏆</h5>
+          <ol id="class-board-list" class="top-board-list"></ol>
+          <label class="top-board-opt"><input type="checkbox" id="class-board-optin"> <span>ظهّر اسمي في لوحة الشرف</span></label>
+        </div>
+        <div class="ach-card" id="assign-card" hidden>
+          <h5>الواجبات 📝</h5>
+          <div id="assign-body"></div>
+        </div>
+        <div class="ach-card" id="live-card" hidden>
+          <h5>الحصص اللايف 📡</h5>
+          <p class="exam-muted" id="live-countdown"></p>
+          <div id="live-body"></div>
+        </div>
         <div id="courses-list"></div>
         <section class="weekly-plan" id="weekly-plan" aria-labelledby="weekly-plan-title" hidden>
           <div class="weekly-plan-heading">
@@ -243,6 +267,8 @@
                 <input id="exam-closes-at" name="closes_at" type="datetime-local">
                 <small class="exam-muted">اترك الموعد فارغًا إذا أردت إتاحة الامتحان فور نشره دون موعد إغلاق.</small>
               </div>
+              <label for="exam-duration">مدة الامتحان بالدقائق <span>(اختياري — لو اتحددت، الامتحان بيتسلّم تلقائيًا لما الوقت يخلص)</span></label>
+              <input id="exam-duration" name="duration_minutes" type="number" min="1" max="600" step="1" placeholder="مثال: 30">
               <p class="exam-muted exam-draft-note">سيُنشأ الامتحان كمسودة. انشره بعد إضافة الأسئلة ومفاتيح الإجابة.</p>
               <button class="btn" type="submit"><span>إنشاء مسودة</span></button>
             </form>
@@ -414,6 +440,65 @@
               </div>
             </div>
             <div id="qa-inbox" class="exam-question-list" aria-live="polite"><p class="exam-muted">جارٍ التحميل...</p></div>
+          </section>
+          <section class="exam-results-admin" aria-labelledby="placementq-title">
+            <div class="exam-library-heading">
+              <div><span class="exam-step">14</span><div><h5 id="placementq-title">اختبار تحديد المستوى</h5><p class="exam-muted">أسئلة اختيار من متعدد يحلها الطالب لتحديد أنسب مستوى يبدأ منه. الإجابة الصحيحة لا تظهر للطلاب.</p></div></div>
+            </div>
+            <form id="pq-form" class="adm-form exam-form">
+              <textarea id="pq-question" required maxlength="1200" rows="2" placeholder="نص السؤال"></textarea>
+              <div id="pq-option-fields" class="exam-option-fields"></div>
+              <button id="pq-add-option" class="exam-text-button" type="button">+ إضافة اختيار</button>
+              <select id="pq-correct" required><option value="">اختر الإجابة الصحيحة</option></select>
+              <button class="btn" type="submit"><span>إضافة السؤال</span></button>
+            </form>
+            <div id="pq-list" class="exam-question-list"></div>
+          </section>
+          <section class="exam-results-admin" aria-labelledby="voice-inbox-title">
+            <div class="exam-library-heading">
+              <div><span class="exam-step">15</span><div><h5 id="voice-inbox-title">تسجيلات الطلاب الصوتية</h5><p class="exam-muted">اسمع تسجيل كل طالب واكتب تقييمك؛ الطالب يشوف تقييمك في صفحة الدرس.</p></div></div>
+              <div class="exam-results-actions">
+                <button id="voice-refresh" class="exam-text-button" type="button">تحديث</button>
+              </div>
+            </div>
+            <div id="voice-inbox" class="exam-question-list" aria-live="polite"><p class="exam-muted">جارٍ التحميل...</p></div>
+          </section>
+          <section class="exam-results-admin" aria-labelledby="asg-title">
+            <div class="exam-library-heading">
+              <div><span class="exam-step">16</span><div><h5 id="asg-title">الواجبات</h5><p class="exam-muted">واجب بموعد تسليم؛ الطالب يكتب حله أو يرفع ملف، وأنت تصححه وتديله درجة من 100.</p></div></div>
+            </div>
+            <form id="asg-form" class="adm-form">
+              <select id="asg-grade" required><option value="">الصف</option><option value="grade10">أولى ثانوي</option><option value="grade11">تانية ثانوي</option><option value="grade12">تالتة ثانوي</option></select>
+              <input id="asg-title" required maxlength="200" placeholder="عنوان الواجب">
+              <textarea id="asg-desc" maxlength="4000" rows="3" placeholder="تفاصيل الواجب (اختياري)"></textarea>
+              <label for="asg-due">موعد التسليم (اختياري)</label>
+              <input id="asg-due" type="datetime-local">
+              <label><input id="asg-published" type="checkbox" checked> منشور للطلاب</label>
+              <button class="btn" type="submit"><span>إضافة الواجب</span></button>
+            </form>
+            <div id="asg-list" class="exam-admin-list"></div>
+            <select id="asg-subs-select"><option value="">عرض تسليمات واجب...</option></select>
+            <div id="asg-subs" class="exam-question-list"></div>
+          </section>
+          <section class="exam-results-admin" aria-labelledby="ls-title">
+            <div class="exam-library-heading">
+              <div><span class="exam-step">17</span><div><h5 id="ls-title">الحصص اللايف</h5><p class="exam-muted">حدد ميعاد حصة لايف لكل صف مع رابط الاجتماع؛ الطلاب يحجزوا أماكنهم ويشوفوا عداد الميعاد.</p></div></div>
+            </div>
+            <form id="ls-form" class="adm-form">
+              <select id="ls-grade" required><option value="">الصف</option><option value="grade10">أولى ثانوي</option><option value="grade11">تانية ثانوي</option><option value="grade12">تالتة ثانوي</option></select>
+              <input id="ls-title-input" required maxlength="200" placeholder="عنوان الحصة (مثال: مراجعة الوحدة الأولى)">
+              <textarea id="ls-desc" maxlength="2000" rows="2" placeholder="تفاصيل (اختياري)"></textarea>
+              <label for="ls-starts">ميعاد الحصة</label>
+              <input id="ls-starts" type="datetime-local" required>
+              <label for="ls-duration">المدة بالدقائق</label>
+              <input id="ls-duration" type="number" min="5" max="600" step="5" value="60">
+              <input id="ls-url" type="url" placeholder="رابط الاجتماع (Zoom / Meet) — اختياري">
+              <label for="ls-capacity">عدد الأماكن (اتركه فارغًا لعدد مفتوح)</label>
+              <input id="ls-capacity" type="number" min="1" max="5000" step="1">
+              <label><input id="ls-published" type="checkbox" checked> منشور للطلاب</label>
+              <button class="btn" type="submit"><span>إضافة الحصة</span></button>
+            </form>
+            <div id="ls-list" class="exam-admin-list"></div>
           </section>
           <section class="exam-results-admin" aria-labelledby="exam-admin-results-title">
             <div class="exam-library-heading">
