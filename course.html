@@ -50,7 +50,7 @@
 .best{color:var(--muted);font-size:.9rem;margin:0 0 8px}
 .quiz .result{font-weight:700;color:var(--accent);margin:12px 0 0}
 .qa{margin:0 0 24px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
-.qa textarea{width:100%;min-height:70px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;padding:10px;resize:vertical;margin-bottom:8px}
+.qa input{width:100%;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;padding:10px;margin-bottom:8px}.sumtext{white-space:pre-wrap;line-height:1.8}.qa textarea{width:100%;min-height:70px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;padding:10px;resize:vertical;margin-bottom:8px}
 .qa-item{border-top:1px solid var(--line);padding:10px 0}
 .qa-item .qtext{margin:0;font-weight:600}
 .qa-item .ans{color:#4ade80;font-size:.95rem;margin:4px 0 0}
@@ -442,6 +442,93 @@ async function renderQuiz(lessonId){
   app.append(sec);
 }
 
+async function renderSummary(lessonId){
+  const r = await db.from('video_summaries').select('body').eq('lesson_id', lessonId).maybeSingle();
+  if (r.error || !r.data || !r.data.body) return;
+  app.append(h('section',{class:'qa'}, h('h2',{},'ملخص الدرس'), h('p',{class:'sumtext'}, r.data.body)));
+}
+async function renderNotes(lessonId){
+  const sec = h('section',{class:'qa'}, h('h2',{},'ملاحظاتي الخاصة'));
+  const ta = h('textarea',{maxlength:'4000',placeholder:'اكتب ملاحظاتك على الدرس، محدش غيرك يشوفها'});
+  const save = h('button',{class:'done-btn',type:'button'},'احفظ الملاحظة');
+  const note = h('p',{class:'best',role:'status'});
+  const r = await db.from('lesson_notes').select('note').eq('lesson_id', lessonId).maybeSingle();
+  if (!r.error && r.data) ta.value = r.data.note;
+  save.addEventListener('click', async () => {
+    const text = ta.value.trim();
+    save.disabled = true;
+    let e;
+    if (!text) { e = (await db.from('lesson_notes').delete().eq('lesson_id', lessonId)).error; }
+    else {
+      const u = (await db.auth.getUser()).data.user;
+      e = (await db.from('lesson_notes').upsert({ user_id: u.id, lesson_id: lessonId, note: text, updated_at: new Date().toISOString() }, { onConflict: 'user_id,lesson_id' })).error;
+    }
+    save.disabled = false;
+    note.textContent = e ? 'ماتحفظتش، جرّب تاني.' : 'اتحفظت ✓';
+  });
+  sec.append(ta, save, note);
+  app.append(sec);
+}
+async function renderFavorite(lessonId, mount){
+  const btn = h('button',{class:'done-btn',type:'button'});
+  let on = false;
+  const r = await db.from('favorites').select('id').eq('kind','lesson').eq('ref_id', lessonId).maybeSingle();
+  on = !r.error && !!r.data;
+  const paint = () => { btn.textContent = on ? '★ في المفضلة (اضغط للإزالة)' : '☆ أضف للمفضلة'; };
+  paint();
+  btn.addEventListener('click', async () => {
+    btn.disabled = true;
+    let e;
+    if (on) e = (await db.from('favorites').delete().eq('kind','lesson').eq('ref_id', lessonId)).error;
+    else { const u = (await db.auth.getUser()).data.user; e = (await db.from('favorites').insert({ user_id: u.id, kind:'lesson', ref_id: lessonId })).error; }
+    btn.disabled = false;
+    if (!e) { on = !on; paint(); }
+  });
+  mount.append(btn);
+}
+async function renderStudyTimer(){
+  const sec = h('section',{class:'qa'}, h('h2',{},'وقت المذاكرة'));
+  const clock = h('p',{class:'best',role:'timer'},'00:00');
+  const start = h('button',{class:'done-btn',type:'button'},'ابدأ المذاكرة');
+  const week = h('p',{class:'best'});
+  const goalIn = h('input',{type:'number',min:'10',max:'5000',placeholder:'هدفك الأسبوعي بالدقائق'});
+  const goalBtn = h('button',{class:'done-btn',type:'button'},'احفظ الهدف');
+  let t0 = null, tick = null;
+  async function paintWeek(){
+    const since = new Date(Date.now() - 7*86400000).toISOString();
+    const [s, g] = await Promise.all([
+      db.from('study_sessions').select('minutes').gte('created_at', since),
+      db.from('weekly_goals').select('target_minutes').maybeSingle()
+    ]);
+    const total = (!s.error && s.data ? s.data : []).reduce((a,x) => a + x.minutes, 0);
+    const target = !g.error && g.data ? g.data.target_minutes : 0;
+    if (target) goalIn.value = target;
+    week.textContent = 'آخر 7 أيام: ' + total + ' دقيقة' + (target ? ' من هدفك ' + target + ' (' + Math.min(100, Math.round(total*100/target)) + '%)' : '');
+  }
+  start.addEventListener('click', async () => {
+    if (t0 === null) {
+      t0 = Date.now(); start.textContent = 'خلصت المذاكرة';
+      tick = setInterval(() => { const sec = Math.floor((Date.now()-t0)/1000); clock.textContent = String(Math.floor(sec/60)).padStart(2,'0') + ':' + String(sec%60).padStart(2,'0'); }, 1000);
+    } else {
+      clearInterval(tick); const mins = Math.min(600, Math.max(1, Math.round((Date.now()-t0)/60000))); t0 = null;
+      start.textContent = 'ابدأ المذاكرة'; clock.textContent = '00:00'; start.disabled = true;
+      const u = (await db.auth.getUser()).data.user;
+      await db.from('study_sessions').insert({ user_id: u.id, minutes: mins });
+      start.disabled = false; paintWeek();
+    }
+  });
+  goalBtn.addEventListener('click', async () => {
+    const v = Number(goalIn.value);
+    if (!Number.isInteger(v) || v < 10 || v > 5000) return;
+    const u = (await db.auth.getUser()).data.user;
+    await db.from('weekly_goals').upsert({ user_id: u.id, target_minutes: v, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
+    paintWeek();
+  });
+  sec.append(clock, start, week, goalIn, goalBtn);
+  app.append(sec);
+  paintWeek();
+}
+
 async function renderQA(lessonId){
   const sec = h('section',{class:'qa'}, h('h2',{},'أسئلة على الدرس'));
   const list = h('div',{class:'qa-list'});
@@ -675,8 +762,13 @@ async function showLesson(id){
     paras.length ? h('div',{class:'body'}, paras) : '',
     files.length ? h('div',{class:'files'}, h('h2',{},'الملفات'),
       files.map(x => h('a',{class:'file',href:x.url,target:'_blank',rel:'noopener noreferrer'}, x.title))) : '',
-    doneOK ? btn : ''
+    doneOK ? btn : '',
+    h('div',{id:'fav-mount'})
   );
+  renderFavorite(d.id, document.getElementById('fav-mount'));
+  renderSummary(d.id);
+  renderNotes(d.id);
+  renderStudyTimer();
   if (vid) attachResume(vidFrame, d.id);
   renderQuiz(d.id);
   renderQA(d.id);
