@@ -9,17 +9,26 @@ function msg(el,t,bad){el.textContent=t;el.style.color=bad?"#ff8a8a":"#8FD6A0";}
 function bar(label,v,max){var w=max?Math.round(v*100/max):0;var r=h("div");r.style.cssText="display:flex;align-items:center;gap:8px;margin:4px 0;font-size:.9rem";var l=h("span",{text:label});l.style.cssText="flex:0 0 40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap";var b=h("div");b.style.cssText="flex:1;background:#1d2d40;border-radius:6px;height:12px";var f=h("div");f.style.cssText="background:#F5B72E;height:12px;border-radius:6px;width:"+w+"%";b.appendChild(f);r.appendChild(l);r.appendChild(b);r.appendChild(h("span",{text:String(v)}));return r;}
 function start(){
  var dash=document.getElementById("student-dashboard");
- if(!dash||dash.hidden||!window.__sb||dash.getAttribute("data-x")==="1")return;
- db=window.__sb;dash.setAttribute("data-x","1");
- db.auth.getSession().then(function(s){var u=s.data&&s.data.session&&s.data.session.user;if(!u)return;
-  var ap=document.getElementById("admin-panel");var admin=ap&&!ap.hidden;
-  setTimeout(function(){admin=document.getElementById("admin-panel")&&!document.getElementById("admin-panel").hidden;admin?adminUI(ap):studentUI(u,dash);},3000);});
+ if(!dash||!window.__sb)return;
+ db=window.__sb;
+ db.auth.getSession().then(function(s){
+  var u=s.data&&s.data.session&&s.data.session.user;
+  var ap=document.getElementById("admin-panel");
+  var anchor=document.getElementById("my-courses");
+  var mode=(!u||dash.hidden)?"none":((ap&&!ap.hidden)?"admin":((anchor&&anchor.parentNode)?"student":"none"));
+  var box=document.getElementById("extras-box");
+  var cur=box?box.getAttribute("data-mode"):"none";
+  if(mode===cur)return;
+  if(box)box.remove();
+  if(mode==="none")return;
+  box=h("div");box.id="extras-box";box.setAttribute("data-mode",mode);
+  if(mode==="admin"){ap.appendChild(box);adminUI(box);}else{anchor.parentNode.insertBefore(box,anchor);studentUI(u,box);}
+ });
 }
 setInterval(start,1000);
 /* ---------- student ---------- */
-function studentUI(u,dash){
+function studentUI(u,box){
  var anchor=document.getElementById("my-courses");if(!anchor||!anchor.parentNode)return;
- var box=h("div");anchor.parentNode.insertBefore(box,anchor);
  var ann=card("📢 إعلانات");ann.hidden=true;box.appendChild(ann);
  db.from("announcements").select("body,created_at").eq("published",true).order("created_at",{ascending:false}).limit(3).then(function(r){
   if(r.error||!r.data||!r.data.length)return;r.data.forEach(function(a){var p=h("p",{text:a.body});p.style.whiteSpace="pre-wrap";ann.appendChild(p);});ann.hidden=false;});
