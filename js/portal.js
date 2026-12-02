@@ -1846,7 +1846,7 @@
     try {
       const [profiles, courses, lessons, progress, results, exams] = await Promise.all([
         dashFetchAll("profiles", "id, full_name, grade"),
-        dashFetchAll("courses", "id, grade, published"),
+        dashFetchAll("courses", "id, grade, title, published, position"),
         dashFetchAll("lessons", "id, course_id, published"),
         dashFetchAll("lesson_progress", "user_id, lesson_id, completed_at"),
         dashFetchAll("exam_results", "user_id, exam_id, score, total, created_at"),
@@ -1856,16 +1856,22 @@
       const gradeFilter = teacherDashGrade ? teacherDashGrade.value : "";
       const courseGrade = {};
       courses.forEach(function (c) { if (c.published) courseGrade[c.id] = c.grade; });
-      const lessonsByGrade = {}, lessonGrade = {};
+      const lessonsByGrade = {}, lessonGrade = {}, lessonCourse = {}, courseTotal = {};
       lessons.forEach(function (l) {
         const g = courseGrade[l.course_id];
         if (!g || !l.published) return;
         lessonGrade[l.id] = g;
+        lessonCourse[l.id] = l.course_id;
+        courseTotal[l.course_id] = (courseTotal[l.course_id] || 0) + 1;
         lessonsByGrade[g] = (lessonsByGrade[g] || 0) + 1;
       });
-      const doneBy = {}, lastBy = {}, examsBy = {};
+      const doneBy = {}, lastBy = {}, examsBy = {}, doneCourse = {};
       progress.forEach(function (p) {
-        if (lessonGrade[p.lesson_id]) doneBy[p.user_id] = (doneBy[p.user_id] || 0) + 1;
+        if (lessonGrade[p.lesson_id]) {
+          doneBy[p.user_id] = (doneBy[p.user_id] || 0) + 1;
+          const dc = doneCourse[p.user_id] = doneCourse[p.user_id] || {};
+          dc[lessonCourse[p.lesson_id]] = (dc[lessonCourse[p.lesson_id]] || 0) + 1;
+        }
         const ts = Date.parse(p.completed_at);
         if (!Number.isNaN(ts) && ts > (lastBy[p.user_id] || 0)) lastBy[p.user_id] = ts;
       });
@@ -1883,7 +1889,7 @@
         const scores = examsBy[p.id] || [];
         const last = lastBy[p.id] || 0;
         return {
-          name: p.full_name || t("طالب", "Student"), grade: p.grade, total: total, done: done,
+          id: p.id, name: p.full_name || t("طالب", "Student"), grade: p.grade, total: total, done: done,
           pct: total ? Math.min(100, done / total * 100) : 0,
           avg: scores.length ? scores.reduce(function (a, b) { return a + b; }, 0) / scores.length : null,
           last: last, idleDays: last ? dashDays(now - last) : null
@@ -1930,6 +1936,24 @@
         right.appendChild(mk("strong", "exam-admin-result-score", "\u200E" + s.done + " / " + s.total + "\u200E " + t("درس", "lessons")));
         right.appendChild(mk("span", "exam-muted", s.avg === null ? t("لا امتحانات", "No exams") : t("امتحانات: ", "Exams: ") + "\u200E" + dashPct(s.avg)));
         card.append(details, right);
+        // Per-course breakdown (admin only; same data as above, grouped by course of the student's grade).
+        const myCourses = courses.filter(function (c) { return c.published && c.grade === s.grade && courseTotal[c.id]; })
+          .sort(function (x, y) { return (x.position || 0) - (y.position || 0); });
+        if (myCourses.length) {
+          const more = mk("details", "teacher-dash-courses");
+          more.appendChild(mk("summary", "", t("تفاصيل الكورسات", "Course details")));
+          myCourses.forEach(function (c) {
+            const d = (doneCourse[s.id] && doneCourse[s.id][c.id]) || 0, tot = courseTotal[c.id];
+            const row = mk("div", "teacher-dash-course-row");
+            row.append(mk("span", "", c.title || ""), mk("strong", "", "\u200E" + d + " / " + tot + "\u200E"));
+            const cb = mk("div", "teacher-dash-bar");
+            const cf = mk("span", "");
+            cf.style.width = Math.round(Math.min(100, d / tot * 100)) + "%";
+            cb.appendChild(cf);
+            more.append(row, cb);
+          });
+          details.appendChild(more);
+        }
         teacherDashBody.appendChild(card);
       });
 
