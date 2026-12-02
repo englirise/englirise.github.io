@@ -94,6 +94,7 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
 .row .n{color:var(--accent);font-weight:700;min-width:1.6em}
 .row .t{font-weight:500;font-size:1.1rem}
 .row .d{color:var(--muted);font-size:.95rem;display:block}
+.vtools{margin:0 0 16px}.vt-row,.vt-ch{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.vt-l{font-size:.9rem;opacity:.8}.vt-b{background:var(--card,#12202f);color:inherit;border:1px solid #2a4058;border-radius:8px;padding:6px 10px;cursor:pointer;font:inherit}body.quiet header,body.quiet footer,body.quiet #app>*:not(h1):not(.video):not(.body):not(.vtools){display:none!important}body.quiet #app>.vtools .vt-ch,body.quiet #app>.vtools .vt-row .vt-b:not(.vt-keep){display:none}body.quiet #app>.vtools{display:block!important}
 .video{width:100%;aspect-ratio:16/9;border:0;border-radius:10px;background:#000;margin:8px 0 24px}
 .body p{margin:0 0 1em;max-width:62ch}
 .files{margin-top:32px;border-top:1px solid var(--line);padding-top:18px}
@@ -663,6 +664,7 @@ function attachResume(frame, lessonId){
   loadYtApi().then(function(){
     const player = new YT.Player(frame, { events: {
       onReady: function(e){
+        window.__ytp = e.target;
         let saved = null;
         try { saved = JSON.parse(localStorage.getItem(key) || 'null'); } catch (_) {}
         if (saved && saved.t > 15 && (!saved.d || saved.t < saved.d - 30)) {
@@ -743,6 +745,43 @@ async function renderVoice(lessonId){
   loadList();
 }
 
+function renderTools(d, hasVid){
+  const box = document.getElementById('vtools'); if (!box) return;
+  window.__ytp = null;
+  const row = h('div',{class:'vt-row'});
+  if (hasVid) {
+    row.append(h('span',{class:'vt-l'},'السرعة:'));
+    [0.75,1,1.25,1.5,2].forEach(function(r){
+      const b = h('button',{type:'button',class:'vt-b'}, r + 'x');
+      b.addEventListener('click', function(){ try { if (window.__ytp) window.__ytp.setPlaybackRate(r); } catch(e){} });
+      row.append(b);
+    });
+  }
+  const qb = h('button',{type:'button',class:'vt-b'},'🧘 وضع المذاكرة الهادي');
+  qb.addEventListener('click', function(){
+    const on = document.body.classList.toggle('quiet');
+    qb.textContent = on ? '↩ خروج من الوضع الهادي' : '🧘 وضع المذاكرة الهادي';
+    if (on) { qb.classList.add('vt-keep'); document.getElementById('vtools').classList.add('vt-keep'); }
+  });
+  row.append(qb);
+  box.append(row);
+  const lines = String(d.content || '').split('\n');
+  const ch = [];
+  lines.forEach(function(ln){
+    const m = ln.match(/^\s*(?:(\d{1,2}):)?(\d{1,2}):(\d{2})\s+(.{1,80})$/);
+    if (m) ch.push({ t: (m[1] ? +m[1] * 3600 : 0) + (+m[2]) * 60 + (+m[3]), label: (m[1] ? m[1] + ':' : '') + m[2] + ':' + m[3] + ' ' + m[4] });
+  });
+  if (hasVid && ch.length) {
+    const cw = h('div',{class:'vt-ch'}, h('div',{class:'vt-l'},'فصول الفيديو:'));
+    ch.forEach(function(c){
+      const b = h('button',{type:'button',class:'vt-b'}, c.label);
+      b.addEventListener('click', function(){ try { if (window.__ytp) { window.__ytp.seekTo(c.t, true); window.__ytp.playVideo(); } } catch(e){} });
+      cw.append(b);
+    });
+    box.append(cw);
+  }
+}
+window.addEventListener('hashchange', function(){ document.body.classList.remove('quiet'); });
 async function showLesson(id){
   await loadDone();
   const [l, f] = await Promise.all([
@@ -772,6 +811,7 @@ async function showLesson(id){
     h('h1',{}, d.title),
     vidFrame,
     vid ? h('p',{class:'resume-note',id:'resume-note',hidden:''},'كمّلنا الفيديو من آخر مكان وقفت عنده ⏯') : '',
+    h('div',{id:'vtools',class:'vtools'}),
     paras.length ? h('div',{class:'body'}, paras) : '',
     files.length ? h('div',{class:'files'}, h('h2',{},'الملفات'),
       files.map(x => h('a',{class:'file',href:x.url,target:'_blank',rel:'noopener noreferrer'}, x.title))) : '',
@@ -784,6 +824,7 @@ async function showLesson(id){
   renderNotes(d.id);
   renderStudyTimer();
   if (vid) attachResume(vidFrame, d.id);
+  renderTools(d, !!vid);
   renderQuiz(d.id);
   renderQA(d.id);
   renderVoice(d.id);
