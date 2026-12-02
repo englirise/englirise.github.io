@@ -132,6 +132,7 @@
         <div class="ach-card" id="ach-card" hidden>
           <div class="ach-streak"><span id="ach-streak-num">0</span> <span>يوم متتالي مذاكرة</span></div>
           <p class="exam-muted" id="ach-streak-note"></p>
+          <div class="ach-cal" id="ach-cal" aria-hidden="true"></div>
           <div class="ach-badges" id="ach-badges"></div>
         </div>
         <div class="lesson-player" id="lesson-player" hidden></div>
@@ -360,6 +361,59 @@
             <label for="all-reports-grade">الصف</label>
             <select id="all-reports-grade"><option value="">كل الصفوف</option><option value="grade10">أولى ثانوي</option><option value="grade11">تانية ثانوي</option><option value="grade12">تالتة ثانوي</option></select>
             <div id="all-reports-body" class="all-reports-body" aria-live="polite"><p class="exam-muted">جارٍ التحميل...</p></div>
+          </section>
+          <section class="exam-results-admin" aria-labelledby="lesson-files-title">
+            <div class="exam-library-heading">
+              <div><span class="exam-step">10</span><div><h5 id="lesson-files-title">ملفات الدروس (PDF ومذكرات)</h5><p class="exam-muted">أضف روابط ملفات لكل درس؛ تظهر للطلاب تحت الفيديو في صفحة الدرس.</p></div></div>
+            </div>
+            <form id="lesson-file-form" class="adm-form">
+              <select id="lf-course" required></select>
+              <select id="lf-lesson" required></select>
+              <input id="lf-title" required maxlength="120" placeholder="اسم الملف (مثال: مذكرة الوحدة الأولى)">
+              <input id="lf-url" required type="url" placeholder="رابط الملف (Google Drive أو رابط مباشر)">
+              <label for="lf-position">الترتيب</label>
+              <input id="lf-position" type="number" min="0" step="1" value="0">
+              <button class="btn" type="submit"><span>إضافة الملف</span></button>
+            </form>
+            <div id="lf-list" class="exam-admin-list"></div>
+          </section>
+          <section class="exam-results-admin" aria-labelledby="quizq-title">
+            <div class="exam-library-heading">
+              <div><span class="exam-step">11</span><div><h5 id="quizq-title">تدريب سريع على الدروس</h5><p class="exam-muted">أسئلة اختيار من متعدد تظهر للطالب تحت الدرس وتتصحح تلقائيًا. الإجابة الصحيحة لا تظهر للطلاب.</p></div></div>
+            </div>
+            <form id="quizq-form" class="adm-form exam-form">
+              <select id="qq-course" required></select>
+              <select id="qq-lesson" required></select>
+              <textarea id="qq-question" required maxlength="1200" rows="2" placeholder="نص السؤال"></textarea>
+              <div id="qq-option-fields" class="exam-option-fields"></div>
+              <button id="qq-add-option" class="exam-text-button" type="button">+ إضافة اختيار</button>
+              <select id="qq-correct" required><option value="">اختر الإجابة الصحيحة</option></select>
+              <button class="btn" type="submit"><span>إضافة السؤال</span></button>
+            </form>
+            <div id="qq-list" class="exam-question-list"></div>
+          </section>
+          <section class="exam-results-admin" aria-labelledby="vocab-title">
+            <div class="exam-library-heading">
+              <div><span class="exam-step">12</span><div><h5 id="vocab-title">بنك الكلمات</h5><p class="exam-muted">كلمات لكل صف ووحدة؛ تظهر للطالب كبطاقات مراجعة في صفحة الدروس.</p></div></div>
+            </div>
+            <form id="vocab-form" class="adm-form">
+              <select id="vc-grade" required><option value="">الصف</option><option value="grade10">أولى ثانوي</option><option value="grade11">تانية ثانوي</option><option value="grade12">تالتة ثانوي</option></select>
+              <select id="vc-unit"><option value="">بدون وحدة</option><option value="1">الوحدة 1</option><option value="2">الوحدة 2</option><option value="3">الوحدة 3</option><option value="4">الوحدة 4</option><option value="5">الوحدة 5</option><option value="6">الوحدة 6</option></select>
+              <input id="vc-word" required maxlength="120" placeholder="الكلمة (English)" lang="en" dir="ltr">
+              <input id="vc-meaning" required maxlength="300" placeholder="المعنى بالعربي">
+              <input id="vc-example" maxlength="500" placeholder="جملة مثال (اختياري)" lang="en" dir="ltr">
+              <button class="btn" type="submit"><span>إضافة الكلمة</span></button>
+            </form>
+            <div id="vc-list" class="exam-question-list"></div>
+          </section>
+          <section class="exam-results-admin" aria-labelledby="qa-inbox-title">
+            <div class="exam-library-heading">
+              <div><span class="exam-step">13</span><div><h5 id="qa-inbox-title">أسئلة الطلاب على الدروس</h5><p class="exam-muted">الأسئلة اللي بعتها الطلاب من صفحة كل درس؛ ردك يظهر للطالب صاحب السؤال بس.</p></div></div>
+              <div class="exam-results-actions">
+                <button id="qa-refresh" class="exam-text-button" type="button">تحديث</button>
+              </div>
+            </div>
+            <div id="qa-inbox" class="exam-question-list" aria-live="polite"><p class="exam-muted">جارٍ التحميل...</p></div>
           </section>
           <section class="exam-results-admin" aria-labelledby="exam-admin-results-title">
             <div class="exam-library-heading">
