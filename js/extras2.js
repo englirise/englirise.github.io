@@ -63,6 +63,9 @@ function studentUI(){
  // suggestions
  var sg=card("💡 صندوق الاقتراحات والشكاوى");box.appendChild(sg);var sk=h("select");[["suggestion","اقتراح"],["complaint","شكوى"]].forEach(function(o){sk.appendChild(h("option",{value:o[0],text:o[1]}));});sk.style.cssText="padding:8px;border-radius:8px";var st=ta("اكتب هنا...",2000);var sm=h("p");
  sg.appendChild(sk);sg.appendChild(st);sg.appendChild(btn("إرسال",function(){var b=st.value.trim();if(!b)return;db.auth.getUser().then(function(u){db.from("suggestions").insert({user_id:u.data.user.id,kind:sk.value,body:b}).then(function(r){r.error?msg(sm,r.error.message,1):(st.value="",msg(sm,"وصلت للمدرس، شكراً"));});});}));sg.appendChild(sm);
+ var cc=card("🔑 كود تفعيل كورس");box.appendChild(cc);var ci=inp("اكتب الكود");ci.style.textTransform="uppercase";var cm=h("p");var cl=h("div");
+ cc.appendChild(ci);cc.appendChild(btn("تفعيل",function(){var c=ci.value.trim();if(!c)return;db.rpc("redeem_course_code",{p_code:c}).then(function(r){if(r.error)return msg(cm,"الكود غير صحيح أو مستخدم",1);ci.value="";msg(cm,"تم تفعيل الكورس");lc();});}));cc.appendChild(cm);cc.appendChild(cl);
+ function lc(){cl.textContent="";db.from("course_access").select("course_id").then(function(r){var ids=(r.data||[]).map(function(x){return x.course_id;});if(!ids.length)return;db.from("courses").select("id,title").in("id",ids).then(function(c){(c.data||[]).forEach(function(x){var a=h("a",{href:"course.html#c-"+x.id,text:"📚 "+x.title});a.style.display="block";a.style.margin="6px 0";cl.appendChild(a);});});});}lc();
 }
 function adminUI(ap){
  var wrap=h("div");ap.appendChild(wrap);var names={};
@@ -75,5 +78,14 @@ function adminUI(ap){
  ls();
  var rc=card("⭐ تقييمات الدروس");wrap.appendChild(rc);
  Promise.all([db.from("lesson_ratings").select("lesson_id,stars"),db.from("lessons").select("id,title")]).then(function(a){var s={};(a[0].data||[]).forEach(function(x){(s[x.lesson_id]=s[x.lesson_id]||[]).push(x.stars);});var t={};(a[1].data||[]).forEach(function(l){t[l.id]=l.title;});var rows=Object.keys(s).map(function(k){return{t:t[k]||k,n:s[k].length,a:s[k].reduce(function(p,c){return p+c;},0)/s[k].length};}).sort(function(x,y){return y.a-x.a;});if(!rows.length)rc.appendChild(h("p",{text:"لا توجد تقييمات بعد."}));rows.slice(0,15).forEach(function(x){rc.appendChild(h("p",{text:x.a.toFixed(1)+"★ ("+x.n+") — "+x.t}));});});
+ var kc=card("🔑 أكواد تفعيل الكورسات");wrap.appendChild(kc);var ks=h("select");ks.style.cssText="width:100%;padding:8px;border-radius:8px;margin:4px 0";var ksd=h("select");ksd.style.cssText="width:100%;padding:8px;border-radius:8px;margin:4px 0";ksd.appendChild(h("option",{value:"",text:"أي طالب"}));var km=h("p");var kl=h("div");var kq=h("label");var kcb=h("input",{type:"checkbox"});kq.appendChild(kcb);kq.appendChild(document.createTextNode(" الكورس يحتاج كود (يختفي عن الطلاب بدون كود)"));
+ db.from("courses").select("id,title,requires_code").order("title").then(function(r){(r.data||[]).forEach(function(c){var o=h("option",{value:c.id,text:c.title+(c.requires_code?" 🔒":"")});o.setAttribute("data-rq",c.requires_code?"1":"");ks.appendChild(o);});sync();});
+ function sync(){var o=ks.options[ks.selectedIndex];kcb.checked=!!(o&&o.getAttribute("data-rq"));}
+ ks.addEventListener("change",sync);
+ kcb.addEventListener("change",function(){if(!ks.value)return;db.from("courses").update({requires_code:kcb.checked}).eq("id",ks.value).then(function(r){r.error?msg(km,r.error.message,1):(ks.options[ks.selectedIndex].setAttribute("data-rq",kcb.checked?"1":""),msg(km,kcb.checked?"الكورس بقى بكود فقط":"الكورس بقى متاح حسب الصف"));});});
+ setTimeout(function(){Object.keys(names).forEach(function(id){ksd.appendChild(h("option",{value:id,text:names[id]}));});},2500);
+ kc.appendChild(ks);kc.appendChild(kq);kc.appendChild(ksd);
+ kc.appendChild(btn("إنشاء كود",function(){if(!ks.value)return;var a=new Uint8Array(8);crypto.getRandomValues(a);var code=Array.prototype.map.call(a,function(x){return"ABCDEFGHJKMNPQRSTUVWXYZ23456789"[x%31];}).join("");db.from("course_codes").insert({code:code,course_id:ks.value,student_id:ksd.value||null}).then(function(r){r.error?msg(km,r.error.message,1):(msg(km,"الكود: "+code+" (ابعته بنفسك)"),lk());});}));kc.appendChild(km);kc.appendChild(kl);
+ function lk(){kl.textContent="";db.from("course_codes").select("code,course_id,student_id,redeemed_by").order("created_at",{ascending:false}).limit(20).then(function(r){(r.data||[]).forEach(function(x){var d=h("div");d.style.cssText="margin:4px 0;font-size:.9rem";d.appendChild(h("span",{text:(x.redeemed_by?"✅ ":"🟡 ")+x.code+(x.student_id?" — "+(names[x.student_id]||"طالب محدد"):"")+" "}));if(!x.redeemed_by)d.appendChild(btn("حذف",function(){db.from("course_codes").delete().eq("code",x.code).then(lk);}));kl.appendChild(d);});});}lk();
 }
 })();
