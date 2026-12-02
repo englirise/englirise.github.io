@@ -590,3 +590,7 @@ body:has(#pwa-tip.show) #wa-float{bottom:calc(env(safe-area-inset-bottom,0px) + 
 .teacher-dash-courses{margin-top:8px;font-size:13px}
 .teacher-dash-courses summary{cursor:pointer;color:#12c8dc}
 .teacher-dash-course-row{display:flex;justify-content:space-between;gap:8px;margin-top:6px}
+
+.ach-cal{display:flex;gap:4px;flex-wrap:wrap;margin:8px 0}
+.ach-day{width:14px;height:14px;border-radius:4px;background:var(--edge)}
+.ach-day.on{background:var(--cyan)}
