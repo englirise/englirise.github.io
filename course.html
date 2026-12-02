@@ -199,9 +199,27 @@ function route(){
   return showCourses();
 }
 
+function showPublic(){
+  const g = new URLSearchParams(location.search).get('grade');
+  const login = {href:'index.html#student-hub'};
+  if (!g || !GRADES[g]) {
+    return show(h('h1',{},'اختار صفّك'), h('p',{class:'sub'},'شوف وحدات المنهج لكل صف.'),
+      ...Object.keys(GRADES).map(k => h('a',{class:'row',href:'course.html?grade='+k}, h('span',{class:'t'}, GRADES[k]))));
+  }
+  const cards = PAIRS.map(p => pairCard(p.label, p.cover, [], p.units.map(u => ({ num: u, name: UNIT_NAMES[g][u-1] }))));
+  cards.forEach(c => { const soon = c.querySelector('.pair-soon'); if (soon) soon.textContent = 'الدروس بتظهر بعد تسجيل الدخول'; });
+  show(
+    h('a',{class:'back',href:'index.html'},'الرئيسية'),
+    h('h1',{}, GRADES[g]),
+    h('p',{class:'sub'},'وحدات المنهج. الدروس والفيديوهات للطلاب المسجّلين.'),
+    h('div',{class:'pair-cards'}, cards),
+    h('div',{class:'msg',style:'margin-top:24px'}, h('p',{style:'margin:0 0 12px'},'سجّل دخولك أو اعمل حساب عشان تفتح الدروس.'), h('a',{href:login.href},'تسجيل الدخول / حساب جديد'))
+  );
+}
+
 (async function init(){
   const { data:{ session } } = await db.auth.getSession();
-  if (!session) return msg('سجّل دخولك الأول عشان تشوف كورساتك.', {href:'index.html#student-hub', label:'تسجيل الدخول'});
+  if (!session) return showPublic();
   const p = await db.from('profiles').select('full_name,grade').eq('id', session.user.id).maybeSingle();
   profile = p.data;
   const adm = await db.from('admins').select('user_id').eq('user_id', session.user.id).maybeSingle();
