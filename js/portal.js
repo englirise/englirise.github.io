@@ -610,7 +610,23 @@
     loadTopBoard();
   }
 
-  async function startExam(exam) {
+    // Exam versions: each student sees the questions in their own stable order (seeded by user id + exam id).
+  async function examVersionOrder(list, examId) {
+    try {
+      const sess = await client.auth.getSession();
+      const uid = sess && sess.data && sess.data.session ? sess.data.session.user.id : "";
+      if (!uid) return list;
+      let seed = 2166136261;
+      const key = uid + ":" + examId;
+      for (let i = 0; i < key.length; i++) { seed ^= key.charCodeAt(i); seed = Math.imul(seed, 16777619) >>> 0; }
+      const rnd = function () { seed += 0x6D2B79F5; let t = seed; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+      const a = list.slice();
+      for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const tmp = a[i]; a[i] = a[j]; a[j] = tmp; }
+      return a;
+    } catch (e) { return list; }
+  }
+
+async function startExam(exam) {
     examPlayer.hidden = false;
     examPlayer.textContent = "";
     examList.hidden = true;
@@ -625,7 +641,7 @@
       examPlayer.appendChild(admBtn(t("رجوع للامتحانات", "Back to exams"), "", function () { examPlayer.hidden = true; examList.hidden = false; }));
       return;
     }
-    const safeQuestions = questions.filter(function (q) { return Array.isArray(q.options) && q.options.length >= 2; });
+    const safeQuestions = await examVersionOrder(questions.filter(function (q) { return Array.isArray(q.options) && q.options.length >= 2; }), exam.id);
     if (safeQuestions.length !== questions.length) {
       examPlayer.appendChild(mk("p", "exam-muted", t("بعض الأسئلة غير مكتملة. أبلغ المدرس قبل بدء الامتحان.", "Some questions are incomplete. Please contact your teacher before taking this exam.")));
       examPlayer.appendChild(admBtn(t("رجوع للامتحانات", "Back to exams"), "", function () { examPlayer.hidden = true; examList.hidden = false; }));
