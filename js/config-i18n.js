@@ -282,15 +282,13 @@ var CONFIG = {
   }
 
   var actions = document.getElementById("actions");
-  var socialTargets = [
-    document.getElementById("contact-social"),
-    document.getElementById("social")
-  ];
 
   [
-    [currentLang === "en" ? "WhatsApp" : "واتساب", CONFIG.whatsapp],
-    [currentLang === "en" ? "Telegram Channel" : "قناة تيليجرام", CONFIG.telegram],
-    [currentLang === "en" ? "YouTube Channel" : "قناة يوتيوب", CONFIG.youtube]
+    [currentLang === "en" ? "Facebook" : "فيسبوك", CONFIG.facebook],
+    [currentLang === "en" ? "Instagram" : "إنستجرام", CONFIG.instagram],
+    [currentLang === "en" ? "YouTube" : "يوتيوب", CONFIG.youtube],
+    [currentLang === "en" ? "Telegram" : "تيليجرام", CONFIG.telegram],
+    [currentLang === "en" ? "WhatsApp" : "واتساب", CONFIG.whatsapp]
   ].forEach(function (item) {
     if (!item[1]) return;
     var anchor = makeLink(item[0], item[1], "btn");
@@ -304,33 +302,6 @@ var CONFIG = {
     document.getElementById("note").textContent =
       "للاستفسار عن الكورسات وطريقة الاشتراك، اختار وسيلة التواصل المناسبة.";
   }
-
-  [
-    [currentLang === "en" ? "Facebook" : "فيسبوك", CONFIG.facebook, "f"],
-    [currentLang === "en" ? "Instagram" : "إنستجرام", CONFIG.instagram, "◎"],
-    [currentLang === "en" ? "YouTube" : "يوتيوب", CONFIG.youtube, "▶"],
-    [currentLang === "en" ? "Telegram" : "تيليجرام", CONFIG.telegram, "T"],
-    [currentLang === "en" ? "WhatsApp" : "واتساب", CONFIG.whatsapp, "◉"]
-  ].forEach(function (item) {
-    if (!item[1]) return;
-
-    socialTargets.forEach(function (target) {
-      if (!target) return;
-      var anchor = makeLink(item[0], item[1], "social-link");
-      var icon = document.createElement("span");
-      icon.className = "social-icon";
-      icon.setAttribute("aria-hidden", "true");
-      icon.textContent = item[2];
-
-      var label = document.createElement("span");
-      label.className = "social-name";
-      label.textContent = item[0];
-
-      anchor.appendChild(icon);
-      anchor.appendChild(label);
-      target.appendChild(anchor);
-    });
-  });
 
   if (CONFIG.telegram) {
     var telegramButton = makeLink("فتح قناة تيليجرام", CONFIG.telegram, "tg");
