@@ -57,6 +57,15 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
 .pair-list{margin-top:6px;border-top:1px solid var(--line)}
 .pair-list .row{padding:10px 2px}
 .pair-list .row .t{font-size:1rem}
+.prog{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 20px}
+.prog-top{display:flex;justify-content:space-between;font-size:.95rem;margin-bottom:8px}
+.prog-top b{color:var(--accent)}
+.prog-bar{height:10px;background:#12253a;border-radius:99px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,#22b8cf,var(--accent));border-radius:99px;transition:width .4s}
+.tick{margin-inline-start:auto;color:#4ade80;font-weight:700}
+.done-btn{display:block;width:100%;margin:8px 0 20px;padding:14px;border-radius:12px;border:1px solid var(--accent);background:var(--accent);color:#221a06;font:inherit;font-weight:700;font-size:1.05rem;cursor:pointer}
+.done-btn.on{background:transparent;color:#4ade80;border-color:#4ade80}
+.done-btn:disabled{opacity:.6}
 .msg a{color:var(--accent)}
 .empty{color:var(--muted);padding:24px 0}
 </style>
@@ -77,6 +86,13 @@ const db = supabase.createClient(
 const app = document.getElementById('app');
 let profile = null;
 let isAdmin = false;
+let doneSet = new Set();
+let doneOK = false;
+async function loadDone(){
+  const r = await db.from('lesson_progress').select('lesson_id');
+  doneOK = !r.error;
+  doneSet = new Set(r.error ? [] : r.data.map(x => x.lesson_id));
+}
 const GRADES = { grade10: 'أولى ثانوي', grade11: 'تانية ثانوي', grade12: 'تالتة ثانوي' };
 
 function h(tag, props, ...kids){
@@ -145,11 +161,22 @@ function pairCard(label, cover, lessons, names){
       names && names.length ? h('ul',{class:'pair-names',lang:'en',dir:'ltr'}, names.map(n => h('li',{}, h('b',{}, String(n.num)), h('span',{}, n.name)))) : '',
       lessons.length ? h('div',{class:'pair-meta'}, lessons.length + ' درس') : '',
       lessons.length
-        ? h('div',{class:'pair-list'}, lessons.map((x,i) => h('a',{class:'row',href:'#l-'+x.id}, h('span',{class:'n'}, String(i+1)), h('span',{class:'t'}, x.title))))
+        ? h('div',{class:'pair-list'}, lessons.map((x,i) => h('a',{class:'row',href:'#l-'+x.id}, h('span',{class:'n'}, String(i+1)), h('span',{class:'t'}, x.title), doneSet.has(x.id) ? h('span',{class:'tick','aria-label':'خلصت'},'✓') : '')))
         : h('p',{class:'pair-soon'},'قريبًا، الدروس هتتضاف هنا')));
 }
 
+function progressBar(lessons){
+  if (!doneOK || !lessons.length) return '';
+  const n = lessons.filter(x => doneSet.has(x.id)).length;
+  const pct = Math.round(n * 100 / lessons.length);
+  const fill = h('div',{class:'prog-fill',style:'width:'+pct+'%'});
+  return h('div',{class:'prog',role:'progressbar','aria-valuemin':'0','aria-valuemax':'100','aria-valuenow':String(pct)},
+    h('div',{class:'prog-top'}, h('span',{}, n === lessons.length ? 'خلّصت الكورس كله، برافو عليك 🎉' : 'خلّصت ' + n + ' من ' + lessons.length + ' درس'), h('b',{}, pct + '%')),
+    h('div',{class:'prog-bar'}, fill));
+}
+
 async function showLessons(courseId){
+  await loadDone();
   const [c, l] = await Promise.all([
     db.from('courses').select('title,grade').eq('id', courseId).maybeSingle(),
     db.from('lessons').select('id,title,position,unit').eq('course_id', courseId).eq('published', true).order('position')
@@ -169,11 +196,13 @@ async function showLessons(courseId){
     h('a',{class:'back',href:'#'},'رجوع لكورساتي'),
     h('h1',{}, c.data.title),
     h('p',{class:'sub'}, l.data.length ? l.data.length + ' درس' : 'الدروس هتنزل قريب'),
+    progressBar(l.data),
     h('div',{class:'pair-cards'}, cards)
   );
 }
 
 async function showLesson(id){
+  await loadDone();
   const [l, f] = await Promise.all([
     db.from('lessons').select('id,course_id,title,youtube_url,content').eq('id', id).maybeSingle(),
     db.from('lesson_files').select('id,title,url,position').eq('lesson_id', id).order('position')
@@ -182,13 +211,27 @@ async function showLesson(id){
   const d = l.data, vid = d.youtube_url ? ytId(d.youtube_url) : null;
   const paras = (d.content || '').split(/\n\s*\n/).filter(Boolean).map(p => h('p',{}, p.trim()));
   const files = (f.data || []).filter(x => /^https?:\/\//i.test(x.url));
+  const btn = h('button',{class:'done-btn',type:'button'});
+  const paint = () => { const on = doneSet.has(d.id); btn.classList.toggle('on', on); btn.textContent = on ? '✓ خلصت الدرس (اضغط للتراجع)' : 'خلصت الدرس ✓'; };
+  paint();
+  btn.addEventListener('click', async () => {
+    btn.disabled = true;
+    const had = doneSet.has(d.id);
+    const q = db.from('lesson_progress');
+    const { error } = had ? await q.delete().eq('lesson_id', d.id) : await q.insert({ lesson_id: d.id });
+    btn.disabled = false;
+    if (error) { btn.textContent = 'ماتحفظش، جرّب تاني'; return; }
+    if (had) doneSet.delete(d.id); else doneSet.add(d.id);
+    paint();
+  });
   show(
     h('a',{class:'back',href:'#c-'+d.course_id},'رجوع للدروس'),
     h('h1',{}, d.title),
     vid ? h('iframe',{class:'video',src:'https://www.youtube-nocookie.com/embed/'+vid,title:d.title,loading:'lazy',allowfullscreen:'',allow:'accelerometer; encrypted-media; picture-in-picture'}) : '',
     paras.length ? h('div',{class:'body'}, paras) : '',
     files.length ? h('div',{class:'files'}, h('h2',{},'الملفات'),
-      files.map(x => h('a',{class:'file',href:x.url,target:'_blank',rel:'noopener noreferrer'}, x.title))) : ''
+      files.map(x => h('a',{class:'file',href:x.url,target:'_blank',rel:'noopener noreferrer'}, x.title))) : '',
+    doneOK ? btn : ''
   );
 }
 
