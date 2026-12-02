@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#050C14">
+<script>try{var _th=localStorage.getItem('theme');if(_th==='light'||_th==='dark')document.documentElement.setAttribute('data-theme',_th);}catch(e){}</script>
 <title>كورساتي | Englirise</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,6 +15,17 @@
   --text:#E8EEF5; --muted:#8FA3B8; --accent:#F2B84B;
   color-scheme:dark;
 }
+:root[data-theme="light"]{
+  --bg:#F1F7FA; --surface:#FFFFFF; --line:#CFE0EA;
+  --text:#0B1A28; --muted:#496075; --accent:#0A93A6;
+  color-scheme:light;
+}
+:root[data-theme="light"] .prog-bar{background:#D7E5EE}
+:root[data-theme="light"] .pair-cover{background:linear-gradient(135deg,#BEE3EE,#EAF4F9)}
+:root[data-theme="light"] .pair-units{color:#0B1A28}
+.themebtn{background:none;border:1px solid var(--line);border-radius:8px;color:var(--text);font:inherit;font-size:.95rem;cursor:pointer;padding:4px 10px}
+.new-badge{display:inline-block;background:var(--accent);color:#221a06;font-size:.72rem;font-weight:700;border-radius:99px;padding:0 8px;margin-inline-start:8px;vertical-align:middle}
+.resume-note{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:0 0 16px;font-size:.95rem}
 *{box-sizing:border-box}
 html{background:var(--bg)}
 body{
@@ -73,7 +85,10 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
 <body>
 <header>
   <a class="brand" href="index.html">Engli<span>rise</span></a>
-  <a class="home" href="index.html">الرئيسية</a>
+  <div style="display:flex;gap:10px;align-items:center">
+    <button class="themebtn" id="tb" type="button" aria-label="تفعيل الوضع الفاتح" title="الوضع الفاتح">◐</button>
+    <a class="home" href="index.html">الرئيسية</a>
+  </div>
 </header>
 <main id="app" aria-live="polite">جاري التحميل…</main>
 
@@ -84,6 +99,18 @@ const db = supabase.createClient(
   'sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp'
 );
 const app = document.getElementById('app');
+(function(){
+  const tb = document.getElementById('tb');
+  const root = document.documentElement;
+  function paintThemeBtn(){ const light = root.getAttribute('data-theme') === 'light'; tb.setAttribute('aria-label', light ? 'تفعيل الوضع الداكن' : 'تفعيل الوضع الفاتح'); tb.setAttribute('title', light ? 'الوضع الداكن' : 'الوضع الفاتح'); }
+  paintThemeBtn();
+  tb.addEventListener('click', function(){
+    const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('theme', next); } catch (e) {}
+    paintThemeBtn();
+  });
+})();
 let profile = null;
 let isAdmin = false;
 let doneSet = new Set();
@@ -104,7 +131,7 @@ function h(tag, props, ...kids){
   kids.flat().forEach(k => e.append(k));
   return e;
 }
-function show(...nodes){ app.replaceChildren(...nodes); window.scrollTo(0,0); }
+function show(...nodes){ if (ytTimer) { clearInterval(ytTimer); ytTimer = null; } app.replaceChildren(...nodes); window.scrollTo(0,0); }
 function msg(text, link){
   const box = h('div',{class:'msg'}, h('p',{style:'margin:0 0 '+(link?'12px':'0')}, text));
   if (link) box.append(h('a',{href:link.href}, link.label));
@@ -130,9 +157,28 @@ async function showCourses(){
   const { data, error } = await q.order('grade').order('position');
   if (error) return msg('حصلت مشكلة في تحميل الكورسات. جرّب تعمل تحديث للصفحة.');
   if (!data.length) return show(h('h1',{},'كورساتي'), h('p',{class:'empty'},'مفيش كورسات منزلة لصفّك لسه. هيظهروا هنا أول ما ينزلوا.'));
+  let newBar = '';
+  try {
+    const seenAll = Number(localStorage.getItem('seenCoursesAt') || 0);
+    const week = Date.now() - 7 * 86400000;
+    if (seenAll) {
+      const ids = data.map(c => c.id);
+      if (ids.length) {
+        const r = await db.from('lessons').select('id,title,course_id,created_at').eq('published', true).in('course_id', ids).order('created_at', {ascending:false}).limit(10);
+        const fresh = (r.data || []).filter(x => { const ts = Date.parse(x.created_at || ''); return ts && ts > Math.max(seenAll, week); });
+        if (fresh.length) {
+          newBar = h('div',{class:'resume-note',role:'status'},
+            h('b',{}, fresh.length === 1 ? 'نزل درس جديد: ' : 'نزل ' + fresh.length + ' دروس جديدة: '),
+            fresh.slice(0, 3).map((x, i) => h('a',{href:'#l-'+x.id,style:'color:var(--accent)'}, (i ? '، ' : '') + x.title)));
+        }
+      }
+    }
+    localStorage.setItem('seenCoursesAt', String(Date.now()));
+  } catch (e) {}
   show(
     h('h1',{},'كورساتي'),
     h('p',{class:'sub'}, profile.full_name ? 'أهلاً يا ' + profile.full_name : 'اختار كورس وكمّل مذاكرتك'),
+    newBar,
     ...data.map(c => h('a',{class:'row',href:'#c-'+c.id},
       h('span',{}, h('span',{class:'t'}, isAdmin ? c.title + ' (' + (GRADES[c.grade] || c.grade) + ')' : c.title), c.description ? h('span',{class:'d'}, c.description) : ''))
     )
@@ -151,7 +197,7 @@ const UNIT_NAMES = {
   grade12: ["Inside the World of Care","The Power of Machines","Protect Nature, Protect Future","Marine Life","From Muscles to Mindset","Let's Hang Out!"]
 };
 
-function pairCard(label, cover, lessons, names){
+function pairCard(label, cover, lessons, names, isNew){
   return h('article',{class:'pair-card'},
     h('div',{class:'pair-cover'},
       h('span',{class:'pair-ribbon'},'مجاني'),
@@ -161,7 +207,7 @@ function pairCard(label, cover, lessons, names){
       names && names.length ? h('ul',{class:'pair-names',lang:'en',dir:'ltr'}, names.map(n => h('li',{}, h('b',{}, String(n.num)), h('span',{}, n.name)))) : '',
       lessons.length ? h('div',{class:'pair-meta'}, lessons.length + ' درس') : '',
       lessons.length
-        ? h('div',{class:'pair-list'}, lessons.map((x,i) => h('a',{class:'row',href:'#l-'+x.id}, h('span',{class:'n'}, String(i+1)), h('span',{class:'t'}, x.title), doneSet.has(x.id) ? h('span',{class:'tick','aria-label':'خلصت'},'✓') : '')))
+        ? h('div',{class:'pair-list'}, lessons.map((x,i) => h('a',{class:'row',href:'#l-'+x.id}, h('span',{class:'n'}, String(i+1)), h('span',{class:'t'}, x.title), isNew && isNew(x) ? h('span',{class:'new-badge'},'جديد') : '', doneSet.has(x.id) ? h('span',{class:'tick','aria-label':'خلصت'},'✓') : '')))
         : h('p',{class:'pair-soon'},'قريبًا، الدروس هتتضاف هنا')));
 }
 
@@ -179,19 +225,28 @@ async function showLessons(courseId){
   await loadDone();
   const [c, l] = await Promise.all([
     db.from('courses').select('title,grade').eq('id', courseId).maybeSingle(),
-    db.from('lessons').select('id,title,position,unit').eq('course_id', courseId).eq('published', true).order('position')
+    db.from('lessons').select('id,title,position,unit,created_at').eq('course_id', courseId).eq('published', true).order('position')
   ]);
   if (c.error || l.error || !c.data) return msg('الكورس ده مش متاح ليك.', {href:'#', label:'رجوع لكورساتي'});
+  let seenCourse = 0;
+  try { seenCourse = Number(localStorage.getItem('seenCourse-' + courseId) || 0); } catch (e) {}
+  const week = Date.now() - 7 * 86400000;
+  const newSet = new Set((l.data || []).filter(x => {
+    const ts = Date.parse(x.created_at || '');
+    return ts && ts > Math.max(seenCourse, week);
+  }).map(x => x.id));
+  const isNew = x => newSet.has(x.id);
+  try { localStorage.setItem('seenCourse-' + courseId, String(Date.now())); } catch (e) {}
   const assigned = new Set();
   const cards = PAIRS.map(p => {
     const ls = l.data.filter(x => p.units.includes(x.unit));
     ls.forEach(x => assigned.add(x.id));
     const gn = UNIT_NAMES[c.data.grade] || [];
     const names = gn.length ? p.units.map(u => ({ num: u, name: gn[u-1] })) : [];
-    return pairCard(p.label, p.cover, ls, names);
+    return pairCard(p.label, p.cover, ls, names, isNew);
   });
   const rest = l.data.filter(x => !assigned.has(x.id));
-  if (rest.length) cards.push(pairCard('دروس أخرى', 'More', rest));
+  if (rest.length) cards.push(pairCard('دروس أخرى', 'More', rest, null, isNew));
   show(
     h('a',{class:'back',href:'#'},'رجوع لكورساتي'),
     h('h1',{}, c.data.title),
@@ -201,6 +256,46 @@ async function showLessons(courseId){
   );
 }
 
+let ytApiPromise = null;
+let ytTimer = null;
+function loadYtApi(){
+  if (!ytApiPromise) ytApiPromise = new Promise(function(res){
+    const s = document.createElement('script');
+    s.src = 'https://www.youtube.com/iframe_api';
+    const prev = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = function(){ if (prev) prev(); res(); };
+    document.head.appendChild(s);
+  });
+  return ytApiPromise;
+}
+function attachResume(frame, lessonId){
+  const key = 'ytpos-' + lessonId;
+  loadYtApi().then(function(){
+    const player = new YT.Player(frame, { events: {
+      onReady: function(e){
+        let saved = null;
+        try { saved = JSON.parse(localStorage.getItem(key) || 'null'); } catch (_) {}
+        if (saved && saved.t > 15 && (!saved.d || saved.t < saved.d - 30)) {
+          e.target.seekTo(saved.t, true);
+          const note = document.getElementById('resume-note');
+          if (note) note.hidden = false;
+        }
+      },
+      onStateChange: function(e){
+        if (e.data === YT.PlayerState.PLAYING) {
+          if (ytTimer) clearInterval(ytTimer);
+          ytTimer = setInterval(function(){
+            try {
+              const t = player.getCurrentTime(), d = player.getDuration();
+              if (d > 0 && t > d - 30) localStorage.removeItem(key);
+              else localStorage.setItem(key, JSON.stringify({ t: Math.floor(t), d: Math.floor(d) }));
+            } catch (_) {}
+          }, 5000);
+        } else if (ytTimer) { clearInterval(ytTimer); ytTimer = null; }
+      }
+    }});
+  }).catch(function(){});
+}
 async function showLesson(id){
   await loadDone();
   const [l, f] = await Promise.all([
@@ -221,18 +316,21 @@ async function showLesson(id){
     const { error } = had ? await q.delete().eq('lesson_id', d.id) : await q.insert({ lesson_id: d.id });
     btn.disabled = false;
     if (error) { btn.textContent = 'ماتحفظش، جرّب تاني'; return; }
-    if (had) doneSet.delete(d.id); else doneSet.add(d.id);
+    if (had) doneSet.delete(d.id); else { doneSet.add(d.id); try { localStorage.removeItem('ytpos-' + d.id); } catch (e) {} }
     paint();
   });
+  const vidFrame = vid ? h('iframe',{class:'video',src:'https://www.youtube-nocookie.com/embed/'+vid+'?rel=0&enablejsapi=1',title:d.title,loading:'lazy',allowfullscreen:'',allow:'accelerometer; encrypted-media; picture-in-picture'}) : '';
   show(
     h('a',{class:'back',href:'#c-'+d.course_id},'رجوع للدروس'),
     h('h1',{}, d.title),
-    vid ? h('iframe',{class:'video',src:'https://www.youtube-nocookie.com/embed/'+vid,title:d.title,loading:'lazy',allowfullscreen:'',allow:'accelerometer; encrypted-media; picture-in-picture'}) : '',
+    vidFrame,
+    vid ? h('p',{class:'resume-note',id:'resume-note',hidden:''},'كمّلنا الفيديو من آخر مكان وقفت عنده ⏯') : '',
     paras.length ? h('div',{class:'body'}, paras) : '',
     files.length ? h('div',{class:'files'}, h('h2',{},'الملفات'),
       files.map(x => h('a',{class:'file',href:x.url,target:'_blank',rel:'noopener noreferrer'}, x.title))) : '',
     doneOK ? btn : ''
   );
+  if (vid) attachResume(vidFrame, d.id);
 }
 
 function route(){
