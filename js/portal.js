@@ -664,12 +664,49 @@
       let logged = false;
       try { const rec = await client.rpc("record_exam_answers", { p_exam_id: exam.id, p_answers: answers }); logged = !rec.error; } catch (logError) {}
       const output = mk("div", "exam-result");
-      output.appendChild(mk("strong", "", t("نتيجتك: ", "Your score: ") + result.score + " / " + result.total));
+      renderScoreCard(output, result);
       form.replaceWith(output);
       if (logged) await showExamReview(output, exam, result);
       await loadExamResults();
     });
     examPlayer.appendChild(form);
+  }
+
+  // Result card shown right after submitting: percent ring, a message that matches the score, and a share button.
+  function renderScoreCard(output, result) {
+    const score = Number(result.score) || 0, total = Number(result.total) || 0;
+    const pct = total ? Math.round(score * 100 / total) : 0;
+    const tiers = [
+      [100, "🏆", "درجة كاملة! ولا غلطة", "Perfect score! Not a single mistake"],
+      [85, "🔥", "ممتاز يا بطل، غلطات بسيطة بس", "Excellent, champ, just a few small mistakes"],
+      [65, "👏", "كويس، شوية مراجعة وتوصل للقمة", "Good job, a little review and you are at the top"],
+      [50, "💪", "عدّيت، وفيه مجال تتحسن", "You passed, and there is room to grow"],
+      [0, "📘", "البداية دي تعلّمك، راجع أخطاءك تحت وهتفرق", "This is a start. Review your mistakes below and it will click"]
+    ];
+    const tier = tiers.find(function (x) { return pct >= x[0]; });
+    const card = mk("div", "score-card");
+    const ring = mk("div", "score-ring");
+    ring.style.setProperty("--p", pct);
+    ring.appendChild(mk("span", "score-pct", pct + "%"));
+    card.appendChild(ring);
+    card.appendChild(mk("div", "score-emoji", tier[1]));
+    card.appendChild(mk("h4", "score-title", t(tier[2], tier[3])));
+    const stats = mk("div", "score-stats");
+    [[score, t("صح", "Correct")], [Math.max(total - score, 0), t("غلط", "Wrong")], [total, t("الإجمالي", "Total")]].forEach(function (x) {
+      const b = mk("div", "score-stat");
+      b.appendChild(mk("b", "", String(x[0])));
+      b.appendChild(mk("small", "", x[1]));
+      stats.appendChild(b);
+    });
+    card.appendChild(stats);
+    const share = mk("button", "score-share", t("شارك نتيجتك", "Share your result"));
+    share.type = "button";
+    share.addEventListener("click", async function () {
+      const text = t("جبت " + score + " من " + total + " (" + pct + "%) في امتحان على Englirise", "I scored " + score + "/" + total + " (" + pct + "%) on an Englirise exam") + " " + location.origin;
+      try { if (navigator.share) await navigator.share({ text: text }); else { await navigator.clipboard.writeText(text); share.textContent = t("تم النسخ", "Copied"); } } catch (e) {}
+    });
+    card.appendChild(share);
+    output.appendChild(card);
   }
 
   async function openExamPreview(exam) {
