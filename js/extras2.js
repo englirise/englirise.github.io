@@ -11,14 +11,25 @@ function speak(t){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtteranc
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
 function start(){
  var dash=document.getElementById("student-dashboard");
- if(!dash||dash.hidden||!window.__sb||dash.getAttribute("data-x2")==="1")return;
- db=window.__sb;dash.setAttribute("data-x2","1");
- setTimeout(function(){var ap=document.getElementById("admin-panel");var admin=ap&&!ap.hidden;admin?adminUI(ap):studentUI();},3500);
+ if(!dash||!window.__sb)return;
+ db=window.__sb;
+ db.auth.getSession().then(function(s){
+  var u=s.data&&s.data.session&&s.data.session.user;
+  var ap=document.getElementById("admin-panel");
+  var anchor=document.getElementById("my-courses");
+  var mode=(!u||dash.hidden)?"none":((ap&&!ap.hidden)?"admin":((anchor&&anchor.parentNode)?"student":"none"));
+  var box=document.getElementById("extras2-box");
+  var cur=box?box.getAttribute("data-mode"):"none";
+  if(mode===cur)return;
+  if(box)box.remove();
+  if(mode==="none")return;
+  box=h("div");box.id="extras2-box";box.setAttribute("data-mode",mode);
+  if(mode==="admin"){ap.appendChild(box);adminUI(box);}else{anchor.parentNode.insertBefore(box,anchor);studentUI(box);}
+ });
 }
 setInterval(start,1000);
-function studentUI(){
+function studentUI(box){
  var anchor=document.getElementById("my-courses");if(!anchor||!anchor.parentNode)return;
- var box=h("div");anchor.parentNode.insertBefore(box,anchor);
  // XP
  var xc=card("⭐ نقاطك ومستواك");box.appendChild(xc);
  Promise.all([db.from("lesson_progress").select("lesson_id"),db.from("exam_results").select("score,total"),db.from("study_sessions").select("minutes")]).then(function(a){
