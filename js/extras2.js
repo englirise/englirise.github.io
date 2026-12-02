@@ -1,0 +1,79 @@
+(function(){
+"use strict";
+var db=null;
+function h(t,a,k){var e=document.createElement(t);a=a||{};for(var x in a){if(x==="text")e.textContent=a[x];else if(x==="class")e.className=a[x];else e.setAttribute(x,a[x]);}(k||[]).forEach(function(c){e.appendChild(c);});return e;}
+function card(title){var c=h("div",{class:"my-courses"});c.appendChild(h("h4",{text:title}));return c;}
+function btn(t,f){var b=h("button",{type:"button",class:"btn",text:t});b.addEventListener("click",f);b.style.margin="4px";return b;}
+function inp(ph){var i=h("input",{placeholder:ph,type:"text",dir:"ltr"});i.style.cssText="width:100%;margin:4px 0;padding:8px;border-radius:8px";return i;}
+function ta(ph,max){var i=h("textarea",{placeholder:ph,maxlength:String(max)});i.style.cssText="width:100%;min-height:90px;border-radius:8px;padding:8px;margin:4px 0";return i;}
+function msg(el,t,bad){el.textContent=t;el.style.color=bad?"#ff8a8a":"#8FD6A0";}
+function speak(t){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.9;speechSynthesis.speak(u);}catch(e){}}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function start(){
+ var dash=document.getElementById("student-dashboard");
+ if(!dash||dash.hidden||!window.__sb||dash.getAttribute("data-x2")==="1")return;
+ db=window.__sb;dash.setAttribute("data-x2","1");
+ setTimeout(function(){var ap=document.getElementById("admin-panel");var admin=ap&&!ap.hidden;admin?adminUI(ap):studentUI();},3500);
+}
+setInterval(start,1000);
+function studentUI(){
+ var anchor=document.getElementById("my-courses");if(!anchor||!anchor.parentNode)return;
+ var box=h("div");anchor.parentNode.insertBefore(box,anchor);
+ // XP
+ var xc=card("⭐ نقاطك ومستواك");box.appendChild(xc);
+ Promise.all([db.from("lesson_progress").select("lesson_id"),db.from("exam_results").select("score,total"),db.from("study_sessions").select("minutes")]).then(function(a){
+  var L=(a[0].data||[]).length,E=a[1].data||[],S=a[2].data||[];var xp=L*10+E.length*20+E.reduce(function(s,e){return s+(e.total?Math.round(e.score*30/e.total):0);},0)+S.reduce(function(s,x){return s+Math.floor(x.minutes/5);},0);
+  var lv=Math.floor(Math.sqrt(xp/50))+1,nxt=50*lv*lv;
+  xc.appendChild(h("p",{text:"المستوى "+lv+" — "+xp+" نقطة (المستوى التالي عند "+nxt+")"}));
+  var b=h("div");b.style.cssText="background:#1d2d40;border-radius:8px;height:12px";var f=h("div");var prev=50*(lv-1)*(lv-1);f.style.cssText="background:#F5B72E;height:12px;border-radius:8px;width:"+Math.min(100,Math.round((xp-prev)*100/(nxt-prev)))+"%";b.appendChild(f);xc.appendChild(b);
+  xc.appendChild(h("p",{text:"10 نقاط للدرس، 20 للامتحان + حتى 30 حسب الدرجة، ونقطة لكل 5 دقائق مذاكرة."}));});
+ // vocab tools
+ var vc=card("🔊 مفردات: نطق وألعاب");box.appendChild(vc);var out=h("div");vc.appendChild(out);
+ var words=null;
+ function getWords(){return words?Promise.resolve(words):db.from("vocab_words").select("id,word,meaning,example").limit(300).then(function(r){words=r.data||[];return words;});}
+ function modes(){out.textContent="";[["🔊 نطق","say"],["🎧 إملاء","dict"],["🔗 توصيل","match"],["✍️ تهجئة","spell"]].forEach(function(m){out.appendChild(btn(m[0],function(){run(m[1]);}));});}
+ var area=h("div");vc.appendChild(area);modes();
+ function run(m){area.textContent="جاري التحميل...";getWords().then(function(w){area.textContent="";if(w.length<4){area.textContent="لا توجد مفردات كفاية.";return;}
+  if(m==="say"){shuffle(w).slice(0,15).forEach(function(x){var r=h("div");r.style.margin="6px 0";r.appendChild(btn("🔊",function(){speak(x.word);}));r.appendChild(h("span",{text:x.word+" = "+x.meaning}));area.appendChild(r);});}
+  if(m==="dict"||m==="spell"){var ws=m==="dict"?w.filter(function(x){return x.example;}):w;if(!ws.length){area.textContent="لا توجد جمل أمثلة.";return;}
+   var sc=0,n=0,cur;var info=h("p");var i=inp("اكتب هنا");var fb=h("p");
+   function nextQ(){cur=ws[Math.floor(Math.random()*ws.length)];i.value="";fb.textContent="";info.textContent=m==="dict"?"اسمع الجملة واكتبها":"اسمع الكلمة واكتبها (المعنى: "+cur.meaning+")";speak(m==="dict"?cur.example:cur.word);}
+   area.appendChild(info);area.appendChild(btn("🔊 أعد",function(){speak(m==="dict"?cur.example:cur.word);}));area.appendChild(i);
+   area.appendChild(btn("تحقق",function(){var a=i.value.trim().toLowerCase().replace(/[^a-z0-9' ]/g,""),c=(m==="dict"?cur.example:cur.word).toLowerCase().replace(/[^a-z0-9' ]/g,"").trim();n++;if(a===c){sc++;msg(fb,"✅ صح! ("+sc+"/"+n+")");}else msg(fb,"❌ الصح: "+(m==="dict"?cur.example:cur.word)+" ("+sc+"/"+n+")",1);}));
+   area.appendChild(btn("التالي",nextQ));area.appendChild(fb);nextQ();}
+  if(m==="match"){var set=shuffle(w).slice(0,5),sel=null,done=0;var l=h("div"),r=h("div");l.style.cssText=r.style.cssText="display:inline-block;vertical-align:top;width:48%";var st=h("p");
+   shuffle(set).forEach(function(x){var b=btn(x.word,function(){sel=x;b.style.outline="2px solid #F5B72E";});b.setAttribute("dir","ltr");l.appendChild(b);l.appendChild(h("br"));});
+   shuffle(set).forEach(function(x){var b=btn(x.meaning,function(){if(!sel)return;if(sel.id===x.id){b.disabled=true;b.style.opacity=.4;[].slice.call(l.children).forEach(function(c){if(c.textContent===sel.word){c.disabled=true;c.style.opacity=.4;}});done++;msg(st,done===5?"🎉 ممتاز! خلصت":"✅ صح",0);}else msg(st,"❌ جرب تاني",1);sel=null;[].slice.call(l.children).forEach(function(c){c.style.outline="";});});r.appendChild(b);r.appendChild(h("br"));});
+   area.appendChild(l);area.appendChild(r);area.appendChild(st);}
+  area.appendChild(btn("رجوع",function(){area.textContent="";}));});}
+ // study plan
+ var pc=card("📅 خطة مذاكرتي");box.appendChild(pc);var di=h("input",{type:"date"});di.style.cssText="padding:8px;border-radius:8px";di.value=localStorage.getItem("exam_date")||"";var po=h("div");
+ pc.appendChild(h("p",{text:"اختار تاريخ امتحانك:"}));pc.appendChild(di);pc.appendChild(po);
+ function plan(){po.textContent="";if(!di.value)return;localStorage.setItem("exam_date",di.value);var days=Math.ceil((Date.parse(di.value)-Date.now())/864e5);if(days<1){po.appendChild(h("p",{text:"التاريخ فات أو النهاردة. اختار تاريخ جديد."}));return;}
+  Promise.all([db.from("lessons").select("id"),db.from("lesson_progress").select("lesson_id"),db.from("mistake_notebook").select("id").eq("reviewed",false)]).then(function(a){
+   var total=(a[0].data||[]).length,done=(a[1].data||[]).length,rem=Math.max(0,total-done),mis=(a[2].data||[]).length;var per=Math.ceil(rem/days);
+   po.appendChild(h("p",{text:"باقي "+days+" يوم. دروس متبقية: "+rem+" من "+total+" ← "+per+" درس في اليوم تقريباً."}));
+   po.appendChild(h("p",{text:mis?"راجع "+Math.min(mis,10)+" سؤال من دفتر الأخطاء يومياً (عندك "+mis+")":"دفتر الأخطاء فاضي، كمل تمارين."}));
+   po.appendChild(h("p",{text:days<=7?"الأسبوع الأخير: امتحانات تجريبية بوقت + مراجعة المفردات.":"خصص 20-30 دقيقة يومياً + امتحان تجريبي كل أسبوع."}));});}
+ di.addEventListener("change",plan);plan();
+ // writing room
+ var wc=card("✍️ غرفة الكتابة");box.appendChild(wc);var wt=ta("اكتب فقرة بالإنجليزي...",6000);var wm=h("p");var wl=h("div");
+ wc.appendChild(wt);wc.appendChild(btn("إرسال للمدرس",function(){var b=wt.value.trim();if(!b)return;db.auth.getUser().then(function(u){db.from("writing_submissions").insert({user_id:u.data.user.id,body:b}).then(function(r){if(r.error)return msg(wm,r.error.message,1);wt.value="";msg(wm,"تم الإرسال، هتلاقي التصحيح هنا");lw();});});}));wc.appendChild(wm);wc.appendChild(wl);
+ function lw(){wl.textContent="";db.from("writing_submissions").select("body,feedback,created_at").order("created_at",{ascending:false}).limit(5).then(function(r){(r.data||[]).forEach(function(x){var d=h("div");d.style.cssText="border-top:1px solid #1d2d40;padding:8px 0";var p=h("p",{text:x.body.slice(0,300)});p.setAttribute("dir","ltr");d.appendChild(p);d.appendChild(h("p",{text:x.feedback?"💬 "+x.feedback:"⏳ في انتظار التصحيح"}));wl.appendChild(d);});});}lw();
+ // suggestions
+ var sg=card("💡 صندوق الاقتراحات والشكاوى");box.appendChild(sg);var sk=h("select");[["suggestion","اقتراح"],["complaint","شكوى"]].forEach(function(o){sk.appendChild(h("option",{value:o[0],text:o[1]}));});sk.style.cssText="padding:8px;border-radius:8px";var st=ta("اكتب هنا...",2000);var sm=h("p");
+ sg.appendChild(sk);sg.appendChild(st);sg.appendChild(btn("إرسال",function(){var b=st.value.trim();if(!b)return;db.auth.getUser().then(function(u){db.from("suggestions").insert({user_id:u.data.user.id,kind:sk.value,body:b}).then(function(r){r.error?msg(sm,r.error.message,1):(st.value="",msg(sm,"وصلت للمدرس، شكراً"));});});}));sg.appendChild(sm);
+}
+function adminUI(ap){
+ var wrap=h("div");ap.appendChild(wrap);var names={};
+ db.from("profiles").select("id,full_name").limit(500).then(function(r){(r.data||[]).forEach(function(p){names[p.id]=p.full_name||p.id.slice(0,8);});});
+ var wc=card("✍️ تصحيح غرفة الكتابة");wrap.appendChild(wc);var wl=h("div");wc.appendChild(wl);
+ function lw(){wl.textContent="";db.from("writing_submissions").select("id,user_id,body,feedback,created_at").order("created_at",{ascending:false}).limit(20).then(function(r){(r.data||[]).forEach(function(x){var d=h("div");d.style.cssText="border-top:1px solid #1d2d40;padding:8px 0";d.appendChild(h("b",{text:(names[x.user_id]||"طالب")+(x.feedback?" ✅":" ⏳")}));var p=h("p",{text:x.body});p.setAttribute("dir","ltr");p.style.whiteSpace="pre-wrap";d.appendChild(p);var f=ta("التصحيح والتعليق",4000);f.value=x.feedback||"";d.appendChild(f);d.appendChild(btn("حفظ التصحيح",function(){db.from("writing_submissions").update({feedback:f.value.trim()||null,feedback_at:new Date().toISOString()}).eq("id",x.id).then(function(q){q.error?alert(q.error.message):lw();});}));wl.appendChild(d);});});}
+ lw();
+ var sc=card("💡 الاقتراحات والشكاوى");wrap.appendChild(sc);var sl=h("div");sc.appendChild(sl);
+ function ls(){sl.textContent="";db.from("suggestions").select("id,user_id,kind,body,created_at").order("created_at",{ascending:false}).limit(30).then(function(r){(r.data||[]).forEach(function(x){var d=h("div");d.style.cssText="border-top:1px solid #1d2d40;padding:6px 0";var p=h("p",{text:(x.kind==="complaint"?"⚠️ شكوى — ":"💡 اقتراح — ")+(names[x.user_id]||"طالب")+": "+x.body});p.style.whiteSpace="pre-wrap";d.appendChild(p);d.appendChild(btn("حذف",function(){if(confirm("حذف؟"))db.from("suggestions").delete().eq("id",x.id).then(ls);}));sl.appendChild(d);});if(!(r.data||[]).length)sl.textContent="لا يوجد.";});}
+ ls();
+ var rc=card("⭐ تقييمات الدروس");wrap.appendChild(rc);
+ Promise.all([db.from("lesson_ratings").select("lesson_id,stars"),db.from("lessons").select("id,title")]).then(function(a){var s={};(a[0].data||[]).forEach(function(x){(s[x.lesson_id]=s[x.lesson_id]||[]).push(x.stars);});var t={};(a[1].data||[]).forEach(function(l){t[l.id]=l.title;});var rows=Object.keys(s).map(function(k){return{t:t[k]||k,n:s[k].length,a:s[k].reduce(function(p,c){return p+c;},0)/s[k].length};}).sort(function(x,y){return y.a-x.a;});if(!rows.length)rc.appendChild(h("p",{text:"لا توجد تقييمات بعد."}));rows.slice(0,15).forEach(function(x){rc.appendChild(h("p",{text:x.a.toFixed(1)+"★ ("+x.n+") — "+x.t}));});});
+}
+})();
