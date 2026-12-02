@@ -255,11 +255,26 @@
       : (doneToday ? "برافو! كمّل بكرة عشان السلسلة تفضل." : "ذاكر النهارده عشان السلسلة ما تنقطعش.");
     const lessons = lessonDates.length;
     const best = exams.reduce(function (m, r) { return r.total ? Math.max(m, r.score * 100 / r.total) : m; }, 0);
+    const qz = await client.from("lesson_quiz_results").select("score, total");
+    const quizRows = qz.error ? [] : (qz.data || []);
+    const quizBest = quizRows.reduce(function (m, r) { return r.total ? Math.max(m, r.score * 100 / r.total) : m; }, 0);
     const badges = [
       ["أول درس", lessons >= 1], ["5 دروس", lessons >= 5], ["25 درس", lessons >= 25],
       ["أول امتحان", exams.length >= 1], ["امتحان 90%+", best >= 90],
+      ["أول تدريب", quizRows.length >= 1], ["تدريب بدرجة كاملة", quizBest >= 100],
       ["3 أيام متتالية", streak >= 3], ["7 أيام متتالية", streak >= 7]
     ];
+    const cal = document.getElementById("ach-cal");
+    if (cal) {
+      cal.textContent = "";
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      for (let i = 20; i >= 0; i--) {
+        const d = new Date(today); d.setDate(d.getDate() - i);
+        const dot = mk("span", "ach-day" + (days.has(localDateKey(d)) ? " on" : ""));
+        dot.title = localDateKey(d);
+        cal.appendChild(dot);
+      }
+    }
     const box = document.getElementById("ach-badges");
     box.textContent = "";
     badges.forEach(function (b) { box.appendChild(mk("span", "ach-badge " + (b[1] ? "on" : "off"), (b[1] ? "🏅 " : "🔒 ") + b[0])); });
@@ -2315,6 +2330,224 @@
   if (wrStudent) wrStudent.addEventListener("change", renderWeeklyReport);
   if (wrWeek) wrWeek.addEventListener("change", renderWeeklyReport);
 
+  // Lesson engagement admin: files, quizzes, vocab, Q&A inbox
+  const lfForm = document.getElementById("lesson-file-form");
+  const lfCourse = document.getElementById("lf-course");
+  const lfLesson = document.getElementById("lf-lesson");
+  const lfList = document.getElementById("lf-list");
+  const qqForm = document.getElementById("quizq-form");
+  const qqCourse = document.getElementById("qq-course");
+  const qqLesson = document.getElementById("qq-lesson");
+  const qqQuestion = document.getElementById("qq-question");
+  const qqOptionFields = document.getElementById("qq-option-fields");
+  const qqAddOption = document.getElementById("qq-add-option");
+  const qqCorrect = document.getElementById("qq-correct");
+  const qqList = document.getElementById("qq-list");
+  const vcForm = document.getElementById("vocab-form");
+  const vcGrade = document.getElementById("vc-grade");
+  const vcList = document.getElementById("vc-list");
+  const qaInbox = document.getElementById("qa-inbox");
+  const qaRefresh = document.getElementById("qa-refresh");
+
+  function fillCourseSelect(sel, keep) {
+    const prev = keep ? sel.value : "";
+    sel.textContent = "";
+    const first = mk("option", "", "اختر الكورس"); first.value = ""; sel.appendChild(first);
+    adminCourses.forEach(function (c) { const o = mk("option", "", GRADES[c.grade] + " — " + c.title); o.value = c.id; sel.appendChild(o); });
+    sel.value = adminCourses.some(function (c) { return c.id === prev; }) ? prev : "";
+  }
+  function fillLessonSelect(courseSel, lessonSel, keep) {
+    const prev = keep ? lessonSel.value : "";
+    lessonSel.textContent = "";
+    const first = mk("option", "", "اختر الدرس"); first.value = ""; lessonSel.appendChild(first);
+    adminLessons.filter(function (l) { return l.course_id === courseSel.value; }).forEach(function (l) { const o = mk("option", "", l.title); o.value = l.id; lessonSel.appendChild(o); });
+    lessonSel.value = adminLessons.some(function (l) { return l.id === prev; }) ? prev : "";
+  }
+
+  async function refreshLessonFiles() {
+    lfList.textContent = "";
+    if (!lfLesson.value) return;
+    const { data, error } = await client.from("lesson_files").select("id, title, url, position").eq("lesson_id", lfLesson.value).order("position");
+    if (error) { lfList.appendChild(mk("p", "exam-muted", "تعذر تحميل الملفات: " + error.message)); return; }
+    (data || []).forEach(function (f) {
+      const row = mk("div", "adm-row");
+      row.append(mk("span", "", "📄 " + f.title), admBtn("حذف", "del", async function () {
+        if (!confirm("حذف الملف؟")) return;
+        const { error: de } = await client.from("lesson_files").delete().eq("id", f.id);
+        if (de) admSay("تعذر الحذف: " + de.message, "error"); else refreshLessonFiles();
+      }));
+      lfList.appendChild(row);
+    });
+    if (!data || !data.length) lfList.appendChild(mk("p", "exam-muted", "مفيش ملفات للدرس ده لسه."));
+  }
+  lfCourse.addEventListener("change", function () { fillLessonSelect(lfCourse, lfLesson); refreshLessonFiles(); });
+  lfLesson.addEventListener("change", refreshLessonFiles);
+  lfForm.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    if (!lfLesson.value) return admSay("اختر الكورس والدرس الأول.", "error");
+    const { error } = await client.from("lesson_files").insert({
+      lesson_id: lfLesson.value,
+      title: document.getElementById("lf-title").value.trim(),
+      url: document.getElementById("lf-url").value.trim(),
+      position: Number(document.getElementById("lf-position").value || 0)
+    });
+    if (error) return admSay("تعذر إضافة الملف: " + error.message, "error");
+    admSay("تمت إضافة الملف.", "success");
+    document.getElementById("lf-title").value = ""; document.getElementById("lf-url").value = "";
+    refreshLessonFiles();
+  });
+
+  function qqOptionInputs() { return Array.from(qqOptionFields.querySelectorAll("input[type='text']")); }
+  function qqRefreshCorrect(preferred) {
+    const inputs = qqOptionInputs();
+    const prev = preferred !== undefined ? preferred : qqCorrect.value;
+    qqCorrect.textContent = "";
+    const first = mk("option", "", "اختر الإجابة الصحيحة"); first.value = ""; qqCorrect.appendChild(first);
+    inputs.forEach(function (_, i) { const o = mk("option", "", "الاختيار " + (i + 1)); o.value = String(i); qqCorrect.appendChild(o); });
+    qqCorrect.value = inputs.some(function (_, i) { return String(i) === prev; }) ? prev : "";
+  }
+  function qqAddOptionField(value) {
+    const inputs = qqOptionInputs();
+    if (inputs.length >= MAX_EXAM_OPTIONS) return;
+    const wrap = mk("div", "exam-option-field");
+    const input = mk("input", ""); input.type = "text"; input.maxLength = 300; input.required = true;
+    input.placeholder = "الاختيار " + (inputs.length + 1);
+    if (value) input.value = value;
+    input.addEventListener("input", function () { qqRefreshCorrect(); });
+    wrap.appendChild(input);
+    qqOptionFields.appendChild(wrap);
+    qqRefreshCorrect();
+  }
+  qqAddOption.addEventListener("click", function () { qqAddOptionField(""); });
+  qqAddOptionField(""); qqAddOptionField("");
+  async function refreshQuizQList() {
+    qqList.textContent = "";
+    if (!qqLesson.value) return;
+    const { data, error } = await client.from("lesson_quiz_questions").select("id, question, options, position").eq("lesson_id", qqLesson.value).order("position");
+    if (error) { qqList.appendChild(mk("p", "exam-muted", "تعذر تحميل الأسئلة: " + error.message)); return; }
+    (data || []).forEach(function (q, i) {
+      const row = mk("div", "adm-row");
+      row.append(mk("span", "", (i + 1) + ". " + q.question), admBtn("حذف", "del", async function () {
+        if (!confirm("حذف السؤال؟")) return;
+        const { error: de } = await client.from("lesson_quiz_questions").delete().eq("id", q.id);
+        if (de) admSay("تعذر الحذف: " + de.message, "error"); else refreshQuizQList();
+      }));
+      qqList.appendChild(row);
+    });
+    if (!data || !data.length) qqList.appendChild(mk("p", "exam-muted", "مفيش أسئلة للدرس ده لسه."));
+  }
+  qqCourse.addEventListener("change", function () { fillLessonSelect(qqCourse, qqLesson); refreshQuizQList(); });
+  qqLesson.addEventListener("change", refreshQuizQList);
+  qqForm.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    if (!qqLesson.value) return admSay("اختر الكورس والدرس الأول.", "error");
+    const options = qqOptionInputs().map(function (i) { return i.value.trim(); }).filter(Boolean);
+    const correctIndex = Number(qqCorrect.value);
+    if (options.length < 2 || !Number.isInteger(correctIndex) || correctIndex < 0 || correctIndex >= qqOptionInputs().length) {
+      return admSay("أضف اختيارين على الأقل وحدد الإجابة الصحيحة.", "error");
+    }
+    const { data: existing } = await client.from("lesson_quiz_questions").select("position").eq("lesson_id", qqLesson.value);
+    const position = (existing || []).reduce(function (m, q) { return Math.max(m, Number(q.position) || 0); }, -1) + 1;
+    const { error } = await client.rpc("admin_save_lesson_quiz_question", {
+      p_lesson_id: qqLesson.value,
+      p_position: position,
+      p_question: qqQuestion.value.trim(),
+      p_options: options,
+      p_correct_index: correctIndex
+    });
+    if (error) return admSay("تعذر إضافة السؤال: " + error.message, "error");
+    admSay("تمت إضافة السؤال.", "success");
+    qqQuestion.value = "";
+    qqOptionFields.textContent = ""; qqAddOptionField(""); qqAddOptionField("");
+    refreshQuizQList();
+  });
+
+  async function refreshVocabList() {
+    vcList.textContent = "";
+    if (!vcGrade.value) return;
+    const { data, error } = await client.from("vocab_words").select("id, unit, word, meaning, position").eq("grade", vcGrade.value).order("unit").order("position");
+    if (error) { vcList.appendChild(mk("p", "exam-muted", "تعذر تحميل الكلمات: " + error.message)); return; }
+    (data || []).forEach(function (w) {
+      const row = mk("div", "adm-row");
+      row.append(mk("span", "", (w.unit ? "[و" + w.unit + "] " : "") + w.word + " — " + w.meaning), admBtn("حذف", "del", async function () {
+        if (!confirm("حذف الكلمة؟")) return;
+        const { error: de } = await client.from("vocab_words").delete().eq("id", w.id);
+        if (de) admSay("تعذر الحذف: " + de.message, "error"); else refreshVocabList();
+      }));
+      vcList.appendChild(row);
+    });
+    if (!data || !data.length) vcList.appendChild(mk("p", "exam-muted", "مفيش كلمات للصف ده لسه."));
+  }
+  vcGrade.addEventListener("change", refreshVocabList);
+  vcForm.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    if (!vcGrade.value) return admSay("اختر الصف الأول.", "error");
+    const unitVal = document.getElementById("vc-unit").value;
+    const { error } = await client.from("vocab_words").insert({
+      grade: vcGrade.value,
+      unit: unitVal ? Number(unitVal) : null,
+      word: document.getElementById("vc-word").value.trim(),
+      meaning: document.getElementById("vc-meaning").value.trim(),
+      example: document.getElementById("vc-example").value.trim() || null
+    });
+    if (error) return admSay("تعذر إضافة الكلمة: " + error.message, "error");
+    admSay("تمت إضافة الكلمة.", "success");
+    document.getElementById("vc-word").value = ""; document.getElementById("vc-meaning").value = ""; document.getElementById("vc-example").value = "";
+    refreshVocabList();
+  });
+
+  async function refreshQaInbox() {
+    qaInbox.textContent = "";
+    qaInbox.appendChild(mk("p", "exam-muted", "جارٍ التحميل..."));
+    const { data, error } = await client.from("lesson_questions").select("id, lesson_id, user_id, question, answer, answered_at, created_at").order("created_at", { ascending: false }).limit(100);
+    qaInbox.textContent = "";
+    if (error) { qaInbox.appendChild(mk("p", "exam-muted", "تعذر تحميل الأسئلة: " + error.message)); return; }
+    const rows = data || [];
+    if (!rows.length) { qaInbox.appendChild(mk("p", "exam-muted", "مفيش أسئلة من الطلاب لسه.")); return; }
+    const userIds = Array.from(new Set(rows.map(function (r) { return r.user_id; })));
+    const { data: profs } = await client.from("profiles").select("id, full_name").in("id", userIds);
+    const nameBy = {}; (profs || []).forEach(function (p) { nameBy[p.id] = p.full_name || "طالب"; });
+    const lessonBy = {}; adminLessons.forEach(function (l) { lessonBy[l.id] = l.title; });
+    rows.sort(function (a, b) { return (a.answer ? 1 : 0) - (b.answer ? 1 : 0); });
+    rows.forEach(function (q) {
+      const card = mk("div", "exam-admin-card");
+      card.appendChild(mk("div", "adm-row")).append(
+        mk("strong", "", nameBy[q.user_id] || "طالب"),
+        mk("span", "adm-tag", lessonBy[q.lesson_id] || "درس"),
+        mk("span", "adm-tag", q.answer ? "تم الرد" : "مستني رد"));
+      card.appendChild(mk("p", "", q.question));
+      if (q.answer) {
+        card.appendChild(mk("p", "exam-muted", "ردك: " + q.answer));
+      }
+      const ta = mk("textarea", "exam-note-input"); ta.rows = 2; ta.maxLength = 2000;
+      ta.placeholder = q.answer ? "عدّل الرد" : "اكتب الرد هنا";
+      if (q.answer) ta.value = q.answer;
+      card.appendChild(ta);
+      const actions = mk("div", "adm-row");
+      actions.appendChild(admBtn(q.answer ? "حفظ الرد" : "ابعت الرد", "", async function () {
+        const text = ta.value.trim();
+        if (!text) return;
+        const { error: ue } = await client.from("lesson_questions").update({ answer: text, answered_at: new Date().toISOString() }).eq("id", q.id);
+        if (ue) admSay("تعذر حفظ الرد: " + ue.message, "error"); else { admSay("تم حفظ الرد.", "success"); refreshQaInbox(); }
+      }));
+      actions.appendChild(admBtn("حذف السؤال", "del", async function () {
+        if (!confirm("حذف السؤال نهائيًا؟")) return;
+        const { error: de } = await client.from("lesson_questions").delete().eq("id", q.id);
+        if (de) admSay("تعذر الحذف: " + de.message, "error"); else refreshQaInbox();
+      }));
+      card.appendChild(actions);
+      qaInbox.appendChild(card);
+    });
+  }
+  qaRefresh.addEventListener("click", refreshQaInbox);
+
+  function refreshEngagementAdmin() {
+    if (!lfForm) return;
+    fillCourseSelect(lfCourse, true); fillLessonSelect(lfCourse, lfLesson, true);
+    fillCourseSelect(qqCourse, true); fillLessonSelect(qqCourse, qqLesson, true);
+    refreshLessonFiles(); refreshQuizQList(); refreshVocabList(); refreshQaInbox();
+  }
+
   async function isAdminAccount(user) {
     const { data } = await client.from("admins").select("user_id").eq("user_id", user.id).maybeSingle();
     return !!data;
@@ -2333,6 +2566,7 @@
     refreshTeacherDashboard();
     loadWeeklyReportData();
     refreshWeeklyAdmin();
+    refreshEngagementAdmin();
   }
 
   document.getElementById("course-form").addEventListener("submit", async function (e) {
