@@ -26,6 +26,35 @@
 .themebtn{background:none;border:1px solid var(--line);border-radius:8px;color:var(--text);font:inherit;font-size:.95rem;cursor:pointer;padding:4px 10px}
 .new-badge{display:inline-block;background:var(--accent);color:#221a06;font-size:.72rem;font-weight:700;border-radius:99px;padding:0 8px;margin-inline-start:8px;vertical-align:middle}
 .resume-note{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:0 0 16px;font-size:.95rem}
+.vocab{margin:0 0 24px}
+.vocab details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.vocab summary{cursor:pointer;font-weight:700;font-size:1.05rem}
+.vocab-filters{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.chip{border:1px solid var(--line);background:none;color:var(--muted);border-radius:99px;padding:4px 12px;font:inherit;font-size:.88rem;cursor:pointer}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#221a06;font-weight:700}
+.vocab-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
+.fcard{perspective:600px;cursor:pointer}
+.fcard .in{position:relative;transition:transform .4s;transform-style:preserve-3d;min-height:96px}
+.fcard.flip .in{transform:rotateY(180deg)}
+.fcard .face{position:absolute;inset:0;backface-visibility:hidden;background:var(--bg);border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;text-align:center;font-weight:700}
+.fcard .face.back{transform:rotateY(180deg);font-weight:500;font-size:.9rem}
+.fcard .ex{color:var(--muted);font-size:.8rem;font-weight:400;margin-top:4px}
+.fcard.known .face{border-color:#4ade80;opacity:.75}
+.know-btn{margin-top:6px;font-size:.78rem;background:none;border:1px solid var(--line);color:var(--muted);border-radius:99px;padding:2px 10px;cursor:pointer;font:inherit}
+.quiz{margin:0 0 24px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+.quiz h2,.qa h2{font-size:1.1rem;margin:0 0 12px}
+.quiz .q{border-top:1px solid var(--line);padding:12px 0}
+.quiz .q p{margin:0 0 8px;font-weight:700}
+.quiz label{display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:8px;cursor:pointer}
+.quiz label:hover{background:var(--bg)}
+.best{color:var(--muted);font-size:.9rem;margin:0 0 8px}
+.quiz .result{font-weight:700;color:var(--accent);margin:12px 0 0}
+.qa{margin:0 0 24px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+.qa textarea{width:100%;min-height:70px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;padding:10px;resize:vertical;margin-bottom:8px}
+.qa-item{border-top:1px solid var(--line);padding:10px 0}
+.qa-item .qtext{margin:0;font-weight:600}
+.qa-item .ans{color:#4ade80;font-size:.95rem;margin:4px 0 0}
+.qa-item .waiting{color:var(--muted);font-size:.9rem;margin:4px 0 0}
 *{box-sizing:border-box}
 html{background:var(--bg)}
 body{
@@ -221,6 +250,127 @@ function progressBar(lessons){
     h('div',{class:'prog-bar'}, fill));
 }
 
+async function renderVocab(grade, mount){
+  const r = await db.from('vocab_words').select('id,unit,word,meaning,example,position').eq('grade', grade).order('unit').order('position');
+  const words = (!r.error && r.data) || [];
+  if (!words.length) return;
+  let known = {};
+  try { known = JSON.parse(localStorage.getItem('vocabKnown') || '{}'); } catch (e) {}
+  const units = [...new Set(words.map(w => w.unit).filter(Boolean))].sort();
+  const grid = h('div',{class:'vocab-grid'});
+  const counter = h('p',{class:'best'});
+  function paint(){
+    const unit = grid.dataset.unit || '';
+    grid.textContent = '';
+    const shown = words.filter(w => !unit || String(w.unit) === unit);
+    counter.textContent = 'عارف ' + words.filter(w => known[w.id]).length + ' من ' + words.length + ' كلمة';
+    shown.forEach(w => {
+      const card = h('div',{class:'fcard' + (known[w.id] ? ' known' : '')});
+      card.append(h('div',{class:'in'},
+        h('div',{class:'face',lang:'en',dir:'ltr'}, w.word),
+        h('div',{class:'face back'}, h('span',{}, w.meaning), w.example ? h('span',{class:'ex',lang:'en',dir:'ltr'}, w.example) : '')));
+      card.addEventListener('click', ev => { if (ev.target.closest('.know-btn')) return; card.classList.toggle('flip'); });
+      const kb = h('button',{class:'know-btn',type:'button'}, known[w.id] ? '✓ عارفها' : 'عارفها');
+      kb.addEventListener('click', () => {
+        if (known[w.id]) delete known[w.id]; else known[w.id] = 1;
+        try { localStorage.setItem('vocabKnown', JSON.stringify(known)); } catch (e) {}
+        paint();
+      });
+      grid.append(h('div',{}, card, h('div',{style:'text-align:center'}, kb)));
+    });
+  }
+  const filters = h('div',{class:'vocab-filters'});
+  const allBtn = h('button',{class:'chip on',type:'button'},'الكل');
+  allBtn.addEventListener('click', () => { grid.dataset.unit=''; filters.querySelectorAll('.chip').forEach(c=>c.classList.remove('on')); allBtn.classList.add('on'); paint(); });
+  filters.append(allBtn);
+  units.forEach(u => {
+    const b = h('button',{class:'chip',type:'button'},'وحدة ' + u);
+    b.addEventListener('click', () => { grid.dataset.unit=String(u); filters.querySelectorAll('.chip').forEach(c=>c.classList.remove('on')); b.classList.add('on'); paint(); });
+    filters.append(b);
+  });
+  mount.append(h('div',{class:'vocab'}, h('details',{}, h('summary',{},'بنك الكلمات (' + words.length + ' كلمة)'), filters, counter, grid)));
+  paint();
+}
+
+async function renderQuiz(lessonId){
+  const qr = await db.from('lesson_quiz_questions').select('id,question,options,position').eq('lesson_id', lessonId).order('position');
+  const questions = (!qr.error && qr.data) || [];
+  if (!questions.length) return;
+  const sec = h('section',{class:'quiz'}, h('h2',{},'تدريب سريع على الدرس'));
+  const best = await db.from('lesson_quiz_results').select('score,total').eq('lesson_id', lessonId).maybeSingle();
+  if (best.data) sec.append(h('p',{class:'best'},'أفضل نتيجة ليك: ' + best.data.score + ' من ' + best.data.total));
+  const form = h('form',{});
+  questions.forEach((q, i) => {
+    const box = h('div',{class:'q'}, h('p',{}, (i+1) + '. ' + q.question));
+    (Array.isArray(q.options) ? q.options : []).forEach((opt, oi) => {
+      box.append(h('label',{}, h('input',{type:'radio',name:'q-'+q.id,value:String(oi)}), h('span',{}, String(opt))));
+    });
+    form.append(box);
+  });
+  const submit = h('button',{class:'done-btn',type:'submit'},'سلّم الإجابات');
+  const out = h('p',{class:'result',role:'status'});
+  form.addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const answers = {};
+    let missing = false;
+    questions.forEach(q => {
+      const sel = form.querySelector('input[name="q-'+q.id+'"]:checked');
+      if (!sel) missing = true; else answers[q.id] = Number(sel.value);
+    });
+    if (missing) { out.textContent = 'جاوب على كل الأسئلة الأول.'; return; }
+    submit.disabled = true;
+    const r = await db.rpc('submit_lesson_quiz', { p_lesson_id: lessonId, p_answers: answers });
+    submit.disabled = false;
+    if (r.error || !r.data) { out.textContent = 'ماتحفظش، جرّب تاني.'; return; }
+    out.textContent = 'نتيجتك: ' + r.data.score + ' من ' + r.data.total + (r.data.score === r.data.total ? ' — برافو عليك! 🎉' : ' — راجع الدرس وحاول تاني.');
+    form.querySelectorAll('input').forEach(x => x.disabled = true);
+    submit.hidden = true;
+    const again = h('button',{class:'done-btn',type:'button'},'حاول تاني');
+    again.addEventListener('click', () => {
+      form.querySelectorAll('input').forEach(x => { x.disabled = false; x.checked = false; });
+      out.textContent = '';
+      again.remove();
+      submit.hidden = false;
+    });
+    form.append(again);
+  });
+  form.append(submit, out);
+  sec.append(form);
+  app.append(sec);
+}
+
+async function renderQA(lessonId){
+  const sec = h('section',{class:'qa'}, h('h2',{},'أسئلة على الدرس'));
+  const list = h('div',{class:'qa-list'});
+  const ta = h('textarea',{maxlength:'1200',placeholder:'اكتب سؤالك هنا وهرد عليك…'});
+  const send = h('button',{class:'done-btn',type:'button'},'ابعت سؤالك');
+  const note = h('p',{class:'best',role:'status'});
+  async function loadList(){
+    const r = await db.from('lesson_questions').select('id,question,answer,answered_at,created_at').eq('lesson_id', lessonId).order('created_at', {ascending:false});
+    list.textContent = '';
+    const rows = (!r.error && r.data) || [];
+    if (!rows.length) { list.append(h('p',{class:'best'},'مفيش أسئلة منك على الدرس ده لسه.')); return; }
+    rows.forEach(q => {
+      list.append(h('div',{class:'qa-item'},
+        h('p',{class:'qtext'}, q.question),
+        q.answer ? h('p',{class:'ans'}, 'رد أ/ كريم: ' + q.answer) : h('p',{class:'waiting'}, 'لسه مفيش رد.')));
+    });
+  }
+  send.addEventListener('click', async () => {
+    const text = ta.value.trim();
+    if (!text) return;
+    send.disabled = true;
+    const r = await db.from('lesson_questions').insert({ lesson_id: lessonId, question: text });
+    send.disabled = false;
+    if (r.error) { note.textContent = 'ماتبعتش، جرّب تاني.'; return; }
+    ta.value = ''; note.textContent = 'وصل سؤالك ✓';
+    loadList();
+  });
+  sec.append(ta, send, note, list);
+  app.append(sec);
+  loadList();
+}
+
 async function showLessons(courseId){
   await loadDone();
   const [c, l] = await Promise.all([
@@ -247,13 +397,16 @@ async function showLessons(courseId){
   });
   const rest = l.data.filter(x => !assigned.has(x.id));
   if (rest.length) cards.push(pairCard('دروس أخرى', 'More', rest, null, isNew));
+  const vocabBox = h('div',{});
   show(
     h('a',{class:'back',href:'#'},'رجوع لكورساتي'),
     h('h1',{}, c.data.title),
     h('p',{class:'sub'}, l.data.length ? l.data.length + ' درس' : 'الدروس هتنزل قريب'),
     progressBar(l.data),
+    vocabBox,
     h('div',{class:'pair-cards'}, cards)
   );
+  renderVocab(c.data.grade, vocabBox);
 }
 
 let ytApiPromise = null;
@@ -331,6 +484,8 @@ async function showLesson(id){
     doneOK ? btn : ''
   );
   if (vid) attachResume(vidFrame, d.id);
+  renderQuiz(d.id);
+  renderQA(d.id);
 }
 
 function route(){
