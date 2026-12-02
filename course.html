@@ -50,8 +50,9 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
 .pair-body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px;flex:1}
 .pair-title{font-weight:700}
 .pair-names{list-style:none;margin:4px 0 2px;padding:0;display:flex;flex-direction:column;gap:3px}
-.pair-names li{direction:ltr;text-align:left;unicode-bidi:isolate;display:flex;gap:8px;align-items:baseline;font-weight:500;font-size:.95rem;line-height:1.5}
+.pair-names li{direction:ltr;text-align:left;unicode-bidi:isolate;display:flex;gap:8px;align-items:baseline;font-weight:600;font-size:1rem;line-height:1.5}
 .pair-names b{color:var(--accent);font-weight:700;min-width:1.1em}
+.pair-soon{margin:8px 0 0;padding:8px 10px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:.9rem;text-align:center}
 .pair-meta{color:var(--muted);font-size:.85rem}
 .pair-list{margin-top:6px;border-top:1px solid var(--line)}
 .pair-list .row{padding:10px 2px}
@@ -142,10 +143,10 @@ function pairCard(label, cover, lessons, names){
     h('div',{class:'pair-body'},
       h('div',{class:'pair-title'}, label),
       names && names.length ? h('ul',{class:'pair-names',lang:'en',dir:'ltr'}, names.map(n => h('li',{}, h('b',{}, String(n.num)), h('span',{}, n.name)))) : '',
-      h('div',{class:'pair-meta'}, lessons.length ? lessons.length + ' درس' : 'لسه فاضية'),
+      lessons.length ? h('div',{class:'pair-meta'}, lessons.length + ' درس') : '',
       lessons.length
         ? h('div',{class:'pair-list'}, lessons.map((x,i) => h('a',{class:'row',href:'#l-'+x.id}, h('span',{class:'n'}, String(i+1)), h('span',{class:'t'}, x.title))))
-        : h('p',{class:'empty'},'الدروس لسه هتنزل قريب.')));
+        : h('p',{class:'pair-soon'},'قريبًا، الدروس هتتضاف هنا')));
 }
 
 async function showLessons(courseId){
@@ -154,11 +155,6 @@ async function showLessons(courseId){
     db.from('lessons').select('id,title,position,unit').eq('course_id', courseId).eq('published', true).order('position')
   ]);
   if (c.error || l.error || !c.data) return msg('الكورس ده مش متاح ليك.', {href:'#', label:'رجوع لكورساتي'});
-  if (!l.data.length) return show(
-    h('a',{class:'back',href:'#'},'رجوع لكورساتي'),
-    h('h1',{}, c.data.title),
-    h('p',{class:'empty'},'الدروس لسه هتنزل قريب.')
-  );
   const assigned = new Set();
   const cards = PAIRS.map(p => {
     const ls = l.data.filter(x => p.units.includes(x.unit));
@@ -172,7 +168,7 @@ async function showLessons(courseId){
   show(
     h('a',{class:'back',href:'#'},'رجوع لكورساتي'),
     h('h1',{}, c.data.title),
-    h('p',{class:'sub'}, l.data.length + ' درس'),
+    h('p',{class:'sub'}, l.data.length ? l.data.length + ' درس' : 'الدروس هتنزل قريب'),
     h('div',{class:'pair-cards'}, cards)
   );
 }
