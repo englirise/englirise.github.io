@@ -28,7 +28,7 @@ function start(){
 }
 setInterval(start,1000);
 function adminUI(box){
- var names={};db.from("profiles").select("id,full_name,grade").limit(1000).then(function(r){(r.data||[]).forEach(function(p){names[p.id]=p.full_name||p.id.slice(0,8);});});
+ var names={};var namesP=db.from("profiles").select("id,full_name,grade").limit(1000).then(function(r){(r.data||[]).forEach(function(p){names[p.id]=p.full_name||p.id.slice(0,8);});});
  // 12) declining students
  var dc=card("📉 طلاب مستواهم نازل (آخر 7 أيام مقابل اللي قبلها)");box.appendChild(dc);var dl=h("div");dc.appendChild(dl);
  Promise.all([fetchAll("lesson_progress","user_id,completed_at"),fetchAll("exam_results","user_id,created_at"),fetchAll("study_sessions","user_id,created_at"),db.from("profiles").select("id,full_name,grade").limit(1000)]).then(function(a){
@@ -73,7 +73,7 @@ function adminUI(box){
  tc.appendChild(btn("إضافة",function(){if(!tn.value.trim()||!tb.value.trim())return;if(!tk.checked){msg(tm,"لازم تأكد الموافقة",1);return;}db.from("testimonials").insert({author_label:tn.value.trim(),body:tb.value.trim(),result_text:tr.value.trim()||null,consent_confirmed:true}).then(function(r){r.error?msg(tm,r.error.message,1):(tn.value=tb.value=tr.value="",tk.checked=false,msg(tm,"تمت الإضافة"),loadT());});}));tc.appendChild(tm);tc.appendChild(tx);loadT();
  // 11) monthly PDF report
  var mc=card("📄 تقرير شهري لطالب (PDF بالطباعة)");box.appendChild(mc);var ms=sel(),mi=inp("","month"),mm=h("p");var d0=new Date();mi.value=d0.getFullYear()+"-"+String(d0.getMonth()+1).padStart(2,"0");mc.appendChild(ms);mc.appendChild(mi);
- setTimeout(function(){Object.keys(names).forEach(function(id){opt(ms,id,names[id]);});},2500);
+ namesP.then(function(){Object.keys(names).forEach(function(id){opt(ms,id,names[id]);});});
  mc.appendChild(btn("فتح التقرير",function(){if(!ms.value||!mi.value)return;var y=Number(mi.value.slice(0,4)),mo=Number(mi.value.slice(5,7)),from=new Date(y,mo-1,1).toISOString(),to=new Date(y,mo,1).toISOString(),uid=ms.value;
   Promise.all([db.from("lesson_progress").select("lesson_id,completed_at").eq("user_id",uid).gte("completed_at",from).lt("completed_at",to),db.from("exam_results").select("exam_id,score,total,created_at").eq("user_id",uid).gte("created_at",from).lt("created_at",to),db.from("study_sessions").select("minutes").eq("user_id",uid).gte("created_at",from).lt("created_at",to),db.from("exams").select("id,title").limit(500),db.from("lessons").select("id,title").limit(1000)]).then(function(a){
    var w=window.open("","_blank");if(!w){msg(mm,"اسمح بالنوافذ المنبثقة",1);return;}var d=w.document;d.title="تقرير";d.documentElement.dir="rtl";var st=d.createElement("style");st.textContent="body{font-family:Arial,sans-serif;max-width:720px;margin:20px auto;line-height:1.8}h1{border-bottom:3px solid #0a2540}";d.head.appendChild(st);
