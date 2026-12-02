@@ -8,7 +8,7 @@ function inp(ph,type){var i=h("input",{placeholder:ph,type:type||"text"});i.styl
 function msg(el,t,bad){el.textContent=t;el.style.color=bad?"#ff8a8a":"#8FD6A0";}
 function bar(label,v,max){var w=max?Math.round(v*100/max):0;var r=h("div");r.style.cssText="display:flex;align-items:center;gap:8px;margin:4px 0;font-size:.9rem";var l=h("span",{text:label});l.style.cssText="flex:0 0 40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap";var b=h("div");b.style.cssText="flex:1;background:#1d2d40;border-radius:6px;height:12px";var f=h("div");f.style.cssText="background:#F5B72E;height:12px;border-radius:6px;width:"+w+"%";b.appendChild(f);r.appendChild(l);r.appendChild(b);r.appendChild(h("span",{text:String(v)}));return r;}
 function start(){
- var dash=document.getElementById("dashboard");
+ var dash=document.getElementById("student-dashboard");
  if(!dash||dash.hidden||!window.__sb||dash.getAttribute("data-x")==="1")return;
  db=window.__sb;dash.setAttribute("data-x","1");
  db.auth.getSession().then(function(s){var u=s.data&&s.data.session&&s.data.session.user;if(!u)return;
