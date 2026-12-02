@@ -1,7 +1,7 @@
 // Englirise service worker: network-first, so updates to index.html show up right away.
 // Only same-origin GET requests are cached. Supabase, YouTube and fonts are never touched.
-var CACHE = "englirise-v43";
-var SHELL = ["./", "./index.html", "./js/extras.js", "./manifest.json", "./icon-192.png", "./icon-512.png"];
+var CACHE = "englirise-v44";
+var SHELL = ["./", "./index.html", "./js/extras.js", "./js/extras2.js", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).catch(function () {}));
@@ -43,7 +43,7 @@ self.addEventListener("fetch", function (e) {
       }
       return res;
     }).catch(function () {
-      return caches.match(req).then(function (hit) { return hit || caches.match("./index.html", "./js/extras.js"); });
+      return caches.match(req).then(function (hit) { return hit || caches.match("./index.html"); });
     })
   );
 });
