@@ -1630,7 +1630,16 @@
       box.appendChild(head);
       (lessons || []).filter(function (l) { return l.course_id === c.id; }).forEach(function (l) {
         const r = mk("div", "adm-row");
-        r.append(mk("span", "", "▶ " + (l.unit ? "[وحدة " + l.unit + "] " : "") + l.title), mk("span", "adm-tag", l.published ? "منشور" : "مخفي"),
+        const us = mk("select", "adm-unit"); us.title = "وحدة الدرس";
+        [["", "بدون وحدة"], [1, "وحدة 1"], [2, "وحدة 2"], [3, "وحدة 3"], [4, "وحدة 4"], [5, "وحدة 5"], [6, "وحدة 6"]].forEach(function (u) { const o = mk("option", "", u[1]); o.value = u[0]; us.appendChild(o); });
+        us.value = l.unit ? String(l.unit) : "";
+        us.addEventListener("change", async function () {
+          us.disabled = true;
+          const { error: ue } = await client.from("lessons").update({ unit: us.value ? Number(us.value) : null }).eq("id", l.id);
+          if (ue) { admSay("تعذر تعديل الوحدة: " + ue.message, "error"); us.value = l.unit ? String(l.unit) : ""; us.disabled = false; return; }
+          afterChange();
+        });
+        r.append(mk("span", "", "▶ " + (l.unit ? "[وحدة " + l.unit + "] " : "") + l.title), mk("span", "adm-tag", l.published ? "منشور" : "مخفي"), us,
           admBtn(l.published ? "إخفاء" : "نشر", "", async function () { await client.from("lessons").update({ published: !l.published }).eq("id", l.id); afterChange(); }),
           admBtn("حذف", "del", async function () { if (!confirm("حذف الدرس؟")) return; await client.from("lessons").delete().eq("id", l.id); afterChange(); }));
         box.appendChild(r);
