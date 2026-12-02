@@ -469,6 +469,19 @@ async function renderNotes(lessonId){
   sec.append(ta, save, note);
   app.append(sec);
 }
+async function renderRating(lessonId, mount){
+  const wrap = h('div',{class:'qa'});
+  const t = h('b',{}); t.textContent = 'قيّم الدرس:';
+  const row = h('div',{}); row.style.fontSize='1.6rem';
+  const note = h('small',{}); note.style.display='block';
+  wrap.appendChild(t); wrap.appendChild(row); wrap.appendChild(note);
+  mount.appendChild(wrap);
+  let cur = 0;
+  const r = await db.from('lesson_ratings').select('stars').eq('lesson_id', lessonId).maybeSingle();
+  if (r.data) cur = r.data.stars;
+  const paint = () => { row.textContent=''; for (let i=1;i<=5;i++){ const b=h('button',{type:'button'}); b.textContent = i<=cur?'★':'☆'; b.style.cssText='background:none;border:0;cursor:pointer;color:#F5B72E;font-size:inherit'; b.addEventListener('click', async()=>{ const u=(await db.auth.getUser()).data.user; const e=(await db.from('lesson_ratings').upsert({user_id:u.id,lesson_id:lessonId,stars:i},{onConflict:'user_id,lesson_id'})).error; if(e){note.textContent='تعذر الحفظ';return;} cur=i; note.textContent='شكراً لتقييمك'; paint(); }); row.appendChild(b);} };
+  paint();
+}
 async function renderFavorite(lessonId, mount){
   const btn = h('button',{class:'done-btn',type:'button'});
   let on = false;
@@ -766,6 +779,7 @@ async function showLesson(id){
     h('div',{id:'fav-mount'})
   );
   renderFavorite(d.id, document.getElementById('fav-mount'));
+  renderRating(d.id, document.getElementById('fav-mount'));
   renderSummary(d.id);
   renderNotes(d.id);
   renderStudyTimer();
