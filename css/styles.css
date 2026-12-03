@@ -126,6 +126,7 @@ button:disabled{opacity:.6;cursor:not-allowed}
 
 /* Phase 1: platform-ready presentation */
 .hero-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.hero-note{max-width:48em;margin:10px auto 0;color:var(--muted);font-size:13px;line-height:1.7}
 .btn-outline{background:transparent;color:var(--cyan);border:1px solid var(--cyan);box-shadow:none}
 .btn-outline:hover{background:rgba(18,200,220,.08)}
 .student-hub{position:relative;overflow:hidden;background:linear-gradient(180deg,rgba(18,200,220,.055),transparent 75%)}
