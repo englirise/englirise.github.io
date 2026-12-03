@@ -8,7 +8,7 @@ function inp(ph,t){var i=h("input",{placeholder:ph,type:t||"text"});i.style.cssT
 function ta(ph,max){var i=h("textarea",{placeholder:ph,maxlength:String(max)});i.style.cssText="width:100%;min-height:70px;border-radius:8px;padding:8px;margin:4px 0";return i;}
 function sel(){var s=h("select");s.style.cssText="width:100%;padding:8px;border-radius:8px;margin:4px 0";return s;}
 function opt(s,v,t){s.appendChild(h("option",{value:v,text:t}));}
-function msg(el,t,bad){el.textContent=t;el.style.color=bad?"#ff8a8a":"#8FD6A0";}
+function msg(el,t,bad){el.textContent=t;el.style.color=bad?"#ff8a8a":"#8FD6A0";try{document.dispatchEvent(new CustomEvent("ag-status",{detail:{text:el.textContent,bad:!!bad,el:el}}));}catch(e){}}
 var GR=[["grade10","أولى ثانوي"],["grade11","تانية ثانوي"],["grade12","تالتة ثانوي"]];
 function gsel(){var s=sel();GR.forEach(function(g){opt(s,g[0],g[1]);});return s;}
 function start(){
