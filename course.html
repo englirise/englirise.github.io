@@ -657,6 +657,7 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
 <script src="js/extras5.js" defer></script>
 <script src="js/extras6.js" defer></script>
 <script src="js/admin-grades.js" defer></script>
+<script src="js/admin-grade-page.js" defer></script>
 <script>
 const db = supabase.createClient(
   'https://muylazfwejossqxfxgis.supabase.co',
@@ -781,10 +782,16 @@ async function showCourses(){
   let q = db.from('courses')
     .select('id,title,description,position,grade')
     .eq('published', true);
+  const gq = new URLSearchParams(location.search).get('grade');
+  const admG = isAdmin && GRADES[gq] ? gq : null;
   if (!isAdmin) q = q.eq('grade', profile.grade);
+  else if (admG) q = q.eq('grade', admG);
   const { data, error } = await q.order('grade').order('position');
   if (error) return msg('حصلت مشكلة في تحميل الكورسات. جرّب تعمل تحديث للصفحة.');
-  if (!data.length) return show(h('h1',{},'كورساتي'), h('p',{class:'empty'},'مفيش كورسات منزلة لصفّك لسه. هيظهروا هنا أول ما ينزلوا.'));
+  const gradeBar = isAdmin ? h('div',{style:'display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px'},
+    h('a',{class:'back',href:'course.html',style:admG?'':'font-weight:700'},'كل الصفوف'),
+    ...Object.keys(GRADES).map(k => h('a',{class:'back',href:'course.html?grade='+k,style:k===admG?'font-weight:700':''}, GRADES[k]))) : '';
+  if (!data.length) return show(h('h1',{}, admG ? GRADES[admG] : 'كورساتي'), gradeBar, h('p',{class:'empty'}, isAdmin ? 'مفيش كورسات منشورة في الصف ده لسه.' : 'مفيش كورسات منزلة لصفّك لسه. هيظهروا هنا أول ما ينزلوا.'));
   let newBar = '';
   try {
     const seenAll = Number(localStorage.getItem('seenCoursesAt') || 0);
@@ -805,7 +812,8 @@ async function showCourses(){
   } catch (e) {}
   const mistakesBox = await renderMistakes();
   show(
-    h('h1',{},'كورساتي'),
+    h('h1',{}, admG ? GRADES[admG] : 'كورساتي'),
+    gradeBar,
     h('p',{class:'sub'}, profile.full_name ? 'أهلاً يا ' + profile.full_name : 'اختار كورس وكمّل مذاكرتك'),
     newBar,
     mistakesBox,
