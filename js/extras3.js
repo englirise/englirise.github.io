@@ -5,7 +5,7 @@ function h(t,a,k){var e=document.createElement(t);a=a||{};for(var x in a){if(x==
 function card(title){var c=h("div",{class:"my-courses"});c.appendChild(h("h4",{text:title}));return c;}
 function btn(t,f){var b=h("button",{type:"button",class:"btn",text:t});b.addEventListener("click",f);b.style.margin="4px";return b;}
 function inp(ph){var i=h("input",{placeholder:ph,type:"text"});i.style.cssText="width:100%;margin:4px 0;padding:8px;border-radius:8px";return i;}
-function msg(el,t,bad){el.textContent=t;el.style.color=bad?"#ff8a8a":"#8FD6A0";}
+function msg(el,t,bad){el.textContent=t;el.style.color=bad?"#ff8a8a":"#8FD6A0";try{document.dispatchEvent(new CustomEvent("ag-status",{detail:{text:el.textContent,bad:!!bad,el:el}}));}catch(e){}}
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
 function safeUrl(u){return typeof u==="string"&&/^https:\/\//i.test(u);}
 function start(){
