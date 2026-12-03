@@ -443,6 +443,7 @@
   });
 
   function playLesson(btn, id, lessonId) {
+    if (typeof window.__openLesson === "function") { window.__openLesson(lessonId); return; }
     player.textContent = "";
     const frame = document.createElement("iframe");
     frame.src = "https://www.youtube-nocookie.com/embed/" + id + "?rel=0";
@@ -484,6 +485,7 @@
       const fill = document.createElement("i"); bar.appendChild(fill);
       const note = document.createElement("div"); note.className = "cnote";
       card.append(h, d, bar, note);
+      const open = document.createElement("a"); open.className = "btn course-open"; open.href = "course.html#c-" + c.id; open.innerHTML = "<span>افتح الكورس</span>"; card.append(open);
       const ids = [];
       (lessons || []).filter(function (l) { return l.course_id === c.id; }).forEach(function (l) {
         const id = youtubeId(l.youtube_url);
