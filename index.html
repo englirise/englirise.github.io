@@ -214,11 +214,14 @@
         <section class="exam-area" id="student-exams" aria-labelledby="student-exams-title" hidden>
           <h4 id="student-exams-title">امتحانات صفك</h4>
           <p class="exam-muted" id="exam-list-note">اختر امتحانًا منشورًا لصفك وابدأ الحل.</p>
+          <label class="exam-notification-option"><input id="exam-notification-toggle" type="checkbox"> <span>نبّهني عند فتح امتحان قادم</span></label>
+          <p id="exam-notification-note" class="exam-muted exam-notification-note">يعمل التنبيه عند فتح المنصة فقط؛ لا ترسل المنصة إشعارات أثناء إغلاقها.</p>
           <div class="exam-grid" id="exam-list"></div>
           <div id="exam-player" hidden></div>
           <div class="exam-area" id="exam-results" hidden>
             <h5 id="exam-results-title">نتايجي</h5>
             <div id="exam-results-list" class="exam-grid"></div>
+            <section id="student-exam-insights" class="student-exam-insights" hidden aria-live="polite"></section>
           </div>
           <div class="exam-area top-board" id="top-board" hidden>
             <h5>أوائل الأسبوع</h5>
@@ -267,6 +270,8 @@
                 <label for="exam-closes-at">يغلق أمام الطلاب (اختياري، بالتوقيت المحلي)</label>
                 <input id="exam-closes-at" name="closes_at" type="datetime-local">
                 <small class="exam-muted">اترك الموعد فارغًا إذا أردت إتاحة الامتحان فور نشره دون موعد إغلاق.</small>
+                <label class="chk"><input id="exam-shuffle-questions" name="shuffle_questions" type="checkbox" checked> خلط ترتيب الأسئلة لكل طالب</label>
+                <label class="chk"><input id="exam-shuffle-options" name="shuffle_options" type="checkbox" checked> خلط ترتيب الاختيارات لكل طالب</label>
               </div>
               <label for="exam-duration">مدة الامتحان بالدقائق <span>(اختياري — لو اتحددت، الامتحان بيتسلّم تلقائيًا لما الوقت يخلص)</span></label>
               <input id="exam-duration" name="duration_minutes" type="number" min="1" max="600" step="1" placeholder="مثال: 30">
@@ -335,6 +340,7 @@
                   <input id="exam-bank-search" type="search" maxlength="100" placeholder="اكتب كلمة للبحث">
                 </div>
                 <button id="exam-bank-refresh" class="exam-text-button" type="button">تحديث بنك الأسئلة</button>
+                <button id="exam-bank-export" class="exam-text-button" type="button">تصدير بنك الأسئلة CSV</button>
                 <div id="exam-bank-list" class="exam-question-list" aria-live="polite"><p class="exam-muted">اختر مسودة امتحان لعرض أسئلة الصف المناسب.</p></div>
               </section>
             </div>

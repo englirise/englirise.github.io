@@ -521,6 +521,12 @@
   const examResults = document.getElementById("exam-results");
   const examResultsList = document.getElementById("exam-results-list");
   const examRefreshButton = document.getElementById("exam-refresh");
+  const examNotificationToggle = document.getElementById("exam-notification-toggle");
+  const examNotificationNote = document.getElementById("exam-notification-note");
+  const examBankExportButton = document.getElementById("exam-bank-export");
+  const examInsights = document.getElementById("student-exam-insights");
+  let examNotificationUserId = null;
+  let examOpenTimers = [];
   const examQuestionForm = document.getElementById("exam-question-form");
   const examOptionFields = document.getElementById("exam-option-fields");
   const examCorrectIndex = document.getElementById("exam-correct-index");
@@ -569,7 +575,7 @@
     const loading = mk("p", "exam-muted", t("جارٍ تحميل الامتحانات...", "Loading exams..."));
     examList.appendChild(loading);
     const { data: exams, error } = await client.from("exams")
-      .select("id, grade, title, description, position, opens_at, closes_at, duration_minutes")
+      .select("id, grade, title, description, position, opens_at, closes_at, duration_minutes, shuffle_questions, shuffle_options")
       .eq("published", true).eq("grade", studentGrade).order("position");
     examList.textContent = "";
     if (error) {
@@ -581,59 +587,81 @@
     const doneRes = await client.from("exam_results").select("exam_id, score, total");
     const doneByExam = {};
     ((doneRes && doneRes.data) || []).forEach(function (r) { doneByExam[r.exam_id] = r; });
+    examOpenTimers.forEach(window.clearTimeout); examOpenTimers = [];
     (exams || []).forEach(function (exam) {
       examTitleById[exam.id] = exam.title;
       const card = mk("article", "exam-card");
       card.appendChild(mk("h5", "", exam.title));
       if (exam.description) card.appendChild(mk("p", "", exam.description));
-      if (exam.closes_at) {
-        const locale = document.documentElement.lang === "en" ? "en-US" : "ar-EG";
-        card.appendChild(mk("p", "exam-muted exam-availability-note", t("متاح حتى: ", "Available until: ") + new Date(exam.closes_at).toLocaleString(locale)));
+      const locale = document.documentElement.lang === "en" ? "en-US" : "ar-EG";
+      const opensMs = exam.opens_at ? new Date(exam.opens_at).getTime() : 0;
+      const closesMs = exam.closes_at ? new Date(exam.closes_at).getTime() : 0;
+      const isUpcoming = opensMs > Date.now();
+      if (isUpcoming) {
+        const countdown = mk("p", "exam-muted exam-countdown", "");
+        card.appendChild(countdown);
+        let ticker = null;
+        const paintCountdown = function () {
+          const left = Math.max(0, opensMs - Date.now());
+          const totalSeconds = Math.ceil(left / 1000);
+          const days = Math.floor(totalSeconds / 86400), hours = Math.floor((totalSeconds % 86400) / 3600), mins = Math.floor((totalSeconds % 3600) / 60), secs = totalSeconds % 60;
+          countdown.textContent = left ? t("يفتح خلال: ", "Opens in: ") + (days ? days + t(" يوم ", "d ") : "") + hours + ":" + String(mins).padStart(2,"0") + ":" + String(secs).padStart(2,"0") : t("الامتحان مفتوح الآن", "The exam is open now");
+          if (!left && ticker) window.clearInterval(ticker);
+        };
+        paintCountdown(); ticker = window.setInterval(paintCountdown,1000); examOpenTimers.push(ticker);
+        const onExamOpen = function(){
+          const remaining=opensMs-Date.now();
+          if(remaining>0){examOpenTimers.push(window.setTimeout(onExamOpen,Math.min(remaining+300,2147480000)));return;}
+          window.clearInterval(ticker);
+          let opted=false; try { opted=localStorage.getItem("exam-open-notifications:"+examNotificationUserId)==="on"; } catch(e) {}
+          const noticeKey="exam-open-notified:"+examNotificationUserId+":"+exam.id+":"+opensMs;
+          let sent=false; try { sent=localStorage.getItem(noticeKey)==="1"; } catch(e) {}
+          if (opted && !sent && "Notification" in window && Notification.permission==="granted") {
+            try { const notice=new Notification(t("امتحان متاح الآن: ","Exam is open: ")+exam.title,{body:t("افتح المنصة لبدء المحاولة.","Open Englirise to start your attempt."),tag:noticeKey}); notice.onclick=function(){window.focus();notice.close();}; localStorage.setItem(noticeKey,"1"); } catch(e) {}
+          }
+          loadStudentExams(studentGrade);
+        };
+        examOpenTimers.push(window.setTimeout(onExamOpen,Math.min(Math.max(0,opensMs-Date.now()+300),2147480000)));
       }
+      if (exam.opens_at) card.appendChild(mk("p", "exam-muted exam-availability-note", t("يفتح: ", "Opens: ") + new Date(exam.opens_at).toLocaleString(locale)));
+      if (exam.closes_at) card.appendChild(mk("p", "exam-muted exam-availability-note", t("متاح حتى: ", "Available until: ") + new Date(exam.closes_at).toLocaleString(locale)));
       if (exam.duration_minutes) {
         card.appendChild(mk("p", "exam-muted exam-availability-note", t("المدة: ", "Duration: ") + exam.duration_minutes + t(" دقيقة — بيتسلّم تلقائيًا لما الوقت يخلص", " min, auto-submitted when time runs out")));
       }
       const done = doneByExam[exam.id];
       if (done) {
         card.appendChild(mk("p", "exam-muted", t("سلّمت هذا الامتحان. درجتك: ", "You already submitted this exam. Score: ") + done.score + " / " + done.total));
-      } else {
+      } else if (!isUpcoming && (!closesMs || closesMs > Date.now())) {
         const start = mk("button", "btn", t("ابدأ الامتحان", "Start exam"));
         start.type = "button";
         start.addEventListener("click", function () { startExam(exam); });
         card.appendChild(start);
-      }
+      } else if (!isUpcoming) card.appendChild(mk("p", "exam-muted", t("انتهى وقت إتاحة الامتحان.", "This exam is no longer available.")));
       examList.appendChild(card);
     });
     if (!exams || !exams.length) examList.appendChild(mk("p", "exam-muted", t("لا توجد امتحانات منشورة لصفك حاليًا.", "There are no published exams for your grade yet.")));
     await loadExamResults();
+    loadStudentExamInsights();
     loadAchievements();
     loadTopBoard();
   }
 
-    // Exam versions: each student sees the questions in their own stable order (seeded by user id + exam id).
-  async function examVersionOrder(list, examId) {
-    try {
-      const sess = await client.auth.getSession();
-      const uid = sess && sess.data && sess.data.session ? sess.data.session.user.id : "";
-      if (!uid) return list;
-      let seed = 2166136261;
-      const key = uid + ":" + examId;
-      for (let i = 0; i < key.length; i++) { seed ^= key.charCodeAt(i); seed = Math.imul(seed, 16777619) >>> 0; }
-      const rnd = function () { seed += 0x6D2B79F5; let t = seed; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-      const a = list.slice();
-      for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const tmp = a[i]; a[i] = a[j]; a[j] = tmp; }
-      return a;
-    } catch (e) { return list; }
-  }
-
-async function startExam(exam) {
+    async function startExam(exam) {
     examPlayer.hidden = false;
     examPlayer.textContent = "";
     examList.hidden = true;
     const loading = mk("p", "exam-muted", t("جارٍ تحميل الأسئلة...", "Loading questions..."));
     examPlayer.appendChild(loading);
+    const startResponse = await client.rpc("start_exam_attempt", { p_exam_id: exam.id });
+    const attempt = startResponse && Array.isArray(startResponse.data) ? startResponse.data[0] : startResponse.data;
+    if (startResponse.error || !attempt) {
+      examPlayer.textContent = "";
+      examPlayer.appendChild(mk("p", "exam-muted exam-result-load-error", t("تعذر بدء المحاولة: ", "Could not start the attempt: ") + (startResponse.error && startResponse.error.message || "unknown error")));
+      examPlayer.appendChild(admBtn(t("رجوع للامتحانات", "Back to exams"), "", function () { examPlayer.hidden=true; examList.hidden=false; loadStudentExams(studentGrade); }));
+      return;
+    }
     const { data: questions, error } = await client.from("exam_questions")
-      .select("id, position, question, options")
+      .select("id, position, question, options, unit")
       .eq("exam_id", exam.id).order("position");
     examPlayer.textContent = "";
     if (error || !questions || !questions.length) {
@@ -641,7 +669,14 @@ async function startExam(exam) {
       examPlayer.appendChild(admBtn(t("رجوع للامتحانات", "Back to exams"), "", function () { examPlayer.hidden = true; examList.hidden = false; }));
       return;
     }
-    const safeQuestions = await examVersionOrder(questions.filter(function (q) { return Array.isArray(q.options) && q.options.length >= 2; }), exam.id);
+    let safeQuestions = questions.filter(function (q) { return Array.isArray(q.options) && q.options.length >= 2; });
+    const attemptSeed = String(attempt.attempt_id || "") + ":" + exam.id;
+    if (attempt.shuffle_questions) safeQuestions = seededShuffle(safeQuestions, attemptSeed);
+    safeQuestions = safeQuestions.map(function (q) {
+      let displayOptions = q.options.map(function (text, originalIndex) { return { text: text, originalIndex: originalIndex }; });
+      if (attempt.shuffle_options) displayOptions = seededShuffle(displayOptions, attemptSeed + ":" + q.id);
+      return Object.assign({}, q, { displayOptions: displayOptions });
+    });
     if (safeQuestions.length !== questions.length) {
       examPlayer.appendChild(mk("p", "exam-muted", t("بعض الأسئلة غير مكتملة. أبلغ المدرس قبل بدء الامتحان.", "Some questions are incomplete. Please contact your teacher before taking this exam.")));
       examPlayer.appendChild(admBtn(t("رجوع للامتحانات", "Back to exams"), "", function () { examPlayer.hidden = true; examList.hidden = false; }));
@@ -651,24 +686,18 @@ async function startExam(exam) {
     form.className = "exam-form";
     form.appendChild(mk("h5", "", exam.title));
     form.appendChild(mk("p", "exam-progress", t("عدد الأسئلة: ", "Questions: ") + safeQuestions.length));
-    let autoSubmit = false;
-    if (exam.duration_minutes) {
+    let autoSubmit = false, submissionStarted = false, examTimer = null;
+    if (attempt.expires_at) {
       const timerEl = mk("p", "exam-timer", "");
       form.appendChild(timerEl);
-      let left = Number(exam.duration_minutes) * 60;
+      const deadline = new Date(attempt.expires_at).getTime();
       const paintTimer = function () {
-        if (left < 0) return;
+        const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
         timerEl.textContent = t("الوقت المتبقي: ", "Time left: ") + Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0");
-        if (left === 0) {
-          window.clearInterval(examTimer);
-          autoSubmit = true;
-          form.dispatchEvent(new Event("submit", { cancelable: true }));
-        }
-        left -= 1;
+        if (left === 0 && !submissionStarted) { window.clearInterval(examTimer); autoSubmit = true; form.dispatchEvent(new Event("submit", { cancelable: true })); }
       };
-      const examTimer = window.setInterval(paintTimer, 1000);
-      paintTimer();
-      form.addEventListener("submit", function () { window.clearInterval(examTimer); });
+      examTimer = window.setInterval(paintTimer, 500); paintTimer();
+      form.addEventListener("submit", function () { if (examTimer) window.clearInterval(examTimer); });
     }
     safeQuestions.forEach(function (q, index) {
       const field = document.createElement("fieldset");
@@ -676,11 +705,11 @@ async function startExam(exam) {
       const legend = document.createElement("legend");
       legend.textContent = (index + 1) + ". " + q.question;
       field.appendChild(legend);
-      q.options.forEach(function (option, choiceIndex) {
+      q.displayOptions.forEach(function (choice, choiceIndex) {
         const label = mk("label", "exam-choice");
         const radio = document.createElement("input");
         radio.type = "radio"; radio.name = "question-" + q.id; radio.value = String(choiceIndex); radio.required = true;
-        label.append(radio, mk("span", "", String(option)));
+        label.append(radio, mk("span", "", String(choice.text)));
         field.appendChild(label);
       });
       form.appendChild(field);
@@ -695,12 +724,14 @@ async function startExam(exam) {
     form.appendChild(status);
     form.addEventListener("submit", async function (event) {
       event.preventDefault();
-      if (!autoSubmit && !form.reportValidity()) return;
+      if (submissionStarted || (!autoSubmit && !form.reportValidity())) return;
+      submissionStarted = true;
       submit.disabled = true;
       status.textContent = t("جارٍ تصحيح إجاباتك وحفظ النتيجة...", "Grading your answers and saving the result...");
       const answers = safeQuestions.map(function (q) {
         const selected = form.querySelector('input[name="question-' + q.id + '"]:checked');
-        return { question_id: q.id, selected_index: selected ? Number(selected.value) : -1 };
+        const selectedChoice = selected ? q.displayOptions[Number(selected.value)] : null;
+        return { question_id: q.id, selected_index: selectedChoice ? selectedChoice.originalIndex : -1 };
       });
       const { data, error } = await client.rpc("submit_exam", { p_exam_id: exam.id, p_answers: answers });
       if (error) {
@@ -709,6 +740,7 @@ async function startExam(exam) {
           status.classList.add("error");
           return;
         }
+        submissionStarted = false;
         submit.disabled = false;
         status.textContent = t("تعذر تسليم الامتحان: ", "Could not submit the exam: ") + error.message;
         status.classList.add("error");
@@ -719,14 +751,14 @@ async function startExam(exam) {
         status.textContent = t("تم التسليم، لكن تعذر عرض النتيجة الآن.", "Submitted, but the result could not be displayed yet.");
         return;
       }
-      let logged = false;
-      try { const rec = await client.rpc("record_exam_answers", { p_exam_id: exam.id, p_answers: answers }); logged = !rec.error; } catch (logError) {}
+      const logged = true; // submit_exam records answers atomically with the result.
       const output = mk("div", "exam-result");
       renderScoreCard(output, result);
       form.replaceWith(output);
       if (logged) await showExamReview(output, exam, result);
       await showExamAnalysis(output, exam);
       await loadExamResults();
+      await loadStudentExamInsights();
     });
     examPlayer.appendChild(form);
   }
@@ -890,6 +922,29 @@ async function startExam(exam) {
     });
     if (!data || !data.length) list.appendChild(mk("li", "exam-muted", t("لسه مفيش نتائج الأسبوع ده.", "No results this week yet.")));
     box.hidden = false;
+  }
+
+  async function loadStudentExamInsights() {
+    if (!examInsights) return;
+    const { data, error } = await client.rpc("student_exam_analytics");
+    examInsights.textContent = "";
+    if (error || !data) { examInsights.hidden = true; return; }
+    examInsights.hidden = false;
+    examInsights.appendChild(mk("h5", "", t("مقارنة نتائجك وتحليل مستواك", "Your score history and performance insights")));
+    const history = Array.isArray(data.history) ? data.history : [];
+    if (history.length) {
+      examInsights.appendChild(mk("h6", "", t("نتائجك السابقة", "Previous results")));
+      history.forEach(function (row) {
+        const line = mk("div", "student-insight-row");
+        const pct = Number(row.percent) || 0;
+        line.append(mk("span", "", row.title + " · " + new Date(row.created_at).toLocaleDateString(document.documentElement.lang === "en" ? "en" : "ar-EG")), mk("strong", "", row.score + "/" + row.total + " · " + pct + "%"));
+        const bar = mk("div", "student-insight-bar"), fill = mk("span", ""); fill.style.width = Math.max(0,Math.min(100,pct)) + "%"; bar.appendChild(fill); line.appendChild(bar); examInsights.appendChild(line);
+      });
+    } else examInsights.appendChild(mk("p", "exam-muted", t("ستظهر المقارنة بعد تسليم أول امتحان.", "Your comparison will appear after your first submitted exam.")));
+    const units = Array.isArray(data.units) ? data.units : [];
+    if (units.length) { examInsights.appendChild(mk("h6", "", t("الدقة حسب الوحدة", "Accuracy by unit"))); units.forEach(function (u) { examInsights.appendChild(mk("p", "exam-muted", (Number(u.unit) ? t("الوحدة ","Unit ")+u.unit : t("بدون وحدة","Unassigned unit")) + ": " + u.correct + "/" + u.attempted + " · " + u.percent + "%")); }); }
+    const missed = Array.isArray(data.missed_questions) ? data.missed_questions : [];
+    if (missed.length) { examInsights.appendChild(mk("h6", "", t("أسئلة تحتاج مراجعة", "Questions to review"))); missed.forEach(function (q) { examInsights.appendChild(mk("p", "exam-muted", q.question + " · " + t("أخطاء: ","Misses: ") + q.wrong_count)); }); }
   }
 
   async function loadExamResults() {
@@ -1065,14 +1120,18 @@ async function startExam(exam) {
     const durLabel = mk("label", "", t("المدة بالدقائق (اختياري)", "Duration in minutes (optional)"));
     const durInput = document.createElement("input"); durInput.type = "number"; durInput.min = "1"; durInput.max = "600"; durInput.step = "1";
     durInput.value = exam.duration_minutes || ""; durInput.setAttribute("aria-label", durLabel.textContent);
-    schedule.append(scheduleTitle, opensLabel, opens, closesLabel, closes, durLabel, durInput, scheduleSave);
+    const shuffleQLabel = mk("label", "chk", t("خلط ترتيب الأسئلة", "Shuffle question order"));
+    const shuffleQ = document.createElement("input"); shuffleQ.type = "checkbox"; shuffleQ.checked = exam.shuffle_questions !== false; shuffleQLabel.prepend(shuffleQ);
+    const shuffleOLabel = mk("label", "chk", t("خلط الاختيارات", "Shuffle answer choices"));
+    const shuffleO = document.createElement("input"); shuffleO.type = "checkbox"; shuffleO.checked = exam.shuffle_options !== false; shuffleOLabel.prepend(shuffleO);
+    schedule.append(scheduleTitle, opensLabel, opens, closesLabel, closes, durLabel, durInput, shuffleQLabel, shuffleOLabel, scheduleSave);
     schedule.addEventListener("submit", async function (event) {
       event.preventDefault();
       const opensAt = localInputToIso(opens.value), closesAt = localInputToIso(closes.value);
       if (opens.value && !opensAt || closes.value && !closesAt) return admSay(t("صيغة موعد الفتح أو الإغلاق غير صحيحة.", "The opening or closing date/time is invalid."), "error");
       if (opensAt && closesAt && new Date(closesAt) <= new Date(opensAt)) return admSay(t("موعد الإغلاق يجب أن يكون بعد موعد الفتح.", "The closing time must be later than the opening time."), "error");
       scheduleSave.disabled = true;
-      const { error } = await client.from("exams").update({ opens_at: opensAt, closes_at: closesAt, duration_minutes: durInput.value ? Number(durInput.value) : null }).eq("id", exam.id);
+      const { error } = await client.from("exams").update({ opens_at: opensAt, closes_at: closesAt, duration_minutes: durInput.value ? Number(durInput.value) : null, shuffle_questions: shuffleQ.checked, shuffle_options: shuffleO.checked }).eq("id", exam.id);
       scheduleSave.disabled = false;
       if (error) return admSay(t("تعذر حفظ الموعد: ", "Could not save schedule: ") + error.message, "error");
       admSay(t("تم حفظ موعد الامتحان.", "Exam schedule saved."), "success");
@@ -1292,6 +1351,7 @@ async function startExam(exam) {
     }
   }
   document.getElementById("exam-bank-refresh").addEventListener("click", loadBankQuestions);
+  if (examBankExportButton) examBankExportButton.addEventListener("click", exportQuestionBankCsv);
   [examBankUnit, examBankDifficulty].forEach(function (select) { select.addEventListener("change", function () { adminBankPage = 0; loadBankQuestions(); }); });
   examBankSearch.addEventListener("input", function () { adminBankPage = 0; window.clearTimeout(examBankSearch._timer); examBankSearch._timer = window.setTimeout(loadBankQuestions, 180); });
 
@@ -1301,7 +1361,7 @@ async function startExam(exam) {
     examAdminList.textContent = "";
     examAdminList.appendChild(mk("p", "exam-muted", t("جارٍ تحميل الامتحانات...", "Loading exams...")));
     const results = await Promise.all([
-      client.from("exams").select("id, grade, title, published, position, opens_at, closes_at, description, duration_minutes").order("grade").order("position"),
+      client.from("exams").select("id, grade, title, published, position, opens_at, closes_at, description, duration_minutes, shuffle_questions, shuffle_options").order("grade").order("position"),
       client.from("exam_questions").select("id, exam_id"),
       client.from("exam_answers").select("question_id")
     ]);
@@ -1360,6 +1420,23 @@ async function startExam(exam) {
       examResultsFilter.appendChild(option);
     });
     examResultsFilter.value = adminExamRecords.some(function (exam) { return exam.id === previous; }) ? previous : "";
+  }
+
+  async function exportQuestionBankCsv() {
+    if (!examBankExportButton) return;
+    examBankExportButton.disabled = true;
+    try {
+      const rows = [["grade","unit","difficulty","question","option1","option2","option3","option4","option5","option6","option7","option8","correct_index","explanation"]];
+      for (let from=0; ; from+=500) {
+        let query=client.from("exam_question_bank").select("grade,unit,difficulty,question,options,correct_index,explanation").order("created_at",{ascending:true}).range(from,from+499);
+        const {data,error}=await query; if(error) throw error;
+        (data||[]).forEach(function(q){ const opts=Array.isArray(q.options)?q.options:[]; const row=[q.grade,q.unit||"",q.difficulty||"",q.question]; for(let i=0;i<8;i++) row.push(opts[i]||""); row.push(Number(q.correct_index)+1,q.explanation||""); rows.push(row); });
+        if(!data||data.length<500) break;
+      }
+      downloadCsv(rows,"englirise-question-bank");
+      admSay(t("تم تصدير بنك الأسئلة بصيغة CSV.","Question bank exported as CSV."),"success");
+    } catch(error) { admSay(t("تعذر تصدير بنك الأسئلة: ","Could not export question bank: ")+error.message,"error"); }
+    finally { examBankExportButton.disabled=false; }
   }
 
   function csvCell(value) {
@@ -1644,7 +1721,8 @@ async function startExam(exam) {
       grade: values.get("grade"), title: String(values.get("title")).trim(),
       description: String(values.get("description") || "").trim(),
       published: false, position: Math.floor(Date.now() / 1000), opens_at: opensAt, closes_at: closesAt,
-      duration_minutes: values.get("duration_minutes") ? Number(values.get("duration_minutes")) : null
+      duration_minutes: values.get("duration_minutes") ? Number(values.get("duration_minutes")) : null,
+      shuffle_questions: form.elements.shuffle_questions.checked, shuffle_options: form.elements.shuffle_options.checked
     }).select("id").single();
     submit.disabled = false;
     if (error) return admSay(t("تعذر إنشاء الامتحان: ", "Could not create exam: ") + error.message, "error");
@@ -3180,6 +3258,18 @@ async function startExam(exam) {
 
     const admin = await isAdminAccount(user);
     setDailyReminderAccount(user.id);
+    examNotificationUserId = user.id;
+    if (examNotificationToggle) {
+      let opted=false; try { opted=localStorage.getItem("exam-open-notifications:"+user.id)==="on"; } catch(e) {}
+      examNotificationToggle.checked=Boolean(opted && "Notification" in window && Notification.permission==="granted");
+      examNotificationToggle.onchange=async function(){
+        if(!this.checked){try{localStorage.setItem("exam-open-notifications:"+user.id,"off");}catch(e){} return;}
+        if(!("Notification" in window)){this.checked=false; if(examNotificationNote)examNotificationNote.textContent=t("المتصفح لا يدعم الإشعارات.","This browser does not support notifications.");return;}
+        const permission=Notification.permission==="granted"?"granted":await Notification.requestPermission();
+        if(permission!=="granted"){this.checked=false;return;}
+        try{localStorage.setItem("exam-open-notifications:"+user.id,"on");}catch(e){}
+      };
+    }
     loginForm.hidden = true;
     signupForm.hidden = true;
     document.querySelector(".auth-tabs").hidden = true;

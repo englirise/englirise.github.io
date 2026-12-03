@@ -180,6 +180,19 @@ var CONFIG = {
   arToEn["تذكير يومي بالدروس المتأخرة"] = "Daily overdue reminder";
   arToEn["يظهر إشعار مرة واحدة يوميًا عند فتح المنصة إذا كانت لديك دروس متأخرة، ولا يعمل أثناء إغلاقها."] = "Shows once a day when you open the site if lessons are overdue; it won't notify you while the site is closed.";
   arToEn["الإشعارات محظورة في المتصفح. اسمح بها من إعدادات الموقع ثم حاول مرة أخرى."] = "Notifications are blocked in your browser. Allow them in site settings, then try again.";
+  Object.assign(arToEn, {
+    "نبّهني عند فتح امتحان قادم":"Notify me when an upcoming exam opens",
+    "يعمل التنبيه عند فتح المنصة فقط؛ لا ترسل المنصة إشعارات أثناء إغلاقها.":"Notifications are checked only while the site is open; no alerts are sent while it is closed.",
+    "الامتحان مفتوح الآن":"The exam is open now","امتحان متاح الآن: ":"Exam is open: ","افتح المنصة لبدء المحاولة.":"Open Englirise to start your attempt.",
+    "يفتح خلال: ":"Opens in: "," يوم ":"d ","يفتح: ":"Opens: ",
+    "انتهى وقت إتاحة الامتحان.":"This exam is no longer available.","المتصفح لا يدعم الإشعارات.":"This browser does not support notifications.",
+    "مقارنة نتائجك وتحليل مستواك":"Your score history and performance insights","نتائجك السابقة":"Previous results",
+    "ستظهر المقارنة بعد تسليم أول امتحان.":"Your comparison will appear after your first submitted exam.",
+    "الدقة حسب الوحدة":"Accuracy by unit","أسئلة تحتاج مراجعة":"Questions to review","بدون وحدة":"Unassigned unit",
+    "أخطاء: ":"Misses: ","خلط ترتيب الأسئلة":"Shuffle question order","خلط الاختيارات":"Shuffle answer choices",
+    "تصدير بنك الأسئلة CSV":"Export question bank CSV","تم تصدير بنك الأسئلة بصيغة CSV.":"Question bank exported as CSV.",
+    "تعذر تصدير بنك الأسئلة: ":"Could not export question bank: "
+  });
   var enToAr = {};
   Object.keys(arToEn).forEach(function (key) { enToAr[arToEn[key]] = key; });
   function translatePage(lang) {
