@@ -38,7 +38,7 @@
     if (sg === "general" || GRADES.some(function (g) { return g[0] === sg; })) state.grade = sg;
     if (TABS.some(function (t) { return t[0] === st; })) state.tab = st;
   } catch (e) {}
-  var applying = false, countsDone = false, built = false;
+  var applying = false, countsDone = false, built = false, lockedGrade = null;
 
   function gradeName(v) { for (var i = 0; i < GRADES.length; i++) if (GRADES[i][0] === v) return GRADES[i][1]; return ""; }
   function panel() { return document.getElementById("admin-panel"); }
@@ -258,6 +258,8 @@
         ctx.appendChild(document.createTextNode(" — كل الأدوات اللي تحت خاصة بالصف ده بس"));
       }
       if (stabs) stabs.style.display = general ? "none" : "";
+      var gt = p.querySelector(".ag-gtabs");
+      if (gt) gt.style.display = lockedGrade ? "none" : "";
 
       Array.prototype.forEach.call(p.querySelectorAll("select"), function (sel) {
         if (isGradePicker(sel)) {
@@ -272,6 +274,13 @@
       applying = false;
     }
   }
+
+  window.__agLockGrade = function (g) {
+    if (!GRADES.some(function (x) { return x[0] === g; })) return;
+    lockedGrade = g;
+    state.grade = g;
+    apply();
+  };
 
   var timer = null;
   function scheduleApply() {
