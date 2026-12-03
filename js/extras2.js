@@ -6,7 +6,7 @@ function card(title){var c=h("div",{class:"my-courses"});c.appendChild(h("h4",{t
 function btn(t,f){var b=h("button",{type:"button",class:"btn",text:t});b.addEventListener("click",f);b.style.margin="4px";return b;}
 function inp(ph){var i=h("input",{placeholder:ph,type:"text",dir:"ltr"});i.style.cssText="width:100%;margin:4px 0;padding:8px;border-radius:8px";return i;}
 function ta(ph,max){var i=h("textarea",{placeholder:ph,maxlength:String(max)});i.style.cssText="width:100%;min-height:90px;border-radius:8px;padding:8px;margin:4px 0";return i;}
-function msg(el,t,bad){el.textContent=t;el.style.color=bad?"#ff8a8a":"#8FD6A0";}
+function msg(el,t,bad){el.textContent=t;el.style.color=bad?"#ff8a8a":"#8FD6A0";try{document.dispatchEvent(new CustomEvent("ag-status",{detail:{text:el.textContent,bad:!!bad,el:el}}));}catch(e){}}
 function speak(t){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.9;speechSynthesis.speak(u);}catch(e){}}
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
 function start(){
