@@ -33,3 +33,6 @@
     });
   });
 })();
+(function(){async function mark(){var g="";try{if(window.__sb){var s=await window.__sb.auth.getSession();var u=s&&s.data&&s.data.session&&s.data.session.user;if(u){var p=await window.__sb.from('profiles').select('grade').eq('id',u.id).maybeSingle();g=(p&&p.data&&p.data.grade)||'';}}}catch(e){}
+                                  Array.prototype.forEach.call(document.querySelectorAll('#courses .go-grade'),function(a){var c=a.closest('.course');if(!c)return;var mine=!!g&&a.getAttribute('data-grade')===g;c.classList.toggle('mine',mine);var b=c.querySelector('.mine-badge');if(mine&&!b){b=document.createElement('span');b.className='mine-badge';b.textContent='صفّك';c.insertBefore(b,c.firstChild);}if(!mine&&b)b.remove();var sp=a.querySelector('span');if(sp){if(!a.hasAttribute('data-orig'))a.setAttribute('data-orig',sp.textContent);sp.textContent=mine?'افتح كورسي':a.getAttribute('data-orig');}if(mine)a.setAttribute('href','course.html?grade='+g);});}
+            mark();if(window.__sb)window.__sb.auth.onAuthStateChange(function(){setTimeout(mark,0);});})();
