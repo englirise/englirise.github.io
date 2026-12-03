@@ -5,7 +5,7 @@ function h(t,a,k){var e=document.createElement(t);a=a||{};for(var x in a){if(x==
 function card(title){var c=h("div",{class:"my-courses"});c.appendChild(h("h4",{text:title}));return c;}
 function btn(t,f){var b=h("button",{type:"button",class:"btn",text:t});b.addEventListener("click",f);return b;}
 function inp(ph,type){var i=h("input",{placeholder:ph,type:type||"text"});i.style.cssText="width:100%;margin:4px 0;padding:8px;border-radius:8px";return i;}
-function msg(el,t,bad){el.textContent=t;el.style.color=bad?"#ff8a8a":"#8FD6A0";}
+function msg(el,t,bad){el.textContent=t;el.style.color=bad?"#ff8a8a":"#8FD6A0";try{document.dispatchEvent(new CustomEvent("ag-status",{detail:{text:el.textContent,bad:!!bad,el:el}}));}catch(e){}}
 function bar(label,v,max){var w=max?Math.round(v*100/max):0;var r=h("div");r.style.cssText="display:flex;align-items:center;gap:8px;margin:4px 0;font-size:.9rem";var l=h("span",{text:label});l.style.cssText="flex:0 0 40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap";var b=h("div");b.style.cssText="flex:1;background:#1d2d40;border-radius:6px;height:12px";var f=h("div");f.style.cssText="background:#F5B72E;height:12px;border-radius:6px;width:"+w+"%";b.appendChild(f);r.appendChild(l);r.appendChild(b);r.appendChild(h("span",{text:String(v)}));return r;}
 function start(){
  var dash=document.getElementById("student-dashboard");
