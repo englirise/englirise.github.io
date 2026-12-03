@@ -623,4 +623,4 @@ body:has(#pwa-tip.show) #wa-float{bottom:calc(env(safe-area-inset-bottom,0px) + 
 /* student tools live inside the course page (course.html) */
 #my-courses #weekly-plan,#my-courses #student-exams,#my-courses #class-board,#my-courses #placement-card,#my-courses #daily-card,#my-courses #assign-card,#my-courses #live-card,#my-courses #ach-card,#my-courses #lesson-player,#my-courses #lesson-done,#my-courses #courses-list .lesson-btn,#my-courses #courses-list .cprog,#my-courses #courses-list .cnote{display:none!important}
 .course-open{margin-top:10px}
-#student-auth>[id^="extras"][data-mode="student"]{display:none!important}
+#student-auth>[id^="extras"][data-mode^="student"]{display:none!important}
