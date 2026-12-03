@@ -8,6 +8,7 @@
 <title>كورساتي | Englirise</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="css/styles.css">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -23,6 +24,17 @@
 :root[data-theme="light"] .prog-bar{background:#D7E5EE}
 :root[data-theme="light"] .pair-cover{background:linear-gradient(135deg,#BEE3EE,#EAF4F9)}
 :root[data-theme="light"] .pair-units{color:#0B1A28}
+
+.ctabs{position:sticky;top:0;z-index:20;display:flex;gap:4px;overflow-x:auto;background:var(--bg);border-bottom:1px solid var(--line);margin:14px -4px 16px;padding:0 4px;scrollbar-width:none}
+.ctabs::-webkit-scrollbar{display:none}
+.ctab{flex:none;padding:12px 14px;font:inherit;font-size:.95rem;color:var(--muted);background:none;border:0;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+.ctab[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent);font-weight:700}
+.cpane[hidden]{display:none}
+.cpane>*{margin-inline:0}
+.pane-empty{color:var(--muted);padding:24px 0;text-align:center}
+.pane-empty[hidden]{display:none}
+.cont-btn{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 14px;padding:12px 16px;border-radius:12px;background:var(--accent);color:#221a06;font-weight:700;text-decoration:none}
+.cpane .ach-card,.cpane .exam-area,.cpane .weekly-plan{max-width:none}
 .themebtn{background:none;border:1px solid var(--line);border-radius:8px;color:var(--text);font:inherit;font-size:.95rem;cursor:pointer;padding:4px 10px}
 .new-badge{display:inline-block;background:var(--accent);color:#221a06;font-size:.72rem;font-weight:700;border-radius:99px;padding:0 8px;margin-inline-start:8px;vertical-align:middle}
 .resume-note{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:0 0 16px;font-size:.95rem}
@@ -138,8 +150,493 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
   </div>
 </header>
 <main id="app" aria-live="polite">جاري التحميل…</main>
+<div id="hub-host" hidden>
+<dialog id="exam-preview-dialog" class="exam-preview-dialog" aria-labelledby="exam-preview-title">
+  <div class="exam-preview-shell">
+    <div class="exam-preview-heading"><div><span class="eyebrow">STUDENT VIEW</span><h2 id="exam-preview-title">معاينة الطالب</h2><p id="exam-preview-note" class="exam-muted">هذه معاينة فقط؛ لن تُحفظ الإجابات ولن تظهر مفاتيح الإجابة.</p></div><button id="exam-preview-close" class="exam-preview-close" type="button" aria-label="إغلاق المعاينة">×</button></div>
+    <div id="exam-preview-body" class="exam-preview-body"></div>
+  </div>
+</dialog>
+<section id="student-hub" class="student-hub">
+  <div class="wrap">
+    <div class="hub-heading">
+      <span class="eyebrow">ENGLIRISE LEARNING PLATFORM</span>
+      <h2>بوابة الطالب</h2>
+    </div>
+    <div class="auth-panel" id="student-auth">
+      <div class="auth-copy">
+        <span class="eyebrow">STUDENT AREA</span>
+        <h3>منطقة دخول الطالب</h3>
+        <p>أنشئ حسابك أو سجّل دخولك لمتابعة ملفك الدراسي.</p>
+      </div>
+      <div class="auth-box">
+        <div class="auth-tabs" role="tablist" aria-label="Student access">
+          <button type="button" class="auth-tab active" id="show-login" role="tab" aria-selected="true">تسجيل الدخول</button>
+          <button type="button" class="auth-tab" id="show-signup" role="tab" aria-selected="false">حساب جديد</button>
+        </div>
+        <form id="login-form" class="auth-form">
+          <label for="login-phone">رقم الموبايل</label> <input id="login-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" required placeholder="01xxxxxxxxx">
+          <label for="login-password">كلمة المرور</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" minlength="8" required placeholder="8 أحرف على الأقل">
+          <button class="btn auth-submit" type="submit"><span>دخول</span></button>
+          <button class="text-action" id="forgot-password" type="button">نسيت كلمة المرور؟</button>
+        </form>
+        <form id="signup-form" class="auth-form" hidden>
+          <div class="prog" aria-hidden="true"><i id="prog-bar"></i></div><p class="step-note" id="step-note">الخطوة 1 من 2</p><div id="su1"><label for="signup-name">الاسم بالكامل</label>
+          <input id="signup-name" name="full_name" type="text" autocomplete="name" maxlength="80" required placeholder="اسم الطالب">
+          <label for="signup-grade">الصف الدراسي</label>
+          <select id="signup-grade" name="grade" required>
+            <option value="">اختر الصف</option>
+            <option value="grade10">أولى ثانوي</option>
+            <option value="grade11">تانية ثانوي</option>
+            <option value="grade12">تالتة ثانوي</option>
+          </select>
+          <button class="btn" type="button" id="su-next"><span>التالي</span></button></div><div id="su2" hidden><label for="signup-phone">رقم الموبايل</label> <input id="signup-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" required placeholder="01xxxxxxxxx">
+          <label for="signup-password">كلمة المرور</label>
+          <input id="signup-password" name="password" type="password" autocomplete="new-password" minlength="8" required placeholder="8 أحرف على الأقل">
+          <button class="btn btn-outline" type="button" id="su-back"><span>رجوع</span></button> <button class="btn auth-submit" type="submit"><span>إنشاء الحساب</span></button></div>
+        </form>
+        <form id="recovery-form" class="auth-form" hidden>
+          <label for="recovery-password">كلمة المرور الجديدة</label>
+          <input id="recovery-password" name="password" type="password" autocomplete="new-password" minlength="8" required placeholder="8 أحرف على الأقل">
+          <button class="btn auth-submit" type="submit"><span>حفظ كلمة المرور</span></button>
+        </form>
+        <p class="auth-message" id="auth-message" role="status" aria-live="polite"></p>
+      </div>
+      <div class="student-dashboard" id="student-dashboard" hidden>
+        <div>
+          <span class="eyebrow">MY LEARNING SPACE</span>
+          <h3 id="student-welcome">أهلًا بك</h3>
+          <p id="student-details">حسابك جاهز.</p>
+        </div>
+        <button class="btn" id="signout-button" type="button"><span>تسجيل الخروج</span></button>
+      </div>
+      <div class="my-courses" id="my-courses" hidden>
+        <h4>كورساتي</h4>
+        <div class="overall" id="overall" hidden></div>
+        <div class="ach-card" id="ach-card" hidden>
+          <div class="ach-streak"><span id="ach-streak-num">0</span> <span>يوم متتالي مذاكرة</span></div>
+          <p class="exam-muted" id="ach-streak-note"></p>
+          <div class="ach-cal" id="ach-cal" aria-hidden="true"></div>
+          <div class="ach-badges" id="ach-badges"></div>
+        </div>
+        <div class="lesson-player" id="lesson-player" hidden></div>
+        <button class="btn" id="lesson-done" type="button" hidden><span></span></button>
+        <div class="ach-card" id="placement-card" hidden>
+          <h5>اختبار تحديد المستوى 🎯</h5>
+          <p class="exam-muted" id="placement-note">جاوب على شوية أسئلة سريعة ونعرف أنسب مستوى تبدأ منه.</p>
+          <button class="btn" type="button" id="placement-start"><span>ابدأ الاختبار</span></button>
+          <div id="placement-body"></div>
+        </div>
+        <div class="ach-card" id="daily-card" hidden>
+          <h5>تحدي النهاردة ⚡</h5>
+          <div id="daily-body"><p class="exam-muted">جارٍ التحميل...</p></div>
+        </div>
+        <div class="exam-area top-board" id="class-board" hidden>
+          <h5>لوحة شرف الصف 🏆</h5>
+          <ol id="class-board-list" class="top-board-list"></ol>
+          <label class="top-board-opt"><input type="checkbox" id="class-board-optin"> <span>ظهّر اسمي في لوحة الشرف</span></label>
+        </div>
+        <div class="ach-card" id="assign-card" hidden>
+          <h5>الواجبات 📝</h5>
+          <div id="assign-body"></div>
+        </div>
+        <div class="ach-card" id="live-card" hidden>
+          <h5>الحصص اللايف 📡</h5>
+          <p class="exam-muted" id="live-countdown"></p>
+          <div id="live-body"></div>
+        </div>
+        <div id="courses-list"></div>
+        <section class="weekly-plan" id="weekly-plan" aria-labelledby="weekly-plan-title" hidden>
+          <div class="weekly-plan-heading">
+            <span class="weekly-plan-icon" aria-hidden="true">✓</span>
+            <div class="weekly-plan-heading-copy">
+              <h4 id="weekly-plan-title">خطتك الأسبوعية</h4>
+              <p class="weekly-plan-note" id="weekly-plan-note">تابع دروس الأسبوع وابدأ بالمهام المتأخرة أولًا.</p>
+            </div>
+          </div>
+          <div class="weekly-continue" id="weekly-continue" hidden>
+            <span class="weekly-continue-icon" aria-hidden="true">▶</span>
+            <div class="weekly-continue-copy" role="status" aria-live="polite" aria-atomic="true">
+              <strong>كمّل من هنا</strong>
+              <p id="weekly-continue-note"></p>
+              <p class="weekly-continue-lesson">درسك الجاي: <b id="weekly-continue-lesson"></b></p>
+            </div>
+            <button class="btn btn-outline weekly-continue-action" id="weekly-continue-action" type="button"><span>افتح الدرس</span></button>
+          </div>
+          <label class="weekly-haptics-option" id="weekly-haptics-option" hidden>
+            <input id="weekly-haptics-toggle" type="checkbox">
+            <span>اهتزاز عند إكمال المتأخرات</span>
+          </label>
+          <label class="weekly-haptics-option" id="weekly-daily-reminder-option" hidden>
+            <input id="weekly-daily-reminder-toggle" type="checkbox">
+            <span>تذكير يومي بالدروس المتأخرة</span>
+          </label>
+          <p class="weekly-daily-reminder-note" id="weekly-daily-reminder-note" hidden>يظهر إشعار مرة واحدة يوميًا عند فتح المنصة إذا كانت لديك دروس متأخرة، ولا يعمل أثناء إغلاقها.</p>
+          <div class="weekly-overdue-reminder" id="weekly-overdue-reminder" hidden>
+            <span class="weekly-overdue-icon" aria-hidden="true">!</span>
+            <div class="weekly-overdue-copy" role="status" aria-live="polite" aria-atomic="true">
+              <strong>عندك دروس متأخرة</strong>
+              <p><span class="weekly-overdue-count" id="weekly-overdue-count">0</span> دروس متأخرة في خطتك</p>
+              <p>ابدأ بالأقدم، وسيختفي التنبيه بعد إتمامها.</p>
+            </div>
+            <button class="btn btn-outline weekly-overdue-action" id="weekly-overdue-action" type="button"><span>ابدأ بأقدم درس</span></button>
+          </div>
+          <div class="weekly-overdue-celebration" id="weekly-overdue-celebration" hidden role="status" aria-live="polite" aria-atomic="true">
+            <span class="weekly-celebration-icon" aria-hidden="true">✓</span>
+            <strong>أحسنت! أنهيت كل الدروس المتأخرة.</strong>
+            <span class="weekly-celebration-spark" aria-hidden="true">✦ ✧</span>
+            <span class="weekly-confetti-layer" id="weekly-overdue-confetti" aria-hidden="true"></span>
+          </div>
+          <div class="weekly-progress">
+            <div class="weekly-progress-meta"><span>إنجاز الخطة حتى الآن</span><strong id="weekly-progress-value">0%</strong></div>
+            <div class="weekly-progress-track" id="weekly-progress-track" role="progressbar" aria-label="إنجاز الخطة الأسبوعية" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="weekly-progress-fill"></span></div>
+          </div>
+          <div id="weekly-plan-summary" class="weekly-summary"></div>
+          <div id="weekly-plan-list" class="weekly-group"></div>
+        </section>
+        <section class="exam-area" id="student-exams" aria-labelledby="student-exams-title" hidden>
+          <h4 id="student-exams-title">امتحانات صفك</h4>
+          <p class="exam-muted" id="exam-list-note">اختر امتحانًا منشورًا لصفك وابدأ الحل.</p>
+          <label class="exam-notification-option"><input id="exam-notification-toggle" type="checkbox"> <span>نبّهني عند فتح امتحان قادم</span></label>
+          <p id="exam-notification-note" class="exam-muted exam-notification-note">يعمل التنبيه عند فتح المنصة فقط؛ لا ترسل المنصة إشعارات أثناء إغلاقها.</p>
+          <div class="exam-grid" id="exam-list"></div>
+          <div id="exam-player" hidden></div>
+          <div class="exam-area" id="exam-results" hidden>
+            <h5 id="exam-results-title">نتايجي</h5>
+            <div id="exam-results-list" class="exam-grid"></div>
+            <section id="student-exam-insights" class="student-exam-insights" hidden aria-live="polite"></section>
+          </div>
+          <div class="exam-area top-board" id="top-board" hidden>
+            <h5>أوائل الأسبوع</h5>
+            <p class="exam-muted">أعلى 5 في صفك آخر 7 أيام (الاسم الأول والنسبة فقط).</p>
+            <ol id="top-board-list" class="top-board-list"></ol>
+            <label class="top-board-opt"><input type="checkbox" id="top-board-optout"> <span>لا تُظهر اسمي في اللوحة</span></label>
+          </div>
+        </section>
+      </div>
+      <div class="my-courses admin-panel" id="admin-panel" hidden>
+        <h4>لوحة المدير</h4>
+        <form id="course-form" class="adm-form"><b>إضافة كورس</b>
+          <select name="grade" required><option value="">الصف</option><option value="grade10">أولى ثانوي</option><option value="grade11">تانية ثانوي</option><option value="grade12">تالتة ثانوي</option></select>
+          <input name="title" required maxlength="120" placeholder="اسم الكورس">
+          <input name="description" maxlength="300" placeholder="وصف قصير (اختياري)">
+          <label class="chk"><input type="checkbox" name="published" checked> نشر الكورس للطلاب</label>
+          <button class="btn" type="submit"><span>إضافة الكورس</span></button></form>
+        <form id="lesson-form" class="adm-form"><b>إضافة درس</b>
+          <select name="course_id" id="adm-course-select" required></select>
+          <input name="title" required maxlength="120" placeholder="اسم الدرس">
+          <select name="unit"><option value="">الوحدة (اختياري)</option><option value="1">الوحدة 1</option><option value="2">الوحدة 2</option><option value="3">الوحدة 3</option><option value="4">الوحدة 4</option><option value="5">الوحدة 5</option><option value="6">الوحدة 6</option></select>
+          <input name="youtube_url" required type="url" placeholder="رابط فيديو يوتيوب (Unlisted)">
+          <label class="chk"><input type="checkbox" name="published" checked> نشر الدرس للطلاب</label>
+          <button class="btn" type="submit"><span>إضافة الدرس</span></button></form>
+        <section class="exam-admin-area" aria-labelledby="exam-manager-title">
+          <header class="exam-admin-heading">
+            <div>
+              <span class="eyebrow">EXAM STUDIO</span>
+              <h5 id="exam-manager-title">مركز الامتحانات</h5>
+              <p>أنشئ امتحانًا، أضف الأسئلة ومفاتيح الإجابة، ثم انشره لطلاب الصف.</p>
+            </div>
+            <span class="exam-admin-mark" aria-hidden="true">01</span>
+          </header>
+          <div class="exam-admin-grid">
+            <form id="exam-form" class="adm-form exam-form exam-create-form">
+              <b>إنشاء امتحان</b>
+              <label for="exam-grade">الصف الدراسي</label>
+              <select id="exam-grade" name="grade" required><option value="">اختر الصف</option><option value="grade10">أولى ثانوي</option><option value="grade11">تانية ثانوي</option><option value="grade12">تالتة ثانوي</option></select>
+              <label for="exam-title">عنوان الامتحان</label>
+              <input id="exam-title" name="title" required maxlength="160" placeholder="مثال: اختبار الوحدة الأولى">
+              <label for="exam-description">وصف مختصر <span>(اختياري)</span></label>
+              <textarea id="exam-description" name="description" maxlength="600" rows="3" placeholder="موضوعات الامتحان أو تعليمات للطلاب"></textarea>
+              <div class="exam-schedule-fields">
+                <label for="exam-opens-at">يفتح للطلاب (اختياري، بالتوقيت المحلي)</label>
+                <input id="exam-opens-at" name="opens_at" type="datetime-local">
+                <label for="exam-closes-at">يغلق أمام الطلاب (اختياري، بالتوقيت المحلي)</label>
+                <input id="exam-closes-at" name="closes_at" type="datetime-local">
+                <small class="exam-muted">اترك الموعد فارغًا إذا أردت إتاحة الامتحان فور نشره دون موعد إغلاق.</small>
+                <label class="chk"><input id="exam-shuffle-questions" name="shuffle_questions" type="checkbox" checked> خلط ترتيب الأسئلة لكل طالب</label>
+                <label class="chk"><input id="exam-shuffle-options" name="shuffle_options" type="checkbox" checked> خلط ترتيب الاختيارات لكل طالب</label>
+              </div>
+              <label for="exam-duration">مدة الامتحان بالدقائق <span>(اختياري — لو اتحددت، الامتحان بيتسلّم تلقائيًا لما الوقت يخلص)</span></label>
+              <input id="exam-duration" name="duration_minutes" type="number" min="1" max="600" step="1" placeholder="مثال: 30">
+              <p class="exam-muted exam-draft-note">سيُنشأ الامتحان كمسودة. انشره بعد إضافة الأسئلة ومفاتيح الإجابة.</p>
+              <button class="btn" type="submit"><span>إنشاء مسودة</span></button>
+            </form>
+            <div class="exam-library">
+              <div class="exam-library-heading">
+                <div><span class="exam-step">02</span><h5>امتحاناتك</h5></div>
+                <button id="exam-refresh" class="exam-text-button" type="button">تحديث القائمة</button>
+              </div>
+              <div id="exam-admin-list" class="exam-admin-list" aria-live="polite"></div>
+            </div>
+          </div>
+          <section class="exam-question-editor" aria-labelledby="exam-question-editor-title">
+            <div class="exam-library-heading">
+              <div><span class="exam-step">03</span><div><h5 id="exam-question-editor-title">محرر الأسئلة</h5><p class="exam-muted">اختر مسودة لإضافة الأسئلة؛ الإجابة الصحيحة لا تظهر للطلاب.</p></div></div>
+            </div>
+            <label for="adm-exam-select">الامتحان المراد تحريره</label>
+            <select id="adm-exam-select" aria-describedby="exam-editor-note" required><option value="">اختر الامتحان</option></select>
+            <p id="exam-editor-note" class="exam-editor-note" role="status" aria-live="polite">اختر امتحانًا من القائمة لعرض الأسئلة وإضافتها.</p>
+            <form id="exam-question-form" class="adm-form exam-form exam-question-form" hidden>
+              <label for="exam-question-text">نص السؤال</label>
+              <textarea id="exam-question-text" name="question" required maxlength="1200" rows="3"></textarea>
+              <div class="exam-options-heading">
+                <div><b>الاختيارات</b><span class="exam-muted"> أضف من 2 إلى 8 اختيارات.</span></div>
+                <button id="exam-add-option" class="exam-text-button" type="button">+ إضافة اختيار</button>
+              </div>
+              <div id="exam-option-fields" class="exam-option-fields"></div>
+              <label for="exam-correct-index">الإجابة الصحيحة</label>
+              <select id="exam-correct-index" name="correct_index" required><option value="">اختر الإجابة الصحيحة</option></select>
+              <label for="exam-explanation">شرح قصير للإجابة الصحيحة (اختياري، يظهر للطالب بعد التسليم لو أخطأ)</label>
+              <textarea id="exam-explanation" name="explanation" maxlength="1000" rows="2"></textarea>
+              <div class="exam-question-tags">
+                <label for="exam-question-unit">الوحدة (اختياري)</label>
+                <select id="exam-question-unit" name="unit"><option value="">بدون تحديد وحدة</option><option value="1">الوحدة 1</option><option value="2">الوحدة 2</option><option value="3">الوحدة 3</option><option value="4">الوحدة 4</option><option value="5">الوحدة 5</option><option value="6">الوحدة 6</option></select>
+                <label for="exam-question-difficulty">مستوى الصعوبة (اختياري)</label>
+                <select id="exam-question-difficulty" name="difficulty"><option value="">بدون تحديد</option><option value="easy">سهل</option><option value="medium">متوسط</option><option value="hard">صعب</option></select>
+              </div>
+              <label class="chk exam-save-to-bank"><input id="exam-save-to-bank" name="save_to_bank" type="checkbox"> احفظ السؤال في بنك الأسئلة لاستخدامه لاحقًا</label>
+              <button class="btn" type="submit"><span>حفظ السؤال</span></button>
+            </form>
+            <section class="exam-import-panel" aria-labelledby="exam-import-title">
+              <div class="exam-library-heading"><div><span class="exam-step">CSV</span><div><h6 id="exam-import-title">استيراد مجموعة أسئلة من CSV</h6><p class="exam-muted">راجع الأسئلة قبل الإضافة؛ إذا أخفق سؤال واحد فلن يُضاف أي سؤال.</p></div></div></div>
+              <p class="exam-muted exam-import-help">الأعمدة: question, option1 إلى option8، correct_index (رقم الاختيار من 1)، unit، difficulty (easy/medium/hard)، explanation. الحد الأقصى 100 سؤال في المرة الواحدة.</p>
+              <div class="exam-import-actions">
+                <input id="exam-csv-file" type="file" accept=".csv,text/csv">
+                <label class="exam-file-picker" for="exam-csv-file">اختيار ملف CSV</label>
+                <button id="exam-csv-template" class="exam-text-button" type="button">تحميل نموذج CSV</button>
+              </div>
+              <label class="chk exam-save-to-bank"><input id="exam-csv-save-to-bank" type="checkbox"> أضف نسخة من الأسئلة المستوردة إلى بنك الأسئلة</label>
+              <div id="exam-csv-preview" class="exam-csv-preview" aria-live="polite"><p class="exam-muted">اختر ملفًا لعرض معاينة الأسئلة.</p></div>
+              <button id="exam-csv-import" class="btn" type="button" disabled><span>استيراد الأسئلة المعروضة</span></button>
+            </section>
+            <div class="exam-question-bank">
+              <h6>أسئلة هذا الامتحان</h6>
+              <div id="exam-question-list" class="exam-question-list" aria-live="polite"><p class="exam-muted">ستظهر الأسئلة هنا بعد اختيار امتحان.</p></div>
+              <section class="exam-bank-library" aria-labelledby="exam-bank-title">
+                <div class="exam-library-heading"><div><span class="exam-step">QB</span><div><h6 id="exam-bank-title">بنك الأسئلة القابل لإعادة الاستخدام</h6><p class="exam-muted">يُفلتر تلقائيًا حسب صف الامتحان. كل سؤال مرفق بمفتاحه وشرحه.</p></div></div></div>
+                <div class="exam-bank-filters">
+                  <label for="exam-bank-unit">الوحدة</label>
+                  <select id="exam-bank-unit"><option value="">كل الوحدات</option><option value="1">الوحدة 1</option><option value="2">الوحدة 2</option><option value="3">الوحدة 3</option><option value="4">الوحدة 4</option><option value="5">الوحدة 5</option><option value="6">الوحدة 6</option></select>
+                  <label for="exam-bank-difficulty">الصعوبة</label>
+                  <select id="exam-bank-difficulty"><option value="">كل المستويات</option><option value="easy">سهل</option><option value="medium">متوسط</option><option value="hard">صعب</option></select>
+                  <label for="exam-bank-search">بحث في السؤال</label>
+                  <input id="exam-bank-search" type="search" maxlength="100" placeholder="اكتب كلمة للبحث">
+                </div>
+                <button id="exam-bank-refresh" class="exam-text-button" type="button">تحديث بنك الأسئلة</button>
+                <button id="exam-bank-export" class="exam-text-button" type="button">تصدير بنك الأسئلة CSV</button>
+                <div id="exam-bank-list" class="exam-question-list" aria-live="polite"><p class="exam-muted">اختر مسودة امتحان لعرض أسئلة الصف المناسب.</p></div>
+              </section>
+            </div>
+          </section>
+          <section class="exam-results-admin teacher-dashboard" aria-labelledby="teacher-dash-title">
+            <div class="exam-library-heading">
+              <div><span class="exam-step">05</span><div><h5 id="teacher-dash-title">لوحة متابعة الطلاب</h5><p class="exam-muted">تقدم الدروس ومتوسط الامتحانات ومن لم يدخل من أسبوع.</p></div></div>
+              <div class="exam-results-actions">
+                <button id="teacher-dash-refresh" class="exam-text-button" type="button">تحديث</button>
+                <button class="exam-text-button" type="button" data-dash-export="summary">تحميل ملخص الطلاب (Excel)</button>
+                <button class="exam-text-button" type="button" data-dash-export="attempts">تحميل كل محاولات الامتحانات (Excel)</button>
+              </div>
+            </div>
+            <p class="exam-muted" id="teacher-dash-export-status" aria-live="polite"></p>
+            <label for="teacher-dash-grade">الصف</label>
+            <select id="teacher-dash-grade"><option value="">كل الصفوف</option><option value="grade10">أولى ثانوي</option><option value="grade11">تانية ثانوي</option><option value="grade12">تالتة ثانوي</option></select>
+            <div id="teacher-dash-body" class="teacher-dash-body" aria-live="polite" aria-busy="false"><p class="exam-muted">جارٍ التحميل...</p></div>
+          </section>
+          <section class="exam-results-admin weekly-report" aria-labelledby="weekly-report-title">
+            <div class="exam-library-heading">
+              <div><span class="exam-step">06</span><div><h5 id="weekly-report-title">التقرير الأسبوعي للطالب</h5><p class="exam-muted">جهّز رسالة لولي الأمر وابعتها بنفسك على واتساب. مفيش حاجة بتتبعت تلقائيًا.</p></div></div>
+            </div>
+            <label for="weekly-report-student">الطالب</label>
+            <select id="weekly-report-student"><option value="">اختر الطالب</option></select>
+            <label for="weekly-report-week">الأسبوع (يبدأ السبت)</label>
+            <select id="weekly-report-week"></select>
+            <div id="weekly-report-body" class="weekly-report-body" aria-live="polite"><p class="exam-muted">اختر طالبًا.</p></div>
+          </section>
+          <section class="exam-results-admin exam-reminder" aria-labelledby="exam-reminder-title">
+            <div class="exam-library-heading">
+              <div><span class="exam-step">07</span><div><h5 id="exam-reminder-title">تذكير بالامتحان</h5><p class="exam-muted">اختر امتحانًا وهيظهرلك الطلاب اللي لسه ما سلّموه. كل رسالة بتتجهز وإنت اللي تختار الرقم وتبعت. مفيش حاجة بتتبعت تلقائيًا.</p></div></div>
+            </div>
+            <label for="exam-reminder-exam">الامتحان</label>
+            <select id="exam-reminder-exam"><option value="">اختر الامتحان</option></select>
+            <div id="exam-reminder-body" class="exam-reminder-body" aria-live="polite"><p class="exam-muted">اختر امتحانًا.</p></div>
+          </section>
+          <section class="exam-results-admin follow-up" aria-labelledby="follow-up-title">
+            <div class="exam-library-heading">
+              <div><span class="exam-step">08</span><div><h5 id="follow-up-title">طلاب محتاجين متابعة</h5><p class="exam-muted">طلاب ما نشطوش من 7 أيام، أو درجتهم نزلت، أو عندهم امتحانين+ لم يُسلَّموا. الرسالة بتتجهز وإنت اللي تبعتها. مفيش حاجة بتتبعت تلقائيًا.</p></div></div>
+            </div>
+            <label for="follow-up-grade">الصف</label>
+            <select id="follow-up-grade"><option value="">كل الصفوف</option><option value="grade10">أولى ثانوي</option><option value="grade11">تانية ثانوي</option><option value="grade12">تالتة ثانوي</option></select>
+            <div id="follow-up-body" class="follow-up-body" aria-live="polite"><p class="exam-muted">جارٍ التحميل...</p></div>
+          </section>
+          <section class="exam-results-admin all-reports" aria-labelledby="all-reports-title">
+            <div class="exam-library-heading">
+              <div><span class="exam-step">09</span><div><h5 id="all-reports-title">تقارير كل الطلاب مرة واحدة</h5><p class="exam-muted">نفس التقرير الأسبوعي لكل طالب في صفحة واحدة. عدّي عليهم واحد ورا التاني وابعت لكل ولي أمر. مفيش حاجة بتتبعت تلقائيًا.</p></div></div>
+            </div>
+            <label for="all-reports-week">الأسبوع (يبدأ السبت)</label>
+            <select id="all-reports-week"></select>
+            <label for="all-reports-grade">الصف</label>
+            <select id="all-reports-grade"><option value="">كل الصفوف</option><option value="grade10">أولى ثانوي</option><option value="grade11">تانية ثانوي</option><option value="grade12">تالتة ثانوي</option></select>
+            <div id="all-reports-body" class="all-reports-body" aria-live="polite"><p class="exam-muted">جارٍ التحميل...</p></div>
+          </section>
+          <section class="exam-results-admin" aria-labelledby="lesson-files-title">
+            <div class="exam-library-heading">
+              <div><span class="exam-step">10</span><div><h5 id="lesson-files-title">ملفات الدروس (PDF ومذكرات)</h5><p class="exam-muted">أضف روابط ملفات لكل درس؛ تظهر للطلاب تحت الفيديو في صفحة الدرس.</p></div></div>
+            </div>
+            <form id="lesson-file-form" class="adm-form">
+              <select id="lf-course" required></select>
+              <select id="lf-lesson" required></select>
+              <input id="lf-title" required maxlength="120" placeholder="اسم الملف (مثال: مذكرة الوحدة الأولى)">
+              <input id="lf-url" required type="url" placeholder="رابط الملف (Google Drive أو رابط مباشر)">
+              <label for="lf-position">الترتيب</label>
+              <input id="lf-position" type="number" min="0" step="1" value="0">
+              <button class="btn" type="submit"><span>إضافة الملف</span></button>
+            </form>
+            <div id="lf-list" class="exam-admin-list"></div>
+          </section>
+          <section class="exam-results-admin" aria-labelledby="quizq-title">
+            <div class="exam-library-heading">
+              <div><span class="exam-step">11</span><div><h5 id="quizq-title">تدريب سريع على الدروس</h5><p class="exam-muted">أسئلة اختيار من متعدد تظهر للطالب تحت الدرس وتتصحح تلقائيًا. الإجابة الصحيحة لا تظهر للطلاب.</p></div></div>
+            </div>
+            <form id="quizq-form" class="adm-form exam-form">
+              <select id="qq-course" required></select>
+              <select id="qq-lesson" required></select>
+              <textarea id="qq-question" required maxlength="1200" rows="2" placeholder="نص السؤال"></textarea>
+              <div id="qq-option-fields" class="exam-option-fields"></div>
+              <button id="qq-add-option" class="exam-text-button" type="button">+ إضافة اختيار</button>
+              <select id="qq-correct" required><option value="">اختر الإجابة الصحيحة</option></select>
+              <button class="btn" type="submit"><span>إضافة السؤال</span></button>
+            </form>
+            <div id="qq-list" class="exam-question-list"></div>
+          </section>
+          <section class="exam-results-admin" aria-labelledby="vocab-title">
+            <div class="exam-library-heading">
+              <div><span class="exam-step">12</span><div><h5 id="vocab-title">بنك الكلمات</h5><p class="exam-muted">كلمات لكل صف ووحدة؛ تظهر للطالب كبطاقات مراجعة في صفحة الدروس.</p></div></div>
+            </div>
+            <form id="vocab-form" class="adm-form">
+              <select id="vc-grade" required><option value="">الصف</option><option value="grade10">أولى ثانوي</option><option value="grade11">تانية ثانوي</option><option value="grade12">تالتة ثانوي</option></select>
+              <select id="vc-unit"><option value="">بدون وحدة</option><option value="1">الوحدة 1</option><option value="2">الوحدة 2</option><option value="3">الوحدة 3</option><option value="4">الوحدة 4</option><option value="5">الوحدة 5</option><option value="6">الوحدة 6</option></select>
+              <input id="vc-word" required maxlength="120" placeholder="الكلمة (English)" lang="en" dir="ltr">
+              <input id="vc-meaning" required maxlength="300" placeholder="المعنى بالعربي">
+              <input id="vc-example" maxlength="500" placeholder="جملة مثال (اختياري)" lang="en" dir="ltr">
+              <button class="btn" type="submit"><span>إضافة الكلمة</span></button>
+            </form>
+            <div id="vc-list" class="exam-question-list"></div>
+          </section>
+          <section class="exam-results-admin" aria-labelledby="qa-inbox-title">
+            <div class="exam-library-heading">
+              <div><span class="exam-step">13</span><div><h5 id="qa-inbox-title">أسئلة الطلاب على الدروس</h5><p class="exam-muted">الأسئلة اللي بعتها الطلاب من صفحة كل درس؛ ردك يظهر للطالب صاحب السؤال بس.</p></div></div>
+              <div class="exam-results-actions">
+                <button id="qa-refresh" class="exam-text-button" type="button">تحديث</button>
+              </div>
+            </div>
+            <div id="qa-inbox" class="exam-question-list" aria-live="polite"><p class="exam-muted">جارٍ التحميل...</p></div>
+          </section>
+          <section class="exam-results-admin" aria-labelledby="placementq-title">
+            <div class="exam-library-heading">
+              <div><span class="exam-step">14</span><div><h5 id="placementq-title">اختبار تحديد المستوى</h5><p class="exam-muted">أسئلة اختيار من متعدد يحلها الطالب لتحديد أنسب مستوى يبدأ منه. الإجابة الصحيحة لا تظهر للطلاب.</p></div></div>
+            </div>
+            <form id="pq-form" class="adm-form exam-form">
+              <textarea id="pq-question" required maxlength="1200" rows="2" placeholder="نص السؤال"></textarea>
+              <div id="pq-option-fields" class="exam-option-fields"></div>
+              <button id="pq-add-option" class="exam-text-button" type="button">+ إضافة اختيار</button>
+              <select id="pq-correct" required><option value="">اختر الإجابة الصحيحة</option></select>
+              <button class="btn" type="submit"><span>إضافة السؤال</span></button>
+            </form>
+            <div id="pq-list" class="exam-question-list"></div>
+          </section>
+          <section class="exam-results-admin" aria-labelledby="voice-inbox-title">
+            <div class="exam-library-heading">
+              <div><span class="exam-step">15</span><div><h5 id="voice-inbox-title">تسجيلات الطلاب الصوتية</h5><p class="exam-muted">اسمع تسجيل كل طالب واكتب تقييمك؛ الطالب يشوف تقييمك في صفحة الدرس.</p></div></div>
+              <div class="exam-results-actions">
+                <button id="voice-refresh" class="exam-text-button" type="button">تحديث</button>
+              </div>
+            </div>
+            <div id="voice-inbox" class="exam-question-list" aria-live="polite"><p class="exam-muted">جارٍ التحميل...</p></div>
+          </section>
+          <section class="exam-results-admin" aria-labelledby="asg-title">
+            <div class="exam-library-heading">
+              <div><span class="exam-step">16</span><div><h5 id="asg-title">الواجبات</h5><p class="exam-muted">واجب بموعد تسليم؛ الطالب يكتب حله أو يرفع ملف، وأنت تصححه وتديله درجة من 100.</p></div></div>
+            </div>
+            <form id="asg-form" class="adm-form">
+              <select id="asg-grade" required><option value="">الصف</option><option value="grade10">أولى ثانوي</option><option value="grade11">تانية ثانوي</option><option value="grade12">تالتة ثانوي</option></select>
+              <input id="asg-title" required maxlength="200" placeholder="عنوان الواجب">
+              <textarea id="asg-desc" maxlength="4000" rows="3" placeholder="تفاصيل الواجب (اختياري)"></textarea>
+              <label for="asg-due">موعد التسليم (اختياري)</label>
+              <input id="asg-due" type="datetime-local">
+              <label><input id="asg-published" type="checkbox" checked> منشور للطلاب</label>
+              <button class="btn" type="submit"><span>إضافة الواجب</span></button>
+            </form>
+            <div id="asg-list" class="exam-admin-list"></div>
+            <select id="asg-subs-select"><option value="">عرض تسليمات واجب...</option></select>
+            <div id="asg-subs" class="exam-question-list"></div>
+          </section>
+          <section class="exam-results-admin" aria-labelledby="ls-title">
+            <div class="exam-library-heading">
+              <div><span class="exam-step">17</span><div><h5 id="ls-title">الحصص اللايف</h5><p class="exam-muted">حدد ميعاد حصة لايف لكل صف مع رابط الاجتماع؛ الطلاب يحجزوا أماكنهم ويشوفوا عداد الميعاد.</p></div></div>
+            </div>
+            <form id="ls-form" class="adm-form">
+              <select id="ls-grade" required><option value="">الصف</option><option value="grade10">أولى ثانوي</option><option value="grade11">تانية ثانوي</option><option value="grade12">تالتة ثانوي</option></select>
+              <input id="ls-title-input" required maxlength="200" placeholder="عنوان الحصة (مثال: مراجعة الوحدة الأولى)">
+              <textarea id="ls-desc" maxlength="2000" rows="2" placeholder="تفاصيل (اختياري)"></textarea>
+              <label for="ls-starts">ميعاد الحصة</label>
+              <input id="ls-starts" type="datetime-local" required>
+              <label for="ls-duration">المدة بالدقائق</label>
+              <input id="ls-duration" type="number" min="5" max="600" step="5" value="60">
+              <input id="ls-url" type="url" placeholder="رابط الاجتماع (Zoom / Meet) — اختياري">
+              <label for="ls-capacity">عدد الأماكن (اتركه فارغًا لعدد مفتوح)</label>
+              <input id="ls-capacity" type="number" min="1" max="5000" step="1">
+              <label><input id="ls-published" type="checkbox" checked> منشور للطلاب</label>
+              <button class="btn" type="submit"><span>إضافة الحصة</span></button>
+            </form>
+            <div id="ls-list" class="exam-admin-list"></div>
+          </section>
+          <section class="exam-results-admin" aria-labelledby="exam-admin-results-title">
+            <div class="exam-library-heading">
+              <div><span class="exam-step">04</span><div><h5 id="exam-admin-results-title">نتائج الطلاب</h5><p class="exam-muted">راجع الدرجات وأسماء الطلاب حسب الامتحان.</p></div></div>
+              <div class="exam-results-actions">
+                <button id="exam-results-export" class="exam-text-button" type="button" disabled>تصدير CSV</button>
+                <button id="exam-results-refresh" class="exam-text-button" type="button">تحديث النتائج</button>
+              </div>
+            </div>
+            <label for="exam-results-filter">تصفية حسب الامتحان</label>
+            <select id="exam-results-filter" aria-controls="exam-admin-results-list"><option value="">كل الامتحانات</option></select>
+            <div id="exam-results-summary" class="exam-results-summary" aria-live="polite" hidden>
+              <h6>ملخص الأداء</h6>
+              <div id="exam-results-summary-grid" class="exam-results-summary-grid"></div>
+              <p class="exam-results-summary-note">الإحصاءات محسوبة من النتائج المحمّلة حاليًا.</p>
+            </div>
+            <div id="exam-admin-results-list" class="exam-admin-results-list" aria-live="polite" aria-busy="false"><p class="exam-muted">ستظهر النتائج بعد أن ينهي الطلاب امتحانًا.</p></div>
+          </section>
+        </section>
+        <form id="weekly-plan-form" class="adm-form"><b>إضافة درس إلى الخطة الأسبوعية</b>
+          <select name="grade" id="weekly-grade" required><option value="">اختر الصف</option><option value="grade10">أولى ثانوي</option><option value="grade11">تانية ثانوي</option><option value="grade12">تالتة ثانوي</option></select>
+          <select name="course_id" id="weekly-course" required><option value="">اختر الكورس</option></select>
+          <select name="lesson_id" id="weekly-lesson" required><option value="">اختر الدرس</option></select>
+          <label for="weekly-date">بداية الأسبوع (السبت)</label><input id="weekly-date" name="week_start" type="date" required>
+          <label for="weekly-position">ترتيب الدرس في الأسبوع</label>
+          <input id="weekly-position" name="position" type="number" min="0" step="1" value="0">
+          <button class="btn" type="submit"><span>إضافة للخطة</span></button></form>
+        <div id="weekly-admin-list" class="exam-admin-list"></div>
+        <div id="adm-list"></div>
+        <p class="auth-message" id="adm-msg"></p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"> integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
+<script>window.__openLesson=function(id){location.hash='#l-'+id;};</script>
+<script src="js/portal.js"></script>
+<script src="js/extras.js" defer></script>
+<script src="js/extras2.js" defer></script>
+<script src="js/extras3.js" defer></script>
+<script src="js/extras4.js" defer></script>
+<script src="js/extras5.js" defer></script>
+<script src="js/extras6.js" defer></script>
 <script>
 const db = supabase.createClient(
   'https://muylazfwejossqxfxgis.supabase.co',
@@ -158,6 +655,45 @@ const app = document.getElementById('app');
     paintThemeBtn();
   });
 })();
+const HUB = {};
+['student-exams','top-board','class-board','weekly-plan','placement-card','daily-card','assign-card','live-card','ach-card'].forEach(id => { HUB[id] = document.getElementById(id); });
+const TABS = [['lessons','الدروس'],['exams','الامتحانات'],['words','الكلمات'],['plan','خطتي'],['assign','واجبات ولايف'],['ach','إنجازاتي'],['more','المزيد']];
+const PANES = {};
+TABS.forEach(t => {
+  const note = document.createElement('p'); note.className = 'pane-empty'; note.hidden = true; note.textContent = 'مفيش حاجة هنا لسه.';
+  const dyn = document.createElement('div'); dyn.className = 'pane-dyn';
+  const sec = document.createElement('section'); sec.className = 'cpane'; sec.id = 'pane-' + t[0]; sec.setAttribute('role','tabpanel'); sec.hidden = true;
+  sec.append(dyn, note); PANES[t[0]] = { sec, dyn, note };
+});
+function putIn(key, node){ if (node) PANES[key].sec.insertBefore(node, PANES[key].note); }
+putIn('exams', HUB['student-exams']);
+putIn('plan', HUB['weekly-plan']); putIn('plan', HUB['placement-card']); putIn('plan', HUB['daily-card']);
+putIn('assign', HUB['assign-card']); putIn('assign', HUB['live-card']);
+putIn('ach', HUB['ach-card']); putIn('ach', HUB['top-board']); putIn('ach', HUB['class-board']);
+const ROUTES = [
+  ['assign', ['إعلانات','تنبيهات الدروس']],
+  ['exams', ['سنين سابقة','غلطاتي في الامتحانات','تحدي الأسبوع']],
+  ['lessons', ['بحث في الدروس','المفضلة','مراجعة الوحدة','الأخطاء الشائعة','مذاكرة بدون نت']],
+  ['words', ['مفردات','بطاقات','قاموس','تدريب سمع','اقرأ النص']],
+  ['plan', ['مراجعة الأسبوع','خطة مذاكرتي','تقويمي','الكتابة','غرفة المذاكرة','الدرس اللي بعده']],
+  ['ach', ['نقاطك','ملفي الشخصي','شاراتي','مستواي','تطوري','شهادات الوحدات','متصدرين','تقرير ولي الأمر','ادعُ']],
+  ['more', ['كود تفعيل','الاقتراحات','تذاكر الدعم']]
+];
+function routeWidgets(){
+  ['extras-box','extras2-box','extras3-box','extras5-box'].forEach(id => {
+    const box = document.getElementById(id);
+    if (!box || box.getAttribute('data-mode') !== 'student') return;
+    [...box.children].forEach(w => {
+      const head = w.querySelector('h2,h3,h4,h5,b,strong');
+      const title = ((head && head.textContent) || w.textContent || '').trim().slice(0, 60);
+      let key = 'more';
+      for (const r of ROUTES) { if (r[1].some(s => title.includes(s))) { key = r[0]; break; } }
+      if (key === 'lessons') { PANES.lessons.sec.insertBefore(w, PANES.lessons.note); } else putIn(key, w);
+    });
+  });
+  TABS.forEach(t => { const p = PANES[t[0]]; p.note.hidden = [...p.sec.children].some(e => e !== p.note && !e.hidden && e.offsetHeight > 0); });
+}
+setInterval(routeWidgets, 1000);
 let profile = null;
 let isAdmin = false;
 let doneSet = new Set();
@@ -634,17 +1170,37 @@ async function showLessons(courseId){
   });
   const rest = l.data.filter(x => !assigned.has(x.id));
   if (rest.length) cards.push(pairCard('دروس أخرى', 'More', rest, null, isNew));
-  const vocabBox = h('div',{});
+  const vocabBox = h('div',{hidden:''});
+  const mistakesBox = await renderMistakes();
+  const next = l.data.find(x => !doneSet.has(x.id));
+  PANES.lessons.dyn.replaceChildren(certificateButton(c.data.title, l.data) || '', h('div',{class:'pair-cards'}, cards));
+  PANES.words.dyn.replaceChildren(vocabBox, mistakesBox || '');
+  const tabBar = h('div',{class:'ctabs',role:'tablist','aria-label':'أقسام الكورس'});
+  const btns = {};
+  function pick(k){
+    try { sessionStorage.setItem('ctab', k); } catch (e) {}
+    TABS.forEach(t => { btns[t[0]].setAttribute('aria-selected', String(t[0] === k)); PANES[t[0]].sec.hidden = t[0] !== k; });
+    btns[k].scrollIntoView({inline:'center',block:'nearest'});
+    routeWidgets();
+  }
+  TABS.forEach(t => {
+    const b = h('button',{class:'ctab',type:'button',role:'tab','aria-selected':'false'}, t[1]);
+    b.addEventListener('click', () => pick(t[0]));
+    btns[t[0]] = b; tabBar.append(b);
+  });
   show(
     h('a',{class:'back',href:'#'},'رجوع لكورساتي'),
     h('h1',{}, c.data.title),
     h('p',{class:'sub'}, l.data.length ? l.data.length + ' درس' : 'الدروس هتنزل قريب'),
     progressBar(l.data),
-    certificateButton(c.data.title, l.data),
-    vocabBox,
-    h('div',{class:'pair-cards'}, cards)
+    next ? h('a',{class:'cont-btn',href:'#l-'+next.id}, h('span',{},'كمّل من هنا: ' + next.title), h('span',{},'◀')) : '',
+    tabBar,
+    ...TABS.map(t => PANES[t[0]].sec)
   );
-  renderVocab(c.data.grade, vocabBox);
+  let k = 'lessons';
+  try { const s = sessionStorage.getItem('ctab'); if (s && btns[s]) k = s; } catch (e) {}
+  pick(k);
+  renderVocab(c.data.grade, vocabBox).then(() => { if (vocabBox.childNodes.length) vocabBox.hidden = false; });
 }
 
 let ytApiPromise = null;
