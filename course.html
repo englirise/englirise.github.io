@@ -682,7 +682,7 @@ const ROUTES = [
 function routeWidgets(){
   ['extras-box','extras2-box','extras3-box','extras5-box'].forEach(id => {
     const box = document.getElementById(id);
-    if (!box || box.getAttribute('data-mode') !== 'student') return;
+    if (!box || !(box.getAttribute('data-mode') || '').startsWith('student')) return;
     [...box.children].forEach(w => {
       const head = w.querySelector('h2,h3,h4,h5,b,strong');
       const title = ((head && head.textContent) || w.textContent || '').trim().slice(0, 60);
