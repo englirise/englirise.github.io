@@ -619,3 +619,8 @@ body:has(#pwa-tip.show) #wa-float{bottom:calc(env(safe-area-inset-bottom,0px) + 
 .student-exam-insights{display:grid;gap:9px;margin-top:12px;padding:13px;border:1px solid rgba(18,200,220,.24);border-radius:15px;background:var(--panel)}
 .student-exam-insights[hidden]{display:none!important}.student-exam-insights h5,.student-exam-insights h6{margin:2px 0}.student-insight-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;align-items:center;font-size:12px}.student-insight-row>span{overflow-wrap:anywhere}.student-insight-bar{grid-column:1/-1;height:6px;border-radius:9px;background:var(--edge);overflow:hidden}.student-insight-bar span{display:block;height:100%;background:linear-gradient(90deg,#12c8dc,#35c995)}.exam-timer{position:sticky;top:4px;z-index:2;width:max-content;max-width:100%;padding:9px 13px;border:1px solid rgba(242,184,75,.45);border-radius:12px;background:var(--panel);font-variant-numeric:tabular-nums}
 @media(max-width:600px){.student-insight-row{grid-template-columns:1fr}.student-insight-bar{grid-column:auto}.exam-countdown{font-size:12px}}
+
+/* student tools live inside the course page (course.html) */
+#my-courses #weekly-plan,#my-courses #student-exams,#my-courses #class-board,#my-courses #placement-card,#my-courses #daily-card,#my-courses #assign-card,#my-courses #live-card,#my-courses #ach-card,#my-courses #lesson-player,#my-courses #lesson-done,#my-courses #courses-list .lesson-btn,#my-courses #courses-list .cprog,#my-courses #courses-list .cnote{display:none!important}
+.course-open{margin-top:10px}
+#student-auth>[id^="extras"][data-mode="student"]{display:none!important}
