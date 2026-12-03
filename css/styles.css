@@ -641,3 +641,21 @@ body:has(#pwa-tip.show) #wa-float{bottom:calc(env(safe-area-inset-bottom,0px) + 
 #my-courses #weekly-plan,#my-courses #student-exams,#my-courses #class-board,#my-courses #placement-card,#my-courses #daily-card,#my-courses #assign-card,#my-courses #live-card,#my-courses #ach-card,#my-courses #lesson-player,#my-courses #lesson-done,#my-courses #courses-list .lesson-btn,#my-courses #courses-list .cprog,#my-courses #courses-list .cnote{display:none!important}
 .course-open{margin-top:10px}
 #student-auth>[id^="extras"][data-mode^="student"]{display:none!important}
+
+/* Admin polish: floating tools button, toasts, smooth transitions */
+.ag-fab{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);inset-inline-end:18px;z-index:70;display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:99px;border:1px solid var(--cyan,#12C8DC);background:#0B2230;color:var(--cyan,#12C8DC);font:inherit;font-size:.95rem;font-weight:700;cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.45),0 0 16px rgba(18,200,220,.18);transition:transform .15s ease,box-shadow .2s ease}
+.ag-fab:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(0,0,0,.5),0 0 22px rgba(18,200,220,.3)}
+.ag-fab:active{transform:none}
+.ag-collapse{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s ease}
+.ag-collapse.ag-open{margin-top:14px}
+.ag-collapse>.ag-collapse-in{overflow:hidden;min-height:0;opacity:0;transition:opacity .25s ease}
+.ag-collapse.ag-open>.ag-collapse-in{opacity:1}
+.ag-toasts{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);left:0;right:0;z-index:9999;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;padding:0 12px}
+.ag-toast{max-width:480px;padding:10px 18px;border-radius:12px;background:var(--panel,var(--surface,#0B2230));border:1px solid var(--edge,var(--line,#16324A));color:var(--ink,var(--text,#E8F1F8));font-size:.88rem;font-weight:600;box-shadow:0 8px 30px rgba(0,0,0,.5);opacity:0;transform:translateY(-12px);transition:opacity .25s ease,transform .25s ease}
+.ag-toast.show{opacity:1;transform:none}
+.ag-toast-ok{border-color:#2E7D52;color:#8FD6A0}
+.ag-toast-err{border-color:#8a3b3b;color:#ff8a8a}
+#admin-panel.ag-swap{animation:agSwap .22s ease}
+@keyframes agSwap{from{opacity:.3;transform:translateY(8px)}to{opacity:1;transform:none}}
+#ag-ui{position:sticky;top:56px;z-index:40;background:var(--panel,var(--surface,#0A1622));padding:8px 2px;border-radius:14px}
+body.ag-has-fab{padding-bottom:88px}
