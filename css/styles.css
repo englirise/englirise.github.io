@@ -1,3 +1,4 @@
+#my-courses{display:none!important}
 :root{--bg:#050C14;--panel:#0A1622;--ink:#F2F7FB;--muted:#9BB0C2;--cyan:#12C8DC;--edge:#16324A;--onc:#04121C;color-scheme:dark}
 :root[data-theme="light"]{--bg:#F1F7FA;--panel:#FFFFFF;--ink:#0B1A28;--muted:#496075;--cyan:#0A93A6;--edge:#CFE0EA;--onc:#FFFFFF;color-scheme:light}
 html{scroll-behavior:smooth;scroll-padding-top:90px;background:var(--bg)}
