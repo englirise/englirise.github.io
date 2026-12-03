@@ -1,3 +1,4 @@
+.course.mine{position:relative;border-color:#12C8DC!important;box-shadow:0 0 0 2px #12C8DC,0 0 30px rgba(18,200,220,.55)!important}.mine-badge{position:absolute;top:10px;right:10px;z-index:2;background:#12C8DC;color:#04121C;font-weight:800;font-size:13px;padding:3px 12px;border-radius:99px}
 body:has(#contact) #my-courses{display:none!important}
 :root{--bg:#050C14;--panel:#0A1622;--ink:#F2F7FB;--muted:#9BB0C2;--cyan:#12C8DC;--edge:#16324A;--onc:#04121C;color-scheme:dark}
 :root[data-theme="light"]{--bg:#F1F7FA;--panel:#FFFFFF;--ink:#0B1A28;--muted:#496075;--cyan:#0A93A6;--edge:#CFE0EA;--onc:#FFFFFF;color-scheme:light}
@@ -111,7 +112,6 @@ button:disabled{opacity:.6;cursor:not-allowed}
   .bar{margin-top:6px;width:calc(100% - 20px)}
   .banner{margin-top:-38px}
   .hero{padding-bottom:38px}
-  .course.mine{position:relative;border-color:#12C8DC!important;box-shadow:0 0 0 2px #12C8DC,0 0 30px rgba(18,200,220,.55)!important}.mine-badge{position:absolute;top:10px;right:10px;z-index:2;background:#12C8DC;color:#04121C;font-weight:800;font-size:13px;padding:3px 12px;border-radius:99px}h1{font-size:clamp(27px,8vw,38px);margin-top:12px}
   section{padding:40px 0}
   h2{font-size:24px}
   .why,.grid,.steps{grid-template-columns:1fr;gap:14px}
