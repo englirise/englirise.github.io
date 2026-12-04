@@ -745,10 +745,14 @@
         }
         submissionStarted = false;
         submit.disabled = false;
-        status.textContent = t("تعذر تسليم الامتحان: ", "Could not submit the exam: ") + error.message;
+        const offline = (typeof navigator !== "undefined" && navigator.onLine === false) || /failed to fetch|networkerror|network request failed|load failed/i.test(String(error.message || ""));
+        status.textContent = offline
+          ? t("النت قاطع دلوقتي. إجاباتك محفوظة، اضغط تسليم تاني أول ما النت يرجع.", "You seem to be offline. Your answers are saved. Press submit again when the connection is back.")
+          : t("تعذر تسليم الامتحان: ", "Could not submit the exam: ") + error.message;
         status.classList.add("error");
         return;
       }
+      try { localStorage.removeItem(saveKey); } catch (e) {}
       const result = Array.isArray(data) ? data[0] : data;
       if (!result) {
         status.textContent = t("تم التسليم، لكن تعذر عرض النتيجة الآن.", "Submitted, but the result could not be displayed yet.");
@@ -763,6 +767,32 @@
       await loadExamResults();
       await loadStudentExamInsights();
     });
+    // Autosave: answers are kept on this device per attempt, so a dropped connection or reload loses nothing.
+    const saveKey = "englirise_exam_answers:" + String(attempt.attempt_id || exam.id);
+    const saveNote = mk("p", "exam-muted", "");
+    saveNote.setAttribute("aria-live", "polite");
+    let savedAnswers = {};
+    try { savedAnswers = JSON.parse(localStorage.getItem(saveKey) || "{}") || {}; } catch (e) { savedAnswers = {}; }
+    let restoredCount = 0;
+    safeQuestions.forEach(function (q) {
+      const orig = savedAnswers[q.id];
+      if (orig === undefined) return;
+      const di = q.displayOptions.findIndex(function (c) { return c.originalIndex === orig; });
+      if (di < 0) return;
+      const r = form.querySelector('input[name="question-' + q.id + '"][value="' + di + '"]');
+      if (r) { r.checked = true; restoredCount++; }
+    });
+    if (restoredCount) saveNote.textContent = t("رجّعنا إجاباتك المحفوظة (" + restoredCount + "). كمّل من مكانك.", "We restored your saved answers (" + restoredCount + "). Carry on.");
+    form.addEventListener("change", function (ev) {
+      if (!ev.target || ev.target.type !== "radio") return;
+      const map = {};
+      safeQuestions.forEach(function (q) {
+        const sel = form.querySelector('input[name="question-' + q.id + '"]:checked');
+        if (sel && q.displayOptions[Number(sel.value)]) map[q.id] = q.displayOptions[Number(sel.value)].originalIndex;
+      });
+      try { localStorage.setItem(saveKey, JSON.stringify(map)); saveNote.textContent = t("✓ إجاباتك محفوظة على جهازك", "✓ Your answers are saved on this device"); } catch (e) {}
+    });
+    form.insertBefore(saveNote, controls);
     examPlayer.appendChild(form);
   }
 
@@ -3455,6 +3485,22 @@
     document.getElementById("student-details").textContent =
       "الموبايل: " + userPhone(user) + (!admin && data.grade ? " — الصف: " + (grades[data.grade] || data.grade) : "");
     say("تم تسجيل الدخول بنجاح.", "success");
+    (function () {
+      let go = document.getElementById("student-go-course");
+      if (!go) {
+        go = document.createElement("a");
+        go.id = "student-go-course"; go.className = "btn";
+        go.style.cssText = "display:inline-block;margin-top:12px;text-align:center";
+        go.appendChild(document.createElement("span"));
+        const holder = dashboard.firstElementChild || dashboard;
+        holder.appendChild(go);
+      }
+      const hasGrade = !admin && data.grade;
+      go.href = "course.html" + (hasGrade ? "?grade=" + encodeURIComponent(data.grade) : "");
+      go.firstChild.textContent = hasGrade
+        ? t("كمّل مذاكرتك: دروس وامتحانات " + (grades[data.grade] || ""), "Continue studying: lessons and exams")
+        : t("افتح صفحة الكورسات", "Open the courses page");
+    })();
     await loadCourses();
     loadStudentWeeklyPlan(data.grade);
     loadStudentExams(data.grade);
