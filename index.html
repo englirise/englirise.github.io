@@ -233,7 +233,9 @@
           <select name="course_id" id="adm-course-select" required></select>
           <input name="title" required maxlength="120" placeholder="اسم الدرس">
           <select name="unit"><option value="">الوحدة (اختياري)</option><option value="1">الوحدة 1</option><option value="2">الوحدة 2</option><option value="3">الوحدة 3</option><option value="4">الوحدة 4</option><option value="5">الوحدة 5</option><option value="6">الوحدة 6</option></select>
-          <input name="youtube_url" required type="url" placeholder="رابط فيديو يوتيوب (Unlisted)">
+          <input name="description" maxlength="200" placeholder="وصف الدرس في سطر واحد (اختياري)">
+          <input name="youtube_url" type="url" placeholder="رابط فيديو يوتيوب (Unlisted) - اتركه فاضي لو لسه مفيش فيديو">
+          <label class="chk"><input type="checkbox" name="is_free"> درس مجاني (يظهر لأي زائر بدون تسجيل)</label>
           <label class="chk"><input type="checkbox" name="published" checked> نشر الدرس للطلاب</label>
           <button class="btn" type="submit"><span>إضافة الدرس</span></button></form>
         <section class="exam-admin-area" aria-labelledby="exam-manager-title">
