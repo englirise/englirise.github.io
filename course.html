@@ -1507,12 +1507,13 @@ function showPublic(){
   const { data:{ session } } = await db.auth.getSession();
   if (!session) return showPublic();
   const [p, adm] = await Promise.all([
-    db.from('profiles').select('full_name,grade').eq('id', session.user.id).maybeSingle(),
+    db.from('profiles').select('full_name,grade,approved').eq('id', session.user.id).maybeSingle(),
     db.from('admins').select('user_id').eq('user_id', session.user.id).maybeSingle()
   ]);
   profile = p.data;
   isAdmin = !!(adm.data && !adm.error);
   if (!profile) profile = { full_name: '', grade: null };
+  if (!isAdmin && profile.approved === false) return msg('حسابك اتسجّل وفي انتظار موافقة الأستاذ. أول ما يفعّله هتقدر تفتح الدروس. لو اتأخر كلّم أ/ كريم على واتساب أو تليجرام.');
   if (!isAdmin && !profile.grade) return msg('لسه ماتحددش صفّك الدراسي. كلّم أ/ كريم عشان يفعّل حسابك.');
   const asked = new URLSearchParams(location.search).get('grade');
   if (!isAdmin && asked && GRADES[asked] && asked !== profile.grade) {
