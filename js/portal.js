@@ -2973,6 +2973,63 @@
     }
   }
 
+  async function loadStudentCourseGroups(admin) {
+    if (admin) return;
+    const card = document.getElementById("course-groups-card");
+    const body = document.getElementById("course-groups-body");
+    if (!card || !body) return;
+    const { data: groups, error } = await client.from("course_groups")
+      .select("id, course_id, group_name, schedule_text, capacity, published")
+      .order("created_at", { ascending: false }).limit(100);
+    if (error || !groups || !groups.length) { card.hidden = true; return; }
+
+    const courseIds = Array.from(new Set(groups.map(function (g) { return g.course_id; })));
+    const [bookingResult, courseResult] = await Promise.all([
+      client.from("course_group_bookings").select("group_id"),
+      client.from("courses").select("id, title").in("id", courseIds)
+    ]);
+    const booked = new Set((bookingResult.data || []).map(function (b) { return b.group_id; }));
+    const courseNames = {};
+    (courseResult.data || []).forEach(function (c) { courseNames[c.id] = c.title; });
+    card.hidden = false;
+    body.textContent = "";
+
+    for (const group of groups) {
+      const item = mk("div", "assign-item");
+      item.appendChild(mk("strong", "", (courseNames[group.course_id] || "كورس") + " — " + group.group_name));
+      item.appendChild(mk("p", "exam-muted", group.schedule_text));
+      const { data: seats, error: seatError } = await client.rpc("course_group_seats", { p_group_id: group.id });
+      if (seatError || seats === null || seats === undefined) {
+        item.appendChild(mk("p", "exam-muted", "تعذر تحميل المقاعد المتاحة."));
+      } else {
+        item.appendChild(mk("p", "exam-muted", "المقاعد: " + seats + " / " + group.capacity));
+      }
+
+      if (booked.has(group.id)) {
+        item.appendChild(mk("p", "", group.published ? "أنت مسجل في المجموعة ✓" : "حجزك محفوظ، لكن المجموعة أُغلقت للحجوزات الجديدة."));
+        item.appendChild(admBtn("إلغاء الحجز", "del", async function () {
+          const { error: cancelError } = await client.from("course_group_bookings").delete().eq("group_id", group.id);
+          if (cancelError) alert("تعذر إلغاء الحجز: " + cancelError.message);
+          else loadStudentCourseGroups(admin);
+        }));
+      } else if (!group.published) {
+        item.appendChild(mk("p", "exam-muted", "المجموعة مغلقة."));
+      } else if (seatError || seats === null || seats === undefined || Number(seats) >= group.capacity) {
+        item.appendChild(mk("p", "adm-tag warn", "اكتمل العدد"));
+      } else {
+        item.appendChild(admBtn("احجز مقعدك", "", async function () {
+          const { error: bookError } = await client.rpc("book_course_group", { p_group_id: group.id });
+          if (bookError) {
+            const reason = String(bookError.message || "");
+            alert(reason.includes("group_full") ? "اكتمل العدد في هذه المجموعة." : "تعذر الحجز. تأكد أن الكورس متاح لحسابك ثم حاول مرة أخرى.");
+          }
+          loadStudentCourseGroups(admin);
+        }));
+      }
+      body.appendChild(item);
+    }
+  }
+
   // ================= Advanced admin managers (placement questions, voice inbox, assignments, live sessions) =================
   const pqForm = document.getElementById("pq-form");
   const pqQuestion = document.getElementById("pq-question");
@@ -3154,6 +3211,10 @@
 
   const lsForm = document.getElementById("ls-form");
   const lsList = document.getElementById("ls-list");
+  const courseGroupForm = document.getElementById("course-group-form");
+  const courseGroupCourse = document.getElementById("course-group-course");
+  const courseGroupAdminList = document.getElementById("course-groups-admin-list");
+  const courseGroupAdminMessage = document.getElementById("course-groups-admin-message");
   async function refreshLiveAdmin() {
     if (!lsList) return;
     const { data } = await client.from("live_sessions").select("id, grade, title, starts_at, duration_minutes, capacity, published").order("starts_at", { ascending: false }).limit(20);
@@ -3190,11 +3251,75 @@
     refreshLiveAdmin();
   });
 
+  async function refreshCourseGroupsAdmin() {
+    if (!courseGroupAdminList) return;
+    const selectedCourse = courseGroupCourse ? courseGroupCourse.value : "";
+    const { data: courses } = await client.from("courses").select("id, grade, title").order("grade").order("position");
+    if (courseGroupCourse) {
+      courseGroupCourse.textContent = "";
+      courseGroupCourse.appendChild(new Option("اختر الكورس", ""));
+      (courses || []).forEach(function (c) { courseGroupCourse.appendChild(new Option(c.title + " — " + (GRADES[c.grade] || c.grade), c.id)); });
+      courseGroupCourse.value = selectedCourse;
+    }
+    const courseNames = {};
+    (courses || []).forEach(function (c) { courseNames[c.id] = c.title; });
+    const { data: groups, error } = await client.from("course_groups")
+      .select("id, course_id, group_name, schedule_text, capacity, published")
+      .order("created_at", { ascending: false }).limit(100);
+    courseGroupAdminList.textContent = "";
+    if (error) { courseGroupAdminList.appendChild(mk("p", "exam-muted", "تعذر تحميل المجموعات: " + error.message)); return; }
+    for (const group of groups || []) {
+      const { data: seats } = await client.rpc("course_group_seats", { p_group_id: group.id });
+      const row = mk("div", "adm-row");
+      row.append(
+        mk("span", "", (courseNames[group.course_id] || "كورس") + " — " + group.group_name + " — " + group.schedule_text + " — " + (seats === null || seats === undefined ? "?" : seats) + " / " + group.capacity),
+        admBtn(group.published ? "إغلاق الحجز" : "فتح الحجز", "", async function () {
+          const { error: updateError } = await client.from("course_groups").update({ published: !group.published }).eq("id", group.id);
+          if (updateError && courseGroupAdminMessage) courseGroupAdminMessage.textContent = "تعذر تحديث المجموعة: " + updateError.message;
+          else refreshCourseGroupsAdmin();
+        }),
+        admBtn("حذف المجموعة", "del", async function () {
+          if (!confirm("حذف المجموعة وكل حجوزاتها؟")) return;
+          const { error: deleteError } = await client.from("course_groups").delete().eq("id", group.id);
+          if (deleteError && courseGroupAdminMessage) courseGroupAdminMessage.textContent = "تعذر حذف المجموعة: " + deleteError.message;
+          else refreshCourseGroupsAdmin();
+        })
+      );
+      courseGroupAdminList.appendChild(row);
+    }
+    if (!(groups || []).length) courseGroupAdminList.appendChild(mk("p", "exam-muted", "لا توجد مجموعات كورسات حتى الآن."));
+  }
+
+  if (courseGroupForm) courseGroupForm.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    const courseId = courseGroupCourse.value;
+    const groupName = document.getElementById("course-group-name").value.trim();
+    const scheduleText = document.getElementById("course-group-schedule").value.trim();
+    const capacity = Number(document.getElementById("course-group-capacity").value);
+    const published = document.getElementById("course-group-published").checked;
+    if (!courseId || !groupName || !scheduleText || !Number.isInteger(capacity) || capacity < 1 || capacity > 5000) {
+      if (courseGroupAdminMessage) courseGroupAdminMessage.textContent = "أكمل بيانات المجموعة وحدد سعة صحيحة.";
+      return;
+    }
+    const { error } = await client.from("course_groups").insert({
+      course_id: courseId, group_name: groupName, schedule_text: scheduleText, capacity: capacity, published: published
+    });
+    if (error) {
+      if (courseGroupAdminMessage) courseGroupAdminMessage.textContent = "تعذر إنشاء المجموعة: " + error.message;
+      return;
+    }
+    courseGroupForm.reset();
+    document.getElementById("course-group-published").checked = true;
+    if (courseGroupAdminMessage) courseGroupAdminMessage.textContent = "تم إنشاء المجموعة.";
+    refreshCourseGroupsAdmin();
+  });
+
   function refreshAdvancedAdmin() {
     refreshPqList();
     refreshVoiceInbox();
     refreshAssignments();
     refreshLiveAdmin();
+    refreshCourseGroupsAdmin();
   }
 
   async function isAdminAccount(user) {
@@ -3291,6 +3416,7 @@
     loadClassBoard(admin);
     loadStudentAssignments(admin);
     loadLiveSessions(admin);
+    loadStudentCourseGroups(admin);
     loadAdmin(user, admin);
   }
 

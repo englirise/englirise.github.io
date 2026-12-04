@@ -273,6 +273,11 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
           <p class="exam-muted" id="live-countdown"></p>
           <div id="live-body"></div>
         </div>
+        <div class="ach-card" id="course-groups-card" hidden>
+          <h5>مجموعات الكورسات</h5>
+          <p class="exam-muted">احجز مكانك في مجموعة الكورس. الحجز لا يتضمن دفعًا إلكترونيًا، ويلزم أن يكون الكورس متاحًا لحسابك.</p>
+          <div id="course-groups-body"></div>
+        </div>
         <div id="courses-list"></div>
         <section class="weekly-plan" id="weekly-plan" aria-labelledby="weekly-plan-title" hidden>
           <div class="weekly-plan-heading">
@@ -618,6 +623,22 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
             </form>
             <div id="ls-list" class="exam-admin-list"></div>
           </section>
+          <section class="exam-results-admin" aria-labelledby="course-groups-admin-title">
+            <div class="exam-library-heading">
+              <div><span class="exam-step">18</span><div><h5 id="course-groups-admin-title">مجموعات الكورسات</h5><p class="exam-muted">أنشئ مجموعات مرتبطة بكورس وحدد مواعيدها وعدد المقاعد. الحجز هنا مستقل عن حجز حصص اللايف.</p></div></div>
+            </div>
+            <form id="course-group-form" class="adm-form">
+              <select id="course-group-course" required><option value="">اختر الكورس</option></select>
+              <input id="course-group-name" required maxlength="100" placeholder="اسم المجموعة (مثال: مجموعة السبت)">
+              <input id="course-group-schedule" required maxlength="240" placeholder="المواعيد (مثال: السبت والثلاثاء 7 مساءً)">
+              <label for="course-group-capacity">عدد المقاعد</label>
+              <input id="course-group-capacity" type="number" min="1" max="5000" step="1" required>
+              <label><input id="course-group-published" type="checkbox" checked> متاحة للحجز</label>
+              <button class="btn" type="submit"><span>إنشاء المجموعة</span></button>
+            </form>
+            <p id="course-groups-admin-message" class="exam-muted" role="status" aria-live="polite"></p>
+            <div id="course-groups-admin-list" class="exam-admin-list"></div>
+          </section>
           <section class="exam-results-admin" aria-labelledby="exam-admin-results-title">
             <div class="exam-library-heading">
               <div><span class="exam-step">04</span><div><h5 id="exam-admin-results-title">نتائج الطلاب</h5><p class="exam-muted">راجع الدرجات وأسماء الطلاب حسب الامتحان.</p></div></div>
@@ -686,8 +707,8 @@ const app = document.getElementById('app');
   });
 })();
 const HUB = {};
-['student-exams','top-board','class-board','weekly-plan','placement-card','daily-card','assign-card','live-card','ach-card'].forEach(id => { HUB[id] = document.getElementById(id); });
-const TABS = [['lessons','الدروس'],['exams','الامتحانات'],['words','الكلمات'],['plan','خطتي'],['assign','واجبات ولايف'],['ach','إنجازاتي'],['more','المزيد']];
+['student-exams','top-board','class-board','weekly-plan','placement-card','daily-card','assign-card','live-card','course-groups-card','ach-card'].forEach(id => { HUB[id] = document.getElementById(id); });
+const TABS = [['lessons','الدروس'],['exams','الامتحانات'],['words','الكلمات'],['plan','خطتي'],['assign','واجبات ولايف'],['groups','مجموعاتي'],['ach','إنجازاتي'],['more','المزيد']];
 const PANES = {};
 TABS.forEach(t => {
   const note = document.createElement('p'); note.className = 'pane-empty'; note.hidden = true; note.textContent = 'مفيش حاجة هنا لسه.';
@@ -699,6 +720,7 @@ function putIn(key, node){ if (node) PANES[key].sec.insertBefore(node, PANES[key
 putIn('exams', HUB['student-exams']);
 putIn('plan', HUB['weekly-plan']); putIn('plan', HUB['placement-card']); putIn('plan', HUB['daily-card']);
 putIn('assign', HUB['assign-card']); putIn('assign', HUB['live-card']);
+putIn('groups', HUB['course-groups-card']);
 putIn('ach', HUB['ach-card']); putIn('ach', HUB['top-board']); putIn('ach', HUB['class-board']);
 const ROUTES = [
   ['assign', ['إعلانات','تنبيهات الدروس']],
