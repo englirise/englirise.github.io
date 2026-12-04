@@ -69,3 +69,12 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 })();
+
+/* Admin panel lives only inside grade pages (course.html), never on the homepage. */
+(function () {
+  var p = location.pathname;
+  if (!(p === '/' || /index\.html$/.test(p))) return;
+  var s = document.createElement('style');
+  s.textContent = '#admin-panel{display:none!important}';
+  document.head.appendChild(s);
+})();
