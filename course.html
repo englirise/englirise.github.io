@@ -521,7 +521,8 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
               <select id="lf-course" required></select>
               <select id="lf-lesson" required></select>
               <input id="lf-title" required maxlength="120" placeholder="اسم الملف (مثال: مذكرة الوحدة الأولى)">
-              <input id="lf-url" required type="url" placeholder="رابط الملف (Google Drive أو رابط مباشر)">
+              <input id="lf-url" type="url" placeholder="رابط الملف (Google Drive أو رابط مباشر) أو ارفع ملف تحت">
+              <input id="lf-file" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.png,.jpg,.jpeg" aria-label="رفع ملف (حد أقصى 20 ميجا)">
               <label for="lf-position">الترتيب</label>
               <input id="lf-position" type="number" min="0" step="1" value="0">
               <button class="btn" type="submit"><span>إضافة الملف</span></button>
@@ -1437,7 +1438,8 @@ async function showLesson(id){
   if (l.error || !l.data) return msg('الدرس ده مش متاح ليك.', {href:'#', label:'رجوع لكورساتي'});
   const d = l.data, vid = d.youtube_url ? ytId(d.youtube_url) : null;
   const paras = (d.content || '').split(/\n\s*\n/).filter(Boolean).map(p => h('p',{}, p.trim()));
-  const files = (f.data || []).filter(x => /^https?:\/\//i.test(x.url));
+  const files = (f.data || []).filter(x => /^https?:\/\//i.test(x.url) || /^storage:lesson-files\//.test(x.url));
+  const fileLink = x => { if (!/^storage:/.test(x.url)) return h('a',{class:'file',href:x.url,target:'_blank',rel:'noopener noreferrer'}, x.title); const a = h('a',{class:'file',href:'#',role:'button'}, '📄 ' + x.title); a.addEventListener('click', async e => { e.preventDefault(); const w = window.open('', '_blank'); const r = await db.storage.from('lesson-files').createSignedUrl(x.url.replace('storage:lesson-files/',''), 300); if (r.error || !r.data) { if (w) w.close(); alert('الملف مش متاح دلوقتي، جرّب بعد شوية.'); } else if (w) w.location = r.data.signedUrl; else location.href = r.data.signedUrl; }); return a; };
   const btn = h('button',{class:'done-btn',type:'button'});
   const paint = () => { const on = doneSet.has(d.id); btn.classList.toggle('on', on); btn.textContent = on ? '✓ خلصت الدرس (اضغط للتراجع)' : 'خلصت الدرس ✓'; };
   paint();
@@ -1460,7 +1462,7 @@ async function showLesson(id){
     h('div',{id:'vtools',class:'vtools'}),
     paras.length ? h('div',{class:'body'}, paras) : '',
     files.length ? h('div',{class:'files'}, h('h2',{},'الملفات'),
-      files.map(x => h('a',{class:'file',href:x.url,target:'_blank',rel:'noopener noreferrer'}, x.title))) : '',
+      files.map(fileLink)) : '',
     doneOK ? btn : '',
     h('div',{id:'fav-mount'})
   );
