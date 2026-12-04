@@ -2308,6 +2308,11 @@
   // Single-student page (admin only): overlay with progress, exams and the weekly text. Nothing is sent from here.
   function showStudentPage(s, results, exams, courses, doneCourse, courseTotal) {
     const old = document.getElementById("student-page-overlay"); if (old) old.remove();
+    if (!document.getElementById("student-page-style")) {
+      const st = document.createElement("style"); st.id = "student-page-style";
+      st.textContent = "#student-page-overlay>div{display:block!important;flex-direction:column!important}#student-page-overlay>div>*{display:block!important;width:100%!important;box-sizing:border-box;margin:8px 0}#student-page-overlay>div>div:first-child{display:flex!important;justify-content:space-between;align-items:center}#student-page-overlay>div>div:first-child>*{width:auto!important;margin:0}#student-page-overlay .teacher-dash-course-row{display:flex!important;justify-content:space-between}#student-page-overlay .exam-results-actions{display:flex!important;gap:8px}#student-page-overlay .exam-results-actions>*{width:auto!important;margin:0}#student-page-overlay textarea{min-height:170px}";
+      document.head.appendChild(st);
+    }
     const ov = mk("div", ""); ov.id = "student-page-overlay";
     ov.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.7);overflow:auto;padding:16px";
     const box = mk("div", ""); box.setAttribute("dir", "rtl");
