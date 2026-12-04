@@ -2311,8 +2311,8 @@
     const ov = mk("div", ""); ov.id = "student-page-overlay";
     ov.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.7);overflow:auto;padding:16px";
     const box = mk("div", "exam-admin-result-card"); box.setAttribute("dir", "rtl");
-    box.style.cssText = "max-width:640px;margin:0 auto;padding:18px;border-radius:16px;background:var(--bg,#0b1220);color:inherit";
-    const head = mk("div", ""); head.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px";
+    box.style.cssText = "display:block;max-width:640px;margin:0 auto;padding:18px;border-radius:16px;background:#0b1220;color:inherit;border:1px solid rgba(255,255,255,.15)";
+    const head = mk("div", ""); head.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%";
     head.appendChild(mk("h4", "", s.name));
     const close = mk("button", "exam-text-button", "إغلاق"); close.type = "button"; close.addEventListener("click", function () { ov.remove(); });
     head.appendChild(close); box.appendChild(head);
@@ -2338,6 +2338,7 @@
       row.append(mk("span", "", (exById[r.exam_id] ? exById[r.exam_id].title : "امتحان") + " . " + when), mk("strong", "", "\u200E" + r.score + "/" + r.total + "\u200E"));
       box.appendChild(row);
     });
+    if (!wrData) box.appendChild(mk("p", "exam-muted", "رسالة الأسبوع لسه بتحمّل. اقفل الصفحة وافتحها تاني بعد ثواني."));
     if (wrData && wrWeek && wrWeek.value) {
       const prof = wrData.profiles.find(function (p) { return p.id === s.id; });
       if (prof) {
