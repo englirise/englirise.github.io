@@ -2310,8 +2310,8 @@
     const old = document.getElementById("student-page-overlay"); if (old) old.remove();
     const ov = mk("div", ""); ov.id = "student-page-overlay";
     ov.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.7);overflow:auto;padding:16px";
-    const box = mk("div", "exam-admin-result-card"); box.setAttribute("dir", "rtl");
-    box.style.cssText = "display:block;max-width:640px;margin:0 auto;padding:18px;border-radius:16px;background:#0b1220;color:inherit;border:1px solid rgba(255,255,255,.15)";
+    const box = mk("div", ""); box.setAttribute("dir", "rtl");
+    box.style.cssText = "display:block;max-width:640px;margin:20px auto;padding:18px;border-radius:16px;background:#0b1220;color:inherit;border:1px solid rgba(255,255,255,.15)";
     const head = mk("div", ""); head.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%";
     head.appendChild(mk("h4", "", s.name));
     const close = mk("button", "exam-text-button", "إغلاق"); close.type = "button"; close.addEventListener("click", function () { ov.remove(); });
