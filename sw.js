@@ -1,10 +1,15 @@
 // Englirise service worker: network-first, so updates to index.html show up right away.
 // Only same-origin GET requests are cached. Supabase, YouTube and fonts are never touched.
-var CACHE = "englirise-v69";
-var SHELL = ["./", "./index.html", "./course.html", "./css/styles.css", "./js/config-i18n.js", "./js/portal.js", "./js/pwa.js", "./js/signup.js", "./js/public-courses.js", "./js/extras.js", "./js/extras2.js", "./js/extras3.js", "./js/extras4.js", "./js/extras5.js", "./js/extras6.js", "./js/admin-grades.js", "./js/admin-grade-page.js", "./js/admin-polish.js", "./manifest.json", "./icon-192.png", "./icon-512.png"];
+var CACHE = "englirise-v70";
+var SHELL = ["./", "./index.html", "./course.html", "./css/styles.css", "./js/config-i18n.js", "./js/portal.js", "./js/pwa.js", "./js/signup.js", "./js/public-courses.js", "./js/extras.js", "./js/extras2.js", "./js/extras3.js", "./js/extras4.js", "./js/extras5.js", "./js/extras6.js", "./js/ux1.js", "./js/admin-grades.js", "./js/admin-grade-page.js", "./js/admin-polish.js", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", function (e) {
-  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).catch(function () {}));
+  // Fetch fresh copies (bypassing the HTTP cache) so a new version is complete before it takes over.
+  e.waitUntil(caches.open(CACHE).then(function (c) {
+    return Promise.all(SHELL.map(function (u) {
+      return fetch(new Request(u, { cache: "reload" })).then(function (r) { if (r && r.ok) return c.put(new URL(u, self.location.href).origin + new URL(u, self.location.href).pathname, r); }).catch(function () {});
+    }));
+  }).catch(function () {}));
   self.skipWaiting();
 });
 
@@ -38,19 +43,37 @@ self.addEventListener("fetch", function (e) {
   // Cache only the static app shell. Supabase/API or user-specific responses are never stored.
   if (!/(?:^|\/)(?:[^/]+\.(?:html|css|js|json|png|svg|webmanifest)|)$/.test(url.pathname)) return;
   var cacheKey = url.origin + url.pathname;
-  e.respondWith(
-    fetch(req).then(function (res) {
-      if (res && res.status === 200) {
-        var copy = res.clone();
-        e.waitUntil(caches.open(CACHE).then(function (c) { return c.put(cacheKey, copy); }));
-      }
-      return res;
-    }).catch(function () {
-      return caches.match(cacheKey).then(function (hit) {
-        if (hit) return hit;
-        if (req.mode === "navigate") return caches.match("./index.html");
-        return new Response("Offline", { status: 503, statusText: "Offline" });
-      });
-    })
-  );
+  var isPage = req.mode === "navigate" || /(?:^|\/)(?:[^/]+\.html|)$/.test(url.pathname);
+  function store(res) {
+    if (res && res.status === 200) {
+      var copy = res.clone();
+      e.waitUntil(caches.open(CACHE).then(function (c) { return c.put(cacheKey, copy); }));
+    }
+    return res;
+  }
+  function offline() {
+    return caches.match(cacheKey).then(function (hit) {
+      if (hit) return hit;
+      if (req.mode === "navigate") return caches.match("./index.html");
+      return new Response("Offline", { status: 503, statusText: "Offline" });
+    });
+  }
+  if (isPage) {
+    // Pages: network first, but on a weak connection fall back to the saved copy after 4 seconds.
+    e.respondWith(new Promise(function (resolve) {
+      var done = false;
+      var timer = setTimeout(function () {
+        caches.match(cacheKey).then(function (hit) { if (hit && !done) { done = true; resolve(hit); } });
+      }, 4000);
+      fetch(req).then(store).then(function (res) { clearTimeout(timer); if (!done) { done = true; resolve(res); } })
+        .catch(function () { clearTimeout(timer); if (!done) { done = true; offline().then(resolve); } });
+    }));
+    return;
+  }
+  // Scripts, styles and images: serve the saved copy instantly, refresh it in the background.
+  e.respondWith(caches.match(cacheKey).then(function (hit) {
+    var net = fetch(req).then(store).catch(function () { return hit || offline(); });
+    if (hit) { e.waitUntil(net.catch(function () {})); return hit; }
+    return net;
+  }));
 });
