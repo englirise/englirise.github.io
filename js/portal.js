@@ -2151,6 +2151,9 @@
         const right = mk("div", "teacher-dash-right");
         right.appendChild(mk("strong", "exam-admin-result-score", "\u200E" + s.done + " / " + s.total + "\u200E " + t("درس", "lessons")));
         right.appendChild(mk("span", "exam-muted", s.avg === null ? t("لا امتحانات", "No exams") : t("امتحانات: ", "Exams: ") + "\u200E" + dashPct(s.avg)));
+        const pageBtn = mk("button", "exam-text-button", t("صفحة الطالب", "Student page")); pageBtn.type = "button";
+        pageBtn.addEventListener("click", function () { showStudentPage(s, results, exams, courses, doneCourse, courseTotal); });
+        right.appendChild(pageBtn);
         card.append(details, right);
         // Per-course breakdown (admin only; same data as above, grouped by course of the student's grade).
         const myCourses = courses.filter(function (c) { return c.published && c.grade === s.grade && courseTotal[c.id]; })
@@ -2300,6 +2303,58 @@
     });
     box.append(inp, save, msg);
     return box;
+  }
+
+  // Single-student page (admin only): overlay with progress, exams and the weekly text. Nothing is sent from here.
+  function showStudentPage(s, results, exams, courses, doneCourse, courseTotal) {
+    const old = document.getElementById("student-page-overlay"); if (old) old.remove();
+    const ov = mk("div", ""); ov.id = "student-page-overlay";
+    ov.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.7);overflow:auto;padding:16px";
+    const box = mk("div", "exam-admin-result-card"); box.setAttribute("dir", "rtl");
+    box.style.cssText = "max-width:640px;margin:0 auto;padding:18px;border-radius:16px;background:var(--bg,#0b1220);color:inherit";
+    const head = mk("div", ""); head.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px";
+    head.appendChild(mk("h4", "", s.name));
+    const close = mk("button", "exam-text-button", "إغلاق"); close.type = "button"; close.addEventListener("click", function () { ov.remove(); });
+    head.appendChild(close); box.appendChild(head);
+    box.appendChild(mk("p", "exam-muted", (GRADES[s.grade] || s.grade || "") + " · " + (!s.last ? "لم يبدأ بعد" : s.idleDays === 0 ? "نشط اليوم" : "آخر نشاط من " + s.idleDays + " يوم")));
+    box.appendChild(mk("p", "", "الدروس: " + s.done + " / " + s.total + " . متوسط الامتحانات: " + (s.avg === null ? "لا امتحانات" : dashPct(s.avg))));
+    const cs = courses.filter(function (c) { return c.published && c.grade === s.grade && courseTotal[c.id]; });
+    if (cs.length) {
+      box.appendChild(mk("h6", "", "الكورسات"));
+      cs.forEach(function (c) {
+        const d = (doneCourse[s.id] && doneCourse[s.id][c.id]) || 0;
+        const row = mk("div", "teacher-dash-course-row"); row.append(mk("span", "", c.title || ""), mk("strong", "", "\u200E" + d + " / " + courseTotal[c.id] + "\u200E"));
+        box.appendChild(row);
+      });
+    }
+    const exById = {}; (exams || []).forEach(function (e) { exById[e.id] = e; });
+    const mine = (results || []).filter(function (r) { return r.user_id === s.id && r.total > 0; })
+      .sort(function (a, b) { return Date.parse(b.created_at) - Date.parse(a.created_at); });
+    box.appendChild(mk("h6", "", "الامتحانات (" + mine.length + ")"));
+    if (!mine.length) box.appendChild(mk("p", "exam-muted", "لسه ما سلّمش امتحانات."));
+    mine.forEach(function (r) {
+      const row = mk("div", "teacher-dash-course-row");
+      let when = ""; try { when = new Date(r.created_at).toLocaleDateString("ar-EG"); } catch (e) {}
+      row.append(mk("span", "", (exById[r.exam_id] ? exById[r.exam_id].title : "امتحان") + " . " + when), mk("strong", "", "\u200E" + r.score + "/" + r.total + "\u200E"));
+      box.appendChild(row);
+    });
+    if (wrData && wrWeek && wrWeek.value) {
+      const prof = wrData.profiles.find(function (p) { return p.id === s.id; });
+      if (prof) {
+        const rep = wrBuildReport(prof, wrWeek.value);
+        box.appendChild(mk("h6", "", "رسالة الأسبوع (انسخها أو ابعتها بنفسك)"));
+        const ta = document.createElement("textarea"); ta.className = "weekly-report-text"; ta.rows = 9; ta.value = rep.text; ta.setAttribute("aria-label", "نص الرسالة");
+        const actions = mk("div", "exam-results-actions");
+        const copy = mk("button", "exam-text-button", "نسخ التقرير"); copy.type = "button";
+        copy.addEventListener("click", async function () { try { await navigator.clipboard.writeText(ta.value); } catch (e) { ta.select(); document.execCommand("copy"); } copy.textContent = "تم ✓"; setTimeout(function () { copy.textContent = "نسخ التقرير"; }, 2000); });
+        const wa = mk("button", "exam-text-button", parentPhones[s.id] ? "واتساب لولي الأمر" : "واتساب"); wa.type = "button";
+        wa.addEventListener("click", function () { window.open(waLink(s.id, ta.value), "_blank", "noopener"); });
+        actions.append(copy, wa); box.append(ta, actions);
+      }
+    }
+    ov.appendChild(box);
+    ov.addEventListener("click", function (e) { if (e.target === ov) ov.remove(); });
+    document.body.appendChild(ov);
   }
   // Builds the weekly report for one student from wrData. Shared by the per-student view and the all-students view.
   function wrBuildReport(prof, ws) {
@@ -2502,6 +2557,17 @@
     const list = wrData.profiles.filter(function (p) { return p.id !== wrUserId && (!gf || p.grade === gf); })
       .sort(function (a, b) { return String(a.full_name || "").localeCompare(String(b.full_name || ""), "ar"); });
     arBody.appendChild(mk("p", "exam-muted", "عدد الطلاب: " + list.length + " · الأسبوع: " + ws + ". عدّي عليهم واحد ورا التاني؛ كل رسالة جاهزة وإنت اللي تبعتها. مفيش حاجة بتتبعت تلقائيًا."));
+    if (list.length) {
+      const allBtn = mk("button", "exam-text-button", "نسخ كل التقارير في نص واحد"); allBtn.type = "button";
+      const allMsg = mk("span", "exam-muted", "");
+      allBtn.addEventListener("click", async function () {
+        const txt = list.map(function (p) { return "—— " + (p.full_name || "طالب") + " (" + (GRADES[p.grade] || p.grade || "-") + ") ——\n" + wrBuildReport(p, ws).text; }).join("\n\n");
+        try { await navigator.clipboard.writeText(txt); allMsg.textContent = "تم نسخ " + list.length + " تقرير ✓ (مفيش حاجة اتبعتت)"; }
+        catch (e) { allMsg.textContent = "تعذر النسخ، انسخ كل تقرير لوحده"; }
+      });
+      const bar = mk("div", "exam-results-actions"); bar.append(allBtn, allMsg);
+      arBody.appendChild(bar);
+    }
     list.forEach(function (p) {
       const rep = wrBuildReport(p, ws);
       const card = mk("article", "exam-admin-result-card follow-up-card");
@@ -3536,7 +3602,7 @@
         w.textContent = "حسابك اتسجّل وفي انتظار موافقة الأستاذ. أول ما يفعّله هتقدر تفتح الدروس والامتحانات. لو اتأخر كلّم أ/ كريم على واتساب أو تليجرام.";
         (dashboard.firstElementChild || dashboard).appendChild(w);
       }
-      const go = document.getElementById("student-go-course"); if (go) go.hidden = true;
+      const go = document.getElementById("student-go-course"); if (go) { go.hidden = true; go.style.display = "none"; }
       return;
     }
     await loadCourses();
