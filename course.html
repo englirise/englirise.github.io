@@ -147,6 +147,14 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
 .pair-list{margin-top:6px;border-top:1px solid var(--line)}
 .pair-list .row{padding:10px 2px}
 .pair-list .row .t{font-size:1rem}
+.course-search,.course-filter{width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);font:inherit}
+.lesson-filters{display:grid;grid-template-columns:minmax(0,2fr) minmax(150px,1fr);gap:10px;margin:0 0 14px}
+.course-list .row[hidden],.pair-card[hidden],.pair-list .row[hidden]{display:none}
+.quiz fieldset.q{min-width:0;margin:0;border:0;border-top:1px solid var(--line);padding:12px 0}
+.quiz legend{max-width:100%;padding:0 0 8px;font-weight:700}
+.quiz input[type=radio]{width:18px;height:18px;accent-color:var(--accent);flex:none}
+@media(max-width:520px){body{padding-inline:12px}main{padding-top:18px}h1{font-size:1.55rem}.pair-cards{grid-template-columns:1fr;gap:10px}.pair-cover{aspect-ratio:16/7}.lesson-filters{grid-template-columns:1fr}.ctab{padding:11px 12px}.done-btn{min-height:48px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 .prog{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 20px}
 .prog-top{display:flex;justify-content:space-between;font-size:.95rem;margin-bottom:8px}
 .prog-top b{color:var(--accent)}
@@ -812,15 +820,22 @@ async function showCourses(){
     localStorage.setItem('seenCoursesAt', String(Date.now()));
   } catch (e) {}
   const mistakesBox = await renderMistakes();
+  const courseSearch = h('input',{type:'search',class:'course-search',placeholder:'ابحث في كورساتك', 'aria-label':'ابحث في كورساتك'});
+  const courseList = h('div',{class:'course-list'});
+  data.forEach(c => courseList.append(h('a',{class:'row',href:'#c-'+c.id,'data-title':c.title},
+    h('span',{}, h('span',{class:'t'}, isAdmin ? c.title + ' (' + (GRADES[c.grade] || c.grade) + ')' : c.title), c.description ? h('span',{class:'d'}, c.description) : ''))));
+  courseSearch.addEventListener('input', () => {
+    const term = courseSearch.value.trim().toLocaleLowerCase();
+    [...courseList.children].forEach(row => { row.hidden = !row.dataset.title.toLocaleLowerCase().includes(term); });
+  });
   show(
     h('h1',{}, admG ? GRADES[admG] : 'كورساتي'),
     gradeBar,
     h('p',{class:'sub'}, profile.full_name ? 'أهلاً يا ' + profile.full_name : 'اختار كورس وكمّل مذاكرتك'),
     newBar,
     mistakesBox,
-    ...data.map(c => h('a',{class:'row',href:'#c-'+c.id},
-      h('span',{}, h('span',{class:'t'}, isAdmin ? c.title + ' (' + (GRADES[c.grade] || c.grade) + ')' : c.title), c.description ? h('span',{class:'d'}, c.description) : ''))
-    )
+    courseSearch,
+    courseList
   );
 }
 
@@ -846,7 +861,7 @@ function pairCard(label, cover, lessons, names, isNew){
       names && names.length ? h('ul',{class:'pair-names',lang:'en',dir:'ltr'}, names.map(n => h('li',{}, h('b',{}, String(n.num)), h('span',{}, n.name)))) : '',
       lessons.length ? h('div',{class:'pair-meta'}, lessons.length + ' درس') : '',
       lessons.length
-        ? h('div',{class:'pair-list'}, lessons.map((x,i) => h('a',{class:'row',href:'#l-'+x.id}, h('span',{class:'n'}, String(i+1)), h('span',{class:'t'}, x.title), isNew && isNew(x) ? h('span',{class:'new-badge'},'جديد') : '', doneSet.has(x.id) ? h('span',{class:'tick','aria-label':'خلصت'},'✓') : '')))
+        ? h('div',{class:'pair-list'}, lessons.map((x,i) => h('a',{class:'row',href:'#l-'+x.id,'data-title':x.title,'data-done':String(doneSet.has(x.id)),'data-new':String(!!(isNew && isNew(x)))}, h('span',{class:'n'}, String(i+1)), h('span',{class:'t'}, x.title), isNew && isNew(x) ? h('span',{class:'new-badge'},'جديد') : '', doneSet.has(x.id) ? h('span',{class:'tick','aria-label':'خلصت'},'✓') : '')))
         : h('p',{class:'pair-soon'},'قريبًا، الدروس هتتضاف هنا')));
 }
 
@@ -970,7 +985,8 @@ async function renderQuiz(lessonId){
   if (best.data) sec.append(h('p',{class:'best'},'أفضل نتيجة ليك: ' + best.data.score + ' من ' + best.data.total));
   const form = h('form',{});
   questions.forEach((q, i) => {
-    const box = h('div',{class:'q'}, h('p',{}, (i+1) + '. ' + q.question));
+    const box = h('fieldset',{class:'q'});
+    box.append(h('legend',{}, (i+1) + '. ' + q.question));
     (Array.isArray(q.options) ? q.options : []).forEach((opt, oi) => {
       box.append(h('label',{}, h('input',{type:'radio',name:'q-'+q.id,value:String(oi)}), h('span',{}, String(opt))));
     });
@@ -1202,7 +1218,25 @@ async function showLessons(courseId){
   const vocabBox = h('div',{hidden:''});
   const mistakesBox = await renderMistakes();
   const next = l.data.find(x => !doneSet.has(x.id));
-  PANES.lessons.dyn.replaceChildren(certificateButton(c.data.title, l.data) || '', h('div',{class:'pair-cards'}, cards));
+  const lessonSearch = h('input',{type:'search',class:'course-search',placeholder:'ابحث في الدروس', 'aria-label':'ابحث في الدروس'});
+  const lessonFilter = h('select',{class:'course-filter','aria-label':'فلترة الدروس'},
+    h('option',{value:'all'},'كل الدروس'),h('option',{value:'todo'},'غير المكتملة'),h('option',{value:'done'},'المكتملة'),h('option',{value:'new'},'الدروس الجديدة'));
+  const lessonTools = h('div',{class:'lesson-filters'},lessonSearch,lessonFilter);
+  const pairGrid = h('div',{class:'pair-cards'}, cards);
+  function filterLessons(){
+    const term = lessonSearch.value.trim().toLocaleLowerCase(), mode = lessonFilter.value;
+    pairGrid.querySelectorAll('.pair-card').forEach(card => {
+      let shown = 0;
+      card.querySelectorAll('.pair-list .row').forEach(row => {
+        const matches = row.dataset.title.toLocaleLowerCase().includes(term) &&
+          (mode === 'all' || (mode === 'done' && row.dataset.done === 'true') || (mode === 'todo' && row.dataset.done !== 'true') || (mode === 'new' && row.dataset.new === 'true'));
+        row.hidden = !matches; if (matches) shown++;
+      });
+      if (card.querySelector('.pair-list')) card.hidden = shown === 0;
+    });
+  }
+  lessonSearch.addEventListener('input',filterLessons); lessonFilter.addEventListener('change',filterLessons);
+  PANES.lessons.dyn.replaceChildren(certificateButton(c.data.title, l.data) || '', lessonTools, pairGrid);
   PANES.words.dyn.replaceChildren(vocabBox, mistakesBox || '');
   const tabBar = h('div',{class:'ctabs',role:'tablist','aria-label':'أقسام الكورس'});
   const btns = {};
