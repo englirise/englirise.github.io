@@ -184,6 +184,19 @@ var CONFIG = {
   arToEn["يظهر إشعار مرة واحدة يوميًا عند فتح المنصة إذا كانت لديك دروس متأخرة، ولا يعمل أثناء إغلاقها."] = "Shows once a day when you open the site if lessons are overdue; it won't notify you while the site is closed.";
   arToEn["الإشعارات محظورة في المتصفح. اسمح بها من إعدادات الموقع ثم حاول مرة أخرى."] = "Notifications are blocked in your browser. Allow them in site settings, then try again.";
   Object.assign(arToEn, {
+    "6 وحدات منهج":"6 curriculum units",
+    "دروس ومفردات وامتحانات":"Lessons, vocabulary, and exams",
+    "استكشف المنهج":"Explore the curriculum",
+    "ابدأ التسجيل":"Start registration",
+    "جولة سريعة":"QUICK TOUR",
+    "شوف شكل المنهج قبل ما تبدأ":"Preview the curriculum before you begin",
+    "معاينة حقيقية لصفحة الوحدات؛ استكشف صفك، وبعد التسجيل تتابع الدروس المتاحة من حسابك.":"A real preview of the units page. Explore your grade, then sign in to follow available lessons.",
+    "افتح معاينة المنهج":"Open curriculum preview",
+    "فتح معاينة وحدات أولى ثانوي":"Open the Grade 10 units preview",
+    "لقطة فعلية لصفحة منهج أولى ثانوي والوحدات المعلّمة مجاني":"A real screenshot of the Grade 10 curriculum page and units marked free",
+    "معاينة صفحة المنهج":"Curriculum page preview"
+  });
+  Object.assign(arToEn, {
     "نبّهني عند فتح امتحان قادم":"Notify me when an upcoming exam opens",
     "يعمل التنبيه عند فتح المنصة فقط؛ لا ترسل المنصة إشعارات أثناء إغلاقها.":"Notifications are checked only while the site is open; no alerts are sent while it is closed.",
     "الامتحان مفتوح الآن":"The exam is open now","امتحان متاح الآن: ":"Exam is open: ","افتح المنصة لبدء المحاولة.":"Open Englirise to start your attempt.",
