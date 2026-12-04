@@ -688,6 +688,7 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
 <script src="js/extras5.js" defer></script>
 <script src="js/extras6.js" defer></script>
 <script src="js/ux1.js" defer></script>
+<script src="js/ux2.js" defer></script>
 <script src="js/admin-grades.js" defer></script>
 <script src="js/admin-grade-page.js" defer></script>
 <script src="js/admin-polish.js" defer></script>
@@ -813,6 +814,7 @@ async function renderMistakes(){
 }
 
 async function showCourses(){
+  const mistakesEarly = renderMistakes();
   let q = db.from('courses')
     .select('id,title,description,position,grade')
     .eq('published', true);
@@ -844,7 +846,7 @@ async function showCourses(){
     }
     localStorage.setItem('seenCoursesAt', String(Date.now()));
   } catch (e) {}
-  const mistakesBox = await renderMistakes();
+  const mistakesBox = await mistakesEarly;
   const courseSearch = h('input',{type:'search',class:'course-search',placeholder:'ابحث في كورساتك', 'aria-label':'ابحث في كورساتك'});
   const courseList = h('div',{class:'course-list'});
   data.forEach(c => courseList.append(h('a',{class:'row',href:'#c-'+c.id,'data-title':c.title},
@@ -1502,9 +1504,11 @@ function showPublic(){
 (async function init(){
   const { data:{ session } } = await db.auth.getSession();
   if (!session) return showPublic();
-  const p = await db.from('profiles').select('full_name,grade').eq('id', session.user.id).maybeSingle();
+  const [p, adm] = await Promise.all([
+    db.from('profiles').select('full_name,grade').eq('id', session.user.id).maybeSingle(),
+    db.from('admins').select('user_id').eq('user_id', session.user.id).maybeSingle()
+  ]);
   profile = p.data;
-  const adm = await db.from('admins').select('user_id').eq('user_id', session.user.id).maybeSingle();
   isAdmin = !!(adm.data && !adm.error);
   if (!profile) profile = { full_name: '', grade: null };
   if (!isAdmin && !profile.grade) return msg('لسه ماتحددش صفّك الدراسي. كلّم أ/ كريم عشان يفعّل حسابك.');
