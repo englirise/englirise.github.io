@@ -393,7 +393,8 @@
               <select id="lf-course" required></select>
               <select id="lf-lesson" required></select>
               <input id="lf-title" required maxlength="120" placeholder="اسم الملف (مثال: مذكرة الوحدة الأولى)">
-              <input id="lf-url" required type="url" placeholder="رابط الملف (Google Drive أو رابط مباشر)">
+              <input id="lf-url" type="url" placeholder="رابط الملف (Google Drive أو رابط مباشر) أو ارفع ملف تحت">
+              <input id="lf-file" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.png,.jpg,.jpeg" aria-label="رفع ملف (حد أقصى 20 ميجا)">
               <label for="lf-position">الترتيب</label>
               <input id="lf-position" type="number" min="0" step="1" value="0">
               <button class="btn" type="submit"><span>إضافة الملف</span></button>
