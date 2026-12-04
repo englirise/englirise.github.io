@@ -3475,12 +3475,12 @@
     const adminPromise = isAdminAccount(user);
     let { data, error } = await client
       .from("profiles")
-      .select("full_name, grade")
+      .select("full_name, grade, approved")
       .eq("id", user.id)
       .single();
     if (error) {
       await new Promise(function (r) { setTimeout(r, 900); });
-      ({ data, error } = await client.from("profiles").select("full_name, grade").eq("id", user.id).single());
+      ({ data, error } = await client.from("profiles").select("full_name, grade, approved").eq("id", user.id).single());
     }
 
     if (error) {
@@ -3528,6 +3528,17 @@
         ? t("كمّل مذاكرتك: دروس وامتحانات " + (grades[data.grade] || ""), "Continue studying: lessons and exams")
         : t("افتح صفحة الكورسات", "Open the courses page");
     })();
+    if (!admin && data.approved === false) {
+      let w = document.getElementById("approval-wait");
+      if (!w) {
+        w = document.createElement("div"); w.id = "approval-wait"; w.className = "msg";
+        w.style.cssText = "margin-top:14px;padding:14px;border-radius:12px;border:1px solid #f0ad4e";
+        w.textContent = "حسابك اتسجّل وفي انتظار موافقة الأستاذ. أول ما يفعّله هتقدر تفتح الدروس والامتحانات. لو اتأخر كلّم أ/ كريم على واتساب أو تليجرام.";
+        (dashboard.firstElementChild || dashboard).appendChild(w);
+      }
+      const go = document.getElementById("student-go-course"); if (go) go.hidden = true;
+      return;
+    }
     await loadCourses();
     loadStudentWeeklyPlan(data.grade);
     loadStudentExams(data.grade);
@@ -3538,6 +3549,50 @@
     loadLiveSessions(admin);
     loadStudentCourseGroups(admin);
     loadAdmin(user, admin);
+    if (admin) setupApprovalAdmin();
+  }
+
+  // Item 17: optional admin approval for new signups (default OFF). Enforced in the database.
+  async function setupApprovalAdmin() {
+    if (!adminPanel || document.getElementById("approval-card")) return;
+    const card = document.createElement("div");
+    card.id = "approval-card"; card.className = "msg";
+    card.style.cssText = "margin:12px 0;padding:14px;border-radius:12px";
+    const h = document.createElement("strong"); h.textContent = "موافقة الأدمن على الحسابات الجديدة";
+    const lab = document.createElement("label"); lab.style.cssText = "display:flex;gap:8px;align-items:center;margin:8px 0";
+    const cb = document.createElement("input"); cb.type = "checkbox"; cb.id = "approval-toggle";
+    const sp = document.createElement("span"); sp.textContent = "شغّل الموافقة (الطالب الجديد يستنى تفعيلك قبل ما يفتح الدروس)";
+    lab.appendChild(cb); lab.appendChild(sp);
+    const note = document.createElement("p"); note.className = "sub"; note.style.margin = "4px 0";
+    note.textContent = "الحسابات الموجودة دلوقتي كلها مفعّلة. التسجيل يفضل مفتوح، بس الحساب الجديد يستنى لو شغلت الخيار.";
+    const list = document.createElement("div"); list.id = "approval-pending";
+    card.appendChild(h); card.appendChild(lab); card.appendChild(note); card.appendChild(list);
+    adminPanel.insertBefore(card, adminPanel.firstChild);
+    const cur = await client.from("app_settings").select("value").eq("key", "require_approval").maybeSingle();
+    cb.checked = !!(cur.data && (cur.data.value === true || cur.data.value === "true"));
+    cb.addEventListener("change", async function () {
+      const r = await client.from("app_settings").upsert({ key: "require_approval", value: cb.checked, updated_at: new Date().toISOString() });
+      if (r.error) { cb.checked = !cb.checked; note.textContent = "تعذر الحفظ: " + r.error.message; }
+      else note.textContent = cb.checked ? "اشتغلت: أي حساب جديد هيستنى موافقتك." : "اتقفلت: أي حساب جديد بيدخل على طول.";
+    });
+    async function loadPending() {
+      const r = await client.from("profiles").select("id, full_name, grade, created_at").eq("approved", false).order("created_at");
+      list.textContent = "";
+      if (r.error || !r.data || !r.data.length) return;
+      const t = document.createElement("p"); t.textContent = "في انتظار الموافقة (" + r.data.length + "):"; list.appendChild(t);
+      r.data.forEach(function (row) {
+        const line = document.createElement("div"); line.style.cssText = "display:flex;gap:8px;align-items:center;margin:4px 0";
+        const nm = document.createElement("span"); nm.textContent = (row.full_name || "بدون اسم") + " . " + (row.grade || "");
+        const b = document.createElement("button"); b.type = "button"; b.className = "ctab"; b.textContent = "قبول";
+        b.addEventListener("click", async function () {
+          b.disabled = true;
+          const u = await client.from("profiles").update({ approved: true }).eq("id", row.id);
+          if (u.error) { b.disabled = false; note.textContent = "تعذر القبول: " + u.error.message; } else loadPending();
+        });
+        line.appendChild(nm); line.appendChild(b); list.appendChild(line);
+      });
+    }
+    loadPending();
   }
 
   function showRecovery() {
