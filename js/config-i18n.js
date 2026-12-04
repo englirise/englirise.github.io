@@ -4,7 +4,7 @@ var CONFIG = {
   youtube: "https://youtube.com/@englirisekareemfarrag?si=IuMA9s7EIcxjmHI4",
   facebook: "https://www.facebook.com/share/1NAsK1J85s/",
   instagram: "https://www.instagram.com/englirise__kareem_farrag?evlk=ajA2Ym0wcTlweXg2",
-  stats: [["طالب","50"],["مشاهدة","20,000"],["مشترك","400"]]
+  stats: []
 };
 
 (function () {
