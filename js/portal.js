@@ -2654,6 +2654,48 @@
     });
     if (!data || !data.length) lfList.appendChild(mk("p", "exam-muted", "مفيش ملفات للدرس ده لسه."));
   }
+  // One-screen upload: drop or choose a file, preview it, then save.
+  const lfFileInput = document.getElementById("lf-file");
+  const lfTitleInput = document.getElementById("lf-title");
+  let lfPreviewUrl = "";
+  const lfDrop = mk("div", "adm-row");
+  lfDrop.style.cssText = "border:2px dashed #38bdf8;border-radius:12px;padding:14px;text-align:center;cursor:pointer;flex-direction:column;gap:8px";
+  lfDrop.setAttribute("role", "button"); lfDrop.tabIndex = 0;
+  const lfDropText = mk("span", "", "اسحب الملف هنا أو دوس عشان تختاره (PDF أو ورد أو بوربوينت أو صورة، لحد 20 ميجا)");
+  const lfPreview = mk("div", ""); lfPreview.style.cssText = "width:100%;text-align:center";
+  lfDrop.append(lfDropText, lfPreview);
+  lfFileInput.parentNode.insertBefore(lfDrop, lfFileInput);
+  lfFileInput.style.display = "none";
+  function lfSize(n) { return n >= 1048576 ? (n / 1048576).toFixed(1) + " ميجا" : Math.max(1, Math.round(n / 1024)) + " كيلو"; }
+  function lfShowPreview() {
+    if (lfPreviewUrl) { URL.revokeObjectURL(lfPreviewUrl); lfPreviewUrl = ""; }
+    lfPreview.textContent = "";
+    const f = lfFileInput.files && lfFileInput.files[0];
+    if (!f) return;
+    const info = mk("p", "exam-muted", "📄 " + f.name + " (" + lfSize(f.size) + ")" + (f.size > 20 * 1024 * 1024 ? " — أكبر من 20 ميجا، مش هيترفع" : ""));
+    lfPreviewUrl = URL.createObjectURL(f);
+    if (/^image\//.test(f.type)) {
+      const img = mk("img", ""); img.src = lfPreviewUrl; img.alt = f.name; img.style.cssText = "max-width:100%;max-height:200px;border-radius:8px";
+      lfPreview.appendChild(img);
+    } else if (f.type === "application/pdf") {
+      const fr = mk("iframe", ""); fr.src = lfPreviewUrl + "#page=1&toolbar=0"; fr.title = "معاينة الملف"; fr.style.cssText = "width:100%;height:220px;border:0;border-radius:8px;background:#fff";
+      lfPreview.appendChild(fr);
+    }
+    lfPreview.appendChild(info);
+    if (lfTitleInput && !lfTitleInput.value.trim()) lfTitleInput.value = f.name.replace(/\.[^.]+$/, "");
+  }
+  lfDrop.addEventListener("click", function () { lfFileInput.click(); });
+  lfDrop.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); lfFileInput.click(); } });
+  lfDrop.addEventListener("dragover", function (e) { e.preventDefault(); lfDrop.style.background = "rgba(56,189,248,.15)"; });
+  lfDrop.addEventListener("dragleave", function () { lfDrop.style.background = ""; });
+  lfDrop.addEventListener("drop", function (e) {
+    e.preventDefault(); lfDrop.style.background = "";
+    const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (!f) return;
+    try { const dt = new DataTransfer(); dt.items.add(f); lfFileInput.files = dt.files; } catch (err) { return; }
+    lfShowPreview();
+  });
+  lfFileInput.addEventListener("change", lfShowPreview);
   lfCourse.addEventListener("change", function () { fillLessonSelect(lfCourse, lfLesson); refreshLessonFiles(); });
   lfLesson.addEventListener("change", refreshLessonFiles);
   lfForm.addEventListener("submit", async function (e) {
@@ -2679,7 +2721,7 @@
     });
     if (error) return admSay("تعذر إضافة الملف: " + error.message, "error");
     admSay("تمت إضافة الملف.", "success");
-    document.getElementById("lf-title").value = ""; document.getElementById("lf-url").value = ""; if (fileInput) fileInput.value = "";
+    document.getElementById("lf-title").value = ""; document.getElementById("lf-url").value = ""; if (fileInput) fileInput.value = ""; lfShowPreview();
     refreshLessonFiles();
   });
 
