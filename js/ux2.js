@@ -133,31 +133,22 @@
     } catch (e) {} finally { practiceBuilding = false; }
   }
 
-  var RATES = [0.75, 1, 1.25, 1.5, 2];
-  function speedBar() {
+  // Speed buttons already exist in course.html (.vt-b). Here: remember the chosen speed + weak-connection tip.
+  function speedMemory() {
     var f = app.querySelector("iframe.video");
-    if (!f || f.dataset.ux2) return;
+    var btns = [].slice.call(app.querySelectorAll("#vtools .vt-b")).filter(function (b) { return /^[0-9.]+x$/.test(b.textContent.trim()); });
+    if (!f || !btns.length || f.dataset.ux2) return;
     f.dataset.ux2 = "1";
-    var bar = el("div");
-    bar.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0";
-    bar.appendChild(el("span", "best", "السرعة:"));
+    btns.forEach(function (b) { b.addEventListener("click", function () { try { localStorage.setItem("ytrate", String(parseFloat(b.textContent))); } catch (e) {} }); });
     var saved = 1; try { saved = Number(localStorage.getItem("ytrate")) || 1; } catch (e) {}
-    var btns = [];
-    function mark(r) { btns.forEach(function (b) { var on = Number(b.dataset.r) === r; b.style.fontWeight = on ? "800" : "400"; b.style.borderColor = on ? "var(--accent)" : ""; }); }
-    function apply(r) { try { if (window.__ytp && window.__ytp.setPlaybackRate) { window.__ytp.setPlaybackRate(r); return true; } } catch (e) {} return false; }
-    RATES.forEach(function (r) {
-      var b = el("button", "ctab", r + "x"); b.type = "button"; b.dataset.r = String(r);
-      b.addEventListener("click", function () { if (apply(r)) { try { localStorage.setItem("ytrate", String(r)); } catch (e) {} mark(r); } else { tip.textContent = "استنى الفيديو يحمّل وجرّب تاني."; } });
-      btns.push(b); bar.appendChild(b);
-    });
-    var tip = el("p", "best");
     var c = navigator.connection;
-    if (c && (c.saveData || /(^|-)2g$|3g/.test(c.effectiveType || ""))) tip.textContent = "النت ضعيف؟ دوس ⚙ جوه الفيديو واختار جودة 360p عشان يشتغل من غير تقطيع.";
-    f.insertAdjacentElement("afterend", bar); bar.insertAdjacentElement("afterend", tip);
-    mark(saved);
-    var tries = 0, iv = setInterval(function () { if (apply(saved) || ++tries > 20) clearInterval(iv); }, 800);
+    if (c && (c.saveData || /(^|-)2g$|3g/.test(c.effectiveType || ""))) {
+      var tip = el("p", "best", "النت ضعيف؟ دوس ⚙ جوه الفيديو واختار جودة 360p عشان يشتغل من غير تقطيع.");
+      f.insertAdjacentElement("afterend", tip);
+    }
+    var tries = 0, iv = setInterval(function () { try { if (window.__ytp && window.__ytp.setPlaybackRate) { window.__ytp.setPlaybackRate(saved); clearInterval(iv); return; } } catch (e) {} if (++tries > 20) clearInterval(iv); }, 800);
   }
 
-  new MutationObserver(function () { buildToday(); buildPractice(); speedBar(); }).observe(app, { childList: true, subtree: false });
-  buildToday(); buildPractice(); speedBar();
+  new MutationObserver(function () { buildToday(); buildPractice(); speedMemory(); }).observe(app, { childList: true, subtree: false });
+  buildToday(); buildPractice(); speedMemory();
 })();
