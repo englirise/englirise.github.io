@@ -310,7 +310,9 @@ revoke all on public.lesson_files from anon;
 grant select, insert, update, delete on public.lesson_files to authenticated;
 
 drop policy if exists "Students read files of published lessons" on public.lesson_files;
-create policy "Students read files of published lessons"
+drop policy if exists "Students read own grade lesson files" on public.lesson_files;
+drop policy if exists "Students read accessible lesson files" on public.lesson_files;
+create policy "Students read accessible lesson files"
 on public.lesson_files for select to authenticated
 using (
   exists (
@@ -320,8 +322,14 @@ using (
     where l.id = lesson_id
       and l.published = true
       and c.published = true
+      and (
+        (c.requires_code = false and c.grade = (select p.grade from public.profiles p where p.id = auth.uid()))
+        or exists (
+          select 1 from public.course_access a
+          where a.user_id = auth.uid() and a.course_id = c.id
+        )
+      )
   )
-  or public.is_admin()
 );
 
 drop policy if exists "Admins manage lesson files" on public.lesson_files;

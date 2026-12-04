@@ -65,6 +65,7 @@ using (public.is_admin())
 with check (public.is_admin());
 
 -- Courses: public users see published courses; admins manage all courses.
+alter table public.courses add column if not exists requires_code boolean not null default false;
 drop policy if exists "Public read published courses" on public.courses;
 drop policy if exists "Anyone reads published courses" on public.courses;
 drop policy if exists "Students read own grade courses" on public.courses;
@@ -79,25 +80,25 @@ on public.courses for all to authenticated
 using (public.is_admin())
 with check (public.is_admin());
 
--- Lessons: only published lessons belonging to published courses are public
--- to signed-in students; admins manage all lessons.
+-- Lessons: students see published lessons only for their own grade and only
+-- when the course does not require an activation code; admins manage all.
 drop policy if exists "Students read own grade lessons" on public.lessons;
 drop policy if exists "Anyone reads published lessons" on public.lessons;
+drop policy if exists "Public read published lessons" on public.lessons;
 drop policy if exists "Admin manages lessons" on public.lessons;
 drop policy if exists "Admins manage lessons" on public.lessons;
-create policy "Public read published lessons"
-on public.lessons for select to anon, authenticated
+create policy "Students read own grade lessons"
+on public.lessons for select to authenticated
 using (
-  (
-    published = true
-    and exists (
-      select 1
-      from public.courses c
-      where c.id = course_id
-        and c.published = true
-    )
+  published = true
+  and exists (
+    select 1
+    from public.courses c
+    where c.id = course_id
+      and c.published = true
+      and c.requires_code = false
+      and c.grade = (select p.grade from public.profiles p where p.id = auth.uid())
   )
-  or public.is_admin()
 );
 
 create policy "Admins manage lessons"

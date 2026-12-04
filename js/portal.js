@@ -2921,7 +2921,7 @@
     const cd = document.getElementById("live-countdown");
     if (!card || !body || !cd) return;
     const { data: rows, error } = await client.from("live_sessions")
-      .select("id, title, description, starts_at, duration_minutes, meeting_url, capacity")
+      .select("id, title, description, starts_at, duration_minutes, capacity")
       .gte("starts_at", new Date(Date.now() - 86400000).toISOString()).order("starts_at").limit(5);
     if (error || !rows || !rows.length) return;
     card.hidden = false;
@@ -2938,8 +2938,9 @@
       if (s.capacity) item.appendChild(mk("p", "exam-muted", "الأماكن: " + (seats === null || seats === undefined ? "?" : seats) + " / " + s.capacity));
       if (mine.has(s.id)) {
         item.appendChild(mk("p", "", "محجوز ليك ✓"));
-        if (s.meeting_url) {
-          const a = mk("a", "", "رابط الحصة"); a.href = s.meeting_url; a.target = "_blank"; a.rel = "noopener";
+        const { data: meetingUrl } = await client.rpc("live_session_meeting_url", { p_session_id: s.id });
+        if (meetingUrl) {
+          const a = mk("a", "", "رابط الحصة"); a.href = meetingUrl; a.target = "_blank"; a.rel = "noopener";
           item.appendChild(a);
         }
         item.appendChild(admBtn("إلغاء الحجز", "del", async function () {
