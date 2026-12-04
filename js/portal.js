@@ -830,13 +830,22 @@
       [0, "📘", "البداية دي تعلّمك، راجع أخطاءك تحت وهتفرق", "This is a start. Review your mistakes below and it will click"]
     ];
     const tier = tiers.find(function (x) { return pct >= x[0]; });
+    const more = {
+      100: [["🏆", "كله صح! إنت فاهم الدرس كويس", "All correct! You really know this"], ["🥇", "ولا غلطة، كمّل على كده", "Not one mistake, keep it up"]],
+      85: [["🔥", "شغل جامد، فاضل شوية تفاصيل", "Strong work, just a few details left"], ["⭐", "قريب جدًا من الدرجة الكاملة", "Very close to full marks"]],
+      65: [["👏", "مستواك كويس، راجع الغلطات وهتطلع أحسن", "Good level, review the mistakes and you will improve"], ["📈", "ماشي صح، شوية تركيز كمان", "On the right track, a little more focus"]],
+      50: [["💪", "عدّيت، وكل مرة هتبقى أحسن", "You passed, and you will get better each time"], ["🌱", "بداية كويسة، كمّل مراجعة", "A good start, keep reviewing"]],
+      0: [["📘", "مفيش مشكلة، المهم تراجع الغلطات", "No problem, the key is to review the mistakes"], ["🌟", "كل غلطة بتعلّمك حاجة، جرّب راجع وكمّل", "Every mistake teaches you something, review and keep going"]]
+    };
+    const pool = [[tier[1], tier[2], tier[3]]].concat(more[tier[0]] || []);
+    const chosen = pool[Math.floor(Math.random() * pool.length)];
     const card = mk("div", "score-card");
     const ring = mk("div", "score-ring");
     ring.style.setProperty("--p", pct);
     ring.appendChild(mk("span", "score-pct", pct + "%"));
     card.appendChild(ring);
-    card.appendChild(mk("div", "score-emoji", tier[1]));
-    card.appendChild(mk("h4", "score-title", t(tier[2], tier[3])));
+    card.appendChild(mk("div", "score-emoji", chosen[0]));
+    card.appendChild(mk("h4", "score-title", t(chosen[1], chosen[2])));
     const stats = mk("div", "score-stats");
     [[score, t("صح", "Correct")], [Math.max(total - score, 0), t("غلط", "Wrong")], [total, t("الإجمالي", "Total")]].forEach(function (x) {
       const b = mk("div", "score-stat");
@@ -3450,18 +3459,23 @@
   });
 
   async function loadProfile(user) {
-    const { data, error } = await client
+    const adminPromise = isAdminAccount(user);
+    let { data, error } = await client
       .from("profiles")
       .select("full_name, grade")
       .eq("id", user.id)
       .single();
+    if (error) {
+      await new Promise(function (r) { setTimeout(r, 900); });
+      ({ data, error } = await client.from("profiles").select("full_name, grade").eq("id", user.id).single());
+    }
 
     if (error) {
       say("تم تسجيل الدخول، لكن تعذر تحميل الملف الشخصي. تأكد من تطبيق ملف إعداد قاعدة البيانات.", "error");
       return;
     }
 
-    const admin = await isAdminAccount(user);
+    const admin = await adminPromise;
     setDailyReminderAccount(user.id);
     examNotificationUserId = user.id;
     if (examNotificationToggle) {
