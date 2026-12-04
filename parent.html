@@ -11,6 +11,7 @@ h1{font-size:1.3rem;margin:0 0 4px}h2{font-size:1rem;margin:0 0 10px;color:#22D3
 .r{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #1d2d40;font-size:.92rem}.r:last-child{border:0}.r i{color:#8FA3B8;font-style:normal;font-size:.8rem}
 .bar{height:8px;background:#1d2d40;border-radius:6px;overflow:hidden;margin-top:6px}.bar div{height:100%;background:#22D3EE}.bar.w div{background:#F5B72E}
 .u{padding:8px 0}.u .t{display:flex;justify-content:space-between;font-size:.92rem}
+.att-row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #1d2d40;font-size:.92rem}.att-status{font-weight:700}.att-status.present{color:#4ade80}.att-status.absent{color:#f87171}.att-status.excused{color:#F5B72E}
 .note{color:#8FA3B8;font-size:.82rem;text-align:center}
 </style></head>
 <body><div class="c"><div class="k"><h1 id="t">جاري التحميل...</h1><div class="sub" id="sub"></div></div><div id="o"></div><p class="note">صفحة للقراءة فقط. الرابط خاص بهذا الطالب، ومتشاركوش مع حد.</p></div>
@@ -23,9 +24,9 @@ function card(title){var k=el("div","k",null,O);el("h2",null,title,k);return k;}
 if(!q){T.textContent="الرابط غير صحيح";return;}
 var U="https://muylazfwejossqxfxgis.supabase.co/rest/v1/rpc/",K="sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp";
 try{
-var r=await fetch(U+"parent_detail",{method:"POST",headers:{"Content-Type":"application/json",apikey:K},body:JSON.stringify({p_token:q})});
-var a=r.ok?await r.json():null;
-if(!a||!a.length){T.textContent="الرابط غير صالح أو تم إلغاؤه";return;}
+ var r=await fetch(U+"parent_detail",{method:"POST",headers:{"Content-Type":"application/json",apikey:K},body:JSON.stringify({p_token:q})});
+ var a=r.ok?await r.json():null;
+ if(!a||!a.length){T.textContent="الرابط غير صالح أو تم إلغاؤه";return;}
 var d=a[0];
 T.textContent="تقدم "+(d.first_name||"الطالب");
 var gl={"grade10":"أولى ثانوي","grade11":"تانية ثانوي","grade12":"تالتة ثانوي"};
@@ -40,12 +41,25 @@ var k2=card("الامتحانات الأخيرة");
 if(!d.exams||!d.exams.length)el("div","sub","لسه مفيش امتحانات.",k2);
 else d.exams.forEach(function(x){var row=el("div","r",null,k2);var l=el("div",null,null,row);el("div",null,x.title,l);el("i",null,x.date,l);el("b",null,x.score+" / "+x.total+"  ("+(x.percent==null?"-":x.percent)+"%)",row);});
 var k3=card("نقاط القوة والضعف حسب الوحدة");
-if(!d.units||!d.units.length)el("div","sub","مفيش بيانات كفاية لسه.",k3);
+ if(!d.units||!d.units.length)el("div","sub","مفيش بيانات كفاية لسه.",k3);
 else{
 var weak=d.units.filter(function(u){return u.percent<60;});
 el("div","sub",weak.length?"محتاج مراجعة: "+weak.map(function(u){return "وحدة "+u.unit;}).join("، "):"مفيش وحدة تحت 60%. ممتاز.",k3);
 d.units.forEach(function(u){var w=el("div","u",null,k3);var t=el("div","t",null,w);el("span",null,"وحدة "+u.unit,t);el("span",null,u.percent+"% ("+u.answered+" سؤال)",t);var b=el("div","bar"+(u.percent<60?" w":""),null,w);var f=el("div",null,null,b);f.style.width=Math.max(0,Math.min(100,u.percent))+"%";});
-}
-}catch(e){T.textContent="حدث خطأ";}
+ }
+ var k4=card("الحضور في الحصص");
+ try{
+   var ar=await fetch(U+"parent_attendance",{method:"POST",headers:{"Content-Type":"application/json",apikey:K},body:JSON.stringify({p_token:q})});
+   var ad=ar.ok?await ar.json():null;
+   if(!ad||ad.sessions===undefined)el("div","sub","تعذر تحميل الحضور حاليًا.",k4);
+   else{
+     var sg=el("div","g",null,k4);
+     function ast(v,l){var x=el("div","s",null,sg);el("b",null,v,x);el("span",null,l,x);}
+     ast(ad.present_count||0,"حضور");ast(ad.absent_count||0,"غياب");ast(ad.excused_count||0,"بعذر");
+     if(!ad.sessions.length)el("div","sub","لم يُسجل حضور للحصص حتى الآن.",k4);
+     else ad.sessions.forEach(function(x){var row=el("div","att-row",null,k4);var info=el("div",null,null,row);el("div",null,x.title||"حصة",info);el("i","sub",new Date(x.starts_at).toLocaleDateString("ar-EG"),info);var labels={present:"حاضر",absent:"غائب",excused:"بعذر"};el("span","att-status "+x.status,labels[x.status]||"-",row);});
+   }
+ }catch(e){el("div","sub","تعذر تحميل الحضور حاليًا.",k4);}
+ }catch(e){T.textContent="حدث خطأ";}
 })();
 </script></body></html>

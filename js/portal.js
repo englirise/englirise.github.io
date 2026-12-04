@@ -3225,11 +3225,57 @@
       const row = mk("div", "adm-row");
       row.append(
         mk("span", "", s.title + " (" + (GRADES[s.grade] || s.grade) + ") — " + new Date(s.starts_at).toLocaleString("ar-EG") + " — محجوز: " + (seats === null || seats === undefined ? "?" : seats) + (s.capacity ? " / " + s.capacity : "")),
+        admBtn("تسجيل الحضور", "", async function () { await openLiveAttendance(s, row); }),
         admBtn(s.published ? "إخفاء" : "نشر", "", async function () { await client.from("live_sessions").update({ published: !s.published }).eq("id", s.id); refreshLiveAdmin(); }),
         admBtn("حذف", "del", async function () { if (!confirm("حذف الحصة وكل حجوزاتها؟")) return; await client.from("live_sessions").delete().eq("id", s.id); refreshLiveAdmin(); }));
       lsList.appendChild(row);
     }
     if (!rows.length) lsList.appendChild(mk("p", "exam-muted", "مفيش حصص لسه."));
+  }
+  async function openLiveAttendance(session, row) {
+    const existing = row.querySelector(".live-attendance-editor");
+    if (existing) { existing.remove(); return; }
+    const panel = mk("div", "live-attendance-editor");
+    panel.style.cssText = "flex-basis:100%;width:100%;padding:12px;margin-top:8px;border:1px solid var(--line);border-radius:12px";
+    panel.setAttribute("aria-live", "polite");
+    panel.appendChild(mk("p", "exam-muted", "جارٍ تحميل قائمة " + (GRADES[session.grade] || session.grade) + "..."));
+    row.appendChild(panel);
+    const [studentResult, attendanceResult] = await Promise.all([
+      client.from("profiles").select("id, full_name").eq("grade", session.grade).order("full_name").limit(500),
+      client.from("live_attendance").select("user_id, status").eq("session_id", session.id).limit(1000)
+    ]);
+    if (studentResult.error || attendanceResult.error) {
+      panel.textContent = "تعذر تحميل الحضور: " + ((studentResult.error || attendanceResult.error).message || "خطأ في الصلاحيات");
+      return;
+    }
+    const students = studentResult.data || [];
+    const statuses = {};
+    (attendanceResult.data || []).forEach(function (a) { statuses[a.user_id] = a.status; });
+    panel.textContent = "";
+    panel.appendChild(mk("strong", "", "حضور: " + session.title));
+    panel.appendChild(mk("p", "exam-muted", "اختر حالة كل طالب ثم احفظ. البيانات لا تُسجّل إلا بعد الضغط على حفظ."));
+    if (!students.length) { panel.appendChild(mk("p", "exam-muted", "لا يوجد طلاب مسجلون في هذا الصف.")); return; }
+    students.forEach(function (student) {
+      const line = mk("div", "live-attendance-student");
+      line.style.cssText = "display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)";
+      line.appendChild(mk("span", "", student.full_name || "طالب"));
+      const select = document.createElement("select");
+      select.setAttribute("aria-label", "حالة الحضور — " + (student.full_name || "طالب"));
+      select.append(new Option("لم يُسجل", ""), new Option("حاضر", "present"), new Option("غائب", "absent"), new Option("بعذر", "excused"));
+      select.value = statuses[student.id] || "";
+      line.appendChild(select);
+      const save = admBtn("حفظ", "", async function () {
+        save.disabled = true;
+        let result;
+        if (!select.value) result = await client.from("live_attendance").delete().eq("session_id", session.id).eq("user_id", student.id);
+        else result = await client.from("live_attendance").upsert({ session_id: session.id, user_id: student.id, status: select.value, updated_at: new Date().toISOString(), recorded_by: teacherDashUserId }, { onConflict: "session_id,user_id" });
+        save.disabled = false;
+        if (result.error) alert("تعذر حفظ الحضور: " + result.error.message);
+        else save.textContent = "تم ✓";
+      });
+      line.appendChild(save);
+      panel.appendChild(line);
+    });
   }
   if (lsForm) lsForm.addEventListener("submit", async function (e) {
     e.preventDefault();
