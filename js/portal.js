@@ -1828,7 +1828,7 @@
   async function refreshAdmin() {
     const { data: courses, error } = await client.from("courses").select("id, grade, title, published").order("grade").order("position");
     if (error) return admSay("تعذر تحميل الكورسات: " + error.message, "error");
-    const { data: lessons } = await client.from("lessons").select("id, course_id, title, published, unit").order("position");
+    const { data: lessons } = await client.from("lessons").select("id, course_id, title, published, unit, is_free").order("position");
     adminCourses = courses || []; adminLessons = lessons || [];
     updateWeeklyCourseChoices();
     admSelect.textContent = "";
@@ -1855,7 +1855,8 @@
           if (ue) { admSay("تعذر تعديل الوحدة: " + ue.message, "error"); us.value = l.unit ? String(l.unit) : ""; us.disabled = false; return; }
           afterChange();
         });
-        r.append(mk("span", "", "▶ " + (l.unit ? "[وحدة " + l.unit + "] " : "") + l.title), mk("span", "adm-tag", l.published ? "منشور" : "مخفي"), us,
+        r.append(mk("span", "", "▶ " + (l.unit ? "[وحدة " + l.unit + "] " : "") + l.title), mk("span", "adm-tag", l.published ? "منشور" : "مخفي"), l.is_free ? mk("span", "adm-tag", "مجاني") : "", us,
+          admBtn(l.is_free ? "إلغاء المجاني" : "اجعله مجاني", "", async function () { const { error: fe } = await client.from("lessons").update({ is_free: !l.is_free }).eq("id", l.id); if (fe) return admSay("تعذر التعديل: " + fe.message, "error"); afterChange(); }),
           admBtn(l.published ? "إخفاء" : "نشر", "", async function () { await client.from("lessons").update({ published: !l.published }).eq("id", l.id); afterChange(); }),
           admBtn("حذف", "del", async function () { if (!confirm("حذف الدرس؟")) return; await client.from("lessons").delete().eq("id", l.id); afterChange(); }));
         box.appendChild(r);
@@ -3572,10 +3573,13 @@
   document.getElementById("lesson-form").addEventListener("submit", async function (e) {
     e.preventDefault();
     const f = e.target, v = new FormData(f);
-    if (!youtubeId(v.get("youtube_url"))) return admSay("رابط يوتيوب غير صحيح.", "error");
+    const vurl = String(v.get("youtube_url") || "").trim();
+    if (vurl && !youtubeId(vurl)) return admSay("رابط يوتيوب غير صحيح.", "error");
+    if (f.elements.is_free.checked && !f.elements.published.checked) return admSay("الدرس المجاني لازم يكون منشور عشان يظهر للزوار.", "error");
     admSay("جارٍ الحفظ...");
     const { error } = await client.from("lessons").insert({
-      course_id: v.get("course_id"), title: String(v.get("title")).trim(), youtube_url: String(v.get("youtube_url")).trim(),
+      course_id: v.get("course_id"), title: String(v.get("title")).trim(), youtube_url: vurl,
+      description: String(v.get("description") || "").trim() || null, is_free: f.elements.is_free.checked,
       unit: v.get("unit") ? Number(v.get("unit")) : null,
       published: f.elements.published.checked, position: Math.floor(Date.now() / 1000)
     });
