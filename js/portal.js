@@ -1826,7 +1826,7 @@
   });
 
   async function refreshAdmin() {
-    let { data: courses, error } = await client.from("courses").select("id, grade, title, published, gate_lessons").order("grade").order("position");
+    let { data: courses, error } = await client.from("courses").select("id, grade, title, published, gate_lessons, access_days").order("grade").order("position");
     if (error) { const r2 = await client.from("courses").select("id, grade, title, published").order("grade").order("position"); courses = r2.data; error = r2.error; }
     if (error) return admSay("تعذر تحميل الكورسات: " + error.message, "error");
     const { data: lessons } = await client.from("lessons").select("id, course_id, title, published, unit, is_free").order("position");
@@ -1844,6 +1844,15 @@
       const gt = c.gate_lessons ? mk("span", "adm-tag", "قفل الحصص شغال") : "";
       head.append(nm, st, gt,
         admBtn(c.gate_lessons ? "إيقاف قفل الحصص" : "تشغيل قفل الحصص", "", async function () { const { error: ge } = await client.from("courses").update({ gate_lessons: !c.gate_lessons }).eq("id", c.id); if (ge) return admSay("تعذر التعديل. لازم يتشغل ملف supabase_session_unlock.sql الأول.", "error"); afterChange(); }),
+        admBtn(c.access_days ? "مدة الاشتراك: " + c.access_days + " يوم" : "تحديد مدة اشتراك", "", async function () {
+          const v = prompt("عدد الأيام بعد التفعيل (سيب فاضي أو 0 لإلغاء المدة). بتنطبق على الكورسات اللي بكود تفعيل بس.", c.access_days || "");
+          if (v === null) return;
+          const n = parseInt(String(v).trim(), 10);
+          const days = (!n || n < 1) ? null : Math.min(n, 3650);
+          const { error: ae } = await client.from("courses").update({ access_days: days }).eq("id", c.id);
+          if (ae) return admSay("تعذر التعديل. لازم يتشغل ملف supabase_access_period_signup.sql الأول.", "error");
+          afterChange();
+        }),
         admBtn(c.published ? "إخفاء" : "نشر", "", async function () { await client.from("courses").update({ published: !c.published }).eq("id", c.id); afterChange(); }),
         admBtn("حذف", "del", async function () { if (!confirm("حذف الكورس وكل دروسه؟")) return; await client.from("courses").delete().eq("id", c.id); afterChange(); }));
       box.appendChild(head);
@@ -3632,6 +3641,9 @@
     }
 
     const admin = await adminPromise;
+    if (user.user_metadata && (user.user_metadata.student_type || user.user_metadata.parent_phone)) {
+      client.rpc("apply_signup_extras").then(function () {}, function () {});
+    }
     const perm = window.EnglirisePerm ? await window.EnglirisePerm.load(user) : null;
     setDailyReminderAccount(user.id);
     examNotificationUserId = user.id;
@@ -3819,11 +3831,19 @@
     const fullName = String(form.get("full_name")).trim();
     const grade = String(form.get("grade"));
     const password = String(form.get("password"));
+    const stype = String(form.get("student_type") || "");
+    const parentRaw = String(form.get("parent_phone") || "").trim();
+    let parentId = null;
+    if (parentRaw) {
+      parentId = phoneToEmail(parentRaw);
+      if (!parentId) return say("رقم ولي الأمر مش مظبوط (11 رقم يبدأ بـ 01). سيبه فاضي لو مش عايز تكتبه.", "error");
+      if (parentId.phone === id.phone) return say("رقم ولي الأمر لازم يكون غير رقم موبايلك.", "error");
+    }
     const { data, error } = await client.auth.signUp({
       email: id.email,
       password: password,
       options: {
-        data: { full_name: fullName, grade: grade, phone: id.phone }
+        data: { full_name: fullName, grade: grade, phone: id.phone, student_type: (stype === "center" || stype === "online") ? stype : undefined, parent_phone: parentId ? parentId.phone : undefined }
       }
     });
     if (error) return say(arErr(error.message), "error");
