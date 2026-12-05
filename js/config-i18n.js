@@ -236,7 +236,7 @@ var CONFIG = {
     var languageButton = document.getElementById("langButton");
     if (languageButton) {
       languageButton.textContent = toEnglish ? "AR" : "EN";
-      languageButton.setAttribute("aria-label", toEnglish ? "التبديل إلى العربية" : "Switch to English");
+      languageButton.setAttribute("aria-label", toEnglish ? "AR — Switch to Arabic" : "EN — Switch to English");
       languageButton.title = toEnglish ? "العربية" : "English";
     }
     var menu = document.getElementById("menu");

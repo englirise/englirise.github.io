@@ -69,7 +69,7 @@ li{display:flex;justify-content:space-between;gap:12px;padding:4px 0;font-size:1
 .actions{display:flex;flex-wrap:wrap;gap:12px}
 footer{padding:32px 0 40px;color:var(--muted);font-size:15px}
 footer img{width:60px;height:auto;display:block;margin-bottom:10px}
-footer h4{margin:16px 0 4px;color:var(--ink)}
+footer h3,footer h4{margin:16px 0 4px;color:var(--ink)}
 footer a{color:var(--muted);display:inline-block;margin-left:16px;text-decoration:none}
 #social{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
 #social .social-link{display:inline-flex;align-items:center;gap:9px;margin:0;padding:9px 15px;border:1px solid var(--edge);border-radius:30px;color:var(--ink);background:var(--bg);text-decoration:none;transition:transform .2s,border-color .2s,background .2s}
@@ -255,7 +255,7 @@ footer .f-brand b{color:var(--ink);font-family:Montserrat,sans-serif;font-size:1
 footer .f-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px 24px;margin:6px 0 22px}
 footer .f-cols nav,footer #social{display:flex;flex-direction:column}
 footer .f-cols a{display:block;margin:0;padding:5px 0}
-footer #social h4,footer .f-cols h4{margin:12px 0 6px;font-size:17px}
+footer #social h3,footer .f-cols h3{margin:12px 0 6px;font-size:17px}
 footer .wrap>div:last-child{border-top:1px solid var(--edge);padding-top:16px;font-size:14px}
 .hero-photo{display:block;width:min(230px,60vw);height:auto;aspect-ratio:1;margin:-46px auto 16px;border-radius:50%;object-fit:cover;padding:5px;box-sizing:border-box;background:linear-gradient(135deg,#7BE9F2,#12C8DC 45%,#0A93A6);box-shadow:0 0 0 8px rgba(18,200,220,.12),0 20px 56px rgba(18,200,220,.38)}
 .admin-panel{border:1px dashed var(--cyan);border-radius:22px;padding:16px}

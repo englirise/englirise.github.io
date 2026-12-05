@@ -1,6 +1,6 @@
 // Englirise service worker: network-first, so updates to index.html show up right away.
 // Only same-origin GET requests are cached. Supabase, YouTube and fonts are never touched.
-var CACHE = "englirise-v89";
+var CACHE = "englirise-v90";
 var SHELL = ["./", "./index.html", "./course.html", "./free.html", "./js/free-lessons.js", "./css/styles.css", "./js/config-i18n.js", "./js/portal.js", "./js/pwa.js", "./js/signup.js", "./js/public-courses.js", "./js/extras.js", "./js/extras2.js", "./js/extras3.js", "./js/monthly-export.js", "./js/extras4.js", "./js/extras5.js", "./js/extras6.js", "./js/ux1.js", "./js/ux2.js", "./js/admin-grades.js", "./js/admin-grade-page.js", "./js/admin-polish.js", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", function (e) {
@@ -41,7 +41,7 @@ self.addEventListener("fetch", function (e) {
   var url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   // Cache only the static app shell. Supabase/API or user-specific responses are never stored.
-  if (!/(?:^|\/)(?:[^/]+\.(?:html|css|js|json|png|svg|webmanifest)|)$/.test(url.pathname)) return;
+  if (!/(?:^|\/)(?:[^/]+\.(?:html|css|js|json|png|webp|svg|webmanifest)|)$/.test(url.pathname)) return;
   var cacheKey = url.origin + url.pathname;
   var isPage = req.mode === "navigate" || /(?:^|\/)(?:[^/]+\.html|)$/.test(url.pathname);
   function store(res) {
