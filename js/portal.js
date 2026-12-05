@@ -1826,7 +1826,8 @@
   });
 
   async function refreshAdmin() {
-    const { data: courses, error } = await client.from("courses").select("id, grade, title, published").order("grade").order("position");
+    let { data: courses, error } = await client.from("courses").select("id, grade, title, published, gate_lessons").order("grade").order("position");
+    if (error) { const r2 = await client.from("courses").select("id, grade, title, published").order("grade").order("position"); courses = r2.data; error = r2.error; }
     if (error) return admSay("تعذر تحميل الكورسات: " + error.message, "error");
     const { data: lessons } = await client.from("lessons").select("id, course_id, title, published, unit, is_free").order("position");
     adminCourses = courses || []; adminLessons = lessons || [];
@@ -1840,7 +1841,9 @@
       const head = mk("div", "adm-row");
       const nm = mk("span", "", c.title + " (" + GRADES[c.grade] + ")");
       const st = mk("span", "adm-tag", c.published ? "منشور" : "مخفي");
-      head.append(nm, st,
+      const gt = c.gate_lessons ? mk("span", "adm-tag", "قفل الحصص شغال") : "";
+      head.append(nm, st, gt,
+        admBtn(c.gate_lessons ? "إيقاف قفل الحصص" : "تشغيل قفل الحصص", "", async function () { const { error: ge } = await client.from("courses").update({ gate_lessons: !c.gate_lessons }).eq("id", c.id); if (ge) return admSay("تعذر التعديل. لازم يتشغل ملف supabase_session_unlock.sql الأول.", "error"); afterChange(); }),
         admBtn(c.published ? "إخفاء" : "نشر", "", async function () { await client.from("courses").update({ published: !c.published }).eq("id", c.id); afterChange(); }),
         admBtn("حذف", "del", async function () { if (!confirm("حذف الكورس وكل دروسه؟")) return; await client.from("courses").delete().eq("id", c.id); afterChange(); }));
       box.appendChild(head);
