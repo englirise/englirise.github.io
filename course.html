@@ -699,7 +699,7 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
 <script src="js/admin-grade-page.js" defer></script>
 <script src="js/admin-polish.js" defer></script>
 <script>
-const db = supabase.createClient(
+const db = (window.__sb && typeof window.__sb.from === 'function') ? window.__sb : supabase.createClient(
   'https://muylazfwejossqxfxgis.supabase.co',
   'sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp'
 );
@@ -1528,6 +1528,45 @@ function showPublic(){
   }
   window.addEventListener('hashchange', route);
   route();
+})();
+</script>
+
+<script>
+/* polish 2026-12-05: never leave the page on a silent spinner */
+(function(){
+  var app = document.getElementById('app');
+  function pill(on){
+    var p = document.getElementById('route-pill');
+    if (on) {
+      if (!p) { p = document.createElement('p'); p.id='route-pill'; p.setAttribute('role','status'); p.textContent='جاري التحميل…'; document.body.appendChild(p); }
+      p.classList.add('on');
+    } else if (p) { p.classList.remove('on'); }
+  }
+  var settled = true;
+  if (app && window.MutationObserver) {
+    new MutationObserver(function(){ if (!settled) { settled = true; pill(false); } }).observe(app, {childList:true});
+  }
+  window.addEventListener('hashchange', function(){
+    settled = false; pill(true);
+    setTimeout(function(){ if (!settled) pill(false); }, 15000);
+  });
+  var t0 = Date.now();
+  var iv = setInterval(function(){
+    var a = document.getElementById('app');
+    if (!a) return;
+    var t = (a.textContent || '').trim();
+    if (t && t.indexOf('جاري التحميل') < 0) return;
+    if (Date.now() - t0 < 12000) return;
+    clearInterval(iv);
+    a.textContent = '';
+    var p = document.createElement('p');
+    p.className = 'empty';
+    p.textContent = 'التحميل واخد وقت أطول من المعتاد. اتأكد من النت وجرّب تاني.';
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'ctab'; b.textContent = 'جرّب تاني';
+    b.addEventListener('click', function(){ location.reload(); });
+    a.appendChild(p); a.appendChild(b);
+  }, 1500);
 })();
 </script>
 </body>
