@@ -8,11 +8,11 @@
   var q = new URLSearchParams(location.search).get("grade");
   var NAMES = { grade10: "أولى ثانوي", grade11: "تانية ثانوي", grade12: "تالتة ثانوي" };
   if (!NAMES[q]) return;
-  var mount = null, inner = null, btn = null, sp = null, open = false, closeTimer = null;
+  var mount = null, inner = null, btn = null, sp = null, ico = null, open = false, closeTimer = null;
   var pRef = null, home = null;
 
   function isAdm() { try { return typeof isAdmin !== "undefined" && isAdmin === true; } catch (e) { return false; } }
-  function label() { if (sp) sp.textContent = open ? "✕ إخفاء الأدوات" : "🛠 أدوات " + NAMES[q]; }
+  function label() { if (sp) sp.textContent = open ? "إخفاء الأدوات" : "أدوات " + NAMES[q]; if (ico) ico.textContent = open ? "✕" : "🛠"; }
 
   function setOpen(next) {
     if (open === next) return;
@@ -49,7 +49,13 @@
     btn.type = "button";
     btn.className = "ag-fab";
     btn.setAttribute("aria-expanded", "false");
+    btn.setAttribute("aria-label", "أدوات " + NAMES[q]);
+    ico = document.createElement("span");
+    ico.className = "ag-fab-ico";
+    ico.setAttribute("aria-hidden", "true");
     sp = document.createElement("span");
+    sp.className = "ag-fab-tx";
+    btn.appendChild(ico);
     btn.appendChild(sp);
     btn.addEventListener("click", function () { setOpen(!open); });
     document.body.appendChild(btn);
@@ -77,5 +83,21 @@
     if (mount.parentNode !== app) app.appendChild(mount);
     if (open && pRef.parentNode !== inner) { inner.appendChild(pRef); pRef.hidden = false; }
   }
+
+  // On a phone the button floats over the cards; get it out of the way while
+  // the page scrolls down and bring it back on the way up or when scrolling stops.
+  var lastY = 0, idleTimer = null;
+  function onScroll() {
+    if (!btn) return;
+    var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+    if (open) { btn.classList.remove("ag-fab-hide"); lastY = y; return; }
+    if (y > lastY + 6 && y > 120) btn.classList.add("ag-fab-hide");
+    else if (y < lastY - 6) btn.classList.remove("ag-fab-hide");
+    lastY = y;
+    if (idleTimer) clearTimeout(idleTimer);
+    idleTimer = setTimeout(function () { if (btn) btn.classList.remove("ag-fab-hide"); }, 900);
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+
   setInterval(ensure, 600);
 })();
