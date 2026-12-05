@@ -168,6 +168,19 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
 .done-btn:disabled{opacity:.6}
 .msg a{color:var(--accent)}
 .empty{color:var(--muted);padding:24px 0}
+
+/* polish 2026-12-05: instant paint, readable widget buttons, sticky tab separation */
+.course-list.is-skeleton{pointer-events:none}
+.course-list.is-skeleton .skel-row{border-bottom:1px solid var(--line);padding:18px 4px}
+.skel-bar{display:block;height:16px;width:62%;border-radius:8px;background:linear-gradient(90deg,var(--line),rgba(255,255,255,.08),var(--line));background-size:200% 100%;animation:skelPulse 1.3s ease-in-out infinite}
+@keyframes skelPulse{0%{background-position:0 0}100%{background-position:-200% 0}}
+.courses-extra:empty{display:none}
+.ctabs{box-shadow:0 10px 18px -12px rgba(0,0,0,.9)}
+.prog,.cont-btn,.pair-cards{scroll-margin-top:64px}
+#app .btn{background:var(--accent);color:#08131d;border-radius:10px;transform:none;padding:10px 20px;font-weight:700;box-shadow:none;text-align:center}
+#app .btn>span{transform:none}
+#app .btn:hover{filter:brightness(1.05);transform:none}
+#app .btn-outline{background:transparent;color:var(--accent);border:1px solid var(--accent);box-shadow:none}
 </style>
 </head>
 <body>
@@ -179,13 +192,14 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
   </div>
 </header>
 <main id="app" aria-live="polite">جاري التحميل…</main>
-<div id="hub-host" hidden>
+<!-- exam student-preview dialog: outside #hub-host so it is never inside a display:none subtree -->
 <dialog id="exam-preview-dialog" class="exam-preview-dialog" aria-labelledby="exam-preview-title">
   <div class="exam-preview-shell">
     <div class="exam-preview-heading"><div><span class="eyebrow">STUDENT VIEW</span><h2 id="exam-preview-title">معاينة الطالب</h2><p id="exam-preview-note" class="exam-muted">هذه معاينة فقط؛ لن تُحفظ الإجابات ولن تظهر مفاتيح الإجابة.</p></div><button id="exam-preview-close" class="exam-preview-close" type="button" aria-label="إغلاق المعاينة">×</button></div>
     <div id="exam-preview-body" class="exam-preview-body"></div>
   </div>
 </dialog>
+<div id="hub-host" hidden>
 <section id="student-hub" class="student-hub">
   <div class="wrap">
     <div class="hub-heading">
@@ -819,57 +833,79 @@ async function renderMistakes(){
   return sec;
 }
 
+const VIEW_CACHE = 'eg:view-cache:v1';
+function readViewCache(){ try { return JSON.parse(localStorage.getItem(VIEW_CACHE) || '{}') || {}; } catch (e) { return {}; } }
+function writeViewCache(key, val){ try { const c = readViewCache(); c[key] = val; localStorage.setItem(VIEW_CACHE, JSON.stringify(c)); } catch (e) {} }
+function skeletonList(n){
+  const box = h('div',{class:'course-list is-skeleton','aria-busy':'true','aria-label':'جارٍ التحميل'});
+  for (let i = 0; i < (n || 3); i++) box.append(h('div',{class:'row skel-row'}, h('span',{class:'skel-bar'})));
+  return box;
+}
+
 async function showCourses(){
-  const mistakesEarly = renderMistakes();
-  let q = db.from('courses')
-    .select('id,title,description,position,grade')
-    .eq('published', true);
   const gq = new URLSearchParams(location.search).get('grade');
   const admG = isAdmin && GRADES[gq] ? gq : null;
-  if (!isAdmin) q = q.eq('grade', profile.grade);
-  else if (admG) q = q.eq('grade', admG);
-  const { data, error } = await q.order('grade').order('position');
-  if (error) return msg('حصلت مشكلة في تحميل الكورسات. جرّب تعمل تحديث للصفحة.');
+  const viewKey = 'courses:' + (admG || (isAdmin ? 'all' : (profile && profile.grade) || 'none'));
+  const cached = readViewCache()[viewKey];
+  const extra = h('div',{class:'courses-extra'});
+  const head = h('h1',{}, admG ? GRADES[admG] : 'كورساتي');
+  const sub = h('p',{class:'sub'}, profile.full_name ? 'أهلاً يا ' + profile.full_name : 'اختار كورس وكمّل مذاكرتك');
   const gradeBar = isAdmin ? h('div',{style:'display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px'},
     h('a',{class:'back',href:'course.html',style:admG?'':'font-weight:700'},'كل الصفوف'),
     ...Object.keys(GRADES).map(k => h('a',{class:'back',href:'course.html?grade='+k,style:k===admG?'font-weight:700':''}, GRADES[k]))) : '';
-  if (!data.length) return show(h('h1',{}, admG ? GRADES[admG] : 'كورساتي'), gradeBar, h('p',{class:'empty'}, isAdmin ? 'مفيش كورسات منشورة في الصف ده لسه.' : 'مفيش كورسات منزلة لصفّك لسه. هيظهروا هنا أول ما ينزلوا.'));
-  let newBar = '';
+  const courseSearch = h('input',{type:'search',class:'course-search',placeholder:'ابحث في كورساتك', 'aria-label':'ابحث في كورساتك'});
+  let currentList = null;
+  courseSearch.addEventListener('input', () => {
+    if (!currentList) return;
+    const term = courseSearch.value.trim().toLocaleLowerCase();
+    [...currentList.children].forEach(row => { row.hidden = !String(row.dataset.title || '').toLocaleLowerCase().includes(term); });
+  });
+  function rowsFor(rows){
+    const list = h('div',{class:'course-list'});
+    rows.forEach(c => list.append(h('a',{class:'row',href:'#c-'+c.id,'data-title':c.title},
+      h('span',{},
+        h('span',{class:'t'}, isAdmin && !admG && GRADES[c.grade] && GRADES[c.grade] !== c.title ? c.title + ' (' + GRADES[c.grade] + ')' : c.title),
+        c.description ? h('span',{class:'d'}, c.description) : ''))));
+    return list;
+  }
+  function paint(rows){
+    let body;
+    if (!rows) { body = skeletonList(3); currentList = null; }
+    else if (!rows.length) { body = h('p',{class:'empty'}, isAdmin ? 'مفيش كورسات منشورة في الصف ده لسه.' : 'مفيش كورسات منزلة لصفّك لسه. هيظهروا هنا أول ما ينزلوا.'); currentList = null; }
+    else { body = rowsFor(rows); currentList = body; }
+    show(head, gradeBar, sub, extra, rows ? courseSearch : '', body);
+  }
+
+  // Paint immediately: the cached list on a repeat visit, a skeleton on the first one.
+  if (cached && Array.isArray(cached.rows)) paint(cached.rows);
+  else paint(null);
+
+  let q;
+  if (window.__coursesPrefetch) { q = window.__coursesPrefetch; window.__coursesPrefetch = null; }
+  else q = db.from('courses').select('id,title,description,position,grade').eq('published', true).order('grade').order('position');
+  const { data, error } = await q;
+  if (error) return msg('حصلت مشكلة في تحميل الكورسات. جرّب تعمل تحديث للصفحة.');
+  let rows = (data || []).map(c => ({ id: c.id, title: c.title, description: c.description || '', grade: c.grade }));
+  if (!isAdmin) rows = rows.filter(c => c.grade === profile.grade);
+  else if (admG) rows = rows.filter(c => c.grade === admG);
+  const sig = JSON.stringify(rows);
+  if (!cached || cached.sig !== sig) { paint(rows); writeViewCache(viewKey, { rows: rows, sig: sig }); }
+
+  // Slow extras stay off the first paint: they fill in when they arrive.
   try {
     const seenAll = Number(localStorage.getItem('seenCoursesAt') || 0);
     const week = Date.now() - 7 * 86400000;
-    if (seenAll) {
-      const ids = data.map(c => c.id);
-      if (ids.length) {
-        const r = await db.from('lessons').select('id,title,course_id,created_at').eq('published', true).in('course_id', ids).order('created_at', {ascending:false}).limit(10);
-        const fresh = (r.data || []).filter(x => { const ts = Date.parse(x.created_at || ''); return ts && ts > Math.max(seenAll, week); });
-        if (fresh.length) {
-          newBar = h('div',{class:'resume-note',role:'status'},
-            h('b',{}, fresh.length === 1 ? 'نزل درس جديد: ' : 'نزل ' + fresh.length + ' دروس جديدة: '),
-            fresh.slice(0, 3).map((x, i) => h('a',{href:'#l-'+x.id,style:'color:var(--accent)'}, (i ? '، ' : '') + x.title)));
-        }
-      }
+    if (seenAll && rows.length) {
+      const ids = rows.map(c => c.id);
+      const r = await db.from('lessons').select('id,title,course_id,created_at').eq('published', true).in('course_id', ids).order('created_at', {ascending:false}).limit(10);
+      const fresh = (r.data || []).filter(x => { const ts = Date.parse(x.created_at || ''); return ts && ts > Math.max(seenAll, week); });
+      if (fresh.length) extra.append(h('div',{class:'resume-note',role:'status'},
+        h('b',{}, fresh.length === 1 ? 'نزل درس جديد: ' : 'نزل ' + fresh.length + ' دروس جديدة: '),
+        fresh.slice(0, 3).map((x, i) => h('a',{href:'#l-'+x.id,style:'color:var(--accent)'}, (i ? '، ' : '') + x.title))));
     }
     localStorage.setItem('seenCoursesAt', String(Date.now()));
   } catch (e) {}
-  const mistakesBox = await mistakesEarly;
-  const courseSearch = h('input',{type:'search',class:'course-search',placeholder:'ابحث في كورساتك', 'aria-label':'ابحث في كورساتك'});
-  const courseList = h('div',{class:'course-list'});
-  data.forEach(c => courseList.append(h('a',{class:'row',href:'#c-'+c.id,'data-title':c.title},
-    h('span',{}, h('span',{class:'t'}, isAdmin ? c.title + ' (' + (GRADES[c.grade] || c.grade) + ')' : c.title), c.description ? h('span',{class:'d'}, c.description) : ''))));
-  courseSearch.addEventListener('input', () => {
-    const term = courseSearch.value.trim().toLocaleLowerCase();
-    [...courseList.children].forEach(row => { row.hidden = !row.dataset.title.toLocaleLowerCase().includes(term); });
-  });
-  show(
-    h('h1',{}, admG ? GRADES[admG] : 'كورساتي'),
-    gradeBar,
-    h('p',{class:'sub'}, profile.full_name ? 'أهلاً يا ' + profile.full_name : 'اختار كورس وكمّل مذاكرتك'),
-    newBar,
-    mistakesBox,
-    courseSearch,
-    courseList
-  );
+  renderMistakes().then(box => { if (box) extra.append(box); }).catch(() => {});
 }
 
 const PAIRS = [
@@ -1223,6 +1259,8 @@ function certificateButton(courseTitle, lessons){
 }
 
 async function showLessons(courseId){
+  // Show the frame at once, fill it when the data lands.
+  show(h('a',{class:'back',href:'#'},'رجوع لكورساتي'), h('h1',{},'الدروس'), h('p',{class:'sub'},'جارٍ التحميل…'), skeletonList(2));
   await loadDone();
   const [c, l] = await Promise.all([
     db.from('courses').select('title,grade').eq('id', courseId).maybeSingle(),
@@ -1512,6 +1550,9 @@ function showPublic(){
 (async function init(){
   const { data:{ session } } = await db.auth.getSession();
   if (!session) return showPublic();
+  // Start the courses query now so it runs alongside the profile/admin lookups
+  // instead of after them. showCourses() picks it up.
+  try { window.__coursesPrefetch = db.from('courses').select('id,title,description,position,grade').eq('published', true).order('grade').order('position'); } catch (e) {}
   const [p, adm] = await Promise.all([
     db.from('profiles').select('full_name,grade,approved').eq('id', session.user.id).maybeSingle(),
     db.from('admins').select('user_id').eq('user_id', session.user.id).maybeSingle()
