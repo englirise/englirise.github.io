@@ -127,6 +127,13 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
 .row:hover .t{color:var(--accent)}
 .row .n{color:var(--accent);font-weight:700;min-width:1.6em}
 .row .t{font-weight:500;font-size:1.1rem}
+.row.locked{opacity:.62}.row.locked .t{font-weight:400}.lock{margin-inline-start:auto;font-size:.95rem}
+.gate{background:var(--surface);border:1px solid var(--line);border-inline-start:4px solid var(--accent);border-radius:12px;padding:14px 16px;margin:0 0 14px}
+.gate h3{margin:0 0 6px;font-size:1.05rem}.gate p{margin:0 0 10px;color:var(--muted);line-height:1.7}.gate .gate-btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:10px;background:var(--accent);color:#0C1826;font-weight:700;border:0;font:inherit;font-weight:700;cursor:pointer;text-decoration:none}
+.gate .gate-btn[hidden]{display:none}.gate.ok{border-inline-start-color:#4ade80}.gate.ok p{margin:0}
+.vt-q{border:1px solid var(--line);border-radius:10px;margin:0 0 10px;padding:10px 12px}.vt-q legend{font-weight:700;padding:0 6px;direction:ltr}.vt-q label{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+.vt-out{font-weight:700;margin:10px 0 0}
+@media(max-width:520px){.gate .gate-btn{width:100%;justify-content:center}}
 .row .d{color:var(--muted);font-size:.95rem;display:block}
 .vtools{margin:0 0 16px}.vt-row,.vt-ch{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.vt-l{font-size:.9rem;opacity:.8}.vt-b{background:var(--card,#12202f);color:inherit;border:1px solid #2a4058;border-radius:8px;padding:6px 10px;cursor:pointer;font:inherit}body.quiet header,body.quiet footer,body.quiet #app>*:not(h1):not(.video):not(.body):not(.vtools){display:none!important}body.quiet #app>.vtools .vt-ch,body.quiet #app>.vtools .vt-row .vt-b:not(.vt-keep){display:none}body.quiet #app>.vtools{display:block!important}
 .video{width:100%;aspect-ratio:16/9;border:0;border-radius:10px;background:#000;margin:8px 0 24px}
@@ -922,6 +929,99 @@ const UNIT_NAMES = {
   grade12: ["Inside the World of Care","The Power of Machines","Protect Nature, Protect Future","Marine Life","From Muscles to Mindset","Let's Hang Out!"]
 };
 
+
+/* ---- session unlock: lessons open one after another; per-course switch, off by default ---- */
+const PASS_MARK = 0.6;
+let lockMap = new Map();
+async function courseMeta(id){
+  let r = await db.from('courses').select('title,grade,gate_lessons').eq('id', id).maybeSingle();
+  if (r.error) r = await db.from('courses').select('title,grade').eq('id', id).maybeSingle();
+  return r;
+}
+// Any read that fails leaves that part unlocked, so a student is never stuck by a technical problem.
+async function computeGate(grade, lessons){
+  const info = { on:false, locks:new Map(), blocker:null };
+  if (isAdmin || !lessons.length) return info;
+  info.on = true;
+  const ids = lessons.map(x => x.id);
+  const [qq, qr, vw, vr] = await Promise.all([
+    db.from('lesson_quiz_questions').select('lesson_id').in('lesson_id', ids),
+    db.from('lesson_quiz_results').select('lesson_id,score,total').in('lesson_id', ids),
+    db.from('vocab_words').select('unit').eq('grade', grade),
+    db.from('vocab_test_results').select('unit,score,total').eq('grade', grade)
+  ]);
+  const hasQuiz = new Set((!qq.error && qq.data || []).map(x => x.lesson_id));
+  const quizOK = new Set((!qr.error && qr.data || []).filter(x => x.total > 0 && x.score / x.total >= PASS_MARK).map(x => x.lesson_id));
+  const words = {};
+  (!vw.error && vw.data || []).forEach(x => { if (x.unit) words[x.unit] = (words[x.unit] || 0) + 1; });
+  const vocabOK = new Set((!vr.error && vr.data || []).filter(x => x.total > 0 && x.score / x.total >= PASS_MARK).map(x => x.unit));
+  const needVocab = u => !vr.error && !vw.error && (words[u] || 0) >= 4 && !vocabOK.has(u);
+  const seq = lessons.slice().sort((a, b) => (a.unit || 99) - (b.unit || 99) || (a.position || 0) - (b.position || 0));
+  const passed = l => hasQuiz.has(l.id) ? quizOK.has(l.id) : doneSet.has(l.id);
+  let blocker = null, prevUnit = null;
+  seq.forEach(l => {
+    const first = l.unit && l.unit !== prevUnit;
+    prevUnit = l.unit;
+    if (!blocker && first && needVocab(l.unit)) blocker = { type:'vocab', unit:l.unit, text:'اعمل اختبار كلمات الوحدة ' + l.unit + ' الأول' };
+    if (blocker) { info.locks.set(l.id, blocker); return; }
+    if (!passed(l)) blocker = { type:'lesson', id:l.id, text:'خلّص «' + l.title + '»' + (hasQuiz.has(l.id) ? ' وانجح في تدريبه' : '') + ' الأول' };
+  });
+  info.blocker = blocker;
+  return info;
+}
+async function gateFor(courseId, grade, lessons){
+  try { return await computeGate(grade, lessons); } catch (e) { return { on:false, locks:new Map(), blocker:null }; }
+}
+function vocabTest(grade, unit, mount, onPass){
+  mount.replaceChildren(h('p',{class:'best'},'جاري تجهيز الأسئلة…'));
+  db.from('vocab_words').select('id,word,meaning').eq('grade', grade).eq('unit', unit).then(r => {
+    const all = (!r.error && r.data) || [];
+    if (all.length < 4) { mount.replaceChildren(h('p',{class:'best'},'الاختبار مش جاهز لسه.')); return; }
+    const shuffle = a => a.slice().sort(() => Math.random() - .5);
+    const picked = shuffle(all).slice(0, 10);
+    const form = h('form',{});
+    picked.forEach((w, i) => {
+      const others = shuffle(all.filter(x => x.id !== w.id && x.meaning !== w.meaning)).slice(0, 3).map(x => x.meaning);
+      const opts = shuffle([w.meaning, ...others]);
+      const box = h('fieldset',{class:'vt-q'}, h('legend',{lang:'en'}, (i + 1) + '. ' + w.word));
+      opts.forEach(o => box.append(h('label',{}, h('input',{type:'radio',name:'vt-'+i,value:o}), h('span',{}, o))));
+      form.append(box);
+    });
+    const out = h('p',{class:'vt-out',role:'status'});
+    const go = h('button',{class:'gate-btn',type:'submit'},'سلّم الاختبار');
+    form.addEventListener('submit', async ev => {
+      ev.preventDefault();
+      let score = 0, miss = false;
+      picked.forEach((w, i) => { const s = form.querySelector('input[name="vt-'+i+'"]:checked'); if (!s) miss = true; else if (s.value === w.meaning) score++; });
+      if (miss) { out.textContent = 'جاوب على كل الأسئلة الأول.'; return; }
+      go.disabled = true;
+      const ok = score / picked.length >= PASS_MARK;
+      const rec = await db.rpc('record_vocab_test', { p_unit: unit, p_score: score, p_total: picked.length });
+      if (rec.error) { out.textContent = 'ماتحفظش، جرّب تاني.'; go.disabled = false; return; }
+      if (ok) { out.textContent = 'نجحت: ' + score + ' من ' + picked.length + '. دروس الوحدة اتفتحت 🎉'; setTimeout(onPass, 1200); }
+      else { out.textContent = 'جبت ' + score + ' من ' + picked.length + '. محتاج ' + Math.ceil(picked.length * PASS_MARK) + ' عشان تعدّي. راجع الكلمات وجرّب تاني.'; go.disabled = false; }
+    });
+    form.append(go, out);
+    mount.replaceChildren(h('h3',{},'اختبار كلمات الوحدة ' + unit), form);
+  });
+}
+function gatePanel(info, courseId, grade, reload){
+  if (!info.on) return '';
+  const b = info.blocker;
+  if (!b) return h('div',{class:'gate ok'}, h('p',{}, 'كل دروس الكورس مفتوحة ليك ✓'));
+  const box = h('div',{class:'gate'});
+  if (b.type === 'vocab') {
+    const mount = h('div',{});
+    box.append(h('h3',{},'الخطوة الجاية: اختبار الكلمات 🔑'), h('p',{},'عشان تفتح دروس الوحدة ' + b.unit + '، اعمل اختبار كلمات قصير (10 أسئلة) وانجح فيه بـ 60% أو أكتر.'));
+    const btn = h('button',{class:'gate-btn',type:'button'},'ابدأ اختبار الكلمات');
+    btn.addEventListener('click', () => { btn.hidden = true; vocabTest(grade, b.unit, mount, reload); });
+    box.append(btn, mount);
+  } else {
+    box.append(h('h3',{},'الخطوة الجاية 🔑'), h('p',{}, b.text + ' عشان باقي الدروس تتفتح.'), h('a',{class:'gate-btn',href:'#l-' + b.id},'روح للدرس'));
+  }
+  return box;
+}
+
 function pairCard(label, cover, lessons, names, isNew){
   return h('article',{class:'pair-card'},
     h('div',{class:'pair-cover'},
@@ -932,7 +1032,7 @@ function pairCard(label, cover, lessons, names, isNew){
       names && names.length ? h('ul',{class:'pair-names',lang:'en',dir:'ltr'}, names.map(n => h('li',{}, h('b',{}, String(n.num)), h('span',{}, n.name)))) : '',
       lessons.length ? h('div',{class:'pair-meta'}, lessons.length + ' درس') : '',
       lessons.length
-        ? h('div',{class:'pair-list'}, lessons.map((x,i) => h('a',{class:'row',href:'#l-'+x.id,'data-title':x.title,'data-done':String(doneSet.has(x.id)),'data-new':String(!!(isNew && isNew(x)))}, h('span',{class:'n'}, String(i+1)), h('span',{class:'t'}, x.title), isNew && isNew(x) ? h('span',{class:'new-badge'},'جديد') : '', doneSet.has(x.id) ? h('span',{class:'tick','aria-label':'خلصت'},'✓') : '')))
+        ? h('div',{class:'pair-list'}, lessons.map((x,i) => h('a',{class:'row'+(lockMap.has(x.id)?' locked':''),href:'#l-'+x.id,'data-title':x.title,'data-done':String(doneSet.has(x.id)),'data-new':String(!!(isNew && isNew(x))),title:lockMap.has(x.id)?lockMap.get(x.id).text:''}, h('span',{class:'n'}, String(i+1)), h('span',{class:'t'}, x.title), isNew && isNew(x) ? h('span',{class:'new-badge'},'جديد') : '', lockMap.has(x.id) ? h('span',{class:'lock','aria-label':'مقفول'},'🔒') : '', doneSet.has(x.id) ? h('span',{class:'tick','aria-label':'خلصت'},'✓') : '')))
         : h('p',{class:'pair-soon'},'قريبًا، الدروس هتتضاف هنا')));
 }
 
@@ -1265,10 +1365,12 @@ async function showLessons(courseId){
   show(h('a',{class:'back',href:'#'},'رجوع لكورساتي'), h('h1',{},'الدروس'), h('p',{class:'sub'},'جارٍ التحميل…'), skeletonList(2));
   await loadDone();
   const [c, l] = await Promise.all([
-    db.from('courses').select('title,grade').eq('id', courseId).maybeSingle(),
+    courseMeta(courseId),
     db.from('lessons').select('id,title,position,unit,created_at').eq('course_id', courseId).eq('published', true).order('position')
   ]);
   if (c.error || l.error || !c.data) return msg('الكورس ده مش متاح ليك.', {href:'#', label:'رجوع لكورساتي'});
+  const gate = c.data.gate_lessons ? await gateFor(courseId, c.data.grade, l.data || []) : { on:false, locks:new Map(), blocker:null };
+  lockMap = gate.locks;
   let seenCourse = 0;
   try { seenCourse = Number(localStorage.getItem('seenCourse-' + courseId) || 0); } catch (e) {}
   const week = Date.now() - 7 * 86400000;
@@ -1290,7 +1392,7 @@ async function showLessons(courseId){
   if (rest.length) cards.push(pairCard('دروس أخرى', 'More', rest, null, isNew));
   const vocabBox = h('div',{hidden:''});
   const mistakesBox = await renderMistakes();
-  const next = l.data.find(x => !doneSet.has(x.id));
+  const next = l.data.find(x => !doneSet.has(x.id) && !lockMap.has(x.id));
   const lessonSearch = h('input',{type:'search',class:'course-search',placeholder:'ابحث في الدروس', 'aria-label':'ابحث في الدروس'});
   const lessonFilter = h('select',{class:'course-filter','aria-label':'فلترة الدروس'},
     h('option',{value:'all'},'كل الدروس'),h('option',{value:'todo'},'غير المكتملة'),h('option',{value:'done'},'المكتملة'),h('option',{value:'new'},'الدروس الجديدة'));
@@ -1309,7 +1411,7 @@ async function showLessons(courseId){
     });
   }
   lessonSearch.addEventListener('input',filterLessons); lessonFilter.addEventListener('change',filterLessons);
-  PANES.lessons.dyn.replaceChildren(certificateButton(c.data.title, l.data) || '', lessonTools, pairGrid);
+  PANES.lessons.dyn.replaceChildren(gatePanel(gate, courseId, c.data.grade, () => showLessons(courseId)) || '', certificateButton(c.data.title, l.data) || '', lessonTools, pairGrid);
   const placePractice = () => { if (c.data.grade && window.EngPractice && !PANES.lessons.dyn.querySelector('#ux-practice')) PANES.lessons.dyn.prepend(window.EngPractice(c.data.grade)); };
   if (window.EngPractice) placePractice(); else document.addEventListener('DOMContentLoaded', placePractice, {once:true});
   PANES.words.dyn.replaceChildren(vocabBox, mistakesBox || '');
@@ -1484,6 +1586,19 @@ async function showLesson(id){
   ]);
   if (l.error || !l.data) return msg('الدرس ده مش متاح ليك.', {href:'#', label:'رجوع لكورساتي'});
   const d = l.data, vid = d.youtube_url ? ytId(d.youtube_url) : null;
+  if (!isAdmin) {
+    const cm = await courseMeta(d.course_id);
+    if (cm.data && cm.data.gate_lessons) {
+      const ll = await db.from('lessons').select('id,title,position,unit').eq('course_id', d.course_id).eq('published', true);
+      const g = await gateFor(d.course_id, cm.data.grade, (!ll.error && ll.data) || []);
+      const lk = g.locks.get(d.id);
+      if (lk) {
+        return show(h('a',{class:'back',href:'#c-'+d.course_id},'رجوع للدروس'), h('h1',{}, d.title),
+          h('div',{class:'gate'}, h('h3',{},'الدرس ده لسه مقفول 🔒'), h('p',{}, lk.text + '. خطوة صغيرة وهيتفتح.'),
+            h('a',{class:'gate-btn',href: lk.type === 'lesson' ? '#l-' + lk.id : '#c-' + d.course_id}, lk.type === 'lesson' ? 'روح للدرس' : 'روح لاختبار الكلمات')));
+      }
+    }
+  }
   const paras = (d.content || '').split(/\n\s*\n/).filter(Boolean).map(p => h('p',{}, p.trim()));
   const files = (f.data || []).filter(x => /^https?:\/\//i.test(x.url) || /^storage:lesson-files\//.test(x.url));
   const fileLink = x => { if (!/^storage:/.test(x.url)) return h('a',{class:'file',href:x.url,target:'_blank',rel:'noopener noreferrer'}, x.title); const a = h('a',{class:'file',href:'#',role:'button'}, '📄 ' + x.title); a.addEventListener('click', async e => { e.preventDefault(); const w = window.open('', '_blank'); const r = await db.storage.from('lesson-files').createSignedUrl(x.url.replace('storage:lesson-files/',''), 300); if (r.error || !r.data) { if (w) w.close(); alert('الملف مش متاح دلوقتي، جرّب بعد شوية.'); } else if (w) w.location = r.data.signedUrl; else location.href = r.data.signedUrl; }); return a; };
