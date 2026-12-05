@@ -148,15 +148,32 @@ function adminUI(ap){
  kc.appendChild(btn("إنشاء كود",function(){if(!ks.value)return;var a=new Uint8Array(8);crypto.getRandomValues(a);var code=Array.prototype.map.call(a,function(x){return"ABCDEFGHJKMNPQRSTUVWXYZ23456789"[x%31];}).join("");db.from("course_codes").insert({code:code,course_id:ks.value,student_id:ksd.value||null}).then(function(r){r.error?msg(km,r.error.message,1):(msg(km,"الكود: "+code+" (ابعته بنفسك)"),lk());});}));kc.appendChild(km);kc.appendChild(kl);
  function lk(){kl.textContent="";db.from("course_codes").select("code,course_id,student_id,redeemed_by").order("created_at",{ascending:false}).limit(20).then(function(r){(r.data||[]).forEach(function(x){var d=h("div");d.style.cssText="margin:4px 0;font-size:.9rem";d.appendChild(h("span",{text:(x.redeemed_by?"✅ ":"🟡 ")+x.code+(x.student_id?" — "+(names[x.student_id]||"طالب محدد"):"")+" "}));if(!x.redeemed_by)d.appendChild(btn("حذف",function(){db.from("course_codes").delete().eq("code",x.code).then(lk);}));kl.appendChild(d);});});}lk();
  var perm=window.EnglirisePerm;
- if(perm&&!perm.isAdmin())return;
+ if(perm&&!perm.isAdmin()){if(perm.can("homework"))gradeCard(wrap);return;}
  var asc=card("🧑‍🏫 المساعدون والصلاحيات");wrap.appendChild(asc);
- var ahint=h("p",{text:"كل مساعد بيشوف بس الأقسام اللي مفعّلة له، والسيرفر بيرفض أي حاجة تانية. اختار طالب وفعّل له الأقسام."});
+ var ahint=h("p",{text:"كل مساعد بيشوف بس الأقسام والصفوف اللي مفعّلة له، والسيرفر بيرفض أي حاجة تانية. قبول الحسابات الجديدة للأستاذ بس. اختار طالب وفعّل له الأقسام والصفوف."});
  ahint.style.opacity=".75";asc.appendChild(ahint);
  var ass=h("select");ass.style.cssText="width:100%;padding:8px;border-radius:8px";asc.appendChild(ass);
  var boxes=h("div");boxes.style.cssText="display:flex;flex-wrap:wrap;gap:12px;margin:8px 0";asc.appendChild(boxes);
+ var gtitle=h("p",{text:"الصفوف المسموحة (المساعد بيشوف ويعدّل بس في الصفوف دي):"});gtitle.style.cssText="margin:10px 0 2px;opacity:.85";asc.appendChild(gtitle);
+ var gboxes=h("div");gboxes.style.cssText="display:flex;flex-wrap:wrap;gap:12px;margin:4px 0 8px";asc.appendChild(gboxes);
  var asm=h("p");asc.appendChild(asm);
  var asl=h("div");asc.appendChild(asl);
- var curAreas={};
+ var curAreas={},curGrades={};
+ var GRADES=[["grade10","أولى ثانوي"],["grade11","تانية ثانوي"],["grade12","تالتة ثانوي"]];
+ var GL={grade10:"أولى ثانوي",grade11:"تانية ثانوي",grade12:"تالتة ثانوي"};
+ GRADES.forEach(function(g){
+  var lab=h("label");lab.style.cssText="display:flex;gap:6px;align-items:center;font-size:.95rem";
+  var cb=h("input",{type:"checkbox"});cb.setAttribute("data-grade",g[0]);
+  cb.addEventListener("change",function(){
+   if(!ass.value){cb.checked=!cb.checked;return;}
+   var on=cb.checked;
+   db.rpc("set_assistant_grade",{p_user:ass.value,p_grade:g[0],p_on:on}).then(function(r){
+    if(r.error){cb.checked=!on;msg(asm,r.error.message,1);return;}
+    msg(asm,on?("اتفعّل الصف: "+g[1]):("اتشال الصف: "+g[1]),0);las();
+   });
+  });
+  lab.appendChild(cb);lab.appendChild(document.createTextNode(g[1]));gboxes.appendChild(lab);
+ });
  function lbl(a){return (perm&&perm.label)?perm.label(a):a;}
  var AREAS=(perm&&perm.AREAS)?perm.AREAS:["lessons","exams","homework","students","reports"];
  AREAS.forEach(function(a){
@@ -177,23 +194,28 @@ function adminUI(ap){
   [].slice.call(boxes.querySelectorAll("input[data-area]")).forEach(function(cb){
    cb.checked=arr.indexOf(cb.getAttribute("data-area"))>=0;
   });
+  var garr=curGrades[ass.value]||[];
+  [].slice.call(gboxes.querySelectorAll("input[data-grade]")).forEach(function(cb){
+   cb.checked=garr.indexOf(cb.getAttribute("data-grade"))>=0;
+  });
  }
  ass.addEventListener("change",syncBoxes);
  function las(){
   db.rpc("list_assistants").then(function(r){
    asl.textContent="";
    if(r.error){asl.textContent=r.error.message;return;}
-   curAreas={};
-   (r.data||[]).forEach(function(x){curAreas[x.user_id]=x.areas||[];});
+   curAreas={};curGrades={};
+   (r.data||[]).forEach(function(x){curAreas[x.user_id]=x.areas||[];curGrades[x.user_id]=x.grades||[];});
    if(!(r.data||[]).length)asl.appendChild(h("p",{text:"مفيش مساعدين لسه."}));
    (r.data||[]).forEach(function(x){
     var nm=names[x.user_id]||x.full_name||"طالب";
     var d=h("div");d.style.cssText="border-top:1px solid #1d2d40;padding:8px 0";
     d.appendChild(h("b",{text:"🧑‍🏫 "+nm+" "}));
-    d.appendChild(h("span",{text:"— "+x.areas.map(lbl).join("، ")}));
+    d.appendChild(h("span",{text:"— "+(x.areas.length?x.areas.map(lbl).join("، "):"بدون أقسام")}));
+    d.appendChild(h("p",{text:"الصفوف: "+((x.grades||[]).length?x.grades.map(function(g){return GL[g]||g;}).join("، "):"مفيش صف لسه (مش هيشوف حاجة)")}));
     d.appendChild(btn("إزالة كل الصلاحيات",function(){
      if(!confirm("تشيل كل صلاحيات "+nm+"؟"))return;
-     Promise.all(x.areas.map(function(a){return db.rpc("set_assistant_area",{p_user:x.user_id,p_area:a,p_on:false});})).then(function(){msg(asm,"اتشالت صلاحيات "+nm,0);las();});
+     Promise.all(x.areas.map(function(a){return db.rpc("set_assistant_area",{p_user:x.user_id,p_area:a,p_on:false});}).concat((x.grades||[]).map(function(g){return db.rpc("set_assistant_grade",{p_user:x.user_id,p_grade:g,p_on:false});}))).then(function(){msg(asm,"اتشالت صلاحيات "+nm,0);las();});
     }));
     asl.appendChild(d);
    });
@@ -205,9 +227,51 @@ function adminUI(ap){
   las();
  },2600);
 
- if(window.EnglirisePerm&&window.EnglirisePerm.can("homework"))gradeCard(wrap);
+ var gh=card("↩️ تصحيحات المساعدين");wrap.appendChild(gh);
+ var ghn=h("p",{text:"كل درجة حطّها مساعد، بالدرجة والتعليق القديمين. تقدر ترجّعها، والرجوع نفسه بيتسجل."});ghn.style.opacity=".75";gh.appendChild(ghn);
+ var ghb=h("div");gh.appendChild(ghb);var ghm=h("div");gh.appendChild(ghm);var ghmsg=h("p");gh.appendChild(ghmsg);
+ var ghOff=0;
+ function snip(t){t=(t||"").trim();return t?(t.length>80?t.slice(0,80)+"…":t):"بدون تعليق";}
+ function lgh(reset){
+  if(reset){ghOff=0;ghb.textContent="";}
+  ghm.textContent="جاري التحميل...";
+  db.rpc("grade_history_list",{p_limit:15,p_offset:ghOff,p_assistants_only:true}).then(function(r){
+   ghm.textContent="";
+   if(r.error){ghm.textContent=r.error.message;return;}
+   var rows=r.data||[];
+   if(!rows.length){if(!ghOff)ghb.textContent="مفيش تصحيحات من مساعدين لسه.";return;}
+   rows.forEach(function(x){
+    var d=h("div");d.style.cssText="border-top:1px solid #1d2d40;padding:8px 0;font-size:.92rem";
+    var when="";try{when=new Date(x.at).toLocaleString("ar-EG",{timeZone:"Africa/Cairo"});}catch(e){when=x.at;}
+    if(x.kind==="revert"){
+     d.appendChild(h("b",{text:"↩️ رجوع عن تصحيح"}));
+     d.appendChild(h("span",{text:" • "+(x.student_name||"طالب")+" • "+(x.assignment_title||"")+" • "+when}));
+     d.appendChild(h("p",{text:"الدرجة رجعت: "+(x.new_score==null?"بدون درجة":x.new_score)}));
+    }else{
+     d.appendChild(h("b",{text:(x.graded_by_name||"مساعد")+" صحّح: "+(x.assignment_title||"واجب")}));
+     d.appendChild(h("span",{text:" • "+(x.student_name||"طالب")+" • "+(GL[x.grade]||x.grade||"")+" • "+when}));
+     d.appendChild(h("p",{text:"الدرجة: "+(x.prev_score==null?"بدون درجة":x.prev_score)+" ← "+x.new_score+" | التعليق: "+snip(x.new_feedback)+(x.prev_feedback?" (كان: "+snip(x.prev_feedback)+")":"")}));
+     if(x.reverted){d.appendChild(h("span",{text:"✔ اتراجع عنه"}));}
+     else if(x.can_revert){
+      d.appendChild(btn("تراجع (رجّع الدرجة والتعليق القديمين)",function(){
+       if(!confirm("ترجّع الدرجة "+(x.prev_score==null?"لبدون درجة":x.prev_score)+" والتعليق القديم؟"))return;
+       db.rpc("revert_grade",{p_history_id:x.id}).then(function(z){
+        if(z.error){msg(ghmsg,z.error.message,1);return;}
+        msg(ghmsg,"اتراجع عن التصحيح",0);lgh(true);laudit();
+       });
+      }));
+     }else{d.appendChild(h("span",{text:"فيه تعديل أحدث، تراجع عنه الأول"}));}
+    }
+    ghb.appendChild(d);
+   });
+   ghOff+=rows.length;
+   var tot=rows[0].total_count;
+   if(tot&&ghOff<tot)ghm.appendChild(btn("تحميل المزيد ("+ghOff+" من "+tot+")",function(){lgh(false);}));
+  });
+ }
+ lgh(true);
  var acl=card("🧾 سجل التغييرات");wrap.appendChild(acl);
- var acln=h("p",{text:"آخر 40 عملية: مين عملها، في أي قسم، وإيه اللي اتغير."});acln.style.opacity=".75";acl.appendChild(acln);
+ var acln=h("p",{text:"آخر 40 عملية: مين عملها، في أي قسم، وإيه اللي اتغير. السجل بيتحفظ كامل ومفيش حاجة بتمسحه."});acln.style.opacity=".75";acl.appendChild(acln);
  var acb=h("div");acl.appendChild(acb);
  acl.appendChild(btn("تحديث السجل",function(){laudit();}));
  function laudit(){
@@ -219,11 +283,11 @@ function adminUI(ap){
    (r.data||[]).forEach(function(x){
     var d=h("div");d.style.cssText="border-top:1px solid #1d2d40;padding:6px 0;font-size:.92rem";
     var when="";try{when=new Date(x.at).toLocaleString("ar-EG",{timeZone:"Africa/Cairo"});}catch(e){when=x.at;}
-    var act={insert:"إضافة",update:"تعديل",delete:"حذف",grant:"منح صلاحية",revoke:"سحب صلاحية"}[x.action]||x.action;
+    var act={insert:"إضافة",update:"تعديل",delete:"حذف",grant:"منح صلاحية",revoke:"سحب صلاحية",grant_grade:"منح صف",revoke_grade:"سحب صف",revert_grade:"تراجع عن تصحيح"}[x.action]||x.action;
     var ar={lessons:"الدروس",exams:"الامتحانات",homework:"الواجبات",students:"الطلاب",reports:"التقارير",access:"الصلاحيات"}[x.area]||x.area;
     d.appendChild(h("b",{text:act+" — "+ar}));
     d.appendChild(h("span",{text:" • "+(x.actor_name||"حساب محذوف")+" • "+when}));
-    var det=x.details&&x.details.changed?("الحقول: "+x.details.changed.join("، ")):(x.details&&x.details.area?("القسم: "+x.details.area):"");
+    var det=x.details&&x.details.changed?("الحقول: "+x.details.changed.join("، ")):(x.details&&x.details.area?("القسم: "+x.details.area):(x.details&&x.details.grade?("الصف: "+(GL[x.details.grade]||x.details.grade)):""));
     if(det)d.appendChild(h("p",{text:det}));
     acb.appendChild(d);
    });
