@@ -37,6 +37,24 @@ st(d.lessons_done+(d.lessons_total?" / "+d.lessons_total:""),"دروس مكتم�
 st(d.exams_taken,"امتحانات");
 st(d.avg_score_pct==null?"-":d.avg_score_pct+"%","متوسط الدرجات");
 st(d.streak_days,"أيام مذاكرة متتالية");
+// تقرير الأسبوع: آخر ٧ أيام، عشان ولي الأمر يشوف الطفل عمل إيه الفترة اللي فاتت.
+var kw=card("الأسبوع اللي فات");
+try{
+  var wres=await fetch(U+"parent_week",{method:"POST",headers:{"Content-Type":"application/json",apikey:K},body:JSON.stringify({p_token:q})});
+  var wd=wres.ok?await wres.json():null;
+  if(!wd||wd.from===undefined){el("div","sub","تعذر تحميل تقرير الأسبوع.",kw);}
+  else{
+    var wg=el("div","g",null,kw);
+    function wst(v,l){var x=el("div","s",null,wg);el("b",null,v,x);el("span",null,l,x);}
+    wst(wd.lessons_done||0,"دروس خلّصها");
+    wst((wd.exams&&wd.exams.length)||0,"امتحانات");
+    wst((wd.attendance&&wd.attendance.present)||0,"حضور");
+    wst(wd.review_due||0,"مراجعة مستنية");
+    (wd.exams||[]).forEach(function(x){var row=el("div","r",null,kw);var l=el("div",null,null,row);el("div",null,x.title||"امتحان",l);el("i",null,new Date(x.date).toLocaleDateString("ar-EG"),l);el("b",null,x.score+" / "+x.total+"  ("+(x.percent==null?"-":x.percent)+"%)",row);});
+    if(wd.wrong_questions)el("div","sub","أسئلة غلط فيها الأسبوع ده: "+wd.wrong_questions+" — المراجعة بتعيدها عليه لحد ما تثبت.",kw);
+    else el("div","sub","مفيش أسئلة غلط اتسجلت الأسبوع ده.",kw);
+  }
+}catch(e){el("div","sub","تعذر تحميل تقرير الأسبوع.",kw);}
 var k2=card("الامتحانات الأخيرة");
 if(!d.exams||!d.exams.length)el("div","sub","لسه مفيش امتحانات.",k2);
 else d.exams.forEach(function(x){var row=el("div","r",null,k2);var l=el("div",null,null,row);el("div",null,x.title,l);el("i",null,x.date,l);el("b",null,x.score+" / "+x.total+"  ("+(x.percent==null?"-":x.percent)+"%)",row);});
