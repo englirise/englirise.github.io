@@ -2647,9 +2647,14 @@
       const row = mk("div", "adm-row");
       row.append(mk("span", "", "📄 " + f.title), admBtn("حذف", "del", async function () {
         if (!confirm("حذف الملف؟")) return;
-        if (/^storage:lesson-files\//.test(f.url)) await client.storage.from("lesson-files").remove([f.url.replace("storage:lesson-files/", "")]);
         const { error: de } = await client.from("lesson_files").delete().eq("id", f.id);
-        if (de) admSay("تعذر الحذف: " + de.message, "error"); else refreshLessonFiles();
+        if (de) return admSay("تعذر الحذف: " + de.message, "error");
+        if (typeof f.url === "string" && f.url.startsWith("storage:lesson-files/")) {
+          const path = f.url.slice("storage:lesson-files/".length);
+          const { error: storageError } = await client.storage.from("lesson-files").remove([path]);
+          if (storageError) admSay("حُذف ربط الملف، لكن تعذر حذف النسخة المخزنة: " + storageError.message, "error");
+        }
+        refreshLessonFiles();
       }));
       lfList.appendChild(row);
     });
@@ -2705,13 +2710,15 @@
     let fileUrl = document.getElementById("lf-url").value.trim();
     const fileInput = document.getElementById("lf-file");
     const picked = fileInput && fileInput.files && fileInput.files[0];
+    let uploadedPath = "";
     if (picked) {
       if (picked.size > 20 * 1024 * 1024) return admSay("الملف أكبر من 20 ميجا.", "error");
       const ext = (picked.name.split(".").pop() || "bin").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 5) || "bin";
-      const path = lfLesson.value + "/" + Date.now() + "." + ext;
-      const up = await client.storage.from("lesson-files").upload(path, picked, { contentType: picked.type || "application/octet-stream" });
+      const randomId = window.crypto && window.crypto.randomUUID ? window.crypto.randomUUID() : Date.now() + "-" + Math.random().toString(36).slice(2);
+      uploadedPath = lfLesson.value + "/" + randomId + "." + ext;
+      const up = await client.storage.from("lesson-files").upload(uploadedPath, picked, { contentType: picked.type || "application/octet-stream" });
       if (up.error) return admSay("تعذر رفع الملف: " + up.error.message, "error");
-      fileUrl = "storage:lesson-files/" + path;
+      fileUrl = "storage:lesson-files/" + uploadedPath;
     }
     if (!fileUrl) return admSay("اكتب رابط أو اختر ملف.", "error");
     const { error } = await client.from("lesson_files").insert({
@@ -2720,7 +2727,10 @@
       url: fileUrl,
       position: Number(document.getElementById("lf-position").value || 0)
     });
-    if (error) return admSay("تعذر إضافة الملف: " + error.message, "error");
+    if (error) {
+      if (uploadedPath) await client.storage.from("lesson-files").remove([uploadedPath]);
+      return admSay("تعذر إضافة الملف: " + error.message, "error");
+    }
     admSay("تمت إضافة الملف.", "success");
     document.getElementById("lf-title").value = ""; document.getElementById("lf-url").value = ""; if (fileInput) fileInput.value = ""; lfShowPreview();
     refreshLessonFiles();

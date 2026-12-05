@@ -517,14 +517,16 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
           </section>
           <section class="exam-results-admin" aria-labelledby="lesson-files-title">
             <div class="exam-library-heading">
-              <div><span class="exam-step">10</span><div><h5 id="lesson-files-title">ملفات الدروس (PDF ومذكرات)</h5><p class="exam-muted">أضف روابط ملفات لكل درس؛ تظهر للطلاب تحت الفيديو في صفحة الدرس.</p></div></div>
+              <div><span class="exam-step">10</span><div><h5 id="lesson-files-title">ملفات الدروس (PDF ومذكرات)</h5><p class="exam-muted">ارفع ملفًا خاصًا أو أضف رابطًا خارجيًا؛ تظهر الملفات المسموح بها للطلاب تحت الفيديو في صفحة الدرس.</p></div></div>
             </div>
             <form id="lesson-file-form" class="adm-form">
               <select id="lf-course" required></select>
               <select id="lf-lesson" required></select>
               <input id="lf-title" required maxlength="120" placeholder="اسم الملف (مثال: مذكرة الوحدة الأولى)">
-              <input id="lf-url" type="url" placeholder="رابط الملف (Google Drive أو رابط مباشر) أو ارفع ملف تحت">
-              <input id="lf-file" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.png,.jpg,.jpeg" aria-label="رفع ملف (حد أقصى 20 ميجا)">
+              <label for="lf-file">رفع ملف خاص (PDF أو مستند أو صورة، حتى 20 ميجابايت)</label>
+              <input id="lf-file" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.png,.jpg,.jpeg,.xls,.xlsx,.txt,.zip,application/pdf">
+              <label for="lf-url">أو رابط خارجي (اختياري)</label>
+              <input id="lf-url" type="url" placeholder="Google Drive أو رابط مباشر">
               <label for="lf-position">الترتيب</label>
               <input id="lf-position" type="number" min="0" step="1" value="0">
               <button class="btn" type="submit"><span>إضافة الملف</span></button>
