@@ -7,7 +7,7 @@
   "use strict";
   var GRADES = [["grade10", "أولى ثانوي"], ["grade11", "تانية ثانوي"], ["grade12", "تالتة ثانوي"]];
   var NAMES = GRADES.map(function (g) { return g[1]; });
-  var TABS = [["content", "📚 المحتوى"], ["exams", "📝 الامتحانات"], ["asg", "📋 الواجبات والحصص"], ["students", "👥 الطلاب"]];
+  var TABS = [["content", "📚 المحتوى"], ["exams", "📝 الامتحانات"], ["asg", "📋 الواجبات والحصص"], ["students", "👥 الطلاب"], ["access", "🧑‍🏫 المساعدون"]];
   var STATIC = {
     "course-form": "content", "lesson-form": "content",
     "weekly-plan-form": "content", "weekly-admin-list": "content", "adm-list": "content"
@@ -20,6 +20,7 @@
     "asg-title": "asg", "ls-title": "asg", "placementq-title": "general"
   };
   var CARD_RULES = [
+    ["تصحيحات المساعدين", "access"], ["المساعدون", "access"], ["سجل التغييرات", "access"], ["تصحيح الواجبات", "asg"],
     ["ملخص نصي", "content"], ["استيراد CSV", "content"], ["أكواد تفعيل", "content"],
     ["ورقة عمل", "content"], ["صور المفردات", "content"], ["الأخطاء الشائعة", "content"],
     ["موضوع الكتابة", "content"], ["جدولة نشر", "content"],
@@ -247,6 +248,10 @@
       Array.prototype.forEach.call(document.querySelectorAll(".ag-stab"), function (b) {
         b.classList.toggle("on", b.dataset.tab === state.tab);
       });
+      var onTab = document.querySelector(".ag-stab.on");
+      if (onTab && onTab.dataset.tab === "access" && onTab.scrollIntoView) {
+        try { onTab.scrollIntoView({ block: "nearest", inline: "nearest" }); } catch (e) {}
+      }
       var ctx = document.getElementById("ag-ctx"), stabs = document.getElementById("ag-stabs");
       if (ctx) {
         ctx.style.display = general ? "none" : "";
