@@ -1909,6 +1909,11 @@
   const teacherDashGrade = document.getElementById("teacher-dash-grade");
   const teacherDashRefresh = document.getElementById("teacher-dash-refresh");
   let teacherDashToken = 0, teacherDashUserId = "";
+  // Accounts that exist only for the teacher's own testing. They are not students: they never
+  // appear in the teacher dashboard, the weekly report or the CSV exports. Add an id here to
+  // hide another test account.
+  const TEST_ACCOUNT_IDS = ["14f18e73-5898-4de4-ba18-f5fa3e8140e1"];
+  function isTestAccount(id) { return TEST_ACCOUNT_IDS.indexOf(id) >= 0; }
   async function dashFetchAll(table, columns) {
     const rows = [];
     for (let from = 0; ; from += 1000) {
@@ -2002,7 +2007,7 @@
         dashFetchAll("exams", "id, title, grade")
       ]);
       const gradeFilter = teacherDashGrade ? teacherDashGrade.value : "";
-      const students = profiles.filter(function (p) { return p.id !== teacherDashUserId && (!gradeFilter || p.grade === gradeFilter); });
+      const students = profiles.filter(function (p) { return p.id !== teacherDashUserId && !isTestAccount(p.id) && (!gradeFilter || p.grade === gradeFilter); });
       const byId = {};
       students.forEach(function (p) { byId[p.id] = p; });
       const gradeName = function (g) { return GRADES[g] || g || ""; };
@@ -2099,7 +2104,7 @@
       });
       const now = Date.now();
       const students = profiles.filter(function (p) {
-        return p.id !== teacherDashUserId && (!gradeFilter || p.grade === gradeFilter);
+        return p.id !== teacherDashUserId && !isTestAccount(p.id) && (!gradeFilter || p.grade === gradeFilter);
       }).map(function (p) {
         const total = lessonsByGrade[p.grade] || 0;
         const done = doneBy[p.id] || 0;
@@ -2181,7 +2186,7 @@
       exams.forEach(function (e) { examById[e.id] = e; });
       const perExam = {};
       const allowed = {};
-      profiles.forEach(function (p) { if (p.id !== teacherDashUserId && (!gradeFilter || p.grade === gradeFilter)) allowed[p.id] = true; });
+      profiles.forEach(function (p) { if (p.id !== teacherDashUserId && !isTestAccount(p.id) && (!gradeFilter || p.grade === gradeFilter)) allowed[p.id] = true; });
       results.forEach(function (r) {
         if (!allowed[r.user_id] || !examById[r.exam_id] || !(r.total > 0)) return;
         const e = perExam[r.exam_id] = perExam[r.exam_id] || { sum: 0, n: 0, users: {} };
@@ -2250,7 +2255,7 @@
       const keep = wrStudent.value;
       wrStudent.textContent = "";
       wrStudent.appendChild(new Option("اختر الطالب", ""));
-      profiles.filter(function (p) { return p.id !== wrUserId; })
+      profiles.filter(function (p) { return p.id !== wrUserId && !isTestAccount(p.id); })
         .sort(function (a, b) { return String(a.full_name || "").localeCompare(String(b.full_name || ""), "ar"); })
         .forEach(function (p) { wrStudent.appendChild(new Option((p.full_name || "طالب") + " (" + (GRADES[p.grade] || p.grade || "-") + ")", p.id)); });
       wrStudent.value = keep;
@@ -2450,9 +2455,9 @@
     const exam = wrData.exams.find(function (e) { return e.id === erExam.value; });
     if (!exam) { erBody.appendChild(mk("p", "exam-muted", "اختر امتحانًا.")); return; }
     const taken = new Set(wrData.results.filter(function (r) { return r.exam_id === exam.id; }).map(function (r) { return r.user_id; }));
-    const todo = wrData.profiles.filter(function (p) { return p.id !== wrUserId && p.grade === exam.grade && !taken.has(p.id); })
+    const todo = wrData.profiles.filter(function (p) { return p.id !== wrUserId && !isTestAccount(p.id) && p.grade === exam.grade && !taken.has(p.id); })
       .sort(function (a, b) { return String(a.full_name || "").localeCompare(String(b.full_name || ""), "ar"); });
-    const total = wrData.profiles.filter(function (p) { return p.id !== wrUserId && p.grade === exam.grade; }).length;
+    const total = wrData.profiles.filter(function (p) { return p.id !== wrUserId && !isTestAccount(p.id) && p.grade === exam.grade; }).length;
     erBody.appendChild(mk("p", "exam-muted", "لم يسلّم: " + todo.length + " من " + total + " طالب في " + (GRADES[exam.grade] || exam.grade) + ". \"لم يسلّم\" = لسه ما حلّهوش (مفيش موعد نهائي)."));
     if (!todo.length) return;
     const tpl = document.createElement("textarea");
@@ -2496,7 +2501,7 @@
     });
     const rows = [];
     wrData.profiles.forEach(function (p) {
-      if (p.id === wrUserId || (gradeFilter && p.grade !== gradeFilter)) return;
+      if (p.id === wrUserId || isTestAccount(p.id) || (gradeFilter && p.grade !== gradeFilter)) return;
       const flags = [], notes = [];
       const last = lastBy[p.id] || 0;
       const idle = last ? Math.floor((now - last) / 86400000) : null;
@@ -3553,6 +3558,7 @@
 
   async function loadAdmin(user, admin) {
     adminPanel.hidden = true;
+    if (user && user.id) { teacherDashUserId = user.id; wrUserId = user.id; }
     if (typeof admin !== "boolean") admin = await isAdminAccount(user);
     if (!admin) return;
     adminPanel.hidden = false;
