@@ -115,7 +115,7 @@
       var row = el("div"); row.style.cssText = "display:flex;gap:8px;flex-wrap:wrap";
       var sel = el("select", "course-filter"); sel.setAttribute("aria-label", "اختار الوحدة");
       for (var u = 1; u <= 6; u++) { var o = el("option", "", "الوحدة " + u); o.value = String(u); sel.appendChild(o); }
-      var go = el("button", "ctab", "ابدأ التدريب"); go.type = "button";
+      var go = el("button", "btn", "ابدأ التدريب"); go.type = "button";
       row.appendChild(sel); row.appendChild(go); card.appendChild(row);
       var qbox = el("div"); card.appendChild(qbox);
       go.addEventListener("click", async function () {
