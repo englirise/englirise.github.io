@@ -365,6 +365,14 @@
             <label for="weekly-report-week">الأسبوع (يبدأ السبت)</label>
             <select id="weekly-report-week"></select>
             <div id="weekly-report-body" class="weekly-report-body" aria-live="polite"><p class="exam-muted">اختر طالبًا.</p></div>
+            <div class="weekly-batch">
+              <h6>تقرير كل الطلاب في الأسبوع</h6>
+              <p class="exam-muted">بيجهّز رسالة لكل طالب في الصف اللي تختاره. إنت اللي تفتح واتساب وتبعت بنفسك، والمنصة بتسجّل بس إنك بعتّ الأسبوع ده.</p>
+              <label for="weekly-batch-grade">الصف</label>
+              <select id="weekly-batch-grade"><option value="">كل الصفوف</option><option value="grade10">أولى ثانوي</option><option value="grade11">تانية ثانوي</option><option value="grade12">تالتة ثانوي</option><option value="skills">مهارات اللغة</option></select>
+              <button id="weekly-batch-build" class="exam-text-button" type="button">جهّز التقارير</button>
+              <div id="weekly-batch-body" class="weekly-report-body" aria-live="polite"><p class="exam-muted">اختار الصف واضغط جهّز التقارير.</p></div>
+            </div>
           </section>
           <section class="exam-results-admin exam-reminder" aria-labelledby="exam-reminder-title">
             <div class="exam-library-heading">
