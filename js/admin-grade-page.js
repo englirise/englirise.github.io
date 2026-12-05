@@ -14,7 +14,7 @@
   function isAdm() {
     try { if (typeof isAdmin !== "undefined" && isAdmin === true) return true; } catch (e) {}
     var P = window.EnglirisePerm;
-    return !!(P && (P.isAdmin() || P.isAssistant()));
+    return !!(P && (P.isAdmin() || (P.isAssistant() && P.hasGrade(q))));
   }
   function label() { if (sp) sp.textContent = open ? "إخفاء الأدوات" : "أدوات " + NAMES[q]; if (ico) ico.textContent = open ? "✕" : "🛠"; }
 
