@@ -730,3 +730,30 @@ body:has(#pwa-tip.show){padding-bottom:calc(env(safe-area-inset-bottom,0px) + 96
   .ag-fab .ag-fab-tx{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
   .ag-fab .ag-fab-ico{font-size:1.2rem}
 }
+
+/* ---- بطاقات الصفوف + بطاقة مهارات اللغة (الرئيسية) ---- */
+#courses .grid{align-items:stretch;gap:18px}
+#courses .course.gcard{position:relative;display:flex;flex-direction:column;background:linear-gradient(180deg,rgba(18,200,220,.07),transparent 46%),var(--panel);border:1px solid var(--edge);border-radius:18px;overflow:hidden}
+#courses .course.gcard::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:var(--tone,var(--cyan));opacity:.95}
+#courses .ghead{display:flex;align-items:center;gap:14px;padding:20px 20px 12px}
+#courses .gnum{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;min-width:56px;height:56px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid var(--tone,var(--cyan));color:var(--tone,var(--cyan));font:800 21px/1 Montserrat,sans-serif;letter-spacing:-.5px}
+#courses .gnum.gicon{background:rgba(242,184,75,.12);border-color:rgba(242,184,75,.55);color:#F2B84B}
+#courses .gtitles{min-width:0}
+#courses .geyebrow{display:block;font-size:11px;letter-spacing:.06em;color:var(--muted);margin:0 0 3px}
+#courses .ghead h3{margin:0;font-size:19px;line-height:1.3}
+#courses .course.gcard .cb{display:flex;flex-direction:column;flex:1;padding:0 20px 20px}
+#courses .course.gcard .cb p{margin:0 0 12px;font-size:14.5px;line-height:1.7}
+#courses .course.gcard .grade-meta{margin:0 0 10px}
+#courses .course.gcard .course-actions{margin-top:auto;padding-top:6px}
+#courses .gcard[data-tone="1"]{--tone:#12C8DC}
+#courses .gcard[data-tone="2"]{--tone:#4F8DF7}
+#courses .gcard[data-tone="3"]{--tone:#9B7BF0}
+#courses .gcard[data-tone="s"]{--tone:#F2B84B;background:linear-gradient(180deg,rgba(242,184,75,.10),transparent 46%),var(--panel)}
+#courses .gcard.skills-card .grade-meta span{border-color:rgba(242,184,75,.35);background:rgba(242,184,75,.07);color:#F0D9A8}
+#courses .gcard.skills-card .course-actions .btn{flex:1 1 100%}
+@media(max-width:520px){
+  #courses .ghead{padding:16px 16px 10px;gap:12px}
+  #courses .gnum{min-width:50px;height:50px;font-size:19px;border-radius:14px}
+  #courses .course.gcard .cb{padding:0 16px 16px}
+  #courses .ghead h3{font-size:18px}
+}
