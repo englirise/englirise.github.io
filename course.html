@@ -49,7 +49,11 @@
 .sk-head b{display:block;font-size:1.1rem}
 .sk-head small{color:var(--muted)}
 .sk-ico{font-size:1.7rem;width:46px;height:46px;display:grid;place-items:center;border-radius:14px;background:rgba(244,184,77,.14)}
-.sk-entry{margin-top:16px;border:1px dashed var(--accent)}
+#app .sk-entry{margin-top:18px;padding:16px 16px;border:1px solid rgba(244,184,77,.45);border-inline-start:3px solid #F4B84D;border-radius:16px;background:linear-gradient(90deg,rgba(244,184,77,.13),rgba(244,184,77,.02));align-items:center;gap:14px;border-bottom:1px solid rgba(244,184,77,.45)}
+#app .sk-entry .sk-ico{flex:0 0 auto;font-size:1.5rem}
+#app .sk-entry .t{font-weight:800;font-size:16.5px}
+#app .sk-entry .d{color:var(--muted);font-size:13.5px;line-height:1.6}
+#app .sk-entry:hover{border-color:#F4B84D;background:linear-gradient(90deg,rgba(244,184,77,.2),rgba(244,184,77,.04))}
 
 .ctabs{position:sticky;top:0;z-index:20;display:flex;gap:4px;overflow-x:auto;background:var(--bg);border-bottom:1px solid var(--line);margin:14px -4px 16px;padding:0 4px;scrollbar-width:none}
 .ctabs::-webkit-scrollbar{display:none}
@@ -990,7 +994,9 @@ async function showCourses(){
     if (!rows) { body = skeletonList(3); currentList = null; }
     else if (!rows.length) { body = h('p',{class:'empty'}, isAdmin ? 'مفيش كورسات منشورة في الصف ده لسه.' : 'مفيش كورسات منزلة لصفّك لسه. هيظهروا هنا أول ما ينزلوا.'); currentList = null; }
     else { body = rowsFor(rows); currentList = body; }
-    show(head, gradeBar, sub, extra, rows ? courseSearch : '', body, h('a',{class:'row sk-entry',href:'#skills'}, h('span',{}, h('span',{class:'t'},'🎧 مهارات اللغة'), h('span',{class:'d'},'استماع وقراءة وكتابة ومحادثة، مسار مستقل عن المنهج'))));
+    show(head, gradeBar, sub, extra, rows ? courseSearch : '', body, h('a',{class:'row sk-entry',href:'#skills'},
+      h('span',{class:'sk-ico','aria-hidden':'true'},'🎧'),
+      h('span',{}, h('span',{class:'t'},'مهارات اللغة'), h('span',{class:'d'},'استماع وقراءة وكتابة ومحادثة، مسار مستقل عن المنهج'))));
   }
 
   // Paint immediately: the cached list on a repeat visit, a skeleton on the first one.
@@ -1467,8 +1473,10 @@ function openCertificate(info){
     '.logo{font-size:2rem;font-weight:700;color:#0C1826}.logo span{color:#F2B84B}' +
     'h1{font-size:2.4rem;color:#0C1826;margin:30px 0 10px}.name{font-size:2rem;font-weight:700;color:#0A93A6;margin:20px 0}' +
     '.line{font-size:1.2rem;color:#333;margin:8px 0}.course{font-weight:700}.date{color:#666;margin-top:26px}' +
-    '.foot{position:absolute;bottom:26px;left:40px;right:40px;display:flex;justify-content:space-between;align-items:flex-end;font-size:.78rem;color:#777;gap:20px}' +
-    '.foot b{color:#0C1826;letter-spacing:1px}.foot .v{text-align:left;direction:ltr;word-break:break-all;max-width:15cm}' +
+    '.foot{position:absolute;bottom:26px;left:40px;right:40px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;font-size:.78rem;color:#777;gap:6px 20px}' +
+    '.foot .sn{white-space:nowrap}.foot b{color:#0C1826;letter-spacing:1px;unicode-bidi:isolate;direction:ltr;display:inline-block}' +
+    '.foot .v{text-align:left;direction:ltr;word-break:break-all;max-width:100%;flex:1 1 10cm;min-width:0}' +
+    '@media(max-width:640px){.cert{width:100%;min-height:auto;padding:34px 18px 120px}.foot{left:18px;right:18px;flex-direction:column;align-items:flex-start;gap:6px}}' +
     '@media print{body{background:#fff}}</style></head><body>' +
     '<div class="cert"><div class="logo">Engli<span>rise</span></div>' +
     '<h1>شهادة إتمام كورس</h1>' +
@@ -1477,7 +1485,7 @@ function openCertificate(info){
     '<p class="line">أتمّ بنجاح جميع دروس كورس <span class="course">' + title + '</span> على منصة Englirise</p>' +
     '<p class="date">' + date + '</p>' +
     '<p class="line" style="margin-top:34px">أ/ كريم فراج — Englirise</p>' +
-    '<div class="foot"><div>رقم الشهادة <b>' + serial + '</b></div><div class="v">' + verify + '</div></div>' +
+    '<div class="foot"><div class="sn">رقم الشهادة <b>' + serial + '</b></div><div class="v">' + verify + '</div></div>' +
     '</div>' +
     '<scr' + 'ipt>window.onload=function(){setTimeout(function(){window.print();},400);}</scr' + 'ipt></body></html>'
   );
