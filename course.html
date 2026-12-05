@@ -42,6 +42,15 @@
 .gr-help a{white-space:nowrap}
 @media(max-width:520px){.gr-stat b{font-size:1.25rem}}
 
+.sk-grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:760px){.sk-grid{grid-template-columns:1fr 1fr}}
+.sk-tile{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px}
+.sk-head{display:flex;align-items:center;gap:12px;margin:0 0 10px}
+.sk-head b{display:block;font-size:1.1rem}
+.sk-head small{color:var(--muted)}
+.sk-ico{font-size:1.7rem;width:46px;height:46px;display:grid;place-items:center;border-radius:14px;background:rgba(244,184,77,.14)}
+.sk-entry{margin-top:16px;border:1px dashed var(--accent)}
+
 .ctabs{position:sticky;top:0;z-index:20;display:flex;gap:4px;overflow-x:auto;background:var(--bg);border-bottom:1px solid var(--line);margin:14px -4px 16px;padding:0 4px;scrollbar-width:none}
 .ctabs::-webkit-scrollbar{display:none}
 .ctab{flex:none;padding:12px 14px;font:inherit;font-size:.95rem;color:var(--muted);background:none;border:0;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
@@ -392,7 +401,8 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
       <div class="my-courses admin-panel" id="admin-panel" hidden>
         <h4>لوحة المدير</h4>
         <form id="course-form" class="adm-form"><b>إضافة كورس</b>
-          <select name="grade" required><option value="">الصف</option><option value="grade10">أولى ثانوي</option><option value="grade11">تانية ثانوي</option><option value="grade12">تالتة ثانوي</option></select>
+          <select name="grade" required><option value="">الصف</option><option value="grade10">أولى ثانوي</option><option value="grade11">تانية ثانوي</option><option value="grade12">تالتة ثانوي</option><option value="skills">مهارات اللغة (مسار مستقل)</option></select>
+          <select name="skill"><option value="">المهارة (لمسار المهارات فقط)</option><option value="listening">استماع</option><option value="reading">قراءة</option><option value="writing">كتابة</option><option value="speaking">محادثة</option></select>
           <input name="title" required maxlength="120" placeholder="اسم الكورس">
           <input name="description" maxlength="300" placeholder="وصف قصير (اختياري)">
           <label class="chk"><input type="checkbox" name="published" checked> نشر الكورس للطلاب</label>
@@ -934,7 +944,7 @@ async function showCourses(){
     if (!rows) { body = skeletonList(3); currentList = null; }
     else if (!rows.length) { body = h('p',{class:'empty'}, isAdmin ? 'مفيش كورسات منشورة في الصف ده لسه.' : 'مفيش كورسات منزلة لصفّك لسه. هيظهروا هنا أول ما ينزلوا.'); currentList = null; }
     else { body = rowsFor(rows); currentList = body; }
-    show(head, gradeBar, sub, extra, rows ? courseSearch : '', body);
+    show(head, gradeBar, sub, extra, rows ? courseSearch : '', body, h('a',{class:'row sk-entry',href:'#skills'}, h('span',{}, h('span',{class:'t'},'🎧 مهارات اللغة'), h('span',{class:'d'},'استماع وقراءة وكتابة ومحادثة، مسار مستقل عن المنهج'))));
   }
 
   // Paint immediately: the cached list on a repeat visit, a skeleton on the first one.
@@ -967,6 +977,22 @@ async function showCourses(){
     localStorage.setItem('seenCoursesAt', String(Date.now()));
   } catch (e) {}
   renderMistakes().then(box => { if (box) extra.append(box); }).catch(() => {});
+}
+
+const SKILLS = [['listening','استماع','🎧','افهم الإنجليزي وهو بيتقال'],['reading','قراءة','📖','نصوص وأسئلة فهم'],['writing','كتابة','✍️','اكتب جُمل وفقرات صح'],['speaking','محادثة','🎤','انطق وتكلم بثقة']];
+async function showSkills(){
+  show(h('a',{class:'back',href:'#'},'رجوع لكورساتي'), h('h1',{},'مهارات اللغة'), h('p',{class:'sub'},'مسار مستقل عن المنهج. اختار المهارة اللي عايز تقويها.'), skeletonList(2));
+  const r = await db.from('courses').select('id,title,description,position,skill').eq('grade','skills').eq('published',true).order('position');
+  if (r.error) return msg('حصلت مشكلة في تحميل المهارات. جرّب تعمل تحديث للصفحة.');
+  const by = {}; (r.data || []).forEach(x => { (by[x.skill] = by[x.skill] || []).push(x); });
+  const tiles = SKILLS.map(s => {
+    const list = by[s[0]] || [];
+    return h('div',{class:'sk-tile'},
+      h('div',{class:'sk-head'}, h('span',{class:'sk-ico','aria-hidden':'true'}, s[2]), h('div',{}, h('b',{}, s[1]), h('small',{}, s[3]))),
+      list.length ? h('div',{class:'course-list'}, list.map(x => h('a',{class:'row',href:'#c-'+x.id}, h('span',{}, h('span',{class:'t'}, x.title), x.description ? h('span',{class:'d'}, x.description) : ''))))
+                  : h('p',{class:'pane-empty'}, 'الدروس هتنزل قريب.'));
+  });
+  show(h('a',{class:'back',href:'#'},'رجوع لكورساتي'), h('h1',{},'مهارات اللغة'), h('p',{class:'sub'},'مسار مستقل عن المنهج. اختار المهارة اللي عايز تقويها.'), h('div',{class:'sk-grid'}, tiles));
 }
 
 const PAIRS = [
@@ -1441,7 +1467,8 @@ async function showLessons(courseId){
   const isNew = x => newSet.has(x.id);
   try { localStorage.setItem('seenCourse-' + courseId, String(Date.now())); } catch (e) {}
   const assigned = new Set();
-  const cards = PAIRS.map(p => {
+  const isSkills = c.data.grade === 'skills';
+  const cards = (isSkills ? [] : PAIRS).map(p => {
     const ls = l.data.filter(x => p.units.includes(x.unit));
     ls.forEach(x => assigned.add(x.id));
     const gn = UNIT_NAMES[c.data.grade] || [];
@@ -1449,7 +1476,7 @@ async function showLessons(courseId){
     return pairCard(p.label, p.cover, ls, names, isNew);
   });
   const rest = l.data.filter(x => !assigned.has(x.id));
-  if (rest.length) cards.push(pairCard('دروس أخرى', 'More', rest, null, isNew));
+  if (rest.length) cards.push(pairCard(isSkills ? 'الدروس' : 'دروس أخرى', isSkills ? c.data.title : 'More', rest, null, isNew));
   const vocabBox = h('div',{hidden:''});
   const mistakesBox = await renderMistakes();
   const next = l.data.find(x => !doneSet.has(x.id) && !lockMap.has(x.id));
@@ -1472,7 +1499,7 @@ async function showLessons(courseId){
   }
   lessonSearch.addEventListener('input',filterLessons); lessonFilter.addEventListener('change',filterLessons);
   PANES.lessons.dyn.replaceChildren(accessBanner || '', gatePanel(gate, courseId, c.data.grade, () => showLessons(courseId)) || '', certificateButton(c.data.title, l.data) || '', lessonTools, pairGrid);
-  const placePractice = () => { if (c.data.grade && window.EngPractice && !PANES.lessons.dyn.querySelector('#ux-practice')) PANES.lessons.dyn.prepend(window.EngPractice(c.data.grade)); };
+  const placePractice = () => { if (GRADES[c.data.grade] && window.EngPractice && !PANES.lessons.dyn.querySelector('#ux-practice')) PANES.lessons.dyn.prepend(window.EngPractice(c.data.grade)); };
   if (window.EngPractice) placePractice(); else document.addEventListener('DOMContentLoaded', placePractice, {once:true});
   PANES.words.dyn.replaceChildren(vocabBox, mistakesBox || '');
   const tabBar = h('div',{class:'ctabs',role:'tablist','aria-label':'أقسام الكورس'});
@@ -1705,6 +1732,7 @@ function route(){
   const hash = location.hash.slice(1);
   if (hash.startsWith('c-')) return showLessons(hash.slice(2));
   if (hash.startsWith('l-')) return showLesson(hash.slice(2));
+  if (hash === 'skills') return showSkills();
   return showCourses();
 }
 
