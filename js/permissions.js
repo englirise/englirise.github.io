@@ -1,6 +1,6 @@
-/* Englirise — assistant permissions (v1)
- * Loads the signed-in account's role and areas from the database (public.my_permissions),
- * then shows only the admin-panel areas that account holds.
+/* Englirise — assistant permissions (v2: areas and grades)
+ * Loads the signed-in account's role, areas and grades from the database (public.my_permissions),
+ * then shows only the admin-panel areas and grade tabs that account holds.
  * This is convenience only: every rule here is enforced again by RLS and the RPCs on the server.
  */
 (function () {
@@ -16,6 +16,8 @@
 
   /* Static blocks of the admin panel, by area. Anything listed is hidden from an
      assistant who does not hold that area. */
+  var GRADE_LABELS = { grade10: "أولى ثانوي", grade11: "تانية ثانوي", grade12: "تالتة ثانوي" };
+
   var AREA_SELECTORS = {
     lessons: [
       "#course-form", "#lesson-form", "#weekly-plan-form", "#weekly-admin-list", "#adm-list",
@@ -76,7 +78,7 @@
     ["آراء الطلاب", "reports"], ["مستواهم نازل", "reports"], ["تقرير شهري لطالب", "reports"]
   ];
 
-  var state = { role: "student", areas: [], loadedFor: null, ready: false };
+  var state = { role: "student", areas: [], grades: [], loadedFor: null, ready: false };
   var applying = false;
   var observer = null;
 
@@ -96,6 +98,10 @@
     if (state.role === "admin") return true;
     if (area === "admin") return false;
     return state.areas.indexOf(area) >= 0;
+  }
+
+  function gradeList() {
+    return state.grades.map(function (g) { return GRADE_LABELS[g] || g; });
   }
 
   function labelList() {
@@ -156,7 +162,8 @@
     content: ["lessons"],
     exams: ["exams"],
     asg: ["homework", "lessons"],
-    students: ["students", "reports"]
+    students: ["students", "reports"],
+    access: ["admin"]
   };
 
   function gateTabs() {
@@ -180,6 +187,20 @@
         gen.style.display = "none";
       }
     }
+    /* grade tabs: an assistant only gets the grades the teacher gave them */
+    if (state.role !== "admin") {
+      var gtabs = [].slice.call(document.querySelectorAll(".ag-gtab[data-grade]"));
+      var firstG = null;
+      gtabs.forEach(function (b) {
+        var g = b.getAttribute("data-grade");
+        if (g === "general") return;
+        var ok = state.grades.indexOf(g) >= 0;
+        b.style.display = ok ? "" : "none";
+        if (ok && !firstG) firstG = b;
+      });
+      var curG = document.querySelector(".ag-gtab.on");
+      if (curG && curG.style.display === "none" && firstG) { try { firstG.click(); } catch (e) {} }
+    }
     var on = document.querySelector(".ag-stab.on");
     if (on && on.style.display === "none" && first) {
       try { first.click(); } catch (e) {}
@@ -196,7 +217,9 @@
     p.className = "sub";
     p.style.margin = "0 0 10px";
     p.textContent = state.areas.length
-      ? "أنت مساعد. الأقسام المتاحة لك: " + labelList().join("، ") + ". أي تغيير تعمله بيتسجل باسمك في سجل التغييرات."
+      ? "أنت مساعد. الأقسام المتاحة لك: " + labelList().join("، ") + ". " +
+        (state.grades.length ? "الصفوف: " + gradeList().join("، ") + ". " : "لسه مفيش صف متفعّل لك، كلّم الأستاذ. ") +
+        "أي تغيير تعمله بيتسجل باسمك في سجل التغييرات."
       : "حسابك مساعد لكن مفيش أقسام مفعّلة لسه. كلّم الأستاذ.";
     if (title && title.parentNode) title.parentNode.insertBefore(p, title.nextSibling);
     else panel.insertBefore(p, panel.firstChild);
@@ -253,6 +276,7 @@
       if (!r.error && r.data) {
         state.role = r.data.role || "student";
         state.areas = Array.isArray(r.data.areas) ? r.data.areas : [];
+        state.grades = Array.isArray(r.data.grades) ? r.data.grades : [];
       }
       state.loadedFor = id;
       state.ready = true;
@@ -269,6 +293,7 @@
   function reset() {
     state.role = "student";
     state.areas = [];
+    state.grades = [];
     state.loadedFor = null;
     state.ready = false;
   }
@@ -282,6 +307,9 @@
     isAssistant: function () { return state.role === "assistant"; },
     role: function () { return state.role; },
     areas: function () { return state.areas.slice(); },
+    grades: function () { return state.grades.slice(); },
+    hasGrade: function (g) { return state.role === "admin" || state.grades.indexOf(g) >= 0; },
+    gradeLabel: function (g) { return GRADE_LABELS[g] || g; },
     label: function (a) { return AREA_LABELS[a] || a; },
     LABELS: AREA_LABELS,
     AREAS: ["lessons", "exams", "homework", "students", "reports"]
