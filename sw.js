@@ -1,6 +1,6 @@
 // Englirise service worker: network-first, so updates to index.html show up right away.
 // Only same-origin GET requests are cached. Supabase, YouTube and fonts are never touched.
-var CACHE = "englirise-v100";
+var CACHE = "englirise-v101";
 var SHELL = ["./", "./index.html", "./course.html", "./free.html", "./js/free-lessons.js", "./css/styles.css", "./js/config-i18n.js", "./js/permissions.js", "./js/portal.js", "./js/pwa.js", "./js/signup.js", "./js/public-courses.js", "./js/extras.js", "./js/extras2.js", "./js/extras3.js", "./js/monthly-export.js", "./js/extras4.js", "./js/extras5.js", "./js/extras6.js", "./js/ux1.js", "./js/ux2.js", "./js/admin-grades.js", "./js/admin-grade-page.js", "./js/admin-polish.js", "./verify.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", function (e) {
