@@ -2264,6 +2264,7 @@
       ]);
       wrData = { profiles: profiles, lessons: lessons, progress: progress, results: results, exams: exams, plan: plan };
       await loadParentPhones();
+      await loadReportLog();
       const keep = wrStudent.value;
       wrStudent.textContent = "";
       wrStudent.appendChild(new Option("اختر الطالب", ""));
@@ -2272,6 +2273,7 @@
         .forEach(function (p) { wrStudent.appendChild(new Option((p.full_name || "طالب") + " (" + (GRADES[p.grade] || p.grade || "-") + ")", p.id)); });
       wrStudent.value = keep;
       renderWeeklyReport();
+      renderWeeklyBatch();
       fillExamReminder();
       renderFollowUp();
       renderAllReports();
@@ -2447,6 +2449,72 @@
     actions.append(copy, wa);
     wrBody.append(card, ta, actions, phoneEditor(prof, function () { renderWeeklyReport(); }));
   }
+  // Batch weekly reports (admin only): one row per student in the chosen grade,
+  // with the same message the single-student view builds. Nothing is sent from
+  // here: the teacher opens WhatsApp and the site only records that the week went out.
+  const wbGrade = document.getElementById("weekly-batch-grade");
+  const wbBuild = document.getElementById("weekly-batch-build");
+  const wbBody = document.getElementById("weekly-batch-body");
+  let reportLog = {};
+  async function loadReportLog() {
+    reportLog = {};
+    try {
+      const rows = await dashFetchAll("parent_report_log", "student_id, week_start");
+      rows.forEach(function (r) { reportLog[r.student_id + "|" + String(r.week_start).slice(0, 10)] = true; });
+    } catch (e) { reportLog = {}; }
+  }
+  function wbRow(p, ws) {
+    const key = p.id + "|" + ws;
+    const row = mk("div", "weekly-batch-row");
+    const head = mk("div", "teacher-dash-course-row");
+    head.append(mk("span", "", p.full_name || "طالب"));
+    const badge = mk("strong", "", reportLog[key] ? "اتبعت ✓" : "");
+    head.append(badge);
+    row.append(head);
+    const rep = wrBuildReport(p, ws);
+    const acts = mk("div", "exam-results-actions");
+    const copy = mk("button", "exam-text-button", "نسخ الرسالة"); copy.type = "button";
+    copy.addEventListener("click", async function () {
+      try { await navigator.clipboard.writeText(rep.text); } catch (e) {}
+      copy.textContent = "تم النسخ ✓"; setTimeout(function () { copy.textContent = "نسخ الرسالة"; }, 1600);
+    });
+    const wa = mk("button", "exam-text-button", parentPhones[p.id] ? "واتساب لولي الأمر" : "واتساب (مفيش رقم)"); wa.type = "button";
+    if (!parentPhones[p.id]) wa.disabled = true;
+    wa.addEventListener("click", function () { window.open(waLink(p.id, rep.text), "_blank", "noopener"); });
+    const mark = document.createElement("label");
+    mark.className = "exam-muted"; mark.style.cssText = "display:flex;align-items:center;gap:6px;font-size:.85rem";
+    const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = !!reportLog[key];
+    cb.addEventListener("change", async function () {
+      if (cb.checked) {
+        const up = await client.from("parent_report_log").upsert({ student_id: p.id, week_start: ws });
+        if (up.error) { cb.checked = false; badge.textContent = "تعذر الحفظ"; return; }
+        reportLog[key] = true; badge.textContent = "اتبعت ✓";
+      } else {
+        const del = await client.from("parent_report_log").delete().eq("student_id", p.id).eq("week_start", ws);
+        if (del.error) { cb.checked = true; return; }
+        delete reportLog[key]; badge.textContent = "";
+      }
+    });
+    mark.append(cb, document.createTextNode("اتبعت الأسبوع ده"));
+    acts.append(copy, wa);
+    row.append(acts, mark, phoneEditor(p, function () { renderWeeklyBatch(); }));
+    return row;
+  }
+  function renderWeeklyBatch() {
+    if (!wbBody) return;
+    wbBody.textContent = "";
+    if (!wrData) { wbBody.appendChild(mk("p", "exam-muted", "لسه بتحمّل…")); return; }
+    const ws = wrWeek ? wrWeek.value : "";
+    if (!ws) { wbBody.appendChild(mk("p", "exam-muted", "اختار الأسبوع من فوق الأول.")); return; }
+    const g = wbGrade ? wbGrade.value : "";
+    const rows = wrData.profiles.filter(function (p) { return p.id !== wrUserId && !isTestAccount(p.id) && (!g || p.grade === g); })
+      .sort(function (a, b) { return String(a.full_name || "").localeCompare(String(b.full_name || ""), "ar"); });
+    if (!rows.length) { wbBody.appendChild(mk("p", "exam-muted", "مفيش طلاب في الصف ده.")); return; }
+    wbBody.appendChild(mk("p", "exam-muted", rows.length + " طالب في الأسبوع " + ws + ". زر واتساب بيظهر لللي عنده رقم ولي أمر محفوظ. المنصة مش بتبعت حاجة لوحدها."));
+    rows.forEach(function (p) { wbBody.appendChild(wbRow(p, ws)); });
+  }
+  if (wbBuild) wbBuild.addEventListener("click", renderWeeklyBatch);
+  if (wbGrade) wbGrade.addEventListener("change", renderWeeklyBatch);
   // Exam reminder (admin only). Lists students of the exam's grade with no submitted result; builds a message per student.
   // Nothing is sent by the site. wa.me has no number: Kareem picks the contact. "Not submitted" is not "missed" (no deadlines).
   const erExam = document.getElementById("exam-reminder-exam");
