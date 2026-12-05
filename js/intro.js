@@ -46,7 +46,9 @@
   var a = word("ei-engli", "Engli"), b = word("ei-rise", "rise");
   wrap.append(a, b);
   var logo = document.createElement("img");
-  logo.className = "ei-logo"; logo.alt = "EK"; logo.src = "icon-192.png"; logo.width = 176; logo.height = 176;
+  logo.className = "ei-logo"; logo.alt = "EK"; logo.width = 176; logo.height = 176;
+  logo.onerror = function () { logo.onerror = null; logo.src = "icon-192.png"; };
+  logo.src = "icon-192.webp";
   var line = document.createElement("div"); line.className = "ei-line";
   var tag = document.createElement("div"); tag.className = "ei-tag";
   tag.textContent = ar ? "ارفع مستواك في الإنجليزي" : "Raise your English";
@@ -68,4 +70,3 @@
   window.setTimeout(finish, 3000);
   document.documentElement.appendChild(root);
 })();
-
