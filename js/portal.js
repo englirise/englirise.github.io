@@ -461,7 +461,7 @@
 
   async function loadCourses() {
     const { data: courses, error } = await client
-      .from("courses").select("id, title, description").eq("published", true).order("position");
+      .from("courses").select("id, title, description").eq("published", true).neq("grade", "skills").order("position");
     if (error) { myCourses.hidden = true; adminPanel.hidden = true; return; }
     const { data: lessons } = await client
       .from("lessons").select("id, course_id, title, youtube_url").eq("published", true).order("position");
@@ -1836,10 +1836,10 @@
     const first = mk("option", "", "اختر الكورس"); first.value = ""; admSelect.appendChild(first);
     admList.textContent = "";
     courses.forEach(function (c) {
-      const o = mk("option", "", GRADES[c.grade] + " — " + c.title); o.value = c.id; admSelect.appendChild(o);
+      const o = mk("option", "", (GRADES[c.grade] || "مهارات اللغة") + " — " + c.title); o.value = c.id; admSelect.appendChild(o);
       const box = mk("div", "adm-c");
       const head = mk("div", "adm-row");
-      const nm = mk("span", "", c.title + " (" + GRADES[c.grade] + ")");
+      const nm = mk("span", "", c.title + " (" + (GRADES[c.grade] || "مهارات اللغة") + ")");
       const st = mk("span", "adm-tag", c.published ? "منشور" : "مخفي");
       const gt = c.gate_lessons ? mk("span", "adm-tag", "قفل الحصص شغال") : "";
       head.append(nm, st, gt,
@@ -2644,7 +2644,7 @@
     const prev = keep ? sel.value : "";
     sel.textContent = "";
     const first = mk("option", "", "اختر الكورس"); first.value = ""; sel.appendChild(first);
-    adminCourses.forEach(function (c) { const o = mk("option", "", GRADES[c.grade] + " — " + c.title); o.value = c.id; sel.appendChild(o); });
+    adminCourses.forEach(function (c) { const o = mk("option", "", (GRADES[c.grade] || "مهارات اللغة") + " — " + c.title); o.value = c.id; sel.appendChild(o); });
     sel.value = adminCourses.some(function (c) { return c.id === prev; }) ? prev : "";
   }
   function fillLessonSelect(courseSel, lessonSel, keep) {
@@ -3596,8 +3596,10 @@
     e.preventDefault();
     const f = e.target, v = new FormData(f);
     admSay("جارٍ الحفظ...");
+    const skillVal = String(v.get("skill") || "");
+    if (v.get("grade") === "skills" && !skillVal) return admSay("اختار المهارة لكورس المهارات.", "error");
     const { error } = await client.from("courses").insert({
-      grade: v.get("grade"), title: String(v.get("title")).trim(), description: String(v.get("description") || "").trim(),
+      grade: v.get("grade"), skill: v.get("grade") === "skills" ? skillVal : null, title: String(v.get("title")).trim(), description: String(v.get("description") || "").trim(),
       published: f.elements.published.checked, position: Math.floor(Date.now() / 1000)
     });
     if (error) return admSay("تعذر الحفظ: " + error.message, "error");
