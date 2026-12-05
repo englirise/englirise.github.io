@@ -1467,7 +1467,7 @@ function openCertificate(info){
   const w = window.open('', '_blank');
   if (!w) return;
   w.document.write(
-    '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>شهادة إتمام - ' + title + '</title>' +
+    '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>شهادة إتمام - ' + title + '</title>' +
     '<style>@page{size:A4 landscape;margin:0}body{margin:0;font-family:Tahoma,Arial,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;background:#f5f8fa}' +
     '.cert{position:relative;width:26cm;min-height:17cm;background:#fff;border:10px solid #0C1826;outline:3px solid #F2B84B;outline-offset:-20px;text-align:center;padding:60px 40px;box-sizing:border-box}' +
     '.logo{font-size:2rem;font-weight:700;color:#0C1826}.logo span{color:#F2B84B}' +
@@ -1476,7 +1476,7 @@ function openCertificate(info){
     '.foot{position:absolute;bottom:26px;left:40px;right:40px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;font-size:.78rem;color:#777;gap:6px 20px}' +
     '.foot .sn{white-space:nowrap}.foot b{color:#0C1826;letter-spacing:1px;unicode-bidi:isolate;direction:ltr;display:inline-block}' +
     '.foot .v{text-align:left;direction:ltr;word-break:break-all;max-width:100%;flex:1 1 10cm;min-width:0}' +
-    '@media(max-width:640px){.cert{width:100%;min-height:auto;padding:34px 18px 120px}.foot{left:18px;right:18px;flex-direction:column;align-items:flex-start;gap:6px}}' +
+    '@media(max-width:640px){.cert{width:100%;min-height:auto;padding:34px 18px 120px}h1{font-size:1.6rem;margin:18px 0 8px}.name{font-size:1.45rem;margin:14px 0}.line{font-size:1rem}.foot{left:18px;right:18px;flex-direction:column;align-items:flex-start;gap:6px}}' +
     '@media print{body{background:#fff}}</style></head><body>' +
     '<div class="cert"><div class="logo">Engli<span>rise</span></div>' +
     '<h1>شهادة إتمام كورس</h1>' +
