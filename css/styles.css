@@ -609,6 +609,10 @@ body:has(#pwa-tip.show){padding-bottom:calc(94px + env(safe-area-inset-bottom,0p
 .weekly-report-card{display:grid;gap:4px;padding:12px;border:1px solid rgba(18,200,220,.25);border-radius:14px}
 .weekly-report-row{display:flex;justify-content:space-between;gap:12px;padding:4px 0}
 .weekly-report-text{width:100%;box-sizing:border-box;font:inherit;line-height:1.7;padding:10px;border-radius:12px;border:1px solid rgba(127,127,127,.4);background:transparent;color:inherit}
+.weekly-batch{margin-top:18px;padding-top:14px;border-top:1px solid rgba(127,127,127,.25);display:grid;gap:8px}
+.weekly-batch h6{margin:0;font-size:.95rem}
+.weekly-batch-row{display:grid;gap:6px;padding:10px 0;border-top:1px solid rgba(127,127,127,.2)}
+.weekly-batch-row .exam-results-actions{display:flex;gap:8px;flex-wrap:wrap}
 .exam-reminder-body{display:grid;gap:8px}
 .exam-reminder-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(127,127,127,.2)}
 .exam-reminder-row span{flex:1}
