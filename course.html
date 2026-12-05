@@ -1310,6 +1310,8 @@ async function showLessons(courseId){
   }
   lessonSearch.addEventListener('input',filterLessons); lessonFilter.addEventListener('change',filterLessons);
   PANES.lessons.dyn.replaceChildren(certificateButton(c.data.title, l.data) || '', lessonTools, pairGrid);
+  const placePractice = () => { if (c.data.grade && window.EngPractice && !PANES.lessons.dyn.querySelector('#ux-practice')) PANES.lessons.dyn.prepend(window.EngPractice(c.data.grade)); };
+  if (window.EngPractice) placePractice(); else document.addEventListener('DOMContentLoaded', placePractice, {once:true});
   PANES.words.dyn.replaceChildren(vocabBox, mistakesBox || '');
   const tabBar = h('div',{class:'ctabs',role:'tablist','aria-label':'أقسام الكورس'});
   const btns = {};
