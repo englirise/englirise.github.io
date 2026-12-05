@@ -700,6 +700,7 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
 <script>window.__openLesson=function(id){location.hash='#l-'+id;};</script>
+<script src="js/permissions.js"></script>
 <script src="js/portal.js"></script>
 <script src="js/extras.js" defer></script>
 <script src="js/extras2.js" defer></script>
@@ -1560,6 +1561,7 @@ function showPublic(){
   ]);
   profile = p.data;
   isAdmin = !!(adm.data && !adm.error);
+  try { if (window.EnglirisePerm) await window.EnglirisePerm.load(session.user); } catch (e) {}
   if (!profile) profile = { full_name: '', grade: null };
   if (!isAdmin && profile.approved === false) return msg('حسابك اتسجّل وفي انتظار موافقة الأستاذ. أول ما يفعّله هتقدر تفتح الدروس. لو اتأخر كلّم أ/ كريم على واتساب أو تليجرام.');
   if (!isAdmin && !profile.grade) return msg('لسه ماتحددش صفّك الدراسي. كلّم أ/ كريم عشان يفعّل حسابك.');
@@ -1612,4 +1614,4 @@ function showPublic(){
 })();
 </script>
 </body>
-</html>
+  </html>
