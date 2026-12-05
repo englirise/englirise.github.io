@@ -94,44 +94,31 @@
   }
 
 
-  var practiceBuilding = false;
-  async function buildPractice() {
-    if (practiceBuilding || document.getElementById("ux-practice")) return;
-    var list = app.querySelector(".course-list");
-    if (!list) return;
-    practiceBuilding = true;
-    try {
-      var ses = await db.auth.getSession();
-      var uid = ses && ses.data && ses.data.session && ses.data.session.user.id;
-      if (!uid) return;
-      var pr = await db.from("profiles").select("grade").eq("id", uid).maybeSingle();
-      var grade = pr && pr.data && pr.data.grade;
-      if (!grade || !app.contains(list) || document.getElementById("ux-practice")) return;
-      var card = el("section", "resume-note");
-      card.id = "ux-practice";
-      card.style.cssText = "display:grid;gap:8px;margin:0 0 16px";
-      card.appendChild(el("b", "", "تدريب على الوحدة 🎯"));
-      card.appendChild(el("span", "best", "أسئلة سريعة من دروس الوحدة. مش بتتحسب عليك ومفيش درجات."));
-      var row = el("div"); row.style.cssText = "display:flex;gap:8px;flex-wrap:wrap";
-      var sel = el("select", "course-filter"); sel.setAttribute("aria-label", "اختار الوحدة");
-      for (var u = 1; u <= 6; u++) { var o = el("option", "", "الوحدة " + u); o.value = String(u); sel.appendChild(o); }
-      var go = el("button", "btn", "ابدأ التدريب"); go.type = "button";
-      row.appendChild(sel); row.appendChild(go); card.appendChild(row);
-      var qbox = el("div"); card.appendChild(qbox);
-      go.addEventListener("click", async function () {
-        go.disabled = true; qbox.textContent = "";
-        var r = await db.rpc("practice_unit_questions", { p_grade: grade, p_unit: Number(sel.value) });
-        go.disabled = false;
-        var rows = (r && !r.error && Array.isArray(r.data)) ? r.data.filter(function (m) { return Array.isArray(m.options); }) : [];
-        if (r && r.error) { qbox.appendChild(el("p", "best", "التدريب مش متاح دلوقتي، جرّب بعد شوية.")); return; }
-        if (!rows.length) { qbox.appendChild(el("p", "best", "لسه مفيش أسئلة تدريب للوحدة دي. قريبًا إن شاء الله ✨")); return; }
-        rows.forEach(function (m) { m.id = null; });
-        mistakesQuiz(qbox, rows);
-      });
-      var anchor = document.getElementById("ux-today") || app.querySelector(".sub");
-      if (anchor && anchor.parentNode === app) anchor.insertAdjacentElement("afterend", card); else app.insertBefore(card, list);
-    } catch (e) {} finally { practiceBuilding = false; }
-  }
+  // Unit practice card. course.html puts it at the top of the lessons tab, for the course's own grade.
+  window.EngPractice = function (grade) {
+    var card = el("section", "resume-note");
+    card.id = "ux-practice";
+    card.style.cssText = "display:grid;gap:8px;margin:0 0 16px";
+    card.appendChild(el("b", "", "تدريب على الوحدة 🎯"));
+    card.appendChild(el("span", "best", "أسئلة سريعة من دروس الوحدة. مش بتتحسب عليك ومفيش درجات."));
+    var row = el("div"); row.style.cssText = "display:flex;gap:8px;flex-wrap:wrap";
+    var sel = el("select", "course-filter"); sel.setAttribute("aria-label", "اختار الوحدة");
+    for (var u = 1; u <= 6; u++) { var o = el("option", "", "الوحدة " + u); o.value = String(u); sel.appendChild(o); }
+    var go = el("button", "btn", "ابدأ التدريب"); go.type = "button";
+    row.appendChild(sel); row.appendChild(go); card.appendChild(row);
+    var qbox = el("div"); card.appendChild(qbox);
+    go.addEventListener("click", async function () {
+      go.disabled = true; qbox.textContent = "";
+      var r = await db.rpc("practice_unit_questions", { p_grade: grade, p_unit: Number(sel.value) });
+      go.disabled = false;
+      var rows = (r && !r.error && Array.isArray(r.data)) ? r.data.filter(function (m) { return Array.isArray(m.options); }) : [];
+      if (r && r.error) { qbox.appendChild(el("p", "best", "التدريب مش متاح دلوقتي، جرّب بعد شوية.")); return; }
+      if (!rows.length) { qbox.appendChild(el("p", "best", "لسه مفيش أسئلة تدريب للوحدة دي. قريبًا إن شاء الله ✨")); return; }
+      rows.forEach(function (m) { m.id = null; });
+      mistakesQuiz(qbox, rows);
+    });
+    return card;
+  };
 
   // Speed buttons already exist in course.html (.vt-b). Here: remember the chosen speed + weak-connection tip.
   function speedMemory() {
@@ -149,6 +136,6 @@
     var tries = 0, iv = setInterval(function () { try { if (window.__ytp && window.__ytp.setPlaybackRate) { window.__ytp.setPlaybackRate(saved); clearInterval(iv); return; } } catch (e) {} if (++tries > 20) clearInterval(iv); }, 800);
   }
 
-  new MutationObserver(function () { buildToday(); buildPractice(); speedMemory(); }).observe(app, { childList: true, subtree: false });
-  buildToday(); buildPractice(); speedMemory();
+  new MutationObserver(function () { buildToday(); speedMemory(); }).observe(app, { childList: true, subtree: false });
+  buildToday(); speedMemory();
 })();
