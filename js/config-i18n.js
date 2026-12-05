@@ -188,13 +188,6 @@ var CONFIG = {
     "دروس ومفردات وامتحانات":"Lessons, vocabulary, and exams",
     "استكشف المنهج":"Explore the curriculum",
     "ابدأ التسجيل":"Start registration",
-    "جولة سريعة":"QUICK TOUR",
-    "شوف شكل المنهج قبل ما تبدأ":"Preview the curriculum before you begin",
-    "معاينة حقيقية لصفحة الوحدات؛ استكشف صفك، وبعد التسجيل تتابع الدروس المتاحة من حسابك.":"A real preview of the units page. Explore your grade, then sign in to follow available lessons.",
-    "افتح معاينة المنهج":"Open curriculum preview",
-    "فتح معاينة وحدات أولى ثانوي":"Open the Grade 10 units preview",
-    "لقطة فعلية لصفحة منهج أولى ثانوي والوحدات المعلّمة مجاني":"A real screenshot of the Grade 10 curriculum page and units marked free",
-    "معاينة صفحة المنهج":"Curriculum page preview"
   });
   Object.assign(arToEn, {
     "نبّهني عند فتح امتحان قادم":"Notify me when an upcoming exam opens",
