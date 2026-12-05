@@ -228,7 +228,8 @@
       <div class="my-courses admin-panel" id="admin-panel" hidden>
         <h4>لوحة المدير</h4>
         <form id="course-form" class="adm-form"><b>إضافة كورس</b>
-          <select name="grade" required><option value="">الصف</option><option value="grade10">أولى ثانوي</option><option value="grade11">تانية ثانوي</option><option value="grade12">تالتة ثانوي</option></select>
+          <select name="grade" required><option value="">الصف</option><option value="grade10">أولى ثانوي</option><option value="grade11">تانية ثانوي</option><option value="grade12">تالتة ثانوي</option><option value="skills">مهارات اللغة (مسار مستقل)</option></select>
+          <select name="skill"><option value="">المهارة (لمسار المهارات فقط)</option><option value="listening">استماع</option><option value="reading">قراءة</option><option value="writing">كتابة</option><option value="speaking">محادثة</option></select>
           <input name="title" required maxlength="120" placeholder="اسم الكورس">
           <input name="description" maxlength="300" placeholder="وصف قصير (اختياري)">
           <label class="chk"><input type="checkbox" name="published" checked> نشر الكورس للطلاب</label>
