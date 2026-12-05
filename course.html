@@ -127,6 +127,17 @@
 .voice-item .fb{color:#4ade80;font-size:.95rem;margin:4px 0 0}
 .voice-item .waiting{color:var(--muted);font-size:.9rem;margin:4px 0 0}
 .cert-btn{display:inline-block;margin:0 0 20px;padding:10px 18px;border-radius:99px;border:1px solid var(--accent);background:transparent;color:var(--accent);font:inherit;font-weight:700;cursor:pointer}
+.cert-btn:disabled{opacity:.55;border-style:dashed;cursor:default}
+.review-card .rev-note{color:var(--muted);font-size:.88rem;margin:0 0 12px;line-height:1.6}
+.rev-start{display:inline-block;padding:10px 18px;border-radius:99px;border:1px solid var(--accent);background:transparent;color:var(--accent);font:inherit;font-weight:700;cursor:pointer}
+.rev-count{font-weight:700;color:var(--accent)}
+.rev-q{margin:0 0 10px;font-weight:600}
+.rev-opt{display:block;width:100%;text-align:start;margin:6px 0;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:inherit;font:inherit;cursor:pointer}
+.rev-opt:disabled{cursor:default}
+.rev-opt.ok{border-color:#4ade80;color:#4ade80}
+.rev-opt.bad{border-color:#f87171;color:#f87171}
+.rev-next{display:inline-block;margin-top:8px;padding:8px 16px;border-radius:99px;border:1px solid var(--line);background:none;color:inherit;font:inherit;cursor:pointer}
+.rev-prog{color:var(--muted);font-size:.8rem;margin:0 0 8px}
 .smart-box{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
 .smart-opt{display:block;width:100%;text-align:start;margin-bottom:6px}
 *{box-sizing:border-box}
@@ -879,28 +890,63 @@ function ytId(u){
   }catch(e){ return null; }
 }
 
-async function renderMistakes(){
-  const r = await db.from('mistake_notebook').select('id,question,options,correct_index,chosen_index,created_at').eq('reviewed', false).order('created_at', {ascending:false}).limit(10);
-  const rows = (!r.error && r.data) || [];
-  if (!rows.length) return '';
-  const sec = h('section',{class:'mistakes'}, h('h2',{},'دفتر الأخطاء 📕'));
-  sec.append(h('p',{class:'best'},'أسئلة غلطت فيها في تدريبات الدروس. راجعها واضغط "راجعتها" عشان تختفي.'));
-  rows.forEach(m => {
+// Spaced review: anything you got wrong in a lesson quiz or an exam comes back
+// until it sticks. Right once = back tomorrow, twice = in 3 days, three in a
+// row = mastered. Wrong = back in 10 minutes.
+function reviewSession(box, items){
+  let i = 0, right = 0, wrong = 0;
+  function next(){
+    box.textContent = '';
+    if (i >= items.length){
+      box.append(
+        h('h2',{},'خلصت مراجعة النهاردة ✅'),
+        h('p',{},'صح: ' + right + ' من ' + (right + wrong) + (right === items.length ? ' — تحفة، كمّل كده 👏' : ' — اللي غلطت فيه هيرجع لك تاني بعد شوية.')),
+        h('p',{class:'rev-note'},'اللي جاوبته صح هيرجع بعد يوم، وبعدها بعد ٣ أيام، وبعد تالت مرة صح مش هيرجع تاني.'));
+      return;
+    }
+    const m = items[i];
     const opts = Array.isArray(m.options) ? m.options : [];
-    const item = h('div',{class:'mistake-item'},
-      h('p',{class:'qtext'}, m.question),
-      m.chosen_index !== null && m.chosen_index !== undefined && opts[m.chosen_index] !== undefined
-        ? h('p',{class:'yours'}, 'إجابتك: ' + String(opts[m.chosen_index])) : '',
-      opts[m.correct_index] !== undefined ? h('p',{class:'right'}, 'الصح: ' + String(opts[m.correct_index])) : '');
-    const rb = h('button',{class:'review-btn',type:'button'},'راجعتها ✓');
-    rb.addEventListener('click', async () => {
-      rb.disabled = true;
-      const u = await db.from('mistake_notebook').update({reviewed:true}).eq('id', m.id);
-      if (!u.error) item.remove(); else rb.disabled = false;
+    box.append(h('p',{class:'rev-prog'},(i + 1) + ' / ' + items.length));
+    box.append(h('p',{class:'rev-q'}, m.question));
+    let done = false;
+    const btns = opts.map((opt, idx) => {
+      const b = h('button',{class:'rev-opt',type:'button'}, String(opt));
+      b.addEventListener('click', async () => {
+        if (done) return; done = true;
+        btns.forEach(x => { x.disabled = true; });
+        let res = null;
+        try { const r = await db.rpc('review_answer', { p_id: m.id, p_choice: idx }); if (!r.error) res = r.data; } catch (e) {}
+        const ok = res ? !!res.correct : (idx === m.correct_index);
+        if (ok) { right++; b.classList.add('ok'); } else { wrong++; b.classList.add('bad'); if (btns[m.correct_index]) btns[m.correct_index].classList.add('ok'); }
+        box.append(h('p',{class:'best'}, ok ? 'صح 👏' : 'الصح: ' + String(opts[m.correct_index] === undefined ? '' : opts[m.correct_index])));
+        if (res && res.mastered) box.append(h('p',{class:'rev-note'},'السؤال ده ثبت خلاص 🎯'));
+        const n = h('button',{class:'rev-next',type:'button'}, i + 1 >= items.length ? 'خلصنا' : 'اللي بعده');
+        n.addEventListener('click', () => { i++; next(); });
+        box.append(n);
+      });
+      return b;
     });
-    item.append(rb);
-    sec.append(item);
-  });
+    btns.forEach(b => box.append(b));
+  }
+  next();
+}
+
+async function renderMistakes(){
+  try { await db.rpc('review_sync'); } catch (e) {}
+  let items = [];
+  try {
+    const r = await db.from('review_items').select('id,question,options,streak,due_at')
+      .lte('due_at', new Date().toISOString()).lt('streak', 3).order('due_at').limit(12);
+    items = (!r.error && Array.isArray(r.data)) ? r.data.filter(x => Array.isArray(x.options) && x.options.length > 1) : [];
+  } catch (e) { items = []; }
+  if (!items.length) return '';
+  const sec = h('section',{class:'mistakes review-card'}, h('h2',{},'مراجعة النهاردة 🔁'));
+  sec.append(h('p',{class:'rev-note'},
+    'عندك ', h('span',{class:'rev-count'}, String(items.length)),
+    (items.length === 1 ? ' سؤال' : ' أسئلة') + ' غلطت فيها قبل كده. المراجعة بتعيدهم عليك على فترات لحد ما يثبتوا في دماغك، مش مرة وتخلص.'));
+  const start = h('button',{class:'rev-start',type:'button'},'ابدأ المراجعة');
+  start.addEventListener('click', () => { start.remove(); reviewSession(sec, items); });
+  sec.append(start);
   return sec;
 }
 
@@ -1406,35 +1452,58 @@ async function renderQA(lessonId){
 }
 
 function esc(s){ return String(s || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
-function openCertificate(courseTitle){
-  const name = esc((profile && profile.full_name) || 'طالب Englirise');
-  const date = new Date().toLocaleDateString('ar-EG', {year:'numeric', month:'long', day:'numeric'});
+function openCertificate(info){
+  const name = esc(info.student_name || (profile && profile.full_name) || 'طالب Englirise');
+  const title = esc(info.course_title || 'الكورس');
+  const serial = esc(info.serial || '');
+  const date = new Date(info.issued_at || Date.now()).toLocaleDateString('ar-EG', {year:'numeric', month:'long', day:'numeric'});
+  const verify = 'https://englirise.github.io/verify.html?serial=' + encodeURIComponent(info.serial || '');
   const w = window.open('', '_blank');
   if (!w) return;
   w.document.write(
-    '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>شهادة إتمام</title>' +
+    '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>شهادة إتمام - ' + title + '</title>' +
     '<style>@page{size:A4 landscape;margin:0}body{margin:0;font-family:Tahoma,Arial,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;background:#f5f8fa}' +
-    '.cert{width:26cm;min-height:17cm;background:#fff;border:10px solid #0C1826;outline:3px solid #F2B84B;outline-offset:-20px;text-align:center;padding:60px 40px;box-sizing:border-box}' +
+    '.cert{position:relative;width:26cm;min-height:17cm;background:#fff;border:10px solid #0C1826;outline:3px solid #F2B84B;outline-offset:-20px;text-align:center;padding:60px 40px;box-sizing:border-box}' +
     '.logo{font-size:2rem;font-weight:700;color:#0C1826}.logo span{color:#F2B84B}' +
     'h1{font-size:2.4rem;color:#0C1826;margin:30px 0 10px}.name{font-size:2rem;font-weight:700;color:#0A93A6;margin:20px 0}' +
-    '.line{font-size:1.2rem;color:#333;margin:8px 0}.course{font-weight:700}.date{color:#666;margin-top:30px}@media print{body{background:#fff}}</style></head><body>' +
+    '.line{font-size:1.2rem;color:#333;margin:8px 0}.course{font-weight:700}.date{color:#666;margin-top:26px}' +
+    '.foot{position:absolute;bottom:26px;left:40px;right:40px;display:flex;justify-content:space-between;align-items:flex-end;font-size:.78rem;color:#777;gap:20px}' +
+    '.foot b{color:#0C1826;letter-spacing:1px}.foot .v{text-align:left;direction:ltr;word-break:break-all;max-width:15cm}' +
+    '@media print{body{background:#fff}}</style></head><body>' +
     '<div class="cert"><div class="logo">Engli<span>rise</span></div>' +
     '<h1>شهادة إتمام كورس</h1>' +
     '<p class="line">نشهد بأن الطالب</p>' +
     '<p class="name">' + name + '</p>' +
-    '<p class="line">أتمّ بنجاح جميع دروس كورس <span class="course">' + esc(courseTitle) + '</span> على منصة Englirise</p>' +
+    '<p class="line">أتمّ بنجاح جميع دروس كورس <span class="course">' + title + '</span> على منصة Englirise</p>' +
     '<p class="date">' + date + '</p>' +
-    '<p class="line" style="margin-top:40px">أ/ كريم فراج — Englirise</p></div>' +
-    '<scr' + 'ipt>window.onload=function(){setTimeout(function(){window.print();},300);}</scr' + 'ipt></body></html>'
+    '<p class="line" style="margin-top:34px">أ/ كريم فراج — Englirise</p>' +
+    '<div class="foot"><div>رقم الشهادة <b>' + serial + '</b></div><div class="v">' + verify + '</div></div>' +
+    '</div>' +
+    '<scr' + 'ipt>window.onload=function(){setTimeout(function(){window.print();},400);}</scr' + 'ipt></body></html>'
   );
   w.document.close();
 }
-function certificateButton(courseTitle, lessons){
+function certificateButton(courseId, courseTitle, lessons){
   if (!doneOK || !lessons.length) return '';
-  const n = lessons.filter(x => doneSet.has(x.id)).length;
-  if (n < lessons.length) return '';
-  const btn = h('button',{class:'cert-btn',type:'button'},'احصل على شهادتك 🎓');
-  btn.addEventListener('click', () => openCertificate(courseTitle));
+  const done = lessons.filter(x => doneSet.has(x.id)).length;
+  const left = lessons.length - done;
+  const btn = h('button',{class:'cert-btn',type:'button'},
+    left > 0 ? 'شهادتك بعد ' + left + (left === 1 ? ' درس' : ' دروس') + ' 🎓' : 'شهادتك جاهزة 🎓');
+  if (left > 0) { btn.disabled = true; return btn; }
+  btn.addEventListener('click', async () => {
+    btn.disabled = true;
+    const label = btn.textContent;
+    btn.textContent = 'بنصدر الشهادة…';
+    let info = null;
+    try { const r = await db.rpc('issue_certificate', { p_course_id: courseId }); if (!r.error) info = r.data; } catch (e) {}
+    if (!info || !info.ok) {
+      btn.textContent = 'حصلت مشكلة في إصدار الشهادة، جرّب تاني';
+      setTimeout(() => { btn.textContent = label; btn.disabled = false; }, 2500);
+      return;
+    }
+    btn.textContent = 'شهادتك ' + info.serial + ' 🎓';
+    openCertificate(info);
+  });
   return btn;
 }
 
@@ -1498,7 +1567,7 @@ async function showLessons(courseId){
     });
   }
   lessonSearch.addEventListener('input',filterLessons); lessonFilter.addEventListener('change',filterLessons);
-  PANES.lessons.dyn.replaceChildren(accessBanner || '', gatePanel(gate, courseId, c.data.grade, () => showLessons(courseId)) || '', certificateButton(c.data.title, l.data) || '', lessonTools, pairGrid);
+  PANES.lessons.dyn.replaceChildren(accessBanner || '', gatePanel(gate, courseId, c.data.grade, () => showLessons(courseId)) || '', certificateButton(courseId, c.data.title, l.data) || '', lessonTools, pairGrid);
   const placePractice = () => { if (GRADES[c.data.grade] && window.EngPractice && !PANES.lessons.dyn.querySelector('#ux-practice')) PANES.lessons.dyn.prepend(window.EngPractice(c.data.grade)); };
   if (window.EngPractice) placePractice(); else document.addEventListener('DOMContentLoaded', placePractice, {once:true});
   PANES.words.dyn.replaceChildren(vocabBox, mistakesBox || '');
