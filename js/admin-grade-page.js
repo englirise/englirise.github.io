@@ -11,7 +11,11 @@
   var mount = null, inner = null, btn = null, sp = null, ico = null, open = false, closeTimer = null;
   var pRef = null, home = null;
 
-  function isAdm() { try { return typeof isAdmin !== "undefined" && isAdmin === true; } catch (e) { return false; } }
+  function isAdm() {
+    try { if (typeof isAdmin !== "undefined" && isAdmin === true) return true; } catch (e) {}
+    var P = window.EnglirisePerm;
+    return !!(P && (P.isAdmin() || P.isAssistant()));
+  }
   function label() { if (sp) sp.textContent = open ? "إخفاء الأدوات" : "أدوات " + NAMES[q]; if (ico) ico.textContent = open ? "✕" : "🛠"; }
 
   function setOpen(next) {
@@ -23,6 +27,7 @@
         if (pRef.parentNode !== inner) inner.appendChild(pRef);
         pRef.hidden = false;
         if (window.__agLockGrade) window.__agLockGrade(q);
+        if (window.EnglirisePerm) window.EnglirisePerm.apply();
       }
       mount.classList.add("ag-open");
       setTimeout(function () {
