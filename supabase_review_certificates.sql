@@ -70,9 +70,10 @@ begin
      and jsonb_array_length(m.options) > 1
      and m.correct_index is not null
   on conflict (user_id, item_key) do update
-     set wrong_count = public.review_items.wrong_count + 1,
-         source_at = excluded.source_at
-   where excluded.source_at > public.review_items.source_at;
+     set wrong_count = case when excluded.source_at > review_items.source_at
+                            then review_items.wrong_count + 1
+                            else review_items.wrong_count end,
+         source_at = greatest(review_items.source_at, excluded.source_at);
 
   -- Exam questions the student answered wrong.
   insert into public.review_items
@@ -88,9 +89,10 @@ begin
      and jsonb_array_length(q.options) > 1
      and k.correct_index is not null
   on conflict (user_id, item_key) do update
-     set wrong_count = public.review_items.wrong_count + 1,
-         source_at = excluded.source_at
-   where excluded.source_at > public.review_items.source_at;
+     set wrong_count = case when excluded.source_at > review_items.source_at
+                            then review_items.wrong_count + 1
+                            else review_items.wrong_count end,
+         source_at = greatest(review_items.source_at, excluded.source_at);
 
   select count(*)::int into v_due
     from public.review_items
