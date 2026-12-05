@@ -1,0 +1,289 @@
+/* Englirise — assistant permissions (v1)
+ * Loads the signed-in account's role and areas from the database (public.my_permissions),
+ * then shows only the admin-panel areas that account holds.
+ * This is convenience only: every rule here is enforced again by RLS and the RPCs on the server.
+ */
+(function () {
+  "use strict";
+
+  var AREA_LABELS = {
+    lessons: "الدروس",
+    exams: "الامتحانات",
+    homework: "الواجبات",
+    students: "الطلاب",
+    reports: "التقارير"
+  };
+
+  /* Static blocks of the admin panel, by area. Anything listed is hidden from an
+     assistant who does not hold that area. */
+  var AREA_SELECTORS = {
+    lessons: [
+      "#course-form", "#lesson-form", "#weekly-plan-form", "#weekly-admin-list", "#adm-list",
+      'section[aria-labelledby="lesson-files-title"]',
+      'section[aria-labelledby="quizq-title"]',
+      'section[aria-labelledby="vocab-title"]',
+      'section[aria-labelledby="qa-inbox-title"]',
+      'section[aria-labelledby="ls-title"]',
+      'section[aria-labelledby="course-groups-admin-title"]'
+    ],
+    exams: [
+      'section[aria-labelledby="exam-manager-title"] > header.exam-admin-heading',
+      'section[aria-labelledby="exam-manager-title"] > .exam-admin-grid',
+      'section[aria-labelledby="exam-question-editor-title"]',
+      'section[aria-labelledby="exam-admin-results-title"]',
+      'section[aria-labelledby="placementq-title"]'
+    ],
+    homework: [
+      'section[aria-labelledby="asg-title"]',
+      'section[aria-labelledby="voice-inbox-title"]'
+    ],
+    students: [
+      'section[aria-labelledby="teacher-dash-title"]'
+    ],
+    reports: [
+      'section[aria-labelledby="weekly-report-title"]',
+      'section[aria-labelledby="exam-reminder-title"]',
+      'section[aria-labelledby="follow-up-title"]',
+      'section[aria-labelledby="all-reports-title"]'
+    ]
+  };
+
+  /* Cards that the extras scripts add at run time, matched on their heading text. */
+  var HEADING_RULES = [
+    ["لوحة المدير", "panel"], ["لوحة المساعد", "panel"], ["المساعدون", "admin"],
+    ["سجل التغييرات", "admin"], ["نسخة احتياطية", "admin"],
+    ["إضافة كورس", "lessons"], ["إضافة درس", "lessons"], ["أكواد تفعيل", "lessons"],
+    ["ورقة عمل للطباعة", "lessons"], ["ملفات الدروس", "lessons"], ["تدريب سريع", "lessons"],
+    ["بنك الكلمات", "lessons"], ["أسئلة الطلاب على الدروس", "lessons"],
+    ["ملخص نصي تحت الفيديو", "lessons"], ["صور المفردات", "lessons"],
+    ["الأخطاء الشائعة", "lessons"], ["جدولة نشر", "lessons"], ["إعلانات", "lessons"],
+    ["استيراد CSV", "lessons"], ["الكورسات", "lessons"], ["خطة الأسبوع", "lessons"],
+    ["الحصص اللايف", "lessons"],
+    ["مركز الامتحانات", "exams"], ["امتحاناتك", "exams"], ["محرر الأسئلة", "exams"],
+    ["بنك الأسئلة", "exams"], ["أسئلة هذا الامتحان", "exams"],
+    ["استيراد مجموعة أسئلة", "exams"], ["نتائج الطلاب", "exams"], ["ملخص الأداء", "exams"],
+    ["اختبار تحديد المستوى", "exams"], ["تحليل صعوبة الأسئلة", "exams"],
+    ["ربط سؤال بدرس", "exams"], ["بنك السنين السابقة", "exams"],
+    ["الواجبات", "homework"], ["تصحيح غرفة الكتابة", "homework"],
+    ["تسجيلات الطلاب الصوتية", "homework"], ["إجابات جاهزة", "homework"],
+    ["موضوع الكتابة الأسبوعي", "homework"],
+    ["لوحة متابعة الطلاب", "students"], ["مراقبة غرفة المذاكرة", "students"],
+    ["تذاكر الطلاب", "students"],
+    ["التقرير الأسبوعي", "reports"], ["تذكير بالامتحان", "reports"],
+    ["طلاب محتاجين متابعة", "reports"], ["تقارير كل الطلاب", "reports"],
+    ["تحليلات", "reports"], ["روابط أولياء الأمور", "reports"],
+    ["الاقتراحات والشكاوى", "reports"], ["تقييمات الدروس", "reports"],
+    ["آراء الطلاب", "reports"], ["مستواهم نازل", "reports"], ["تقرير شهري لطالب", "reports"]
+  ];
+
+  var state = { role: "student", areas: [], loadedFor: null, ready: false };
+  var applying = false;
+  var observer = null;
+
+  function client() {
+    return window.__sb || null;
+  }
+
+  function areaFor(text) {
+    var t = String(text || "");
+    for (var i = 0; i < HEADING_RULES.length; i++) {
+      if (t.indexOf(HEADING_RULES[i][0]) >= 0) return HEADING_RULES[i][1];
+    }
+    return null;
+  }
+
+  function can(area) {
+    if (state.role === "admin") return true;
+    if (area === "admin") return false;
+    return state.areas.indexOf(area) >= 0;
+  }
+
+  function labelList() {
+    return state.areas.map(function (a) { return AREA_LABELS[a] || a; });
+  }
+
+  /* ---- visibility ------------------------------------------------------- */
+
+  function hide(el) {
+    if (!el || el.nodeType !== 1) return;
+    el.hidden = true;
+    el.setAttribute("data-perm-hidden", "1");
+  }
+
+  function gateStatic(panel) {
+    Object.keys(AREA_SELECTORS).forEach(function (area) {
+      AREA_SELECTORS[area].forEach(function (sel) {
+        var nodes = panel.querySelectorAll(sel);
+        for (var i = 0; i < nodes.length; i++) {
+          if (can(area)) {
+            if (nodes[i].getAttribute("data-perm-hidden") === "1") {
+              nodes[i].hidden = false;
+              nodes[i].removeAttribute("data-perm-hidden");
+            }
+          } else {
+            hide(nodes[i]);
+          }
+        }
+      });
+    });
+  }
+
+  function gateHeadings(panel) {
+    var heads = panel.querySelectorAll("h4, h5, h6");
+    for (var i = 0; i < heads.length; i++) {
+      var h = heads[i];
+      var area = areaFor(h.textContent);
+      if (area === "panel") continue;          /* the panel title always stays */
+      if (area && can(area)) continue;
+      /* climb to the smallest block that this heading heads */
+      var block = h;
+      while (block.parentElement && block.parentElement !== panel &&
+             block.parentElement.querySelectorAll("h4, h5, h6").length === 1) {
+        block = block.parentElement;
+      }
+      if (block === h) {
+        /* a bare heading: hide it and its immediate siblings are handled by the selectors above */
+        hide(h);
+      } else {
+        hide(block);
+      }
+    }
+  }
+
+  /* Section tabs of the panel: hide the ones whose area the assistant does not hold,
+     and move to a tab that is available. */
+  var TAB_AREAS = {
+    content: ["lessons"],
+    exams: ["exams"],
+    asg: ["homework", "lessons"],
+    students: ["students", "reports"]
+  };
+
+  function gateTabs() {
+    var tabs = [].slice.call(document.querySelectorAll(".ag-stab"));
+    if (!tabs.length) return;
+    var first = null;
+    tabs.forEach(function (b) {
+      var need = TAB_AREAS[b.getAttribute("data-tab")] || [];
+      var ok = !need.length || need.some(can);
+      b.style.display = ok ? "" : "none";
+      if (ok && !first) first = b;
+    });
+    /* the عام tab only holds teacher-only tools */
+    if (state.role !== "admin") {
+      var gen = document.querySelector('.ag-gtab[data-grade="general"]');
+      if (gen) {
+        if (gen.classList.contains("on")) {
+          var g12 = document.querySelector('.ag-gtab[data-grade="grade12"]') || document.querySelector(".ag-gtab");
+          if (g12) { try { g12.click(); } catch (e) {} }
+        }
+        gen.style.display = "none";
+      }
+    }
+    var on = document.querySelector(".ag-stab.on");
+    if (on && on.style.display === "none" && first) {
+      try { first.click(); } catch (e) {}
+    }
+  }
+
+  function addBadge(panel) {
+    if (state.role !== "assistant") return;
+    var title = panel.querySelector("h4");
+    if (title) title.textContent = "لوحة المساعد";
+    if (document.getElementById("perm-badge")) return;
+    var p = document.createElement("p");
+    p.id = "perm-badge";
+    p.className = "sub";
+    p.style.margin = "0 0 10px";
+    p.textContent = state.areas.length
+      ? "أنت مساعد. الأقسام المتاحة لك: " + labelList().join("، ") + ". أي تغيير تعمله بيتسجل باسمك في سجل التغييرات."
+      : "حسابك مساعد لكن مفيش أقسام مفعّلة لسه. كلّم الأستاذ.";
+    if (title && title.parentNode) title.parentNode.insertBefore(p, title.nextSibling);
+    else panel.insertBefore(p, panel.firstChild);
+  }
+
+  function apply() {
+    if (state.role === "admin") return;
+    var panel = document.getElementById("admin-panel");
+    if (!panel || panel.hidden) return;
+    if (applying) return;
+    applying = true;
+    try {
+      gateStatic(panel);
+      gateHeadings(panel);
+      gateTabs();
+      addBadge(panel);
+    } finally {
+      applying = false;
+    }
+  }
+
+  function watch() {
+    var panel = document.getElementById("admin-panel");
+    if (!panel || observer) return;
+    if (typeof MutationObserver === "undefined") return;
+    var pending = null;
+    observer = new MutationObserver(function () {
+      if (pending) return;
+      pending = setTimeout(function () { pending = null; apply(); }, 150);
+    });
+    observer.observe(panel, { childList: true, subtree: true });
+    /* the panel is built while hidden, so re-check while it is open */
+    if (typeof setInterval === "function") {
+      setInterval(function () {
+        if (state.role !== "admin" && state.ready && !panel.hidden) apply();
+      }, 1500);
+    }
+  }
+
+  /* ---- load ------------------------------------------------------------- */
+
+  function load(user) {
+    var sb = client();
+    if (!sb) return Promise.resolve(state);
+    var id = user && user.id;
+    if (!id) {
+      return sb.auth.getUser().then(function (r) {
+        var u = r && r.data && r.data.user;
+        return u ? load(u) : state;
+      }).catch(function () { return state; });
+    }
+    if (state.loadedFor === id && state.ready) return Promise.resolve(state);
+    return sb.rpc("my_permissions").then(function (r) {
+      if (!r.error && r.data) {
+        state.role = r.data.role || "student";
+        state.areas = Array.isArray(r.data.areas) ? r.data.areas : [];
+      }
+      state.loadedFor = id;
+      state.ready = true;
+      watch();
+      apply();
+      return state;
+    }).catch(function () {
+      state.loadedFor = id;
+      state.ready = true;
+      return state;
+    });
+  }
+
+  function reset() {
+    state.role = "student";
+    state.areas = [];
+    state.loadedFor = null;
+    state.ready = false;
+  }
+
+  window.EnglirisePerm = {
+    load: load,
+    reset: reset,
+    apply: apply,
+    can: can,
+    isAdmin: function () { return state.role === "admin"; },
+    isAssistant: function () { return state.role === "assistant"; },
+    role: function () { return state.role; },
+    areas: function () { return state.areas.slice(); },
+    label: function (a) { return AREA_LABELS[a] || a; },
+    LABELS: AREA_LABELS,
+    AREAS: ["lessons", "exams", "homework", "students", "reports"]
+  };
+})();
