@@ -235,14 +235,6 @@ details{border-radius:14px}
 .grade-meta span{display:inline-flex;align-items:center;padding:4px 10px;border:1px solid var(--edge);border-radius:999px;background:rgba(18,200,220,.06);color:var(--muted);font-size:11px;line-height:1.5}
 .course-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .course-actions .btn{flex:1 1 auto;margin:0!important;padding:10px 16px;font-size:14px}
-.platform-preview{overflow:hidden;background:linear-gradient(180deg,rgba(18,200,220,.04),transparent)}
-.preview-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,.65fr);align-items:center;gap:clamp(24px,6vw,72px)}
-.preview-copy h2{text-align:start}
-.preview-copy h2::after{margin-inline-start:0;margin-inline-end:auto}
-.preview-copy .sub{text-align:start}
-.preview-shot{position:relative;display:block;justify-self:center;width:min(100%,330px);max-height:420px;overflow:hidden;border:7px solid #101e2c;border-radius:28px;background:var(--panel);box-shadow:0 22px 55px rgba(0,0,0,.42),0 0 0 1px var(--edge)}
-.preview-shot img{display:block;width:100%;height:420px;object-fit:cover;object-position:top center}
-.preview-caption{position:absolute;inset-inline:10px;bottom:10px;padding:8px 12px;border:1px solid rgba(255,255,255,.18);border-radius:999px;background:rgba(5,12,20,.78);color:#fff;text-align:center;font-size:12px;backdrop-filter:blur(10px)}
 .course .vis{transition:filter .2s}
 .course:hover .vis{filter:saturate(1.12)}
 .teacher{margin:0 0 14px;font-size:21px;font-weight:700;line-height:1.7}
@@ -412,12 +404,6 @@ body:has(#pwa-tip.show) #wa-float{bottom:calc(env(safe-area-inset-bottom,0px) + 
 /* Mobile landing-page hierarchy and safe PWA reminder spacing */
 body:has(#pwa-tip.show){padding-bottom:calc(94px + env(safe-area-inset-bottom,0px))}
 @media(max-width:760px){
-  .preview-layout{grid-template-columns:1fr}
-  .preview-copy{text-align:center}
-  .preview-copy h2,.preview-copy .sub{text-align:center}
-  .preview-copy h2::after{margin:10px auto 0}
-  .preview-shot{width:min(72vw,300px);max-height:360px}
-  .preview-shot img{height:360px}
 }
 @media(max-width:600px){
   .hero{padding-bottom:26px}
@@ -435,11 +421,9 @@ body:has(#pwa-tip.show){padding-bottom:calc(94px + env(safe-area-inset-bottom,0p
   #courses .grid{gap:14px}
   #courses .course{overflow:hidden}
   .course-actions .btn{font-size:13px;padding:10px 12px}
-  .preview-shot{width:min(78vw,285px);max-height:330px}
-  .preview-shot img{height:330px}
 }
 @media(max-width:380px){.course-actions{flex-direction:column}.course-actions .btn{width:100%}.grade-meta{gap:5px}.grade-meta span{font-size:10px}}
-@media(prefers-reduced-motion:reduce){.course,.course .vis,.course-actions .btn,.preview-shot{transition:none!important}.course:hover{transform:none}.course:hover .vis{filter:none}}
+@media(prefers-reduced-motion:reduce){.course,.course .vis,.course-actions .btn{transition:none!important}.course:hover{transform:none}.course:hover .vis{filter:none}}
 
 
 /* Exam studio: admin creation, question authoring, and mobile review */
