@@ -3543,12 +3543,11 @@
     refreshCourseGroupsAdmin();
   });
 
-  function refreshAdvancedAdmin() {
-    refreshPqList();
-    refreshVoiceInbox();
-    refreshAssignments();
-    refreshLiveAdmin();
-    refreshCourseGroupsAdmin();
+  function refreshAdvancedAdmin(can) {
+    can = can || function () { return true; };
+    if (can("exams")) refreshPqList();
+    if (can("homework")) { refreshVoiceInbox(); refreshAssignments(); }
+    if (can("lessons")) { refreshLiveAdmin(); refreshCourseGroupsAdmin(); }
   }
 
   async function isAdminAccount(user) {
@@ -3556,22 +3555,29 @@
     return !!data;
   }
 
-  async function loadAdmin(user, admin) {
+  async function loadAdmin(user, admin, perm) {
     adminPanel.hidden = true;
     if (user && user.id) { teacherDashUserId = user.id; wrUserId = user.id; }
     if (typeof admin !== "boolean") admin = await isAdminAccount(user);
-    if (!admin) return;
+    // Assistants (per-area helpers) get the panel too; the server decides what
+    // each of them can actually read or change.
+    // On the homepage admin-polish.js keeps #admin-panel display:none, so an
+    // assistant keeps their student cards there and gets the tools panel on the
+    // grade pages (course.html), where the tools button lives.
+    const homePage = (location.pathname === "/" || /index\.html$/.test(location.pathname));
+    const assistant = !!(perm && perm.role === "assistant") && !homePage;
+    if (!admin && !assistant) return;
     adminPanel.hidden = false;
-    await refreshAdmin();
-    await refreshAdminExams();
-    await refreshAdminExamResults();
+    const can = function (a) { return !perm || perm.role === "admin" || (perm.areas || []).indexOf(a) >= 0; };
+    if (can("lessons")) await refreshAdmin();
+    if (can("exams")) { await refreshAdminExams(); await refreshAdminExamResults(); }
     teacherDashUserId = user.id;
     wrUserId = user.id;
-    refreshTeacherDashboard();
-    loadWeeklyReportData();
-    refreshWeeklyAdmin();
-    refreshEngagementAdmin();
-    refreshAdvancedAdmin();
+    if (can("students")) refreshTeacherDashboard();
+    if (can("reports")) { loadWeeklyReportData(); refreshEngagementAdmin(); }
+    if (can("lessons")) refreshWeeklyAdmin();
+    refreshAdvancedAdmin(can);
+    if (window.EnglirisePerm) window.EnglirisePerm.apply();
   }
 
   document.getElementById("course-form").addEventListener("submit", async function (e) {
@@ -3623,6 +3629,7 @@
     }
 
     const admin = await adminPromise;
+    const perm = window.EnglirisePerm ? await window.EnglirisePerm.load(user) : null;
     setDailyReminderAccount(user.id);
     examNotificationUserId = user.id;
     if (examNotificationToggle) {
@@ -3682,7 +3689,7 @@
     loadStudentAssignments(admin);
     loadLiveSessions(admin);
     loadStudentCourseGroups(admin);
-    loadAdmin(user, admin);
+    loadAdmin(user, admin, perm);
     if (admin) setupApprovalAdmin();
   }
 
@@ -3836,6 +3843,7 @@
     setDailyReminderAccount(null);
     dashboard.hidden = true;
     myCourses.hidden = true; adminPanel.hidden = true;
+    if (window.EnglirisePerm) window.EnglirisePerm.reset();
     weeklyPlan.hidden = true; weeklyPlanEntries = []; weeklyPlanList.textContent = "";
     document.querySelector(".auth-tabs").hidden = false;
     showTab("login");
@@ -3847,6 +3855,7 @@
     if (event === "SIGNED_OUT") {
       setDailyReminderAccount(null);
       myCourses.hidden = true; adminPanel.hidden = true;
+      if (window.EnglirisePerm) window.EnglirisePerm.reset();
       weeklyPlan.hidden = true; weeklyPlanEntries = []; weeklyPlanList.textContent = "";
       recoveryForm.hidden = true;
       dashboard.hidden = true;
