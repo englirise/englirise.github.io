@@ -28,6 +28,20 @@
 :root[data-theme="light"] .pair-cover{background:linear-gradient(135deg,#BEE3EE,#EAF4F9)}
 :root[data-theme="light"] .pair-units{color:#0B1A28}
 
+.gr-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 14px}
+.gr-stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 8px;text-align:center}
+.gr-stat b{display:block;font-size:1.5rem;color:var(--accent)}
+.gr-stat span{font-size:.82rem;color:var(--muted)}
+.gr-rank{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 14px;text-align:center}
+.gr-rank b{font-size:1.4rem;color:var(--accent)}
+.gr-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.gr-row small{display:block;color:var(--muted)}
+.gr-chip{font-size:.8rem;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.gr-chip.ok{background:rgba(52,199,89,.15);color:#2fb457}.gr-chip.no{background:rgba(255,95,95,.15);color:#e5484d}
+.gr-help{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:16px 0 0;padding:12px 14px;border:1px dashed var(--line);border-radius:14px}
+.gr-help a{white-space:nowrap}
+@media(max-width:520px){.gr-stat b{font-size:1.25rem}}
+
 .ctabs{position:sticky;top:0;z-index:20;display:flex;gap:4px;overflow-x:auto;background:var(--bg);border-bottom:1px solid var(--line);margin:14px -4px 16px;padding:0 4px;scrollbar-width:none}
 .ctabs::-webkit-scrollbar{display:none}
 .ctab{flex:none;padding:12px 14px;font:inherit;font-size:.95rem;color:var(--muted);background:none;border:0;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
@@ -741,7 +755,7 @@ const app = document.getElementById('app');
 })();
 const HUB = {};
 ['student-exams','top-board','class-board','weekly-plan','placement-card','daily-card','assign-card','live-card','course-groups-card','ach-card'].forEach(id => { HUB[id] = document.getElementById(id); });
-const TABS = [['lessons','الدروس'],['exams','الامتحانات'],['words','الكلمات'],['plan','خطتي'],['assign','واجبات ولايف'],['groups','مجموعاتي'],['ach','إنجازاتي'],['more','المزيد']];
+const TABS = [['lessons','الدروس'],['exams','الامتحانات'],['grades','درجاتي'],['words','الكلمات'],['plan','خطتي'],['assign','واجبات ولايف'],['groups','مجموعاتي'],['ach','إنجازاتي'],['more','المزيد']];
 const PANES = {};
 TABS.forEach(t => {
   const note = document.createElement('p'); note.className = 'pane-empty'; note.hidden = true; note.textContent = 'مفيش حاجة هنا لسه.';
@@ -787,6 +801,40 @@ async function loadDone(){
   const r = await db.from('lesson_progress').select('lesson_id');
   doneOK = !r.error;
   doneSet = new Set(r.error ? [] : r.data.map(x => x.lesson_id));
+}
+
+const PASS_PCT = 60;
+const SUPPORT_WA = 'https://wa.me/201558582141?text=' + encodeURIComponent('أهلاً أ/ كريم، محتاج مساعدة في الكورس');
+function helpRow(){
+  return h('div',{class:'gr-help'}, h('span',{},'محتاج مساعدة؟ كلّمنا على واتساب.'), h('a',{class:'btn',href:SUPPORT_WA,target:'_blank',rel:'noopener noreferrer'},'واتساب'));
+}
+async function loadMyGrades(){
+  const dyn = PANES.grades.dyn;
+  const [an, rk] = await Promise.all([db.rpc('student_exam_analytics'), db.rpc('my_grade_rank')]);
+  const hist = (!an.error && an.data && Array.isArray(an.data.history)) ? an.data.history : [];
+  const kids = [];
+  if (!hist.length) {
+    kids.push(h('p',{class:'pane-empty'},'لسه ما سلّمتش امتحان. أول ما تسلّم هتلاقي درجاتك هنا.'));
+  } else {
+    const pcts = hist.map(r => Number(r.percent) || 0);
+    const avg = Math.round(pcts.reduce((a,b)=>a+b,0) / pcts.length);
+    const passed = pcts.filter(p => p >= PASS_PCT).length;
+    kids.push(h('div',{class:'gr-stats'},
+      h('div',{class:'gr-stat'}, h('b',{}, String(hist.length)), h('span',{},'امتحان')),
+      h('div',{class:'gr-stat'}, h('b',{}, avg + '%'), h('span',{},'متوسطك')),
+      h('div',{class:'gr-stat'}, h('b',{}, passed + '/' + hist.length), h('span',{},'نجحت فيها'))));
+  }
+  const r0 = (!rk.error && Array.isArray(rk.data)) ? rk.data[0] : null;
+  if (r0 && r0.hidden) kids.push(h('div',{class:'gr-rank'}, 'اسمك مخفي من الترتيب بناءً على اختيارك. تقدر ترجّعه من تبويب إنجازاتي.'));
+  else if (r0 && r0.rnk) kids.push(h('div',{class:'gr-rank'}, 'ترتيبك في صفك: ', h('b',{}, String(r0.rnk)), ' من ' + r0.of_total + ' طالب'));
+  hist.forEach(r => {
+    const pct = Number(r.percent) || 0, ok = pct >= PASS_PCT;
+    kids.push(h('div',{class:'gr-row'},
+      h('div',{}, h('b',{}, r.title), h('small',{}, new Date(r.created_at).toLocaleDateString('ar-EG'))),
+      h('div',{}, h('b',{}, r.score + '/' + r.total + ' · ' + Math.round(pct) + '%'), ' ', h('span',{class:'gr-chip ' + (ok ? 'ok' : 'no')}, ok ? 'ناجح' : 'محتاج مراجعة'))));
+  });
+  kids.push(helpRow());
+  dyn.replaceChildren(...kids);
 }
 const GRADES = { grade10: 'أولى ثانوي', grade11: 'تانية ثانوي', grade12: 'تالتة ثانوي' };
 
@@ -1440,6 +1488,7 @@ async function showLessons(courseId){
   let k = 'lessons';
   try { const s = sessionStorage.getItem('ctab'); if (s && btns[s]) k = s; } catch (e) {}
   pick(k);
+  loadMyGrades();
   renderVocab(c.data.grade, vocabBox).then(() => { if (vocabBox.childNodes.length) vocabBox.hidden = false; });
 }
 
