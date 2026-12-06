@@ -2078,15 +2078,20 @@
     teacherDashBody.setAttribute("aria-busy", "true");
     teacherDashBody.appendChild(mk("p", "exam-muted", t("جارٍ التحميل...", "Loading...")));
     try {
-      const [profiles, courses, lessons, progress, results, exams] = await Promise.all([
+      const [profiles, courses, lessons, progress, results, exams, accessRows] = await Promise.all([
         dashFetchAll("profiles", "id, full_name, grade"),
-        dashFetchAll("courses", "id, grade, title, published, position"),
+        dashFetchAll("courses", "id, grade, title, published, position, access_days"),
         dashFetchAll("lessons", "id, course_id, published"),
         dashFetchAll("lesson_progress", "user_id, lesson_id, completed_at"),
         dashFetchAll("exam_results", "user_id, exam_id, score, total, created_at"),
-        dashFetchAll("exams", "id, title, grade")
+        dashFetchAll("exams", "id, title, grade"),
+        // Access periods, for the renew button. If the table is missing on an older
+        // database the dashboard still loads, it just has nothing to renew.
+        dashFetchAll("course_access", "user_id, course_id, granted_at").catch(function () { return []; })
       ]);
       if (token !== teacherDashToken) return;
+      const accessBy = {};
+      accessRows.forEach(function (a) { accessBy[a.user_id + "|" + a.course_id] = a; });
       const gradeFilter = teacherDashGrade ? teacherDashGrade.value : "";
       const courseGrade = {};
       courses.forEach(function (c) { if (c.published) courseGrade[c.id] = c.grade; });
@@ -2188,6 +2193,41 @@
             cf.style.width = Math.round(Math.min(100, d / tot * 100)) + "%";
             cb.appendChild(cf);
             more.append(row, cb);
+            // One-tap renewal: only for a course with an access period and a student
+            // who already holds that course. Never grants access that was not there.
+            if (c.access_days) {
+              const acc = accessBy[s.id + "|" + c.id];
+              if (acc) {
+                const line = mk("div", "teacher-dash-renew");
+                const daysLeft = Math.ceil((Date.parse(acc.granted_at) + c.access_days * 864e5 - Date.now()) / 864e5);
+                const lbl = mk("span", "teacher-dash-renew-note", daysLeft > 0
+                  ? t("متبقي " + daysLeft + " يوم", daysLeft + " days left")
+                  : t("منتهي من " + Math.abs(daysLeft) + " يوم", "ended " + Math.abs(daysLeft) + " days ago"));
+                if (daysLeft <= 0) lbl.classList.add("is-ended");
+                const rb = mk("button", "exam-text-button teacher-dash-renew-btn", t("جدّد", "Renew"));
+                rb.type = "button";
+                rb.title = t("بيبدأ فترة جديدة من النهاردة", "Starts a new period from today");
+                rb.addEventListener("click", async function () {
+                  if (rb.disabled) return;
+                  rb.disabled = true;
+                  rb.textContent = t("بنجدد…", "Renewing…");
+                  const r = await client.rpc("renew_course_access", { p_user_id: s.id, p_course_id: c.id });
+                  if (r.error || !r.data || r.data.ok !== true) {
+                    rb.disabled = false;
+                    rb.textContent = t("جدّد", "Renew");
+                    lbl.textContent = t("ماتجددش، جرّب تاني", "Renew failed, try again");
+                    lbl.classList.add("is-ended");
+                    return;
+                  }
+                  rb.textContent = t("اتجدد ✓", "Renewed ✓");
+                  lbl.textContent = t("متبقي " + r.data.days + " يوم", r.data.days + " days left");
+                  lbl.classList.remove("is-ended");
+                  rb.disabled = false;
+                });
+                line.append(lbl, rb);
+                more.append(line);
+              }
+            }
           });
           details.appendChild(more);
         }
