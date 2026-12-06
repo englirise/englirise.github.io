@@ -126,6 +126,11 @@
 .voice{margin:0 0 24px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
 .rec-btn{border:1px solid var(--accent);background:var(--accent);color:#221a06;border-radius:99px;padding:8px 18px;font:inherit;font-weight:700;cursor:pointer}
 .rec-btn.stop{background:transparent;color:#f87171;border-color:#f87171}
+.voice-privacy{margin:6px 0 10px;color:var(--muted);font-size:.88rem;line-height:1.65}
+.voice-actions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.voice-actions .rec-btn{min-height:44px}
+.voice-preview-audio{display:block;width:100%;margin:8px 0}
+.voice-actions button[hidden],.voice-preview-audio[hidden]{display:none!important}
 .voice-item{border-top:1px solid var(--line);padding:10px 0}
 .voice-item audio{width:100%;margin-top:6px}
 .voice-item .fb{color:#4ade80;font-size:.95rem;margin:4px 0 0}
@@ -1651,42 +1656,96 @@ function attachResume(frame, lessonId){
 }
 async function renderVoice(lessonId){
   if (!navigator.mediaDevices || !window.MediaRecorder) return;
+  if (window.__engliriseVoiceCleanup) window.__engliriseVoiceCleanup();
   const sec = h('section',{class:'voice'}, h('h2',{},'سجّل صوتك 🎙'));
   sec.append(h('p',{class:'best'},'سجّل نطقك لجمل من الدرس، وأ/ كريم هيسمعها ويرد عليك بتقييم.'));
   const recBtn = h('button',{class:'rec-btn',type:'button'},'ابدأ التسجيل');
-  const status = h('p',{class:'best', role:'status'});
+  const retryBtn = h('button',{class:'rec-btn',type:'button'},'إعادة التسجيل'); retryBtn.hidden = true;
+  const sendBtn = h('button',{class:'rec-btn',type:'button'},'إرسال للأستاذ'); sendBtn.hidden = true;
+  const actions = h('div',{class:'voice-actions'}); actions.append(recBtn, retryBtn, sendBtn);
+  const privacy = h('p',{class:'voice-privacy'},'اسمع تسجيلك أو أعده قبل الإرسال. لن يُرفع صوتك إلى المنصة إلا بعد الضغط على «إرسال للأستاذ».');
+  const previewAudio = h('audio',{class:'voice-preview-audio',controls:''}); previewAudio.hidden = true;
+  const status = h('p',{class:'best', role:'status','aria-live':'polite'});
   const list = h('div',{});
-  let recorder = null, chunks = [];
-  recBtn.addEventListener('click', async () => {
-    if (recorder && recorder.state === 'recording') { recorder.stop(); return; }
+  let recorder = null, chunks = [], activeStream = null, recordingTimer = null;
+  let pendingBlob = null, previewUrl = null, sending = false;
+  function setRecorderIdle(){ recBtn.classList.remove('stop'); recBtn.textContent = 'ابدأ التسجيل'; }
+  function clearPreview(){
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = null; pendingBlob = null;
+    previewAudio.pause(); previewAudio.removeAttribute('src'); previewAudio.load(); previewAudio.hidden = true;
+    retryBtn.hidden = true; sendBtn.hidden = true;
+  }
+  function stopStream(){
+    if (activeStream) activeStream.getTracks().forEach(function(track){ track.stop(); });
+    activeStream = null;
+  }
+  function cleanupVoice(){
+    window.removeEventListener('pagehide', cleanupVoice);
+    if (recordingTimer) clearTimeout(recordingTimer);
+    recordingTimer = null;
+    if (recorder) { const current = recorder; recorder = null; current.onstop = null; try { if (current.state === 'recording') current.stop(); } catch(e) {} }
+    stopStream(); clearPreview();
+    if (window.__engliriseVoiceCleanup === cleanupVoice) window.__engliriseVoiceCleanup = null;
+  }
+  window.__engliriseVoiceCleanup = cleanupVoice;
+  window.addEventListener('pagehide', cleanupVoice);
+  async function startRecording(){
+    clearPreview(); recBtn.disabled = true; status.textContent = 'بنجهز المايك...';
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({audio: true});
+      activeStream = await navigator.mediaDevices.getUserMedia({audio: true});
       chunks = [];
-      recorder = new MediaRecorder(stream);
-      recorder.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
-      recorder.onstop = async () => {
-        stream.getTracks().forEach(t => t.stop());
-        recBtn.classList.remove('stop'); recBtn.textContent = 'ابدأ التسجيل';
-        const blob = new Blob(chunks, {type: recorder.mimeType || 'audio/webm'});
+      const current = new MediaRecorder(activeStream);
+      recorder = current;
+      current.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+      current.onstop = () => {
+        if (recordingTimer) clearTimeout(recordingTimer);
+        recordingTimer = null;
+        stopStream(); setRecorderIdle();
+        const mimeType = current.mimeType || (chunks[0] && chunks[0].type) || 'audio/webm';
+        const blob = new Blob(chunks, {type: mimeType});
         recorder = null;
+        chunks = [];
         if (blob.size < 1000) { status.textContent = 'التسجيل قصير أوي، جرّب تاني.'; return; }
-        status.textContent = 'جارٍ رفع التسجيل...';
-        const sess = await db.auth.getSession();
-        const uid = sess.data.session && sess.data.session.user.id;
-        if (!uid) { status.textContent = 'سجّل دخولك الأول.'; return; }
-        const path = uid + '/' + lessonId + '-' + Date.now() + '.webm';
-        const up = await db.storage.from('voice-recordings').upload(path, blob, {contentType: blob.type});
-        if (up.error) { status.textContent = 'مارفعش، جرّب تاني.'; return; }
-        const ins = await db.from('voice_recordings').insert({lesson_id: lessonId, storage_path: path});
-        if (ins.error) { status.textContent = 'اترفع بس ماتسجلش، جرّب تاني.'; return; }
-        status.textContent = 'وصل تسجيلك ✓ هيتقيّم قريب.';
-        loadList();
+        pendingBlob = blob; previewUrl = URL.createObjectURL(blob);
+        previewAudio.src = previewUrl; previewAudio.hidden = false;
+        retryBtn.hidden = false; sendBtn.hidden = false;
+        status.textContent = 'اسمع التسجيل قبل الإرسال. تقدر تعيده، ولسه ما اترفعش.';
       };
-      recorder.start();
+      current.start(); recBtn.disabled = false;
       recBtn.classList.add('stop'); recBtn.textContent = 'وقف التسجيل';
       status.textContent = 'بتسجل... اضغط وقف لما تخلص (حد أقصى دقيقة).';
-      setTimeout(() => { if (recorder && recorder.state === 'recording') recorder.stop(); }, 60000);
-    } catch (e) { status.textContent = 'محتاج إذن المايك عشان تسجّل.'; }
+      recordingTimer = setTimeout(() => { if (recorder === current && current.state === 'recording') current.stop(); }, 60000);
+    } catch (e) { stopStream(); recorder = null; recBtn.disabled = false; setRecorderIdle(); status.textContent = 'محتاج إذن المايك عشان تسجّل.'; }
+  }
+  recBtn.addEventListener('click', async () => {
+    if (recorder && recorder.state === 'recording') { recorder.stop(); return; }
+    await startRecording();
+  });
+  retryBtn.addEventListener('click', async () => { await startRecording(); });
+  sendBtn.addEventListener('click', async () => {
+    if (!pendingBlob || sending) return;
+    sending = true; sendBtn.disabled = true; retryBtn.disabled = true; recBtn.disabled = true;
+    status.textContent = 'جارٍ إرسال التسجيل للأستاذ...';
+    try {
+      const sess = await db.auth.getSession();
+      const uid = sess && sess.data && sess.data.session && sess.data.session.user.id;
+      if (!uid) { status.textContent = 'سجّل دخولك أولًا؛ تسجيلك ما زال محفوظًا في هذه الصفحة.'; return; }
+      const ext = /mp4/i.test(pendingBlob.type) ? 'm4a' : /ogg/i.test(pendingBlob.type) ? 'ogg' : 'webm';
+      const path = uid + '/' + lessonId + '-' + Date.now() + '.' + ext;
+      const up = await db.storage.from('voice-recordings').upload(path, pendingBlob, {contentType: pendingBlob.type || 'audio/webm'});
+      if (up.error) { status.textContent = 'تعذر رفع التسجيل. تسجيلك ما زال هنا؛ جرّب الإرسال مرة أخرى.'; return; }
+      const ins = await db.from('voice_recordings').insert({lesson_id: lessonId, storage_path: path});
+      if (ins.error) {
+        try { await db.storage.from('voice-recordings').remove([path]); } catch(e) {}
+        status.textContent = 'تعذر تسجيل طلب التقييم. التسجيل ما زال في المعاينة؛ جرّب مرة أخرى.'; return;
+      }
+      clearPreview(); status.textContent = 'وصل تسجيلك للأستاذ ✓ هيتقيّم قريب.'; loadList();
+    } catch (e) {
+      status.textContent = 'حصلت مشكلة أثناء الإرسال. تسجيلك ما زال في المعاينة؛ جرّب مرة أخرى.';
+    } finally {
+      sending = false; sendBtn.disabled = !pendingBlob; retryBtn.disabled = !pendingBlob; recBtn.disabled = false;
+    }
   });
   async function loadList(){
     const r = await db.from('voice_recordings').select('id,storage_path,feedback,created_at').eq('lesson_id', lessonId).order('created_at', {ascending:false}).limit(5);
@@ -1701,7 +1760,7 @@ async function renderVoice(lessonId){
       list.append(item);
     });
   }
-  sec.append(recBtn, status, list);
+  sec.append(privacy, actions, previewAudio, status, list);
   app.append(sec);
   loadList();
 }
