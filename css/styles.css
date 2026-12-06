@@ -642,6 +642,12 @@ body:has(#pwa-tip.show){padding-bottom:calc(94px + env(safe-area-inset-bottom,0p
 .teacher-dash-courses{margin-top:8px;font-size:13px}
 .teacher-dash-courses summary{cursor:pointer;color:#12c8dc}
 .teacher-dash-course-row{display:flex;justify-content:space-between;gap:8px;margin-top:6px}
+.teacher-dash-renew{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}
+.teacher-dash-renew-note{color:var(--muted);font-size:12.5px}
+.teacher-dash-renew-note.is-ended{color:#f08a8a}
+.teacher-dash-renew-btn{padding:4px 14px;border:1px solid rgba(18,200,220,.55);border-radius:999px;color:var(--cyan);background:rgba(18,200,220,.08);cursor:pointer;font-weight:700}
+.teacher-dash-renew-btn:hover{background:rgba(18,200,220,.18)}
+.teacher-dash-renew-btn:disabled{opacity:.65;cursor:default}
 
 .ach-cal{display:flex;gap:4px;flex-wrap:wrap;margin:8px 0}
 .ach-day{width:14px;height:14px;border-radius:4px;background:var(--edge)}
