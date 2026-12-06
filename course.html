@@ -124,6 +124,13 @@
 .mistake-item .right{color:#4ade80;font-size:.92rem;margin:4px 0 0}
 .review-btn{margin-top:6px;font-size:.78rem;background:none;border:1px solid var(--line);color:var(--muted);border-radius:99px;padding:2px 10px;cursor:pointer;font:inherit}
 .voice{margin:0 0 24px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+.voice-prompt{display:grid;gap:6px;margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.voice-prompt-label{color:var(--accent);font-size:.82rem;font-weight:700}
+.voice-prompt-question{margin:0;text-align:left;direction:ltr;font-size:1rem;line-height:1.6}
+.voice-prompt-meaning,.voice-prompt-starter{margin:0;color:var(--muted);font-size:.86rem;line-height:1.6}
+.voice-prompt-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.voice-prompt-listen{min-height:42px;padding:7px 14px;border:1px solid var(--accent);border-radius:99px;background:transparent;color:var(--accent);font:inherit;font-weight:700;cursor:pointer}
+.voice-prompt-status{color:var(--muted);font-size:.84rem}
 .rec-btn{border:1px solid var(--accent);background:var(--accent);color:#221a06;border-radius:99px;padding:8px 18px;font:inherit;font-weight:700;cursor:pointer}
 .rec-btn.stop{background:transparent;color:#f87171;border-color:#f87171}
 .voice-privacy{margin:6px 0 10px;color:var(--muted);font-size:.88rem;line-height:1.65}
@@ -1657,8 +1664,29 @@ function attachResume(frame, lessonId){
 async function renderVoice(lessonId){
   if (!navigator.mediaDevices || !window.MediaRecorder) return;
   if (window.__engliriseVoiceCleanup) window.__engliriseVoiceCleanup();
-  const sec = h('section',{class:'voice'}, h('h2',{},'سجّل صوتك 🎙'));
-  sec.append(h('p',{class:'best'},'سجّل نطقك لجمل من الدرس، وأ/ كريم هيسمعها ويرد عليك بتقييم.'));
+  const sec = h('section',{class:'voice'}, h('h2',{},'تدريب محادثة 🎙'));
+  sec.append(h('p',{class:'best'},'اسمع السؤال بالإنجليزية، جاوب بصوتك، واسمع تسجيلك قبل إرساله للأستاذ.'));
+  const question = 'What did you learn in this lesson? Give one example.';
+  const promptCard = h('div',{class:'voice-prompt'});
+  promptCard.append(h('span',{class:'voice-prompt-label'},'سؤال المحادثة'), h('p',{class:'voice-prompt-question',lang:'en',dir:'ltr'},question),
+    h('p',{class:'voice-prompt-meaning'},'معنى السؤال: إيه اللي اتعلمته في الدرس؟ اذكر مثال واحد.'),
+    h('p',{class:'voice-prompt-starter'},'ممكن تبدأ بـ: “I learned that...” أو “For example...”'));
+  const promptActions = h('div',{class:'voice-prompt-actions'});
+  const listenQuestion = h('button',{class:'voice-prompt-listen',type:'button'},'🔊 اسمع السؤال');
+  const promptStatus = h('span',{class:'voice-prompt-status',role:'status','aria-live':'polite'});
+  listenQuestion.addEventListener('click',function(){
+    if (recorder && recorder.state === 'recording') { promptStatus.textContent = 'أوقف التسجيل الأول عشان تسمع السؤال.'; return; }
+    if (!window.speechSynthesis || typeof window.speechSynthesis.speak !== 'function' || typeof SpeechSynthesisUtterance === 'undefined') { promptStatus.textContent = 'الصوت مش متاح في المتصفح؛ اقرأ السؤال المكتوب.'; return; }
+    try {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(question); utterance.lang = 'en-US'; utterance.rate = 0.82;
+      utterance.onstart = function(){ promptStatus.textContent = 'اسمع السؤال...'; };
+      utterance.onend = function(){ promptStatus.textContent = ''; };
+      utterance.onerror = function(){ promptStatus.textContent = 'تعذر تشغيل الصوت؛ اقرأ السؤال المكتوب.'; };
+      window.speechSynthesis.speak(utterance);
+    } catch(e) { promptStatus.textContent = 'تعذر تشغيل الصوت؛ اقرأ السؤال المكتوب.'; }
+  });
+  promptActions.append(listenQuestion,promptStatus); promptCard.append(promptActions);
   const recBtn = h('button',{class:'rec-btn',type:'button'},'ابدأ التسجيل');
   const retryBtn = h('button',{class:'rec-btn',type:'button'},'إعادة التسجيل'); retryBtn.hidden = true;
   const sendBtn = h('button',{class:'rec-btn',type:'button'},'إرسال للأستاذ'); sendBtn.hidden = true;
@@ -1682,6 +1710,7 @@ async function renderVoice(lessonId){
   }
   function cleanupVoice(){
     window.removeEventListener('pagehide', cleanupVoice);
+    if (window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel();
     if (recordingTimer) clearTimeout(recordingTimer);
     recordingTimer = null;
     if (recorder) { const current = recorder; recorder = null; current.onstop = null; try { if (current.state === 'recording') current.stop(); } catch(e) {} }
@@ -1693,6 +1722,7 @@ async function renderVoice(lessonId){
   async function startRecording(){
     clearPreview(); recBtn.disabled = true; status.textContent = 'بنجهز المايك...';
     try {
+      if (window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel();
       activeStream = await navigator.mediaDevices.getUserMedia({audio: true});
       chunks = [];
       const current = new MediaRecorder(activeStream);
@@ -1760,7 +1790,7 @@ async function renderVoice(lessonId){
       list.append(item);
     });
   }
-  sec.append(privacy, actions, previewAudio, status, list);
+  sec.append(promptCard, privacy, actions, previewAudio, status, list);
   app.append(sec);
   loadList();
 }
