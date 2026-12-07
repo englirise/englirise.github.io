@@ -224,6 +224,7 @@
     s.id = "ls-style";
     s.textContent = [
       ".ls-section{margin-top:18px}",
+      ".ls-section [hidden]{display:none!important}",
       ".ls-modes{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 2px}",
       ".ls-mode{padding:8px 14px;border-radius:999px;border:1px solid var(--edge);background:transparent;color:var(--ink);font:inherit;font-size:13px;cursor:pointer}",
       ".ls-mode.on{border-color:var(--cyan);color:var(--cyan);background:rgba(18,200,220,.10)}",
