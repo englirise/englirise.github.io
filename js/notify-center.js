@@ -1,0 +1,186 @@
+/* Englirise: تنبيهات المنصة — in-platform notifications for new lessons and exams.
+   Inside the site only: a bell with a count badge and a short list. Nothing is sent
+   to anyone - no WhatsApp, SMS, email or push. Read state lives in this browser,
+   per student. No database writes, no new tables. */
+(function () {
+  "use strict";
+  var path = location.pathname;
+  if (!(/course\.html$/.test(path) || /index\.html$/.test(path) || /\/$/.test(path))) return;
+
+  var SB = null;
+  function sb() {
+    if (SB && SB.from) return SB;
+    if (window.__sb && window.__sb.from) { SB = window.__sb; return SB; }
+    try { if (typeof db !== "undefined" && db && db.from) { SB = db; return SB; } } catch (e) {}
+    try { if (typeof client !== "undefined" && client && client.from) { SB = client; return SB; } } catch (e) {}
+    return null;
+  }
+  function el(tag, text, css) {
+    var n = document.createElement(tag);
+    if (text != null) n.textContent = text;
+    if (css) n.style.cssText = css;
+    return n;
+  }
+  function fmt(d) {
+    try { return new Date(d).toLocaleDateString("ar-EG", { day: "numeric", month: "long" }); } catch (e) { return ""; }
+  }
+
+  var seenKey = "", items = [], panel = null, bell = null, badge = null;
+
+  function seenAt() {
+    try { return Date.parse(localStorage.getItem(seenKey) || "") || 0; } catch (e) { return 0; }
+  }
+  function markSeen() {
+    try { localStorage.setItem(seenKey, new Date().toISOString()); } catch (e) {}
+    paintBadge(0);
+  }
+  function paintBadge(n) {
+    if (!badge) return;
+    badge.textContent = n > 9 ? "9+" : String(n);
+    badge.hidden = !n;
+  }
+  function unread() {
+    var s = seenAt();
+    return items.filter(function (it) { return Date.parse(it.at) > s; }).length;
+  }
+
+  function buildBell() {
+    if (bell || document.getElementById("nc-bell")) return;
+    bell = el("button", null, "position:relative;display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;border:1px solid var(--edge,#2a3a48);background:var(--panel,#0f1b25);color:var(--ink,#e8f4ff);cursor:pointer;font-size:17px;line-height:1;padding:0");
+    bell.type = "button";
+    bell.id = "nc-bell";
+    bell.setAttribute("aria-label", "التنبيهات");
+    bell.title = "تنبيهات: دروس وامتحانات جديدة";
+    bell.appendChild(document.createTextNode("🔔"));
+    badge = el("span", null, "position:absolute;top:-4px;inset-inline-end:-4px;min-width:18px;height:18px;border-radius:9px;background:#e5484d;color:#fff;font:700 11px/18px system-ui,Tahoma,sans-serif;text-align:center;padding:0 4px;box-sizing:border-box");
+    badge.hidden = true;
+    bell.appendChild(badge);
+    bell.addEventListener("click", togglePanel);
+    var tb = document.getElementById("tb");
+    if (tb && tb.parentNode) tb.parentNode.insertBefore(bell, tb);
+    else if (document.body) {
+      bell.style.cssText += ";position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);inset-inline-end:10px;z-index:59";
+      document.body.appendChild(bell);
+    }
+  }
+
+  function buildPanel() {
+    if (panel) return panel;
+    panel = el("div", null, "position:fixed;z-index:120;top:calc(env(safe-area-inset-top,0px) + 58px);inset-inline-end:10px;width:min(360px,calc(100vw - 20px));max-height:70vh;overflow:auto;background:var(--panel,#0f1b25);color:var(--ink,#e8f4ff);border:1px solid var(--edge,#2a3a48);border-radius:14px;box-shadow:0 18px 40px rgba(0,0,0,.45);padding:12px;box-sizing:border-box");
+    panel.id = "nc-panel";
+    panel.hidden = true;
+    document.body.appendChild(panel);
+    document.addEventListener("click", function (ev) {
+      if (!panel || panel.hidden) return;
+      if (panel.contains(ev.target) || (bell && bell.contains(ev.target))) return;
+      panel.hidden = true;
+    });
+    return panel;
+  }
+
+  function render() {
+    if (!panel) return;
+    panel.textContent = "";
+    var head = el("div", null, "display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px");
+    head.appendChild(el("b", "الجديد عندك", "font-size:1rem"));
+    var close = el("button", "✕", "border:0;background:none;color:var(--muted,#8fb2c4);font-size:16px;cursor:pointer;padding:2px 6px");
+    close.type = "button";
+    close.setAttribute("aria-label", "إغلاق");
+    close.addEventListener("click", function () { panel.hidden = true; });
+    head.appendChild(close);
+    panel.appendChild(head);
+    if (!items.length) {
+      panel.appendChild(el("p", "مفيش جديد دلوقتي. أي درس أو امتحان ينزل هيظهر هنا.", "margin:0;font-size:.9rem;color:var(--muted,#8fb2c4);line-height:1.6"));
+      return;
+    }
+    items.slice(0, 12).forEach(function (it) {
+      var row = el("a", null, "display:block;text-decoration:none;color:inherit;padding:10px;border-radius:10px;margin:0 0 6px;background:rgba(18,200,220,.08);border:1px solid var(--edge,#2a3a48)");
+      row.href = "#";
+      var kind = el("span", it.kind === "exam" ? "امتحان جديد" : "درس جديد", "display:inline-block;font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:999px;background:" + (it.kind === "exam" ? "#3b2f6b" : "#123a3f") + ";color:" + (it.kind === "exam" ? "#c9b8ff" : "#7ff0ff"));
+      row.appendChild(kind);
+      row.appendChild(el("div", it.title, "margin:6px 0 2px;font-weight:700;font-size:.92rem;line-height:1.5"));
+      row.appendChild(el("small", fmt(it.at), "color:var(--muted,#8fb2c4);font-size:.75rem"));
+      row.addEventListener("click", function (ev) {
+        ev.preventDefault();
+        panel.hidden = true;
+        if (it.kind === "lesson") location.hash = "#l-" + it.id;
+        else openExam(it.id, it.title);
+      });
+      panel.appendChild(row);
+    });
+  }
+
+  function togglePanel() {
+    buildPanel();
+    panel.hidden = !panel.hidden;
+    if (!panel.hidden) { render(); markSeen(); }
+  }
+
+  function openExam(id, title) {
+    var tabs = [].slice.call(document.querySelectorAll(".ctab"));
+    var tab = tabs.filter(function (b) { return /الامتحانات/.test(b.textContent || ""); })[0];
+    if (tab) tab.click();
+    setTimeout(function () {
+      var nodes = [].slice.call(document.querySelectorAll("#student-exams *")).filter(function (n) {
+        return !n.children.length && n.textContent.trim() === String(title).trim();
+      });
+      var t = nodes[0];
+      if (!t) return;
+      var card = t.closest("div,li,article") || t;
+      try { card.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) { card.scrollIntoView(); }
+      card.style.outline = "2px solid #12C8DC";
+      setTimeout(function () { card.style.outline = ""; }, 2600);
+    }, 450);
+  }
+
+  async function load() {
+    var client = sb();
+    if (!client) return;
+    var s = await client.auth.getSession();
+    if (!s || !s.data || !s.data.session) return;
+    var uid = s.data.session.user.id;
+    // Two round trips, not four: the page is already busy with its own queries.
+    var who = await Promise.all([
+      client.from("admins").select("user_id").eq("user_id", uid).maybeSingle(),
+      client.from("profiles").select("grade").eq("id", uid).maybeSingle()
+    ]);
+    var adm = who[0], p = who[1];
+    if (adm && adm.data) return; // the teacher does not need new-content alerts for his own uploads
+    var grade = p && p.data && p.data.grade;
+    if (!grade) return;
+    var both = await Promise.all([
+      client.from("courses").select("id").eq("published", true).eq("grade", grade),
+      client.from("exams").select("*").eq("published", true).eq("grade", grade).limit(20)
+    ]);
+    var cs = both[0], exams = both[1];
+    var ids = ((cs && cs.data) || []).map(function (c) { return c.id; });
+    var lessons = ids.length ? await client.from("lessons").select("id,title,created_at").eq("published", true).in("course_id", ids).order("created_at", { ascending: false }).limit(20) : { data: [] };
+    var out = [];
+    ((lessons && lessons.data) || []).forEach(function (l) {
+      if (l.created_at) out.push({ kind: "lesson", id: l.id, title: l.title, at: l.created_at });
+    });
+    ((exams && exams.data) || []).forEach(function (x) {
+      var at = x.created_at || x.opens_at;
+      if (at) out.push({ kind: "exam", id: x.id, title: x.title, at: at });
+    });
+    out.sort(function (a, b) { return String(b.at).localeCompare(String(a.at)); });
+    items = out.slice(0, 12);
+    seenKey = "engl-notif-seen:" + uid;
+    if (!seenAt()) { markSeen(); paintBadge(0); return; }
+    paintBadge(unread());
+  }
+
+  function start() {
+    buildBell();
+    load().catch(function () {});
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  else start();
+  // The header can be re-rendered by the page; keep the bell in place.
+  setInterval(function () {
+    if (bell && !document.body.contains(bell)) {
+      var tb = document.getElementById("tb");
+      if (tb && tb.parentNode) { tb.parentNode.insertBefore(bell, tb); bell.style.position = "relative"; }
+    }
+  }, 2500);
+})();
