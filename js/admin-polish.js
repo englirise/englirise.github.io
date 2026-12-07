@@ -78,3 +78,14 @@
   s.textContent = '#admin-panel{display:none!important}';
   document.head.appendChild(s);
 })();
+
+/* استوديو الدرس: loads js/lesson-studio.js (one-screen lesson upload + quiz quick-add).
+   Kept as a loader so the studio file can ship without touching course.html. */
+(function () {
+  if (document.getElementById("ls-studio-script")) return;
+  var s = document.createElement("script");
+  s.id = "ls-studio-script";
+  s.src = "js/lesson-studio.js";
+  s.defer = true;
+  document.head.appendChild(s);
+})();
