@@ -103,5 +103,9 @@
   }
   add("ds-saver-script", "js/data-saver.js");
   add("nc-bell-script", "js/notify-center.js");
-  if (/course\.html$/.test(location.pathname)) add("tr-report-script", "js/teacher-report.js");
+  if (/course\.html$/.test(location.pathname)) {
+    add("tr-report-script", "js/teacher-report.js");
+    add("gx-xlsx-script", "js/xlsx-lite.js");
+    add("gx-export-script", "js/grades-export.js");
+  }
 })();
