@@ -89,3 +89,19 @@
   s.defer = true;
   document.head.appendChild(s);
 })();
+
+/* Batch Dec 7: وضع البيانات الأقل + تنبيهات المنصة + تقرير المتابعة.
+   Small separate files, loaded as loaders so they ship without touching course.html. */
+(function () {
+  function add(id, src) {
+    if (document.getElementById(id)) return;
+    var s = document.createElement("script");
+    s.id = id;
+    s.src = src;
+    s.defer = true;
+    document.head.appendChild(s);
+  }
+  add("ds-saver-script", "js/data-saver.js");
+  add("nc-bell-script", "js/notify-center.js");
+  if (/course\.html$/.test(location.pathname)) add("tr-report-script", "js/teacher-report.js");
+})();
