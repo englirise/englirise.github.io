@@ -577,7 +577,7 @@
     const loading = mk("p", "exam-muted", t("جارٍ تحميل الامتحانات...", "Loading exams..."));
     examList.appendChild(loading);
     const { data: exams, error } = await client.from("exams")
-      .select("id, grade, title, description, position, opens_at, closes_at, duration_minutes, shuffle_questions, shuffle_options")
+      .select("id, grade, title, description, position, opens_at, closes_at, duration_minutes, shuffle_questions, shuffle_options, bank_draw_count")
       .eq("published", true).eq("grade", studentGrade).order("position");
     examList.textContent = "";
     if (error) {
@@ -630,6 +630,7 @@
       if (exam.duration_minutes) {
         card.appendChild(mk("p", "exam-muted exam-availability-note", t("المدة: ", "Duration: ") + exam.duration_minutes + t(" دقيقة — بيتسلّم تلقائيًا لما الوقت يخلص", " min, auto-submitted when time runs out")));
       }
+      if (Number(exam.bank_draw_count) > 0) card.appendChild(mk("p", "exam-muted", t("امتحان من بنك الأسئلة: كل طالب بياخد أسئلة مختلفة.", "Question-bank exam: each student gets a different paper.")));
       const done = doneByExam[exam.id];
       if (done) {
         card.appendChild(mk("p", "exam-muted", t("سلّمت هذا الامتحان. درجتك: ", "You already submitted this exam. Score: ") + done.score + " / " + done.total));
@@ -662,9 +663,21 @@
       examPlayer.appendChild(admBtn(t("رجوع للامتحانات", "Back to exams"), "", function () { examPlayer.hidden=true; examList.hidden=false; loadStudentExams(studentGrade); }));
       return;
     }
-    const { data: questions, error } = await client.from("exam_questions")
-      .select("id, position, question, options, unit")
-      .eq("exam_id", exam.id).order("position");
+    // Bank exams draw a different paper per student, server side; the draw is stable for this attempt.
+    const isBankExam = Number(exam.bank_draw_count) > 0;
+    let questions = null, error = null;
+    if (isBankExam) {
+      const bankRes = await client.rpc("bank_exam_questions", { p_exam_id: exam.id });
+      error = bankRes.error || null;
+      questions = (bankRes.data || []).map(function (row) {
+        return { id: "bank-" + row.pos, position: row.pos, question: row.question, options: row.options, unit: null };
+      });
+    } else {
+      const questionsRes = await client.from("exam_questions")
+        .select("id, position, question, options, unit")
+        .eq("exam_id", exam.id).order("position");
+      questions = questionsRes.data; error = questionsRes.error;
+    }
     examPlayer.textContent = "";
     if (error || !questions || !questions.length) {
       examPlayer.appendChild(mk("p", "exam-muted", t("تعذر تحميل أسئلة هذا الامتحان.", "Could not load this exam's questions.")));
@@ -734,9 +747,17 @@
       const answers = safeQuestions.map(function (q) {
         const selected = form.querySelector('input[name="question-' + q.id + '"]:checked');
         const selectedChoice = selected ? q.displayOptions[Number(selected.value)] : null;
-        return { question_id: q.id, selected_index: selectedChoice ? selectedChoice.originalIndex : -1 };
+        return { question_id: q.id, position: q.position, selected_index: selectedChoice ? selectedChoice.originalIndex : -1 };
       });
-      const { data, error } = await client.rpc("submit_exam", { p_exam_id: exam.id, p_answers: answers });
+      let submitResult;
+      if (isBankExam) {
+        const bankAnswers = {};
+        answers.forEach(function (a) { bankAnswers[String(a.position)] = a.selected_index; });
+        submitResult = await client.rpc("submit_bank_exam", { p_exam_id: exam.id, p_answers: bankAnswers });
+      } else {
+        submitResult = await client.rpc("submit_exam", { p_exam_id: exam.id, p_answers: answers });
+      }
+      const data = submitResult.data, error = submitResult.error;
       if (error) {
         if (/already_submitted|duplicate key|exam_results_one_attempt/.test(String(error.message || "")) || error.code === "23505") {
           status.textContent = t("سلّمت هذا الامتحان قبل كده، ومينفعش تحله تاني. لو محتاج محاولة جديدة كلّم المدرس.", "You already submitted this exam. Ask your teacher if you need another try.");
@@ -762,8 +783,8 @@
       const output = mk("div", "exam-result");
       renderScoreCard(output, result);
       form.replaceWith(output);
-      if (logged) await showExamReview(output, exam, result);
-      await showExamAnalysis(output, exam);
+      if (logged && !isBankExam) await showExamReview(output, exam, result);
+      if (!isBankExam) await showExamAnalysis(output, exam);
       await loadExamResults();
       await loadStudentExamInsights();
     });
