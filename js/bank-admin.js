@@ -100,15 +100,26 @@
       loadBankInfo(exam.grade);
     }
 
-    function loadBankInfo(grade) {
+    var bankToken = 0;
+
+    function loadBankInfo(grade, attempt) {
+      var mine = ++bankToken;
+      attempt = attempt || 0;
       bankInfo.textContent = "بجيب عدد الأسئلة في البنك…";
       sb.from("exam_question_bank").select("id", { count: "exact", head: true }).eq("grade", grade)
         .then(function (res) {
+          if (mine !== bankToken) return; // a newer request already took over
           if (res.error) {
             bankInfo.textContent = "تعذر قراءة بنك الأسئلة: " + res.error.message;
             return;
           }
           var n = res.count || 0;
+          // A count of zero on the first paint can be a session that is still warming up;
+          // ask once more before telling him the bank is empty.
+          if (!n && attempt < 1) {
+            window.setTimeout(function () { loadBankInfo(grade, attempt + 1); }, 1200);
+            return;
+          }
           bankInfo.textContent = n
             ? "في البنك " + n + " سؤال للصف ده. الورقة بتتسحب منهم وقت بدء الطالب."
             : "البنك فاضي للصف ده. ضيف أسئلة في البنك الأول، وإلا الامتحان مش هيلاقي أسئلة يسحبها.";
