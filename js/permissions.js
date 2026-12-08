@@ -324,7 +324,9 @@
    - identical in-flight GETs share one network request
    - a finished GET is reused briefly: 15s for identity, permission and
      reference-table reads, 2s for everything else
-   - any write (POST/PATCH/PUT/DELETE) clears the cache, so the next read is fresh
+   - a write (POST/PATCH/PUT/DELETE) drops the reads for the table it wrote to,
+     and for an RPC call everything except the identity lookups, so the next
+     read of what changed is fresh and a heartbeat stops wiping the rest
    Turn it off for a page with ?nodedupe or window.__netDedupe = false. */
 (function () {
   "use strict";
@@ -347,6 +349,18 @@
     var body = (rec.status === 204 || rec.status === 304) ? null : rec.body;
     return new Response(body, { status: rec.status, statusText: rec.statusText, headers: rec.headers });
   }
+  // A write only drops the reads it can actually change: the table it wrote to,
+  // or - for an RPC or storage call, where the table is unknown - everything
+  // except the identity lookups, which do not change during a page's life.
+  function invalidate(url) {
+    var m = /\/rest\/v1\/([A-Za-z0-9_]+)/.exec(url), table = m ? m[1] : "";
+    if (!table || table === "rpc") {
+      for (var k in cache) { if (!isIdentity(k)) delete cache[k]; }
+      return;
+    }
+    var prefix = "/rest/v1/" + table + "?";
+    for (var k2 in cache) { if (k2.indexOf(prefix) !== -1) delete cache[k2]; }
+  }
   window.fetch = function (input, init) {
     var url = "", method = "GET";
     try {
@@ -357,7 +371,7 @@
       return nativeFetch.apply(window, arguments);
     }
     if (method !== "GET" && method !== "HEAD") {
-      cache = Object.create(null);
+      invalidate(url);
       return nativeFetch.apply(window, arguments);
     }
     stats.requests++;
