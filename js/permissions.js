@@ -315,3 +315,64 @@
     AREAS: ["lessons", "exams", "homework", "students", "reports"]
   };
 })();
+
+/* net-dedupe: one shared request for identical Supabase reads.
+   Why: an admin page load fires ~170 REST requests at once, the project's
+   connection pool serialises them, and single calls then queue for 10s+ even
+   though the database answers in under a millisecond. This collapses the
+   duplicate reads. It changes no data, no query and no access rule.
+   - identical in-flight GETs share one network request
+   - a finished GET is reused briefly: 15s for identity/permission lookups,
+     2s for everything else
+   - any write (POST/PATCH/PUT/DELETE) clears the cache, so the next read is fresh
+   Turn it off for a page with ?nodedupe or window.__netDedupe = false. */
+(function () {
+  "use strict";
+  if (window.__netDedupeInstalled) return;
+  var nativeFetch = window.fetch;
+  if (!nativeFetch) return;
+  window.__netDedupeInstalled = true;
+  var LONG_MS = 15000, SHORT_MS = 2000;
+  var cache = Object.create(null), inflight = Object.create(null);
+  var stats = window.__netDedupeStats = { requests: 0, reused: 0 };
+  function isApi(url) { return url.indexOf("supabase.co/rest/v1/") !== -1; }
+  function isIdentity(url) {
+    return /\/rest\/v1\/admins(\?|$)/.test(url) || /\/rest\/v1\/rpc\/my_permissions(\?|$)/.test(url);
+  }
+  function ttlFor(url) { return isIdentity(url) ? LONG_MS : SHORT_MS; }
+  function make(rec) {
+    var body = (rec.status === 204 || rec.status === 304) ? null : rec.body;
+    return new Response(body, { status: rec.status, statusText: rec.statusText, headers: rec.headers });
+  }
+  window.fetch = function (input, init) {
+    var url = "", method = "GET";
+    try {
+      url = typeof input === "string" ? input : (input && input.url) || "";
+      method = String((init && init.method) || (input && input.method) || "GET").toUpperCase();
+    } catch (e) {}
+    if (window.__netDedupe === false || /[?&]nodedupe(=|&|$)/.test(location.search) || !url || !isApi(url)) {
+      return nativeFetch.apply(window, arguments);
+    }
+    if (method !== "GET" && method !== "HEAD") {
+      cache = Object.create(null);
+      return nativeFetch.apply(window, arguments);
+    }
+    stats.requests++;
+    var now = Date.now(), hit = cache[url];
+    if (hit && now - hit.at < hit.ttl) { stats.reused++; return Promise.resolve(make(hit)); }
+    if (inflight[url]) { stats.reused++; return inflight[url].then(make); }
+    var p = nativeFetch.apply(window, arguments).then(function (res) {
+      return res.text().then(function (body) {
+        var rec = {
+          at: Date.now(), ttl: ttlFor(url), body: body,
+          status: res.status, statusText: res.statusText, headers: res.headers
+        };
+        if (res.ok) cache[url] = rec;
+        return rec;
+      });
+    });
+    inflight[url] = p;
+    p.then(function () { delete inflight[url]; }, function () { delete inflight[url]; });
+    return p.then(make);
+  };
+})();
