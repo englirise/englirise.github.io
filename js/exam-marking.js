@@ -213,13 +213,26 @@
     if (!state.admin) return;
     state.loading = true;
     var b = mount();
-    var data = await loadAll();
+    var data = null;
+    try {
+      data = await loadAll();
+    } catch (e) {
+      state.loading = false;
+      var eb = b.querySelector(".em-body");
+      if (!eb) { eb = el("div", "em-body"); b.appendChild(eb); }
+      note(eb, "loadAll failed: " + (e && (e.message || e)), true);
+      return;
+    }
     state.loading = false;
+    window.__emDbg = { q: (data.questions || []).length, ex: Object.keys(data.exams || {}).length, ans: Object.keys(data.answers || {}).length, err: data.error || null };
     var old = b.querySelector(".em-body");
     if (old) old.parentNode.removeChild(old);
     var body = el("div", "em-body");
     b.appendChild(body);
     if (data.error) { note(body, data.error, true); return; }
+    var dbg = el("div", "em-dbg", "q=" + (data.questions || []).length + " ex=" + Object.keys(data.exams || {}).length + " ans=" + Object.keys(data.answers || {}).length);
+    dbg.style.cssText = "font-size:11px;color:#98a2b3";
+    body.appendChild(dbg);
     var exams = data.exams || {};
     var byExam = {};
     (data.questions || []).forEach(function (q) { (byExam[q.exam_id] = byExam[q.exam_id] || []).push(q); });
