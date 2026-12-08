@@ -1,29 +1,16 @@
-/* Englirise: الدروس — layout v2 (preview only).
+/* Englirise: الدروس — layout v2.
 
    A single-column lesson list grouped by unit, replacing the three unit-pair cards
-   whose narrow columns made long Arabic titles wrap into blocks.
-
-   Preview gate: this only renders for an admin who opens the course page with
-   ?layout=v2 in the URL. Everyone else (students included) keeps the current
-   layout, so an unfinished design can be looked at on the live site without
-   reaching students. Flipping it on for everyone later is one condition.
+   whose narrow columns made long Arabic titles wrap into blocks. Live for every
+   student since Kareem's "انشر" (Dec 8 2026).
 
    Read-only: it draws the lessons and progress the page has already loaded.
    It writes nothing, sends nothing, and changes no data. */
 (function () {
   "use strict";
 
-  var PARAM = "v2";
-
-  function isAdminUser() {
-    try { return typeof isAdmin !== "undefined" && !!isAdmin; } catch (e) { return false; }
-  }
-
   function enabled() {
     if (!/course\.html$/.test(location.pathname)) return false;
-    var on = false;
-    try { on = new URLSearchParams(location.search).get("layout") === PARAM; } catch (e) {}
-    if (!on || !isAdminUser()) return false;
     document.documentElement.classList.add("layout-v2");
     return true;
   }
