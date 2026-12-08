@@ -154,3 +154,22 @@
     if (tries > 240) clearInterval(iv);
   }, 500);
 })();
+
+/* تنبيه الامتحانات الفايتة: يتحمّل بس لما قسم الامتحانات يبان. */
+(function () {
+  var tries = 0;
+  var iv = setInterval(function () {
+    tries++;
+    if (document.getElementById("exam-admin-list")) {
+      clearInterval(iv);
+      if (!document.getElementById("ma-alerts-script")) {
+        var s = document.createElement("script");
+        s.id = "ma-alerts-script";
+        s.src = "js/missed-alerts.js";
+        s.defer = true;
+        document.head.appendChild(s);
+      }
+    }
+    if (tries > 240) clearInterval(iv);
+  }, 500);
+})();
