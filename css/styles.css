@@ -222,7 +222,7 @@ details{border-radius:14px}
 .status-pill,.hub-card small{background:rgba(18,200,220,.08)}
 :root[data-theme="light"] .why div,:root[data-theme="light"] .steps li,:root[data-theme="light"] .hub-card,:root[data-theme="light"] .course,:root[data-theme="light"] .auth-panel{box-shadow:0 12px 30px rgba(10,60,90,.10)}
 
-.prog{height:8px;border-radius:8px;background:var(--edge);overflow:hidden;margin:4px 0 6px}
+.prog:not([role="progressbar"]){height:8px;border-radius:8px;background:var(--edge);overflow:hidden;margin:4px 0 6px}
 .prog i{display:block;height:100%;width:50%;background:var(--cyan);border-radius:8px;transition:width .3s}
 .step-note{margin:0 0 10px;color:var(--muted);font-size:13px}
 #su1,#su2{display:grid;gap:6px}
