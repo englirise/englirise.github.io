@@ -108,5 +108,8 @@
     add("gx-xlsx-script", "js/xlsx-lite.js");
     add("gx-export-script", "js/grades-export.js");
     add("ba-admin-script", "js/bank-admin.js");
+    add("sn-notes-script", "js/student-notes.js");
+    add("qq-quiz-script", "js/quick-quiz.js");
+    add("me-missed-script", "js/missed-exams.js");
   }
 })();
