@@ -40,11 +40,15 @@
     next();
   }
 
+  // Kareem, Dec 9 2026: the courses landing page carries the grade cards only. The
+  // "today" card lives inside the grade view instead, so it is built only on the tabbed
+  // course page (.ctabs) and never on the landing list (.course-list).
+  function inGradeView() { return !!app.querySelector(".ctabs"); }
+
   async function buildToday() {
     if (building || document.getElementById("ux-today")) return;
     if (typeof isAdmin !== "undefined" && isAdmin) return;
-    var list = app.querySelector(".course-list");
-    if (!list) return;
+    if (!inGradeView()) return;
     building = true;
     try {
       var now = Date.now(), soon = now + 3 * 86400000;
@@ -56,7 +60,7 @@
         db.from("lesson_progress").select("lesson_id"),
         db.from("mistake_notebook").select("id,question,options,correct_index").eq("reviewed", false).order("created_at", { ascending: false }).limit(8)
       ]);
-      if (!app.contains(list) || document.getElementById("ux-today")) return;
+      if (!inGradeView() || document.getElementById("ux-today")) return;
       var results = (res[0].data || []), exams = (res[1].data || []), asg = (res[2].data || []);
       var lessons = (res[3].data || []), prog = new Set((res[4].data || []).map(function (x) { return x.lesson_id; }));
       var mistakes = (res[5].data || []).filter(function (m) { return Array.isArray(m.options) && m.correct_index !== null && m.correct_index !== undefined; });
@@ -89,7 +93,7 @@
         card.appendChild(btn); card.appendChild(qbox);
       }
       var anchor = app.querySelector(".sub");
-      if (anchor && anchor.parentNode === app) anchor.insertAdjacentElement("afterend", card); else app.insertBefore(card, list);
+      if (anchor && anchor.parentNode === app) anchor.insertAdjacentElement("afterend", card); else app.insertBefore(card, app.firstChild);
     } catch (e) {} finally { building = false; }
   }
 
@@ -135,6 +139,36 @@
     }
     var tries = 0, iv = setInterval(function () { try { if (window.__ytp && window.__ytp.setPlaybackRate) { window.__ytp.setPlaybackRate(saved); clearInterval(iv); return; } } catch (e) {} if (++tries > 20) clearInterval(iv); }, 800);
   }
+
+  // course.html's show() repaints #app on every view switch, which used to wipe the card.
+  // Hold the live node and put the same node back after the repaint: the same node, not a
+  // clone, so an open quiz and its click handlers survive. The same hook drops the landing's
+  // course search box before the browser paints it, because the search belongs inside the
+  // grade view, which already has its own lesson search. Admins keep it on the all-grades
+  // list, where it filters real courses.
+  function hookShow() {
+    var orig = window.show;
+    if (typeof orig !== "function" || orig.__ux2repaint) return;
+    function show2() {
+      var card = document.getElementById("ux-today");
+      var out = orig.apply(this, arguments);
+      try {
+        if (card && inGradeView()) {
+          var a = app.querySelector(".sub");
+          if (a && a.parentNode === app) a.insertAdjacentElement("afterend", card); else app.insertBefore(card, app.firstChild);
+        }
+        var adm = (typeof isAdmin !== "undefined" && isAdmin);
+        if (!adm && app.querySelector(".course-list")) {
+          var box = app.querySelector(".course-search");
+          if (box) box.remove();
+        }
+      } catch (e) {}
+      return out;
+    }
+    show2.__ux2repaint = "1";
+    window.show = show2;
+  }
+  hookShow();
 
   new MutationObserver(function () { buildToday(); speedMemory(); }).observe(app, { childList: true, subtree: false });
   buildToday(); speedMemory();
