@@ -90,7 +90,9 @@
       css.textContent = "#exam-marking-block, #exam-marking-block *{color:#101828 !important}" +
         "#exam-marking-block input,#exam-marking-block textarea{background:#fff !important;color:#101828 !important}" +
         "#exam-marking-block button{color:#fff !important}" +
-        "#exam-marking-block .em-sub,#exam-marking-block .em-of,#exam-marking-block .em-state{color:#667085 !important}";
+        "#exam-marking-block .em-of,#exam-marking-block .em-state{color:#667085 !important}" +
+        "#exam-marking-block > .em-head{color:#e8eef5 !important}" +
+        "#exam-marking-block > .em-sub{color:#98a2b3 !important}";
       document.head.appendChild(css);
     }
     return b;
