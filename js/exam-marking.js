@@ -1,0 +1,277 @@
+/* exam-marking.js - teacher side of the written (essay) exam layer.
+   Admin only. Lists the written questions of every exam with the students'
+   submitted answers and lets the teacher put or change a mark on each one
+   (mark / marked_by / marked_at on exam_written_answers). It also lets an
+   admin add written questions to an exam. Purely additive: it reads and
+   writes only exam_written_questions and exam_written_answers, and it never
+   touches exam_questions, exam_answers, exam_results or submit_exam. */
+(function () {
+  "use strict";
+  if (window.__examMarking) return;
+  window.__examMarking = true;
+
+  var URL = "https://muylazfwejossqxfxgis.supabase.co";
+  var KEY = "sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp";
+  var BLOCK_ID = "exam-marking-block";
+
+  function en() { return document.documentElement.lang === "en"; }
+  function T(ar, eng) { return en() ? eng : ar; }
+
+  function session() {
+    try {
+      var s = JSON.parse(localStorage.getItem("sb-muylazfwejossqxfxgis-auth-token") || "null");
+      if (!s || !s.access_token || !s.user || !s.user.id) return null;
+      return { token: s.access_token, uid: s.user.id };
+    } catch (e) { return null; }
+  }
+
+  function api(path, init) {
+    var s = session();
+    if (!s) return Promise.resolve({ data: null, error: "signed_out" });
+    var opts = init || {};
+    var headers = { apikey: KEY, Authorization: "Bearer " + s.token };
+    if (opts.body) headers["Content-Type"] = "application/json";
+    if (opts.prefer) headers.Prefer = opts.prefer;
+    return fetch(URL + "/rest/v1/" + path, {
+      method: opts.method || "GET",
+      headers: headers,
+      body: opts.body ? JSON.stringify(opts.body) : undefined
+    }).then(function (r) {
+      return r.text().then(function (txt) {
+        var body = null;
+        try { body = txt ? JSON.parse(txt) : null; } catch (e) { body = txt; }
+        if (!r.ok) return { data: null, error: (body && body.message) || ("HTTP " + r.status) };
+        return { data: body, error: null };
+      });
+    }).catch(function (e) { return { data: null, error: String(e && e.message || e) }; });
+  }
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null) n.textContent = text;
+    return n;
+  }
+
+  function note(host, msg, bad) {
+    var n = el("div", "em-note", msg);
+    n.style.cssText = "margin:6px 0;font-size:13px;color:" + (bad ? "#b42318" : "#067647");
+    host.appendChild(n);
+    setTimeout(function () { if (n.parentNode) n.parentNode.removeChild(n); }, 6000);
+  }
+
+  function card(title) {
+    var c = el("div", "em-card");
+    c.style.cssText = "border:1px solid #e4e7ec;border-radius:12px;padding:12px 14px;margin:10px 0;background:#fff";
+    var h = el("div", "em-card-title", title);
+    h.style.cssText = "font-weight:700;margin-bottom:8px";
+    c.appendChild(h);
+    return c;
+  }
+
+  function mount() {
+    var b = document.getElementById(BLOCK_ID);
+    if (b) return b;
+    b = el("section", "exam-marking-wrap");
+    b.id = BLOCK_ID;
+    b.setAttribute("dir", en() ? "ltr" : "rtl");
+    b.style.cssText = "margin:18px auto;max-width:920px;padding:0 14px";
+    var head = el("h2", "em-head", T("Ø§ÙØªØµØ­ÙØ­ Ø§ÙÙÙØ§ÙÙ", "Written answers"));
+    head.style.cssText = "font-size:19px;font-weight:800;margin:0 0 4px";
+    b.appendChild(head);
+    var sub = el("p", "em-sub", T("Ø§ÙØ£Ø³Ø¦ÙØ© Ø§ÙÙÙØ§ÙÙØ© ÙØ¥Ø¬Ø§Ø¨Ø§Øª Ø§ÙØ·ÙØ§Ø¨ ÙØ¯Ø±Ø¬Ø§ØªÙØ§. Ø§ÙØ¯Ø±Ø¬Ø© Ø§ÙÙÙØªØ±Ø­Ø© ÙÙØ³Øª ÙÙØ§Ø¦ÙØ© Ø­ØªÙ ØªØ¹ØªÙØ¯ÙØ§.", "Written questions, student answers and their marks. A suggested mark is not a grade until you accept it."));
+    sub.style.cssText = "font-size:13px;color:#667085;margin:0 0 10px";
+    b.appendChild(sub);
+    var host = document.querySelector("main") || document.body;
+    host.appendChild(b);
+    return b;
+  }
+
+  var state = { loading: false, done: false, admin: false };
+
+  async function checkAdmin() {
+    var s = session();
+    if (!s) return false;
+    var r = await api("admins?select=user_id&user_id=eq." + encodeURIComponent(s.uid));
+    return !r.error && Array.isArray(r.data) && r.data.length > 0;
+  }
+
+  async function loadAll() {
+    var qs = await api("exam_written_questions?select=id,exam_id,position,question,max_mark&order=exam_id.asc,position.asc");
+    if (qs.error) return { error: qs.error };
+    var questions = qs.data || [];
+    if (!questions.length) return { questions: [], exams: {}, answers: {}, names: {} };
+    var examIds = [];
+    questions.forEach(function (q) { if (examIds.indexOf(q.exam_id) < 0) examIds.push(q.exam_id); });
+    var ex = await api("exams?select=id,title&id=in.(" + examIds.map(encodeURIComponent).join(",") + ")");
+    var exams = {};
+    (ex.data || []).forEach(function (e) { exams[e.id] = e.title; });
+    var qIds = questions.map(function (q) { return q.id; });
+    var an = await api("exam_written_answers?select=id,question_id,user_id,answer_text,submitted_at,mark&question_id=in.(" + qIds.map(encodeURIComponent).join(",") + ")&order=submitted_at.asc");
+    if (an.error) return { error: an.error };
+    var answers = {};
+    var uids = [];
+    (an.data || []).forEach(function (a) {
+      (answers[a.question_id] = answers[a.question_id] || []).push(a);
+      if (uids.indexOf(a.user_id) < 0) uids.push(a.user_id);
+    });
+    var names = {};
+    if (uids.length) {
+      var pr = await api("profiles?select=id,full_name&id=in.(" + uids.map(encodeURIComponent).join(",") + ")");
+      (pr.data || []).forEach(function (p) { names[p.id] = p.full_name || ""; });
+    }
+    return { questions: questions, exams: exams, answers: answers, names: names };
+  }
+
+  function markRow(answer, question, names, host) {
+    var row = el("div", "em-answer");
+    row.style.cssText = "border-top:1px solid #f2f4f7;padding:8px 0";
+    var who = names[answer.user_id] || (T("Ø·Ø§ÙØ¨", "Student") + " Â· " + String(answer.user_id).slice(0, 8));
+    var head = el("div", "em-who", who);
+    head.style.cssText = "font-weight:600;font-size:14px";
+    row.appendChild(head);
+    var txt = el("div", "em-text", answer.answer_text || "");
+    txt.style.cssText = "white-space:pre-wrap;font-size:14px;margin:4px 0 6px;color:#344054";
+    row.appendChild(txt);
+    var line = el("div", "em-mark-line");
+    line.style.cssText = "display:flex;gap:8px;align-items:center;flex-wrap:wrap";
+    var inp = document.createElement("input");
+    inp.type = "number"; inp.min = "0"; inp.max = String(question.max_mark || 10);
+    inp.value = answer.mark === null || answer.mark === undefined ? "" : String(answer.mark);
+    inp.style.cssText = "width:76px;padding:5px 7px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px";
+    inp.placeholder = T("Ø§ÙØ¯Ø±Ø¬Ø©", "Mark");
+    var of = el("span", "em-of", "/ " + (question.max_mark || 10));
+    of.style.cssText = "font-size:13px;color:#667085";
+    var btn = el("button", "em-save", T("Ø§Ø¹ØªÙØ§Ø¯ Ø§ÙØ¯Ø±Ø¬Ø©", "Save mark"));
+    btn.type = "button";
+    btn.style.cssText = "padding:6px 12px;border:0;border-radius:8px;background:#175cd3;color:#fff;font-size:13px;font-weight:600;cursor:pointer";
+    var st = el("span", "em-state", answer.mark === null || answer.mark === undefined ? T("Ø¨Ø§ÙØªØ¸Ø§Ø± Ø§ÙØªØµØ­ÙØ­", "awaiting a mark") : T("ÙØµØ­ÙØ­Ø©", "marked"));
+    st.style.cssText = "font-size:12px;color:" + (answer.mark === null || answer.mark === undefined ? "#b54708" : "#067647");
+    btn.addEventListener("click", async function () {
+      var v = String(inp.value).trim();
+      if (v === "" || isNaN(Number(v)) || Number(v) < 0 || Number(v) > Number(question.max_mark || 10)) {
+        note(row, T("Ø§ÙØªØ¨ Ø¯Ø±Ø¬Ø© Ø¨ÙÙ 0 Ù", "Enter a mark between 0 and ") + (question.max_mark || 10), true);
+        return;
+      }
+      btn.disabled = true;
+      var s = session();
+      var r = await api("exam_written_answers?id=eq." + encodeURIComponent(answer.id), {
+        method: "PATCH",
+        body: { mark: Number(v), marked_by: s ? s.uid : null, marked_at: new Date().toISOString() },
+        prefer: "return=representation"
+      });
+      btn.disabled = false;
+      if (r.error) { note(row, r.error, true); return; }
+      answer.mark = Number(v);
+      st.textContent = T("ÙØµØ­ÙØ­Ø©", "marked");
+      st.style.color = "#067647";
+      note(row, T("ØªÙ Ø§Ø¹ØªÙØ§Ø¯ Ø§ÙØ¯Ø±Ø¬Ø©", "Mark saved"));
+    });
+    line.appendChild(inp); line.appendChild(of); line.appendChild(btn); line.appendChild(st);
+    row.appendChild(line);
+    host.appendChild(row);
+  }
+
+  function addForm(examId, examTitle, host, rerender) {
+    var c = card(T("Ø¥Ø¶Ø§ÙØ© Ø³Ø¤Ø§Ù ÙÙØ§ÙÙ Ø¥ÙÙ: ", "Add a written question to: ") + (examTitle || examId));
+    var ta = document.createElement("textarea");
+    ta.rows = 2;
+    ta.placeholder = T("ÙØµ Ø§ÙØ³Ø¤Ø§Ù", "Question text");
+    ta.style.cssText = "width:100%;padding:8px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;font-family:inherit";
+    var line = el("div", "em-add-line");
+    line.style.cssText = "display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap";
+    var mk = document.createElement("input");
+    mk.type = "number"; mk.min = "1"; mk.value = "10";
+    mk.style.cssText = "width:76px;padding:5px 7px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px";
+    var btn = el("button", "em-add", T("Ø¥Ø¶Ø§ÙØ© Ø§ÙØ³Ø¤Ø§Ù", "Add question"));
+    btn.type = "button";
+    btn.style.cssText = "padding:6px 12px;border:0;border-radius:8px;background:#067647;color:#fff;font-size:13px;font-weight:600;cursor:pointer";
+    btn.addEventListener("click", async function () {
+      var q = String(ta.value || "").trim();
+      if (!q) { note(c, T("Ø§ÙØªØ¨ ÙØµ Ø§ÙØ³Ø¤Ø§Ù", "Write the question first"), true); return; }
+      btn.disabled = true;
+      var r = await api("exam_written_questions", {
+        method: "POST",
+        body: { exam_id: examId, question: q, max_mark: Number(mk.value) || 10, position: 1 },
+        prefer: "return=representation"
+      });
+      btn.disabled = false;
+      if (r.error) { note(c, r.error, true); return; }
+      ta.value = "";
+      note(c, T("ØªÙØª Ø¥Ø¶Ø§ÙØ© Ø§ÙØ³Ø¤Ø§Ù", "Question added"));
+      if (rerender) rerender();
+    });
+    line.appendChild(mk); line.appendChild(btn);
+    c.appendChild(ta); c.appendChild(line);
+    host.appendChild(c);
+  }
+
+  async function render() {
+    if (state.loading) return;
+    var s = session();
+    if (!s) return;
+    if (!state.admin) return;
+    state.loading = true;
+    var b = mount();
+    var data = await loadAll();
+    state.loading = false;
+    var old = b.querySelector(".em-body");
+    if (old) old.parentNode.removeChild(old);
+    var body = el("div", "em-body");
+    b.appendChild(body);
+    if (data.error) { note(body, data.error, true); return; }
+    var exams = data.exams || {};
+    var byExam = {};
+    (data.questions || []).forEach(function (q) { (byExam[q.exam_id] = byExam[q.exam_id] || []).push(q); });
+    var examIds = Object.keys(byExam);
+    if (!examIds.length) {
+      var empty = el("div", "em-empty", T("ÙØ§ ØªÙØ¬Ø¯ Ø£Ø³Ø¦ÙØ© ÙÙØ§ÙÙØ© Ø¨Ø¹Ø¯. Ø£Ø¶Ù Ø³Ø¤Ø§ÙØ§Ù ÙÙ exams Ø£Ø¯ÙØ§Ù.", "No written questions yet. Add one to an exam below."));
+      empty.style.cssText = "font-size:14px;color:#667085;margin:6px 0 12px";
+      body.appendChild(empty);
+    }
+    examIds.forEach(function (examId) {
+      var c = card(exams[examId] || T("Ø§ÙØªØ­Ø§Ù", "Exam") + " Â· " + String(examId).slice(0, 8));
+      byExam[examId].forEach(function (q) {
+        var qh = el("div", "em-q", q.question);
+        qh.style.cssText = "font-weight:600;font-size:14px;margin:6px 0 2px";
+        c.appendChild(qh);
+        var list = (data.answers || {})[q.id] || [];
+        if (!list.length) {
+          var none = el("div", "em-none", T("ÙØ§ Ø¥Ø¬Ø§Ø¨Ø§Øª Ø¨Ø¹Ø¯", "No answers yet"));
+          none.style.cssText = "font-size:13px;color:#98a2b3";
+          c.appendChild(none);
+        }
+        list.forEach(function (a) { markRow(a, q, data.names || {}, c); });
+      });
+      body.appendChild(c);
+    });
+    var ex = await api("exams?select=id,title&order=created_at.desc&limit=30");
+    (ex.data || []).forEach(function (e) {
+      if (byExam[e.id]) return;
+      addForm(e.id, e.title, body, render);
+    });
+    state.done = true;
+  }
+
+  async function boot() {
+    if (state.loading) return;
+    var s = session();
+    if (!s) return;
+    if (!state.admin) {
+      var ok = await checkAdmin();
+      if (!ok) return;
+      state.admin = true;
+    }
+    if (state.done) return;
+    await render();
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+  var tries = 0;
+  var timer = setInterval(function () {
+    tries++;
+    if (state.done || tries > 40) { clearInterval(timer); return; }
+    boot();
+  }, 1500);
+})();
