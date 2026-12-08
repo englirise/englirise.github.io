@@ -158,14 +158,14 @@
   window.EngLessonsV2 = { enabled: enabled, build: build };
 })();
 
-/* ---- layout v3: admin preview (?layout=v3) ----------------------------------
+/* ---- layout v3: live for every student since Kareem said publish; ?layout=v2 falls back to v2 ----------------------------------
    Three full-width cards, one per pair of units (1+2, 3+4, 5+6). Wide lesson rows
    inside, grouped under the ministry unit name. Read-only, writes nothing. */
 (function () {
   "use strict";
   if (!window.EngLessonsV2) return;
   var base = window.EngLessonsV2;
-  var on = function () { return /[?&]layout=v3/.test(location.search); };
+  var on = function () { return !/[?&]layout=v2/.test(location.search); };
   function el(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
   function css() {
     if (document.getElementById("lv3-style")) return;
