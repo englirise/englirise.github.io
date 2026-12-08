@@ -84,6 +84,15 @@
     b.appendChild(sub);
     var host = document.querySelector("main") || document.body;
     host.appendChild(b);
+    if (!document.getElementById("em-force-style")) {
+      var css = document.createElement("style");
+      css.id = "em-force-style";
+      css.textContent = "#exam-marking-block, #exam-marking-block *{color:#101828 !important}" +
+        "#exam-marking-block input,#exam-marking-block textarea{background:#fff !important;color:#101828 !important}" +
+        "#exam-marking-block button{color:#fff !important}" +
+        "#exam-marking-block .em-sub,#exam-marking-block .em-of,#exam-marking-block .em-state{color:#667085 !important}";
+      document.head.appendChild(css);
+    }
     return b;
   }
 
