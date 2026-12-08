@@ -103,6 +103,7 @@
   }
   add("ds-saver-script", "js/data-saver.js");
   add("nc-bell-script", "js/notify-center.js");
+  add("ps-store-script", "js/points-store.js");
   if (/course\.html$/.test(location.pathname)) {
     add("tr-report-script", "js/teacher-report.js");
     add("gx-xlsx-script", "js/xlsx-lite.js");
@@ -113,6 +114,5 @@
     add("me-missed-script", "js/missed-exams.js");
     add("cm-map-script", "js/curriculum-map.js");
     add("ca-class-script", "js/class-average.js");
-    add("ps-store-script", "js/points-store.js");
   }
 })();
