@@ -385,7 +385,7 @@
     if (prefetching) return;
     prefetching = true;
     REPORT_TABLES.forEach(function (t) {
-      var u = origin + "/rest/v1/" + t[0] + "?select=" + encodeURIComponent(t[1]) + "&offset=0&limit=1000";
+      var u = origin + "/rest/v1/" + t[0] + "?select=" + encodeURIComponent(t[1].replace(/\s+/g, "")) + "&offset=0&limit=1000";
       nativeFetch(u, { headers: headers, cache: "no-store" }).then(function (res) {
         return res.text().then(function (body) {
           if (res.ok) cache[u] = { at: Date.now(), ttl: PREFETCH_MS, body: body, status: res.status, statusText: res.statusText, headers: res.headers };
