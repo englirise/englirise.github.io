@@ -322,8 +322,8 @@
    though the database answers in under a millisecond. This collapses the
    duplicate reads. It changes no data, no query and no access rule.
    - identical in-flight GETs share one network request
-   - a finished GET is reused briefly: 15s for identity/permission lookups,
-     2s for everything else
+   - a finished GET is reused briefly: 15s for identity, permission and
+     reference-table reads, 2s for everything else
    - any write (POST/PATCH/PUT/DELETE) clears the cache, so the next read is fresh
    Turn it off for a page with ?nodedupe or window.__netDedupe = false. */
 (function () {
@@ -339,7 +339,10 @@
   function isIdentity(url) {
     return /\/rest\/v1\/admins(\?|$)/.test(url) || /\/rest\/v1\/rpc\/my_permissions(\?|$)/.test(url);
   }
-  function ttlFor(url) { return isIdentity(url) ? LONG_MS : SHORT_MS; }
+  function isReference(url) {
+    return /\/rest\/v1\/(profiles|lessons|lesson_progress|exam_results|exams|courses|course_access|vocab_words|exam_questions|exam_attempt_answers|weekly_lesson_plan|study_sessions)(\?|$)/.test(url);
+  }
+  function ttlFor(url) { return (isIdentity(url) || isReference(url)) ? LONG_MS : SHORT_MS; }
   function make(rec) {
     var body = (rec.status === 204 || rec.status === 304) ? null : rec.body;
     return new Response(body, { status: rec.status, statusText: rec.statusText, headers: rec.headers });
