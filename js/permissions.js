@@ -355,43 +355,11 @@
   function invalidate(url) {
     var m = /\/rest\/v1\/([A-Za-z0-9_]+)/.exec(url), table = m ? m[1] : "";
     if (!table || table === "rpc") {
-      for (var k in cache) { if (!isIdentity(k) && !cache[k].keep) delete cache[k]; }
+      for (var k in cache) { if (!isIdentity(k)) delete cache[k]; }
       return;
     }
     var prefix = "/rest/v1/" + table + "?";
     for (var k2 in cache) { if (k2.indexOf(prefix) !== -1) delete cache[k2]; }
-  }
-  // The report tables an admin's page loads last, after the whole admin boot.
-  // Asking for them the moment the admins lookup proves this is an admin means
-  // they are already answered when the report code gets there.
-  var REPORT_TABLES = [
-    ["profiles", "id,full_name,grade"], ["lessons", "id,title"],
-    ["lesson_progress", "user_id,lesson_id,completed_at"],
-    ["exam_results", "user_id,exam_id,score,total,created_at"],
-    ["exams", "id,title,grade,published"],
-    ["weekly_lesson_plan", "grade,lesson_id,week_start"],
-    ["parent_contacts", "student_id,parent_phone"],
-    ["parent_report_log", "student_id,week_start"]
-  ];
-  var PREFETCH_MS = 60000, prefetching = false;
-  function headerMap(h) {
-    var out = {};
-    if (!h) return out;
-    if (typeof h.forEach === "function") { h.forEach(function (v, k) { out[k] = v; }); return out; }
-    for (var k in h) { out[k] = h[k]; }
-    return out;
-  }
-  function prefetchReports(origin, headers) {
-    if (prefetching) return;
-    prefetching = true;
-    REPORT_TABLES.forEach(function (t) {
-      var u = origin + "/rest/v1/" + t[0] + "?select=" + encodeURIComponent(t[1].replace(/\s+/g, "")) + "&offset=0&limit=1000";
-      nativeFetch(u, { headers: headers, cache: "no-store" }).then(function (res) {
-        return res.text().then(function (body) {
-          if (res.ok) cache[u] = { at: Date.now(), ttl: PREFETCH_MS, keep: true, body: body, status: res.status, statusText: res.statusText, headers: res.headers };
-        });
-      }).catch(function () {});
-    });
   }
   window.fetch = function (input, init) {
     var url = "", method = "GET";
@@ -407,15 +375,6 @@
       return nativeFetch.apply(window, arguments);
     }
     stats.requests++;
-    var hdrs = headerMap((init && init.headers) || (input && input.headers));
-    // permissions.js runs its own lookups before this shim exists, so the admin
-    // check cannot be observed from here. Fire the report prefetch on the first
-    // signed-in read instead; a student's page just gets empty answers for tables
-    // it is not allowed to read.
-    if (!prefetching) {
-      var auth = hdrs.Authorization || hdrs.authorization || "";
-      if (auth.indexOf("Bearer ") === 0) prefetchReports(url.split("/rest/v1/")[0], hdrs);
-    }
     var now = Date.now(), hit = cache[url];
     if (hit && now - hit.at < hit.ttl) { stats.reused++; return Promise.resolve(make(hit)); }
     if (inflight[url]) { stats.reused++; return inflight[url].then(make); }
