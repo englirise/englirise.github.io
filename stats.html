@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050C14">
+<meta name="robots" content="noindex">
+<title>أرقام Englirise</title>
+<meta name="description" content="أرقام مجمعة عن منصة Englirise: عدد الطلاب، الدروس اللي خلصوها، الامتحانات، ومتوسط الدرجات. من غير أي أسماء.">
+<link rel="preconnect" href="https://muylazfwejossqxfxgis.supabase.co" crossorigin>
+<link rel="icon" href="icon-192.png">
+<style>
+  :root{--bg:#050C14;--surface:#0C1826;--line:#1B2D42;--text:#E8EEF5;--muted:#8FA3B8;--accent:#F2B84B;color-scheme:dark}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:'IBM Plex Sans Arabic',system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.7}
+  a{color:var(--accent)}
+  .wrap{max-width:900px;margin:0 auto;padding:28px 18px 60px}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 26px}
+  .brand{font-weight:700;font-size:1.1rem;letter-spacing:.2px}
+  h1{font-size:clamp(1.6rem,4vw,2.2rem);margin:0 0 8px}
+  .sub{color:var(--muted);margin:0 0 26px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+  .stat{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px 16px;text-align:center}
+  .stat b{display:block;font-size:clamp(1.6rem,5vw,2.2rem);color:var(--accent);line-height:1.2}
+  .stat span{display:block;color:var(--muted);font-size:.9rem;margin-top:6px}
+  .note{color:var(--muted);font-size:.9rem;margin:26px 0 0;border-top:1px solid var(--line);padding-top:16px}
+  .back{display:inline-block;margin-top:22px;color:var(--accent);text-decoration:none;border:1px solid var(--accent);border-radius:10px;padding:10px 18px}
+  .err{color:#ff8b8b}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><span class="brand">Englirise</span><a href="index.html">الرئيسية</a></div>
+  <h1>أرقام المنصة</h1>
+  <p class="sub">أرقام مجمعة من المنصة، بتتحدث لوحدها. من غير أي أسماء أو بيانات شخصية.</p>
+  <div class="grid" id="stats"><div class="stat"><b>…</b><span>بنحمّل الأرقام</span></div></div>
+  <p class="note" id="note"></p>
+  <a class="back" href="index.html">ارجع للرئيسية</a>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
+<script>
+(function () {
+  "use strict";
+  var URL_ = "https://muylazfwejossqxfxgis.supabase.co";
+  var KEY = "sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp";
+  var box = document.getElementById("stats");
+  var note = document.getElementById("note");
+  function card(value, label) {
+    var d = document.createElement("div"); d.className = "stat";
+    var b = document.createElement("b"); b.textContent = value;
+    var s = document.createElement("span"); s.textContent = label;
+    d.appendChild(b); d.appendChild(s);
+    return d;
+  }
+  function fmt(n) { return (n == null) ? "—" : String(n); }
+  if (!window.supabase) {
+    box.replaceChildren(card("—", "مش قادرين نحمّل الأرقام"));
+    return;
+  }
+  var client = window.supabase.createClient(URL_, KEY, { auth: { persistSession: false } });
+  client.rpc("public_stats").then(function (r) {
+    if (r.error || !r.data) {
+      box.replaceChildren(card("—", "مش قادرين نحمّل الأرقام"));
+      note.textContent = "جرّب تحديث الصفحة بعد شوية.";
+      note.className = "note err";
+      return;
+    }
+    var d = r.data;
+    box.replaceChildren(
+      card(fmt(d.students), "طالب على المنصة"),
+      card(fmt(d.lessons_done), "درس خلصه الطلاب"),
+      card(fmt(d.exams_taken), "امتحان اتسلّم"),
+      card(d.avg_pct == null ? "—" : d.avg_pct + "%", "متوسط الدرجات"),
+      card(fmt(d.study_hours), "ساعة مذاكرة"),
+      card(fmt(d.lessons), "درس متاح"),
+      card(fmt(d.courses), "كورس")
+    );
+    note.textContent = "الأرقام دي بتتحسب من نشاط الطلاب على المنصة: الدروس اللي خلصوها، الامتحانات اللي سلّموها، ووقت المذاكرة. مفيش أي اسم أو بيانات شخصية بتظهر هنا.";
+  }, function () {
+    box.replaceChildren(card("—", "مش قادرين نحمّل الأرقام"));
+  });
+})();
+</script>
+</body>
+</html>
