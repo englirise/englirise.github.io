@@ -58,6 +58,7 @@ html.layout-v2 #cm-card { display: none; }
 
 /* ---- unit section ---- */
 .lessons-v2 .lv2-unit {
+  padding: 0;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 16px;
@@ -70,7 +71,7 @@ html.layout-v2 #cm-card { display: none; }
   align-items: center;
   gap: 12px;
   width: 100%;
-  padding: 13px 14px;
+  padding: 11px 14px;
   background: none;
   border: 0;
   color: var(--text);
