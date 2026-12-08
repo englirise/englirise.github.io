@@ -113,5 +113,6 @@
     add("me-missed-script", "js/missed-exams.js");
     add("cm-map-script", "js/curriculum-map.js");
     add("ca-class-script", "js/class-average.js");
+    add("ps-store-script", "js/points-store.js");
   }
 })();
