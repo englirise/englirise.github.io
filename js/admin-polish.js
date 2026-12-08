@@ -114,6 +114,24 @@
     add("me-missed-script", "js/missed-exams.js");
     add("cm-map-script", "js/curriculum-map.js");
     add("ca-class-script", "js/class-average.js");
-    add("lq-qr-script", "js/lesson-qr.js");
   }
+})();
+
+/* QR للدرس: يتحمّل بس لما استوديو الدرس يبان، عشان باقي الصفحات ما تنزّلش حاجة زيادة. */
+(function () {
+  var tries = 0;
+  var iv = setInterval(function () {
+    tries++;
+    if (document.getElementById("ls-pick-lesson")) {
+      clearInterval(iv);
+      if (!document.getElementById("lq-qr-script")) {
+        var s = document.createElement("script");
+        s.id = "lq-qr-script";
+        s.src = "js/lesson-qr.js";
+        s.defer = true;
+        document.head.appendChild(s);
+      }
+    }
+    if (tries > 240) clearInterval(iv);
+  }, 500);
 })();
