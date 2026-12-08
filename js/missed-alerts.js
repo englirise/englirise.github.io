@@ -61,9 +61,16 @@
     });
   }
 
-  async function load(card) {
+  async function load(card, attempt) {
+    attempt = attempt || 0;
     var client = sb();
-    if (!client) return;
+    if (!client) {
+      // The page may inject this card before its Supabase client exists; wait for it.
+      if (attempt < 40 && document.body.contains(card)) {
+        setTimeout(function () { load(card, attempt + 1); }, 500);
+      }
+      return;
+    }
     card.textContent = "";
     card.appendChild(el("p", "", "بنجهّز التنبيه…"));
     var nowIso = new Date().toISOString();
