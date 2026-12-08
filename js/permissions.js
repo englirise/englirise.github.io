@@ -361,6 +361,38 @@
     var prefix = "/rest/v1/" + table + "?";
     for (var k2 in cache) { if (k2.indexOf(prefix) !== -1) delete cache[k2]; }
   }
+  // The report tables an admin's page loads last, after the whole admin boot.
+  // Asking for them the moment the admins lookup proves this is an admin means
+  // they are already answered when the report code gets there.
+  var REPORT_TABLES = [
+    ["profiles", "id,full_name,grade"], ["lessons", "id,title"],
+    ["lesson_progress", "user_id,lesson_id,completed_at"],
+    ["exam_results", "user_id,exam_id,score,total,created_at"],
+    ["exams", "id,title,grade,published"],
+    ["weekly_lesson_plan", "grade,lesson_id,week_start"],
+    ["parent_contacts", "student_id,parent_phone"],
+    ["parent_report_log", "student_id,week_start"]
+  ];
+  var PREFETCH_MS = 60000, prefetching = false;
+  function headerMap(h) {
+    var out = {};
+    if (!h) return out;
+    if (typeof h.forEach === "function") { h.forEach(function (v, k) { out[k] = v; }); return out; }
+    for (var k in h) { out[k] = h[k]; }
+    return out;
+  }
+  function prefetchReports(origin, headers) {
+    if (prefetching) return;
+    prefetching = true;
+    REPORT_TABLES.forEach(function (t) {
+      var u = origin + "/rest/v1/" + t[0] + "?select=" + encodeURIComponent(t[1]) + "&offset=0&limit=1000";
+      nativeFetch(u, { headers: headers, cache: "no-store" }).then(function (res) {
+        return res.text().then(function (body) {
+          if (res.ok) cache[u] = { at: Date.now(), ttl: PREFETCH_MS, body: body, status: res.status, statusText: res.statusText, headers: res.headers };
+        });
+      }).catch(function () {});
+    });
+  }
   window.fetch = function (input, init) {
     var url = "", method = "GET";
     try {
@@ -375,6 +407,7 @@
       return nativeFetch.apply(window, arguments);
     }
     stats.requests++;
+    var hdrs = headerMap((init && init.headers) || (input && input.headers));
     var now = Date.now(), hit = cache[url];
     if (hit && now - hit.at < hit.ttl) { stats.reused++; return Promise.resolve(make(hit)); }
     if (inflight[url]) { stats.reused++; return inflight[url].then(make); }
@@ -385,6 +418,14 @@
           status: res.status, statusText: res.statusText, headers: res.headers
         };
         if (res.ok) cache[url] = rec;
+        if (!prefetching && /\/rest\/v1\/admins\?/.test(url)) {
+          try {
+            var rows = JSON.parse(body);
+            if (Object.prototype.toString.call(rows) === "[object Array]" && rows.length) {
+              prefetchReports(url.split("/rest/v1/")[0], hdrs);
+            }
+          } catch (e) {}
+        }
         return rec;
       });
     });
