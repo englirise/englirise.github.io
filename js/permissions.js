@@ -408,6 +408,14 @@
     }
     stats.requests++;
     var hdrs = headerMap((init && init.headers) || (input && input.headers));
+    // permissions.js runs its own lookups before this shim exists, so the admin
+    // check cannot be observed from here. Fire the report prefetch on the first
+    // signed-in read instead; a student's page just gets empty answers for tables
+    // it is not allowed to read.
+    if (!prefetching) {
+      var auth = hdrs.Authorization || hdrs.authorization || "";
+      if (auth.indexOf("Bearer ") === 0) prefetchReports(url.split("/rest/v1/")[0], hdrs);
+    }
     var now = Date.now(), hit = cache[url];
     if (hit && now - hit.at < hit.ttl) { stats.reused++; return Promise.resolve(make(hit)); }
     if (inflight[url]) { stats.reused++; return inflight[url].then(make); }
@@ -418,14 +426,6 @@
           status: res.status, statusText: res.statusText, headers: res.headers
         };
         if (res.ok) cache[url] = rec;
-        if (!prefetching && /\/rest\/v1\/admins\?/.test(url)) {
-          try {
-            var rows = JSON.parse(body);
-            if (Object.prototype.toString.call(rows) === "[object Array]" && rows.length) {
-              prefetchReports(url.split("/rest/v1/")[0], hdrs);
-            }
-          } catch (e) {}
-        }
         return rec;
       });
     });
