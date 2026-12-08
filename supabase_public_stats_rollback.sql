@@ -1,0 +1,3 @@
+-- Rollback for supabase_public_stats.sql: removes the public stats function only.
+-- No table or row is touched.
+drop function if exists public.public_stats();
