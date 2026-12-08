@@ -62,7 +62,7 @@
 
   function card(title) {
     var c = el("div", "em-card");
-    c.style.cssText = "border:1px solid #e4e7ec;border-radius:12px;padding:12px 14px;margin:10px 0;background:#fff";
+    c.style.cssText = "border:1px solid #e4e7ec;border-radius:12px;padding:12px 14px;margin:10px 0;background:#fff;color:#101828";
     var h = el("div", "em-card-title", title);
     h.style.cssText = "font-weight:700;margin-bottom:8px";
     c.appendChild(h);
@@ -138,7 +138,7 @@
     var inp = document.createElement("input");
     inp.type = "number"; inp.min = "0"; inp.max = String(question.max_mark || 10);
     inp.value = answer.mark === null || answer.mark === undefined ? "" : String(answer.mark);
-    inp.style.cssText = "width:76px;padding:5px 7px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px";
+    inp.style.cssText = "width:76px;padding:5px 7px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;color:#101828;background:#fff";
     inp.placeholder = T("الدرجة", "Mark");
     var of = el("span", "em-of", "/ " + (question.max_mark || 10));
     of.style.cssText = "font-size:13px;color:#667085";
@@ -177,12 +177,12 @@
     var ta = document.createElement("textarea");
     ta.rows = 2;
     ta.placeholder = T("نص السؤال", "Question text");
-    ta.style.cssText = "width:100%;padding:8px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;font-family:inherit";
+    ta.style.cssText = "width:100%;padding:8px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;font-family:inherit;color:#101828;background:#fff";
     var line = el("div", "em-add-line");
     line.style.cssText = "display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap";
     var mk = document.createElement("input");
     mk.type = "number"; mk.min = "1"; mk.value = "10";
-    mk.style.cssText = "width:76px;padding:5px 7px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px";
+    mk.style.cssText = "width:76px;padding:5px 7px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;color:#101828;background:#fff";
     var btn = el("button", "em-add", T("إضافة السؤال", "Add question"));
     btn.type = "button";
     btn.style.cssText = "padding:6px 12px;border:0;border-radius:8px;background:#067647;color:#fff;font-size:13px;font-weight:600;cursor:pointer";
@@ -230,9 +230,6 @@
     var body = el("div", "em-body");
     b.appendChild(body);
     if (data.error) { note(body, data.error, true); return; }
-    var dbg = el("div", "em-dbg", "q=" + (data.questions || []).length + " ex=" + Object.keys(data.exams || {}).length + " ans=" + Object.keys(data.answers || {}).length);
-    dbg.style.cssText = "font-size:11px;color:#98a2b3";
-    body.appendChild(dbg);
     var exams = data.exams || {};
     var byExam = {};
     (data.questions || []).forEach(function (q) { (byExam[q.exam_id] = byExam[q.exam_id] || []).push(q); });
@@ -284,7 +281,7 @@
   var tries = 0;
   var timer = setInterval(function () {
     tries++;
-    if (state.done || tries > 40) { clearInterval(timer); return; }
+    if (state.done || tries > 200) { clearInterval(timer); return; }
     boot();
   }, 1500);
 })();
