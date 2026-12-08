@@ -294,3 +294,44 @@
     build: function (opts) { return on() ? build(opts) : base.build(opts); }
   };
 })();
+
+/* ---- one tap from كورساتي: open the only course in the grade, then show the units ----
+   The grade page lists the student's courses; when there is exactly one, tapping the grade
+   card used to land on that list and need a second tap. Now it opens the course itself and
+   brings the unit cards into view. Nothing is written; the URL hash does the opening. */
+(function () {
+  "use strict";
+  if (!/course\.html$/.test(location.pathname)) return;
+  if (location.hash) { maybeScroll(); return; }
+  var tries = 0;
+  var iv = setInterval(function () {
+    var rows = document.querySelectorAll(".course-list .row");
+    if (rows.length === 1) {
+      var href = rows[0].getAttribute("href") || "";
+      if (href.indexOf("#c-") === 0) {
+        clearInterval(iv);
+        try { sessionStorage.setItem("engLandOnUnits", "1"); } catch (e) {}
+        location.hash = href;
+        return;
+      }
+    }
+    if (++tries > 60) clearInterval(iv);
+  }, 250);
+  function maybeScroll() {
+    var flag = null;
+    try { flag = sessionStorage.getItem("engLandOnUnits"); } catch (e) {}
+    if (!flag) return;
+    var n = 0;
+    var iv2 = setInterval(function () {
+      var box = document.querySelector(".lv3");
+      if (box) {
+        clearInterval(iv2);
+        try { sessionStorage.removeItem("engLandOnUnits"); } catch (e) {}
+        var y = box.getBoundingClientRect().top + window.scrollY - 56;
+        window.scrollTo(0, Math.max(0, y));
+      }
+      if (++n > 60) clearInterval(iv2);
+    }, 250);
+  }
+  document.addEventListener("DOMContentLoaded", maybeScroll, { once: true });
+})();
