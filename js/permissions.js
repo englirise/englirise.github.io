@@ -355,7 +355,7 @@
   function invalidate(url) {
     var m = /\/rest\/v1\/([A-Za-z0-9_]+)/.exec(url), table = m ? m[1] : "";
     if (!table || table === "rpc") {
-      for (var k in cache) { if (!isIdentity(k)) delete cache[k]; }
+      for (var k in cache) { if (!isIdentity(k) && !cache[k].keep) delete cache[k]; }
       return;
     }
     var prefix = "/rest/v1/" + table + "?";
@@ -388,7 +388,7 @@
       var u = origin + "/rest/v1/" + t[0] + "?select=" + encodeURIComponent(t[1].replace(/\s+/g, "")) + "&offset=0&limit=1000";
       nativeFetch(u, { headers: headers, cache: "no-store" }).then(function (res) {
         return res.text().then(function (body) {
-          if (res.ok) cache[u] = { at: Date.now(), ttl: PREFETCH_MS, body: body, status: res.status, statusText: res.statusText, headers: res.headers };
+          if (res.ok) cache[u] = { at: Date.now(), ttl: PREFETCH_MS, keep: true, body: body, status: res.status, statusText: res.statusText, headers: res.headers };
         });
       }).catch(function () {});
     });
