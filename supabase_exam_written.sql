@@ -62,3 +62,10 @@ create policy ewa_admin_all on public.exam_written_answers
 
 grant select on public.exam_written_questions to authenticated;
 grant select, insert, update on public.exam_written_answers to authenticated;
+
+-- Table privileges for the signed-in role. Row-level security above still decides
+-- who may touch which row: these grants only let an admin's browser reach the
+-- tables at all. Added after a live check showed the authoring insert was refused
+-- with 42501 (no INSERT grant on exam_written_questions).
+grant insert, update, delete on public.exam_written_questions to authenticated;
+grant delete on public.exam_written_answers to authenticated;
