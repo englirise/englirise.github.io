@@ -1006,9 +1006,7 @@ async function showCourses(){
     if (!rows) { body = skeletonList(3); currentList = null; }
     else if (!rows.length) { body = h('p',{class:'empty'}, isAdmin ? 'مفيش كورسات منشورة في الصف ده لسه.' : 'مفيش كورسات منزلة لصفّك لسه. هيظهروا هنا أول ما ينزلوا.'); currentList = null; }
     else { body = rowsFor(rows); currentList = body; }
-    show(head, gradeBar, sub, extra, rows ? courseSearch : '', body, h('a',{class:'row sk-entry',href:'#skills'},
-      h('span',{class:'sk-ico','aria-hidden':'true'},'🎧'),
-      h('span',{}, h('span',{class:'t'},'مهارات اللغة'), h('span',{class:'d'},'استماع وقراءة وكتابة ومحادثة، مسار مستقل عن المنهج'))));
+    show(head, gradeBar, sub, extra, rows ? courseSearch : '', body);
   }
 
   // Paint immediately: the cached list on a repeat visit, a skeleton on the first one.
