@@ -73,3 +73,15 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();
+
+/* Written (essay) answers. Loaded from here so it is present on every page that
+   shows the student exams pane; it renders nothing for an account that has no
+   written questions, and it never touches the multiple-choice exam. */
+(function () {
+  if (document.querySelector("script[data-exam-written]")) return;
+  var s = document.createElement("script");
+  s.src = "js/exam-written.js";
+  s.defer = true;
+  s.setAttribute("data-exam-written", "1");
+  document.head.appendChild(s);
+})();
