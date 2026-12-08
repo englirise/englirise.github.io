@@ -66,15 +66,15 @@
       return;
     }
     var d = r.data;
-    box.replaceChildren(
+    var cards = [
       card(fmt(d.students), "طالب على المنصة"),
       card(fmt(d.lessons_done), "درس خلصه الطلاب"),
       card(fmt(d.exams_taken), "امتحان اتسلّم"),
       card(d.avg_pct == null ? "—" : d.avg_pct + "%", "متوسط الدرجات"),
-      card(fmt(d.study_hours), "ساعة مذاكرة"),
-      card(fmt(d.lessons), "درس متاح"),
-      card(fmt(d.courses), "كورس")
-    );
+      card(fmt(d.courses), "كورس متاح")
+    ];
+    if (d.study_hours > 0) cards.push(card(fmt(d.study_hours), "ساعة مذاكرة"));
+    box.replaceChildren.apply(box, cards);
     note.textContent = "الأرقام دي بتتحسب من نشاط الطلاب على المنصة: الدروس اللي خلصوها، الامتحانات اللي سلّموها، ووقت المذاكرة. مفيش أي اسم أو بيانات شخصية بتظهر هنا.";
   }, function () {
     box.replaceChildren(card("—", "مش قادرين نحمّل الأرقام"));
