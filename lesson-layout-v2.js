@@ -312,6 +312,7 @@
         clearInterval(iv);
         try { sessionStorage.setItem("engLandOnUnits", "1"); } catch (e) {}
         location.hash = href;
+        setTimeout(maybeScroll, 500);
         return;
       }
     }
@@ -334,4 +335,5 @@
     }, 250);
   }
   document.addEventListener("DOMContentLoaded", maybeScroll, { once: true });
+  window.addEventListener("hashchange", maybeScroll);
 })();
