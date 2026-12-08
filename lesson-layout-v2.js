@@ -1,3 +1,5 @@
+
+(function(){try{var s=document.createElement('style');s.textContent='.course-list .row{background:#0c1826;border:1px solid #1b2d42;border-radius:10px;padding:14px 14px;margin:10px 0;box-sizing:border-box}';document.head.appendChild(s);}catch(e){}})();
 /* Englirise: الدروس — layout v2.
 
    A single-column lesson list grouped by unit, replacing the three unit-pair cards
