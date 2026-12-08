@@ -157,3 +157,140 @@
 
   window.EngLessonsV2 = { enabled: enabled, build: build };
 })();
+
+/* ---- layout v3: admin preview (?layout=v3) ----------------------------------
+   Three full-width cards, one per pair of units (1+2, 3+4, 5+6). Wide lesson rows
+   inside, grouped under the ministry unit name. Read-only, writes nothing. */
+(function () {
+  "use strict";
+  if (!window.EngLessonsV2) return;
+  var base = window.EngLessonsV2;
+  var on = function () { return /[?&]layout=v3/.test(location.search); };
+  function el(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
+  function css() {
+    if (document.getElementById("lv3-style")) return;
+    var s = document.createElement("style"); s.id = "lv3-style";
+    s.textContent = [
+      ".lv3{display:block;max-width:860px;margin:6px auto 0}",
+      ".lv3-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;margin:0 0 14px;overflow:hidden}",
+      ".lv3-head{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;background:none;border:0;color:var(--text);font:inherit;text-align:start;cursor:pointer}",
+      ".lv3-head:hover{background:rgba(255,255,255,.03)}",
+      ".lv3-badge{flex:0 0 44px;width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.8rem;color:var(--accent);background:rgba(242,184,75,.14)}",
+      ".lv3-htext{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px}",
+      ".lv3-title{font-weight:700;font-size:1.02rem}",
+      ".lv3-sub{font-size:.82rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+      ".lv3-meta{font-size:.82rem;color:var(--muted);white-space:nowrap}",
+      ".lv3-chev{color:var(--muted);font-size:1.05rem;transition:transform .2s}",
+      ".lv3-card.collapsed .lv3-chev{transform:rotate(-90deg)}",
+      ".lv3-card.collapsed .lv3-body{display:none}",
+      ".lv3-pbar{height:4px;background:var(--line)}",
+      ".lv3-pbar i{display:block;height:100%;background:var(--accent)}",
+      ".lv3-body{border-top:1px solid var(--line)}",
+      ".lv3-unit{padding:12px 16px 8px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;background:rgba(255,255,255,.02)}",
+      ".lv3-unum{font-weight:700;font-size:.9rem;color:var(--accent)}",
+      ".lv3-uname{font-size:.86rem;color:var(--muted)}",
+      ".lv3-ucount{margin-inline-start:auto;font-size:.78rem;color:var(--muted)}",
+      ".lv3-row{display:flex;align-items:center;gap:12px;padding:13px 16px;min-height:58px;border-top:1px solid var(--line);text-decoration:none;color:var(--text)}",
+      ".lv3-row:hover{background:rgba(255,255,255,.03)}",
+      ".lv3-row .n{flex:0 0 26px;width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.82rem;font-weight:700;color:var(--muted);background:rgba(255,255,255,.05)}",
+      ".lv3-row .t{flex:1 1 auto;min-width:0;font-size:1rem;font-weight:500;line-height:1.55}",
+      ".lv3-row.locked{opacity:.62}",
+      ".lv3-row.done .n{color:#2fb457;background:rgba(52,199,89,.14)}",
+      ".lv3-tags{display:flex;align-items:center;gap:6px;flex:0 0 auto}",
+      ".lv3-tag{font-size:.72rem;font-weight:700;padding:3px 8px;border-radius:99px;white-space:nowrap}",
+      ".lv3-tag.new{background:rgba(242,184,75,.16);color:var(--accent)}",
+      ".lv3-tag.ok{background:rgba(52,199,89,.14);color:#2fb457}",
+      ".lv3-tag.lock{background:rgba(255,255,255,.06)}",
+      ".lv3-go{color:var(--muted);font-size:1.2rem;flex:0 0 auto}",
+      "@media(max-width:520px){.lv3-head{padding:12px 13px;gap:10px}.lv3-row{padding:12px 13px;gap:10px}.lv3-row .t{font-size:.95rem}.lv3-tag{font-size:.68rem;padding:2px 7px}}"
+    ].join("");
+    document.head.appendChild(s);
+  }
+  function build(opts) {
+    var lessons = (opts.lessons || []).slice();
+    var doneSet = opts.doneSet || new Set();
+    var lockMap = opts.lockMap || new Map();
+    var isNew = opts.isNew || function () { return false; };
+    var units = opts.units || [];
+    var groups = {};
+    lessons.forEach(function (x) {
+      var u = (x.unit && x.unit >= 1 && x.unit <= 6) ? x.unit : 0;
+      (groups[u] = groups[u] || []).push(x);
+    });
+    Object.keys(groups).forEach(function (k) {
+      groups[k].sort(function (a, b) { return (a.position || 0) - (b.position || 0); });
+    });
+    var wrap = el("div", "pair-cards lv3");
+    var pairs = [[1, 2], [3, 4], [5, 6]];
+    var extra = Object.keys(groups).map(Number).filter(function (u) { return u < 1 || u > 6; });
+    if (extra.length) pairs.push(extra);
+    pairs.forEach(function (pair, idx) {
+      var inPair = [];
+      pair.forEach(function (u) { (groups[u] || []).forEach(function (x) { inPair.push(x); }); });
+      if (!inPair.length) return;
+      var pDone = inPair.filter(function (x) { return doneSet.has(x.id); }).length;
+      var pPct = Math.round(pDone * 100 / inPair.length);
+      var card = el("section", "lv3-card");
+      if (idx > 0) card.classList.add("collapsed");
+      var head = el("button", "lv3-head");
+      head.type = "button";
+      head.setAttribute("aria-expanded", String(idx === 0));
+      head.appendChild(el("span", "lv3-badge", pair.filter(function (u) { return u >= 1 && u <= 6; }).join("+")));
+      var ht = el("span", "lv3-htext");
+      var label = pair.filter(function (u) { return u >= 1 && u <= 6; }).map(function (u) { return "الوحدة " + u; }).join(" و ");
+      ht.appendChild(el("span", "lv3-title", label || "دروس أخرى"));
+      var names = pair.map(function (u) { return units[u - 1] || ""; }).filter(Boolean);
+      if (names.length) ht.appendChild(el("span", "lv3-sub", names.join(" · ")));
+      head.appendChild(ht);
+      head.appendChild(el("span", "lv3-meta", pDone + "/" + inPair.length + " · " + pPct + "%"));
+      head.appendChild(el("span", "lv3-chev", "▾"));
+      card.appendChild(head);
+      var bar = el("div", "lv3-pbar");
+      var bf = el("i"); bf.style.width = pPct + "%"; bar.appendChild(bf);
+      card.appendChild(bar);
+      var body = el("div", "lv3-body");
+      pair.forEach(function (u) {
+        var g = groups[u] || [];
+        if (!g.length) return;
+        var gDone = g.filter(function (x) { return doneSet.has(x.id); }).length;
+        var uh = el("div", "lv3-unit");
+        uh.appendChild(el("span", "lv3-unum", u ? "الوحدة " + u : "دروس أخرى"));
+        var nm = units[u - 1];
+        if (nm) { var ne = el("span", "lv3-uname", String(nm)); ne.lang = "en"; ne.dir = "ltr"; uh.appendChild(ne); }
+        uh.appendChild(el("span", "lv3-ucount", gDone + "/" + g.length));
+        body.appendChild(uh);
+        g.forEach(function (x, i) {
+          var locked = lockMap.has(x.id);
+          var done = doneSet.has(x.id);
+          var row = el("a", "row lv3-row" + (locked ? " locked" : "") + (done ? " done" : ""));
+          row.href = "#l-" + x.id;
+          row.dataset.title = x.title || "";
+          row.dataset.done = String(done);
+          row.dataset.new = String(!!isNew(x));
+          if (locked) { var info = lockMap.get(x.id); row.title = (info && info.text) || ""; }
+          row.appendChild(el("span", "n", String(i + 1)));
+          row.appendChild(el("span", "t", x.title || ""));
+          var tags = el("span", "lv3-tags");
+          if (isNew(x)) tags.appendChild(el("span", "lv3-tag new", "جديد"));
+          if (done) tags.appendChild(el("span", "lv3-tag ok", "✓"));
+          else if (locked) tags.appendChild(el("span", "lv3-tag lock", "🔒"));
+          row.appendChild(tags);
+          row.appendChild(el("span", "lv3-go", "›"));
+          body.appendChild(row);
+        });
+      });
+      card.appendChild(body);
+      head.addEventListener("click", function () {
+        var closed = card.classList.toggle("collapsed");
+        head.setAttribute("aria-expanded", String(!closed));
+      });
+      wrap.appendChild(card);
+    });
+    return wrap;
+  }
+  window.EngLessonsV3 = { enabled: on, build: build };
+  window.EngLessonsV2 = {
+    enabled: function () { var r = base.enabled(); if (on()) { document.documentElement.classList.add("layout-v3"); css(); } return r; },
+    build: function (opts) { return on() ? build(opts) : base.build(opts); }
+  };
+})();
