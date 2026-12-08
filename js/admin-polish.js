@@ -114,5 +114,6 @@
     add("me-missed-script", "js/missed-exams.js");
     add("cm-map-script", "js/curriculum-map.js");
     add("ca-class-script", "js/class-average.js");
+    add("lq-qr-script", "js/lesson-qr.js");
   }
 })();
