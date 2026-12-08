@@ -68,18 +68,28 @@
     var d = r.data;
     var cards = [
       card(fmt(d.students), "طالب على المنصة"),
-      card(fmt(d.lessons_done), "درس خلصه الطلاب"),
-      card(fmt(d.exams_taken), "امتحان اتسلّم"),
-      card(d.avg_pct == null ? "—" : d.avg_pct + "%", "متوسط الدرجات"),
       card(fmt(d.courses), "كورس متاح")
     ];
-    if (d.study_hours > 0) cards.push(card(fmt(d.study_hours), "ساعة مذاكرة"));
+    // Achievement numbers stay hidden until enough students contribute, so no single
+    // student's result can be read from this page.
+    if (d.lessons_done != null) cards.push(card(fmt(d.lessons_done), "درس خلصه الطلاب"));
+    if (d.exams_taken != null) cards.push(card(fmt(d.exams_taken), "امتحان اتسلّم"));
+    if (d.avg_pct != null) cards.push(card(d.avg_pct + "%", "متوسط الدرجات"));
+    if (d.study_hours != null) cards.push(card(fmt(d.study_hours), "ساعة مذاكرة"));
     box.replaceChildren.apply(box, cards);
-    note.textContent = "الأرقام دي بتتحسب من نشاط الطلاب على المنصة: الدروس اللي خلصوها، الامتحانات اللي سلّموها، ووقت المذاكرة. مفيش أي اسم أو بيانات شخصية بتظهر هنا.";
+    var hidden = (d.lessons_done == null && d.exams_taken == null && d.avg_pct == null && d.study_hours == null);
+    if (hidden) {
+      note.textContent = "أرقام الدروس والامتحانات والدرجات مش بتظهر هنا غير لما يبقى على المنصة " +
+        (d.min_students || 5) + " طلاب على الأقل عندهم نشاط. قبل كده الأرقام دي بتخص طالب واحد بعينه، " +
+        "فمش بنعرضها.";
+      note.className = "note";
+    } else {
+      note.textContent = "الأرقام دي بتتحسب من نشاط الطلاب على المنصة. مفيش أي اسم أو بيانات شخصية بتظهر هنا.";
+      note.className = "note";
+    }
   }, function () {
     box.replaceChildren(card("—", "مش قادرين نحمّل الأرقام"));
   });
-})();
 </script>
 </body>
 </html>
