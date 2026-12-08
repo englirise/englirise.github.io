@@ -172,7 +172,7 @@
     var s = document.createElement("style"); s.id = "lv3-style";
     s.textContent = [
       ".lv3{display:block;max-width:860px;margin:6px auto 0}",
-      ".lv3-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;margin:0 0 14px;overflow:hidden}",
+      ".lv3-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;margin:0 0 14px;padding:0;overflow:hidden}",
       ".lv3-head{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;background:none;border:0;color:var(--text);font:inherit;text-align:start;cursor:pointer}",
       ".lv3-head:hover{background:rgba(255,255,255,.03)}",
       ".lv3-badge{flex:0 0 44px;width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.8rem;color:var(--accent);background:rgba(242,184,75,.14)}",
