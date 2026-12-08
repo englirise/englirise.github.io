@@ -240,6 +240,7 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
 #app .btn:hover{filter:brightness(1.05);transform:none}
 #app .btn-outline{background:transparent;color:var(--accent);border:1px solid var(--accent);box-shadow:none}
 </style>
+<link rel="stylesheet" href="lesson-layout-v2.css">
 </head>
 <body>
 <header>
@@ -776,6 +777,7 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
 <script src="js/admin-grades.js" defer></script>
 <script src="js/admin-grade-page.js" defer></script>
 <script src="js/admin-polish.js" defer></script>
+<script src="lesson-layout-v2.js" defer></script>
 <script>
 const db = (window.__sb && typeof window.__sb.from === 'function') ? window.__sb : supabase.createClient(
   'https://muylazfwejossqxfxgis.supabase.co',
@@ -1571,7 +1573,10 @@ async function showLessons(courseId){
   const lessonFilter = h('select',{class:'course-filter','aria-label':'فلترة الدروس'},
     h('option',{value:'all'},'كل الدروس'),h('option',{value:'todo'},'غير المكتملة'),h('option',{value:'done'},'المكتملة'),h('option',{value:'new'},'الدروس الجديدة'));
   const lessonTools = h('div',{class:'lesson-filters'},lessonSearch,lessonFilter);
-  const pairGrid = h('div',{class:'pair-cards'}, cards);
+  const lessonsV2 = !!(window.EngLessonsV2 && window.EngLessonsV2.enabled());
+  const pairGrid = lessonsV2
+    ? window.EngLessonsV2.build({ lessons: l.data, doneSet, lockMap, isNew, units: UNIT_NAMES[c.data.grade] || [] })
+    : h('div',{class:'pair-cards'}, cards);
   function filterLessons(){
     const term = lessonSearch.value.trim().toLocaleLowerCase(), mode = lessonFilter.value;
     pairGrid.querySelectorAll('.pair-card').forEach(card => {
