@@ -135,3 +135,22 @@
     if (tries > 240) clearInterval(iv);
   }, 500);
 })();
+
+/* طباعة ورقة الامتحان: يتحمّل بس لما قسم الامتحانات يبان. */
+(function () {
+  var tries = 0;
+  var iv = setInterval(function () {
+    tries++;
+    if (document.getElementById("adm-exam-select")) {
+      clearInterval(iv);
+      if (!document.getElementById("ep-print-script")) {
+        var s = document.createElement("script");
+        s.id = "ep-print-script";
+        s.src = "js/exam-print.js";
+        s.defer = true;
+        document.head.appendChild(s);
+      }
+    }
+    if (tries > 240) clearInterval(iv);
+  }, 500);
+})();
