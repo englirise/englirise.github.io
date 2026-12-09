@@ -66,7 +66,8 @@
 #app .sk-entry .d{color:var(--muted);font-size:13.5px;line-height:1.6}
 #app .sk-entry:hover{border-color:#F4B84D;background:linear-gradient(90deg,rgba(244,184,77,.2),rgba(244,184,77,.04))}
 
-.ctabs{position:sticky;top:0;z-index:20;display:flex;gap:4px;overflow-x:auto;background:var(--bg);border-bottom:1px solid var(--line);margin:14px -4px 16px;padding:0 4px;scrollbar-width:none}
+.ctabs{position:sticky;top:0;z-index:20;display:flex;gap:4px;overflow-x:auto;background:var(--bg);border-bottom:1px solid var(--line);margin:14px -4px 16px;padding:0 4px;scrollbar-width:none;scroll-behavior:smooth}
+.ctabs.has-overflow{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 18px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 18px),transparent 100%)}
 .ctabs::-webkit-scrollbar{display:none}
 .ctab{flex:none;padding:12px 14px;font:inherit;font-size:.95rem;color:var(--muted);background:none;border:0;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
 .ctab[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent);font-weight:700}
@@ -356,6 +357,7 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
         </div>
         <div class="ach-card" id="assign-card" hidden>
           <h5>الواجبات 📝</h5>
+          <p class="exam-muted">هنا هتلاقي الواجبات اللي عليك ومواعيد تسليمها، والحصص اللايف القادمة مع تنبيه قبلها.</p>
           <div id="assign-body"></div>
         </div>
         <div class="ach-card" id="live-card" hidden>
@@ -865,7 +867,30 @@ function helpRow(){
 async function loadMyGrades(){
   const dyn = PANES.grades.dyn;
   const [an, rk] = await Promise.all([db.rpc('student_exam_analytics'), db.rpc('my_grade_rank')]);
-  const hist = (!an.error && an.data && Array.isArray(an.data.history)) ? an.data.history : [];
+  let hist = (!an.error && an.data && Array.isArray(an.data.history)) ? an.data.history : [];
+  if (!hist.length) {
+    /* The grades tab used to say "you have not submitted an exam" while the exams tab
+       showed a graded exam, because the analytics function came back empty. Read the
+       student's own rows straight from exam_results so the two tabs cannot disagree. */
+    try {
+      const fb = await db.from('exam_results').select('exam_id, score, total, created_at').order('created_at', { ascending: false }).limit(12);
+      if (!fb.error && fb.data && fb.data.length) {
+        const ids = [...new Set(fb.data.map(r => r.exam_id).filter(Boolean))];
+        const titleById = {};
+        if (ids.length) {
+          const ex = await db.from('exams').select('id, title').in('id', ids);
+          if (!ex.error) (ex.data || []).forEach(e => { titleById[e.id] = e.title; });
+        }
+        hist = fb.data.map(r => ({
+          title: titleById[r.exam_id] || 'امتحان',
+          score: r.score,
+          total: r.total,
+          percent: Number(r.total) ? Math.round(1000 * Number(r.score) / Number(r.total)) / 10 : 0,
+          created_at: r.created_at
+        }));
+      }
+    } catch (e) {}
+  }
   const kids = [];
   if (!hist.length) {
     kids.push(h('p',{class:'pane-empty'},'لسه ما سلّمتش امتحان. أول ما تسلّم هتلاقي درجاتك هنا.'));
@@ -884,7 +909,7 @@ async function loadMyGrades(){
   hist.forEach(r => {
     const pct = Number(r.percent) || 0, ok = pct >= PASS_PCT;
     kids.push(h('div',{class:'gr-row'},
-      h('div',{}, h('b',{}, r.title), h('small',{}, new Date(r.created_at).toLocaleDateString('ar-EG'))),
+      h('div',{}, h('b',{}, r.title), h('small',{}, new Date(r.created_at).toLocaleDateString('ar-EG-u-nu-latn'))),
       h('div',{}, h('b',{}, r.score + '/' + r.total + ' · ' + Math.round(pct) + '%'), ' ', h('span',{class:'gr-chip ' + (ok ? 'ok' : 'no')}, ok ? 'ناجح' : 'محتاج مراجعة'))));
   });
   kids.push(helpRow());
@@ -1499,7 +1524,7 @@ function openCertificate(info){
   const name = esc(info.student_name || (profile && profile.full_name) || 'طالب Englirise');
   const title = esc(info.course_title || 'الكورس');
   const serial = esc(info.serial || '');
-  const date = new Date(info.issued_at || Date.now()).toLocaleDateString('ar-EG', {year:'numeric', month:'long', day:'numeric'});
+  const date = new Date(info.issued_at || Date.now()).toLocaleDateString('ar-EG-u-nu-latn', {year:'numeric', month:'long', day:'numeric'});
   const verify = 'https://englirise.github.io/verify.html?serial=' + encodeURIComponent(info.serial || '');
   const w = window.open('', '_blank');
   if (!w) return;
@@ -1533,7 +1558,7 @@ function certificateButton(courseId, courseTitle, lessons){
   const done = lessons.filter(x => doneSet.has(x.id)).length;
   const left = lessons.length - done;
   const btn = h('button',{class:'cert-btn',type:'button'},
-    left > 0 ? 'شهادتك بعد ' + left + (left === 1 ? ' درس' : ' دروس') + ' 🎓' : 'شهادتك جاهزة 🎓');
+    left > 0 ? 'فاضلك ' + (left === 1 ? 'درس واحد' : left === 2 ? 'درسين' : left <= 10 ? left + ' دروس' : left + ' درسًا') + ' وتاخد شهادتك 🎓' : 'شهادتك جاهزة 🎓');
   if (left > 0) { btn.disabled = true; return btn; }
   btn.addEventListener('click', async () => {
     btn.disabled = true;
@@ -1665,16 +1690,25 @@ async function showLessons(courseId){
 
   const tabBar = h('div',{class:'ctabs',role:'tablist','aria-label':'أقسام الكورس'});
   const btns = {};
-  function pick(k){
+  /* The fade at the bar's edges only makes sense while it can actually scroll. */
+  function paintTabFade(){
+    const over = tabBar.scrollWidth - tabBar.clientWidth > 4;
+    tabBar.classList.toggle('has-overflow', over);
+  }
+  window.addEventListener('resize', paintTabFade);
+  setTimeout(paintTabFade, 300);
+  function pick(k, fromUser){
     try { sessionStorage.setItem('ctab', k); } catch (e) {}
     TABS.forEach(t => { btns[t[0]].setAttribute('aria-selected', String(t[0] === k)); PANES[t[0]].sec.hidden = t[0] !== k; });
-    btns[k].scrollIntoView({inline:'center',block:'nearest'});
+    if (fromUser || k !== TABS[0][0]) btns[k].scrollIntoView({inline:'center',block:'nearest'});
+    else tabBar.scrollLeft = 0;
+    paintTabFade();
     routeWidgets();
     if (k === 'rank') renderRankPane();
   }
   TABS.forEach(t => {
     const b = h('button',{class:'ctab',type:'button',role:'tab','aria-selected':'false'}, t[1]);
-    b.addEventListener('click', () => pick(t[0]));
+    b.addEventListener('click', () => pick(t[0], true));
     btns[t[0]] = b; tabBar.append(b);
   });
   show(
@@ -1856,7 +1890,7 @@ async function renderVoice(lessonId){
     const rows = (!r.error && r.data) || [];
     rows.forEach(async v => {
       const item = h('div',{class:'voice-item'},
-        h('span',{class:'best'}, new Date(v.created_at).toLocaleDateString('ar-EG')),
+        h('span',{class:'best'}, new Date(v.created_at).toLocaleDateString('ar-EG-u-nu-latn')),
         v.feedback ? h('p',{class:'fb'}, 'تقييم أ/ كريم: ' + v.feedback) : h('p',{class:'waiting'}, 'لسه ماتقيّمش.'));
       const sr = await db.storage.from('voice-recordings').createSignedUrl(v.storage_path, 3600);
       if (!sr.error && sr.data) { const a = h('audio',{controls:''}); a.src = sr.data.signedUrl; item.append(a); }
@@ -2108,4 +2142,4 @@ function showPublic(){
 })();
 </script>
 </body>
-  </html>
+       </html>
