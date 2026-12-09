@@ -1,3 +1,6 @@
+/* English question text inside the Arabic chrome: the row stays RTL, the text lays out LTR. */
+.exam-question-admin-card strong { direction: ltr; unicode-bidi: plaintext; text-align: left; }
+
 /* Englirise: الدروس — layout v2 (preview only).
    Loaded on every course page but every rule is scoped to .lessons-v2 (or html.layout-v2),
    which only exist when an admin opens the course with ?layout=v2. Nothing else changes. */
