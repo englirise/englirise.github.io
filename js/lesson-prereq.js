@@ -76,7 +76,7 @@
     return m ? m[1] : null;
   }
 
-  function askTeacher(row, lessonId, lessonTitle) {
+  function askTeacher(row, lessonId, lessonTitle, after) {
     var box = el("div", "lpr-ask");
     var btn = el("button", "lpr-btn", "اطلب من المدرس يفتح الحصة");
     var note = el("div", "lpr-note", "");
@@ -109,7 +109,8 @@
     });
     box.appendChild(btn);
     box.appendChild(note);
-    row.parentNode.insertBefore(box, row.nextSibling);
+    var anchor = (after && after.parentNode === row.parentNode) ? after : row;
+    row.parentNode.insertBefore(box, anchor.nextSibling);
   }
 
   function lockRow(row, prevTitle) {
@@ -124,7 +125,7 @@
         ? "الحصة دي بتفتح بعد ما تنجح في كويز الحصة اللي قبلها: «" + prevTitle + "»."
         : "الحصة دي بتفتح بعد ما تنجح في كويز الحصة اللي قبلها.");
     row.parentNode.insertBefore(why, row.nextSibling);
-    askTeacher(row, lessonIdFromRow(row), (row.querySelector(".t") || row).textContent.replace("مقفولة", "").trim());
+    askTeacher(row, lessonIdFromRow(row), (row.querySelector(".t") || row).textContent.replace("مقفولة", "").trim(), why);
   }
 
   function run() {
