@@ -29,10 +29,13 @@
 
   function draw(card, note, lessons, files, quiz) {
     if (!lessons.length) { note.textContent = "افتح كورس الأول عشان تشوف النواقص."; return; }
+    // Only judge "files" if the teacher actually uses lesson_files; an empty table
+    // would otherwise mark every lesson as incomplete.
+    var filesInUse = Object.keys(files).length > 0;
     var rows = lessons.map(function (l) {
       var gaps = [];
       if (l.has_video === false) gaps.push("فيديو");
-      if (!files[l.id]) gaps.push("ملفات");
+      if (filesInUse && !files[l.id]) gaps.push("ملفات");
       if (!quiz[l.id]) gaps.push("أسئلة");
       return { l: l, gaps: gaps };
     });
