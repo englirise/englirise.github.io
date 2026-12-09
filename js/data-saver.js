@@ -38,6 +38,13 @@
     pill.setAttribute("aria-pressed", on ? "true" : "false");
     pill.title = on ? "وضع البيانات الأقل شغال: الفيديو بيشتغل لما تدوس عليه بجودة أقل، والملفات بتتحمّل مرة واحدة." : "شغّله لو باقتك صغيرة: فيديو أخف وملاحظات للتحميل.";
   }
+  /* The "data saver" pill and the admin "grade tools" pill share the same corner,
+     so the pill steps up whenever the admin pill is on the page. */
+  function placePill() {
+    if (!pill) return;
+    var hasFab = !!document.querySelector(".ag-fab");
+    pill.style.bottom = "calc(env(safe-area-inset-bottom,0px) + " + (hasFab ? 78 : 16) + "px)";
+  }
   function buildPill() {
     if (pill || document.getElementById("ds-toggle")) return;
     pill = el("button", null, "position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:58;font:700 12px/1.2 system-ui,'Segoe UI',Tahoma,sans-serif;padding:9px 13px;border-radius:999px;border:1px solid var(--edge,#2a3a48);background:var(--panel,#0f1b25);color:var(--ink,#e8f4ff);box-shadow:0 6px 18px rgba(0,0,0,.32);cursor:pointer;max-width:46vw");
@@ -51,6 +58,9 @@
     });
     paint();
     document.body.appendChild(pill);
+    placePill();
+    [500, 1500, 3500, 8000].forEach(function (ms) { setTimeout(placePill, ms); });
+    try { new MutationObserver(placePill).observe(document.body, { childList: true }); } catch (e) {}
   }
 
   /* ---------- the video: tap to load, lower quality ---------- */
