@@ -86,6 +86,26 @@
         class_pct: row.class_pct == null ? null : Number(row.class_pct),
         class_students: Number(row.class_students || 0)
       } : null;
+      /* The comparison function can come back with an empty average while the student's
+         own exam_results holds a graded attempt. Read his own rows then, so this card
+         stops telling him he has not submitted an exam. */
+      if (!cached || cached.my_pct == null) {
+        c.from("exam_results").select("score, total").then(function (er) {
+          var rows = (!er.error && er.data) ? er.data : [];
+          if (rows.length) {
+            var pcts = rows.filter(function (x) { return Number(x.total) > 0; })
+              .map(function (x) { return Math.round(1000 * Number(x.score) / Number(x.total)) / 10; });
+            if (pcts.length) {
+              cached = cached || { my_exams: 0, class_pct: null, class_students: 0 };
+              cached.my_pct = Math.round(pcts.reduce(function (a, b) { return a + b; }, 0) / pcts.length);
+              cached.my_exams = cached.my_exams || rows.length;
+            }
+          }
+          cachedAt = Date.now();
+          paint(card, cached);
+        }, function () { cachedAt = Date.now(); paint(card, cached); });
+        return;
+      }
       cachedAt = Date.now();
       paint(card, cached);
     }, function () { card.__busy = 0; paint(card, null); });
