@@ -124,6 +124,131 @@
         var done = doneSet.has(x.id);
         var row = el("a", "row lv2-row" + (locked ? " locked" : "") + (done ? " done" : ""));
         row.href = "#l-" + x.id;
+(function(){try{var s=document.createElement('style');s.textContent='.course-list .row{background:#0c1826;border:1px solid #1b2d42;border-radius:10px;padding:14px 14px;margin:10px 0;box-sizing:border-box}';document.head.appendChild(s);}catch(e){}})();
+/* Englirise: الدروس — layout v2.
+
+   A single-column lesson list grouped by unit, replacing the three unit-pair cards
+   whose narrow columns made long Arabic titles wrap into blocks. Live for every
+   student since Kareem's "انشر" (Dec 8 2026).
+
+   Read-only: it draws the lessons and progress the page has already loaded.
+   It writes nothing, sends nothing, and changes no data. */
+(function () {
+  "use strict";
+
+  function enabled() {
+    if (!/course\.html$/.test(location.pathname)) return false;
+    document.documentElement.classList.add("layout-v2");
+    return true;
+  }
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  function unitName(units, u) {
+    var name = units && units[u - 1];
+    return name ? String(name) : "";
+  }
+
+  function build(opts) {
+    var lessons = (opts.lessons || []).slice();
+    var doneSet = opts.doneSet || new Set();
+    var lockMap = opts.lockMap || new Map();
+    var isNew = opts.isNew || function () { return false; };
+    var units = opts.units || [];
+
+    // group: known units 1..6 in order, then anything without a known unit
+    var order = [], groups = {};
+    lessons.forEach(function (x) {
+      var u = (x.unit && x.unit >= 1 && x.unit <= 6) ? x.unit : 0;
+      if (!groups[u]) { groups[u] = []; order.push(u); }
+      groups[u].push(x);
+    });
+    order.sort(function (a, b) { return (a === 0 ? 99 : a) - (b === 0 ? 99 : b); });
+    order.forEach(function (u) {
+      groups[u].sort(function (a, b) { return (a.position || 0) - (b.position || 0); });
+    });
+
+    var total = lessons.length;
+    var doneCount = lessons.filter(function (x) { return doneSet.has(x.id); }).length;
+
+    var wrap = el("div", "pair-cards lessons-v2");
+
+    /* ---- summary strip ---- */
+    var top = el("div", "lv2-top");
+    var left = el("div", "lv2-num");
+    left.appendChild(el("b", "", String(doneCount)));
+    left.appendChild(el("span", "", "من " + total + " درس خلصتهم"));
+    var prog = el("div", "lv2-prog");
+    var pct = total ? Math.round(doneCount * 100 / total) : 0;
+    prog.appendChild(el("p", "", pct === 100 ? "خلّصت الكورس كله 🎉" : pct + "% من الكورس"));
+    var bar = el("div", "bar");
+    var fill = el("i");
+    fill.style.width = pct + "%";
+    bar.appendChild(fill);
+    prog.appendChild(bar);
+    top.appendChild(left);
+    top.appendChild(prog);
+    wrap.appendChild(top);
+
+    /* ---- unit jump chips ---- */
+    var chips = el("div", "lv2-chips");
+    order.forEach(function (u) {
+      var g = groups[u];
+      var gDone = g.filter(function (x) { return doneSet.has(x.id); }).length;
+      var chip = el("a", "lv2-chip" + (gDone === g.length ? " done" : ""));
+      chip.href = "#u-" + (u || "x");
+      chip.appendChild(el("span", "", u ? "الوحدة " + u : "دروس أخرى"));
+      chip.appendChild(el("b", "", gDone + "/" + g.length));
+      chips.appendChild(chip);
+    });
+    wrap.appendChild(chips);
+
+    /* ---- one section per unit ---- */
+    order.forEach(function (u) {
+      var g = groups[u];
+      var gDone = g.filter(function (x) { return doneSet.has(x.id); }).length;
+      var gPct = g.length ? Math.round(gDone * 100 / g.length) : 0;
+      var name = u ? unitName(units, u) : "";
+
+      var sec = el("section", "pair-card lv2-unit");
+      sec.id = "u-" + (u || "x");
+      if (u) sec.setAttribute("aria-label", "الوحدة " + u + (name ? " — " + name : ""));
+
+      var head = el("button", "lv2-uhead");
+      head.type = "button";
+      head.setAttribute("aria-expanded", "true");
+      head.appendChild(el("span", "lv2-unum", u ? String(u) : "•"));
+      var titleBox = el("span", "lv2-utitle");
+      titleBox.appendChild(el("span", "lv2-ulabel", u ? "الوحدة " + u : "دروس أخرى"));
+      if (name) {
+        var nm = el("span", "lv2-uname", name);
+        nm.lang = "en";
+        nm.dir = "ltr";
+        titleBox.appendChild(nm);
+      }
+      head.appendChild(titleBox);
+      head.appendChild(el("span", "lv2-umeta", gDone + "/" + g.length + " · " + gPct + "%"));
+      head.appendChild(el("span", "lv2-uchev", "▾"));
+      sec.appendChild(head);
+
+      var ubar = el("div", "lv2-ubar");
+      var ufill = el("i");
+      ufill.style.width = gPct + "%";
+      ubar.appendChild(ufill);
+      sec.appendChild(ubar);
+
+      var body = el("div", "lv2-body");
+      var list = el("div", "pair-list");
+      g.forEach(function (x, i) {
+        var locked = lockMap.has(x.id);
+        var done = doneSet.has(x.id);
+        var row = el("a", "row lv2-row" + (locked ? " locked" : "") + (done ? " done" : ""));
+        row.href = "#l-" + x.id;
         row.dataset.title = x.title || "";
         row.dataset.done = String(done);
         row.dataset.new = String(!!isNew(x));
@@ -338,4 +463,33 @@
   }
   document.addEventListener("DOMContentLoaded", maybeScroll, { once: true });
   window.addEventListener("hashchange", maybeScroll);
+})();
+
+/* ---- prerequisite gate (preview): pull in js/lesson-prereq.js only when the page was
+   opened with ?prereq=1, or for the admin account. Auth finishes after this file runs,
+   so keep checking for a little while instead of only once. Nothing here changes what a
+   student sees until the file is loaded and Kareem says "انشر". */
+(function () {
+  "use strict";
+  if (!/course\.html$/.test(location.pathname)) return;
+  var done = false, tries = 0;
+  function admin() {
+    try { if (typeof isAdmin !== "undefined" && isAdmin === true) return true; } catch (e) {}
+    var P = window.EnglirisePerm;
+    try { return !!(P && P.isAdmin && P.isAdmin()); } catch (e) { return false; }
+  }
+  function tick() {
+    if (done) return;
+    if (new URLSearchParams(location.search).get("prereq") === "1" || admin()) {
+      done = true;
+      var s = document.createElement("script");
+      s.src = "js/lesson-prereq.js";
+      s.defer = true;
+      document.head.appendChild(s);
+      return;
+    }
+    if (++tries > 40) return;
+    setTimeout(tick, 500);
+  }
+  tick();
 })();
