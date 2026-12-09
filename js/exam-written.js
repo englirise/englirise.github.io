@@ -187,6 +187,15 @@
     window.__examWrittenObs = obs;
   }
 
+  /* Signing out cleared the session but left this card on screen until a reload, so on a
+     shared phone the next student could see the teacher's grading tools. Clear it as soon
+     as the session disappears. */
+  setInterval(function () {
+    if (session()) return;
+    var stale = document.getElementById(BLOCK_ID);
+    if (stale && stale.childNodes.length) { stale.textContent = ""; state.done = false; }
+  }, 1200);
+
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
   // The exams pane fills in after sign-in; try again a few times as it appears.
