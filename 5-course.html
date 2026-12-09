@@ -1,0 +1,2111 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050C14">
+<script>try{var _th=localStorage.getItem('theme');if(_th==='light'||_th==='dark')document.documentElement.setAttribute('data-theme',_th);}catch(e){}</script>
+<title>كورساتي | Englirise</title>
+<meta name="description" content="بوابة Englirise للطلاب لمتابعة الكورسات والدروس والخطة الأسبوعية والامتحانات بعد تسجيل الدخول.">
+<link rel="preconnect" href="https://muylazfwejossqxfxgis.supabase.co" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap">
+<noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet"></noscript>
+<style>
+:root{
+  --bg:#050C14; --surface:#0C1826; --line:#1B2D42;
+  --text:#E8EEF5; --muted:#8FA3B8; --accent:#F2B84B;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#F1F7FA; --surface:#FFFFFF; --line:#CFE0EA;
+  --text:#0B1A28; --muted:#496075; --accent:#0A93A6;
+  color-scheme:light;
+}
+:root[data-theme="light"] .prog-bar{background:#D7E5EE}
+:root[data-theme="light"] .pair-cover{background:linear-gradient(135deg,#BEE3EE,#EAF4F9)}
+:root[data-theme="light"] .pair-units{color:#0B1A28}
+
+.gr-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 14px}
+.gr-stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 8px;text-align:center}
+.gr-stat b{display:block;font-size:1.5rem;color:var(--accent)}
+.gr-stat span{font-size:.82rem;color:var(--muted)}
+.gr-rank{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 14px;text-align:center}
+.gr-rank b{font-size:1.4rem;color:var(--accent)}
+.rank-gap{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;background:linear-gradient(180deg,rgba(18,200,220,.12),rgba(12,27,42,.6));border:1px solid rgba(94,224,245,.3);border-radius:14px;padding:14px 16px;margin:0 0 14px}
+.rank-gap b{color:#5EE0F5;font-size:1.05rem}
+.rank-gap span{color:var(--muted);font-size:.9rem}
+.rank-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.rank-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.rank-n{min-width:2em;text-align:center;font-weight:700;color:#5EE0F5;font-size:.9rem}
+.rank-row strong{flex:1 1 auto;font-weight:600}
+.rank-pts{color:var(--muted);font-size:.85rem;white-space:nowrap}
+.exam-actions{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 0}
+.exam-actions .btn{flex:1 1 180px}
+
+.gr-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.gr-row small{display:block;color:var(--muted)}
+.gr-chip{font-size:.8rem;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.gr-chip.ok{background:rgba(52,199,89,.15);color:#2fb457}.gr-chip.no{background:rgba(255,95,95,.15);color:#e5484d}
+.gr-help{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:16px 0 0;padding:12px 14px;border:1px dashed var(--line);border-radius:14px}
+.gr-help a{white-space:nowrap}
+@media(max-width:520px){.gr-stat b{font-size:1.25rem}}
+
+.sk-grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:760px){.sk-grid{grid-template-columns:1fr 1fr}}
+.sk-tile{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px}
+.sk-head{display:flex;align-items:center;gap:12px;margin:0 0 10px}
+.sk-head b{display:block;font-size:1.1rem}
+.sk-head small{color:var(--muted)}
+.sk-ico{font-size:1.7rem;width:46px;height:46px;display:grid;place-items:center;border-radius:14px;background:rgba(244,184,77,.14)}
+#app .sk-entry{margin-top:18px;padding:16px 16px;border:1px solid rgba(244,184,77,.45);border-inline-start:3px solid #F4B84D;border-radius:16px;background:linear-gradient(90deg,rgba(244,184,77,.13),rgba(244,184,77,.02));align-items:center;gap:14px;border-bottom:1px solid rgba(244,184,77,.45)}
+#app .sk-entry .sk-ico{flex:0 0 auto;font-size:1.5rem}
+#app .sk-entry .t{font-weight:800;font-size:16.5px}
+#app .sk-entry .d{color:var(--muted);font-size:13.5px;line-height:1.6}
+#app .sk-entry:hover{border-color:#F4B84D;background:linear-gradient(90deg,rgba(244,184,77,.2),rgba(244,184,77,.04))}
+
+.ctabs{position:sticky;top:0;z-index:20;display:flex;gap:4px;overflow-x:auto;background:var(--bg);border-bottom:1px solid var(--line);margin:14px -4px 16px;padding:0 4px;scrollbar-width:none}
+.ctabs::-webkit-scrollbar{display:none}
+.ctab{flex:none;padding:12px 14px;font:inherit;font-size:.95rem;color:var(--muted);background:none;border:0;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+.ctab[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent);font-weight:700}
+.cpane[hidden]{display:none}
+.cpane>*{margin-inline:0}
+.pane-empty{color:var(--muted);padding:24px 0;text-align:center}
+.pane-empty[hidden]{display:none}
+.cont-btn{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 14px;padding:12px 16px;border-radius:12px;background:var(--accent);color:#221a06;font-weight:700;text-decoration:none}
+.cpane .ach-card,.cpane .exam-area,.cpane .weekly-plan{max-width:none}
+/* polish for hub widgets inside course tabs */
+.cpane .my-courses,.cpane .ach-card,.cpane .exam-area,.cpane .weekly-plan{display:grid;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 14px;box-shadow:none}
+.cpane .my-courses[hidden],.cpane .ach-card[hidden],.cpane .exam-area[hidden],.cpane .weekly-plan[hidden]{display:none}
+.cpane .exam-area .exam-area{background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 0 0;margin:6px 0 0}
+.cpane .my-courses>h4,.cpane .ach-card>h5,.cpane .exam-area>h4,.cpane .exam-area>h5,.cpane .weekly-plan h4{margin:0;font-size:1.05rem;font-weight:700;color:var(--text);line-height:1.5}
+.cpane p,.cpane .exam-muted{margin:0;font-size:.9rem;line-height:1.7;color:var(--muted)}
+.cpane label{display:flex;gap:8px;align-items:center;font-size:.92rem;color:var(--text)}
+.cpane input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px;flex:none}
+.cpane input:not([type=checkbox]):not([type=radio]):not([type=range]),.cpane select,.cpane textarea{width:100%;min-height:44px;margin:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font:inherit}
+.cpane textarea{min-height:96px;resize:vertical}
+.cpane .btn,.cpane button.btn{transform:none;display:inline-flex;align-items:center;justify-content:center;justify-self:start;min-height:42px;padding:10px 20px;border:0;border-radius:10px;background:var(--accent);color:var(--bg);font:inherit;font-size:.95rem;font-weight:700;box-shadow:none;cursor:pointer}
+.cpane .btn>span{transform:none!important;display:inline}
+.cpane .btn-outline{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.cpane *:has(>[data-av]){display:flex;flex-wrap:wrap;gap:8px}
+.cpane .ach-badges{display:flex;flex-wrap:wrap;gap:8px}
+.cpane .ach-badges>*{padding:6px 12px;border:1px solid var(--line);border-radius:99px;background:var(--bg);font-size:.85rem}
+.cpane [data-av]{width:auto!important;min-width:44px;min-height:44px!important;padding:6px 10px!important;font-size:1.3rem!important;background:var(--bg)!important;color:var(--text)!important;border:1px solid var(--line)!important}
+.cpane [data-av][style*="outline"],.cpane [data-av].on{border-color:var(--accent)!important}
+@media(max-width:520px){.cpane .btn,.cpane button.btn{width:100%;justify-self:stretch}}
+.themebtn{background:none;border:1px solid var(--line);border-radius:8px;color:var(--text);font:inherit;font-size:.95rem;cursor:pointer;padding:4px 10px}
+.new-badge{display:inline-block;background:var(--accent);color:#221a06;font-size:.72rem;font-weight:700;border-radius:99px;padding:0 8px;margin-inline-start:8px;vertical-align:middle}
+.resume-note{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:0 0 16px;font-size:.95rem}
+.vocab{margin:0 0 24px}
+.vocab details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.vocab summary{cursor:pointer;font-weight:700;font-size:1.05rem}
+.vocab-filters{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.chip{border:1px solid var(--line);background:none;color:var(--muted);border-radius:99px;padding:4px 12px;font:inherit;font-size:.88rem;cursor:pointer}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#221a06;font-weight:700}
+.vocab-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
+.fcard{perspective:600px;cursor:pointer}
+.fcard .in{position:relative;transition:transform .4s;transform-style:preserve-3d;min-height:96px}
+.fcard.flip .in{transform:rotateY(180deg)}
+.fcard .face{position:absolute;inset:0;backface-visibility:hidden;background:var(--bg);border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;text-align:center;font-weight:700}
+.fcard .face.back{transform:rotateY(180deg);font-weight:500;font-size:.9rem}
+.fcard .ex{color:var(--muted);font-size:.8rem;font-weight:400;margin-top:4px}
+.fcard.known .face{border-color:#4ade80;opacity:.75}
+.know-btn{margin-top:6px;font-size:.78rem;background:none;border:1px solid var(--line);color:var(--muted);border-radius:99px;padding:2px 10px;cursor:pointer;font:inherit}
+.quiz{margin:0 0 24px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+.quiz h2,.qa h2{font-size:1.1rem;margin:0 0 12px}
+.quiz .q{border-top:1px solid var(--line);padding:12px 0}
+.quiz .q p{margin:0 0 8px;font-weight:700}
+.quiz label{display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:8px;cursor:pointer}
+.quiz label:hover{background:var(--bg)}
+.best{color:var(--muted);font-size:.9rem;margin:0 0 8px}
+.quiz .result{font-weight:700;color:var(--accent);margin:12px 0 0}
+.qa{margin:0 0 24px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+.qa input{width:100%;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;padding:10px;margin-bottom:8px}.sumtext{white-space:pre-wrap;line-height:1.8}.qa textarea{width:100%;min-height:70px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;padding:10px;resize:vertical;margin-bottom:8px}
+.qa-item{border-top:1px solid var(--line);padding:10px 0}
+.qa-item .qtext{margin:0;font-weight:600}
+.qa-item .ans{color:#4ade80;font-size:.95rem;margin:4px 0 0}
+.qa-item .waiting{color:var(--muted);font-size:.9rem;margin:4px 0 0}
+.mistakes{margin:0 0 24px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+.mistakes h2,.voice h2{font-size:1.1rem;margin:0 0 12px}
+.mistake-item{border-top:1px solid var(--line);padding:10px 0}
+.mistake-item .qtext{margin:0;font-weight:600}
+.mistake-item .yours{color:#f87171;font-size:.92rem;margin:4px 0 0}
+.mistake-item .right{color:#4ade80;font-size:.92rem;margin:4px 0 0}
+.review-btn{margin-top:6px;font-size:.78rem;background:none;border:1px solid var(--line);color:var(--muted);border-radius:99px;padding:2px 10px;cursor:pointer;font:inherit}
+.voice{margin:0 0 24px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+.voice-prompt{display:grid;gap:6px;margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.voice-prompt-label{color:var(--accent);font-size:.82rem;font-weight:700}
+.voice-prompt-question{margin:0;text-align:left;direction:ltr;font-size:1rem;line-height:1.6}
+.voice-prompt-meaning,.voice-prompt-starter{margin:0;color:var(--muted);font-size:.86rem;line-height:1.6}
+.voice-prompt-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.voice-prompt-listen{min-height:42px;padding:7px 14px;border:1px solid var(--accent);border-radius:99px;background:transparent;color:var(--accent);font:inherit;font-weight:700;cursor:pointer}
+.voice-prompt-status{color:var(--muted);font-size:.84rem}
+.rec-btn{border:1px solid var(--accent);background:var(--accent);color:#221a06;border-radius:99px;padding:8px 18px;font:inherit;font-weight:700;cursor:pointer}
+.rec-btn.stop{background:transparent;color:#f87171;border-color:#f87171}
+.voice-privacy{margin:6px 0 10px;color:var(--muted);font-size:.88rem;line-height:1.65}
+.voice-actions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.voice-actions .rec-btn{min-height:44px}
+.voice-preview-audio{display:block;width:100%;margin:8px 0}
+.voice-actions button[hidden],.voice-preview-audio[hidden]{display:none!important}
+.voice-item{border-top:1px solid var(--line);padding:10px 0}
+.voice-item audio{width:100%;margin-top:6px}
+.voice-item .fb{color:#4ade80;font-size:.95rem;margin:4px 0 0}
+.voice-item .waiting{color:var(--muted);font-size:.9rem;margin:4px 0 0}
+.cert-btn{display:inline-block;margin:0 0 20px;padding:10px 18px;border-radius:99px;border:1px solid var(--accent);background:transparent;color:var(--accent);font:inherit;font-weight:700;cursor:pointer}
+.cert-btn:disabled{opacity:.55;border-style:dashed;cursor:default}
+.review-card .rev-note{color:var(--muted);font-size:.88rem;margin:0 0 12px;line-height:1.6}
+.rev-start{display:inline-block;padding:10px 18px;border-radius:99px;border:1px solid var(--accent);background:transparent;color:var(--accent);font:inherit;font-weight:700;cursor:pointer}
+.rev-count{font-weight:700;color:var(--accent)}
+.rev-q{margin:0 0 10px;font-weight:600}
+.rev-opt{display:block;width:100%;text-align:start;margin:6px 0;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:inherit;font:inherit;cursor:pointer}
+.rev-opt:disabled{cursor:default}
+.rev-opt.ok{border-color:#4ade80;color:#4ade80}
+.rev-opt.bad{border-color:#f87171;color:#f87171}
+.rev-next{display:inline-block;margin-top:8px;padding:8px 16px;border-radius:99px;border:1px solid var(--line);background:none;color:inherit;font:inherit;cursor:pointer}
+.rev-prog{color:var(--muted);font-size:.8rem;margin:0 0 8px}
+.smart-box{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+.smart-opt{display:block;width:100%;text-align:start;margin-bottom:6px}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:"IBM Plex Sans Arabic",Tahoma,Arial,sans-serif; line-height:1.8;
+  padding:env(safe-area-inset-top,0px) 16px env(safe-area-inset-bottom,0px);
+}
+a{color:inherit}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+header{max-width:720px;margin:0 auto;padding:18px 0;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}
+.brand{font-weight:700;text-decoration:none;font-size:1.1rem}
+.brand span{color:var(--accent)}
+.home{color:var(--muted);text-decoration:none;font-size:.95rem}
+main{max-width:720px;margin:0 auto;padding:28px 0 64px}
+h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
+.sub{color:var(--muted);margin:0 0 28px}
+.back{display:inline-block;color:var(--accent);text-decoration:none;margin-bottom:10px;font-size:.95rem}
+.row{display:flex;gap:16px;align-items:baseline;padding:18px 4px;border-bottom:1px solid var(--line);text-decoration:none}
+.row:hover .t{color:var(--accent)}
+.row .n{color:var(--accent);font-weight:700;min-width:1.6em}
+.row .t{font-weight:500;font-size:1.1rem}
+.row.locked{opacity:.62}.row.locked .t{font-weight:400}.lock{margin-inline-start:auto;font-size:.95rem}
+.gate{background:var(--surface);border:1px solid var(--line);border-inline-start:4px solid var(--accent);border-radius:12px;padding:14px 16px;margin:0 0 14px}
+.gate h3{margin:0 0 6px;font-size:1.05rem}.gate p{margin:0 0 10px;color:var(--muted);line-height:1.7}.gate .gate-btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:10px;background:var(--accent);color:#0C1826;font-weight:700;border:0;font:inherit;font-weight:700;cursor:pointer;text-decoration:none}
+.gate .gate-btn[hidden]{display:none}.gate.ok{border-inline-start-color:#4ade80}.gate.ok p{margin:0}
+.vt-q{border:1px solid var(--line);border-radius:10px;margin:0 0 10px;padding:10px 12px}.vt-q legend{font-weight:700;padding:0 6px;direction:ltr}.vt-q label{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+.vt-out{font-weight:700;margin:10px 0 0}
+@media(max-width:520px){.gate .gate-btn{width:100%;justify-content:center}}
+.row .d{color:var(--muted);font-size:.95rem;display:block}
+.vtools{margin:0 0 16px}.vt-row,.vt-ch{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.vt-l{font-size:.9rem;opacity:.8}.vt-b{background:var(--card,#12202f);color:inherit;border:1px solid #2a4058;border-radius:8px;padding:6px 10px;cursor:pointer;font:inherit}body.quiet header,body.quiet footer,body.quiet #app>*:not(h1):not(.video):not(.body):not(.vtools){display:none!important}body.quiet #app>.vtools .vt-ch,body.quiet #app>.vtools .vt-row .vt-b:not(.vt-keep){display:none}body.quiet #app>.vtools{display:block!important}
+.video{width:100%;aspect-ratio:16/9;border:0;border-radius:10px;background:#000;margin:8px 0 24px}
+.body p{margin:0 0 1em;max-width:62ch}
+.files{margin-top:32px;border-top:1px solid var(--line);padding-top:18px}
+.files h2{font-size:1.05rem;margin:0 0 8px}
+.file{display:block;padding:12px 0;color:var(--accent);text-decoration:none;border-bottom:1px solid var(--line)}
+.msg{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px}
+.pair-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:8px}
+.pair-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.pair-cover{position:relative;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#12395e,#0C1826)}
+.pair-units{font-size:1.5rem;font-weight:700}
+.pair-ribbon{position:absolute;top:10px;inset-inline-start:10px;background:var(--accent);color:#221a06;font-weight:700;font-size:.75rem;padding:1px 9px;border-radius:6px}
+.pair-body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px;flex:1}
+.pair-title{font-weight:700}
+.pair-names{list-style:none;margin:4px 0 2px;padding:0;display:flex;flex-direction:column;gap:3px}
+.pair-names li{direction:ltr;text-align:left;unicode-bidi:isolate;display:flex;gap:8px;align-items:baseline;font-weight:600;font-size:1rem;line-height:1.5}
+.pair-names b{color:var(--accent);font-weight:700;min-width:1.1em}
+.pair-soon{margin:8px 0 0;padding:8px 10px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:.9rem;text-align:center}
+.pair-meta{color:var(--muted);font-size:.85rem}
+.pair-list{margin-top:6px;border-top:1px solid var(--line)}
+.pair-list .row{padding:10px 2px}
+.pair-list .row .t{font-size:1rem}
+.course-search,.course-filter{width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);font:inherit}
+.lesson-filters{display:grid;grid-template-columns:minmax(0,2fr) minmax(150px,1fr);gap:10px;margin:0 0 14px}
+.course-list .row[hidden],.pair-card[hidden],.pair-list .row[hidden]{display:none}
+.quiz fieldset.q{min-width:0;margin:0;border:0;border-top:1px solid var(--line);padding:12px 0}
+.quiz legend{max-width:100%;padding:0 0 8px;font-weight:700}
+.quiz input[type=radio]{width:18px;height:18px;accent-color:var(--accent);flex:none}
+@media(max-width:520px){body{padding-inline:12px}main{padding-top:18px}h1{font-size:1.55rem}.pair-cards{grid-template-columns:1fr;gap:10px}.pair-cover{aspect-ratio:16/7}.lesson-filters{grid-template-columns:1fr}.ctab{padding:11px 12px}.done-btn{min-height:48px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+.prog{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 20px}
+.prog-top{display:flex;justify-content:space-between;font-size:.95rem;margin-bottom:8px}
+.prog-top b{color:var(--accent)}
+.prog-bar{height:10px;background:#12253a;border-radius:99px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,#22b8cf,var(--accent));border-radius:99px;transition:width .4s}
+.tick{margin-inline-start:auto;color:#4ade80;font-weight:700}
+.done-btn{display:block;width:100%;margin:8px 0 20px;padding:14px;border-radius:12px;border:1px solid var(--accent);background:var(--accent);color:#221a06;font:inherit;font-weight:700;font-size:1.05rem;cursor:pointer}
+.done-btn.on{background:transparent;color:#4ade80;border-color:#4ade80}
+.done-btn:disabled{opacity:.6}
+.msg a{color:var(--accent)}
+.empty{color:var(--muted);padding:24px 0}
+
+/* polish 2026-12-05: instant paint, readable widget buttons, sticky tab separation */
+.course-list.is-skeleton{pointer-events:none}
+.course-list.is-skeleton .skel-row{border-bottom:1px solid var(--line);padding:18px 4px}
+.skel-bar{display:block;height:16px;width:62%;border-radius:8px;background:linear-gradient(90deg,var(--line),rgba(255,255,255,.08),var(--line));background-size:200% 100%;animation:skelPulse 1.3s ease-in-out infinite}
+@keyframes skelPulse{0%{background-position:0 0}100%{background-position:-200% 0}}
+.courses-extra:empty{display:none}
+.ctabs{box-shadow:0 10px 18px -12px rgba(0,0,0,.9)}
+.prog,.cont-btn,.pair-cards{scroll-margin-top:64px}
+#app .btn{background:var(--accent);color:#08131d;border-radius:10px;transform:none;padding:10px 20px;font-weight:700;box-shadow:none;text-align:center}
+#app .btn>span{transform:none}
+#app .btn:hover{filter:brightness(1.05);transform:none}
+#app .btn-outline{background:transparent;color:var(--accent);border:1px solid var(--accent);box-shadow:none}
+</style>
+<link rel="stylesheet" href="lesson-layout-v2.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="index.html">Engli<span>rise</span></a>
+  <div style="display:flex;gap:10px;align-items:center">
+    <button class="themebtn" id="tb" type="button" aria-label="تفعيل الوضع الفاتح" title="الوضع الفاتح">◐</button>
+    <a class="home" href="index.html">الرئيسية</a>
+  </div>
+</header>
+<main id="app" aria-live="polite">جاري التحميل…</main>
+<!-- exam student-preview dialog: outside #hub-host so it is never inside a display:none subtree -->
+<dialog id="exam-preview-dialog" class="exam-preview-dialog" aria-labelledby="exam-preview-title">
+  <div class="exam-preview-shell">
+    <div class="exam-preview-heading"><div><span class="eyebrow">STUDENT VIEW</span><h2 id="exam-preview-title">معاينة الطالب</h2><p id="exam-preview-note" class="exam-muted">هذه معاينة فقط؛ لن تُحفظ الإجابات ولن تظهر مفاتيح الإجابة.</p></div><button id="exam-preview-close" class="exam-preview-close" type="button" aria-label="إغلاق المعاينة">×</button></div>
+    <div id="exam-preview-body" class="exam-preview-body"></div>
+  </div>
+</dialog>
+<div id="hub-host" hidden>
+<section id="student-hub" class="student-hub">
+  <div class="wrap">
+    <div class="hub-heading">
+      <span class="eyebrow">ENGLIRISE LEARNING PLATFORM</span>
+      <h2>بوابة الطالب</h2>
+    </div>
+    <div class="auth-panel" id="student-auth">
+      <div class="auth-copy">
+        <span class="eyebrow">STUDENT AREA</span>
+        <h3>منطقة دخول الطالب</h3>
+        <p>أنشئ حسابك أو سجّل دخولك لمتابعة ملفك الدراسي.</p>
+      </div>
+      <div class="auth-box">
+        <div class="auth-tabs" role="tablist" aria-label="Student access">
+          <button type="button" class="auth-tab active" id="show-login" role="tab" aria-selected="true">تسجيل الدخول</button>
+          <button type="button" class="auth-tab" id="show-signup" role="tab" aria-selected="false">حساب جديد</button>
+        </div>
+        <form id="login-form" class="auth-form">
+          <label for="login-phone">رقم الموبايل</label> <input id="login-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" required placeholder="01xxxxxxxxx">
+          <label for="login-password">كلمة المرور</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" minlength="8" required placeholder="8 أحرف على الأقل">
+          <button class="btn auth-submit" type="submit"><span>دخول</span></button>
+          <button class="text-action" id="forgot-password" type="button">نسيت كلمة المرور؟</button>
+        </form>
+        <form id="signup-form" class="auth-form" hidden>
+          <div class="prog" aria-hidden="true"><i id="prog-bar"></i></div><p class="step-note" id="step-note">الخطوة 1 من 2</p><div id="su1"><label for="signup-name">الاسم بالكامل</label>
+          <input id="signup-name" name="full_name" type="text" autocomplete="name" maxlength="80" required placeholder="اسم الطالب">
+          <label for="signup-grade">الصف الدراسي</label>
+          <select id="signup-grade" name="grade" required>
+            <option value="">اختر الصف</option>
+            <option value="grade10">أولى ثانوي</option>
+            <option value="grade11">تانية ثانوي</option>
+            <option value="grade12">تالتة ثانوي</option>
+          </select>
+          <button class="btn" type="button" id="su-next"><span>التالي</span></button></div><div id="su2" hidden><label for="signup-phone">رقم الموبايل</label> <input id="signup-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" required placeholder="01xxxxxxxxx">
+          <label for="signup-type">بتذاكر إزاي؟ (اختياري)</label>
+          <select id="signup-type" name="student_type"><option value="">مش مهم</option><option value="center">بحضر في السنتر</option><option value="online">أونلاين</option></select>
+          <label for="signup-parent">رقم ولي الأمر (اختياري)</label>
+          <input id="signup-parent" name="parent_phone" type="tel" inputmode="numeric" autocomplete="off" placeholder="01xxxxxxxxx">
+          <label for="signup-password">كلمة المرور</label>
+          <input id="signup-password" name="password" type="password" autocomplete="new-password" minlength="8" required placeholder="8 أحرف على الأقل">
+          <button class="btn btn-outline" type="button" id="su-back"><span>رجوع</span></button> <button class="btn auth-submit" type="submit"><span>إنشاء الحساب</span></button></div>
+        </form>
+        <form id="recovery-form" class="auth-form" hidden>
+          <label for="recovery-password">كلمة المرور الجديدة</label>
+          <input id="recovery-password" name="password" type="password" autocomplete="new-password" minlength="8" required placeholder="8 أحرف على الأقل">
+          <button class="btn auth-submit" type="submit"><span>حفظ كلمة المرور</span></button>
+        </form>
+        <p class="auth-message" id="auth-message" role="status" aria-live="polite"></p>
+      </div>
+      <div class="student-dashboard" id="student-dashboard" hidden>
+        <div>
+          <span class="eyebrow">MY LEARNING SPACE</span>
+          <h3 id="student-welcome">أهلًا بك</h3>
+          <p id="student-details">حسابك جاهز.</p>
+        </div>
+        <button class="btn" id="signout-button" type="button"><span>تسجيل الخروج</span></button>
+      </div>
+      <div class="my-courses" id="my-courses" hidden>
+        <h4>كورساتي</h4>
+        <div class="overall" id="overall" hidden></div>
+        <div class="ach-card" id="ach-card" hidden>
+          <div class="ach-streak"><span id="ach-streak-num">0</span> <span>يوم متتالي مذاكرة</span></div>
+          <p class="exam-muted" id="ach-streak-note"></p>
+          <div class="ach-cal" id="ach-cal" aria-hidden="true"></div>
+          <div class="ach-badges" id="ach-badges"></div>
+        </div>
+        <div class="lesson-player" id="lesson-player" hidden></div>
+        <button class="btn" id="lesson-done" type="button" hidden><span></span></button>
+        <div class="ach-card" id="placement-card" hidden>
+          <h5>اختبار تحديد المستوى 🎯</h5>
+          <p class="exam-muted" id="placement-note">جاوب على شوية أسئلة سريعة ونعرف أنسب مستوى تبدأ منه.</p>
+          <button class="btn" type="button" id="placement-start"><span>ابدأ الاختبار</span></button>
+          <div id="placement-body"></div>
+        </div>
+        <div class="ach-card" id="daily-card" hidden>
+          <h5>تحدي النهاردة ⚡</h5>
+          <div id="daily-body"><p class="exam-muted">جارٍ التحميل...</p></div>
+        </div>
+        <div class="exam-area top-board" id="class-board" hidden>
+          <h5>لوحة شرف الصف 🏆</h5>
+          <ol id="class-board-list" class="top-board-list"></ol>
+          <label class="top-board-opt"><input type="checkbox" id="class-board-optin"> <span>ظهّر اسمي في لوحة الشرف</span></label>
+        </div>
+        <div class="ach-card" id="assign-card" hidden>
+          <h5>الواجبات 📝</h5>
+          <div id="assign-body"></div>
+        </div>
+        <div class="ach-card" id="live-card" hidden>
+          <h5>الحصص اللايف 📡</h5>
+          <p class="exam-muted" id="live-countdown"></p>
+          <div id="live-body"></div>
+        </div>
+        <div class="ach-card" id="course-groups-card" hidden>
+          <h5>مجموعات الكورسات</h5>
+          <p class="exam-muted">احجز مكانك في مجموعة الكورس. الحجز لا يتضمن دفعًا إلكترونيًا، ويلزم أن يكون الكورس متاحًا لحسابك.</p>
+          <div id="course-groups-body"></div>
+        </div>
+        <div id="courses-list"></div>
+        <section class="weekly-plan" id="weekly-plan" aria-labelledby="weekly-plan-title" hidden>
+          <div class="weekly-plan-heading">
+            <span class="weekly-plan-icon" aria-hidden="true">✓</span>
+            <div class="weekly-plan-heading-copy">
+              <h4 id="weekly-plan-title">خطتك الأسبوعية</h4>
+              <p class="weekly-plan-note" id="weekly-plan-note">تابع دروس الأسبوع وابدأ بالمهام المتأخرة أولًا.</p>
+            </div>
+          </div>
+          <div class="weekly-continue" id="weekly-continue" hidden>
+            <span class="weekly-continue-icon" aria-hidden="true">▶</span>
+            <div class="weekly-continue-copy" role="status" aria-live="polite" aria-atomic="true">
+              <strong>كمّل من هنا</strong>
+              <p id="weekly-continue-note"></p>
+              <p class="weekly-continue-lesson">درسك الجاي: <b id="weekly-continue-lesson"></b></p>
+            </div>
+            <button class="btn btn-outline weekly-continue-action" id="weekly-continue-action" type="button"><span>افتح الدرس</span></button>
+          </div>
+          <label class="weekly-haptics-option" id="weekly-haptics-option" hidden>
+            <input id="weekly-haptics-toggle" type="checkbox">
+            <span>اهتزاز عند إكمال المتأخرات</span>
+          </label>
+          <label class="weekly-haptics-option" id="weekly-daily-reminder-option" hidden>
+            <input id="weekly-daily-reminder-toggle" type="checkbox">
+            <span>تذكير يومي بالدروس المتأخرة</span>
+          </label>
+          <p class="weekly-daily-reminder-note" id="weekly-daily-reminder-note" hidden>يظهر إشعار مرة واحدة يوميًا عند فتح المنصة إذا كانت لديك دروس متأخرة، ولا يعمل أثناء إغلاقها.</p>
+          <div class="weekly-overdue-reminder" id="weekly-overdue-reminder" hidden>
+            <span class="weekly-overdue-icon" aria-hidden="true">!</span>
+            <div class="weekly-overdue-copy" role="status" aria-live="polite" aria-atomic="true">
+              <strong>عندك دروس متأخرة</strong>
+              <p><span class="weekly-overdue-count" id="weekly-overdue-count">0</span> دروس متأخرة في خطتك</p>
+              <p>ابدأ بالأقدم، وسيختفي التنبيه بعد إتمامها.</p>
+            </div>
+            <button class="btn btn-outline weekly-overdue-action" id="weekly-overdue-action" type="button"><span>ابدأ بأقدم درس</span></button>
+          </div>
+          <div class="weekly-overdue-celebration" id="weekly-overdue-celebration" hidden role="status" aria-live="polite" aria-atomic="true">
+            <span class="weekly-celebration-icon" aria-hidden="true">✓</span>
+            <strong>أحسنت! أنهيت كل الدروس المتأخرة.</strong>
+            <span class="weekly-celebration-spark" aria-hidden="true">✦ ✧</span>
+            <span class="weekly-confetti-layer" id="weekly-overdue-confetti" aria-hidden="true"></span>
+          </div>
+          <div class="weekly-progress">
+            <div class="weekly-progress-meta"><span>إنجاز الخطة حتى الآن</span><strong id="weekly-progress-value">0%</strong></div>
+            <div class="weekly-progress-track" id="weekly-progress-track" role="progressbar" aria-label="إنجاز الخطة الأسبوعية" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="weekly-progress-fill"></span></div>
+          </div>
+          <div id="weekly-plan-summary" class="weekly-summary"></div>
+          <div id="weekly-plan-list" class="weekly-group"></div>
+        </section>
+        <section class="exam-area" id="student-exams" aria-labelledby="student-exams-title" hidden>
+          <h4 id="student-exams-title">امتحانات صفك</h4>
+          <p class="exam-muted" id="exam-list-note">اختر امتحانًا منشورًا لصفك وابدأ الحل.</p>
+          <label class="exam-notification-option"><input id="exam-notification-toggle" type="checkbox"> <span>نبّهني عند فتح امتحان قادم</span></label>
+          <p id="exam-notification-note" class="exam-muted exam-notification-note">يعمل التنبيه عند فتح المنصة فقط؛ لا ترسل المنصة إشعارات أثناء إغلاقها.</p>
+          <div class="exam-grid" id="exam-list"></div>
+          <div id="exam-player" hidden></div>
+          <div class="exam-area" id="exam-results" hidden>
+            <h5 id="exam-results-title">نتايجي</h5>
+            <div id="exam-results-list" class="exam-grid"></div>
+            <section id="student-exam-insights" class="student-exam-insights" hidden aria-live="polite"></section>
+          </div>
+          <div class="exam-area top-board" id="top-board" hidden>
+            <h5>أوائل الأسبوع</h5>
+            <p class="exam-muted">أعلى 5 في صفك آخر 7 أيام (الاسم الأول والنسبة فقط).</p>
+            <ol id="top-board-list" class="top-board-list"></ol>
+            <label class="top-board-opt"><input type="checkbox" id="top-board-optout"> <span>لا تُظهر اسمي في اللوحة</span></label>
+          </div>
+        </section>
+      </div>
+      <div class="my-courses admin-panel" id="admin-panel" hidden>
+        <h4>لوحة المدير</h4>
+        <form id="course-form" class="adm-form"><b>إضافة كورس</b>
+          <select name="grade" required><option value="">الصف</option><option value="grade10">أولى ثانوي</option><option value="grade11">تانية ثانوي</option><option value="grade12">تالتة ثانوي</option><option value="skills">مهارات اللغة (مسار مستقل)</option></select>
+          <select name="skill"><option value="">المهارة (لمسار المهارات فقط)</option><option value="listening">استماع</option><option value="reading">قراءة</option><option value="writing">كتابة</option><option value="speaking">محادثة</option></select>
+          <input name="title" required maxlength="120" placeholder="اسم الكورس">
+          <input name="description" maxlength="300" placeholder="وصف قصير (اختياري)">
+          <label class="chk"><input type="checkbox" name="published" checked> نشر الكورس للطلاب</label>
+          <button class="btn" type="submit"><span>إضافة الكورس</span></button></form>
+        <form id="lesson-form" class="adm-form"><b>إضافة درس</b>
+          <select name="course_id" id="adm-course-select" required></select>
+          <input name="title" required maxlength="120" placeholder="اسم الدرس">
+          <select name="unit"><option value="">الوحدة (اختياري)</option><option value="1">الوحدة 1</option><option value="2">الوحدة 2</option><option value="3">الوحدة 3</option><option value="4">الوحدة 4</option><option value="5">الوحدة 5</option><option value="6">الوحدة 6</option></select>
+          <input name="description" maxlength="200" placeholder="وصف الدرس في سطر واحد (اختياري)">
+          <input name="youtube_url" type="url" placeholder="رابط فيديو يوتيوب (Unlisted) - اتركه فاضي لو لسه مفيش فيديو">
+          <label class="chk"><input type="checkbox" name="is_free"> درس مجاني (يظهر لأي زائر بدون تسجيل)</label>
+          <label class="chk"><input type="checkbox" name="published" checked> نشر الدرس للطلاب</label>
+          <button class="btn" type="submit"><span>إضافة الدرس</span></button></form>
+        <section class="exam-admin-area" aria-labelledby="exam-manager-title">
+          <header class="exam-admin-heading">
+            <div>
+              <span class="eyebrow">EXAM STUDIO</span>
+              <h5 id="exam-manager-title">مركز الامتحانات</h5>
+              <p>أنشئ امتحانًا، أضف الأسئلة ومفاتيح الإجابة، ثم انشره لطلاب الصف.</p>
+            </div>
+            <span class="exam-admin-mark" aria-hidden="true">01</span>
+          </header>
+          <div class="exam-admin-grid">
+            <form id="exam-form" class="adm-form exam-form exam-create-form">
+              <b>إنشاء امتحان</b>
+              <label for="exam-grade">الصف الدراسي</label>
+              <select id="exam-grade" name="grade" required><option value="">اختر الصف</option><option value="grade10">أولى ثانوي</option><option value="grade11">تانية ثانوي</option><option value="grade12">تالتة ثانوي</option></select>
+              <label for="exam-title">عنوان الامتحان</label>
+              <input id="exam-title" name="title" required maxlength="160" placeholder="مثال: اختبار الوحدة الأولى">
+              <label for="exam-description">وصف مختصر <span>(اختياري)</span></label>
+              <textarea id="exam-description" name="description" maxlength="600" rows="3" placeholder="موضوعات الامتحان أو تعليمات للطلاب"></textarea>
+              <div class="exam-schedule-fields">
+                <label for="exam-opens-at">يفتح للطلاب (اختياري، بالتوقيت المحلي)</label>
+                <input id="exam-opens-at" name="opens_at" type="datetime-local">
+                <label for="exam-closes-at">يغلق أمام الطلاب (اختياري، بالتوقيت المحلي)</label>
+                <input id="exam-closes-at" name="closes_at" type="datetime-local">
+                <small class="exam-muted">اترك الموعد فارغًا إذا أردت إتاحة الامتحان فور نشره دون موعد إغلاق.</small>
+                <label class="chk"><input id="exam-shuffle-questions" name="shuffle_questions" type="checkbox" checked> خلط ترتيب الأسئلة لكل طالب</label>
+                <label class="chk"><input id="exam-shuffle-options" name="shuffle_options" type="checkbox" checked> خلط ترتيب الاختيارات لكل طالب</label>
+              </div>
+              <label for="exam-duration">مدة الامتحان بالدقائق <span>(اختياري — لو اتحددت، الامتحان بيتسلّم تلقائيًا لما الوقت يخلص)</span></label>
+              <input id="exam-duration" name="duration_minutes" type="number" min="1" max="600" step="1" placeholder="مثال: 30">
+              <p class="exam-muted exam-draft-note">سيُنشأ الامتحان كمسودة. انشره بعد إضافة الأسئلة ومفاتيح الإجابة.</p>
+              <button class="btn" type="submit"><span>إنشاء مسودة</span></button>
+            </form>
+            <div class="exam-library">
+              <div class="exam-library-heading">
+                <div><span class="exam-step">02</span><h5>امتحاناتك</h5></div>
+                <button id="exam-refresh" class="exam-text-button" type="button">تحديث القائمة</button>
+              </div>
+              <div id="exam-admin-list" class="exam-admin-list" aria-live="polite"></div>
+            </div>
+          </div>
+          <section class="exam-question-editor" aria-labelledby="exam-question-editor-title">
+            <div class="exam-library-heading">
+              <div><span class="exam-step">03</span><div><h5 id="exam-question-editor-title">محرر الأسئلة</h5><p class="exam-muted">اختر مسودة لإضافة الأسئلة؛ الإجابة الصحيحة لا تظهر للطلاب.</p></div></div>
+            </div>
+            <label for="adm-exam-select">الامتحان المراد تحريره</label>
+            <select id="adm-exam-select" aria-describedby="exam-editor-note" required><option value="">اختر الامتحان</option></select>
+            <p id="exam-editor-note" class="exam-editor-note" role="status" aria-live="polite">اختر امتحانًا من القائمة لعرض الأسئلة وإضافتها.</p>
+            <form id="exam-question-form" class="adm-form exam-form exam-question-form" hidden>
+              <label for="exam-question-text">نص السؤال</label>
+              <textarea id="exam-question-text" name="question" required maxlength="1200" rows="3"></textarea>
+              <div class="exam-options-heading">
+                <div><b>الاختيارات</b><span class="exam-muted"> أضف من 2 إلى 8 اختيارات.</span></div>
+                <button id="exam-add-option" class="exam-text-button" type="button">+ إضافة اختيار</button>
+              </div>
+              <div id="exam-option-fields" class="exam-option-fields"></div>
+              <label for="exam-correct-index">الإجابة الصحيحة</label>
+              <select id="exam-correct-index" name="correct_index" required><option value="">اختر الإجابة الصحيحة</option></select>
+              <label for="exam-explanation">شرح قصير للإجابة الصحيحة (اختياري، يظهر للطالب بعد التسليم لو أخطأ)</label>
+              <textarea id="exam-explanation" name="explanation" maxlength="1000" rows="2"></textarea>
+              <div class="exam-question-tags">
+                <label for="exam-question-unit">الوحدة (اختياري)</label>
+                <select id="exam-question-unit" name="unit"><option value="">بدون تحديد وحدة</option><option value="1">الوحدة 1</option><option value="2">الوحدة 2</option><option value="3">الوحدة 3</option><option value="4">الوحدة 4</option><option value="5">الوحدة 5</option><option value="6">الوحدة 6</option></select>
+                <label for="exam-question-difficulty">مستوى الصعوبة (اختياري)</label>
+                <select id="exam-question-difficulty" name="difficulty"><option value="">بدون تحديد</option><option value="easy">سهل</option><option value="medium">متوسط</option><option value="hard">صعب</option></select>
+              </div>
+              <label class="chk exam-save-to-bank"><input id="exam-save-to-bank" name="save_to_bank" type="checkbox"> احفظ السؤال في بنك الأسئلة لاستخدامه لاحقًا</label>
+              <button class="btn" type="submit"><span>حفظ السؤال</span></button>
+            </form>
+            <section class="exam-import-panel" aria-labelledby="exam-import-title">
+              <div class="exam-library-heading"><div><span class="exam-step">CSV</span><div><h6 id="exam-import-title">استيراد مجموعة أسئلة من CSV</h6><p class="exam-muted">راجع الأسئلة قبل الإضافة؛ إذا أخفق سؤال واحد فلن يُضاف أي سؤال.</p></div></div></div>
+              <p class="exam-muted exam-import-help">الأعمدة: question, option1 إلى option8، correct_index (رقم الاختيار من 1)، unit، difficulty (easy/medium/hard)، explanation. الحد الأقصى 100 سؤال في المرة الواحدة.</p>
+              <div class="exam-import-actions">
+                <input id="exam-csv-file" type="file" accept=".csv,text/csv">
+                <label class="exam-file-picker" for="exam-csv-file">اختيار ملف CSV</label>
+                <button id="exam-csv-template" class="exam-text-button" type="button">تحميل نموذج CSV</button>
+              </div>
+              <label class="chk exam-save-to-bank"><input id="exam-csv-save-to-bank" type="checkbox"> أضف نسخة من الأسئلة المستوردة إلى بنك الأسئلة</label>
+              <div id="exam-csv-preview" class="exam-csv-preview" aria-live="polite"><p class="exam-muted">اختر ملفًا لعرض معاينة الأسئلة.</p></div>
+              <button id="exam-csv-import" class="btn" type="button" disabled><span>استيراد الأسئلة المعروضة</span></button>
+            </section>
+            <div class="exam-question-bank">
+              <h6>أسئلة هذا الامتحان</h6>
+              <div id="exam-question-list" class="exam-question-list" aria-live="polite"><p class="exam-muted">ستظهر الأسئلة هنا بعد اختيار امتحان.</p></div>
+              <section class="exam-bank-library" aria-labelledby="exam-bank-title">
+                <div class="exam-library-heading"><div><span class="exam-step">QB</span><div><h6 id="exam-bank-title">بنك الأسئلة القابل لإعادة الاستخدام</h6><p class="exam-muted">يُفلتر تلقائيًا حسب صف الامتحان. كل سؤال مرفق بمفتاحه وشرحه.</p></div></div></div>
+                <div class="exam-bank-filters">
+                  <label for="exam-bank-unit">الوحدة</label>
+                  <select id="exam-bank-unit"><option value="">كل الوحدات</option><option value="1">الوحدة 1</option><option value="2">الوحدة 2</option><option value="3">الوحدة 3</option><option value="4">الوحدة 4</option><option value="5">الوحدة 5</option><option value="6">الوحدة 6</option></select>
+                  <label for="exam-bank-difficulty">الصعوبة</label>
+                  <select id="exam-bank-difficulty"><option value="">كل المستويات</option><option value="easy">سهل</option><option value="medium">متوسط</option><option value="hard">صعب</option></select>
+                  <label for="exam-bank-search">بحث في السؤال</label>
+                  <input id="exam-bank-search" type="search" maxlength="100" placeholder="اكتب كلمة للبحث">
+                </div>
+                <button id="exam-bank-refresh" class="exam-text-button" type="button">تحديث بنك الأسئلة</button>
+                <button id="exam-bank-export" class="exam-text-button" type="button">تصدير بنك الأسئلة CSV</button>
+                <div id="exam-bank-list" class="exam-question-list" aria-live="polite"><p class="exam-muted">اختر مسودة امتحان لعرض أسئلة الصف المناسب.</p></div>
+              </section>
+            </div>
+          </section>
+          <section class="exam-results-admin teacher-dashboard" aria-labelledby="teacher-dash-title">
+            <div class="exam-library-heading">
+              <div><span class="exam-step">05</span><div><h5 id="teacher-dash-title">لوحة متابعة الطلاب</h5><p class="exam-muted">تقدم الدروس ومتوسط الامتحانات ومن لم يدخل من أسبوع.</p></div></div>
+              <div class="exam-results-actions">
+                <button id="teacher-dash-refresh" class="exam-text-button" type="button">تحديث</button>
+                <button class="exam-text-button" type="button" data-dash-export="summary">تحميل ملخص الطلاب (Excel)</button>
+                <button class="exam-text-button" type="button" data-dash-export="attempts">تحميل كل محاولات الامتحانات (Excel)</button>
+              </div>
+            </div>
+            <p class="exam-muted" id="teacher-dash-export-status" aria-live="polite"></p>
+            <label for="teacher-dash-grade">الصف</label>
+            <select id="teacher-dash-grade"><option value="">كل الصفوف</option><option value="grade10">أولى ثانوي</option><option value="grade11">تانية ثانوي</option><option value="grade12">تالتة ثانوي</option></select>
+            <div id="teacher-dash-body" class="teacher-dash-body" aria-live="polite" aria-busy="false"><p class="exam-muted">جارٍ التحميل...</p></div>
+          </section>
+          <section class="exam-results-admin weekly-report" aria-labelledby="weekly-report-title">
+            <div class="exam-library-heading">
+              <div><span class="exam-step">06</span><div><h5 id="weekly-report-title">التقرير الأسبوعي للطالب</h5><p class="exam-muted">جهّز رسالة لولي الأمر وابعتها بنفسك على واتساب. مفيش حاجة بتتبعت تلقائيًا.</p></div></div>
+            </div>
+            <label for="weekly-report-student">الطالب</label>
+            <select id="weekly-report-student"><option value="">اختر الطالب</option></select>
+            <label for="weekly-report-week">الأسبوع (يبدأ السبت)</label>
+            <select id="weekly-report-week"></select>
+            <div id="weekly-report-body" class="weekly-report-body" aria-live="polite"><p class="exam-muted">اختر طالبًا.</p></div>
+          </section>
+          <section class="exam-results-admin exam-reminder" aria-labelledby="exam-reminder-title">
+            <div class="exam-library-heading">
+              <div><span class="exam-step">07</span><div><h5 id="exam-reminder-title">تذكير بالامتحان</h5><p class="exam-muted">اختر امتحانًا وهيظهرلك الطلاب اللي لسه ما سلّموه. كل رسالة بتتجهز وإنت اللي تختار الرقم وتبعت. مفيش حاجة بتتبعت تلقائيًا.</p></div></div>
+            </div>
+            <label for="exam-reminder-exam">الامتحان</label>
+            <select id="exam-reminder-exam"><option value="">اختر الامتحان</option></select>
+            <div id="exam-reminder-body" class="exam-reminder-body" aria-live="polite"><p class="exam-muted">اختر امتحانًا.</p></div>
+          </section>
+          <section class="exam-results-admin follow-up" aria-labelledby="follow-up-title">
+            <div class="exam-library-heading">
+              <div><span class="exam-step">08</span><div><h5 id="follow-up-title">طلاب محتاجين متابعة</h5><p class="exam-muted">طلاب ما نشطوش من 7 أيام، أو درجتهم نزلت، أو عندهم امتحانين+ لم يُسلَّموا. الرسالة بتتجهز وإنت اللي تبعتها. مفيش حاجة بتتبعت تلقائيًا.</p></div></div>
+            </div>
+            <label for="follow-up-grade">الصف</label>
+            <select id="follow-up-grade"><option value="">كل الصفوف</option><option value="grade10">أولى ثانوي</option><option value="grade11">تانية ثانوي</option><option value="grade12">تالتة ثانوي</option></select>
+            <div id="follow-up-body" class="follow-up-body" aria-live="polite"><p class="exam-muted">جارٍ التحميل...</p></div>
+          </section>
+          <section class="exam-results-admin all-reports" aria-labelledby="all-reports-title">
+            <div class="exam-library-heading">
+              <div><span class="exam-step">09</span><div><h5 id="all-reports-title">تقارير كل الطلاب مرة واحدة</h5><p class="exam-muted">نفس التقرير الأسبوعي لكل طالب في صفحة واحدة. عدّي عليهم واحد ورا التاني وابعت لكل ولي أمر. مفيش حاجة بتتبعت تلقائيًا.</p></div></div>
+            </div>
+            <label for="all-reports-week">الأسبوع (يبدأ السبت)</label>
+            <select id="all-reports-week"></select>
+            <label for="all-reports-grade">الصف</label>
+            <select id="all-reports-grade"><option value="">كل الصفوف</option><option value="grade10">أولى ثانوي</option><option value="grade11">تانية ثانوي</option><option value="grade12">تالتة ثانوي</option></select>
+            <div id="all-reports-body" class="all-reports-body" aria-live="polite"><p class="exam-muted">جارٍ التحميل...</p></div>
+          </section>
+          <section class="exam-results-admin" aria-labelledby="lesson-files-title">
+            <div class="exam-library-heading">
+              <div><span class="exam-step">10</span><div><h5 id="lesson-files-title">ملفات الدروس (PDF ومذكرات)</h5><p class="exam-muted">ارفع ملفًا خاصًا أو أضف رابطًا خارجيًا؛ تظهر الملفات المسموح بها للطلاب تحت الفيديو في صفحة الدرس.</p></div></div>
+            </div>
+            <form id="lesson-file-form" class="adm-form">
+              <select id="lf-course" required></select>
+              <select id="lf-lesson" required></select>
+              <input id="lf-title" required maxlength="120" placeholder="اسم الملف (مثال: مذكرة الوحدة الأولى)">
+              <label for="lf-file">رفع ملف خاص (PDF أو مستند أو صورة، حتى 20 ميجابايت)</label>
+              <input id="lf-file" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.png,.jpg,.jpeg,.xls,.xlsx,.txt,.zip,application/pdf">
+              <label for="lf-url">أو رابط خارجي (اختياري)</label>
+              <input id="lf-url" type="url" placeholder="Google Drive أو رابط مباشر">
+              <label for="lf-position">الترتيب</label>
+              <input id="lf-position" type="number" min="0" step="1" value="0">
+              <button class="btn" type="submit"><span>إضافة الملف</span></button>
+            </form>
+            <div id="lf-list" class="exam-admin-list"></div>
+          </section>
+          <section class="exam-results-admin" aria-labelledby="quizq-title">
+            <div class="exam-library-heading">
+              <div><span class="exam-step">11</span><div><h5 id="quizq-title">تدريب سريع على الدروس</h5><p class="exam-muted">أسئلة اختيار من متعدد تظهر للطالب تحت الدرس وتتصحح تلقائيًا. الإجابة الصحيحة لا تظهر للطلاب.</p></div></div>
+            </div>
+            <form id="quizq-form" class="adm-form exam-form">
+              <select id="qq-course" required></select>
+              <select id="qq-lesson" required></select>
+              <textarea id="qq-question" required maxlength="1200" rows="2" placeholder="نص السؤال"></textarea>
+              <div id="qq-option-fields" class="exam-option-fields"></div>
+              <button id="qq-add-option" class="exam-text-button" type="button">+ إضافة اختيار</button>
+              <select id="qq-correct" required><option value="">اختر الإجابة الصحيحة</option></select>
+              <button class="btn" type="submit"><span>إضافة السؤال</span></button>
+            </form>
+            <div id="qq-list" class="exam-question-list"></div>
+          </section>
+          <section class="exam-results-admin" aria-labelledby="vocab-title">
+            <div class="exam-library-heading">
+              <div><span class="exam-step">12</span><div><h5 id="vocab-title">بنك الكلمات</h5><p class="exam-muted">كلمات لكل صف ووحدة؛ تظهر للطالب كبطاقات مراجعة في صفحة الدروس.</p></div></div>
+            </div>
+            <form id="vocab-form" class="adm-form">
+              <select id="vc-grade" required><option value="">الصف</option><option value="grade10">أولى ثانوي</option><option value="grade11">تانية ثانوي</option><option value="grade12">تالتة ثانوي</option></select>
+              <select id="vc-unit"><option value="">بدون وحدة</option><option value="1">الوحدة 1</option><option value="2">الوحدة 2</option><option value="3">الوحدة 3</option><option value="4">الوحدة 4</option><option value="5">الوحدة 5</option><option value="6">الوحدة 6</option></select>
+              <input id="vc-word" required maxlength="120" placeholder="الكلمة (English)" lang="en" dir="ltr">
+              <input id="vc-meaning" required maxlength="300" placeholder="المعنى بالعربي">
+              <input id="vc-example" maxlength="500" placeholder="جملة مثال (اختياري)" lang="en" dir="ltr">
+              <button class="btn" type="submit"><span>إضافة الكلمة</span></button>
+            </form>
+            <div id="vc-list" class="exam-question-list"></div>
+          </section>
+          <section class="exam-results-admin" aria-labelledby="qa-inbox-title">
+            <div class="exam-library-heading">
+              <div><span class="exam-step">13</span><div><h5 id="qa-inbox-title">أسئلة الطلاب على الدروس</h5><p class="exam-muted">الأسئلة اللي بعتها الطلاب من صفحة كل درس؛ ردك يظهر للطالب صاحب السؤال بس.</p></div></div>
+              <div class="exam-results-actions">
+                <button id="qa-refresh" class="exam-text-button" type="button">تحديث</button>
+              </div>
+            </div>
+            <div id="qa-inbox" class="exam-question-list" aria-live="polite"><p class="exam-muted">جارٍ التحميل...</p></div>
+          </section>
+          <section class="exam-results-admin" aria-labelledby="placementq-title">
+            <div class="exam-library-heading">
+              <div><span class="exam-step">14</span><div><h5 id="placementq-title">اختبار تحديد المستوى</h5><p class="exam-muted">أسئلة اختيار من متعدد يحلها الطالب لتحديد أنسب مستوى يبدأ منه. الإجابة الصحيحة لا تظهر للطلاب.</p></div></div>
+            </div>
+            <form id="pq-form" class="adm-form exam-form">
+              <textarea id="pq-question" required maxlength="1200" rows="2" placeholder="نص السؤال"></textarea>
+              <div id="pq-option-fields" class="exam-option-fields"></div>
+              <button id="pq-add-option" class="exam-text-button" type="button">+ إضافة اختيار</button>
+              <select id="pq-correct" required><option value="">اختر الإجابة الصحيحة</option></select>
+              <button class="btn" type="submit"><span>إضافة السؤال</span></button>
+            </form>
+            <div id="pq-list" class="exam-question-list"></div>
+          </section>
+          <section class="exam-results-admin" aria-labelledby="voice-inbox-title">
+            <div class="exam-library-heading">
+              <div><span class="exam-step">15</span><div><h5 id="voice-inbox-title">تسجيلات الطلاب الصوتية</h5><p class="exam-muted">اسمع تسجيل كل طالب واكتب تقييمك؛ الطالب يشوف تقييمك في صفحة الدرس.</p></div></div>
+              <div class="exam-results-actions">
+                <button id="voice-refresh" class="exam-text-button" type="button">تحديث</button>
+              </div>
+            </div>
+            <div id="voice-inbox" class="exam-question-list" aria-live="polite"><p class="exam-muted">جارٍ التحميل...</p></div>
+          </section>
+          <section class="exam-results-admin" aria-labelledby="asg-title">
+            <div class="exam-library-heading">
+              <div><span class="exam-step">16</span><div><h5 id="asg-title">الواجبات</h5><p class="exam-muted">واجب بموعد تسليم؛ الطالب يكتب حله أو يرفع ملف، وأنت تصححه وتديله درجة من 100.</p></div></div>
+            </div>
+            <form id="asg-form" class="adm-form">
+              <select id="asg-grade" required><option value="">الصف</option><option value="grade10">أولى ثانوي</option><option value="grade11">تانية ثانوي</option><option value="grade12">تالتة ثانوي</option></select>
+              <input id="asg-title" required maxlength="200" placeholder="عنوان الواجب">
+              <textarea id="asg-desc" maxlength="4000" rows="3" placeholder="تفاصيل الواجب (اختياري)"></textarea>
+              <label for="asg-due">موعد التسليم (اختياري)</label>
+              <input id="asg-due" type="datetime-local">
+              <label><input id="asg-published" type="checkbox" checked> منشور للطلاب</label>
+              <button class="btn" type="submit"><span>إضافة الواجب</span></button>
+            </form>
+            <div id="asg-list" class="exam-admin-list"></div>
+            <select id="asg-subs-select"><option value="">عرض تسليمات واجب...</option></select>
+            <div id="asg-subs" class="exam-question-list"></div>
+          </section>
+          <section class="exam-results-admin" aria-labelledby="ls-title">
+            <div class="exam-library-heading">
+              <div><span class="exam-step">17</span><div><h5 id="ls-title">الحصص اللايف</h5><p class="exam-muted">حدد ميعاد حصة لايف لكل صف مع رابط الاجتماع؛ الطلاب يحجزوا أماكنهم ويشوفوا عداد الميعاد.</p></div></div>
+            </div>
+            <form id="ls-form" class="adm-form">
+              <select id="ls-grade" required><option value="">الصف</option><option value="grade10">أولى ثانوي</option><option value="grade11">تانية ثانوي</option><option value="grade12">تالتة ثانوي</option></select>
+              <input id="ls-title-input" required maxlength="200" placeholder="عنوان الحصة (مثال: مراجعة الوحدة الأولى)">
+              <textarea id="ls-desc" maxlength="2000" rows="2" placeholder="تفاصيل (اختياري)"></textarea>
+              <label for="ls-starts">ميعاد الحصة</label>
+              <input id="ls-starts" type="datetime-local" required>
+              <label for="ls-duration">المدة بالدقائق</label>
+              <input id="ls-duration" type="number" min="5" max="600" step="5" value="60">
+              <input id="ls-url" type="url" placeholder="رابط الاجتماع (Zoom / Meet) — اختياري">
+              <label for="ls-capacity">عدد الأماكن (اتركه فارغًا لعدد مفتوح)</label>
+              <input id="ls-capacity" type="number" min="1" max="5000" step="1">
+              <label><input id="ls-published" type="checkbox" checked> منشور للطلاب</label>
+              <button class="btn" type="submit"><span>إضافة الحصة</span></button>
+            </form>
+            <div id="ls-list" class="exam-admin-list"></div>
+          </section>
+          <section class="exam-results-admin" aria-labelledby="course-groups-admin-title">
+            <div class="exam-library-heading">
+              <div><span class="exam-step">18</span><div><h5 id="course-groups-admin-title">مجموعات الكورسات</h5><p class="exam-muted">أنشئ مجموعات مرتبطة بكورس وحدد مواعيدها وعدد المقاعد. الحجز هنا مستقل عن حجز حصص اللايف.</p></div></div>
+            </div>
+            <form id="course-group-form" class="adm-form">
+              <select id="course-group-course" required><option value="">اختر الكورس</option></select>
+              <input id="course-group-name" required maxlength="100" placeholder="اسم المجموعة (مثال: مجموعة السبت)">
+              <input id="course-group-schedule" required maxlength="240" placeholder="المواعيد (مثال: السبت والثلاثاء 7 مساءً)">
+              <label for="course-group-capacity">عدد المقاعد</label>
+              <input id="course-group-capacity" type="number" min="1" max="5000" step="1" required>
+              <label><input id="course-group-published" type="checkbox" checked> متاحة للحجز</label>
+              <button class="btn" type="submit"><span>إنشاء المجموعة</span></button>
+            </form>
+            <p id="course-groups-admin-message" class="exam-muted" role="status" aria-live="polite"></p>
+            <div id="course-groups-admin-list" class="exam-admin-list"></div>
+          </section>
+          <section class="exam-results-admin" aria-labelledby="exam-admin-results-title">
+            <div class="exam-library-heading">
+              <div><span class="exam-step">04</span><div><h5 id="exam-admin-results-title">نتائج الطلاب</h5><p class="exam-muted">راجع الدرجات وأسماء الطلاب حسب الامتحان.</p></div></div>
+              <div class="exam-results-actions">
+                <button id="exam-results-export" class="exam-text-button" type="button" disabled>تصدير CSV</button>
+                <button id="exam-results-refresh" class="exam-text-button" type="button">تحديث النتائج</button>
+              </div>
+            </div>
+            <label for="exam-results-filter">تصفية حسب الامتحان</label>
+            <select id="exam-results-filter" aria-controls="exam-admin-results-list"><option value="">كل الامتحانات</option></select>
+            <div id="exam-results-summary" class="exam-results-summary" aria-live="polite" hidden>
+              <h6>ملخص الأداء</h6>
+              <div id="exam-results-summary-grid" class="exam-results-summary-grid"></div>
+              <p class="exam-results-summary-note">الإحصاءات محسوبة من النتائج المحمّلة حاليًا.</p>
+            </div>
+            <div id="exam-admin-results-list" class="exam-admin-results-list" aria-live="polite" aria-busy="false"><p class="exam-muted">ستظهر النتائج بعد أن ينهي الطلاب امتحانًا.</p></div>
+          </section>
+        </section>
+        <form id="weekly-plan-form" class="adm-form"><b>إضافة درس إلى الخطة الأسبوعية</b>
+          <select name="grade" id="weekly-grade" required><option value="">اختر الصف</option><option value="grade10">أولى ثانوي</option><option value="grade11">تانية ثانوي</option><option value="grade12">تالتة ثانوي</option></select>
+          <select name="course_id" id="weekly-course" required><option value="">اختر الكورس</option></select>
+          <select name="lesson_id" id="weekly-lesson" required><option value="">اختر الدرس</option></select>
+          <label for="weekly-date">بداية الأسبوع (السبت)</label><input id="weekly-date" name="week_start" type="date" required>
+          <label for="weekly-position">ترتيب الدرس في الأسبوع</label>
+          <input id="weekly-position" name="position" type="number" min="0" step="1" value="0">
+          <button class="btn" type="submit"><span>إضافة للخطة</span></button></form>
+        <div id="weekly-admin-list" class="exam-admin-list"></div>
+        <div id="adm-list"></div>
+        <p class="auth-message" id="adm-msg"></p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
+<script>window.__openLesson=function(id){location.hash='#l-'+id;};</script>
+<script src="js/permissions.js"></script>
+<script src="js/portal.js"></script>
+<script src="js/extras.js" defer></script>
+<script src="js/extras2.js" defer></script>
+<script src="js/extras3.js" defer></script>
+<script src="js/monthly-export.js" defer></script>
+<script src="js/extras4.js" defer></script>
+<script src="js/extras5.js" defer></script>
+<script src="js/extras6.js" defer></script>
+<script src="js/ux1.js" defer></script>
+<script src="js/ux2.js" defer></script>
+<script src="js/admin-grades.js" defer></script>
+<script src="js/admin-grade-page.js" defer></script>
+<script src="js/admin-polish.js" defer></script>
+<script src="lesson-layout-v2.js" defer></script>
+<script>
+const db = (window.__sb && typeof window.__sb.from === 'function') ? window.__sb : supabase.createClient(
+  'https://muylazfwejossqxfxgis.supabase.co',
+  'sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp'
+);
+const app = document.getElementById('app');
+(function(){
+  const tb = document.getElementById('tb');
+  const root = document.documentElement;
+  function paintThemeBtn(){ const light = root.getAttribute('data-theme') === 'light'; tb.setAttribute('aria-label', light ? 'تفعيل الوضع الداكن' : 'تفعيل الوضع الفاتح'); tb.setAttribute('title', light ? 'الوضع الداكن' : 'الوضع الفاتح'); }
+  paintThemeBtn();
+  tb.addEventListener('click', function(){
+    const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('theme', next); } catch (e) {}
+    paintThemeBtn();
+  });
+})();
+const HUB = {};
+['student-exams','top-board','class-board','weekly-plan','placement-card','daily-card','assign-card','live-card','course-groups-card','ach-card'].forEach(id => { HUB[id] = document.getElementById(id); });
+const TABS = [['lessons','الدروس'],['exams','الامتحانات'],['grades','درجاتي'],['rank','الترتيب'],['words','الكلمات'],['plan','خطتي'],['assign','واجبات ولايف'],['groups','مجموعاتي'],['ach','إنجازاتي'],['more','المزيد']];
+const PANES = {};
+TABS.forEach(t => {
+  const note = document.createElement('p'); note.className = 'pane-empty'; note.hidden = true; note.textContent = 'مفيش حاجة هنا لسه.';
+  const dyn = document.createElement('div'); dyn.className = 'pane-dyn';
+  const sec = document.createElement('section'); sec.className = 'cpane'; sec.id = 'pane-' + t[0]; sec.setAttribute('role','tabpanel'); sec.hidden = true;
+  sec.append(dyn, note); PANES[t[0]] = { sec, dyn, note };
+});
+function putIn(key, node){ if (node) PANES[key].sec.insertBefore(node, PANES[key].note); }
+putIn('exams', HUB['student-exams']);
+putIn('plan', HUB['weekly-plan']); putIn('plan', HUB['placement-card']); putIn('plan', HUB['daily-card']);
+putIn('assign', HUB['assign-card']); putIn('assign', HUB['live-card']);
+putIn('groups', HUB['course-groups-card']);
+putIn('ach', HUB['ach-card']); putIn('ach', HUB['top-board']); putIn('ach', HUB['class-board']);
+const ROUTES = [
+  ['assign', ['إعلانات','تنبيهات الدروس']],
+  ['exams', ['سنين سابقة','غلطاتي في الامتحانات','تحدي الأسبوع']],
+  ['lessons', ['بحث في الدروس','المفضلة','مراجعة الوحدة','الأخطاء الشائعة','مذاكرة بدون نت']],
+  ['words', ['مفردات','بطاقات','قاموس','تدريب سمع','اقرأ النص']],
+  ['plan', ['مراجعة الأسبوع','خطة مذاكرتي','تقويمي','الكتابة','غرفة المذاكرة','الدرس اللي بعده']],
+  ['ach', ['نقاطك','ملفي الشخصي','شاراتي','مستواي','تطوري','شهادات الوحدات','متصدرين','تقرير ولي الأمر','ادعُ']],
+  ['more', ['كود تفعيل','الاقتراحات','تذاكر الدعم']]
+];
+function routeWidgets(){
+  ['extras-box','extras2-box','extras3-box','extras5-box'].forEach(id => {
+    const box = document.getElementById(id);
+    if (!box || !(box.getAttribute('data-mode') || '').startsWith('student')) return;
+    [...box.children].forEach(w => {
+      const head = w.querySelector('h2,h3,h4,h5,b,strong');
+      const title = ((head && head.textContent) || w.textContent || '').trim().slice(0, 60);
+      let key = 'more';
+      for (const r of ROUTES) { if (r[1].some(s => title.includes(s))) { key = r[0]; break; } }
+      if (key === 'lessons') { PANES.lessons.sec.insertBefore(w, PANES.lessons.note); } else putIn(key, w);
+    });
+  });
+  TABS.forEach(t => { const p = PANES[t[0]]; p.note.hidden = [...p.sec.children].some(e => e !== p.note && !e.hidden && e.offsetHeight > 0); });
+}
+setInterval(routeWidgets, 1000);
+let profile = null;
+let isAdmin = false;
+let doneSet = new Set();
+let doneOK = false;
+async function loadDone(){
+  const r = await db.from('lesson_progress').select('lesson_id');
+  doneOK = !r.error;
+  doneSet = new Set(r.error ? [] : r.data.map(x => x.lesson_id));
+}
+
+const PASS_PCT = 60;
+const SUPPORT_WA = 'https://wa.me/201558582141?text=' + encodeURIComponent('أهلاً أ/ كريم، محتاج مساعدة في الكورس');
+function helpRow(){
+  return h('div',{class:'gr-help'}, h('span',{},'محتاج مساعدة؟ كلّمنا على واتساب.'), h('a',{class:'btn',href:SUPPORT_WA,target:'_blank',rel:'noopener noreferrer'},'واتساب'));
+}
+async function loadMyGrades(){
+  const dyn = PANES.grades.dyn;
+  const [an, rk] = await Promise.all([db.rpc('student_exam_analytics'), db.rpc('my_grade_rank')]);
+  const hist = (!an.error && an.data && Array.isArray(an.data.history)) ? an.data.history : [];
+  const kids = [];
+  if (!hist.length) {
+    kids.push(h('p',{class:'pane-empty'},'لسه ما سلّمتش امتحان. أول ما تسلّم هتلاقي درجاتك هنا.'));
+  } else {
+    const pcts = hist.map(r => Number(r.percent) || 0);
+    const avg = Math.round(pcts.reduce((a,b)=>a+b,0) / pcts.length);
+    const passed = pcts.filter(p => p >= PASS_PCT).length;
+    kids.push(h('div',{class:'gr-stats'},
+      h('div',{class:'gr-stat'}, h('b',{}, String(hist.length)), h('span',{},'امتحان')),
+      h('div',{class:'gr-stat'}, h('b',{}, avg + '%'), h('span',{},'متوسطك')),
+      h('div',{class:'gr-stat'}, h('b',{}, passed + '/' + hist.length), h('span',{},'نجحت فيها'))));
+  }
+  const r0 = (!rk.error && Array.isArray(rk.data)) ? rk.data[0] : null;
+  if (r0 && r0.hidden) kids.push(h('div',{class:'gr-rank'}, 'اسمك مخفي من الترتيب بناءً على اختيارك. تقدر ترجّعه من تبويب إنجازاتي.'));
+  else if (r0 && r0.rnk) kids.push(h('div',{class:'gr-rank'}, 'ترتيبك في صفك: ', h('b',{}, String(r0.rnk)), ' من ' + r0.of_total + ' طالب'));
+  hist.forEach(r => {
+    const pct = Number(r.percent) || 0, ok = pct >= PASS_PCT;
+    kids.push(h('div',{class:'gr-row'},
+      h('div',{}, h('b',{}, r.title), h('small',{}, new Date(r.created_at).toLocaleDateString('ar-EG'))),
+      h('div',{}, h('b',{}, r.score + '/' + r.total + ' · ' + Math.round(pct) + '%'), ' ', h('span',{class:'gr-chip ' + (ok ? 'ok' : 'no')}, ok ? 'ناجح' : 'محتاج مراجعة'))));
+  });
+  kids.push(helpRow());
+  dyn.replaceChildren(...kids);
+}
+const GRADES = { grade10: 'أولى ثانوي', grade11: 'تانية ثانوي', grade12: 'تالتة ثانوي' };
+
+function h(tag, props, ...kids){
+  const e = document.createElement(tag);
+  for (const k in (props||{})) {
+    if (k === 'class') e.className = props[k];
+    else e.setAttribute(k, props[k]);
+  }
+  kids.flat().forEach(k => e.append(k));
+  return e;
+}
+function show(...nodes){ if (ytTimer) { clearInterval(ytTimer); ytTimer = null; } app.replaceChildren(...nodes); window.scrollTo(0,0); }
+function msg(text, link){
+  const box = h('div',{class:'msg'}, h('p',{style:'margin:0 0 '+(link?'12px':'0')}, text));
+  if (link) box.append(h('a',{href:link.href}, link.label));
+  show(box);
+}
+function ytId(u){
+  try{
+    const x = new URL(u); let id = null;
+    if (x.hostname === 'youtu.be') id = x.pathname.slice(1);
+    else if (x.hostname.endsWith('youtube.com')){
+      if (x.pathname === '/watch') id = x.searchParams.get('v');
+      else { const m = x.pathname.match(/^\/(embed|shorts|live)\/([\w-]{11})/); if (m) id = m[2]; }
+    }
+    return id && /^[\w-]{11}$/.test(id) ? id : null;
+  }catch(e){ return null; }
+}
+
+// Spaced review: anything you got wrong in a lesson quiz or an exam comes back
+// until it sticks. Right once = back tomorrow, twice = in 3 days, three in a
+// row = mastered. Wrong = back in 10 minutes.
+function reviewSession(box, items){
+  let i = 0, right = 0, wrong = 0;
+  function next(){
+    box.textContent = '';
+    if (i >= items.length){
+      box.append(
+        h('h2',{},'خلصت مراجعة النهاردة ✅'),
+        h('p',{},'صح: ' + right + ' من ' + (right + wrong) + (right === items.length ? ' — تحفة، كمّل كده 👏' : ' — اللي غلطت فيه هيرجع لك تاني بعد شوية.')),
+        h('p',{class:'rev-note'},'اللي جاوبته صح هيرجع بعد يوم، وبعدها بعد ٣ أيام، وبعد تالت مرة صح مش هيرجع تاني.'));
+      return;
+    }
+    const m = items[i];
+    const opts = Array.isArray(m.options) ? m.options : [];
+    box.append(h('p',{class:'rev-prog'},(i + 1) + ' / ' + items.length));
+    box.append(h('p',{class:'rev-q'}, m.question));
+    let done = false;
+    const btns = opts.map((opt, idx) => {
+      const b = h('button',{class:'rev-opt',type:'button'}, String(opt));
+      b.addEventListener('click', async () => {
+        if (done) return; done = true;
+        btns.forEach(x => { x.disabled = true; });
+        let res = null;
+        try { const r = await db.rpc('review_answer', { p_id: m.id, p_choice: idx }); if (!r.error) res = r.data; } catch (e) {}
+        const ok = res ? !!res.correct : (idx === m.correct_index);
+        if (ok) { right++; b.classList.add('ok'); } else { wrong++; b.classList.add('bad'); if (btns[m.correct_index]) btns[m.correct_index].classList.add('ok'); }
+        box.append(h('p',{class:'best'}, ok ? 'صح 👏' : 'الصح: ' + String(opts[m.correct_index] === undefined ? '' : opts[m.correct_index])));
+        if (res && res.mastered) box.append(h('p',{class:'rev-note'},'السؤال ده ثبت خلاص 🎯'));
+        const n = h('button',{class:'rev-next',type:'button'}, i + 1 >= items.length ? 'خلصنا' : 'اللي بعده');
+        n.addEventListener('click', () => { i++; next(); });
+        box.append(n);
+      });
+      return b;
+    });
+    btns.forEach(b => box.append(b));
+  }
+  next();
+}
+
+async function renderMistakes(){
+  try { await db.rpc('review_sync'); } catch (e) {}
+  let items = [];
+  try {
+    const r = await db.from('review_items').select('id,question,options,streak,due_at')
+      .lte('due_at', new Date().toISOString()).lt('streak', 3).order('due_at').limit(12);
+    items = (!r.error && Array.isArray(r.data)) ? r.data.filter(x => Array.isArray(x.options) && x.options.length > 1) : [];
+  } catch (e) { items = []; }
+  if (!items.length) return '';
+  const sec = h('section',{class:'mistakes review-card'}, h('h2',{},'مراجعة النهاردة 🔁'));
+  sec.append(h('p',{class:'rev-note'},
+    'عندك ', h('span',{class:'rev-count'}, String(items.length)),
+    (items.length === 1 ? ' سؤال' : ' أسئلة') + ' غلطت فيها قبل كده. المراجعة بتعيدهم عليك على فترات لحد ما يثبتوا في دماغك، مش مرة وتخلص.'));
+  const start = h('button',{class:'rev-start',type:'button'},'ابدأ المراجعة');
+  start.addEventListener('click', () => { start.remove(); reviewSession(sec, items); });
+  sec.append(start);
+  return sec;
+}
+
+const VIEW_CACHE = 'eg:view-cache:v1';
+function readViewCache(){ try { return JSON.parse(localStorage.getItem(VIEW_CACHE) || '{}') || {}; } catch (e) { return {}; } }
+function writeViewCache(key, val){ try { const c = readViewCache(); c[key] = val; localStorage.setItem(VIEW_CACHE, JSON.stringify(c)); } catch (e) {} }
+function skeletonList(n){
+  const box = h('div',{class:'course-list is-skeleton','aria-busy':'true','aria-label':'جارٍ التحميل'});
+  for (let i = 0; i < (n || 3); i++) box.append(h('div',{class:'row skel-row'}, h('span',{class:'skel-bar'})));
+  return box;
+}
+
+async function showCourses(){
+  const gq = new URLSearchParams(location.search).get('grade');
+  const admG = isAdmin && GRADES[gq] ? gq : null;
+  const viewKey = 'courses:' + (admG || (isAdmin ? 'all' : (profile && profile.grade) || 'none'));
+  const cached = readViewCache()[viewKey];
+  const extra = h('div',{class:'courses-extra'});
+  const head = h('h1',{}, admG ? GRADES[admG] : 'كورساتي');
+  const sub = h('p',{class:'sub'}, profile.full_name ? 'أهلاً يا ' + profile.full_name : 'اختار كورس وكمّل مذاكرتك');
+  const gradeBar = isAdmin ? h('div',{style:'display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px'},
+    h('a',{class:'back',href:'course.html',style:admG?'':'font-weight:700'},'كل الصفوف'),
+    ...Object.keys(GRADES).map(k => h('a',{class:'back',href:'course.html?grade='+k,style:k===admG?'font-weight:700':''}, GRADES[k]))) : '';
+  const courseSearch = h('input',{type:'search',class:'course-search',placeholder:'ابحث في كورساتك', 'aria-label':'ابحث في كورساتك'});
+  let currentList = null;
+  courseSearch.addEventListener('input', () => {
+    if (!currentList) return;
+    const term = courseSearch.value.trim().toLocaleLowerCase();
+    [...currentList.children].forEach(row => { row.hidden = !String(row.dataset.title || '').toLocaleLowerCase().includes(term); });
+  });
+  function rowsFor(rows){
+    const list = h('div',{class:'course-list'});
+    rows.forEach(c => list.append(h('a',{class:'row',href:'#c-'+c.id,'data-title':c.title},
+      h('span',{},
+        h('span',{class:'t'}, isAdmin && !admG && GRADES[c.grade] && GRADES[c.grade] !== c.title ? c.title + ' (' + GRADES[c.grade] + ')' : c.title),
+        c.description ? h('span',{class:'d'}, c.description) : ''))));
+    return list;
+  }
+  function paint(rows){
+    let body;
+    if (!rows) { body = skeletonList(3); currentList = null; }
+    else if (!rows.length) { body = h('p',{class:'empty'}, isAdmin ? 'مفيش كورسات منشورة في الصف ده لسه.' : 'مفيش كورسات منزلة لصفّك لسه. هيظهروا هنا أول ما ينزلوا.'); currentList = null; }
+    else { body = rowsFor(rows); currentList = body; }
+    show(head, gradeBar, sub, extra, rows ? courseSearch : '', body);
+  }
+
+  // A student with one course never sees this list: hand straight over to the course,
+  // replacing this history entry so the browser back button skips it.
+  const skipIfSingle = (list) => {
+    if (isAdmin || !Array.isArray(list) || list.length !== 1) return false;
+    window.__myCourses = list;
+    const target = '#c-' + list[0].id;
+    if (location.hash === target) return false;
+    location.replace(target);
+    return true;
+  };
+  if (!isAdmin && cached && Array.isArray(cached.rows) && skipIfSingle(cached.rows)) return;
+
+  // Paint immediately: the cached list on a repeat visit, a skeleton on the first one.
+  if (cached && Array.isArray(cached.rows)) paint(cached.rows);
+  else paint(null);
+
+  let q;
+  if (window.__coursesPrefetch) { q = window.__coursesPrefetch; window.__coursesPrefetch = null; }
+  else q = db.from('courses').select('id,title,description,position,grade').eq('published', true).order('grade').order('position');
+  const { data, error } = await q;
+  if (error) return msg('حصلت مشكلة في تحميل الكورسات. جرّب تعمل تحديث للصفحة.');
+  let rows = (data || []).map(c => ({ id: c.id, title: c.title, description: c.description || '', grade: c.grade }));
+  if (!isAdmin) rows = rows.filter(c => c.grade === profile.grade);
+  else if (admG) rows = rows.filter(c => c.grade === admG);
+  if (!isAdmin) window.__myCourses = rows;
+  if (skipIfSingle(rows)) return;
+  const sig = JSON.stringify(rows);
+  if (!cached || cached.sig !== sig) { paint(rows); writeViewCache(viewKey, { rows: rows, sig: sig }); }
+
+  // Slow extras stay off the first paint: they fill in when they arrive.
+  try {
+    const seenAll = Number(localStorage.getItem('seenCoursesAt') || 0);
+    const week = Date.now() - 7 * 86400000;
+    if (seenAll && rows.length) {
+      const ids = rows.map(c => c.id);
+      const r = await db.from('lessons').select('id,title,course_id,created_at').eq('published', true).in('course_id', ids).order('created_at', {ascending:false}).limit(10);
+      const fresh = (r.data || []).filter(x => { const ts = Date.parse(x.created_at || ''); return ts && ts > Math.max(seenAll, week); });
+      if (fresh.length) extra.append(h('div',{class:'resume-note',role:'status'},
+        h('b',{}, fresh.length === 1 ? 'نزل درس جديد: ' : 'نزل ' + fresh.length + ' دروس جديدة: '),
+        fresh.slice(0, 3).map((x, i) => h('a',{href:'#l-'+x.id,style:'color:var(--accent)'}, (i ? '، ' : '') + x.title))));
+    }
+    localStorage.setItem('seenCoursesAt', String(Date.now()));
+  } catch (e) {}
+  renderMistakes().then(box => { if (box) extra.append(box); }).catch(() => {});
+}
+
+const SKILLS = [['listening','استماع','🎧','افهم الإنجليزي وهو بيتقال'],['reading','قراءة','📖','نصوص وأسئلة فهم'],['writing','كتابة','✍️','اكتب جُمل وفقرات صح'],['speaking','محادثة','🎤','انطق وتكلم بثقة']];
+async function showSkills(){
+  show(h('a',{class:'back',href:backToCourses().href},backToCourses().label), h('h1',{},'مهارات اللغة'), h('p',{class:'sub'},'مسار مستقل عن المنهج. اختار المهارة اللي عايز تقويها.'), skeletonList(2));
+  const r = await db.from('courses').select('id,title,description,position,skill').eq('grade','skills').eq('published',true).order('position');
+  if (r.error) return msg('حصلت مشكلة في تحميل المهارات. جرّب تعمل تحديث للصفحة.');
+  const by = {}; (r.data || []).forEach(x => { (by[x.skill] = by[x.skill] || []).push(x); });
+  const tiles = SKILLS.map(s => {
+    const list = by[s[0]] || [];
+    return h('div',{class:'sk-tile'},
+      h('div',{class:'sk-head'}, h('span',{class:'sk-ico','aria-hidden':'true'}, s[2]), h('div',{}, h('b',{}, s[1]), h('small',{}, s[3]))),
+      list.length ? h('div',{class:'course-list'}, list.map(x => h('a',{class:'row',href:'#c-'+x.id}, h('span',{}, h('span',{class:'t'}, x.title), x.description ? h('span',{class:'d'}, x.description) : ''))))
+                  : h('p',{class:'pane-empty'}, 'الدروس هتنزل قريب.'));
+  });
+  show(h('a',{class:'back',href:backToCourses().href},backToCourses().label), h('h1',{},'مهارات اللغة'), h('p',{class:'sub'},'مسار مستقل عن المنهج. اختار المهارة اللي عايز تقويها.'), h('div',{class:'sk-grid'}, tiles));
+}
+
+const PAIRS = [
+  { units: [1, 2], label: 'الوحدتين 1 و 2', cover: 'Units 1 & 2' },
+  { units: [3, 4], label: 'الوحدتين 3 و 4', cover: 'Units 3 & 4' },
+  { units: [5, 6], label: 'الوحدتين 5 و 6', cover: 'Units 5 & 6' }
+];
+
+const UNIT_NAMES = {
+  grade10: ["Egypt's Heritage","Hands Help, Hearts Care","Truth Vs. Lies","Save and Shine","Using Technology at School","Job Hunting"],
+  grade11: ["Egypt - Africa Cooperation","Startups & Young Entrepreneurs","Sustainable Development Goals (SDGs)","Natural Disasters","Media Manipulation","Soft Skills Vs. Hard Skills"],
+  grade12: ["Inside the World of Care","The Power of Machines","Protect Nature, Protect Future","Marine Life","From Muscles to Mindset","Let's Hang Out!"]
+};
+
+
+/* ---- session unlock: lessons open one after another; per-course switch, off by default ---- */
+const PASS_MARK = 0.6;
+let lockMap = new Map();
+async function courseMeta(id){
+  let r = await db.from('courses').select('title,grade,gate_lessons,access_days').eq('id', id).maybeSingle();
+  if (r.error) r = await db.from('courses').select('title,grade').eq('id', id).maybeSingle();
+  return r;
+}
+// Any read that fails leaves that part unlocked, so a student is never stuck by a technical problem.
+async function computeGate(grade, lessons){
+  const info = { on:false, locks:new Map(), blocker:null };
+  if (isAdmin || !lessons.length) return info;
+  info.on = true;
+  const ids = lessons.map(x => x.id);
+  const [qq, qr, vw, vr] = await Promise.all([
+    db.from('lesson_quiz_questions').select('lesson_id').in('lesson_id', ids),
+    db.from('lesson_quiz_results').select('lesson_id,score,total').in('lesson_id', ids),
+    db.from('vocab_words').select('unit').eq('grade', grade),
+    db.from('vocab_test_results').select('unit,score,total').eq('grade', grade)
+  ]);
+  const hasQuiz = new Set((!qq.error && qq.data || []).map(x => x.lesson_id));
+  const quizOK = new Set((!qr.error && qr.data || []).filter(x => x.total > 0 && x.score / x.total >= PASS_MARK).map(x => x.lesson_id));
+  const words = {};
+  (!vw.error && vw.data || []).forEach(x => { if (x.unit) words[x.unit] = (words[x.unit] || 0) + 1; });
+  const vocabOK = new Set((!vr.error && vr.data || []).filter(x => x.total > 0 && x.score / x.total >= PASS_MARK).map(x => x.unit));
+  const needVocab = u => !vr.error && !vw.error && (words[u] || 0) >= 4 && !vocabOK.has(u);
+  const seq = lessons.slice().sort((a, b) => (a.unit || 99) - (b.unit || 99) || (a.position || 0) - (b.position || 0));
+  const passed = l => hasQuiz.has(l.id) ? quizOK.has(l.id) : doneSet.has(l.id);
+  let blocker = null, prevUnit = null;
+  seq.forEach(l => {
+    const first = l.unit && l.unit !== prevUnit;
+    prevUnit = l.unit;
+    if (!blocker && first && needVocab(l.unit)) blocker = { type:'vocab', unit:l.unit, text:'اعمل اختبار كلمات الوحدة ' + l.unit + ' الأول' };
+    if (blocker) { info.locks.set(l.id, blocker); return; }
+    if (!passed(l)) blocker = { type:'lesson', id:l.id, text:'خلّص «' + l.title + '»' + (hasQuiz.has(l.id) ? ' وانجح في تدريبه' : '') + ' الأول' };
+  });
+  info.blocker = blocker;
+  return info;
+}
+async function gateFor(courseId, grade, lessons){
+  try { return await computeGate(grade, lessons); } catch (e) { return { on:false, locks:new Map(), blocker:null }; }
+}
+function vocabTest(grade, unit, mount, onPass){
+  mount.replaceChildren(h('p',{class:'best'},'جاري تجهيز الأسئلة…'));
+  db.from('vocab_words').select('id,word,meaning').eq('grade', grade).eq('unit', unit).then(r => {
+    const all = (!r.error && r.data) || [];
+    if (all.length < 4) { mount.replaceChildren(h('p',{class:'best'},'الاختبار مش جاهز لسه.')); return; }
+    const shuffle = a => a.slice().sort(() => Math.random() - .5);
+    const picked = shuffle(all).slice(0, 10);
+    const form = h('form',{});
+    picked.forEach((w, i) => {
+      const others = shuffle(all.filter(x => x.id !== w.id && x.meaning !== w.meaning)).slice(0, 3).map(x => x.meaning);
+      const opts = shuffle([w.meaning, ...others]);
+      const box = h('fieldset',{class:'vt-q'}, h('legend',{lang:'en'}, (i + 1) + '. ' + w.word));
+      opts.forEach(o => box.append(h('label',{}, h('input',{type:'radio',name:'vt-'+i,value:o}), h('span',{}, o))));
+      form.append(box);
+    });
+    const out = h('p',{class:'vt-out',role:'status'});
+    const go = h('button',{class:'gate-btn',type:'submit'},'سلّم الاختبار');
+    form.addEventListener('submit', async ev => {
+      ev.preventDefault();
+      let score = 0, miss = false;
+      picked.forEach((w, i) => { const s = form.querySelector('input[name="vt-'+i+'"]:checked'); if (!s) miss = true; else if (s.value === w.meaning) score++; });
+      if (miss) { out.textContent = 'جاوب على كل الأسئلة الأول.'; return; }
+      go.disabled = true;
+      const ok = score / picked.length >= PASS_MARK;
+      const rec = await db.rpc('record_vocab_test', { p_unit: unit, p_score: score, p_total: picked.length });
+      if (rec.error) { out.textContent = 'ماتحفظش، جرّب تاني.'; go.disabled = false; return; }
+      if (ok) { out.textContent = 'نجحت: ' + score + ' من ' + picked.length + '. دروس الوحدة اتفتحت 🎉'; setTimeout(onPass, 1200); }
+      else { out.textContent = 'جبت ' + score + ' من ' + picked.length + '. محتاج ' + Math.ceil(picked.length * PASS_MARK) + ' عشان تعدّي. راجع الكلمات وجرّب تاني.'; go.disabled = false; }
+    });
+    form.append(go, out);
+    mount.replaceChildren(h('h3',{},'اختبار كلمات الوحدة ' + unit), form);
+  });
+}
+function gatePanel(info, courseId, grade, reload){
+  if (!info.on) return '';
+  const b = info.blocker;
+  if (!b) return h('div',{class:'gate ok'}, h('p',{}, 'كل دروس الكورس مفتوحة ليك ✓'));
+  const box = h('div',{class:'gate'});
+  if (b.type === 'vocab') {
+    const mount = h('div',{});
+    box.append(h('h3',{},'الخطوة الجاية: اختبار الكلمات 🔑'), h('p',{},'عشان تفتح دروس الوحدة ' + b.unit + '، اعمل اختبار كلمات قصير (10 أسئلة) وانجح فيه بـ 60% أو أكتر.'));
+    const btn = h('button',{class:'gate-btn',type:'button'},'ابدأ اختبار الكلمات');
+    btn.addEventListener('click', () => { btn.hidden = true; vocabTest(grade, b.unit, mount, reload); });
+    box.append(btn, mount);
+  } else {
+    box.append(h('h3',{},'الخطوة الجاية 🔑'), h('p',{}, b.text + ' عشان باقي الدروس تتفتح.'), h('a',{class:'gate-btn',href:'#l-' + b.id},'روح للدرس'));
+  }
+  return box;
+}
+
+function pairCard(label, cover, lessons, names, isNew){
+  return h('article',{class:'pair-card'},
+    h('div',{class:'pair-cover'},
+      h('span',{class:'pair-ribbon'},'مجاني'),
+      h('span',{class:'pair-units'}, cover)),
+    h('div',{class:'pair-body'},
+      h('div',{class:'pair-title'}, label),
+      names && names.length ? h('ul',{class:'pair-names',lang:'en',dir:'ltr'}, names.map(n => h('li',{}, h('b',{}, String(n.num)), h('span',{}, n.name)))) : '',
+      lessons.length ? h('div',{class:'pair-meta'}, lessons.length + ' درس') : '',
+      lessons.length
+        ? h('div',{class:'pair-list'}, lessons.map((x,i) => h('a',{class:'row'+(lockMap.has(x.id)?' locked':''),href:'#l-'+x.id,'data-title':x.title,'data-done':String(doneSet.has(x.id)),'data-new':String(!!(isNew && isNew(x))),title:lockMap.has(x.id)?lockMap.get(x.id).text:''}, h('span',{class:'n'}, String(i+1)), h('span',{class:'t'}, x.title), isNew && isNew(x) ? h('span',{class:'new-badge'},'جديد') : '', lockMap.has(x.id) ? h('span',{class:'lock','aria-label':'مقفول'},'🔒') : '', doneSet.has(x.id) ? h('span',{class:'tick','aria-label':'خلصت'},'✓') : '')))
+        : h('p',{class:'pair-soon'},'قريبًا، الدروس هتتضاف هنا')));
+}
+
+function progressBar(lessons){
+  if (!doneOK || !lessons.length) return '';
+  const n = lessons.filter(x => doneSet.has(x.id)).length;
+  const pct = Math.round(n * 100 / lessons.length);
+  const fill = h('div',{class:'prog-fill',style:'width:'+pct+'%'});
+  return h('div',{class:'prog',role:'progressbar','aria-valuemin':'0','aria-valuemax':'100','aria-valuenow':String(pct)},
+    h('div',{class:'prog-top'}, h('span',{}, n === lessons.length ? 'خلّصت الكورس كله، برافو عليك 🎉' : 'خلّصت ' + n + ' من ' + lessons.length + ' درس'), h('b',{}, pct + '%')),
+    h('div',{class:'prog-bar'}, fill));
+}
+
+async function renderVocab(grade, mount){
+  const r = await db.from('vocab_words').select('id,unit,word,meaning,example,position').eq('grade', grade).order('unit').order('position');
+  const words = (!r.error && r.data) || [];
+  if (!words.length) return;
+  let known = {};
+  try { known = JSON.parse(localStorage.getItem('vocabKnown') || '{}'); } catch (e) {}
+  const units = [...new Set(words.map(w => w.unit).filter(Boolean))].sort();
+  const grid = h('div',{class:'vocab-grid'});
+  const counter = h('p',{class:'best'});
+  function paint(){
+    const unit = grid.dataset.unit || '';
+    grid.textContent = '';
+    const shown = words.filter(w => !unit || String(w.unit) === unit);
+    counter.textContent = 'عارف ' + words.filter(w => known[w.id]).length + ' من ' + words.length + ' كلمة';
+    shown.forEach(w => {
+      const card = h('div',{class:'fcard' + (known[w.id] ? ' known' : '')});
+      card.append(h('div',{class:'in'},
+        h('div',{class:'face',lang:'en',dir:'ltr'}, w.word),
+        h('div',{class:'face back'}, h('span',{}, w.meaning), w.example ? h('span',{class:'ex',lang:'en',dir:'ltr'}, w.example) : '')));
+      card.addEventListener('click', ev => { if (ev.target.closest('.know-btn')) return; card.classList.toggle('flip'); });
+      const kb = h('button',{class:'know-btn',type:'button'}, known[w.id] ? '✓ عارفها' : 'عارفها');
+      kb.addEventListener('click', () => {
+        if (known[w.id]) delete known[w.id]; else known[w.id] = 1;
+        try { localStorage.setItem('vocabKnown', JSON.stringify(known)); } catch (e) {}
+        paint();
+      });
+      grid.append(h('div',{}, card, h('div',{style:'text-align:center'}, kb)));
+    });
+  }
+  const filters = h('div',{class:'vocab-filters'});
+  const smartBtn = h('button',{class:'chip',type:'button'},'مراجعة ذكية 🧠');
+  const smartBox = h('div',{class:'smart-box', hidden:''});
+  const allBtn = h('button',{class:'chip on',type:'button'},'الكل');
+  allBtn.addEventListener('click', () => { grid.dataset.unit=''; filters.querySelectorAll('.chip').forEach(c=>c.classList.remove('on')); allBtn.classList.add('on'); paint(); });
+  filters.append(allBtn);
+  units.forEach(u => {
+    const b = h('button',{class:'chip',type:'button'},'وحدة ' + u);
+    b.addEventListener('click', () => { grid.dataset.unit=String(u); filters.querySelectorAll('.chip').forEach(c=>c.classList.remove('on')); b.classList.add('on'); paint(); });
+    filters.append(b);
+  });
+  mount.append(h('div',{class:'vocab'}, h('details',{}, h('summary',{},'بنك الكلمات (' + words.length + ' كلمة)'), filters, counter, grid, smartBtn, smartBox)));
+  smartBtn.addEventListener('click', () => { smartBox.hidden = false; runSmartReview(words, smartBox); });
+  paint();
+}
+
+async function runSmartReview(words, box){
+  box.textContent = '';
+  box.append(h('p',{class:'best'},'جارٍ تجهيز المراجعة...'));
+  const pr = await db.from('vocab_progress').select('word_id,right_count,wrong_count,streak,next_due');
+  const prog = {};
+  ((!pr.error && pr.data) || []).forEach(p => { prog[p.word_id] = p; });
+  const today = new Date().toISOString().slice(0, 10);
+  const due = words.filter(w => { const p = prog[w.id]; return !p || p.next_due <= today; })
+    .sort((a, b) => ((prog[b.id] || {}).wrong_count || 0) - ((prog[a.id] || {}).wrong_count || 0))
+    .slice(0, 10);
+  box.textContent = '';
+  if (!due.length) { box.append(h('p',{class:'best'},'مفيش كلمات مستحقة النهاردة، شاطر 🎉')); return; }
+  let i = 0, right = 0;
+  function step(){
+    box.textContent = '';
+    if (i >= due.length) {
+      box.append(h('p',{class:'best'}, 'خلصت المراجعة: ' + right + ' من ' + due.length + ' صح 💪'));
+      return;
+    }
+    const w = due[i];
+    const others = words.filter(x => x.id !== w.id).sort(() => Math.random() - .5).slice(0, 3);
+    const opts = [w].concat(others).sort(() => Math.random() - .5);
+    box.append(
+      h('p',{class:'best'}, 'كلمة ' + (i + 1) + ' من ' + due.length + ' — اختار المعنى الصح:'),
+      h('p',{lang:'en', dir:'ltr', style:'font-weight:700;font-size:1.2rem;margin:4px 0 10px'}, w.word)
+    );
+    const note = h('p',{class:'best', role:'status'});
+    opts.forEach(o => {
+      const b = h('button',{class:'chip smart-opt', type:'button'}, o.meaning);
+      b.addEventListener('click', async () => {
+        box.querySelectorAll('.smart-opt').forEach(x => { x.disabled = true; });
+        const ok = o.id === w.id;
+        if (ok) right++;
+        note.textContent = ok ? 'صح ✓' : 'غلط — الصح: ' + w.meaning;
+        const p = prog[w.id] || { right_count: 0, wrong_count: 0, streak: 0 };
+        const streak = ok ? (p.streak || 0) + 1 : 0;
+        const days = [1, 3, 7, 14, 30][Math.min(streak, 4)];
+        const dueDate = new Date(Date.now() + (ok ? days : 0) * 86400000).toISOString().slice(0, 10);
+        await db.from('vocab_progress').upsert({
+          word_id: w.id,
+          right_count: (p.right_count || 0) + (ok ? 1 : 0),
+          wrong_count: (p.wrong_count || 0) + (ok ? 0 : 1),
+          streak: streak,
+          next_due: dueDate,
+          updated_at: new Date().toISOString()
+        });
+        i++;
+        setTimeout(step, 900);
+      });
+      box.append(b);
+    });
+    box.append(note);
+  }
+  step();
+}
+
+async function renderQuiz(lessonId){
+  const qr = await db.from('lesson_quiz_questions').select('id,question,options,position').eq('lesson_id', lessonId).order('position');
+  const questions = (!qr.error && qr.data) || [];
+  if (!questions.length) return;
+  const sec = h('section',{class:'quiz'}, h('h2',{},'تدريب سريع على الدرس'));
+  const best = await db.from('lesson_quiz_results').select('score,total').eq('lesson_id', lessonId).maybeSingle();
+  if (best.data) sec.append(h('p',{class:'best'},'أفضل نتيجة ليك: ' + best.data.score + ' من ' + best.data.total));
+  const form = h('form',{});
+  questions.forEach((q, i) => {
+    const box = h('fieldset',{class:'q'});
+    box.append(h('legend',{}, (i+1) + '. ' + q.question));
+    (Array.isArray(q.options) ? q.options : []).forEach((opt, oi) => {
+      box.append(h('label',{}, h('input',{type:'radio',name:'q-'+q.id,value:String(oi)}), h('span',{}, String(opt))));
+    });
+    form.append(box);
+  });
+  const submit = h('button',{class:'done-btn',type:'submit'},'سلّم الإجابات');
+  const out = h('p',{class:'result',role:'status'});
+  form.addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const answers = {};
+    let missing = false;
+    questions.forEach(q => {
+      const sel = form.querySelector('input[name="q-'+q.id+'"]:checked');
+      if (!sel) missing = true; else answers[q.id] = Number(sel.value);
+    });
+    if (missing) { out.textContent = 'جاوب على كل الأسئلة الأول.'; return; }
+    submit.disabled = true;
+    const r = await db.rpc('submit_lesson_quiz', { p_lesson_id: lessonId, p_answers: answers });
+    submit.disabled = false;
+    if (r.error || !r.data) { out.textContent = 'ماتحفظش، جرّب تاني.'; return; }
+    out.textContent = 'نتيجتك: ' + r.data.score + ' من ' + r.data.total + (r.data.score === r.data.total ? ' — برافو عليك! 🎉' : ' — راجع الدرس وحاول تاني.');
+    form.querySelectorAll('input').forEach(x => x.disabled = true);
+    submit.hidden = true;
+    const again = h('button',{class:'done-btn',type:'button'},'حاول تاني');
+    again.addEventListener('click', () => {
+      form.querySelectorAll('input').forEach(x => { x.disabled = false; x.checked = false; });
+      out.textContent = '';
+      again.remove();
+      submit.hidden = false;
+    });
+    form.append(again);
+  });
+  form.append(submit, out);
+  sec.append(form);
+  app.append(sec);
+}
+
+async function renderSummary(lessonId){
+  const r = await db.from('video_summaries').select('body').eq('lesson_id', lessonId).maybeSingle();
+  if (r.error || !r.data || !r.data.body) return;
+  app.append(h('section',{class:'qa'}, h('h2',{},'ملخص الدرس'), h('p',{class:'sumtext'}, r.data.body)));
+}
+async function renderNotes(lessonId){
+  const sec = h('section',{class:'qa'}, h('h2',{},'ملاحظاتي الخاصة'));
+  const ta = h('textarea',{maxlength:'4000',placeholder:'اكتب ملاحظاتك على الدرس، محدش غيرك يشوفها'});
+  const save = h('button',{class:'done-btn',type:'button'},'احفظ الملاحظة');
+  const note = h('p',{class:'best',role:'status'});
+  const r = await db.from('lesson_notes').select('note').eq('lesson_id', lessonId).maybeSingle();
+  if (!r.error && r.data) ta.value = r.data.note;
+  save.addEventListener('click', async () => {
+    const text = ta.value.trim();
+    save.disabled = true;
+    let e;
+    if (!text) { e = (await db.from('lesson_notes').delete().eq('lesson_id', lessonId)).error; }
+    else {
+      const u = (await db.auth.getUser()).data.user;
+      e = (await db.from('lesson_notes').upsert({ user_id: u.id, lesson_id: lessonId, note: text, updated_at: new Date().toISOString() }, { onConflict: 'user_id,lesson_id' })).error;
+    }
+    save.disabled = false;
+    note.textContent = e ? 'ماتحفظتش، جرّب تاني.' : 'اتحفظت ✓';
+  });
+  sec.append(ta, save, note);
+  app.append(sec);
+}
+async function renderRating(lessonId, mount){
+  const wrap = h('div',{class:'qa'});
+  const t = h('b',{}); t.textContent = 'قيّم الدرس:';
+  const row = h('div',{}); row.style.fontSize='1.6rem';
+  const note = h('small',{}); note.style.display='block';
+  wrap.appendChild(t); wrap.appendChild(row); wrap.appendChild(note);
+  mount.appendChild(wrap);
+  let cur = 0;
+  const r = await db.from('lesson_ratings').select('stars').eq('lesson_id', lessonId).maybeSingle();
+  if (r.data) cur = r.data.stars;
+  const paint = () => { row.textContent=''; for (let i=1;i<=5;i++){ const b=h('button',{type:'button'}); b.textContent = i<=cur?'★':'☆'; b.style.cssText='background:none;border:0;cursor:pointer;color:#F5B72E;font-size:inherit'; b.addEventListener('click', async()=>{ const u=(await db.auth.getUser()).data.user; const e=(await db.from('lesson_ratings').upsert({user_id:u.id,lesson_id:lessonId,stars:i},{onConflict:'user_id,lesson_id'})).error; if(e){note.textContent='تعذر الحفظ';return;} cur=i; note.textContent='شكراً لتقييمك'; paint(); }); row.appendChild(b);} };
+  paint();
+}
+async function renderFavorite(lessonId, mount){
+  const btn = h('button',{class:'done-btn',type:'button'});
+  let on = false;
+  const r = await db.from('favorites').select('id').eq('kind','lesson').eq('ref_id', lessonId).maybeSingle();
+  on = !r.error && !!r.data;
+  const paint = () => { btn.textContent = on ? '★ في المفضلة (اضغط للإزالة)' : '☆ أضف للمفضلة'; };
+  paint();
+  btn.addEventListener('click', async () => {
+    btn.disabled = true;
+    let e;
+    if (on) e = (await db.from('favorites').delete().eq('kind','lesson').eq('ref_id', lessonId)).error;
+    else { const u = (await db.auth.getUser()).data.user; e = (await db.from('favorites').insert({ user_id: u.id, kind:'lesson', ref_id: lessonId })).error; }
+    btn.disabled = false;
+    if (!e) { on = !on; paint(); }
+  });
+  mount.append(btn);
+}
+async function renderStudyTimer(){
+  const sec = h('section',{class:'qa'}, h('h2',{},'وقت المذاكرة'));
+  const clock = h('p',{class:'best',role:'timer'},'00:00');
+  const start = h('button',{class:'done-btn',type:'button'},'ابدأ المذاكرة');
+  const week = h('p',{class:'best'});
+  const goalIn = h('input',{type:'number',min:'10',max:'5000',placeholder:'هدفك الأسبوعي بالدقائق'});
+  const goalBtn = h('button',{class:'done-btn',type:'button'},'احفظ الهدف');
+  let t0 = null, tick = null;
+  async function paintWeek(){
+    const since = new Date(Date.now() - 7*86400000).toISOString();
+    const [s, g] = await Promise.all([
+      db.from('study_sessions').select('minutes').gte('created_at', since),
+      db.from('weekly_goals').select('target_minutes').maybeSingle()
+    ]);
+    const total = (!s.error && s.data ? s.data : []).reduce((a,x) => a + x.minutes, 0);
+    const target = !g.error && g.data ? g.data.target_minutes : 0;
+    if (target) goalIn.value = target;
+    week.textContent = 'آخر 7 أيام: ' + total + ' دقيقة' + (target ? ' من هدفك ' + target + ' (' + Math.min(100, Math.round(total*100/target)) + '%)' : '');
+  }
+  start.addEventListener('click', async () => {
+    if (t0 === null) {
+      t0 = Date.now(); start.textContent = 'خلصت المذاكرة';
+      tick = setInterval(() => { const sec = Math.floor((Date.now()-t0)/1000); clock.textContent = String(Math.floor(sec/60)).padStart(2,'0') + ':' + String(sec%60).padStart(2,'0'); }, 1000);
+    } else {
+      clearInterval(tick); const mins = Math.min(600, Math.max(1, Math.round((Date.now()-t0)/60000))); t0 = null;
+      start.textContent = 'ابدأ المذاكرة'; clock.textContent = '00:00'; start.disabled = true;
+      const u = (await db.auth.getUser()).data.user;
+      await db.from('study_sessions').insert({ user_id: u.id, minutes: mins });
+      start.disabled = false; paintWeek();
+    }
+  });
+  goalBtn.addEventListener('click', async () => {
+    const v = Number(goalIn.value);
+    if (!Number.isInteger(v) || v < 10 || v > 5000) return;
+    const u = (await db.auth.getUser()).data.user;
+    await db.from('weekly_goals').upsert({ user_id: u.id, target_minutes: v, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
+    paintWeek();
+  });
+  sec.append(clock, start, week, goalIn, goalBtn);
+  app.append(sec);
+  paintWeek();
+}
+
+async function renderQA(lessonId){
+  const sec = h('section',{class:'qa'}, h('h2',{},'أسئلة على الدرس'));
+  const list = h('div',{class:'qa-list'});
+  const ta = h('textarea',{maxlength:'1200',placeholder:'اكتب سؤالك هنا وهرد عليك…'});
+  const send = h('button',{class:'done-btn',type:'button'},'ابعت سؤالك');
+  const note = h('p',{class:'best',role:'status'});
+  async function loadList(){
+    const r = await db.from('lesson_questions').select('id,question,answer,answered_at,created_at').eq('lesson_id', lessonId).order('created_at', {ascending:false});
+    list.textContent = '';
+    const rows = (!r.error && r.data) || [];
+    if (!rows.length) { list.append(h('p',{class:'best'},'مفيش أسئلة منك على الدرس ده لسه.')); return; }
+    rows.forEach(q => {
+      list.append(h('div',{class:'qa-item'},
+        h('p',{class:'qtext'}, q.question),
+        q.answer ? h('p',{class:'ans'}, 'رد أ/ كريم: ' + q.answer) : h('p',{class:'waiting'}, 'لسه مفيش رد.')));
+    });
+  }
+  send.addEventListener('click', async () => {
+    const text = ta.value.trim();
+    if (!text) return;
+    send.disabled = true;
+    const r = await db.from('lesson_questions').insert({ lesson_id: lessonId, question: text });
+    send.disabled = false;
+    if (r.error) { note.textContent = 'ماتبعتش، جرّب تاني.'; return; }
+    ta.value = ''; note.textContent = 'وصل سؤالك ✓';
+    loadList();
+  });
+  sec.append(ta, send, note, list);
+  app.append(sec);
+  loadList();
+}
+
+function esc(s){ return String(s || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function openCertificate(info){
+  const name = esc(info.student_name || (profile && profile.full_name) || 'طالب Englirise');
+  const title = esc(info.course_title || 'الكورس');
+  const serial = esc(info.serial || '');
+  const date = new Date(info.issued_at || Date.now()).toLocaleDateString('ar-EG', {year:'numeric', month:'long', day:'numeric'});
+  const verify = 'https://englirise.github.io/verify.html?serial=' + encodeURIComponent(info.serial || '');
+  const w = window.open('', '_blank');
+  if (!w) return;
+  w.document.write(
+    '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>شهادة إتمام - ' + title + '</title>' +
+    '<style>@page{size:A4 landscape;margin:0}body{margin:0;font-family:Tahoma,Arial,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;background:#f5f8fa}' +
+    '.cert{position:relative;width:26cm;min-height:17cm;background:#fff;border:10px solid #0C1826;outline:3px solid #F2B84B;outline-offset:-20px;text-align:center;padding:60px 40px;box-sizing:border-box}' +
+    '.logo{font-size:2rem;font-weight:700;color:#0C1826}.logo span{color:#F2B84B}' +
+    'h1{font-size:2.4rem;color:#0C1826;margin:30px 0 10px}.name{font-size:2rem;font-weight:700;color:#0A93A6;margin:20px 0}' +
+    '.line{font-size:1.2rem;color:#333;margin:8px 0}.course{font-weight:700}.date{color:#666;margin-top:26px}' +
+    '.foot{position:absolute;bottom:26px;left:40px;right:40px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;font-size:.78rem;color:#777;gap:6px 20px}' +
+    '.foot .sn{white-space:nowrap}.foot b{color:#0C1826;letter-spacing:1px;unicode-bidi:isolate;direction:ltr;display:inline-block}' +
+    '.foot .v{text-align:left;direction:ltr;word-break:break-all;max-width:100%;flex:1 1 10cm;min-width:0}' +
+    '@media(max-width:640px){.cert{width:100%;min-height:auto;padding:34px 18px 140px}h1{font-size:1.6rem;margin:18px 0 8px}.name{font-size:1.45rem;margin:14px 0}.line{font-size:1rem}.foot{left:18px;right:18px;flex-direction:column;align-items:flex-start;gap:4px}.foot .v{flex:0 0 auto;width:100%;max-width:100%}}' +
+    '@media print{body{background:#fff}}</style></head><body>' +
+    '<div class="cert"><div class="logo">Engli<span>rise</span></div>' +
+    '<h1>شهادة إتمام كورس</h1>' +
+    '<p class="line">نشهد بأن الطالب</p>' +
+    '<p class="name">' + name + '</p>' +
+    '<p class="line">أتمّ بنجاح جميع دروس كورس <span class="course">' + title + '</span> على منصة Englirise</p>' +
+    '<p class="date">' + date + '</p>' +
+    '<p class="line" style="margin-top:34px">أ/ كريم فراج — Englirise</p>' +
+    '<div class="foot"><div class="sn">رقم الشهادة <b>' + serial + '</b></div><div class="v">' + verify + '</div></div>' +
+    '</div>' +
+    '<scr' + 'ipt>window.onload=function(){setTimeout(function(){window.print();},400);}</scr' + 'ipt></body></html>'
+  );
+  w.document.close();
+}
+function certificateButton(courseId, courseTitle, lessons){
+  if (!doneOK || !lessons.length) return '';
+  const done = lessons.filter(x => doneSet.has(x.id)).length;
+  const left = lessons.length - done;
+  const btn = h('button',{class:'cert-btn',type:'button'},
+    left > 0 ? 'شهادتك بعد ' + left + (left === 1 ? ' درس' : ' دروس') + ' 🎓' : 'شهادتك جاهزة 🎓');
+  if (left > 0) { btn.disabled = true; return btn; }
+  btn.addEventListener('click', async () => {
+    btn.disabled = true;
+    const label = btn.textContent;
+    btn.textContent = 'بنصدر الشهادة…';
+    let info = null;
+    try { const r = await db.rpc('issue_certificate', { p_course_id: courseId }); if (!r.error) info = r.data; } catch (e) {}
+    if (!info || !info.ok) {
+      btn.textContent = 'حصلت مشكلة في إصدار الشهادة، جرّب تاني';
+      setTimeout(() => { btn.textContent = label; btn.disabled = false; }, 2500);
+      return;
+    }
+    btn.textContent = 'شهادتك ' + info.serial + ' 🎓';
+    openCertificate(info);
+  });
+  return btn;
+}
+
+async function showLessons(courseId){
+  // Show the frame at once, fill it when the data lands.
+  show(h('a',{class:'back',href:backToCourses().href},backToCourses().label), h('h1',{},'الدروس'), h('p',{class:'sub'},'جارٍ التحميل…'), skeletonList(2));
+  await loadDone();
+  const [c, l] = await Promise.all([
+    courseMeta(courseId),
+    db.from('lessons').select('id,title,position,unit,created_at').eq('course_id', courseId).eq('published', true).order('position')
+  ]);
+  if (c.error || l.error || !c.data) return msg('الكورس ده مش متاح ليك.', {href:'#', label:'رجوع لكورساتي'});
+  let accessBanner = '';
+  if (c.data.access_days) {
+    const ar = await db.from('course_access').select('granted_at').eq('course_id', courseId).maybeSingle();
+    if (ar.data && ar.data.granted_at) {
+      const left = Math.ceil((new Date(ar.data.granted_at).getTime() + c.data.access_days * 864e5 - Date.now()) / 864e5);
+      accessBanner = h('div',{class:'gr-help'}, h('span',{}, left > 0 ? 'اشتراكك في الكورس ده بيخلص بعد ' + left + ' يوم.' : 'مدة اشتراكك خلصت. كلّم الأستاذ على واتساب عشان تجددها.'), h('a',{class:'btn',href:SUPPORT_WA,target:'_blank',rel:'noopener noreferrer'},'واتساب'));
+    }
+  }
+  const gate = c.data.gate_lessons ? await gateFor(courseId, c.data.grade, l.data || []) : { on:false, locks:new Map(), blocker:null };
+  lockMap = gate.locks;
+  let seenCourse = 0;
+  try { seenCourse = Number(localStorage.getItem('seenCourse-' + courseId) || 0); } catch (e) {}
+  const week = Date.now() - 7 * 86400000;
+  const newSet = new Set((l.data || []).filter(x => {
+    const ts = Date.parse(x.created_at || '');
+    return ts && ts > Math.max(seenCourse, week);
+  }).map(x => x.id));
+  const isNew = x => newSet.has(x.id);
+  try { localStorage.setItem('seenCourse-' + courseId, String(Date.now())); } catch (e) {}
+  const assigned = new Set();
+  const isSkills = c.data.grade === 'skills';
+  const cards = (isSkills ? [] : PAIRS).map(p => {
+    const ls = l.data.filter(x => p.units.includes(x.unit));
+    ls.forEach(x => assigned.add(x.id));
+    const gn = UNIT_NAMES[c.data.grade] || [];
+    const names = gn.length ? p.units.map(u => ({ num: u, name: gn[u-1] })) : [];
+    return pairCard(p.label, p.cover, ls, names, isNew);
+  });
+  const rest = l.data.filter(x => !assigned.has(x.id));
+  if (rest.length) cards.push(pairCard(isSkills ? 'الدروس' : 'دروس أخرى', isSkills ? c.data.title : 'More', rest, null, isNew));
+  const vocabBox = h('div',{hidden:''});
+  const mistakesBox = await renderMistakes();
+  const next = l.data.find(x => !doneSet.has(x.id) && !lockMap.has(x.id));
+  const lessonSearch = h('input',{type:'search',class:'course-search',placeholder:'ابحث في الدروس', 'aria-label':'ابحث في الدروس'});
+  const lessonFilter = h('select',{class:'course-filter','aria-label':'فلترة الدروس'},
+    h('option',{value:'all'},'كل الدروس'),h('option',{value:'todo'},'غير المكتملة'),h('option',{value:'done'},'المكتملة'),h('option',{value:'new'},'الدروس الجديدة'));
+  const lessonTools = h('div',{class:'lesson-filters'},lessonSearch,lessonFilter);
+  const lessonsV2 = !!(window.EngLessonsV2 && window.EngLessonsV2.enabled());
+  const pairGrid = lessonsV2
+    ? window.EngLessonsV2.build({ lessons: l.data, doneSet, lockMap, isNew, units: UNIT_NAMES[c.data.grade] || [] })
+    : h('div',{class:'pair-cards'}, cards);
+  function filterLessons(){
+    const term = lessonSearch.value.trim().toLocaleLowerCase(), mode = lessonFilter.value;
+    pairGrid.querySelectorAll('.pair-card').forEach(card => {
+      let shown = 0;
+      card.querySelectorAll('.pair-list .row').forEach(row => {
+        const matches = row.dataset.title.toLocaleLowerCase().includes(term) &&
+          (mode === 'all' || (mode === 'done' && row.dataset.done === 'true') || (mode === 'todo' && row.dataset.done !== 'true') || (mode === 'new' && row.dataset.new === 'true'));
+        row.hidden = !matches; if (matches) shown++;
+      });
+      if (card.querySelector('.pair-list')) card.hidden = shown === 0;
+    });
+  }
+  lessonSearch.addEventListener('input',filterLessons); lessonFilter.addEventListener('change',filterLessons);
+  PANES.lessons.dyn.replaceChildren(accessBanner || '', gatePanel(gate, courseId, c.data.grade, () => showLessons(courseId)) || '', certificateButton(courseId, c.data.title, l.data) || '', lessonTools, pairGrid);
+  const placePractice = () => { if (GRADES[c.data.grade] && window.EngPractice && !PANES.lessons.dyn.querySelector('#ux-practice')) PANES.lessons.dyn.prepend(window.EngPractice(c.data.grade)); };
+  if (window.EngPractice) placePractice(); else document.addEventListener('DOMContentLoaded', placePractice, {once:true});
+  PANES.words.dyn.replaceChildren(vocabBox, mistakesBox || '');
+  /* ترتيب النقاط: أسماء أولى بس، ومين خبّى اسمه مش بيظهر، ومفيش أسماء كاملة ولا صور.
+     والرقم اللي بيشغل الطالب هو الفرق بين نقاطه ونقاط صاحب المركز العشرين. */
+  let rankBusy = false;
+  async function renderRankPane(){
+    if (rankBusy) return;
+    rankBusy = true;
+    const dyn = PANES.rank.dyn;
+    dyn.replaceChildren(h('p',{class:'pane-empty'},'جارٍ تحميل الترتيب…'));
+    try {
+      const [board, bal] = await Promise.all([db.rpc('grade_points_board', { p_limit: 20 }), db.rpc('my_points_balance')]);
+      const rows = (!board.error && Array.isArray(board.data)) ? board.data : [];
+      const mine = (!bal.error && bal.data) ? Number(bal.data.available) || 0 : null;
+      const kids = [];
+      if (!rows.length) {
+        dyn.replaceChildren(h('p',{class:'pane-empty'},'لسه مفيش نتائج. أول ما الطلاب يبدأوا يجمعوا نقاط هيظهر الترتيب هنا.'));
+        rankBusy = false;
+        return;
+      }
+      if (mine !== null) {
+        const cutoff = Number(rows[Math.min(rows.length - 1, 19)].points) || 0;
+        const need = Math.max(1, cutoff + 1 - mine);
+        const line = h('div',{class:'rank-gap'});
+        if (mine > 0 && mine >= cutoff) {
+          line.append(h('b',{},'إنت في التوب 20 🎉'), h('span',{},' عندك ' + mine + ' نقطة'));
+        } else {
+          line.append(h('b',{},'فاضلك ' + need + ' نقطة تدخل التوب 20'), h('span',{},' عندك ' + mine + ' نقطة'));
+        }
+        kids.push(line);
+      }
+      const ol = h('ol',{class:'rank-list'});
+      rows.slice(0, 20).forEach(function (r) {
+        ol.append(h('li',{class:'rank-row'},
+          h('span',{class:'rank-n'}, String(r.rnk)),
+          h('strong',{}, String(r.first_name || 'طالب')),
+          h('span',{class:'rank-pts'}, String(r.points) + ' نقطة')));
+      });
+      kids.push(ol, h('p',{class:'exam-muted'},'الترتيب بالنقاط: 10 لكل درس خلصته، و20 لكل امتحان + لحد 30 على الدرجة، ونقطة لكل 5 دقايق مذاكرة.'));
+      dyn.replaceChildren(...kids);
+    } catch (e) {
+      dyn.replaceChildren(h('p',{class:'pane-empty'},'تعذر تحميل الترتيب دلوقتي. جرّب تاني بعد شوية.'));
+    }
+    rankBusy = false;
+  }
+
+  const tabBar = h('div',{class:'ctabs',role:'tablist','aria-label':'أقسام الكورس'});
+  const btns = {};
+  function pick(k){
+    try { sessionStorage.setItem('ctab', k); } catch (e) {}
+    TABS.forEach(t => { btns[t[0]].setAttribute('aria-selected', String(t[0] === k)); PANES[t[0]].sec.hidden = t[0] !== k; });
+    btns[k].scrollIntoView({inline:'center',block:'nearest'});
+    routeWidgets();
+    if (k === 'rank') renderRankPane();
+  }
+  TABS.forEach(t => {
+    const b = h('button',{class:'ctab',type:'button',role:'tab','aria-selected':'false'}, t[1]);
+    b.addEventListener('click', () => pick(t[0]));
+    btns[t[0]] = b; tabBar.append(b);
+  });
+  show(
+    h('a',{class:'back',href:backToCourses().href},backToCourses().label),
+    h('h1',{}, c.data.title),
+    h('p',{class:'sub'}, l.data.length ? l.data.length + ' درس' : 'الدروس هتنزل قريب'),
+    progressBar(l.data),
+    next ? h('a',{class:'cont-btn',href:'#l-'+next.id}, h('span',{},'كمّل من هنا: ' + next.title), h('span',{},'◀')) : '',
+    tabBar,
+    ...TABS.map(t => PANES[t[0]].sec)
+  );
+  let k = 'lessons';
+  try { const s = sessionStorage.getItem('ctab'); if (s && btns[s]) k = s; } catch (e) {}
+  pick(k);
+  loadMyGrades();
+  renderVocab(c.data.grade, vocabBox).then(() => { if (vocabBox.childNodes.length) vocabBox.hidden = false; });
+}
+
+let ytApiPromise = null;
+let ytTimer = null;
+function loadYtApi(){
+  if (!ytApiPromise) ytApiPromise = new Promise(function(res){
+    const s = document.createElement('script');
+    s.src = 'https://www.youtube.com/iframe_api';
+    const prev = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = function(){ if (prev) prev(); res(); };
+    document.head.appendChild(s);
+  });
+  return ytApiPromise;
+}
+function attachResume(frame, lessonId){
+  const key = 'ytpos-' + lessonId;
+  loadYtApi().then(function(){
+    const player = new YT.Player(frame, { events: {
+      onReady: function(e){
+        window.__ytp = e.target;
+        let saved = null;
+        try { saved = JSON.parse(localStorage.getItem(key) || 'null'); } catch (_) {}
+        if (saved && saved.t > 15 && (!saved.d || saved.t < saved.d - 30)) {
+          e.target.seekTo(saved.t, true);
+          const note = document.getElementById('resume-note');
+          if (note) note.hidden = false;
+        }
+      },
+      onStateChange: function(e){
+        if (e.data === YT.PlayerState.PLAYING) {
+          if (ytTimer) clearInterval(ytTimer);
+          ytTimer = setInterval(function(){
+            try {
+              const t = player.getCurrentTime(), d = player.getDuration();
+              if (d > 0 && t > d - 30) localStorage.removeItem(key);
+              else localStorage.setItem(key, JSON.stringify({ t: Math.floor(t), d: Math.floor(d) }));
+            } catch (_) {}
+          }, 5000);
+        } else if (ytTimer) { clearInterval(ytTimer); ytTimer = null; }
+      }
+    }});
+  }).catch(function(){});
+}
+async function renderVoice(lessonId){
+  if (!navigator.mediaDevices || !window.MediaRecorder) return;
+  if (window.__engliriseVoiceCleanup) window.__engliriseVoiceCleanup();
+  const sec = h('section',{class:'voice'}, h('h2',{},'تدريب محادثة 🎙'));
+  sec.append(h('p',{class:'best'},'اسمع السؤال بالإنجليزية، جاوب بصوتك، واسمع تسجيلك قبل إرساله للأستاذ.'));
+  const question = 'What did you learn in this lesson? Give one example.';
+  const promptCard = h('div',{class:'voice-prompt'});
+  promptCard.append(h('span',{class:'voice-prompt-label'},'سؤال المحادثة'), h('p',{class:'voice-prompt-question',lang:'en',dir:'ltr'},question),
+    h('p',{class:'voice-prompt-meaning'},'معنى السؤال: إيه اللي اتعلمته في الدرس؟ اذكر مثال واحد.'),
+    h('p',{class:'voice-prompt-starter'},'ممكن تبدأ بـ: “I learned that...” أو “For example...”'));
+  const promptActions = h('div',{class:'voice-prompt-actions'});
+  const listenQuestion = h('button',{class:'voice-prompt-listen',type:'button'},'🔊 اسمع السؤال');
+  const promptStatus = h('span',{class:'voice-prompt-status',role:'status','aria-live':'polite'});
+  listenQuestion.addEventListener('click',function(){
+    if (recorder && recorder.state === 'recording') { promptStatus.textContent = 'أوقف التسجيل الأول عشان تسمع السؤال.'; return; }
+    if (!window.speechSynthesis || typeof window.speechSynthesis.speak !== 'function' || typeof SpeechSynthesisUtterance === 'undefined') { promptStatus.textContent = 'الصوت مش متاح في المتصفح؛ اقرأ السؤال المكتوب.'; return; }
+    try {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(question); utterance.lang = 'en-US'; utterance.rate = 0.82;
+      utterance.onstart = function(){ promptStatus.textContent = 'اسمع السؤال...'; };
+      utterance.onend = function(){ promptStatus.textContent = ''; };
+      utterance.onerror = function(){ promptStatus.textContent = 'تعذر تشغيل الصوت؛ اقرأ السؤال المكتوب.'; };
+      window.speechSynthesis.speak(utterance);
+    } catch(e) { promptStatus.textContent = 'تعذر تشغيل الصوت؛ اقرأ السؤال المكتوب.'; }
+  });
+  promptActions.append(listenQuestion,promptStatus); promptCard.append(promptActions);
+  const recBtn = h('button',{class:'rec-btn',type:'button'},'ابدأ التسجيل');
+  const retryBtn = h('button',{class:'rec-btn',type:'button'},'إعادة التسجيل'); retryBtn.hidden = true;
+  const sendBtn = h('button',{class:'rec-btn',type:'button'},'إرسال للأستاذ'); sendBtn.hidden = true;
+  const actions = h('div',{class:'voice-actions'}); actions.append(recBtn, retryBtn, sendBtn);
+  const privacy = h('p',{class:'voice-privacy'},'اسمع تسجيلك أو أعده قبل الإرسال. لن يُرفع صوتك إلى المنصة إلا بعد الضغط على «إرسال للأستاذ».');
+  const previewAudio = h('audio',{class:'voice-preview-audio',controls:''}); previewAudio.hidden = true;
+  const status = h('p',{class:'best', role:'status','aria-live':'polite'});
+  const list = h('div',{});
+  let recorder = null, chunks = [], activeStream = null, recordingTimer = null;
+  let pendingBlob = null, previewUrl = null, sending = false;
+  function setRecorderIdle(){ recBtn.classList.remove('stop'); recBtn.textContent = 'ابدأ التسجيل'; }
+  function clearPreview(){
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = null; pendingBlob = null;
+    previewAudio.pause(); previewAudio.removeAttribute('src'); previewAudio.load(); previewAudio.hidden = true;
+    retryBtn.hidden = true; sendBtn.hidden = true;
+  }
+  function stopStream(){
+    if (activeStream) activeStream.getTracks().forEach(function(track){ track.stop(); });
+    activeStream = null;
+  }
+  function cleanupVoice(){
+    window.removeEventListener('pagehide', cleanupVoice);
+    if (window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel();
+    if (recordingTimer) clearTimeout(recordingTimer);
+    recordingTimer = null;
+    if (recorder) { const current = recorder; recorder = null; current.onstop = null; try { if (current.state === 'recording') current.stop(); } catch(e) {} }
+    stopStream(); clearPreview();
+    if (window.__engliriseVoiceCleanup === cleanupVoice) window.__engliriseVoiceCleanup = null;
+  }
+  window.__engliriseVoiceCleanup = cleanupVoice;
+  window.addEventListener('pagehide', cleanupVoice);
+  async function startRecording(){
+    clearPreview(); recBtn.disabled = true; status.textContent = 'بنجهز المايك...';
+    try {
+      if (window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel();
+      activeStream = await navigator.mediaDevices.getUserMedia({audio: true});
+      chunks = [];
+      const current = new MediaRecorder(activeStream);
+      recorder = current;
+      current.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+      current.onstop = () => {
+        if (recordingTimer) clearTimeout(recordingTimer);
+        recordingTimer = null;
+        stopStream(); setRecorderIdle();
+        const mimeType = current.mimeType || (chunks[0] && chunks[0].type) || 'audio/webm';
+        const blob = new Blob(chunks, {type: mimeType});
+        recorder = null;
+        chunks = [];
+        if (blob.size < 1000) { status.textContent = 'التسجيل قصير أوي، جرّب تاني.'; return; }
+        pendingBlob = blob; previewUrl = URL.createObjectURL(blob);
+        previewAudio.src = previewUrl; previewAudio.hidden = false;
+        retryBtn.hidden = false; sendBtn.hidden = false;
+        status.textContent = 'اسمع التسجيل قبل الإرسال. تقدر تعيده، ولسه ما اترفعش.';
+      };
+      current.start(); recBtn.disabled = false;
+      recBtn.classList.add('stop'); recBtn.textContent = 'وقف التسجيل';
+      status.textContent = 'بتسجل... اضغط وقف لما تخلص (حد أقصى دقيقة).';
+      recordingTimer = setTimeout(() => { if (recorder === current && current.state === 'recording') current.stop(); }, 60000);
+    } catch (e) { stopStream(); recorder = null; recBtn.disabled = false; setRecorderIdle(); status.textContent = 'محتاج إذن المايك عشان تسجّل.'; }
+  }
+  recBtn.addEventListener('click', async () => {
+    if (recorder && recorder.state === 'recording') { recorder.stop(); return; }
+    await startRecording();
+  });
+  retryBtn.addEventListener('click', async () => { await startRecording(); });
+  sendBtn.addEventListener('click', async () => {
+    if (!pendingBlob || sending) return;
+    sending = true; sendBtn.disabled = true; retryBtn.disabled = true; recBtn.disabled = true;
+    status.textContent = 'جارٍ إرسال التسجيل للأستاذ...';
+    try {
+      const sess = await db.auth.getSession();
+      const uid = sess && sess.data && sess.data.session && sess.data.session.user.id;
+      if (!uid) { status.textContent = 'سجّل دخولك أولًا؛ تسجيلك ما زال محفوظًا في هذه الصفحة.'; return; }
+      const ext = /mp4/i.test(pendingBlob.type) ? 'm4a' : /ogg/i.test(pendingBlob.type) ? 'ogg' : 'webm';
+      const path = uid + '/' + lessonId + '-' + Date.now() + '.' + ext;
+      const up = await db.storage.from('voice-recordings').upload(path, pendingBlob, {contentType: pendingBlob.type || 'audio/webm'});
+      if (up.error) { status.textContent = 'تعذر رفع التسجيل. تسجيلك ما زال هنا؛ جرّب الإرسال مرة أخرى.'; return; }
+      const ins = await db.from('voice_recordings').insert({lesson_id: lessonId, storage_path: path});
+      if (ins.error) {
+        try { await db.storage.from('voice-recordings').remove([path]); } catch(e) {}
+        status.textContent = 'تعذر تسجيل طلب التقييم. التسجيل ما زال في المعاينة؛ جرّب مرة أخرى.'; return;
+      }
+      clearPreview(); status.textContent = 'وصل تسجيلك للأستاذ ✓ هيتقيّم قريب.'; loadList();
+    } catch (e) {
+      status.textContent = 'حصلت مشكلة أثناء الإرسال. تسجيلك ما زال في المعاينة؛ جرّب مرة أخرى.';
+    } finally {
+      sending = false; sendBtn.disabled = !pendingBlob; retryBtn.disabled = !pendingBlob; recBtn.disabled = false;
+    }
+  });
+  async function loadList(){
+    const r = await db.from('voice_recordings').select('id,storage_path,feedback,created_at').eq('lesson_id', lessonId).order('created_at', {ascending:false}).limit(5);
+    list.textContent = '';
+    const rows = (!r.error && r.data) || [];
+    rows.forEach(async v => {
+      const item = h('div',{class:'voice-item'},
+        h('span',{class:'best'}, new Date(v.created_at).toLocaleDateString('ar-EG')),
+        v.feedback ? h('p',{class:'fb'}, 'تقييم أ/ كريم: ' + v.feedback) : h('p',{class:'waiting'}, 'لسه ماتقيّمش.'));
+      const sr = await db.storage.from('voice-recordings').createSignedUrl(v.storage_path, 3600);
+      if (!sr.error && sr.data) { const a = h('audio',{controls:''}); a.src = sr.data.signedUrl; item.append(a); }
+      list.append(item);
+    });
+  }
+  sec.append(promptCard, privacy, actions, previewAudio, status, list);
+  app.append(sec);
+  loadList();
+}
+
+function renderTools(d, hasVid){
+  const box = document.getElementById('vtools'); if (!box) return;
+  window.__ytp = null;
+  const row = h('div',{class:'vt-row'});
+  if (hasVid) {
+    row.append(h('span',{class:'vt-l'},'السرعة:'));
+    [0.75,1,1.25,1.5,2].forEach(function(r){
+      const b = h('button',{type:'button',class:'vt-b'}, r + 'x');
+      b.addEventListener('click', function(){ try { if (window.__ytp) window.__ytp.setPlaybackRate(r); } catch(e){} });
+      row.append(b);
+    });
+  }
+  const qb = h('button',{type:'button',class:'vt-b'},'🧘 وضع المذاكرة الهادي');
+  qb.addEventListener('click', function(){
+    const on = document.body.classList.toggle('quiet');
+    qb.textContent = on ? '↩ خروج من الوضع الهادي' : '🧘 وضع المذاكرة الهادي';
+    if (on) { qb.classList.add('vt-keep'); document.getElementById('vtools').classList.add('vt-keep'); }
+  });
+  row.append(qb);
+  box.append(row);
+  const lines = String(d.content || '').split('\n');
+  const ch = [];
+  lines.forEach(function(ln){
+    const m = ln.match(/^\s*(?:(\d{1,2}):)?(\d{1,2}):(\d{2})\s+(.{1,80})$/);
+    if (m) ch.push({ t: (m[1] ? +m[1] * 3600 : 0) + (+m[2]) * 60 + (+m[3]), label: (m[1] ? m[1] + ':' : '') + m[2] + ':' + m[3] + ' ' + m[4] });
+  });
+  if (hasVid && ch.length) {
+    const cw = h('div',{class:'vt-ch'}, h('div',{class:'vt-l'},'فصول الفيديو:'));
+    ch.forEach(function(c){
+      const b = h('button',{type:'button',class:'vt-b'}, c.label);
+      b.addEventListener('click', function(){ try { if (window.__ytp) { window.__ytp.seekTo(c.t, true); window.__ytp.playVideo(); } } catch(e){} });
+      cw.append(b);
+    });
+    box.append(cw);
+  }
+}
+window.addEventListener('hashchange', function(){ document.body.classList.remove('quiet'); });
+async function showLessonLocked(d){
+  let prev = null;
+  try {
+    const pr = await db.from('lessons').select('id,title,position')
+      .eq('course_id', d.course_id).eq('published', true)
+      .lt('position', d.position).order('position', {ascending:false}).limit(1).maybeSingle();
+    prev = pr.data || null;
+  } catch (e) {}
+  const note = h('div',{class:'lpr-note'});
+  const btn = h('button',{class:'lpr-btn',type:'button'},'اطلب من المدرس يفتح الحصة');
+  btn.addEventListener('click', async () => {
+    btn.disabled = true;
+    note.textContent = 'بنبعت طلبك…';
+    const t = await db.from('tickets').insert({ subject: 'فتح حصة: ' + d.title }).select('id').maybeSingle();
+    if (t.error || !t.data) { btn.disabled = false; note.textContent = 'الطلب مابعتش. جرّب تاني.'; return; }
+    const m = await db.from('ticket_messages').insert({ ticket_id: t.data.id, sender: 'student',
+      body: 'الحصة «' + d.title + '» مقفولة عندي ومش عارف أعدي الكويز اللي قبلها. ممكن تفتحهالي؟\n#L:' + d.id });
+    if (m.error) { btn.disabled = false; note.textContent = 'الطلب مابعتش. جرّب تاني.'; return; }
+    note.textContent = 'وصل طلبك للمدرس. هتلاقي الرد في التذاكر.';
+    btn.textContent = 'اتبعت ✓';
+  });
+  show(
+    h('a',{class:'back',href:'#c-'+d.course_id},'رجوع للدروس'),
+    h('h1',{}, d.title),
+    h('div',{class:'gate'}, h('h3',{},'الدرس ده لسه مقفول 🔒'),
+      h('p',{}, prev
+        ? 'الحصة دي بتفتح بعد ما تنجح في كويز الحصة اللي قبلها: «' + prev.title + '».'
+        : 'الحصة دي بتفتح بعد ما تنجح في كويز الحصة اللي قبلها.'),
+      btn, note)
+  );
+}
+async function showLesson(id){
+  await loadDone();
+  const [l, f] = await Promise.all([
+    db.from('lessons').select('id,course_id,title,content,position,requires_quiz_pass').eq('id', id).maybeSingle(),
+    db.from('lesson_files').select('id,title,url,position').eq('lesson_id', id).order('position')
+  ]);
+  if (l.error || !l.data) return msg('الدرس ده مش متاح ليك.', {href:'#', label:'رجوع لكورساتي'});
+  const d = l.data;
+  // The video link is no longer in the row: the server hands it over only when this
+  // lesson is open for this student (public.lesson_video + my_lesson_state).
+  if (!isAdmin) {
+    const st = await db.rpc('my_lesson_state', { p_lesson: d.id });
+    if (!st.error && st.data === 'locked') return showLessonLocked(d);
+  }
+  const vres = await db.rpc('lesson_video', { p_lesson: d.id });
+  const vid = (!vres.error && vres.data) ? ytId(vres.data) : null;
+  if (!isAdmin) {
+    const cm = await courseMeta(d.course_id);
+    if (cm.data && cm.data.gate_lessons) {
+      const ll = await db.from('lessons').select('id,title,position,unit').eq('course_id', d.course_id).eq('published', true);
+      const g = await gateFor(d.course_id, cm.data.grade, (!ll.error && ll.data) || []);
+      const lk = g.locks.get(d.id);
+      if (lk) {
+        return show(h('a',{class:'back',href:'#c-'+d.course_id},'رجوع للدروس'), h('h1',{}, d.title),
+          h('div',{class:'gate'}, h('h3',{},'الدرس ده لسه مقفول 🔒'), h('p',{}, lk.text + '. خطوة صغيرة وهيتفتح.'),
+            h('a',{class:'gate-btn',href: lk.type === 'lesson' ? '#l-' + lk.id : '#c-' + d.course_id}, lk.type === 'lesson' ? 'روح للدرس' : 'روح لاختبار الكلمات')));
+      }
+    }
+  }
+  const paras = (d.content || '').split(/\n\s*\n/).filter(Boolean).map(p => h('p',{}, p.trim()));
+  const files = (f.data || []).filter(x => /^https?:\/\//i.test(x.url) || /^storage:lesson-files\//.test(x.url));
+  const fileLink = x => { if (!/^storage:/.test(x.url)) return h('a',{class:'file',href:x.url,target:'_blank',rel:'noopener noreferrer'}, x.title); const a = h('a',{class:'file',href:'#',role:'button'}, '📄 ' + x.title); a.addEventListener('click', async e => { e.preventDefault(); const w = window.open('', '_blank'); const r = await db.storage.from('lesson-files').createSignedUrl(x.url.replace('storage:lesson-files/',''), 300); if (r.error || !r.data) { if (w) w.close(); alert('الملف مش متاح دلوقتي، جرّب بعد شوية.'); } else if (w) w.location = r.data.signedUrl; else location.href = r.data.signedUrl; }); return a; };
+  const btn = h('button',{class:'done-btn',type:'button'});
+  const paint = () => { const on = doneSet.has(d.id); btn.classList.toggle('on', on); btn.textContent = on ? '✓ خلصت الدرس (اضغط للتراجع)' : 'خلصت الدرس ✓'; };
+  paint();
+  btn.addEventListener('click', async () => {
+    btn.disabled = true;
+    const had = doneSet.has(d.id);
+    const q = db.from('lesson_progress');
+    const { error } = had ? await q.delete().eq('lesson_id', d.id) : await q.insert({ lesson_id: d.id });
+    btn.disabled = false;
+    if (error) { btn.textContent = 'ماتحفظش، جرّب تاني'; return; }
+    if (had) doneSet.delete(d.id); else { doneSet.add(d.id); try { localStorage.removeItem('ytpos-' + d.id); } catch (e) {} }
+    paint();
+  });
+  const vidFrame = vid ? h('iframe',{class:'video',src:'https://www.youtube-nocookie.com/embed/'+vid+'?rel=0&enablejsapi=1',title:d.title,loading:'lazy',allowfullscreen:'',allow:'accelerometer; encrypted-media; picture-in-picture'}) : '';
+  show(
+    h('a',{class:'back',href:'#c-'+d.course_id},'رجوع للدروس'),
+    h('h1',{}, d.title),
+    vidFrame,
+    vid ? h('p',{class:'resume-note',id:'resume-note',hidden:''},'كمّلنا الفيديو من آخر مكان وقفت عنده ⏯') : '',
+    h('div',{id:'vtools',class:'vtools'}),
+    paras.length ? h('div',{class:'body'}, paras) : '',
+    files.length ? h('div',{class:'files'}, h('h2',{},'الملفات'),
+      files.map(fileLink)) : '',
+    doneOK ? btn : '',
+    h('div',{id:'fav-mount'})
+  );
+  renderFavorite(d.id, document.getElementById('fav-mount'));
+  renderRating(d.id, document.getElementById('fav-mount'));
+  renderSummary(d.id);
+  renderNotes(d.id);
+  renderStudyTimer();
+  if (vid) attachResume(vidFrame, d.id);
+  renderTools(d, !!vid);
+  renderQuiz(d.id);
+  renderQA(d.id);
+  renderVoice(d.id);
+}
+
+/* A student with a single course has nothing to choose on the كورساتي list, so that
+   page is never a stop: it hands over to the course itself, and every "back to كورساتي"
+   link goes home instead. */
+function oneCourseStudent(){
+  return !isAdmin && Array.isArray(window.__myCourses) && window.__myCourses.length === 1;
+}
+function backToCourses(){
+  return oneCourseStudent() ? {href:'index.html', label:'الرئيسية'} : {href:'#', label:'رجوع لكورساتي'};
+}
+
+function route(){
+  const hash = location.hash.slice(1);
+  if (hash.startsWith('c-')) return showLessons(hash.slice(2));
+  if (hash.startsWith('l-')) return showLesson(hash.slice(2));
+  if (hash === 'skills') return showSkills();
+  return showCourses();
+}
+
+function showPublic(){
+  const g = new URLSearchParams(location.search).get('grade');
+  const login = {href:'index.html#student-hub'};
+  if (!g || !GRADES[g]) {
+    return show(h('h1',{},'اختار صفّك'), h('p',{class:'sub'},'شوف وحدات المنهج لكل صف.'),
+      ...Object.keys(GRADES).map(k => h('a',{class:'row',href:'course.html?grade='+k}, h('span',{class:'t'}, GRADES[k]))));
+  }
+  const cards = PAIRS.map(p => pairCard(p.label, p.cover, [], p.units.map(u => ({ num: u, name: UNIT_NAMES[g][u-1] }))));
+  cards.forEach(c => { const soon = c.querySelector('.pair-soon'); if (soon) soon.textContent = 'الدروس بتظهر بعد تسجيل الدخول'; });
+  show(
+    h('a',{class:'back',href:'index.html'},'الرئيسية'),
+    h('h1',{}, GRADES[g]),
+    h('p',{class:'sub'},'وحدات المنهج. الدروس والفيديوهات للطلاب المسجّلين.'),
+    h('div',{class:'pair-cards'}, cards),
+    h('a',{class:'row',href:'free.html',style:'margin-top:18px'}, h('span',{class:'t'},'🎁 جرّب دروس مجانية بدون تسجيل')),
+    h('div',{class:'msg',style:'margin-top:24px'}, h('p',{style:'margin:0 0 12px'},'سجّل دخولك أو اعمل حساب عشان تفتح الدروس.'), h('a',{href:login.href},'تسجيل الدخول / حساب جديد'))
+  );
+}
+
+(async function init(){
+  const { data:{ session } } = await db.auth.getSession();
+  if (!session) return showPublic();
+  // Start the courses query now so it runs alongside the profile/admin lookups
+  // instead of after them. showCourses() picks it up.
+  try { window.__coursesPrefetch = db.from('courses').select('id,title,description,position,grade').eq('published', true).order('grade').order('position'); } catch (e) {}
+  const [p, adm] = await Promise.all([
+    db.from('profiles').select('full_name,grade,approved').eq('id', session.user.id).maybeSingle(),
+    db.from('admins').select('user_id').eq('user_id', session.user.id).maybeSingle()
+  ]);
+  profile = p.data;
+  isAdmin = !!(adm.data && !adm.error);
+  try { if (window.EnglirisePerm) await window.EnglirisePerm.load(session.user); } catch (e) {}
+  if (!profile) profile = { full_name: '', grade: null };
+  if (!isAdmin && profile.approved === false) return msg('حسابك اتسجّل وفي انتظار موافقة الأستاذ. أول ما يفعّله هتقدر تفتح الدروس. لو اتأخر كلّم أ/ كريم على واتساب أو تليجرام.');
+  if (!isAdmin && !profile.grade) return msg('لسه ماتحددش صفّك الدراسي. كلّم أ/ كريم عشان يفعّل حسابك.');
+  const asked = new URLSearchParams(location.search).get('grade');
+  if (!isAdmin && asked && GRADES[asked] && asked !== profile.grade) {
+    return msg('الكورسات دي لطلاب ' + GRADES[asked] + '. حسابك مسجّل في ' + (GRADES[profile.grade] || 'صف تاني') + '.',
+      {href:'course.html', label:'افتح كورسات صفّي'});
+  }
+  window.addEventListener('hashchange', route);
+  route();
+})();
+</script>
+
+<script>
+/* polish 2026-12-05: never leave the page on a silent spinner */
+(function(){
+  var app = document.getElementById('app');
+  function pill(on){
+    var p = document.getElementById('route-pill');
+    if (on) {
+      if (!p) { p = document.createElement('p'); p.id='route-pill'; p.setAttribute('role','status'); p.textContent='جاري التحميل…'; document.body.appendChild(p); }
+      p.classList.add('on');
+    } else if (p) { p.classList.remove('on'); }
+  }
+  var settled = true;
+  if (app && window.MutationObserver) {
+    new MutationObserver(function(){ if (!settled) { settled = true; pill(false); } }).observe(app, {childList:true});
+  }
+  window.addEventListener('hashchange', function(){
+    settled = false; pill(true);
+    setTimeout(function(){ if (!settled) pill(false); }, 15000);
+  });
+  var t0 = Date.now();
+  var iv = setInterval(function(){
+    var a = document.getElementById('app');
+    if (!a) return;
+    var t = (a.textContent || '').trim();
+    if (t && t.indexOf('جاري التحميل') < 0) return;
+    if (Date.now() - t0 < 12000) return;
+    clearInterval(iv);
+    a.textContent = '';
+    var p = document.createElement('p');
+    p.className = 'empty';
+    p.textContent = 'التحميل واخد وقت أطول من المعتاد. اتأكد من النت وجرّب تاني.';
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'ctab'; b.textContent = 'جرّب تاني';
+    b.addEventListener('click', function(){ location.reload(); });
+    a.appendChild(p); a.appendChild(b);
+  }, 1500);
+})();
+</script>
+</body>
+  </html>
