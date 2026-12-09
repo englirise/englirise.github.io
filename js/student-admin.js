@@ -1,10 +1,17 @@
 /* Englirise: delete a student from the teacher dashboard.
-   The dashboard already lists every student as a card. This adds one button to
-   each card (two taps: "حذف" then "تأكيد الحذف") and calls the admin-only
-   database function, which removes the login and every row that belongs to it.
-   Nothing else on the page changes. */
+   The dashboard lists every student as a card. This adds one button to each card
+   (two taps: "حذف الطالب" then "تأكيد الحذف؟") and calls the admin-only database
+   function, which removes the login and every row that belongs to it.
+
+   The card itself carries no student id, so this reads the class list once
+   (profiles: id, name, grade, contact email) and matches each card by name and
+   grade. A name that is not unique inside its grade gets no button: deleting the
+   wrong student cannot be undone, so an unsure match is skipped, not guessed. */
 (function () {
   "use strict";
+
+  var GRADES = { grade10: "أولى ثانوي", grade11: "تانية ثانوي", grade12: "تالتة ثانوي" };
+  var byKey = null, loadedAt = 0, loading = false;
 
   function sb() { return window.__sb || null; }
 
@@ -13,6 +20,34 @@
     if (cls) e.className = cls;
     if (text != null) e.textContent = text;
     return e;
+  }
+
+  function loadClassList(done) {
+    if (loading) return;
+    if (byKey && Date.now() - loadedAt < 60000) return done(byKey);
+    loading = true;
+    var client = sb();
+    client.from("profiles").select("id, full_name, grade, contact_email").then(function (r) {
+      loading = false;
+      var map = {};
+      if (r && !r.error && r.data) {
+        r.data.forEach(function (p) {
+          var key = String(p.full_name || "").trim() + "|" + String(p.grade || "");
+          if (map[key]) map[key].dup = true;
+          else map[key] = { id: p.id, email: p.contact_email || "", dup: false };
+        });
+      }
+      byKey = map;
+      loadedAt = Date.now();
+      done(map);
+    }, function () { loading = false; });
+  }
+
+  function gradeOf(card) {
+    var meta = card.querySelector(".exam-admin-result-meta");
+    var text = meta ? meta.textContent : "";
+    for (var code in GRADES) if (text.indexOf(GRADES[code]) !== -1) return code;
+    return "";
   }
 
   function noteIn(card, text, bad) {
@@ -26,69 +61,79 @@
     var client = sb();
     if (!client) return;
     var cards = document.querySelectorAll("#teacher-dash-body .teacher-dash-student");
+    if (!cards.length) return;
+    var pending = [];
     Array.prototype.forEach.call(cards, function (card) {
       if (card.dataset.deleteReady === "1") return;
-      var id = card.dataset.studentId;
-      if (!id) return;
-      card.dataset.deleteReady = "1";
+      pending.push(card);
+    });
+    if (!pending.length) return;
 
-      var name = card.dataset.studentName || "";
-      var mail = card.dataset.studentEmail || "";
-      var right = card.querySelector(".teacher-dash-right") || card;
+    loadClassList(function (map) {
+      pending.forEach(function (card) {
+        if (card.dataset.deleteReady === "1") return;
+        var nameEl = card.querySelector(".exam-admin-result-student");
+        var name = nameEl ? nameEl.textContent.trim() : "";
+        var grade = gradeOf(card);
+        var hit = map[name + "|" + grade];
+        if (!hit || hit.dup) return;          // unsure match: no delete button
+        card.dataset.deleteReady = "1";
 
-      if (mail) {
-        var em = h("span", "exam-muted acc-delete-mail", mail);
-        em.style.cssText = "font-size:12px;word-break:break-all";
-        right.appendChild(em);
-      }
-
-      var btn = h("button", "exam-text-button acc-delete-btn", "حذف الطالب");
-      btn.type = "button";
-      btn.style.cssText = "color:#e58b8b;border-color:rgba(229,139,139,.5)";
-      var armed = false;
-      var armTimer = null;
-
-      function disarm() {
-        armed = false;
-        btn.textContent = "حذف الطالب";
-        btn.style.fontWeight = "";
-        if (armTimer) { clearTimeout(armTimer); armTimer = null; }
-      }
-
-      btn.addEventListener("click", async function () {
-        if (!armed) {
-          armed = true;
-          btn.textContent = "تأكيد الحذف؟";
-          btn.style.fontWeight = "800";
-          noteIn(card, "هيتحذف حساب " + (name || "الطالب") + " وكل درجاته وتقدمه. مش هيترجع.", true);
-          armTimer = setTimeout(disarm, 6000);
-          return;
+        var right = card.querySelector(".teacher-dash-right") || card;
+        if (hit.email) {
+          var em = h("span", "exam-muted acc-delete-mail", hit.email);
+          em.style.cssText = "font-size:12px;word-break:break-all";
+          right.appendChild(em);
         }
-        if (armTimer) clearTimeout(armTimer);
-        btn.disabled = true;
-        btn.textContent = "بينحذف...";
-        noteIn(card, "");
-        var r = await client.rpc("admin_delete_student", { p_user_id: id });
-        if (r.error) {
-          var m = String(r.error.message || "");
-          btn.disabled = false;
-          disarm();
-          if (m.indexOf("not_allowed") !== -1) return noteIn(card, "الحذف للأدمن بس.", true);
-          if (m.indexOf("cannot_delete_admin") !== -1) return noteIn(card, "مش ممكن تحذف حساب أدمن.", true);
-          if (m.indexOf("cannot_delete_self") !== -1) return noteIn(card, "مش ممكن تحذف حسابك.", true);
-          if (m.indexOf("student_not_found") !== -1) return noteIn(card, "الحساب مش موجود خلاص.", true);
-          if (m.indexOf("attendance_rows_block_delete") !== -1) return noteIn(card, "الحساب ده مسجّل حضور حصص؛ امسح سجلات الحضور الأول.", true);
-          return noteIn(card, "ماتحذفش: " + m, true);
+
+        var btn = h("button", "exam-text-button acc-delete-btn", "حذف الطالب");
+        btn.type = "button";
+        btn.style.cssText = "color:#e58b8b;border-color:rgba(229,139,139,.5)";
+        var armed = false, armTimer = null;
+
+        function disarm() {
+          armed = false;
+          btn.textContent = "حذف الطالب";
+          btn.style.fontWeight = "";
+          if (armTimer) { clearTimeout(armTimer); armTimer = null; }
         }
-        card.style.opacity = ".45";
-        noteIn(card, "اتحذف " + ((r.data && r.data.name) || name || "الطالب") + " ✓");
-        setTimeout(function () {
-          var refresh = document.getElementById("teacher-dash-refresh");
-          if (refresh) refresh.click();
-        }, 900);
+
+        btn.addEventListener("click", async function () {
+          if (!armed) {
+            armed = true;
+            btn.textContent = "تأكيد الحذف؟";
+            btn.style.fontWeight = "800";
+            noteIn(card, "هيتحذف حساب " + (name || "الطالب") + " وكل درجاته وتقدمه. مش هيترجع.", true);
+            armTimer = setTimeout(disarm, 6000);
+            return;
+          }
+          if (armTimer) clearTimeout(armTimer);
+          btn.disabled = true;
+          btn.textContent = "بينحذف...";
+          noteIn(card, "");
+          var r = await client.rpc("admin_delete_student", { p_user_id: hit.id });
+          if (r.error) {
+            var m = String(r.error.message || "");
+            btn.disabled = false;
+            disarm();
+            if (m.indexOf("not_allowed") !== -1) return noteIn(card, "الحذف للأدمن بس.", true);
+            if (m.indexOf("cannot_delete_admin") !== -1) return noteIn(card, "مش ممكن تحذف حساب أدمن.", true);
+            if (m.indexOf("cannot_delete_self") !== -1) return noteIn(card, "مش ممكن تحذف حسابك.", true);
+            if (m.indexOf("student_not_found") !== -1) return noteIn(card, "الحساب مش موجود خلاص.", true);
+            if (m.indexOf("attendance_rows_block_delete") !== -1) return noteIn(card, "الحساب ده مسجّل حضور حصص؛ امسح سجلات الحضور الأول.", true);
+            return noteIn(card, "ماتحذفش: " + m, true);
+          }
+          card.style.opacity = ".45";
+          noteIn(card, "اتحذف " + ((r.data && r.data.name) || name || "الطالب") + " ✓");
+          byKey = null;
+          setTimeout(function () {
+            var refresh = document.getElementById("teacher-dash-refresh");
+            if (refresh) refresh.click();
+          }, 900);
+        });
+
+        right.appendChild(btn);
       });
-
-      right.appendChild(btn);
     });
   }
 
