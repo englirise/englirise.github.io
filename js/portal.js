@@ -444,6 +444,16 @@
 
   function playLesson(btn, id, lessonId) {
     if (typeof window.__openLesson === "function") { window.__openLesson(lessonId); return; }
+    if (!id) {
+      // The link comes from the server only when the lesson is open for this student;
+      // a locked lesson sends him to the lesson page, which explains and offers the ask.
+      client.rpc("lesson_video", { p_lesson: lessonId }).then(function (r) {
+        const yid = youtubeId((!r.error && r.data) || "");
+        if (!yid) { location.href = "course.html#l-" + lessonId; return; }
+        playLesson(btn, yid, lessonId);
+      });
+      return;
+    }
     player.textContent = "";
     const frame = document.createElement("iframe");
     frame.src = "https://www.youtube-nocookie.com/embed/" + id + "?rel=0";
@@ -464,7 +474,7 @@
       .from("courses").select("id, title, description").eq("published", true).neq("grade", "skills").order("position");
     if (error) { myCourses.hidden = true; adminPanel.hidden = true; return; }
     const { data: lessons } = await client
-      .from("lessons").select("id, course_id, title, youtube_url").eq("published", true).order("position");
+      .from("lessons").select("id, course_id, title, has_video").eq("published", true).order("position");
     await loadProgress();
     loadAchievements();
     coursesList.textContent = "";
@@ -488,11 +498,10 @@
       const open = document.createElement("a"); open.className = "btn course-open"; open.href = "course.html#c-" + c.id; open.innerHTML = "<span>افتح الكورس</span>"; card.append(open);
       const ids = [];
       (lessons || []).filter(function (l) { return l.course_id === c.id; }).forEach(function (l) {
-        const id = youtubeId(l.youtube_url);
-        if (!id) return;
+        if (!l.has_video) return;
         const b = document.createElement("button");
         b.type = "button"; b.className = "lesson-btn";
-        b.addEventListener("click", function () { playLesson(b, id, l.id); });
+        b.addEventListener("click", function () { playLesson(b, null, l.id); });
         card.appendChild(b);
         ids.push(l.id); lessonRefs.push({ btn: b, l: l });
       });
