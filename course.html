@@ -1835,14 +1835,53 @@ function renderTools(d, hasVid){
   }
 }
 window.addEventListener('hashchange', function(){ document.body.classList.remove('quiet'); });
+async function showLessonLocked(d){
+  let prev = null;
+  try {
+    const pr = await db.from('lessons').select('id,title,position')
+      .eq('course_id', d.course_id).eq('published', true)
+      .lt('position', d.position).order('position', {ascending:false}).limit(1).maybeSingle();
+    prev = pr.data || null;
+  } catch (e) {}
+  const note = h('div',{class:'lpr-note'});
+  const btn = h('button',{class:'lpr-btn',type:'button'},'اطلب من المدرس يفتح الحصة');
+  btn.addEventListener('click', async () => {
+    btn.disabled = true;
+    note.textContent = 'بنبعت طلبك…';
+    const t = await db.from('tickets').insert({ subject: 'فتح حصة: ' + d.title }).select('id').maybeSingle();
+    if (t.error || !t.data) { btn.disabled = false; note.textContent = 'الطلب مابعتش. جرّب تاني.'; return; }
+    const m = await db.from('ticket_messages').insert({ ticket_id: t.data.id, sender: 'student',
+      body: 'الحصة «' + d.title + '» مقفولة عندي ومش عارف أعدي الكويز اللي قبلها. ممكن تفتحهالي؟\n#L:' + d.id });
+    if (m.error) { btn.disabled = false; note.textContent = 'الطلب مابعتش. جرّب تاني.'; return; }
+    note.textContent = 'وصل طلبك للمدرس. هتلاقي الرد في التذاكر.';
+    btn.textContent = 'اتبعت ✓';
+  });
+  show(
+    h('a',{class:'back',href:'#c-'+d.course_id},'رجوع للدروس'),
+    h('h1',{}, d.title),
+    h('div',{class:'gate'}, h('h3',{},'الدرس ده لسه مقفول 🔒'),
+      h('p',{}, prev
+        ? 'الحصة دي بتفتح بعد ما تنجح في كويز الحصة اللي قبلها: «' + prev.title + '».'
+        : 'الحصة دي بتفتح بعد ما تنجح في كويز الحصة اللي قبلها.'),
+      btn, note)
+  );
+}
 async function showLesson(id){
   await loadDone();
   const [l, f] = await Promise.all([
-    db.from('lessons').select('id,course_id,title,youtube_url,content').eq('id', id).maybeSingle(),
+    db.from('lessons').select('id,course_id,title,content,position,requires_quiz_pass').eq('id', id).maybeSingle(),
     db.from('lesson_files').select('id,title,url,position').eq('lesson_id', id).order('position')
   ]);
   if (l.error || !l.data) return msg('الدرس ده مش متاح ليك.', {href:'#', label:'رجوع لكورساتي'});
-  const d = l.data, vid = d.youtube_url ? ytId(d.youtube_url) : null;
+  const d = l.data;
+  // The video link is no longer in the row: the server hands it over only when this
+  // lesson is open for this student (public.lesson_video + my_lesson_state).
+  if (!isAdmin) {
+    const st = await db.rpc('my_lesson_state', { p_lesson: d.id });
+    if (!st.error && st.data === 'locked') return showLessonLocked(d);
+  }
+  const vres = await db.rpc('lesson_video', { p_lesson: d.id });
+  const vid = (!vres.error && vres.data) ? ytId(vres.data) : null;
   if (!isAdmin) {
     const cm = await courseMeta(d.course_id);
     if (cm.data && cm.data.gate_lessons) {
