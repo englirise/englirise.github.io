@@ -102,6 +102,7 @@
     document.head.appendChild(s);
   }
   add("ds-saver-script", "js/data-saver.js");
+  add("lpdf-script", "js/lesson-pdf.js");
   add("nc-bell-script", "js/notify-center.js");
   add("ps-store-script", "js/points-store.js");
   if (/course\.html$/.test(location.pathname)) {
