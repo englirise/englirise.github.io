@@ -200,7 +200,14 @@ var CONFIG = {
     "الدقة حسب الوحدة":"Accuracy by unit","أسئلة تحتاج مراجعة":"Questions to review","بدون وحدة":"Unassigned unit",
     "أخطاء: ":"Misses: ","خلط ترتيب الأسئلة":"Shuffle question order","خلط الاختيارات":"Shuffle answer choices",
     "تصدير بنك الأسئلة CSV":"Export question bank CSV","تم تصدير بنك الأسئلة بصيغة CSV.":"Question bank exported as CSV.",
-    "تعذر تصدير بنك الأسئلة: ":"Could not export question bank: "
+    "تعذر تصدير بنك الأسئلة: ":"Could not export question bank: ",
+    "الكورسات بالتفصيل":"All courses","دليل مذاكرة الإنجليزي":"English study guide","أرقام المنصة":"Platform numbers",
+    "الدروس المجانية":"Free lessons","تابعنا":"Follow us","بيانات أقل":"Data saver","بيانات أقل ✓":"Data saver ✓",
+    "مسار مستقل عن المنهج":"Separate from the curriculum","مهارات اللغة":"Language skills",
+    "استماع وقراءة وكتابة ومحادثة، مستوى ورا مستوى، من غير ما تستنى المنهج.":"Listening, reading, writing and speaking, level by level, without waiting for the curriculum.",
+    "استماع":"Listening","قراءة":"Reading","كتابة":"Writing","محادثة":"Speaking",
+    "أساس قوي في القواعد والقراءة والكتابة.":"A solid base in grammar, reading and writing.",
+    "قواعد متقدمة وكتابة بمستوى الامتحان.":"Advanced grammar and exam-level writing.",
   });
   var enToAr = {};
   Object.keys(arToEn).forEach(function (key) { enToAr[arToEn[key]] = key; });
