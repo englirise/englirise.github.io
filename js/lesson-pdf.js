@@ -10,6 +10,7 @@
   window.__lpdfLoaded = 1;
 
   var card = null;
+  var gradeCard = null;
 
   function el(tag, text, css) {
     var n = document.createElement(tag);
@@ -104,6 +105,7 @@
         c.appendChild(b);
         var h = host();
         h.insertBefore(c, h.firstChild);
+        gradeCard = c;
       }).catch(function () {});
     }).catch(function () {});
   }
@@ -111,10 +113,13 @@
   function sync() {
     var lid = lessonId();
     if (!lid) { if (card) drop(); return; }
+    /* الصفحة بتعيد رسم المحتوى، فالكرت ممكن يتشال من غير ما نلاحظ. نرجّعه بدل ما نستسلم. */
+    if (card && !document.contains(card)) { var h1 = host(); h1.insertBefore(card, h1.firstChild); }
+    if (gradeCard && !document.contains(gradeCard)) { var h2 = host(); h2.insertBefore(gradeCard, h2.firstChild); }
     if (card && document.contains(card) && card.getAttribute("data-lesson") === lid) return;
     if (card && !document.contains(card)) card = null;
     var tries = window.__lpdfTries || (window.__lpdfTries = {});
-    if ((tries[lid] || 0) >= 8) return;
+    if ((tries[lid] || 0) >= 30) return;
     tries[lid] = (tries[lid] || 0) + 1;
     var client = sb();
     if (!client) return;
@@ -139,7 +144,7 @@
 
   function start() {
     hook();
-    window.addEventListener("hashchange", function () { window.__lpdfTries = {}; setTimeout(sync, 150); });
+    window.addEventListener("hashchange", function () { window.__lpdfTries = {}; gradeCard = null; setTimeout(sync, 150); });
     setInterval(function () { hook(); sync(); }, 1500);
     setTimeout(sync, 400);
   }
