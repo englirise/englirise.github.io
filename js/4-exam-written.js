@@ -1,0 +1,209 @@
+/* exam-written.js - written (essay) answers for exams.
+   A separate layer beside the multiple-choice exam: the questions live in
+   exam_written_questions, the student's answers in exam_written_answers, and
+   the teacher's mark on that row. Nothing here touches exam_questions,
+   exam_answers, exam_results or submit_exam, so a multiple-choice exam scores
+   exactly as it did before. A written answer is never scored automatically:
+   it shows "in correction" until the teacher puts a mark on it. */
+(function () {
+  "use strict";
+  if (window.__examWritten) return;
+  window.__examWritten = true;
+
+  var URL = "https://muylazfwejossqxfxgis.supabase.co";
+  var KEY = "sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp";
+  var BLOCK_ID = "exam-written-block";
+
+  function en() { return document.documentElement.lang === "en"; }
+  function T(ar, eng) { return en() ? eng : ar; }
+
+  function session() {
+    try {
+      var s = JSON.parse(localStorage.getItem("sb-muylazfwejossqxfxgis-auth-token") || "null");
+      if (!s || !s.access_token || !s.user || !s.user.id) return null;
+      return { token: s.access_token, uid: s.user.id };
+    } catch (e) { return null; }
+  }
+
+  function api(path, init) {
+    var s = session();
+    if (!s) return Promise.resolve({ data: null, error: "signed_out" });
+    var opts = init || {};
+    var headers = { apikey: KEY, Authorization: "Bearer " + s.token };
+    if (opts.body) headers["Content-Type"] = "application/json";
+    if (opts.prefer) headers.Prefer = opts.prefer;
+    return fetch(URL + "/rest/v1/" + path, {
+      method: opts.method || "GET",
+      headers: headers,
+      body: opts.body ? JSON.stringify(opts.body) : undefined
+    }).then(function (r) {
+      return r.text().then(function (txt) {
+        var body = null;
+        try { body = txt ? JSON.parse(txt) : null; } catch (e) { body = txt; }
+        if (!r.ok) return { data: null, error: (body && body.message) || ("HTTP " + r.status) };
+        return { data: body, error: null };
+      });
+    }).catch(function (e) { return { data: null, error: String(e && e.message || e) }; });
+  }
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null) n.textContent = text;
+    return n;
+  }
+
+  function block() {
+    var b = document.getElementById(BLOCK_ID);
+    if (b) return b;
+    var list = document.getElementById("exam-list");
+    if (!list || !list.parentNode) return null;
+    b = el("div", "exam-written-wrap");
+    b.id = BLOCK_ID;
+    b.setAttribute("dir", en() ? "ltr" : "rtl");
+    b.style.cssText = "margin:14px 0;display:block";
+    list.parentNode.insertBefore(b, list.nextSibling);
+    return b;
+  }
+
+  var state = { loading: false, done: false };
+
+  function render() {
+    var s = session();
+    var host = block();
+    if (!host) return;
+    if (!s) { host.textContent = ""; return; }
+    if (state.loading) return;
+    state.loading = true;
+    api("profiles?select=grade&id=eq." + encodeURIComponent(s.uid))
+      .then(function (prof) {
+        var grade = prof.data && prof.data[0] && prof.data[0].grade;
+        if (!grade) return null;
+        return api("exams?select=id,title,opens_at,closes_at&published=eq.true&grade=eq." + encodeURIComponent(grade) + "&order=position")
+          .then(function (ex) { return { grade: grade, exams: ex.data || [] }; });
+      })
+      .then(function (ctx) {
+        if (!ctx || !ctx.exams.length) { host.textContent = ""; state.loading = false; state.done = true; return null; }
+        var ids = ctx.exams.map(function (e) { return e.id; }).join(",");
+        return api("exam_written_questions?select=id,exam_id,position,question,max_mark&exam_id=in.(" + ids + ")&order=position")
+          .then(function (q) {
+            return api("exam_written_answers?select=question_id,answer_text,mark,submitted_at&user_id=eq." + encodeURIComponent(s.uid))
+              .then(function (a) { return { exams: ctx.exams, questions: q.data || [], answers: a.data || [] }; });
+          });
+      })
+      .then(function (data) {
+        state.loading = false;
+        state.done = true;
+        if (!data || !data.questions.length) { host.textContent = ""; return; }
+        paint(host, data);
+      })
+      .catch(function () { state.loading = false; host.textContent = ""; });
+  }
+
+  function paint(host, data) {
+    host.textContent = "";
+    var byExam = {};
+    data.questions.forEach(function (q) { (byExam[q.exam_id] = byExam[q.exam_id] || []).push(q); });
+    var answerOf = {};
+    data.answers.forEach(function (a) { answerOf[a.question_id] = a; });
+    var now = Date.now();
+    data.exams.forEach(function (exam) {
+      var qs = byExam[exam.id];
+      if (!qs || !qs.length) return;
+      var closed = exam.closes_at && new Date(exam.closes_at).getTime() < now;
+      var card = el("article", "exam-card");
+      card.style.cssText = "display:block;margin:10px 0";
+      card.appendChild(el("h5", "", exam.title));
+      card.appendChild(el("p", "exam-muted", T("أسئلة مقالية - بتتصحح من المدرس، ودرجتها منفصلة عن درجة الاختيار من متعدد.", "Written questions - marked by the teacher, with a mark separate from the multiple-choice score.")));
+      var form = el("div", "exam-form");
+      form.style.cssText = "display:block";
+      var boxes = {};
+      qs.forEach(function (q, i) {
+        var wrap = el("div", "exam-question");
+        wrap.style.cssText = "display:block;margin:10px 0";
+        var label = el("label", "", (i + 1) + ". " + q.question);
+        label.style.cssText = "display:block;font-weight:600;margin-bottom:6px";
+        var ta = document.createElement("textarea");
+        ta.rows = 5;
+        ta.style.cssText = "width:100%;box-sizing:border-box;border-radius:10px;padding:8px;font:inherit";
+        var prev = answerOf[q.id];
+        if (prev && prev.answer_text) ta.value = prev.answer_text;
+        ta.disabled = !!closed || (prev && prev.mark !== null && prev.mark !== undefined);
+        boxes[q.id] = ta;
+        var note = el("p", "exam-muted", "");
+        note.style.cssText = "margin:4px 0 0";
+        if (prev && prev.mark !== null && prev.mark !== undefined) {
+          note.textContent = T("درجتك: " + prev.mark + " من " + q.max_mark, "Your mark: " + prev.mark + " of " + q.max_mark);
+        } else if (prev) {
+          note.textContent = T("تم التسليم - في انتظار تصحيح المدرس.", "Submitted - waiting for the teacher to mark it.");
+        } else if (closed) {
+          note.textContent = T("الامتحان اتقفل.", "This exam is closed.");
+        }
+        wrap.append(label, ta, note);
+        form.appendChild(wrap);
+      });
+      var status = el("p", "auth-message", "");
+      status.setAttribute("role", "status");
+      if (!closed) {
+        var save = el("button", "btn", T("تسليم الإجابات المقالية", "Submit written answers"));
+        save.type = "button";
+        save.addEventListener("click", function () {
+          var rows = [];
+          for (var id in boxes) {
+            var text = String(boxes[id].value || "").trim();
+            if (!text) continue;
+            rows.push({ question_id: id, exam_id: exam.id, user_id: session().uid, answer_text: text, submitted_at: new Date().toISOString() });
+          }
+          if (!rows.length) { status.textContent = T("اكتب إجابتك الأول.", "Write your answer first."); return; }
+          save.disabled = true;
+          status.textContent = T("جارٍ التسليم...", "Submitting...");
+          api("exam_written_answers?on_conflict=question_id,user_id", {
+            method: "POST", body: rows, prefer: "resolution=merge-duplicates,return=minimal"
+          }).then(function (r) {
+            save.disabled = false;
+            if (r.error) { status.textContent = T("تعذر التسليم: ", "Could not submit: ") + r.error; return; }
+            status.textContent = T("تم التسليم. المدرس هيصحح ويحط الدرجة.", "Submitted. The teacher will mark it.");
+            state.done = false;
+            setTimeout(render, 1200);
+          });
+        });
+        form.appendChild(save);
+      }
+      form.appendChild(status);
+      card.appendChild(form);
+      host.appendChild(card);
+    });
+  }
+
+  function boot() {
+    var s = session();
+    if (!s) return;
+    var list = document.getElementById("exam-list");
+    if (!list) return;
+    render();
+    if (window.__examWrittenObs) return;
+    var obs = new MutationObserver(function () { if (!state.loading) setTimeout(render, 400); });
+    obs.observe(list.parentNode || list, { childList: true });
+    window.__examWrittenObs = obs;
+  }
+
+  /* Signing out cleared the session but left this card on screen until a reload, so on a
+     shared phone the next student could see the teacher's grading tools. Clear it as soon
+     as the session disappears. */
+  setInterval(function () {
+    if (session()) return;
+    var stale = document.getElementById(BLOCK_ID);
+    if (stale && stale.childNodes.length) { stale.textContent = ""; state.done = false; }
+  }, 1200);
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+  // The exams pane fills in after sign-in; try again a few times as it appears.
+  var tries = 0;
+  var timer = setInterval(function () {
+    tries++;
+    if (state.done && document.getElementById(BLOCK_ID)) { clearInterval(timer); return; }
+    if (tries > 40) { clearInterval(timer); return; }
+    boot();
+  }, 1500);
+})();

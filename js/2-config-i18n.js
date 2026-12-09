@@ -1,0 +1,350 @@
+var CONFIG = {
+  whatsapp: "https://wa.me/201558582141?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B4%D8%AA%D8%B1%D9%83%20%D9%81%D9%8A%20%D9%83%D9%88%D8%B1%D8%B3%D8%A7%D8%AA%20Englirise",
+  telegram: "https://t.me/+201558582141",
+  youtube: "https://youtube.com/@englirisekareemfarrag?si=IuMA9s7EIcxjmHI4",
+  facebook: "https://www.facebook.com/share/1NAsK1J85s/",
+  instagram: "https://www.instagram.com/englirise__kareem_farrag?evlk=ajA2Ym0wcTlweXg2",
+  stats: []
+};
+
+(function () {
+
+  var currentLang = "ar";
+  var arToEn = {
+    "الرئيسية":"Home","ليه Englirise؟":"Why Englirise?","بوابة الطالب":"Student Portal",
+    "الكورسات":"Courses","إزاي تشترك":"How to Join","أسئلة شائعة":"FAQ","تواصل معانا":"Contact",
+    "Raise Your English":"Raise Your English",
+    "اتعلّم الإنجليزي بطريقة أوضح وأسهل، من خلال شرح مبسّط وتدريبات ومراجعات للمرحلة الثانوية.":"Learn English with clear explanations, focused practice, and revision for secondary-school students.",
+    "اختار صفك وشوف الكورسات":"Choose your grade and explore courses",
+    "الوحدات المعلّمة «مجاني» متاحة بدون كود تفعيل. لو ظهر لك كورس مقفول،":"Units marked “Free” are available without an activation code. If a course is locked,",
+    "اسألنا على واتساب":"Ask us on WhatsApp",
+    "اتعلّم إنجليزي مع":"Learn English with","طالب":"Students","مشاهدة":"Views","مشترك":"Subscribers","كورساتي":"My Courses","رقم الموبايل":"Mobile number","اشترك دلوقتي":"Join Now","استكشف المنصة":"Explore the Platform",
+    "ليه Englirise؟":"Why Englirise?","ركّز على الفهم والتطبيق، مش الحفظ وبس.":"Focus on understanding and practice, not memorization alone.",
+    "قواعد تتفهم مش تتحفظ، بأمثلة من الامتحان.":"Understand grammar through examples inspired by exam questions.",
+    "مفردات بنراجعها بطريقة تخليها تثبت.":"Build vocabulary through meaningful review.",
+    "تدريبات متنوعة تساعدك تطبّق اللي اتعلمته وتستعد للامتحان.":"Practice what you learn and prepare for your exams.",
+    "بنجهّز تجربة تعليمية متكاملة تجمع الدروس والاختبارات والدرجات في مكان واحد.":"We are preparing a complete learning experience that brings lessons, tests, and grades together.",
+    "المرحلة الأولى — التسجيل مفتوح للطلاب":"Phase 1 — Registration open for students","المرحلة الأولى":"Phase 1","التسجيل مفتوح":"Registration open",
+    "حساب الطالب":"Student Account","ملف شخصي، بيانات الطالب، وكورسات صفّك.":"A personal profile, student details, and your grade's courses.",
+    "الدروس والواجبات":"Lessons & Assignments","شرح منظم بالفيديو وخطة أسبوعية لمتابعة الدروس.":"Organized video lessons and a weekly plan to track lessons.",
+    "الاختبارات والدرجات":"Tests & Grades","امتحانات إلكترونية ونتائج محفوظة لمتابعة التقدم.":"Online exams and saved results to track progress.",
+    "متابعة المستوى":"Progress Tracking","متابعة إنجازك في الدروس ودرجاتك في الامتحانات.":"Track your lesson completion and exam grades.",
+    "قريبًا":"Coming soon","ابدأ الآن":"Start now",
+    "تقدر تسجّل دخولك وتشوف دروس صفّك وتحل الامتحانات المنشورة وتتابع درجاتك.":"Sign in to view your grade's lessons, take published exams, and track your results.",
+    "اختار صفّك وابدأ. كورسات صفّك بتظهر لك بعد تسجيل الدخول.":"Pick your grade and start. Your grade's courses appear after you sign in.",
+    "أولى ثانوي":"Grade 10","تانية ثانوي":"Grade 11","تالتة ثانوي":"Grade 12",
+    "أساس قوي في القواعد والقراءة والكتابة.":"Build a strong foundation in grammar, reading, and writing.",
+    "قواعد متقدمة وكتابة بمستوى الامتحان.":"Advanced grammar and exam-level writing.",
+    "مراجعة شاملة وتدريب مكثف على نظام الامتحان.":"Comprehensive revision and focused exam practice.",
+    "شوف الدروس":"View Lessons","إخفاء الدروس":"Hide Lessons",
+    "ابدأ في 3 خطوات":"Get Started in 3 Steps","من أول ما تختار كورسك لحد ما تبدأ مذاكرة.":"From choosing your course to starting your learning journey.",
+    "اختار كورسك":"Choose Your Course","كلمنا":"Contact Us","ابدأ المذاكرة":"Start Learning",
+    "أولى ثانوي أو تانية ثانوي أو تالتة ثانوي.":"Grade 10, Grade 11, or Grade 12.",
+    "ابعتلنا على واتساب وهنوضحلك طريقة الاشتراك.":"Message us on WhatsApp and we will explain how to enroll.",
+    "شوف الدروس، حل التدريبات، وراجع على طول.":"Watch lessons, complete practice, and keep revising.",
+    "أسئلة شائعة":"Frequently Asked Questions","أكتر الأسئلة اللي بتوصلنا.":"Answers to common questions.",
+    "الكورسات دي لمين؟":"Who are these courses for?","لطلاب أولى ثانوي وتانية ثانوي وتالتة ثانوي، بشرح مبسط وأمثلة من الامتحان.":"For Grade 10, Grade 11, and Grade 12 students, with clear explanations and exam-style examples.",
+    "إزاي أشترك؟":"How can I enroll?","كلمنا على واتساب وهنوضحلك الخطوات.":"Contact us on WhatsApp and we will guide you through the steps.",
+    "الدروس نازلة كلها؟":"Are all lessons available?","الدروس بتنزل تباعًا. اللي نزل بيظهر لك في «كورساتي» بعد تسجيل الدخول.":"Lessons are added gradually. Whatever is available appears under “My Courses” after you sign in.",
+    "سعر الكورس كام؟":"How much does the course cost?","الأسعار هتتعلن مع فتح التسجيل. تقدر تسأل على واتساب.":"Prices will be announced when enrollment opens. You can ask us on WhatsApp.",
+    "ابدأ معانا":"Start with Us","للاستفسار عن الكورسات وطريقة الاشتراك، اختار وسيلة التواصل المناسبة.":"For course and enrollment inquiries, choose your preferred contact method.",
+    "تابع Englirise على السوشيال ميديا":"Follow Englirise on Social Media",
+    "جميع الحقوق محفوظة.":"All rights reserved.","الصفحات":"Pages",
+    "واتساب":"WhatsApp","قناة تيليجرام":"Telegram Channel","قناة يوتيوب":"YouTube Channel",
+    "فيسبوك":"Facebook","إنستجرام":"Instagram","يوتيوب":"YouTube","تيليجرام":"Telegram",
+    "تابع Englirise على السوشيال ميديا":"Follow Englirise on Social Media",
+    "منطقة دخول الطالب":"Student Sign-in Area","أنشئ حسابك أو سجّل دخولك لمتابعة ملفك الدراسي. التسجيل متاح للطلاب فقط في هذه المرحلة.":"Create an account or sign in to view your student profile. Student registration is available in this phase.",
+    "تسجيل الدخول":"Sign In","حساب جديد":"Create Account","البريد الإلكتروني":"Email Address","كلمة المرور":"Password","8 أحرف على الأقل":"At least 8 characters",
+    "دخول":"Sign In","نسيت كلمة المرور؟":"Forgot password?","الاسم بالكامل":"Full Name","اسم الطالب":"Student name","الصف الدراسي":"Grade",
+    "اختر الصف":"Choose your grade","أولى ثانوي":"Grade 10","تانية ثانوي":"Grade 11","تالتة ثانوي":"Grade 12",
+    "إنشاء الحساب":"Create Account","أهلًا بك":"Welcome","حسابك جاهز.":"Your account is ready.","تسجيل الخروج":"Sign Out",
+    "امتحانات صفك":"Exams for Your Grade","اختر امتحانًا منشورًا لصفك وابدأ الحل.":"Choose a published exam for your grade and begin.","نتايجي":"My Results",
+    "لوحة المدير":"Administrator Dashboard","مركز الامتحانات":"Exam Studio","أنشئ امتحانًا، أضف الأسئلة ومفاتيح الإجابة، ثم انشره لطلاب الصف.":"Create an exam, add questions and answer keys, then publish it for the class.","الصف الدراسي":"Grade","مثال: اختبار الوحدة الأولى":"Example: Unit 1 Test","وصف مختصر":"Short description","(اختياري)":"(optional)","موضوعات الامتحان أو تعليمات للطلاب":"Exam topics or instructions for students","سيُنشأ الامتحان كمسودة. انشره بعد إضافة الأسئلة ومفاتيح الإجابة.":"The exam will be created as a draft. Publish it after adding questions and answer keys.","إنشاء مسودة":"Create draft","امتحاناتك":"Your exams","تحديث القائمة":"Refresh list","محرر الأسئلة":"Question editor","اختر مسودة لإضافة الأسئلة؛ الإجابة الصحيحة لا تظهر للطلاب.":"Choose a draft to add questions; correct answers are not shown to students.","الامتحان المراد تحريره":"Exam to edit","ستظهر الأسئلة هنا بعد اختيار امتحان.":"Questions will appear here after you choose an exam.","الاختيارات":"Answer choices","أضف من 2 إلى 8 اختيارات.":"Add 2 to 8 choices.","+ إضافة اختيار":"+ Add choice","اختر الإجابة الصحيحة":"Choose the correct answer","حفظ السؤال":"Save question","أسئلة هذا الامتحان":"Questions in this exam",
+    "إنشاء امتحان":"Create an Exam","اختر الصف":"Choose your grade","عنوان الامتحان":"Exam title","وصف مختصر (اختياري)":"Short description (optional)","نشر الامتحان للطلاب":"Publish exam for students",
+    "إضافة سؤال وإجابته الصحيحة":"Add a Question and Correct Answer","اختر الامتحان":"Choose an exam","نص السؤال":"Question text","اكتب كل اختيار في سطر مستقل (اختياران على الأقل)":"Enter each option on a separate line (at least two options)","اختيار 1":"Option 1\nOption 2\nOption 3","رقم الإجابة الصحيحة كما تظهر للطالب (يبدأ من 1)":"Correct answer number as shown to the student (starts at 1)","إضافة السؤال":"Add Question",
+    "خطتك الأسبوعية":"Your Weekly Plan","تابع دروس الأسبوع وابدأ بالمهام المتأخرة أولًا.":"Track this week's lessons and start with overdue tasks first.","إضافة درس إلى الخطة الأسبوعية":"Add a Lesson to the Weekly Plan","اختر الصف":"Choose your grade","أولى ثانوي":"Grade 10","تانية ثانوي":"Grade 11","تالتة ثانوي":"Grade 12","اختر الكورس":"Choose a course","اختر الدرس":"Choose a lesson","بداية الأسبوع (السبت)":"Week starts (Saturday)","ترتيب الدرس في الأسبوع":"Lesson order this week","إضافة للخطة":"Add to Plan"
+  };
+  Object.assign(arToEn, {
+    "اختيار 1":"Option 1","اختيار 2":"Option 2","اختيار 3":"Option 3","اختيار 4":"Option 4","اختيار 5":"Option 5","اختيار 6":"Option 6","اختيار 7":"Option 7","اختيار 8":"Option 8",
+    "الاختيار 1":"Option 1","الاختيار 2":"Option 2","الاختيار 3":"Option 3","الاختيار 4":"Option 4","الاختيار 5":"Option 5","الاختيار 6":"Option 6","الاختيار 7":"Option 7","الاختيار 8":"Option 8",
+    "نص الاختيار 1":"Option text 1","نص الاختيار 2":"Option text 2","نص الاختيار 3":"Option text 3","نص الاختيار 4":"Option text 4","نص الاختيار 5":"Option text 5","نص الاختيار 6":"Option text 6","نص الاختيار 7":"Option text 7","نص الاختيار 8":"Option text 8",
+    "حذف الاختيار 1":"Remove option 1","حذف الاختيار 2":"Remove option 2","حذف الاختيار 3":"Remove option 3","حذف الاختيار 4":"Remove option 4","حذف الاختيار 5":"Remove option 5","حذف الاختيار 6":"Remove option 6","حذف الاختيار 7":"Remove option 7","حذف الاختيار 8":"Remove option 8"
+  });
+  Object.assign(arToEn, {
+    "نتائج الطلاب":"Student results",
+    "راجع الدرجات وأسماء الطلاب حسب الامتحان.":"Review student names and scores by exam.",
+    "تصدير CSV":"Export CSV",
+    "تحديث النتائج":"Refresh results",
+    "تصفية حسب الامتحان":"Filter by exam",
+    "كل الامتحانات":"All exams",
+    "ملخص الأداء":"Performance summary",
+    "الإحصاءات محسوبة من النتائج المحمّلة حاليًا.":"Statistics are based on the results currently loaded.",
+    "المحاولات":"Attempts",
+    "متوسط الدرجة":"Average score",
+    "أعلى نتيجة":"Highest result",
+    "أقل نتيجة":"Lowest result",
+    "غير متاح":"N/A",
+    "ستظهر النتائج بعد أن ينهي الطلاب امتحانًا.":"Results will appear after students complete an exam.",
+    "جارٍ تحميل النتائج...":"Loading results...",
+    "تعذر تحميل نتائج الطلاب: ":"Could not load student results: ",
+    "لا توجد نتائج لهذا الاختيار حتى الآن.":"No results for this selection yet.",
+    "الطالب":"Student",
+    "امتحان غير متاح":"Exam unavailable",
+    "صف غير متاح":"Grade unavailable",
+    "تاريخ غير متاح":"Date unavailable",
+    "الدرجة: ":"Score: ",
+    "تعذر تحميل بعض أسماء الطلاب؛ تظهر معرفات مختصرة بدلًا منها.":"Some student names could not be loaded; shortened IDs are shown instead.",
+    "يعرض العرض والتصدير أحدث 100 نتيجة. استخدم التصفية لتضييق القائمة.":"The list and export include the latest 100 results. Use the filter to narrow the list."
+  });
+  Object.assign(arToEn, {
+    "يفتح للطلاب (اختياري، بالتوقيت المحلي)":"Opens for students (optional, local time)",
+    "يغلق أمام الطلاب (اختياري، بالتوقيت المحلي)":"Closes for students (optional, local time)",
+    "اترك الموعد فارغًا إذا أردت إتاحة الامتحان فور نشره دون موعد إغلاق.":"Leave times blank to make the exam available immediately after publishing, with no closing time.",
+    "معاينة الطالب":"Student preview",
+    "هذه معاينة فقط؛ لن تُحفظ الإجابات ولن تظهر مفاتيح الإجابة.":"This is a preview only; answers are not saved and answer keys are never shown.",
+    "استيراد مجموعة أسئلة من CSV":"Import questions from CSV",
+    "راجع الأسئلة قبل الإضافة؛ إذا أخفق سؤال واحد فلن يُضاف أي سؤال.":"Review questions before adding them. If any row is invalid, none will be imported.",
+    "الأعمدة: question, option1 إلى option8، correct_index (رقم الاختيار من 1)، unit، difficulty (easy/medium/hard)، explanation. الحد الأقصى 100 سؤال في المرة الواحدة.":"Columns: question, option1 through option8, correct_index (choice number starting at 1), unit, difficulty (easy/medium/hard), explanation. Maximum 100 questions per import.",
+    "اختيار ملف CSV":"Choose CSV file",
+    "تحميل نموذج CSV":"Download CSV template",
+    "أضف نسخة من الأسئلة المستوردة إلى بنك الأسئلة":"Also save imported questions to the question bank",
+    "اختر ملفًا لعرض معاينة الأسئلة.":"Choose a file to preview its questions.",
+    "استيراد الأسئلة المعروضة":"Import previewed questions",
+    "بنك الأسئلة القابل لإعادة الاستخدام":"Reusable question bank",
+    "يُفلتر تلقائيًا حسب صف الامتحان. كل سؤال مرفق بمفتاحه وشرحه.":"Filtered automatically by the exam's grade. Each item includes its answer key and explanation.",
+    "كل الوحدات":"All units",
+    "كل المستويات":"All difficulty levels",
+    "بحث في السؤال":"Search question text",
+    "اكتب كلمة للبحث":"Enter a search term",
+    "تحديث بنك الأسئلة":"Refresh question bank",
+    "اختر مسودة امتحان لعرض أسئلة الصف المناسب.":"Choose an exam draft to view questions for its grade.",
+    "الوحدة (اختياري)":"Unit (optional)",
+    "بدون تحديد وحدة":"No unit",
+    "مستوى الصعوبة (اختياري)":"Difficulty (optional)",
+    "بدون تحديد":"Not specified",
+    "سهل":"Easy",
+    "متوسط":"Medium",
+    "صعب":"Hard",
+    "احفظ السؤال في بنك الأسئلة لاستخدامه لاحقًا":"Save this question to the bank for reuse",
+    "الوحدة ":"Unit ",
+    "محفوظ في البنك ✓":"Saved in bank ✓",
+    "حفظ في بنك الأسئلة":"Save to question bank",
+    "موعد الإتاحة للطلاب":"Student availability window",
+    "يفتح (التوقيت المحلي)":"Opens (local time)",
+    "يغلق (التوقيت المحلي)":"Closes (local time)",
+    "حفظ الموعد":"Save schedule",
+    "معاينة كطالب":"Preview as student",
+    "نسخ الامتحان":"Duplicate exam",
+    "نسخة من ":"Copy of ",
+    "اكتب عنوان المسودة الجديدة:":"Enter a title for the new draft:",
+    "اكتب عنوانًا من 1 إلى 160 حرفًا.":"Enter a title between 1 and 160 characters.",
+    "نسخة جديدة دون موعد فتح أو إغلاق.":"A new draft copy was created without opening or closing times.",
+    "موعد الإغلاق يجب أن يكون بعد موعد الفتح.":"The closing time must be later than the opening time.",
+    "صيغة موعد الفتح أو الإغلاق غير صحيحة.":"The opening or closing date/time is invalid.",
+    "تم حفظ موعد الامتحان.":"Exam schedule saved.",
+    "تم إنشاء نسخة كمسودة جديدة دون موعد فتح أو إغلاق.":"A new unscheduled draft copy was created.",
+    "تعذر حفظ السؤال في البنك: ":"Could not save question to bank: ",
+    "تم حفظ السؤال في بنك الأسئلة.":"Question saved to the bank.",
+    "تعذر تحميل بنك الأسئلة: ":"Could not load question bank: ",
+    "لا توجد أسئلة مطابقة. احفظ أسئلة أو غيّر عوامل التصفية.":"No matching questions. Save questions to the bank or adjust the filters.",
+    "صعوبة غير محددة":"Difficulty not set",
+    "الإجابة الصحيحة: ":"Correct answer: ",
+    "الشرح: ":"Explanation: ",
+    "أضف للمسودة":"Add to draft",
+    "تمت إضافة نسخة من السؤال إلى المسودة.":"A copy of the question was added to the draft.",
+    "تم استيراد ":"Imported ",
+    " سؤالًا بنجاح.":" questions successfully.",
+    "لم يُستورد أي سؤال. راجع الملف: ":"No questions were imported. Check the file: ",
+    "تم استيراد جميع الأسئلة. لم يتم حفظ أي جزء قبل نجاح العملية كاملة.":"All questions were imported; no partial data was saved.",
+    "معاينة ":"Preview: ",
+    " سؤالًا — لن تُحفظ حتى تضغط استيراد.":" questions — nothing is saved until you choose Import.",
+    "تعذر تحميل المعاينة: ":"Could not load preview: ",
+    "أضف أسئلة إلى المسودة لعرض معاينة الطالب.":"Add questions to this draft to preview the student view.",
+    "جارٍ تجهيز معاينة الطالب...":"Preparing student preview...",
+    "جارٍ تحميل بنك الأسئلة...":"Loading question bank...",
+    "موعد الفتح أو الإغلاق غير صحيح.":"The opening or closing time is invalid.",
+    "الوحدة (اختياري)":"Unit (optional)",
+    "الوحدة 1":"Unit 1","الوحدة 2":"Unit 2","الوحدة 3":"Unit 3","الوحدة 4":"Unit 4","الوحدة 5":"Unit 5","الوحدة 6":"Unit 6",
+    "إغلاق المعاينة":"Close preview",
+    "متاح حتى: ":"Available until: ",
+    "السابق":"Previous","التالي":"Next","صفحة ":"Page ","عدد النتائج: ":"Results: ",
+    "يوجد نص بعد إغلاق علامة الاقتباس قرب السطر ":"Unexpected text after a closing quote near row ",
+    ": يحتوي على بيانات بعد آخر عمود معروف.":": contains data after the last recognized column.",
+    "مفاتيح محفوظة: ":"Answer keys: ",
+    "سيُحفظ الامتحان كمسودة. انشره بعد إضافة الأسئلة ومفاتيح الإجابة.":"The exam will be created as a draft. Publish it after adding questions and answer keys."
+  });
+  arToEn["إنجاز الخطة حتى الآن"] = "Plan progress so far";
+  arToEn["عندك دروس متأخرة"] = "You have overdue lessons";
+  arToEn["دروس متأخرة في خطتك"] = "overdue lessons in your plan";
+  arToEn["ابدأ بالأقدم، وسيختفي التنبيه بعد إتمامها."] = "Start with the oldest lesson; this reminder clears once they're complete.";
+  arToEn["ابدأ بأقدم درس"] = "Start oldest lesson";
+  arToEn["أحسنت! أنهيت كل الدروس المتأخرة."] = "Great job! You finished all your overdue lessons.";
+  arToEn["اهتزاز عند إكمال المتأخرات"] = "Vibrate when overdue lessons are completed";
+  arToEn["تذكير يومي بالدروس المتأخرة"] = "Daily overdue reminder";
+  arToEn["يظهر إشعار مرة واحدة يوميًا عند فتح المنصة إذا كانت لديك دروس متأخرة، ولا يعمل أثناء إغلاقها."] = "Shows once a day when you open the site if lessons are overdue; it won't notify you while the site is closed.";
+  arToEn["الإشعارات محظورة في المتصفح. اسمح بها من إعدادات الموقع ثم حاول مرة أخرى."] = "Notifications are blocked in your browser. Allow them in site settings, then try again.";
+  Object.assign(arToEn, {
+    "6 وحدات منهج":"6 curriculum units",
+    "دروس ومفردات وامتحانات":"Lessons, vocabulary, and exams",
+    "استكشف المنهج":"Explore the curriculum",
+    "ابدأ التسجيل":"Start registration",
+  });
+  Object.assign(arToEn, {
+    "نبّهني عند فتح امتحان قادم":"Notify me when an upcoming exam opens",
+    "يعمل التنبيه عند فتح المنصة فقط؛ لا ترسل المنصة إشعارات أثناء إغلاقها.":"Notifications are checked only while the site is open; no alerts are sent while it is closed.",
+    "الامتحان مفتوح الآن":"The exam is open now","امتحان متاح الآن: ":"Exam is open: ","افتح المنصة لبدء المحاولة.":"Open Englirise to start your attempt.",
+    "يفتح خلال: ":"Opens in: "," يوم ":"d ","يفتح: ":"Opens: ",
+    "انتهى وقت إتاحة الامتحان.":"This exam is no longer available.","المتصفح لا يدعم الإشعارات.":"This browser does not support notifications.",
+    "مقارنة نتائجك وتحليل مستواك":"Your score history and performance insights","نتائجك السابقة":"Previous results",
+    "ستظهر المقارنة بعد تسليم أول امتحان.":"Your comparison will appear after your first submitted exam.",
+    "الدقة حسب الوحدة":"Accuracy by unit","أسئلة تحتاج مراجعة":"Questions to review","بدون وحدة":"Unassigned unit",
+    "أخطاء: ":"Misses: ","خلط ترتيب الأسئلة":"Shuffle question order","خلط الاختيارات":"Shuffle answer choices",
+    "تصدير بنك الأسئلة CSV":"Export question bank CSV","تم تصدير بنك الأسئلة بصيغة CSV.":"Question bank exported as CSV.",
+    "تعذر تصدير بنك الأسئلة: ":"Could not export question bank: ",
+    "الكورسات بالتفصيل":"All courses","دليل مذاكرة الإنجليزي":"English study guide","أرقام المنصة":"Platform numbers",
+    "الدروس المجانية":"Free lessons","تابعنا":"Follow us","بيانات أقل":"Data saver","بيانات أقل ✓":"Data saver ✓",
+    "مسار مستقل عن المنهج":"Separate from the curriculum","مهارات اللغة":"Language skills",
+    "استماع وقراءة وكتابة ومحادثة، مستوى ورا مستوى، من غير ما تستنى المنهج.":"Listening, reading, writing and speaking, level by level, without waiting for the curriculum.",
+    "استماع":"Listening","قراءة":"Reading","كتابة":"Writing","محادثة":"Speaking",
+    "أساس قوي في القواعد والقراءة والكتابة.":"A solid base in grammar, reading and writing.",
+    "قواعد متقدمة وكتابة بمستوى الامتحان.":"Advanced grammar and exam-level writing.",
+  });
+  var enToAr = {};
+  Object.keys(arToEn).forEach(function (key) { enToAr[arToEn[key]] = key; });
+  function translatePage(lang) {
+    var toEnglish = lang === "en";
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    var nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(function (node) {
+      var raw = node.nodeValue;
+      var trimmed = raw.trim();
+      var translated = (toEnglish ? arToEn : enToAr)[trimmed];
+      if (translated) node.nodeValue = raw.replace(trimmed, translated);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[placeholder], [title], [aria-label]"), function (element) {
+      ["placeholder", "title", "aria-label"].forEach(function (attribute) {
+        var value = element.getAttribute(attribute);
+        var translated = value && (toEnglish ? arToEn : enToAr)[value.trim()];
+        if (translated) element.setAttribute(attribute, translated);
+      });
+    });
+    currentLang = lang;
+    document.documentElement.lang = toEnglish ? "en" : "ar";
+    document.documentElement.dir = toEnglish ? "ltr" : "rtl";
+    document.title = toEnglish ? "EngliriseKareemFarrag | Raise Your English" : "EngliriseKareemFarrag | Raise Your English";
+    var languageButton = document.getElementById("langButton");
+    if (languageButton) {
+      languageButton.textContent = toEnglish ? "AR" : "EN";
+      languageButton.setAttribute("aria-label", toEnglish ? "AR — Switch to Arabic" : "EN — Switch to English");
+      languageButton.title = toEnglish ? "العربية" : "English";
+    }
+    var menu = document.getElementById("menu");
+    if (menu) menu.setAttribute("aria-label", toEnglish ? "Main menu" : "القائمة");
+    try { localStorage.setItem("site-language", lang); } catch (e) {}
+  }
+
+  var root = document.documentElement;
+  var themeButton = document.getElementById("tb");
+  var menuButton = document.getElementById("mb");
+  var menu = document.getElementById("menu");
+
+  try {
+    var savedTheme = localStorage.getItem("theme");
+    if (savedTheme === "light" || savedTheme === "dark") {
+      root.setAttribute("data-theme", savedTheme);
+    }
+  } catch (e) {}
+
+  function updateThemeLabel() {
+    var isLight = root.getAttribute("data-theme") === "light";
+    themeButton.setAttribute("aria-label", isLight ? "تفعيل الوضع الداكن" : "تفعيل الوضع الفاتح");
+    themeButton.setAttribute("title", isLight ? "الوضع الداكن" : "الوضع الفاتح");
+  }
+  updateThemeLabel();
+  var languageButton = document.getElementById("langButton");
+  if (languageButton) languageButton.addEventListener("click", function () { translatePage(currentLang === "ar" ? "en" : "ar"); });
+  try { if (localStorage.getItem("site-language") === "en") translatePage("en"); } catch (e) {}
+
+  themeButton.addEventListener("click", function () {
+    var nextTheme = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+    root.setAttribute("data-theme", nextTheme);
+    try { localStorage.setItem("theme", nextTheme); } catch (e) {}
+    updateThemeLabel();
+  });
+
+  function closeMenu() {
+    menu.classList.remove("open");
+    menuButton.setAttribute("aria-expanded", "false");
+  }
+
+  menuButton.addEventListener("click", function () {
+    var isOpen = menu.classList.toggle("open");
+    menuButton.setAttribute("aria-expanded", String(isOpen));
+  });
+
+  menu.addEventListener("click", function (event) {
+    if (event.target.closest("a")) closeMenu();
+  });
+
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") closeMenu();
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll(".tgl"), function (button) {
+    button.addEventListener("click", function () {
+      var units = document.getElementById(button.getAttribute("aria-controls"));
+      var isOpen = units.classList.toggle("open");
+      button.setAttribute("aria-expanded", String(isOpen));
+      button.querySelector("span").textContent = isOpen ? "إخفاء الدروس" : "شوف الدروس";
+    });
+  });
+
+  function makeLink(label, href, className) {
+    var anchor = document.createElement("a");
+    anchor.href = href;
+    anchor.target = "_blank";
+    anchor.rel = "noopener noreferrer";
+    if (className) anchor.className = className;
+    anchor.setAttribute("aria-label", label);
+    return anchor;
+  }
+
+  var actions = document.getElementById("actions");
+
+  [
+    [currentLang === "en" ? "Facebook" : "فيسبوك", CONFIG.facebook],
+    [currentLang === "en" ? "Instagram" : "إنستجرام", CONFIG.instagram],
+    [currentLang === "en" ? "YouTube" : "يوتيوب", CONFIG.youtube],
+    [currentLang === "en" ? "Telegram" : "تيليجرام", CONFIG.telegram],
+    [currentLang === "en" ? "WhatsApp" : "واتساب", CONFIG.whatsapp]
+  ].forEach(function (item) {
+    if (!item[1]) return;
+    var anchor = makeLink(item[0], item[1], "btn");
+    var span = document.createElement("span");
+    span.textContent = item[0];
+    anchor.appendChild(span);
+    actions.appendChild(anchor);
+  });
+
+  if (CONFIG.whatsapp || CONFIG.telegram || CONFIG.youtube) {
+    document.getElementById("note").textContent =
+      "للاستفسار عن الكورسات وطريقة الاشتراك، اختار وسيلة التواصل المناسبة.";
+  }
+
+  var stats = document.getElementById("stats");
+  CONFIG.stats.forEach(function (item) {
+    if (!Array.isArray(item) || item.length < 2) return;
+    var wrapper = document.createElement("div");
+    var value = document.createElement("b");
+    var label = document.createElement("small");
+    value.textContent = item[1];
+    label.textContent = item[0];
+    wrapper.appendChild(value);
+    wrapper.appendChild(label);
+    stats.appendChild(wrapper);
+  });
+
+  var year = document.getElementById("year");
+  if (year) year.textContent = new Date().getFullYear();
+})();
