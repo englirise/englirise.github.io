@@ -367,3 +367,17 @@ html.layout-v2 #cm-card { display: none; }
 :root[data-theme="light"] .lessons-v2 .lv2-uhead:hover,
 :root[data-theme="light"] .lessons-v2 .pair-list .lv2-row:hover { background: rgba(10, 147, 166, .06); }
 :root[data-theme="light"] .lessons-v2 .lv2-row .n { background: rgba(11, 26, 40, .06); }
+/* ---- English question text inside the Arabic chrome ----
+   The lesson quiz, the exam questions and the studio preview print English stems and options.
+   Inheriting the page's RTL direction puts the number and the full stop on the wrong side
+   (".She ____ to the hospital every morning .1") and turns a leading "?" into a trailing one.
+   The row stays RTL so the radio keeps its place; only the text itself is laid out left to right. */
+.quiz legend,
+.exam-question legend,
+.quiz label > span,
+.exam-question label > span,
+.exam-question .opt {
+  direction: ltr;
+  unicode-bidi: plaintext;
+  text-align: left;
+}
