@@ -131,6 +131,9 @@
     var t = row.querySelector(".t") || row;
     t.appendChild(chip);
     row.style.opacity = ".72";
+    // A locked row must not open the lesson: the click is swallowed here, and the
+    // server withholds the video anyway (public.lesson_video).
+    row.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); });
     var why = el("div", "lpr-ask",
       prevTitle
         ? "الحصة دي بتفتح بعد ما تنجح في كويز الحصة اللي قبلها: «" + prevTitle + "»."
