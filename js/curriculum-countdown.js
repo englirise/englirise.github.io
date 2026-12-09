@@ -1,0 +1,97 @@
+/* Englirise: عداد المنهج — كام درس باقي، وإمتى الامتحان الجاي.
+   Read-only: reads lessons, lesson_progress and published exams. Nothing is written or sent. */
+(function () {
+  "use strict";
+  if (!/course\.html$/.test(location.pathname)) return;
+  if (window.__ccLoaded) return;
+  window.__ccLoaded = 1;
+
+  var ID = "cc-card";
+  function el(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
+  function sb() {
+    if (window.__sb && window.__sb.from) return window.__sb;
+    try { if (typeof db !== "undefined" && db && db.from) return db; } catch (e) {}
+    return null;
+  }
+  function host() {
+    var practice = document.getElementById("ux-practice");
+    return (practice && practice.parentNode) || document.getElementById("app") || null;
+  }
+  function courseId() {
+    var m = /#c-([0-9a-fA-F-]{20,})/.exec(location.hash || "");
+    return m ? m[1] : "";
+  }
+  function arDate(iso) { try { return new Date(iso).toLocaleDateString("ar-EG", { day: "numeric", month: "long" }); } catch (e) { return ""; } }
+  function line(label, value, sub) {
+    var r = el("div");
+    r.style.cssText = "display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;padding-top:6px;border-top:1px solid var(--edge,#22323f)";
+    var b = el("b", "", value); b.style.cssText = "font-size:1.15rem;line-height:1.2";
+    r.appendChild(b);
+    r.appendChild(el("span", "", label + (sub ? " · " + sub : "")));
+    return r;
+  }
+
+  function draw(card, note, lessons, done, exams) {
+    var total = lessons.length, finished = lessons.filter(function (l) { return done[l.id]; }).length;
+    var left = total - finished;
+    note.textContent = total ? "" : "لسه مفيش دروس متنزلة في الكورس ده.";
+
+    if (total) {
+      card.appendChild(line("باقي من المنهج", left + " درس", "خلصت " + finished + " من " + total));
+      var bar = el("div");
+      bar.style.cssText = "height:8px;border-radius:99px;background:var(--bg,#08131b);overflow:hidden";
+      var fill = el("div");
+      var p = total ? Math.round(finished / total * 100) : 0;
+      fill.style.cssText = "height:100%;width:" + p + "%;background:" + (p === 100 ? "#2ecc71" : "#12C8DC");
+      bar.appendChild(fill);
+      card.appendChild(bar);
+      if (left === 0) card.appendChild(el("p", "best", "خلّصت المنهج كله ✓ راجع بس اللي محتاج مراجعة."));
+    }
+
+    var now = Date.now(), soon = null;
+    exams.forEach(function (e) {
+      var o = e.opens_at ? Date.parse(e.opens_at) : null;
+      if (o && o > now && (!soon || o < Date.parse(soon.opens_at))) soon = e;
+    });
+    if (soon) {
+      var days = Math.floor((Date.parse(soon.opens_at) - now) / 86400000);
+      card.appendChild(line("الامتحان الجاي", days > 0 ? (days + " يوم") : "أقل من يوم", (soon.title || "امتحان") + " · " + arDate(soon.opens_at)));
+      if (total && left > 0 && days > 0) {
+        var perDay = Math.ceil(left / days);
+        card.appendChild(el("p", "best", "لو خلّصت " + perDay + " درس في اليوم، تخلص المنهج قبل الامتحان."));
+      }
+    } else if (total) {
+      card.appendChild(el("p", "best", "مفيش امتحان مجدول دلوقتي، فخد وقتك في الدروس."));
+    }
+  }
+
+  function load() {
+    var client = sb(), h = host();
+    if (!client || !h || document.getElementById(ID)) return;
+    var card = el("section", "card");
+    card.id = ID;
+    card.style.cssText = "display:grid;gap:8px;margin:0 0 16px";
+    card.appendChild(el("b", "", "عداد المنهج ⏳"));
+    var note = el("p", "best", "بنجهّز العداد...");
+    card.appendChild(note);
+    h.insertBefore(card, h.firstChild);
+    var cid = courseId();
+    Promise.all([
+      cid ? client.from("lessons").select("id,title").eq("course_id", cid).limit(500) : Promise.resolve({ data: [] }),
+      client.from("lesson_progress").select("lesson_id").limit(2000),
+      client.from("exams").select("id,title,opens_at,published").eq("published", true).limit(200)
+    ]).then(function (a) {
+      var done = {};
+      ((a[1] && a[1].data) || []).forEach(function (r) { done[r.lesson_id] = 1; });
+      draw(card, note, ((a[0] && a[0].data) || []), done, ((a[2] && a[2].data) || []));
+    }, function () { note.textContent = "العداد مش متاح دلوقتي، جرّب تحديث الصفحة."; });
+  }
+
+  var tries = 0;
+  (function wait() {
+    if (document.getElementById("ux-practice") || document.getElementById("app")) { load(); }
+    if (++tries > 40) return;
+    setTimeout(function () { if (!document.getElementById(ID)) wait(); }, 400);
+  })();
+  try { new MutationObserver(function () { if (!document.getElementById(ID)) load(); }).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+})();
