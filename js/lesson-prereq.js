@@ -21,9 +21,11 @@
     var P = window.EnglirisePerm;
     try { return !!(P && P.isAdmin && P.isAdmin()); } catch (e) { return false; }
   }
-  var isAdmin = adminNow();
+  // Named viewerAdmin on purpose: a local called isAdmin would shadow the page's own
+  // global binding and adminNow() would read this module's variable instead of it.
+  var viewerAdmin = adminNow();
   var preview = qs.get("prereq") === "1";
-  if (!preview && !isAdmin) return;
+  if (!preview && !viewerAdmin) return;
   if (!/course\.html$/.test(location.pathname)) return;
 
   var REQ_PREFIX = "فتح حصة: ";
@@ -151,7 +153,7 @@
         });
       });
     });
-    if (isAdmin) adminPanel(d);
+    if (viewerAdmin) adminPanel(d);
   }
 
   // Teacher side: the open unlock requests, one button each.
