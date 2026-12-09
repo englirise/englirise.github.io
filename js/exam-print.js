@@ -77,6 +77,7 @@
       ".who{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:.88rem;margin:12px 0 18px;border-bottom:1px dashed #999;padding-bottom:10px}" +
       ".q{margin:0 0 14px;break-inside:avoid}" +
       ".qtext{font-size:.95rem;font-weight:600;margin-bottom:5px}" +
+      ".qtext{direction:ltr;unicode-bidi:plaintext;text-align:left}" +
       ".opts{display:grid;grid-template-columns:1fr 1fr;gap:3px 16px;font-size:.9rem}" +
       ".opt b{font-weight:700}" +
       ".lines i{display:block;border-bottom:1px solid #bbb;height:18px;margin-bottom:6px}" +
