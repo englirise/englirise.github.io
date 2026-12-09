@@ -25,7 +25,16 @@
   // global binding and adminNow() would read this module's variable instead of it.
   var viewerAdmin = adminNow();
   var preview = qs.get("prereq") === "1";
-  if (!preview && !viewerAdmin) return;
+  if (!preview && !viewerAdmin) {
+    // Auth may still be resolving when this file lands; keep looking for a little while
+    // instead of going inert for the whole visit.
+    var tries = 0;
+    var wait = setInterval(function () {
+      if (adminNow()) { clearInterval(wait); viewerAdmin = true; boot(); return; }
+      if (++tries > 40) clearInterval(wait);
+    }, 500);
+    return;
+  }
   if (!/course\.html$/.test(location.pathname)) return;
 
   var REQ_PREFIX = "فتح حصة: ";
@@ -153,7 +162,7 @@
         });
       });
     });
-    if (viewerAdmin) adminPanel(d);
+    if (adminNow()) adminPanel(d);
   }
 
   // Teacher side: the open unlock requests, one button each.
