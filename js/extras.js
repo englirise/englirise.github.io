@@ -58,7 +58,7 @@ function adminUI(ap){
  var an=card("📊 تحليلات");wrap.appendChild(an);var out=h("div");an.appendChild(out);
  an.appendChild(btn("تحديث",loadAn));
  function loadAn(){out.textContent="جاري التحميل...";
-  Promise.all([db.from("profiles").select("id,created_at"),db.from("lessons").select("*"),db.from("lesson_progress").select("lesson_id,user_id")]).then(function(a){
+  Promise.all([db.from("profiles").select("id,created_at"),db.from("lessons").select("id,course_id,title,position,created_at"),db.from("lesson_progress").select("lesson_id,user_id")]).then(function(a){
    out.textContent="";var P=a[0].data||[],L=a[1].data||[],G=a[2].data||[];
    var now=Date.now(),d7=0,d30=0;P.forEach(function(p){if(!p.created_at)return;var t=Date.parse(p.created_at);if(now-t<7*864e5)d7++;if(now-t<30*864e5)d30++;});
    out.appendChild(h("p",{text:"إجمالي الحسابات: "+P.length+" — جدد آخر 7 أيام: "+d7+" — آخر 30 يوم: "+d30}));
