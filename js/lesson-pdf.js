@@ -7,7 +7,6 @@
   if (window.__lpdfLoaded) return;
   window.__lpdfLoaded = 1;
 
-  var lastLid = "";
   var card = null;
 
   function el(tag, text, css) {
@@ -69,18 +68,20 @@
 
   function sync() {
     var lid = lessonId();
-    if (!lid) { if (card) drop(); lastLid = ""; return; }
-    if (card && card.getAttribute("data-lesson") === lid && card.parentNode) return;
-    if (lid === lastLid && !card) return;
+    if (!lid) { if (card) drop(); return; }
+    if (card && document.contains(card) && card.getAttribute("data-lesson") === lid) return;
+    if (card && !document.contains(card)) card = null;
+    var tries = window.__lpdfTries || (window.__lpdfTries = {});
+    if ((tries[lid] || 0) >= 8) return;
+    tries[lid] = (tries[lid] || 0) + 1;
     var client = sb();
     if (!client) return;
-    lastLid = lid;
-    drop();
     client.from("lesson_files").select("title,url,position").eq("lesson_id", lid).order("position").then(function (r) {
       if (lessonId() !== lid) return;
       var rows = (r && r.data) || [];
-      if (rows.length) build(client, lid, rows);
-    });
+      if (!rows.length) return;
+      try { build(client, lid, rows); } catch (e) { /* keep the page untouched on failure */ }
+    }).catch(function () {});
   }
 
   function hook() {
@@ -96,7 +97,7 @@
 
   function start() {
     hook();
-    window.addEventListener("hashchange", function () { lastLid = ""; setTimeout(sync, 120); });
+    window.addEventListener("hashchange", function () { window.__lpdfTries = {}; setTimeout(sync, 150); });
     setInterval(function () { hook(); sync(); }, 1500);
     setTimeout(sync, 400);
   }
