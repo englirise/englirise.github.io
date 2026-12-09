@@ -398,7 +398,7 @@
       const tone = done ? "complete" : isLate ? "overdue" : "current";
       const row = mk("div", "weekly-item " + (done ? "is-complete" : isLate ? "is-late" : "is-current"));
       const main = mk("div", "weekly-item-main");
-      main.append(mk("strong", "", entry.title), mk("small", "", entry.course_title + " · " + new Date(entry.week_start+"T00:00:00").toLocaleDateString(document.documentElement.lang === "en" ? "en" : "ar-EG", {day:"numeric",month:"short"})));
+      main.append(mk("strong", "", entry.title), mk("small", "", entry.course_title + " · " + new Date(entry.week_start+"T00:00:00").toLocaleDateString(document.documentElement.lang === "en" ? "en" : "ar-EG-u-nu-latn", {day:"numeric",month:"short"})));
       const badge = mk("span", "weekly-badge " + tone, done ? t("مكتمل ✓", "Completed ✓") : (isLate ? t("متأخر · ابدأ به", "Overdue · Start here") : t("هذا الأسبوع", "This week")));
       row.append(main,badge);
       const lessonRef = lessonRefs.find(function (r) { return r.l.id === entry.lesson_id; });
@@ -409,7 +409,7 @@
       weeklyPlanList.appendChild(mk("h5", "", t("الأسابيع القادمة", "Upcoming weeks")));
       upcoming.forEach(function (entry) {
         const row=mk("div","weekly-item is-upcoming"), main=mk("div","weekly-item-main");
-        main.append(mk("strong","",entry.title),mk("small","",entry.course_title+" · "+new Date(entry.week_start+"T00:00:00").toLocaleDateString(document.documentElement.lang === "en" ? "en" : "ar-EG",{day:"numeric",month:"short"})));
+        main.append(mk("strong","",entry.title),mk("small","",entry.course_title+" · "+new Date(entry.week_start+"T00:00:00").toLocaleDateString(document.documentElement.lang === "en" ? "en" : "ar-EG-u-nu-latn",{day:"numeric",month:"short"})));
         row.append(main,mk("span","weekly-badge upcoming",t("قادم", "Upcoming"))); weeklyPlanList.appendChild(row);
       });
     }
@@ -643,6 +643,10 @@
       const done = doneByExam[exam.id];
       if (done) {
         card.appendChild(mk("p", "exam-muted", t("سلّمت هذا الامتحان. درجتك: ", "You already submitted this exam. Score: ") + done.score + " / " + done.total));
+        const reopen = mk("button", "btn exam-reopen", t("شوف نتيجتك وراجع أخطاءك", "See your result and review"));
+        reopen.type = "button";
+        reopen.addEventListener("click", function () { reopenExamResult(exam, done); });
+        card.appendChild(reopen);
       } else if (!isUpcoming && (!closesMs || closesMs > Date.now())) {
         const start = mk("button", "btn", t("ابدأ الامتحان", "Start exam"));
         start.type = "button";
@@ -1083,6 +1087,28 @@
     box.hidden = false;
   }
 
+  /* The result screen used to exist only in the seconds after submitting, so a student
+     could never see his answers or the explanations again. This reopens the same score
+     card and the same review for a submitted exam, any time. */
+  async function reopenExamResult(exam, result) {
+    examList.hidden = true;
+    examPlayer.hidden = false;
+    examPlayer.textContent = "";
+    const head = mk("div", "exam-reopen-head");
+    head.appendChild(mk("h4", "", exam.title));
+    head.appendChild(mk("p", "exam-muted", t("الدرجة: ", "Score: ") + result.score + " / " + result.total));
+    examPlayer.appendChild(head);
+    renderScoreCard(examPlayer, result);
+    await showExamReview(examPlayer, exam, result);
+    examPlayer.appendChild(admBtn(t("رجوع للامتحانات", "Back to exams"), "", function () {
+      examPlayer.hidden = true;
+      examPlayer.textContent = "";
+      examList.hidden = false;
+      loadStudentExams(studentGrade);
+    }));
+    try { examPlayer.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {}
+  }
+
   async function loadStudentExamInsights() {
     if (!examInsights) return;
     const { data, error } = await client.rpc("student_exam_analytics");
@@ -1090,13 +1116,24 @@
     if (error || !data) { examInsights.hidden = true; return; }
     examInsights.hidden = false;
     examInsights.appendChild(mk("h5", "", t("مقارنة نتائجك وتحليل مستواك", "Your score history and performance insights")));
-    const history = Array.isArray(data.history) ? data.history : [];
+    let history = Array.isArray(data.history) ? data.history : [];
+    if (!history.length) {
+      /* Same fallback as the grades tab: exam_results is the source of truth, so the
+         comparison line never contradicts a graded attempt. */
+      try {
+        const fb = await client.from("exam_results").select("exam_id, score, total, created_at").order("created_at", { ascending: false }).limit(12);
+        if (!fb.error && fb.data && fb.data.length) history = fb.data.map(function (r) {
+          const total = Number(r.total) || 0;
+          return { title: examTitleById[r.exam_id] || t("امتحان", "Exam"), score: r.score, total: r.total, percent: total ? Math.round(1000 * Number(r.score) / total) / 10 : 0, created_at: r.created_at };
+        });
+      } catch (e) {}
+    }
     if (history.length) {
       examInsights.appendChild(mk("h6", "", t("نتائجك السابقة", "Previous results")));
       history.forEach(function (row) {
         const line = mk("div", "student-insight-row");
         const pct = Number(row.percent) || 0;
-        line.append(mk("span", "", row.title + " · " + new Date(row.created_at).toLocaleDateString(document.documentElement.lang === "en" ? "en" : "ar-EG")), mk("strong", "", row.score + "/" + row.total + " · " + pct + "%"));
+        line.append(mk("span", "", row.title + " · " + new Date(row.created_at).toLocaleDateString(document.documentElement.lang === "en" ? "en" : "ar-EG-u-nu-latn")), mk("strong", "", row.score + "/" + row.total + " · " + pct + "%"));
         const bar = mk("div", "student-insight-bar"), fill = mk("span", ""); fill.style.width = Math.max(0,Math.min(100,pct)) + "%"; bar.appendChild(fill); line.appendChild(bar); examInsights.appendChild(line);
       });
     } else examInsights.appendChild(mk("p", "exam-muted", t("ستظهر المقارنة بعد تسليم أول امتحان.", "Your comparison will appear after your first submitted exam.")));
@@ -1123,7 +1160,7 @@
     data.forEach(function (r) {
       const card = mk("article", "exam-card");
       card.appendChild(mk("strong", "", examTitleById[r.exam_id] || t("امتحان", "Exam")));
-      const when = new Date(r.created_at).toLocaleDateString(document.documentElement.lang === "en" ? "en" : "ar-EG");
+      const when = new Date(r.created_at).toLocaleDateString(document.documentElement.lang === "en" ? "en" : "ar-EG-u-nu-latn");
       card.appendChild(mk("p", "", t("الدرجة: ", "Score: ") + r.score + " / " + r.total + " · " + when));
       examResultsList.appendChild(card);
     });
@@ -2516,7 +2553,7 @@
     if (!mine.length) box.appendChild(mk("p", "exam-muted", "لسه ما سلّمش امتحانات."));
     mine.forEach(function (r) {
       const row = mk("div", "teacher-dash-course-row");
-      let when = ""; try { when = new Date(r.created_at).toLocaleDateString("ar-EG"); } catch (e) {}
+      let when = ""; try { when = new Date(r.created_at).toLocaleDateString("ar-EG-u-nu-latn"); } catch (e) {}
       row.append(mk("span", "", (exById[r.exam_id] ? exById[r.exam_id].title : "امتحان") + " . " + when), mk("strong", "", "\u200E" + r.score + "/" + r.total + "\u200E"));
       box.appendChild(row);
     });
