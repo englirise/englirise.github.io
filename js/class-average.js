@@ -39,12 +39,12 @@
       return;
     }
     if (d.class_students < 2) {
-      kids.push(el("div", { class: "gr-stats" }, (function () {
-        var s = el("div", "gr-stat");
-        s.appendChild(el("b", "", pct(d.my_pct)));
-        s.appendChild(el("span", "", "متوسطك"));
-        return s;
-      })()));
+      var solo = el("div", "gr-stat");
+      solo.appendChild(el("b", "", pct(d.my_pct)));
+      solo.appendChild(el("span", "", "متوسطك"));
+      var soloRow = el("div", "gr-stats");
+      soloRow.appendChild(solo);
+      kids.push(soloRow);
       kids.push(el("p", "best", "لسه مفيش طلاب تانيين في صفك سلّموا امتحانات، فمفيش متوسط نقارن بيه."));
       body.replaceChildren.apply(body, kids);
       return;
