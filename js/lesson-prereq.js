@@ -28,6 +28,9 @@
   if (!/course\.html$/.test(location.pathname)) return;
 
   var REQ_PREFIX = "فتح حصة: ";
+  var STATE_TTL = 60000;   // remember each lesson's state for a minute
+  var stateCache = {};     // lesson id -> {v: "locked" | "open", t: timestamp}
+  var statePending = {};   // lesson ids with a state request in flight
   var ID_TAG = "#L:"; // the lesson id rides along in the ticket's first message
 
   function db() {
@@ -170,11 +173,23 @@
         var id = lessonIdFromRow(row);
         var l = byId[id];
         if (!l || !l.requires_quiz_pass) return;
+        var prev = r.data
+          .filter(function (x) { return x.course_id === l.course_id && x.position < l.position; })
+          .sort(function (a, b) { return b.position - a.position; })[0];
+        // run() fires again on every repaint of #app; without this cache each pass
+        // asked the server about the same lessons again (hundreds of calls per visit).
+        var hit = stateCache[id];
+        if (hit && Date.now() - hit.t < STATE_TTL) {
+          if (hit.v === "locked") lockRow(row, prev ? prev.title : null, prev ? prev.id : null);
+          return;
+        }
+        if (statePending[id]) return;
+        statePending[id] = true;
         d.rpc("my_lesson_state", { p_lesson: id }).then(function (s) {
-          if (s.error || s.data !== "locked") return;
-          var prev = r.data
-            .filter(function (x) { return x.course_id === l.course_id && x.position < l.position; })
-            .sort(function (a, b) { return b.position - a.position; })[0];
+          delete statePending[id];
+          if (s.error) return;
+          stateCache[id] = { v: s.data === "locked" ? "locked" : "open", t: Date.now() };
+          if (s.data !== "locked") return;
           lockRow(row, prev ? prev.title : null, prev ? prev.id : null);
         });
       });
