@@ -211,7 +211,9 @@
 
   function boot() {
     style();
-    // The course page repaints #app when a course opens, so re-run after a paint.
+    // The course page repaints #app more than once while a course loads, so a single
+    // pass can be wiped by a paint that lands after it. Re-run on a short cadence for
+    // the first half minute (run() is idempotent per row) and after every hash change.
     var app = document.getElementById("app");
     if (app && window.MutationObserver) {
       var t = null;
@@ -220,6 +222,9 @@
         t = setTimeout(run, 350);
       }).observe(app, { childList: true });
     }
+    var n = 0;
+    var iv = setInterval(function () { run(); if (++n >= 20) clearInterval(iv); }, 800);
+    window.addEventListener("hashchange", function () { setTimeout(run, 400); });
     setTimeout(run, 900);
   }
 
