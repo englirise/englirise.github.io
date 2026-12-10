@@ -221,6 +221,14 @@
       .then(function () { busy = false; }, function () { busy = false; });
   }
   mount();
+  /* The tools panel is built after this script runs, so keep checking for a
+     couple of minutes instead of relying on one mutation. */
+  var ticks = 0;
+  var iv = setInterval(function () {
+    if (document.getElementById(ADMIN) || document.getElementById(STUDENT) || ++ticks > 150) { clearInterval(iv); return; }
+    mount();
+  }, 1000);
+
   try {
     new MutationObserver(function () {
       if (!document.getElementById("vr-admin") && !document.getElementById("vr-student")) mount();
