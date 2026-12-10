@@ -115,6 +115,7 @@
   add("pl-script", "js/points-level.js");
   add("lt-script", "js/lesson-transcript.js");
   add("mb2-script", "js/mistakes-bank.js");
+  add("gl2-script", "js/grammar-link.js");
   add("nc-bell-script", "js/notify-center.js");
   add("ps-store-script", "js/points-store.js");
   if (/course\.html$/.test(location.pathname)) {
