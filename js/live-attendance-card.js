@@ -8,22 +8,20 @@
   window.__laLoaded = 1;
 
   var ID = "la-card";
-  var state = { data: null, loaded: false, fetching: false };
+  var data = null, loaded = false, fetching = false;
 
-  function el(tag, cls, text) {
-    var n = document.createElement(tag);
-    if (cls) n.className = cls;
-    if (text != null) n.textContent = text;
-    return n;
-  }
+  function el(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
   function sb() {
     if (window.__sb && window.__sb.rpc) return window.__sb;
     try { if (typeof db !== "undefined" && db && db.rpc) return db; } catch (e) {}
     return null;
   }
   function host() {
+    var ach = document.getElementById("ach-card");
+    if (ach && ach.parentNode) return { node: ach.parentNode, before: ach };
     var practice = document.getElementById("ux-practice");
-    return (practice && practice.parentNode) || document.getElementById("app") || null;
+    var h = (practice && practice.parentNode) || document.getElementById("app");
+    return h ? { node: h, before: h.firstChild } : null;
   }
   function arDate(iso) {
     try { return new Date(iso).toLocaleDateString("ar-EG", { day: "numeric", month: "long" }); } catch (e) { return ""; }
@@ -44,12 +42,12 @@
     var note = card.querySelector(".la-note");
     var list = card.querySelector(".la-list");
     list.textContent = "";
-    if (!state.loaded) return;
+    if (!loaded) return;
 
-    var data = state.data || {};
-    var present = Number(data.present_count || 0);
-    var absent = Number(data.absent_count || 0);
-    var excused = Number(data.excused_count || 0);
+    var d = data || {};
+    var present = Number(d.present_count || 0);
+    var absent = Number(d.absent_count || 0);
+    var excused = Number(d.excused_count || 0);
     var total = present + absent + excused;
 
     if (!total) {
@@ -61,7 +59,7 @@
       (absent ? " · غياب " + absent : "") +
       (excused ? " · بعذر " + excused : "");
 
-    (data.sessions || []).slice(0, 4).forEach(function (s) {
+    (d.sessions || []).slice(0, 4).forEach(function (s) {
       var row = el("div");
       row.style.cssText = "display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;padding-top:6px;border-top:1px solid var(--edge,#22323f)";
       var b = el("b", "", statusWord(s.status));
@@ -72,62 +70,39 @@
     });
   }
 
-  function insert(client) {
-    var h = host();
-    if (!h) return false;
+  function load() {
+    var client = sb(), h = host();
+    if (!client || !h || document.getElementById(ID)) return;
     var card = el("section", "card");
     card.id = ID;
     card.style.cssText = "display:grid;gap:8px;margin:0 0 16px";
     card.appendChild(el("b", "", "حضورك في الحصص اللايف 🎥"));
-    var note = el("p", "la-note", "بنجهّز حضورك...");
+    var note = el("p", "la-note", loaded ? "" : "بنجهّز حضورك...");
     note.style.cssText = "margin:0;font-size:.88rem;opacity:.92";
     card.appendChild(note);
     var list = el("div", "la-list");
     list.style.cssText = "display:grid;gap:2px";
     card.appendChild(list);
-    h.insertBefore(card, h.firstChild);
+    if (h.before) h.node.insertBefore(card, h.before); else h.node.insertBefore(card, h.node.firstChild);
     draw(card);
 
-    if (!state.fetching && !state.loaded) {
-      state.fetching = true;
-      client.rpc("my_attendance").then(function (r) {
-        state.fetching = false;
-        state.loaded = true;
-        state.data = (r && !r.error) ? r.data : null;
-        var c = document.getElementById(ID);
-        if (c) draw(c);
-      }).catch(function () {
-        state.fetching = false;
-        state.loaded = true;
-        state.data = null;
-        var c = document.getElementById(ID);
-        if (c) {
-          var n = c.querySelector(".la-note");
-          if (n) n.textContent = "تعذر تحميل الحضور دلوقتي.";
-        }
-      });
-    }
-    return true;
+    if (loaded || fetching) return;
+    fetching = true;
+    client.rpc("my_attendance").then(function (r) {
+      fetching = false; loaded = true; data = (r && !r.error) ? r.data : null;
+      var c = document.getElementById(ID); if (c) draw(c);
+    }, function () {
+      fetching = false; loaded = true; data = null;
+      var c = document.getElementById(ID);
+      if (c) { var n = c.querySelector(".la-note"); if (n) n.textContent = "تعذر تحميل الحضور دلوقتي."; }
+    });
   }
 
-  var session = null;
-  var waiting = 0;
-  function tick() {
-    var client = sb();
-    if (!client) return;
-    if (!session) {
-      client.auth.getSession().then(function (s) {
-        session = (s && s.data && s.data.session) || null;
-      }).catch(function () {});
-      return;
-    }
-    if (document.getElementById(ID)) return;
-    insert(client);
-  }
-
-  // أول ما نلاقي جلسة + مكان البطاقة، وبعدها نراقب: أي إعادة رسم للصفحة بتمسح البطاقة،
-  // فبنرجّعها بالبيانات اللي عندنا من غير ما نطلبها تاني.
-  var iv = setInterval(tick, 900);
-  setTimeout(function () { clearInterval(iv); setInterval(tick, 1800); }, 60000);
-  window.addEventListener("hashchange", function () { setTimeout(tick, 400); });
+  var tries = 0;
+  (function wait() {
+    if (document.getElementById("app")) load();
+    if (++tries > 40) return;
+    setTimeout(function () { if (!document.getElementById(ID)) wait(); }, 500);
+  })();
+  try { new MutationObserver(function () { if (!document.getElementById(ID)) load(); }).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
 })();
