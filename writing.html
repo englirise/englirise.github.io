@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الإجابات النموذجية | Englirise</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0e7c86">
+<link rel="preconnect" href="https://muylazfwejossqxfxgis.supabase.co" crossorigin>
+<style>
+  :root{--bg:#f4f8fb;--panel:#fff;--edge:#dbe6ef;--ink:#12212e;--muted:#5b7183;--cyan:#0e7c86;--soft:#e3f4f5}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Cairo","Tajawal",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;line-height:1.8}
+  a{color:var(--cyan);text-decoration:none}
+  header.bar{background:#fff;border-bottom:1px solid var(--edge);position:sticky;top:0;z-index:5}
+  header.bar .in{max-width:1080px;margin:0 auto;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 16px}
+  .brand{font-weight:800}
+  .brand span{color:var(--cyan)}
+  .wrap{max-width:1080px;margin:0 auto;padding:16px;display:grid;grid-template-columns:260px 1fr;gap:16px;align-items:start}
+  @media (max-width:820px){.wrap{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:16px}
+  .side{position:sticky;top:70px;display:grid;gap:8px}
+  .side input{font:inherit;padding:9px 12px;border-radius:10px;border:1px solid var(--edge);background:#fff;color:inherit;width:100%}
+  .side nav{display:grid;gap:4px;max-height:60vh;overflow:auto}
+  .side nav a{padding:7px 10px;border-radius:9px;color:inherit;font-size:.92rem;border:1px solid transparent}
+  .side nav a:hover{background:var(--soft)}
+  .side nav a[aria-current="page"]{background:var(--soft);border-color:var(--cyan);color:var(--cyan);font-weight:700}
+  h1{font-size:1.45rem;margin:.1em 0 .4em}
+  h2{font-size:1.05rem;margin:1.2em 0 .3em}
+  .lead{color:var(--muted);margin-top:0}
+  ul.lines{margin:.2em 0 .6em;padding-inline-start:20px}
+  ul.lines li,.ex b,.ex i{unicode-bidi:plaintext;text-align:start}
+  .ex{display:grid;gap:2px;border-inline-start:3px solid var(--cyan);padding:6px 12px;margin:6px 0;background:#fafdfd;border-radius:0 8px 8px 0}
+  .ex b{font-weight:600}
+  .ex i{color:var(--muted);font-style:normal;font-size:.88rem}
+  .empty{color:var(--muted)}
+  .btn{display:inline-block;background:var(--cyan);color:#fff;border-radius:10px;padding:10px 18px;font-weight:700}
+</style>
+</head>
+<body>
+<header class="bar"><div class="in">
+  <a class="brand" href="course.html">Englirise <span>·</span> مرجع الجرامر</a>
+  <a href="course.html">رجوع للكورس</a>
+</div></header>
+
+<div class="wrap">
+  <aside class="side card">
+    <input id="q" type="search" placeholder="دوّر على سؤال كتابة…">
+    <nav id="list"><span class="empty">جاري التحميل…</span></nav>
+  </aside>
+  <main class="card" id="body"><p class="empty">جاري التحميل…</p></main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+(function () {
+  "use strict";
+  var URL = "https://muylazfwejossqxfxgis.supabase.co";
+  var KEY = "sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp";
+  var sb = window.supabase.createClient(URL, KEY);
+  var body = document.getElementById("body");
+  var list = document.getElementById("list");
+  var q = document.getElementById("q");
+  var rows = [];
+
+  function el(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
+
+  function paintList(filter) {
+    list.textContent = "";
+    var f = (filter || "").trim();
+    var shown = rows.filter(function (r) {
+      if (!f) return true;
+      return (r.title + " " + (r.summary || "")).indexOf(f) >= 0;
+    });
+    if (!shown.length) { list.appendChild(el("span", "empty", "مفيش قاعدة بالاسم ده.")); return; }
+    shown.forEach(function (r) {
+      var a = el("a", null, r.title);
+      a.href = "#" + r.slug;
+      if (("#" + r.slug) === location.hash) a.setAttribute("aria-current", "page");
+      list.appendChild(a);
+    });
+  }
+
+  function paintTopic(slug) {
+    var r = rows.filter(function (x) { return x.slug === slug; })[0] || rows[0];
+    if (!r) { body.textContent = ""; body.appendChild(el("p", "empty", "لسه مفيش نماذج.")); return; }
+    body.textContent = "";
+    body.appendChild(el("h1", null, r.title));
+    if (r.kind || r.words) {
+      var meta = el("p", "lead", [r.kind, r.words ? r.words + " كلمة" : null].filter(Boolean).join(" · "));
+      body.appendChild(meta);
+    }
+    body.appendChild(el("h2", null, "السؤال"));
+    var pr = el("div", "ex");
+    pr.appendChild(el("b", null, r.prompt));
+    body.appendChild(pr);
+
+    body.appendChild(el("h2", null, "الإجابة النموذجية"));
+    var m = el("div", "ex");
+    var b = el("b", null, r.model);
+    b.style.whiteSpace = "pre-wrap";
+    b.style.unicodeBidi = "plaintext";
+    m.appendChild(b);
+    body.appendChild(m);
+
+    (r.marker || []).forEach(function (sec) {
+      if (sec.h) body.appendChild(el("h2", null, sec.h));
+      if (sec.lines && sec.lines.length) {
+        var ul = el("ul", "lines");
+        sec.lines.forEach(function (l) { ul.appendChild(el("li", null, l)); });
+        body.appendChild(ul);
+      }
+    });
+
+    if (r.tips && r.tips.length) {
+      body.appendChild(el("h2", null, "نصايح سريعة"));
+      var ul2 = el("ul", "lines");
+      r.tips.forEach(function (t) { ul2.appendChild(el("li", null, t)); });
+      body.appendChild(ul2);
+    }
+    paintList(q.value);
+  }
+
+  function route() {
+    var slug = (location.hash || "").replace("#", "");
+    paintTopic(slug || (rows[0] && rows[0].slug));
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  sb.auth.getSession().then(function (s) {
+    if (!s.data || !s.data.session) {
+      body.textContent = "";
+      var c = el("div");
+      c.appendChild(el("h1", null, "مرجع الجرامر"));
+      c.appendChild(el("p", null, "المرجع ده للطلاب المشتركين. سجّل دخولك الأول وارجع للصفحة دي."));
+      var a = el("a", "btn", "تسجيل الدخول");
+      a.href = "index.html";
+      c.appendChild(a);
+      body.appendChild(c);
+      list.textContent = "";
+      return;
+    }
+    sb.from("writing_models").select("slug,title,summary:prompt,body,position,prompt,model,marker,tips,kind,words").eq("published", true).order("position").then(function (r) {
+      rows = (r.data || []);
+      if (!rows.length) { body.textContent = ""; body.appendChild(el("p", "empty", "المرجع لسه فاضي.")); list.textContent = ""; return; }
+      paintList("");
+      route();
+    }, function () { body.textContent = ""; body.appendChild(el("p", "empty", "مش قادرين نحمّل المرجع دلوقتي.")); });
+  });
+
+  q.addEventListener("input", function () { paintList(q.value); });
+  window.addEventListener("hashchange", route);
+})();
+</script>
+</body>
+</html>
