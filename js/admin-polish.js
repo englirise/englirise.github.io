@@ -117,6 +117,7 @@
   add("mb2-script", "js/mistakes-bank.js");
   add("gl2-script", "js/grammar-link.js");
   add("wl2-script", "js/writing-link.js");
+  add("ws-script", "js/weekly-story.js");
   add("nc-bell-script", "js/notify-center.js");
   add("ps-store-script", "js/points-store.js");
   if (/course\.html$/.test(location.pathname)) {
