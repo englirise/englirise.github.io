@@ -8,6 +8,7 @@
   window.__laLoaded = 1;
 
   var ID = "la-card";
+  var state = { data: null, loaded: false, fetching: false };
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -31,7 +32,7 @@
     if (s === "present") return "حضرت";
     if (s === "absent") return "غياب";
     if (s === "excused") return "بعذر";
-    return "";
+    return "—";
   }
   function statusColor(s) {
     if (s === "present") return "var(--cyan,#3ecfcf)";
@@ -39,14 +40,17 @@
     return "var(--muted,#8fb2c4)";
   }
 
-  function draw(card, data) {
-    var present = Number((data && data.present_count) || 0);
-    var absent = Number((data && data.absent_count) || 0);
-    var excused = Number((data && data.excused_count) || 0);
-    var total = present + absent + excused;
+  function draw(card) {
     var note = card.querySelector(".la-note");
     var list = card.querySelector(".la-list");
     list.textContent = "";
+    if (!state.loaded) return;
+
+    var data = state.data || {};
+    var present = Number(data.present_count || 0);
+    var absent = Number(data.absent_count || 0);
+    var excused = Number(data.excused_count || 0);
+    var total = present + absent + excused;
 
     if (!total) {
       note.textContent = "لسه مفيش حصص لايف متسجّلة على حسابك. أول ما المستر يسجّل حضورك هتلاقي هنا حضرت كام حصة.";
@@ -57,60 +61,73 @@
       (absent ? " · غياب " + absent : "") +
       (excused ? " · بعذر " + excused : "");
 
-    var sessions = (data && data.sessions) || [];
-    sessions.slice(0, 4).forEach(function (s) {
+    (data.sessions || []).slice(0, 4).forEach(function (s) {
       var row = el("div");
       row.style.cssText = "display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;padding-top:6px;border-top:1px solid var(--edge,#22323f)";
-      var b = el("b", "", statusWord(s.status) || "—");
+      var b = el("b", "", statusWord(s.status));
       b.style.cssText = "font-size:.95rem;color:" + statusColor(s.status);
       row.appendChild(b);
-      var t = el("span", "", (s.title || "حصة لايف") + (s.starts_at ? " · " + arDate(s.starts_at) : ""));
-      t.style.cssText = "font-size:.85rem;opacity:.9";
-      row.appendChild(t);
+      row.appendChild(el("span", "", (s.title || "حصة لايف") + (s.starts_at ? " · " + arDate(s.starts_at) : "")));
       list.appendChild(row);
     });
   }
 
-  function build() {
-    var client = sb();
-    if (!client) return false;
-    client.auth.getSession().then(function (s) {
-      var session = s && s.data && s.data.session;
-      if (!session) return;
-      var h = host();
-      if (!h || document.getElementById(ID)) return;
-      var card = el("section", "card");
-      card.id = ID;
-      card.style.cssText = "display:grid;gap:8px;margin:0 0 16px";
-      card.appendChild(el("b", "", "حضورك في الحصص اللايف 🎥"));
-      var note = el("p", "la-note", "بنجهّز حضورك...");
-      note.style.cssText = "margin:0;font-size:.88rem;opacity:.92";
-      card.appendChild(note);
-      var list = el("div", "la-list");
-      list.style.cssText = "display:grid;gap:2px";
-      card.appendChild(list);
-      h.insertBefore(card, h.firstChild);
+  function insert(client) {
+    var h = host();
+    if (!h) return false;
+    var card = el("section", "card");
+    card.id = ID;
+    card.style.cssText = "display:grid;gap:8px;margin:0 0 16px";
+    card.appendChild(el("b", "", "حضورك في الحصص اللايف 🎥"));
+    var note = el("p", "la-note", "بنجهّز حضورك...");
+    note.style.cssText = "margin:0;font-size:.88rem;opacity:.92";
+    card.appendChild(note);
+    var list = el("div", "la-list");
+    list.style.cssText = "display:grid;gap:2px";
+    card.appendChild(list);
+    h.insertBefore(card, h.firstChild);
+    draw(card);
+
+    if (!state.fetching && !state.loaded) {
+      state.fetching = true;
       client.rpc("my_attendance").then(function (r) {
-        if (r && r.error) {
-          note.textContent = "تعذر تحميل الحضور دلوقتي.";
-          return;
+        state.fetching = false;
+        state.loaded = true;
+        state.data = (r && !r.error) ? r.data : null;
+        var c = document.getElementById(ID);
+        if (c) draw(c);
+      }).catch(function () {
+        state.fetching = false;
+        state.loaded = true;
+        state.data = null;
+        var c = document.getElementById(ID);
+        if (c) {
+          var n = c.querySelector(".la-note");
+          if (n) n.textContent = "تعذر تحميل الحضور دلوقتي.";
         }
-        draw(card, r && r.data);
-      }).catch(function () { note.textContent = "تعذر تحميل الحضور دلوقتي."; });
-    });
+      });
+    }
     return true;
   }
 
-  var tries = 0;
-  var timer = setInterval(function () {
-    tries++;
-    if (build() || tries > 60) clearInterval(timer);
-  }, 700);
-  window.addEventListener("hashchange", function () {
-    var c = document.getElementById(ID);
-    if (c && c.parentNode) c.parentNode.removeChild(c);
-    tries = 0;
-    if (timer) clearInterval(timer);
-    timer = setInterval(function () { tries++; if (build() || tries > 60) clearInterval(timer); }, 700);
-  });
+  var session = null;
+  var waiting = 0;
+  function tick() {
+    var client = sb();
+    if (!client) return;
+    if (!session) {
+      client.auth.getSession().then(function (s) {
+        session = (s && s.data && s.data.session) || null;
+      }).catch(function () {});
+      return;
+    }
+    if (document.getElementById(ID)) return;
+    insert(client);
+  }
+
+  // أول ما نلاقي جلسة + مكان البطاقة، وبعدها نراقب: أي إعادة رسم للصفحة بتمسح البطاقة،
+  // فبنرجّعها بالبيانات اللي عندنا من غير ما نطلبها تاني.
+  var iv = setInterval(tick, 900);
+  setTimeout(function () { clearInterval(iv); setInterval(tick, 1800); }, 60000);
+  window.addEventListener("hashchange", function () { setTimeout(tick, 400); });
 })();
