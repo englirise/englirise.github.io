@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>وحدات الكورس | Englirise</title>
+<meta name="description" content="صفحة عامة لكل وحدة في كورسات Englirise: اسم الوحدة، بتتعلم إيه، وأمثلة أسئلة قبل ما تسجل.">
+<meta name="theme-color" content="#0e7c86">
+<link rel="preconnect" href="https://muylazfwejossqxfxgis.supabase.co" crossorigin>
+<link rel="stylesheet" href="css/site.css" onerror="this.remove()">
+<style>
+  :root{
+    --bg:#f4f8fb; --panel:#ffffff; --edge:#dbe6ef; --ink:#12212e; --muted:#5b7183;
+    --cyan:#0e7c86; --cyan-soft:#e3f4f5;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font-family:"Cairo","Tajawal",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;line-height:1.7}
+  a{color:var(--cyan);text-decoration:none}
+  .wrap{max-width:900px;margin:0 auto;padding:18px 16px 64px}
+  header.bar{background:#fff;border-bottom:1px solid var(--edge);position:sticky;top:0;z-index:5}
+  header.bar .wrap{display:flex;align-items:center;justify-content:space-between;padding:12px 16px}
+  .brand{font-weight:800;font-size:1.15rem;letter-spacing:.2px}
+  .brand span{color:var(--cyan)}
+  .btn{display:inline-block;background:var(--cyan);color:#fff;border:0;border-radius:10px;
+       padding:11px 20px;font:inherit;font-weight:700;cursor:pointer}
+  .btn.ghost{background:#fff;color:var(--cyan);border:1px solid var(--cyan)}
+  .card{background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:18px;margin-top:14px}
+  h1{font-size:1.5rem;margin:.2em 0 .3em}
+  .muted{color:var(--muted);font-size:.9rem}
+  .grades{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+  .grades button{font:inherit;background:#fff;border:1px solid var(--edge);border-radius:999px;
+                 padding:7px 16px;cursor:pointer;color:inherit}
+  .grades button[aria-pressed="true"]{background:var(--cyan-soft);border-color:var(--cyan);color:var(--cyan);font-weight:700}
+  ul.units{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+  ul.units li a{display:flex;justify-content:space-between;gap:12px;align-items:center;
+                background:#fff;border:1px solid var(--edge);border-radius:12px;padding:13px 16px;color:inherit}
+  ul.units li a:hover{border-color:var(--cyan)}
+  .q{border-top:1px dashed var(--edge);padding-top:14px;margin-top:14px}
+  .q:first-of-type{border-top:0;margin-top:0;padding-top:0}
+  .q .stem{font-weight:700;margin-bottom:8px}
+  .q ol{margin:0;padding-inline-start:22px;color:var(--muted)}
+  .cta{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:18px}
+  .learn li{margin-bottom:6px}
+  footer{text-align:center;color:var(--muted);font-size:.82rem;margin-top:26px}
+  .err{background:#fff3f3;border-color:#f2c9c9;color:#8a2b2b}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="index.html">Englirise <span>·</span> مستر كريم فراج</a>
+    <a class="btn ghost" href="index.html">تسجيل الدخول</a>
+  </div>
+</header>
+
+<main class="wrap" id="app">
+  <div class="card"><p class="muted">جاري التحميل…</p></div>
+</main>
+
+<footer>© Englirise — صفحة تعريفية للوحدات. الأسئلة هنا أمثلة فقط.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+(function () {
+  "use strict";
+  var URL = "https://muylazfwejossqxfxgis.supabase.co";
+  var KEY = "sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp";
+  var GRADES = [["grade10", "أولى ثانوي"], ["grade11", "تانية ثانوي"], ["grade12", "تالتة ثانوي"]];
+  var sb = window.supabase.createClient(URL, KEY, { auth: { persistSession: false } });
+  var app = document.getElementById("app");
+  var qs = new URLSearchParams(location.search);
+  var grade = qs.get("g") || "grade12";
+  var unit = qs.get("u");
+  if (GRADES.every(function (g) { return g[0] !== grade; })) grade = "grade12";
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function gradeName(g) {
+    var hit = GRADES.filter(function (x) { return x[0] === g; })[0];
+    return hit ? hit[1] : g;
+  }
+  function unitTitle(u, title) {
+    return title && title.trim() ? title : "الوحدة " + u;
+  }
+
+  function gradeTabs(onPick) {
+    var box = el("div", "grades");
+    GRADES.forEach(function (g) {
+      var b = el("button", null, g[1]);
+      b.type = "button";
+      b.setAttribute("aria-pressed", g[0] === grade ? "true" : "false");
+      b.addEventListener("click", function () { onPick(g[0]); });
+      box.appendChild(b);
+    });
+    return box;
+  }
+
+  function renderList() {
+    app.textContent = "";
+    var card = el("div", "card");
+    card.appendChild(el("h1", null, "وحدات " + gradeName(grade)));
+    card.appendChild(el("p", "muted", "كل وحدة صفحة: اسمها، بتتعلم إيه فيها، و3 أسئلة نموذج. اختار الوحدة اللي عايز تشوفها."));
+    card.appendChild(gradeTabs(function (g) {
+      history.replaceState(null, "", "?g=" + g);
+      grade = g; renderList();
+    }));
+    var ul = el("ul", "units");
+    card.appendChild(ul);
+    app.appendChild(card);
+    sb.rpc("public_unit_list", { p_grade: grade }).then(function (r) {
+      var rows = (r.data || []);
+      if (r.error || !rows.length) {
+        ul.appendChild(el("li", "muted", "مفيش وحدات منشورة للصف ده لسه."));
+        return;
+      }
+      rows.forEach(function (row) {
+        var li = el("li");
+        var a = el("a");
+        a.href = "?g=" + encodeURIComponent(grade) + "&u=" + row.unit;
+        a.appendChild(el("b", null, unitTitle(row.unit, row.title)));
+        a.appendChild(el("span", "muted", row.lesson_count + " درس · " + row.question_count + " سؤال"));
+        li.appendChild(a);
+        ul.appendChild(li);
+      });
+    }, function () {
+      ul.appendChild(el("li", "muted", "مش قادرين نحمّل الوحدات دلوقتي."));
+    });
+  }
+
+  function renderUnit() {
+    app.textContent = "";
+    var loading = el("div", "card");
+    loading.appendChild(el("p", "muted", "جاري التحميل…"));
+    app.appendChild(loading);
+    sb.rpc("public_unit", { p_grade: grade, p_unit: Number(unit) }).then(function (r) {
+      app.textContent = "";
+      if (r.error || !r.data) {
+        var bad = el("div", "card err");
+        bad.appendChild(el("h1", null, "الوحدة مش متاحة"));
+        bad.appendChild(el("p", null, "الوحدة دي مش منشورة للطلاب لسه."));
+        var back = el("a", "btn ghost", "كل وحدات " + gradeName(grade));
+        back.href = "?g=" + encodeURIComponent(grade);
+        bad.appendChild(back);
+        app.appendChild(bad);
+        return;
+      }
+      var d = r.data;
+      var card = el("div", "card");
+      card.appendChild(el("p", "muted", gradeName(d.grade) + " · صفحة عامة"));
+      card.appendChild(el("h1", null, unitTitle(d.unit, d.title)));
+      card.appendChild(el("p", "muted", d.lesson_count + " درس · " + d.question_count + " سؤال في بنك الوحدة"));
+
+      if (d.learnings && d.learnings.length) {
+        card.appendChild(el("h2", null, "بتتعلم إيه في الوحدة؟"));
+        var ul = el("ul", "learn");
+        d.learnings.forEach(function (x) { ul.appendChild(el("li", null, x)); });
+        card.appendChild(ul);
+      }
+
+      var samples = d.samples || [];
+      if (samples.length) {
+        card.appendChild(el("h2", null, "أمثلة أسئلة من الوحدة"));
+        samples.forEach(function (q, i) {
+          var box = el("div", "q");
+          box.appendChild(el("div", "stem", (i + 1) + ") " + q.question));
+          var opts = q.options;
+          if (Array.isArray(opts) && opts.length) {
+            var ol = el("ol");
+            opts.forEach(function (o) { ol.appendChild(el("li", null, String(o))); });
+            box.appendChild(ol);
+          }
+          card.appendChild(box);
+        });
+        card.appendChild(el("p", "muted", "الإجابات وشرحها جوه الكورس بعد ما تسجّل."));
+      }
+
+      var cta = el("div", "cta");
+      var go = el("a", "btn", "سجّل وابدأ الوحدة");
+      go.href = "index.html";
+      cta.appendChild(go);
+      var all = el("a", "btn ghost", "كل وحدات " + gradeName(d.grade));
+      all.href = "?g=" + encodeURIComponent(d.grade);
+      cta.appendChild(all);
+      card.appendChild(cta);
+      app.appendChild(card);
+    }, function () {
+      app.textContent = "";
+      var bad = el("div", "card err");
+      bad.appendChild(el("p", null, "حصلت مشكلة في تحميل الوحدة. جرّب تحدّث الصفحة."));
+      app.appendChild(bad);
+    });
+  }
+
+  if (unit) renderUnit(); else renderList();
+})();
+</script>
+</body>
+</html>
