@@ -120,6 +120,7 @@
   add("ws-script", "js/weekly-story.js");
   add("rv2-script", "js/revision-link.js");
   add("prl-script", "js/pricing-link.js");
+  add("stq-script", "js/short-task.js");
   add("nc-bell-script", "js/notify-center.js");
   add("ps-store-script", "js/points-store.js");
   if (/course\.html$/.test(location.pathname)) {
