@@ -17,6 +17,7 @@
   if (!origFetch || typeof Response !== "function") return;
 
   var TTL = 30000;          // a read stays shared for 30s
+  var AUTH_TTL = 10000;     // the signed-in identity stays shared for 10s
   var MAX = 400;            // hard cap on cached reads
   var cache = new Map();    // key -> {t: timestamp, p: Promise<Response>}
 
@@ -68,7 +69,23 @@
   window.fetch = function (input, init) {
     var url = typeof input === "string" ? input : (input && input.url) || "";
     var isRest = url.indexOf("/rest/v1/") !== -1;
-    if (!isRest) return origFetch(input, init);
+    var isAuthUser = url.indexOf("/auth/v1/user") !== -1;
+    if (!isRest && !isAuthUser) return origFetch(input, init);
+
+    /* Identity lookups: the page has ~20 cards and each one used to ask the
+       auth server who is signed in. Same token, same answer, so share it for a
+       few seconds. A different token is a different key, and a write clears it. */
+    if (isAuthUser) {
+      if (methodOf(init) !== "GET") return origFetch(input, init);
+      var akey = normalize(url) + "|" + authOf(init);
+      var anow = Date.now();
+      var ahit = cache.get(akey);
+      if (ahit && anow - ahit.t < AUTH_TTL) return ahit.p.then(function (r) { return r.clone(); });
+      var ap = origFetch(input, init).then(snapshot).then(function (snap) { return rebuild(snap); });
+      cache.set(akey, { t: anow, p: ap });
+      ap.catch(function () { cache.delete(akey); });
+      return ap.then(function (r) { return r.clone(); });
+    }
 
     if (methodOf(init) !== "GET") {
       cache.clear();                       // any write can change any read
