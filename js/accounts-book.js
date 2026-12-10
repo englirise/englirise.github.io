@@ -1,0 +1,114 @@
+/* Englirise: دفتر الحسابات 📒 — كارت في أدوات الصف بيعدّ أكواد الشهر:
+   كام كود اتولد، كام اتفعّل، وكام لكل صف. الدخل بيفضل فاضي لحد ما سعر
+   الكود يتحدد؛ مفيش أي رقم بيتخترع هنا. قراءة بس من course_codes و courses. */
+(function () {
+  "use strict";
+  if (!/course\.html$/.test(location.pathname)) return;
+  if (window.__abLoaded) return;
+  window.__abLoaded = 1;
+
+  var ID = "ab-card";
+  var GRADES = { grade10: "أولى ثانوي", grade11: "تانية ثانوي", grade12: "تالتة ثانوي" };
+
+  function el(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
+  function sb() {
+    if (window.__sb && window.__sb.from) return window.__sb;
+    try { if (typeof db !== "undefined" && db && db.from) return db; } catch (e) {}
+    return null;
+  }
+  function codesCard() {
+    var cards = document.querySelectorAll("section.card, .card");
+    for (var i = 0; i < cards.length; i++) {
+      if ((cards[i].textContent || "").indexOf("أكواد تفعيل الكورسات") >= 0) return cards[i];
+    }
+    return null;
+  }
+  function monthStart() {
+    var d = new Date();
+    return new Date(d.getFullYear(), d.getMonth(), 1);
+  }
+  function monthLabel() {
+    try { return monthStart().toLocaleDateString("ar-EG", { month: "long", year: "numeric" }); } catch (e) { return ""; }
+  }
+
+  function draw(card, rows, gradeOf) {
+    var body = card.querySelector(".ab-body");
+    if (!body) return;
+    body.textContent = "";
+
+    var made = rows.length, used = 0, perGrade = {};
+    rows.forEach(function (r) {
+      var g = gradeOf[r.course_id] || "غير محدد";
+      perGrade[g] = perGrade[g] || { made: 0, used: 0 };
+      perGrade[g].made++;
+      if (r.redeemed_by) { used++; perGrade[g].used++; }
+    });
+
+    var stats = el("div", "gr-stats");
+    [["أكواد الشهر", made], ["اتفعّلت", used], ["لسه", made - used]].forEach(function (p) {
+      var s = el("div", "gr-stat");
+      s.appendChild(el("b", "", String(p[1])));
+      s.appendChild(el("span", "", p[0]));
+      stats.appendChild(s);
+    });
+    body.appendChild(stats);
+
+    Object.keys(perGrade).sort().forEach(function (g) {
+      var d = el("div");
+      d.style.cssText = "display:flex;justify-content:space-between;gap:10px;font-size:.9rem;padding-top:6px;border-top:1px solid var(--edge,#16324A)";
+      d.appendChild(el("span", "", g));
+      d.appendChild(el("b", "", perGrade[g].used + " مفعّل من " + perGrade[g].made));
+      body.appendChild(d);
+    });
+
+    var money = el("div");
+    money.style.cssText = "display:flex;justify-content:space-between;gap:10px;font-size:.9rem;padding-top:8px;border-top:1px solid var(--edge,#16324A)";
+    money.appendChild(el("span", "", "الدخل"));
+    money.appendChild(el("b", "", "—"));
+    body.appendChild(money);
+    var note = el("p", "", "الدخل بيتحسب لما سعر الكود يتحدد. عدّ الأكواد جاهز، والرقم مستني سعر من مستر كريم.");
+    note.style.cssText = "margin:0;font-size:.82rem;opacity:.8";
+    body.appendChild(note);
+  }
+
+  function load() {
+    var client = sb(), anchor = codesCard();
+    if (!client || !anchor || document.getElementById(ID)) return false;
+    var card = el("section", "card");
+    card.id = ID;
+    card.style.cssText = "display:grid;gap:8px;margin:12px 0 0";
+    card.appendChild(el("b", "", "دفتر الحسابات 📒 — " + monthLabel()));
+    var body = el("div", "ab-body");
+    body.appendChild(el("p", "", "بنجهّز أرقام الشهر..."));
+    card.appendChild(body);
+    if (anchor.parentNode) anchor.parentNode.insertBefore(card, anchor.nextSibling);
+
+    var from = monthStart().toISOString();
+    Promise.all([
+      client.from("course_codes").select("code,course_id,redeemed_by,created_at").gte("created_at", from),
+      client.from("courses").select("id,grade")
+    ]).then(function (res) {
+      var rows = (res[0] && res[0].data) || [];
+      var courses = (res[1] && res[1].data) || [];
+      var gradeOf = {};
+      courses.forEach(function (c) { gradeOf[c.id] = GRADES[c.grade] || c.grade || "غير محدد"; });
+      var c2 = document.getElementById(ID);
+      if (c2) draw(c2, rows, gradeOf);
+    }, function () {
+      var c2 = document.getElementById(ID);
+      if (c2) {
+        var b = c2.querySelector(".ab-body");
+        if (b) b.textContent = "تعذر قراءة أكواد الشهر دلوقتي.";
+      }
+    });
+    return true;
+  }
+
+  var tries = 0;
+  (function wait() {
+    if (load()) return;
+    if (++tries > 60) return;
+    setTimeout(wait, 700);
+  })();
+  try { new MutationObserver(function () { if (!document.getElementById(ID)) load(); }).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+})();
