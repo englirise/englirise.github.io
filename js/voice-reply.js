@@ -155,8 +155,8 @@
   function studentCard(client) {
     var host = studentHost();
     if (!host || document.getElementById("vr-student")) return false;
-    client.auth.getUser().then(function (u) {
-      var uid = u && u.data && u.data.user && u.data.user.id;
+    client.auth.getSession().then(function (u) {
+      var uid = u && u.data && u.data.session && u.data.session.user && u.data.session.user.id;
       if (!uid) return;
       client.from("question_voice_replies").select("id,question_id,storage_path,duration_seconds,created_at")
         .eq("user_id", uid).order("created_at", { ascending: false }).limit(10)
