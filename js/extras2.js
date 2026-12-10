@@ -80,12 +80,12 @@ function studentUI(box){
  var anchor=document.getElementById("my-courses");if(!anchor||!anchor.parentNode)return;
  // XP
  var xc=card("⭐ نقاطك ومستواك");box.appendChild(xc);
- Promise.all([db.from("lesson_progress").select("lesson_id"),db.from("exam_results").select("score,total"),db.from("study_sessions").select("minutes")]).then(function(a){
-  var L=(a[0].data||[]).length,E=a[1].data||[],S=a[2].data||[];var xp=L*10+E.length*20+E.reduce(function(s,e){return s+(e.total?Math.round(e.score*30/e.total):0);},0)+S.reduce(function(s,x){return s+Math.floor(x.minutes/5);},0);
+ Promise.all([db.from("lesson_progress").select("lesson_id"),db.from("exam_results").select("score,total"),db.from("study_sessions").select("minutes"),db.rpc("my_bonus")]).then(function(a){
+  var L=(a[0].data||[]).length,E=a[1].data||[],S=a[2].data||[];var xp=L*10+E.length*20+E.reduce(function(s,e){return s+(e.total?Math.round(e.score*30/e.total):0);},0)+S.reduce(function(s,x){return s+Math.floor(x.minutes/5);},0)+((a[3]&&a[3].data)||0);
   var lv=Math.floor(Math.sqrt(xp/50))+1,nxt=50*lv*lv;
   xc.appendChild(h("p",{text:"المستوى "+lv+" — "+xp+" نقطة خبرة (المستوى التالي عند "+nxt+")"}));
   var b=h("div");b.style.cssText="background:#1d2d40;border-radius:8px;height:12px";var f=h("div");var prev=50*(lv-1)*(lv-1);f.style.cssText="background:#F5B72E;height:12px;border-radius:8px;width:"+Math.min(100,Math.round((xp-prev)*100/(nxt-prev)))+"%";b.appendChild(f);xc.appendChild(b);
-  xc.appendChild(h("p",{text:"10 نقاط خبرة للدرس، 20 للامتحان + حتى 30 حسب الدرجة، ونقطة لكل 5 دقائق مذاكرة. نقاط الخبرة دي للمستوى بس؛ نقاط الاستبدال في بطاقة «استبدل نقاطك» تحت."}));});
+  xc.appendChild(h("p",{text:"10 نقاط خبرة للدرس، 20 للامتحان + حتى 30 حسب الدرجة، ونقطة لكل 5 دقائق مذاكرة، وبونص مهمة الصف. نقاط الخبرة دي للمستوى بس؛ نقاط الاستبدال في بطاقة «استبدل نقاطك» تحت."}));});
  // vocab tools
  var vc=card("🔊 مفردات: نطق وألعاب");box.appendChild(vc);var out=h("div");vc.appendChild(out);
  var words=null;
