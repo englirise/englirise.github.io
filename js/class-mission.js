@@ -10,7 +10,13 @@
 
   var ADMIN = "cm-admin", STUDENT = "cm-student";
 
-  function el(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
+  function el(t, c, x) {
+    var n = document.createElement(t);
+    if (c && typeof c === "object") { for (var k in c) n.setAttribute(k, c[k]); }
+    else if (c) n.className = c;
+    if (x != null) n.textContent = x;
+    return n;
+  }
   function sb() {
     if (window.__sb && window.__sb.from) return window.__sb;
     try { if (typeof db !== "undefined" && db && db.from) return db; } catch (e) {}
