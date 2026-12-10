@@ -212,7 +212,7 @@
       Promise.resolve(isAdmin() ? teacherCard(client) : studentCard(client))
         .then(function () { busy = false; }, function () { busy = false; });
       if (!isAdmin()) decoratePoints(client);
-    } catch (e) { busy = false; }
+    } catch (e) { busy = false; window.__cmErr = String(e && e.stack || e); }
   }
   mount();
   /* The tools panel is built after this script runs, so keep checking for a
