@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>كويز سريع مجاني | Englirise</title>
+<meta name="description" content="ستة أسئلة إنجليزي سريعة من غير تسجيل، تعرف مستواك في دقيقة وتبدأ من المكان الصح.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="css/styles.css">
+<style>
+  .qz-wrap{max-width:760px;margin:0 auto;padding:24px 16px 60px}
+  .qz-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+  .qz-top a{font-size:.9rem;text-decoration:none;opacity:.85}
+  .qz-card{background:var(--card,#0f1b23);border:1px solid var(--edge,#22323f);border-radius:16px;padding:18px;display:grid;gap:14px}
+  .qz-q{font-weight:700;font-size:1.05rem;line-height:1.6;margin:0}
+  .qz-opts{display:grid;gap:10px}
+  .qz-opt{text-align:right;font:inherit;padding:12px 14px;border-radius:12px;border:1px solid var(--edge,#22323f);background:transparent;color:inherit;cursor:pointer;transition:border-color .15s,background .15s}
+  .qz-opt:hover{border-color:var(--cyan,#3ecfcf)}
+  .qz-opt[data-state="right"]{border-color:#2fbf71;background:rgba(47,191,113,.12)}
+  .qz-opt[data-state="wrong"]{border-color:#e58b8b;background:rgba(229,139,139,.12)}
+  .qz-opt:disabled{cursor:default}
+  .qz-fb{margin:0;font-size:.92rem;line-height:1.7;opacity:.95;min-height:1.2em}
+  .qz-bar{height:8px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+  .qz-bar>i{display:block;height:100%;width:0;background:var(--cyan,#3ecfcf);transition:width .25s}
+  .qz-meta{display:flex;justify-content:space-between;font-size:.82rem;opacity:.75}
+  .qz-btn{font:inherit;padding:12px 18px;border-radius:12px;border:1px solid var(--edge,#22323f);background:var(--cyan,#3ecfcf);color:#04202a;font-weight:700;cursor:pointer;justify-self:start;text-decoration:none;display:inline-block}
+  .qz-btn.ghost{background:transparent;color:inherit;font-weight:600}
+  .qz-result{display:grid;gap:12px}
+  .qz-score{font-size:1.6rem;font-weight:700;margin:0}
+  .qz-list{display:grid;gap:8px;font-size:.9rem;opacity:.95}
+  .qz-list div{padding-top:8px;border-top:1px solid var(--edge,#22323f)}
+  .qz-cta{display:flex;gap:10px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div class="qz-wrap">
+  <div class="qz-top">
+    <a href="index.html">→ الرئيسية</a>
+    <strong>Englirise</strong>
+  </div>
+
+  <section class="qz-card" id="qz-card">
+    <h1 class="qz-q" id="qz-title">كويز سريع: مستواك في الإنجليزي في دقيقة 🎯</h1>
+    <p class="qz-fb" id="qz-note">ستة أسئلة اختيار من متعدد. من غير تسجيل ومن غير بيانات، وكل سؤال بيوريك الإجابة الصح وليه.</p>
+    <div class="qz-bar"><i id="qz-fill"></i></div>
+    <div class="qz-meta"><span id="qz-count">سؤال 0 من 6</span><span id="qz-right">0 صح</span></div>
+    <button class="qz-btn" type="button" id="qz-start">يلا نبدأ</button>
+  </section>
+
+  <section class="qz-card" id="qz-play" hidden>
+    <p class="qz-q" id="qz-qtext"></p>
+    <div class="qz-opts" id="qz-opts"></div>
+    <p class="qz-fb" id="qz-fb"></p>
+    <button class="qz-btn" type="button" id="qz-next" hidden>السؤال اللي بعده</button>
+  </section>
+
+  <section class="qz-card qz-result" id="qz-done" hidden>
+    <h2 class="qz-score" id="qz-score"></h2>
+    <p class="qz-fb" id="qz-advice"></p>
+    <div class="qz-list" id="qz-review"></div>
+    <div class="qz-cta">
+      <a class="qz-btn" href="index.html#student-hub">اعمل حساب وابدأ من مستواك</a>
+      <a class="qz-btn ghost" href="course.html?grade=grade10">شوف الكورسات</a>
+    </div>
+    <button class="qz-btn ghost" type="button" id="qz-again">جرّب تاني</button>
+  </section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var QS = [
+    { q: "She ____ to school every day.", opts: ["go", "goes", "going", "gone"], a: 1, why: "مع he/she/it في المضارع البسيط بنزوّد s: goes." },
+    { q: "I ____ my homework yesterday.", opts: ["do", "did", "have done", "doing"], a: 1, why: "كلمة yesterday بتخلّينا نستخدم الماضي البسيط: did." },
+    { q: "Cairo is ____ than Alexandria.", opts: ["big", "bigger", "biggest", "the bigger"], a: 1, why: "المقارنة بين حاجتين: bigger + than." },
+    { q: "I've lived here ____ 2019.", opts: ["for", "since", "from", "ago"], a: 1, why: "مع نقطة بداية في الزمن (2019) بنستخدم since." },
+    { q: "He's interested ____ learning new words.", opts: ["on", "at", "in", "for"], a: 2, why: "التعبير الثابت هو interested in." },
+    { q: "Choose the closest meaning: \"She was exhausted after the match.\"", opts: ["very happy", "very tired", "very hungry", "very late"], a: 1, why: "exhausted معناها مُنهك جدًا، أقرب حاجة very tired." }
+  ];
+  var i = 0, right = 0, answered = false, log = [];
+
+  function $(id) { return document.getElementById(id); }
+  function show(id, on) { $(id).hidden = !on; }
+
+  function paint() {
+    $("qz-fill").style.width = Math.round((i / QS.length) * 100) + "%";
+    $("qz-count").textContent = "سؤال " + Math.min(i + 1, QS.length) + " من " + QS.length;
+    $("qz-right").textContent = right + " صح";
+  }
+
+  function ask() {
+    answered = false;
+    var item = QS[i];
+    $("qz-qtext").textContent = (i + 1) + ". " + item.q;
+    $("qz-fb").textContent = "";
+    show("qz-next", false);
+    var box = $("qz-opts");
+    box.textContent = "";
+    item.opts.forEach(function (opt, idx) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "qz-opt";
+      b.textContent = opt;
+      b.addEventListener("click", function () { pick(idx, b); });
+      box.appendChild(b);
+    });
+    paint();
+  }
+
+  function pick(idx, btn) {
+    if (answered) return;
+    answered = true;
+    var item = QS[i];
+    var opts = $("qz-opts").querySelectorAll(".qz-opt");
+    for (var k = 0; k < opts.length; k++) {
+      opts[k].disabled = true;
+      if (k === item.a) opts[k].setAttribute("data-state", "right");
+    }
+    var ok = idx === item.a;
+    if (ok) { right++; } else { btn.setAttribute("data-state", "wrong"); }
+    log.push({ q: item.q, ok: ok, why: item.why, right: item.opts[item.a] });
+    $("qz-fb").textContent = (ok ? "صح ✅ " : "مش دي. ") + item.why;
+    show("qz-next", true);
+    paint();
+  }
+
+  function finish() {
+    show("qz-play", false);
+    show("qz-done", true);
+    var pct = Math.round((right / QS.length) * 100);
+    $("qz-score").textContent = "جبت " + right + " من " + QS.length + " (" + pct + "%)";
+    var advice = right <= 2
+      ? "مستواك لسه في الأساسيات: ركّز على الأزمنة البسيطة والكلمات الشائعة، وده اللي بنبدأ بيه في أولى وتانية ثانوي."
+      : right <= 4
+        ? "مستوى كويس: الأساسيات موجودة، والناقص تدريب على الأزمنة المركبة وحروف الجر. ابدأ بمستوى صفّك وكمّل بانتظام."
+        : "مستوى قوي: جرّب أسئلة أصعب من اللي في الكورسات، والمراجعة المكثفة لتالتة ثانوي هتفيدك أكتر.";
+    $("qz-advice").textContent = advice;
+    var list = $("qz-review");
+    list.textContent = "";
+    log.forEach(function (r) {
+      var d = document.createElement("div");
+      d.textContent = (r.ok ? "✅ " : "❌ ") + r.q + " — الإجابة الصح: " + r.right;
+      list.appendChild(d);
+    });
+  }
+
+  $("qz-start").addEventListener("click", function () {
+    show("qz-card", false);
+    show("qz-play", true);
+    i = 0; right = 0; log = [];
+    ask();
+  });
+
+  $("qz-next").addEventListener("click", function () {
+    i++;
+    if (i >= QS.length) { finish(); return; }
+    ask();
+  });
+
+  $("qz-again").addEventListener("click", function () {
+    show("qz-done", false);
+    show("qz-play", true);
+    i = 0; right = 0; log = [];
+    ask();
+  });
+})();
+</script>
+</body>
+</html>
