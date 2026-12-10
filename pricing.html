@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الأسعار | Englirise</title>
+<meta name="description" content="اشتراكات Englirise: الترم الأول، الترم الثاني، العام كامل، المراجعة النهائية، وأسبوع تجربة.">
+<meta name="theme-color" content="#0e7c86">
+<link rel="preconnect" href="https://muylazfwejossqxfxgis.supabase.co" crossorigin>
+<style>
+  :root{--bg:#f4f8fb;--panel:#fff;--edge:#dbe6ef;--ink:#12212e;--muted:#5b7183;--cyan:#0e7c86;--soft:#e3f4f5}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Cairo","Tajawal",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;line-height:1.8}
+  a{color:var(--cyan);text-decoration:none}
+  header.bar{background:#fff;border-bottom:1px solid var(--edge);position:sticky;top:0;z-index:5}
+  header.bar .in{max-width:1000px;margin:0 auto;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 16px}
+  .brand{font-weight:800}.brand span{color:var(--cyan)}
+  .wrap{max-width:1000px;margin:0 auto;padding:16px 16px 64px}
+  h1{font-size:1.6rem;margin:.2em 0 .2em}
+  .lead{color:var(--muted);margin:0 0 14px}
+  .grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+  .card{background:var(--panel);border:1px solid var(--edge);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px}
+  .card.hl{border-color:var(--cyan);box-shadow:0 6px 20px rgba(14,124,134,.12)}
+  .card h2{font-size:1.05rem;margin:0}
+  .card .sub{margin:0;font-size:.86rem;color:var(--muted)}
+  .price{font-weight:800;font-size:1.15rem;color:var(--cyan);margin:6px 0 0}
+  .price.tbd{color:var(--muted);font-size:.9rem;font-weight:700}
+  ul{margin:.2em 0 0;padding-inline-start:20px;font-size:.9rem}
+  ul li{margin-bottom:4px}
+  .cta{margin-top:auto;display:inline-block;text-align:center;background:var(--cyan);color:#fff;border-radius:10px;padding:10px 16px;font-weight:700}
+  .badge{align-self:flex-start;background:var(--soft);color:var(--cyan);border:1px solid var(--cyan);border-radius:999px;padding:2px 10px;font-size:.75rem;font-weight:700}
+  .notes{margin-top:20px;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+  .note{background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:14px}
+  .note b{display:block;margin-bottom:4px}
+  .note p{margin:0;font-size:.9rem;color:var(--muted)}
+  .adm{margin-top:24px;background:#fff;border:1px dashed var(--cyan);border-radius:14px;padding:14px}
+  .adm h3{margin:0 0 8px;font-size:1rem}
+  .adm .row{display:grid;grid-template-columns:120px 1fr auto;gap:8px;align-items:center;margin-bottom:8px}
+  .adm input{font:inherit;padding:7px 10px;border:1px solid var(--edge);border-radius:9px}
+  .adm button{font:inherit;font-weight:700;background:var(--cyan);color:#fff;border:0;border-radius:9px;padding:8px 14px;cursor:pointer}
+  .adm .msg{font-size:.82rem;color:var(--muted)}
+  footer{border-top:1px solid var(--edge);margin-top:28px;padding:16px;text-align:center;font-size:.85rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<header class="bar"><div class="in">
+  <a class="brand" href="index.html">Englirise <span>·</span> الأسعار</a>
+  <a href="index.html">دخول الطلاب</a>
+</div></header>
+<div class="wrap" id="app"><p class="lead">جاري التحميل…</p></div>
+<footer>Englirise — <a href="index.html">دخول الطلاب</a> · <a href="faq.html">أسئلة شائعة</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+(function () {
+  "use strict";
+  var URL = "https://muylazfwejossqxfxgis.supabase.co";
+  var KEY = "sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp";
+  var sb = window.supabase.createClient(URL, KEY);
+  var app = document.getElementById("app");
+  function el(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
+  var isAdmin = false;
+
+  function planCard(p) {
+    var c = el("div", "card" + (p.slug === "year" ? " hl" : ""));
+    if (p.badge) c.appendChild(el("span", "badge", p.badge));
+    c.appendChild(el("h2", null, p.title));
+    if (p.subtitle) c.appendChild(el("p", "sub", p.subtitle));
+    var price = el("div", "price" + (p.price_text ? "" : " tbd"), p.price_text ? p.price_text : "السعر: اتكلم معانا");
+    c.appendChild(price);
+    var feats = Array.isArray(p.features) ? p.features : [];
+    if (feats.length) {
+      var ul = el("ul");
+      feats.forEach(function (f) { ul.appendChild(el("li", null, f)); });
+      c.appendChild(ul);
+    }
+    var a = el("a", "cta", "اشترك");
+    a.href = "index.html";
+    c.appendChild(a);
+    return c;
+  }
+
+  function render(rows) {
+    app.textContent = "";
+    app.appendChild(el("h1", null, "الأسعار"));
+    app.appendChild(el("p", "lead", "اختار اللي يناسبك. كل اشتراك بيفتح لك الدروس والامتحانات والمتابعة على حسابك."));
+    var plans = rows.filter(function (r) { return r.kind !== "note"; });
+    var notes = rows.filter(function (r) { return r.kind === "note"; });
+    var grid = el("div", "grid");
+    plans.forEach(function (p) { grid.appendChild(planCard(p)); });
+    app.appendChild(grid);
+    if (notes.length) {
+      var nb = el("div", "notes");
+      notes.forEach(function (n) {
+        var d = el("div", "note");
+        d.appendChild(el("b", null, n.title));
+        d.appendChild(el("p", null, n.body || ""));
+        nb.appendChild(d);
+      });
+      app.appendChild(nb);
+    }
+    if (isAdmin) app.appendChild(adminBox(rows));
+  }
+
+  function adminBox(rows) {
+    var box = el("div", "adm");
+    box.appendChild(el("h3", null, "تعديل الأسعار (الإدارة)"));
+    var msg = el("div", "msg", "اكتب السعر زي ما عايزه يظهر للطالب، مثال: 600 جنيه / الترم. سيب الخانة فاضية لو لسه مش محدد.");
+    var rows2 = rows.slice();
+    rows2.forEach(function (p) {
+      var r = el("div", "row");
+      r.appendChild(el("span", null, p.title));
+      var inp = document.createElement("input");
+      inp.value = p.kind === "note" ? (p.body || "") : (p.price_text || "");
+      inp.placeholder = p.kind === "note" ? "نص النوت" : "السعر";
+      r.appendChild(inp);
+      var b = el("button", null, "حفظ");
+      b.onclick = function () {
+        var arg = p.kind === "note" ? { p_slug: p.slug, p_body: inp.value } : { p_slug: p.slug, p_price: inp.value };
+        sb.rpc("admin_set_plan", arg).then(function (res) {
+          if (res.error) { msg.textContent = "مش حصل حفظ: " + res.error.message; return; }
+          var d = res.data || {};
+          if (d.ok === false) { msg.textContent = "مش حصل حفظ: " + (d.reason || "غير مسموح"); return; }
+          msg.textContent = "اتحفظ: " + p.title;
+          p.price_text = arg.p_price; p.body = arg.p_body;
+        });
+      };
+      r.appendChild(b);
+      box.appendChild(r);
+    });
+    box.appendChild(msg);
+    return box;
+  }
+
+  sb.auth.getSession().then(function (s) {
+    isAdmin = !!(s && s.data && s.data.session && window.EnglirisePerm && window.EnglirisePerm.isAdmin && window.EnglirisePerm.isAdmin());
+    return sb.rpc("public_pricing");
+  }).then(function (res) {
+    if (res.error) {
+      app.textContent = "";
+      app.appendChild(el("h1", null, "الأسعار"));
+      app.appendChild(el("p", "lead", "الصفحة مش متاحة دلوقتي. جرّب تاني بعد شوية."));
+      return;
+    }
+    var rows = res.data || [];
+    if (typeof rows === "string") { try { rows = JSON.parse(rows); } catch (e) { rows = []; } }
+    render(rows);
+  });
+})();
+</script>
+</body>
+</html>
