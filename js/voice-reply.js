@@ -210,13 +210,20 @@
     return true;
   }
 
-  var client = sb();
-  if (!client) return;
-  var tries = 0;
-  (function wait() {
-    var ok = isAdmin() ? teacherCard(client) : studentCard(client);
-    if (ok) return;
-    if (++tries > 60) return;
-    setTimeout(wait, 700);
-  })();
+  var busy = false;
+  function mount() {
+    if (busy) return;
+    if (document.getElementById("vr-admin") || document.getElementById("vr-student")) return;
+    var client = sb();
+    if (!client) return;
+    busy = true;
+    Promise.resolve(isAdmin() ? teacherCard(client) : studentCard(client))
+      .then(function () { busy = false; }, function () { busy = false; });
+  }
+  mount();
+  try {
+    new MutationObserver(function () {
+      if (!document.getElementById("vr-admin") && !document.getElementById("vr-student")) mount();
+    }).observe(document.body, { childList: true, subtree: true });
+  } catch (e) {}
 })();
