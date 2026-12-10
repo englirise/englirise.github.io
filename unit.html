@@ -200,7 +200,9 @@
 
   /* تعديل الأدمن: العنوان و«بتتعلم إيه» بيتعدلوا من نفس الصفحة. */
   function adminEdit(card, d) {
-    sb.rpc("am_i_admin").then(function (r) {
+    /* الصفحة بتشتغل من غير سيشن (persistSession:false)، فبنفتح كلاينت تاني بيقرا السيشن من المتصفح. */
+    var adm = window.supabase.createClient(URL, KEY);
+    adm.rpc("am_i_admin").then(function (r) {
       if (!(r && !r.error && r.data === true)) return;
       var box = el("div", "card");
       box.style.cssText = "margin-top:14px;border:1px dashed var(--cyan,#0e7c86);background:#fff";
@@ -221,7 +223,7 @@
       msg.style.marginInlineStart = "8px";
       save.onclick = function () {
         var lines = ta.value.split("\n").map(function (x) { return x.trim(); }).filter(Boolean);
-        sb.rpc("admin_set_unit_page", { p_grade: d.grade, p_unit: d.unit, p_title: t.value.trim(), p_learnings: lines }).then(function (res) {
+        adm.rpc("admin_set_unit_page", { p_grade: d.grade, p_unit: d.unit, p_title: t.value.trim(), p_learnings: lines }).then(function (res) {
           if (res.error) { msg.textContent = "مش حصل حفظ: " + res.error.message; return; }
           var x = res.data || {};
           if (x.ok === false) { msg.textContent = "مش حصل حفظ: " + (x.reason || "غير مسموح"); return; }
