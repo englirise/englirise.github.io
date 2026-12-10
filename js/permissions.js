@@ -82,9 +82,44 @@
   var applying = false;
   var observer = null;
 
-  function client() {
-    return window.__sb || null;
+  /* One identity per page. Every card that asks "who is signed in" used to make
+     its own round trip to /auth/v1/user: a student page fired ~19 of them and an
+     admin page 40+, and they queue at the auth server until the page times out.
+     Share one answer for ten seconds and drop it when the session changes. */
+  var getUserShared = false;
+  function shareIdentity(sb) {
+    if (getUserShared || !sb || !sb.auth || typeof sb.auth.getUser !== "function") return;
+    getUserShared = true;
+    var orig = sb.auth.getUser.bind(sb.auth);
+    var cached = null, at = 0, TTL = 10000;
+    sb.auth.getUser = function () {
+      var now = Date.now();
+      if (cached && now - at < TTL) return cached;
+      at = now;
+      cached = orig().catch(function (e) { cached = null; throw e; });
+      return cached;
+    };
+    try {
+      sb.auth.onAuthStateChange(function () { cached = null; at = 0; });
+    } catch (e) {}
   }
+
+  function client() {
+    var sb = window.__sb || null;
+    if (sb) shareIdentity(sb);
+    return sb;
+  }
+
+  /* permissions.js runs just before portal.js creates the client, so catch it
+     as soon as it appears instead of waiting for the first card to ask. */
+  (function catchClient() {
+    if (window.__sb) { shareIdentity(window.__sb); return; }
+    var n = 0;
+    var t = setInterval(function () {
+      if (window.__sb) { shareIdentity(window.__sb); clearInterval(t); }
+      else if (++n > 200) clearInterval(t);
+    }, 10);
+  })();
 
   function areaFor(text) {
     var t = String(text || "");
