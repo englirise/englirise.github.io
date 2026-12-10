@@ -1,0 +1,112 @@
+/* Englirise: مراجعة الأخطاء 🔁 — تكرار متباعد على الأسئلة اللي الطالب غلط فيها. */
+(function () {
+  "use strict";
+  if (window.__rvqLoaded) return;
+  window.__rvqLoaded = 1;
+  if (!/course\.html$/.test(location.pathname)) return;
+  var CARD = "rvq-card";
+  function el(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
+  function sb() {
+    if (window.__sb && window.__sb.from) return window.__sb;
+    try { if (typeof db !== "undefined" && db && db.from) return db; } catch (e) {}
+    return null;
+  }
+  function btn(label, plain) {
+    var b = el("button", null, label);
+    b.style.cssText = "font:inherit;font-weight:700;border-radius:10px;padding:8px 15px;cursor:pointer;border:1px solid var(--cyan,#0e7c86);" +
+      (plain ? "background:#fff;color:var(--cyan,#0e7c86)" : "background:var(--cyan,#0e7c86);color:#fff");
+    return b;
+  }
+
+  function run(client, card) {
+    card.textContent = "";
+    card.appendChild(el("b", "", "مراجعة الأخطاء 🔁"));
+    var body = el("div");
+    body.style.cssText = "display:grid;gap:8px;margin-top:6px";
+    card.appendChild(body);
+    client.rpc("review_due", { p_n: 5 }).then(function (r) {
+      body.textContent = "";
+      var d = (r && !r.error && r.data) || {};
+      if (d.ok === false) { body.appendChild(el("p", "", "سجّل دخولك الأول.")); return; }
+      var qs = d.questions || [];
+      if (typeof qs === "string") { try { qs = JSON.parse(qs); } catch (e) { qs = []; } }
+      if (!qs.length) {
+        body.appendChild(el("p", "", "مفيش أسئلة مستحقة للمراجعة دلوقتي. اللي بتغلط فيه بيرجع لك بعد يوم، وبعدين بعد يومين، وبعدين بعد 4…"));
+        return;
+      }
+      body.appendChild(el("p", "", "عندك " + (d.due_total || qs.length) + " سؤال مستحق. الأسئلة دي اللي غلطت فيها قبل كده."));
+      var go = btn("ابدأ المراجعة (" + qs.length + ")");
+      go.onclick = function () { play(client, card, qs); };
+      body.appendChild(go);
+    });
+  }
+
+  function play(client, card, qs) {
+    card.textContent = "";
+    card.appendChild(el("b", "", "مراجعة الأخطاء 🔁"));
+    var body = el("div");
+    body.style.cssText = "display:grid;gap:8px;margin-top:6px";
+    card.appendChild(body);
+    var i = 0, right = 0;
+    function step() {
+      if (i >= qs.length) {
+        body.textContent = "";
+        body.appendChild(el("p", "", "خلصت المراجعة — " + right + " من " + qs.length + " صح. اللي غلطت فيه هيرجع لك تاني بعد شوية."));
+        var again = btn("مراجعة تانية", true);
+        again.onclick = function () { run(client, card); };
+        body.appendChild(again);
+        return;
+      }
+      var q = qs[i];
+      body.textContent = "";
+      var bar = el("div", "", "سؤال " + (i + 1) + " من " + qs.length);
+      bar.style.cssText = "font-size:.82rem;opacity:.75";
+      body.appendChild(bar);
+      var p = el("p", "", q.question);
+      p.style.cssText = "margin:0;font-weight:700";
+      body.appendChild(p);
+      var opts = Array.isArray(q.options) ? q.options : [];
+      opts.forEach(function (o, idx) {
+        var b = btn(o, true);
+        b.style.textAlign = "start";
+        b.onclick = function () {
+          var ok = Number(q.correct_index) === idx;
+          if (ok) right++;
+          b.style.background = ok ? "#d9f5e7" : "#fde2e1";
+          [].forEach.call(body.querySelectorAll("button"), function (x) { x.disabled = true; });
+          client.rpc("review_answer", { p_question_id: q.id, p_ok: ok }).then(function () {});
+          var note = el("p", "", ok ? "صح ✓ — هيرجع لك بعد فترة أطول." : "غلط — الصح: " + opts[Number(q.correct_index)] + ". هيرجع لك تاني قريب.");
+          note.style.cssText = "margin:0;font-weight:700;color:" + (ok ? "#1a9c6b" : "#d9534f");
+          body.appendChild(note);
+          var nx = btn("اللي بعده");
+          nx.onclick = function () { i++; step(); };
+          body.appendChild(nx);
+        };
+        body.appendChild(b);
+      });
+    }
+    step();
+  }
+
+  function mount() {
+    if (document.getElementById(CARD)) return true;
+    var app = document.getElementById("app");
+    if (!app || !app.firstChild) return false;
+    var client = sb();
+    if (!client) return false;
+    var card = el("section", "card");
+    card.id = CARD;
+    card.style.cssText = "display:grid;gap:8px;margin:12px 0";
+    card.appendChild(el("b", "", "مراجعة الأخطاء 🔁"));
+    var p = el("p", "", "الأسئلة اللي غلطت فيها بترجع لك على فترات، لحد ما تثبت.");
+    p.style.cssText = "margin:0;font-size:.88rem;opacity:.85";
+    card.appendChild(p);
+    app.insertBefore(card, app.firstChild);
+    run(client, card);
+    return true;
+  }
+  mount();
+  var ticks = 0;
+  var iv = setInterval(function () { if (mount() || ++ticks > 150) clearInterval(iv); }, 1000);
+  try { new MutationObserver(function () { if (!document.getElementById(CARD)) mount(); }).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+})();
