@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>امتحن مستواك | Englirise</title>
+<meta name="theme-color" content="#0e7c86">
+<link rel="preconnect" href="https://muylazfwejossqxfxgis.supabase.co" crossorigin>
+<style>
+  :root{--bg:#f4f8fb;--panel:#fff;--edge:#dbe6ef;--ink:#12212e;--muted:#5b7183;--cyan:#0e7c86;--soft:#e3f4f5}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Cairo","Tajawal",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;line-height:1.8}
+  a{color:var(--cyan);text-decoration:none}
+  header.bar{background:#fff;border-bottom:1px solid var(--edge)}
+  header.bar .in{max-width:760px;margin:0 auto;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 16px}
+  .brand{font-weight:800}.brand span{color:var(--cyan)}
+  .wrap{max-width:760px;margin:0 auto;padding:16px 16px 64px}
+  .card{background:var(--panel);border:1px solid var(--edge);border-radius:16px;padding:16px;margin-top:14px}
+  h1{font-size:1.35rem;margin:.2em 0 .3em}
+  .muted{color:var(--muted);font-size:.88rem}
+  .opt{display:block;width:100%;text-align:start;font:inherit;background:#fff;border:1px solid var(--edge);border-radius:10px;padding:10px 12px;margin:6px 0;cursor:pointer}
+  .opt.right{background:#d9f5e7;border-color:#1a9c6b}
+  .opt.wrong{background:#fde2e1;border-color:#d9534f}
+  .btn{display:inline-block;background:var(--cyan);color:#fff;border:0;border-radius:10px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer}
+  .big{font-size:1.7rem;font-weight:800;color:var(--cyan)}
+  .day{border:1px solid var(--edge);border-radius:12px;padding:10px 12px;margin-top:8px}
+  .day b{display:block;margin-bottom:2px}
+  .day ul{margin:.2em 0 0;padding-inline-start:20px;font-size:.9rem}
+</style>
+</head>
+<body>
+<header class="bar"><div class="in">
+  <a class="brand" href="index.html">Englirise <span>·</span> امتحن مستواك</a>
+  <a href="index.html">دخول الطلاب</a>
+</div></header>
+<div class="wrap" id="app"><div class="card"><p class="muted">جاري التحميل…</p></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+(function () {
+  "use strict";
+  var URL = "https://muylazfwejossqxfxgis.supabase.co";
+  var KEY = "sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp";
+  var sb = window.supabase.createClient(URL, KEY);
+  var app = document.getElementById("app");
+  var q = new URLSearchParams(location.search);
+  var GRADE = q.get("g") || "grade12";
+  function el(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
+
+  /* خطة الأسبوع بتتغير حسب النتيجة: أقل من 4 / من 4 لـ 7 / 8 وطالع. */
+  function plan(score, total) {
+    var pct = total ? score / total : 0;
+    if (pct < 0.4) {
+      return [
+        { d: "اليوم 1", t: "الأزمنة الأساسية", items: ["اقرا في مرجع الجرامر: المضارع البسيط والمستمر والماضي البسيط", "حل 10 أسئلة على الأزمنة من بنك الأخطاء"] },
+        { d: "اليوم 2", t: "الكلمات اللي بتتكرر", items: ["20 كلمة من كلمة اليوم + مثال لكل واحدة", "اكتب 5 جمل بالكلمات دي"] },
+        { d: "اليوم 3", t: "المضارع التام والماضي التام", items: ["مرجع الجرامر: الفرق بينهم", "حل 10 أسئلة"] },
+        { d: "اليوم 4", t: "الغلطات الشائعة", items: ["افتح بنك الأخطاء واقرا 10 غلطات", "حل التمارين بتاعتهم"] },
+        { d: "اليوم 5", t: "القراءة", items: ["اقرا قصة الأسبوع مرة بصوت عالي", "جاوب على أسئلتها الخمسة"] },
+        { d: "اليوم 6", t: "الكتابة", items: ["نموذج الإيميل غير الرسمي: اقرا النموذج ومعايير التصحيح", "اكتب إيميل من عندك بنفس الهيكل"] },
+        { d: "اليوم 7", t: "اختبار تجريبي", items: ["حل امتحان كامل بالتوقيت", "راجع غلطاتك وسجلها"] }
+      ];
+    }
+    if (pct < 0.8) {
+      return [
+        { d: "اليوم 1", t: "الأزمنة اللي بتغلط فيها", items: ["راجع مرجع الجرامر: الأزمنة الستة", "حل 15 سؤال على الأزمنة"] },
+        { d: "اليوم 2", t: "الشرطية والمبني للمجهول", items: ["مرجع الجرامر: الحالات الشرطية الأربع", "حوّل 10 جمل للمجهول"] },
+        { d: "اليوم 3", t: "الكلام غير المباشر", items: ["مرجع الجرامر: Reported Speech", "انقل 10 جمل من المباشر لغير المباشر"] },
+        { d: "اليوم 4", t: "الكلمات والكميات", items: ["حروف الجر in/on/at + much/many", "بنك الأخطاء: 10 غلطات على الكلمات"] },
+        { d: "اليوم 5", t: "الكتابة", items: ["نموذج المقال: اقرا نموذجين", "اكتب مقال بمقدمة و3 أفكار وخاتمة"] },
+        { d: "اليوم 6", t: "القراءة والسرعة", items: ["اقرا نص كامل في 5 دقايق وجاوب", "راجع الكلمات الجديدة"] },
+        { d: "اليوم 7", t: "امتحان كامل", items: ["امتحان بالتوقيت", "راجع الأخطاء اللي اتكررت"] }
+      ];
+    }
+    return [
+      { d: "اليوم 1", t: "تثبيت المستوى", items: ["امتحان كامل بالتوقيت وشوف نتيجتك", "سجل الأسئلة اللي خدت وقت"] },
+      { d: "اليوم 2", t: "أصعب الأسئلة", items: ["مراجعة الأخطاء: راجع الأسئلة المستحقة", "اسمع الشرح الصوتي لو موجود"] },
+      { d: "اليوم 3", t: "الكتابة بمستوى أعلى", items: ["نموذج المقال: راجع معايير التصحيح", "اكتب مقال وحاول تستخدم كلمات أعلى"] },
+      { d: "اليوم 4", t: "الكلمات المتقدمة", items: ["20 كلمة جديدة + جملة لكل واحدة", "استخدمهم في براجراف"] },
+      { d: "اليوم 5", t: "القراءة الطويلة", items: ["نص كامل في 6 دقايق", "لخصه في 3 جمل"] },
+      { d: "اليوم 6", t: "المراجعة النهائية", items: ["خطة المراجعة النهائية: 7 أيام", "راجع الغلطات المتكررة بس"] },
+      { d: "اليوم 7", t: "امتحان تاني", items: ["امتحان كامل وقارن بالنتيجة الأولى"] }
+    ];
+  }
+
+  function render(rows, signedIn) {
+    app.textContent = "";
+    var c = el("div", "card");
+    c.appendChild(el("h1", null, "امتحن مستواك في 10 أسئلة"));
+    c.appendChild(el("p", "muted", "من غير تسجيل. في الآخر هتاخد نتيجتك وخطة أسبوع على مقاس اللي محتاجه."));
+    app.appendChild(c);
+    var body = el("div");
+    c.appendChild(body);
+    var i = 0, right = 0, answers = [];
+    function step() {
+      if (i >= rows.length) return done();
+      var qq = rows[i];
+      body.textContent = "";
+      body.appendChild(el("div", "muted", "سؤال " + (i + 1) + " من " + rows.length));
+      var p = el("p", null, qq.question);
+      p.style.fontWeight = "700";
+      body.appendChild(p);
+      var opts = Array.isArray(qq.options) ? qq.options : [];
+      opts.forEach(function (o, idx) {
+        var b = el("button", "opt", o);
+        b.onclick = function () {
+          var ok = Number(qq.correct_index) === idx;
+          if (ok) right++;
+          answers.push({ id: qq.id, ok: ok });
+          b.className = "opt " + (ok ? "right" : "wrong");
+          [].forEach.call(body.querySelectorAll("button.opt"), function (x) { x.disabled = true; });
+          var nx = el("button", "btn", i + 1 >= rows.length ? "شوف خطتك" : "اللي بعده");
+          nx.onclick = function () { i++; step(); };
+          body.appendChild(nx);
+        };
+        body.appendChild(b);
+      });
+    }
+    function done() {
+      body.textContent = "";
+      body.appendChild(el("div", "big", right + " / " + rows.length));
+      var msg = right >= 8 ? "مستواك كويس — الخطة هتشغلك على الحاجات اللي تفرق في الدرجة." :
+                right >= 4 ? "أساسك موجود — محتاج تثبيت في الأزمنة والكلمات." :
+                "محتاج تبدأ من الأساس — والخطة دي معمولة عشان تبدأ صح.";
+      body.appendChild(el("p", null, msg));
+      var pl = plan(right, rows.length);
+      pl.forEach(function (day) {
+        var d = el("div", "day");
+        d.appendChild(el("b", null, day.d + " — " + day.t));
+        var ul = el("ul");
+        day.items.forEach(function (it) { ul.appendChild(el("li", null, it)); });
+        d.appendChild(ul);
+        body.appendChild(d);
+      });
+      if (signedIn) {
+        sb.rpc("save_diagnostic", { p_answers: answers, p_plan: pl, p_score: right, p_total: rows.length }).then(function (r) {
+          var m = el("p", "muted", (r && !r.error) ? "خطتك اتحفظت على حسابك ✓" : "الخطة ظاهرة هنا بس مش اتحفظت.");
+          body.appendChild(m);
+        });
+      } else {
+        var cta = el("div", "card");
+        cta.style.background = "var(--soft)";
+        cta.appendChild(el("b", null, "عايز الخطة تتحفظ وتتابع تقدمك؟"));
+        var a = el("a", "btn", "اعمل حسابك");
+        a.href = "index.html";
+        a.style.marginTop = "6px";
+        cta.appendChild(a);
+        body.appendChild(cta);
+      }
+      var again = el("button", "btn", "امتحان تاني");
+      again.style.marginTop = "10px";
+      again.onclick = function () { render(rows, signedIn); };
+      body.appendChild(again);
+    }
+    step();
+  }
+
+  sb.auth.getSession().then(function (s) {
+    var signedIn = !!(s && s.data && s.data.session);
+    return sb.rpc("public_unit_quiz", { p_grade: GRADE, p_unit: null, p_n: 10 }).then(function (r) {
+      var rows = (r && !r.error && r.data) || [];
+      if (typeof rows === "string") { try { rows = JSON.parse(rows); } catch (e) { rows = []; } }
+      if (!rows.length) {
+        app.textContent = "";
+        var c = el("div", "card");
+        c.appendChild(el("h1", null, "امتحن مستواك"));
+        c.appendChild(el("p", null, "الامتحان مش جاهز للصف ده دلوقتي."));
+        app.appendChild(c);
+        return;
+      }
+      render(rows, signedIn);
+    });
+  });
+})();
+</script>
+</body>
+</html>
