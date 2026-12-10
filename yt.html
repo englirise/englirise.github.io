@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اختبار سريع على الفيديو | Englirise</title>
+<meta name="robots" content="index">
+<meta name="theme-color" content="#0e7c86">
+<link rel="preconnect" href="https://muylazfwejossqxfxgis.supabase.co" crossorigin>
+<style>
+  :root{--bg:#f4f8fb;--panel:#fff;--edge:#dbe6ef;--ink:#12212e;--muted:#5b7183;--cyan:#0e7c86;--soft:#e3f4f5}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Cairo","Tajawal",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;line-height:1.8}
+  a{color:var(--cyan);text-decoration:none}
+  header.bar{background:#fff;border-bottom:1px solid var(--edge);position:sticky;top:0;z-index:5}
+  header.bar .in{max-width:760px;margin:0 auto;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 16px}
+  .brand{font-weight:800}.brand span{color:var(--cyan)}
+  .wrap{max-width:760px;margin:0 auto;padding:16px 16px 64px}
+  .card{background:var(--panel);border:1px solid var(--edge);border-radius:16px;padding:16px;margin-top:14px}
+  h1{font-size:1.35rem;margin:.2em 0 .3em}
+  .muted{color:var(--muted);font-size:.88rem}
+  .opt{display:block;width:100%;text-align:start;font:inherit;background:#fff;border:1px solid var(--edge);border-radius:10px;padding:10px 12px;margin:6px 0;cursor:pointer}
+  .opt.right{background:#d9f5e7;border-color:#1a9c6b}
+  .opt.wrong{background:#fde2e1;border-color:#d9534f}
+  .btn{display:inline-block;background:var(--cyan);color:#fff;border:0;border-radius:10px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer}
+  .big{font-size:1.6rem;font-weight:800;color:var(--cyan)}
+  .cta{margin-top:14px;background:var(--soft);border:1px solid var(--cyan);border-radius:14px;padding:14px}
+  input,textarea{font:inherit;padding:8px 10px;border:1px solid var(--edge);border-radius:9px;width:100%}
+  textarea{min-height:110px;direction:ltr;text-align:left}
+  .row{display:grid;gap:8px;margin:8px 0}
+</style>
+</head>
+<body>
+<header class="bar"><div class="in">
+  <a class="brand" href="index.html">Englirise <span>·</span> اختبار الفيديو</a>
+  <a href="index.html">دخول الطلاب</a>
+</div></header>
+<div class="wrap" id="app"><div class="card"><p class="muted">جاري التحميل…</p></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+(function () {
+  "use strict";
+  var URL = "https://muylazfwejossqxfxgis.supabase.co";
+  var KEY = "sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp";
+  var sb = window.supabase.createClient(URL, KEY);
+  var app = document.getElementById("app");
+  var q = new URLSearchParams(location.search);
+  function el(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
+
+  function vid(u) {
+    if (!u) return "";
+    var m = String(u).match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([A-Za-z0-9_-]{6,})/);
+    return m ? m[1] : String(u).trim();
+  }
+
+  /* أداة البناء: الأستاذ بيلزق لينك الفيديو، فبيطلعله لينك الاختبار + النص اللي يلزقه. */
+  function build() {
+    app.textContent = "";
+    var c = el("div", "card");
+    c.appendChild(el("h1", null, "أداة اختبار الفيديو"));
+    c.appendChild(el("p", "muted", "الصق لينك فيديو اليوتيوب، واختار الصف (والوحدة لو عايز)، وهاتطلع لك رابط الاختبار + النص اللي تلزقه في الوصف والتعليق المثبت."));
+    var r1 = el("div", "row");
+    r1.appendChild(el("label", null, "لينك الفيديو"));
+    var vin = document.createElement("input");
+    vin.placeholder = "https://youtu.be/xxxxxxxxxxx";
+    r1.appendChild(vin);
+    c.appendChild(r1);
+    var r2 = el("div", "row");
+    r2.appendChild(el("label", null, "الصف"));
+    var g = document.createElement("select");
+    g.style.cssText = "font:inherit;padding:8px 10px;border:1px solid var(--edge);border-radius:9px";
+    ["grade12", "grade11", "grade10"].forEach(function (x) {
+      var o = document.createElement("option"); o.value = x; o.textContent = x; g.appendChild(o);
+    });
+    r2.appendChild(g);
+    c.appendChild(r2);
+    var go = el("button", "btn", "اعمل الاختبار");
+    c.appendChild(go);
+    var out = el("div", "row");
+    c.appendChild(out);
+    go.onclick = function () {
+      var id = vid(vin.value);
+      if (!id) { out.textContent = "اللينك مش مفهوم. جرّب تلزق لينك الفيديو كامل."; return; }
+      var link = location.origin + location.pathname + "?v=" + encodeURIComponent(id) + "&g=" + g.value;
+      var text = "📝 حل الـ10 أسئلة على الدرس ده: " + link + "\nالاختبار مجاني ومن غير تسجيل، ولو غلطت في سؤال الصفحة بتوريك الإجابة الصح.";
+      out.textContent = "";
+      out.appendChild(el("b", null, "رابط الاختبار"));
+      var l = document.createElement("input"); l.value = link; l.readOnly = true; out.appendChild(l);
+      out.appendChild(el("b", null, "النص للوصف والتعليق المثبت"));
+      var t = document.createElement("textarea"); t.value = text; t.readOnly = true; out.appendChild(t);
+      var cp = el("button", "btn", "انسخ النص");
+      cp.onclick = function () {
+        navigator.clipboard.writeText(text).then(function () { cp.textContent = "اتنسخ ✓"; }, function () { t.select(); });
+      };
+      out.appendChild(cp);
+      var tryit = el("a", "muted", "جرّب الاختبار");
+      tryit.href = link; tryit.style.display = "inline-block"; tryit.style.marginTop = "6px";
+      out.appendChild(tryit);
+    };
+    app.appendChild(c);
+  }
+
+  function quiz(videoId, grade) {
+    app.textContent = "";
+    var c = el("div", "card");
+    c.appendChild(el("h1", null, "اختبار سريع — 10 أسئلة"));
+    c.appendChild(el("p", "muted", "حل الأسئلة وبعد كل سؤال هتعرف صح ولا غلط. في الآخر هتشوف نتيجتك."));
+    app.appendChild(c);
+    var body = el("div");
+    c.appendChild(body);
+    sb.rpc("public_unit_quiz", { p_grade: grade, p_unit: null, p_n: 10 }).then(function (r) {
+      var rows = (r && !r.error && r.data) || [];
+      if (typeof rows === "string") { try { rows = JSON.parse(rows); } catch (e) { rows = []; } }
+      if (!rows.length) { body.appendChild(el("p", null, "مفيش أسئلة جاهزة للصف ده دلوقتي.")); return; }
+      var i = 0, right = 0;
+      var bar = el("div", "muted");
+      body.appendChild(bar);
+      function step() {
+        if (i >= rows.length) return done();
+        var qq = rows[i];
+        body.textContent = "";
+        body.appendChild(bar);
+        bar.textContent = "سؤال " + (i + 1) + " من " + rows.length;
+        var p = el("p", null, qq.question);
+        p.style.fontWeight = "700";
+        body.appendChild(p);
+        var opts = Array.isArray(qq.options) ? qq.options : [];
+        opts.forEach(function (o, idx) {
+          var b = el("button", "opt", o);
+          b.onclick = function () {
+            var ok = Number(qq.correct_index) === idx;
+            if (ok) right++;
+            b.className = "opt " + (ok ? "right" : "wrong");
+            [].forEach.call(body.querySelectorAll("button.opt"), function (x) { x.disabled = true; });
+            if (!ok) {
+              var corr = el("button", "opt right", opts[Number(qq.correct_index)]);
+              corr.disabled = true;
+              body.appendChild(corr);
+            }
+            var nx = el("button", "btn", i + 1 >= rows.length ? "شوف نتيجتك" : "اللي بعده");
+            nx.onclick = function () { i++; step(); };
+            body.appendChild(nx);
+          };
+          body.appendChild(b);
+        });
+      }
+      function done() {
+        body.textContent = "";
+        body.appendChild(el("div", "big", right + " / " + rows.length));
+        var msg = right >= 8 ? "ممتاز، فهمت الفيديو كويس." : right >= 5 ? "كويس، بس فيه كام حاجة تراجعها." : "محتاج ترجع للدرس تاني، وده طبيعي في الأول.";
+        body.appendChild(el("p", null, msg));
+        var cta = el("div", "cta");
+        cta.appendChild(el("b", null, "عايز تكمّل؟"));
+        cta.appendChild(el("p", "muted", "على المنصة فيه شرح كل درس، وامتحان على كل وحدة، وبنك أخطاء بيشرح لك اللي بتغلط فيه."));
+        var a = el("a", "btn", "اعرف أكتر");
+        a.href = "index.html";
+        cta.appendChild(a);
+        body.appendChild(cta);
+      }
+      step();
+    });
+  }
+
+  if (q.get("build") === "1") return build();
+  quiz(vid(q.get("v")), q.get("g") || "grade12");
+})();
+</script>
+</body>
+</html>
