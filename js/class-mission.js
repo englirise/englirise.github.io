@@ -1,0 +1,187 @@
+/* Englirise: مهمة الصف الجماعية 🤝 (08)
+   هدف أسبوعي لكل الصف: الأستاذ بيختار درس ورقم — لما العدد ده من الطلاب يخلّص
+   الدرس، كل واحد خلّصه بيستلم نقاط زيادة. الحساب على السيرفر في
+   my_class_mission() و claim_class_mission()، مش في المتصفح. */
+(function () {
+  "use strict";
+  if (!/course\.html$/.test(location.pathname)) return;
+  if (window.__cmLoaded) return;
+  window.__cmLoaded = 1;
+
+  var ADMIN = "cm-admin", STUDENT = "cm-student";
+
+  function el(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
+  function sb() {
+    if (window.__sb && window.__sb.from) return window.__sb;
+    try { if (typeof db !== "undefined" && db && db.from) return db; } catch (e) {}
+    return null;
+  }
+  function isAdmin() {
+    try { if (window.EnglirisePerm && window.EnglirisePerm.isAdmin) return !!window.EnglirisePerm.isAdmin(); } catch (e) {}
+    return false;
+  }
+  function toolsAnchor() {
+    var cards = document.querySelectorAll(".my-courses");
+    for (var i = 0; i < cards.length; i++) {
+      var t = cards[i].textContent || "";
+      if (t.indexOf("أكواد تفعيل الكورسات") >= 0 || t.indexOf("دفتر الحسابات") >= 0) return cards[i];
+    }
+    return null;
+  }
+  function bar(done, target) {
+    var wrap = el("div");
+    wrap.style.cssText = "height:10px;border-radius:999px;background:var(--edge,#16324A);overflow:hidden";
+    var fill = el("div");
+    var pct = target > 0 ? Math.min(100, Math.round(done * 100 / target)) : 0;
+    fill.style.cssText = "height:100%;width:" + pct + "%;background:var(--cyan,#2AD3C9)";
+    wrap.appendChild(fill);
+    return wrap;
+  }
+
+  /* ---------- student ---------- */
+  function studentCard(client) {
+    var host = document.getElementById("ux-practice");
+    var parent = (host && host.parentNode) || document.getElementById("app");
+    if (!parent || document.getElementById(STUDENT)) return false;
+    var card = el("section", "card");
+    card.id = STUDENT;
+    card.style.cssText = "display:grid;gap:8px;margin:12px 0 0";
+    card.appendChild(el("b", "", "مهمة الصف الأسبوعية 🤝"));
+    var body = el("div");
+    body.style.cssText = "display:grid;gap:8px";
+    card.appendChild(body);
+    parent.insertBefore(card, parent.firstChild);
+
+    client.rpc("my_class_mission").then(function (r) {
+      if (r.error) { card.remove(); return; }
+      var m = (r.data || [])[0];
+      if (!m) { card.remove(); return; }
+      body.appendChild(el("p", "", "الهدف: " + m.done_count + " من " + m.target_count + " طالب يخلّصوا «" + (m.lesson_title || "الدرس") + "»"));
+      body.appendChild(bar(m.done_count, m.target_count));
+      var line = el("p", "", "لما نوصل، كل واحد خلّص الدرس بياخد +" + m.bonus_points + " نقطة.");
+      line.style.cssText = "margin:0;font-size:.85rem;opacity:.85";
+      body.appendChild(line);
+      if (m.note) body.appendChild(el("p", "", m.note));
+      var st = el("span", "");
+      st.style.cssText = "font-size:.85rem;opacity:.9";
+      if (m.i_claimed) {
+        st.textContent = "استلمت مكافأتك ✓";
+      } else if (m.done_count >= m.target_count && m.i_finished) {
+        var b = el("button", "", "استلم +" + m.bonus_points + " نقطة");
+        b.type = "button";
+        b.style.cssText = "justify-self:start;font:inherit;padding:8px 14px;border-radius:999px;border:1px solid var(--cyan,#2AD3C9);background:transparent;color:inherit;cursor:pointer";
+        b.addEventListener("click", function () {
+          b.disabled = true;
+          st.textContent = "بنستلم...";
+          client.rpc("claim_class_mission").then(function (x) {
+            var d = (x && x.data) || {};
+            if (d.ok) { st.textContent = "اتضافت +" + d.bonus + " نقطة ✓"; b.remove(); }
+            else { b.disabled = false; st.textContent = d.reason === "not_finished" ? "لازم تخلّص الدرس الأول." : "الهدف لسه ما اتحققش."; }
+          }, function () { b.disabled = false; st.textContent = "مش قادر أستلم دلوقتي، جرّب تاني."; });
+        });
+        body.appendChild(b);
+      } else if (!m.i_finished) {
+        st.textContent = "خلّص الدرس عشان تبقى واحد من العدد.";
+      } else {
+        st.textContent = "إنت خلّصت ✓ — مستنيين باقي الصف.";
+      }
+      body.appendChild(st);
+    });
+    return true;
+  }
+
+  /* ---------- teacher ---------- */
+  function teacherCard(client) {
+    var anchor = toolsAnchor();
+    if (!anchor || document.getElementById(ADMIN)) return false;
+    var card = el("div", "my-courses");
+    card.id = ADMIN;
+    card.style.cssText = "display:grid;gap:8px;margin:12px 0 0";
+    card.appendChild(el("h4", "", "مهمة الصف الجماعية 🤝"));
+    var note = el("p", "", "اختار درس ورقم: لما العدد ده من الطلاب يخلّصوا الدرس، كل واحد خلّصه ياخد النقاط.");
+    note.style.cssText = "margin:0;font-size:.85rem;opacity:.85";
+    card.appendChild(note);
+    var now = el("div");
+    now.style.cssText = "display:grid;gap:6px";
+    card.appendChild(now);
+
+    var form = el("div");
+    form.style.cssText = "display:grid;gap:6px";
+    var sel = el("select");
+    sel.style.cssText = "width:100%;padding:8px;border-radius:8px";
+    sel.appendChild(el("option", { value: "" }, "اختار الدرس..."));
+    var target = el("input"); target.type = "number"; target.min = "1"; target.value = "10"; target.placeholder = "عدد الطلاب";
+    var bonus = el("input"); bonus.type = "number"; bonus.min = "0"; bonus.value = "20"; bonus.placeholder = "نقاط المكافأة";
+    [target, bonus].forEach(function (i) { i.style.cssText = "width:100%;padding:8px;border-radius:8px"; form.appendChild(i); });
+    var msg = el("span"); msg.style.cssText = "font-size:.82rem;opacity:.9";
+    var save = el("button", "", "ابدأ المهمة");
+    save.type = "button";
+    save.style.cssText = "justify-self:start;font:inherit;padding:8px 14px;border-radius:999px;border:1px solid var(--edge,#16324A);background:transparent;color:inherit;cursor:pointer";
+    form.insertBefore(sel, target);
+    form.appendChild(save); form.appendChild(msg);
+    card.appendChild(form);
+    anchor.parentNode.insertBefore(card, anchor.nextSibling);
+
+    client.from("lessons").select("id,title").order("title").limit(300).then(function (r) {
+      ((r && r.data) || []).forEach(function (l) {
+        sel.appendChild(el("option", { value: l.id }, (l.title || "").slice(0, 60)));
+      });
+    });
+
+    function paintCurrent() {
+      now.textContent = "";
+      client.rpc("my_class_mission").then(function (r) {
+        var m = (r.data || [])[0];
+        if (!m) { now.appendChild(el("p", "", "مفيش مهمة شغالة دلوقتي.")); return; }
+        now.appendChild(el("p", "", "«" + (m.lesson_title || "الدرس") + "» — " + m.done_count + " من " + m.target_count));
+        now.appendChild(bar(m.done_count, m.target_count));
+        var b = el("button", "", "إيقاف المهمة");
+        b.type = "button";
+        b.style.cssText = "justify-self:start;font:inherit;font-size:.8rem;padding:5px 12px;border-radius:999px;border:1px solid var(--edge,#16324A);background:transparent;color:inherit;cursor:pointer";
+        b.addEventListener("click", function () {
+          b.disabled = true;
+          client.from("class_missions").update({ active: false }).eq("id", m.mission_id).then(function (x) {
+            if (x.error) { msg.textContent = "مش قادر: " + x.error.message; b.disabled = false; return; }
+            paintCurrent();
+          });
+        });
+        now.appendChild(b);
+      });
+    }
+    paintCurrent();
+
+    save.addEventListener("click", function () {
+      if (!sel.value) { msg.textContent = "اختار درس الأول."; return; }
+      var t = parseInt(target.value, 10), bo = parseInt(bonus.value, 10);
+      if (!t || t < 1) { msg.textContent = "اكتب رقم طلاب صح."; return; }
+      save.disabled = true;
+      msg.textContent = "بنحفظ...";
+      client.from("class_missions").update({ active: false }).eq("active", true).then(function () {
+        return client.from("class_missions").insert({ lesson_id: sel.value, target_count: t, bonus_points: isNaN(bo) ? 20 : bo });
+      }).then(function (x) {
+        save.disabled = false;
+        if (x && x.error) { msg.textContent = "مش قادر: " + x.error.message; return; }
+        msg.textContent = "المهمة بدأت ✓";
+        paintCurrent();
+      }, function (e) { save.disabled = false; msg.textContent = "مش قادر: " + (e && e.message); });
+    });
+    return true;
+  }
+
+  var busy = false;
+  function mount() {
+    if (busy) return;
+    if (document.getElementById(ADMIN) || document.getElementById(STUDENT)) return;
+    var client = sb();
+    if (!client) return;
+    busy = true;
+    Promise.resolve(isAdmin() ? teacherCard(client) : studentCard(client))
+      .then(function () { busy = false; }, function () { busy = false; });
+  }
+  mount();
+  try {
+    new MutationObserver(function () {
+      if (!document.getElementById(ADMIN) && !document.getElementById(STUDENT)) mount();
+    }).observe(document.body, { childList: true, subtree: true });
+  } catch (e) {}
+})();
