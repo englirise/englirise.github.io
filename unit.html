@@ -179,6 +179,8 @@
         card.appendChild(el("p", "muted", "الإجابات وشرحها جوه الكورس بعد ما تسجّل."));
       }
 
+      adminEdit(card, d);
+
       var cta = el("div", "cta");
       var go = el("a", "btn", "سجّل وابدأ الوحدة");
       go.href = "index.html";
@@ -193,6 +195,42 @@
       var bad = el("div", "card err");
       bad.appendChild(el("p", null, "حصلت مشكلة في تحميل الوحدة. جرّب تحدّث الصفحة."));
       app.appendChild(bad);
+    });
+  }
+
+  /* تعديل الأدمن: العنوان و«بتتعلم إيه» بيتعدلوا من نفس الصفحة. */
+  function adminEdit(card, d) {
+    sb.rpc("am_i_admin").then(function (r) {
+      if (!(r && !r.error && r.data === true)) return;
+      var box = el("div", "card");
+      box.style.cssText = "margin-top:14px;border:1px dashed var(--cyan,#0e7c86);background:#fff";
+      box.appendChild(el("b", null, "تعديل الصفحة (الإدارة)"));
+      var t = document.createElement("input");
+      t.value = d.title || "";
+      t.placeholder = "اسم الوحدة";
+      t.style.cssText = "font:inherit;padding:8px 10px;border:1px solid var(--edge,#dbe6ef);border-radius:9px;width:100%;margin:6px 0";
+      box.appendChild(t);
+      var ta = document.createElement("textarea");
+      ta.value = (d.learnings || []).join("\n");
+      ta.placeholder = "بتتعلم إيه — سطر لكل نقطة";
+      ta.style.cssText = "font:inherit;padding:8px 10px;border:1px solid var(--edge,#dbe6ef);border-radius:9px;width:100%;min-height:110px";
+      box.appendChild(ta);
+      var save = el("button", "btn", "حفظ");
+      save.style.marginTop = "8px";
+      var msg = el("span", "muted", "");
+      msg.style.marginInlineStart = "8px";
+      save.onclick = function () {
+        var lines = ta.value.split("\n").map(function (x) { return x.trim(); }).filter(Boolean);
+        sb.rpc("admin_set_unit_page", { p_grade: d.grade, p_unit: d.unit, p_title: t.value.trim(), p_learnings: lines }).then(function (res) {
+          if (res.error) { msg.textContent = "مش حصل حفظ: " + res.error.message; return; }
+          var x = res.data || {};
+          if (x.ok === false) { msg.textContent = "مش حصل حفظ: " + (x.reason || "غير مسموح"); return; }
+          msg.textContent = "اتحفظ ✓ — حدّث الصفحة عشان تشوفه";
+        });
+      };
+      box.appendChild(save);
+      box.appendChild(msg);
+      card.appendChild(box);
     });
   }
 
