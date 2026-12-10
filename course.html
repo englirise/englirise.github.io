@@ -71,6 +71,15 @@
 .ctabs::-webkit-scrollbar{display:none}
 .ctab{flex:none;padding:12px 14px;font:inherit;font-size:.95rem;color:var(--muted);background:none;border:0;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
 .ctab[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent);font-weight:700}
+.cu-sheet{position:fixed;inset:0;z-index:9999;background:rgba(3,9,15,.72);display:none;padding:16px}
+.cu-sheet.on{display:flex}
+.cu-sheet-box{margin:auto;width:min(760px,100%);max-height:92vh;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:16px;display:flex;flex-direction:column;box-shadow:0 24px 60px -20px rgba(0,0,0,.7)}
+.cu-sheet-head{position:sticky;top:0;display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--surface)}
+.cu-sheet-head b{flex:1 1 auto;font-size:1rem}
+.cu-sheet-x{border:1px solid var(--line);background:none;color:inherit;border-radius:10px;padding:8px 12px;font:inherit;cursor:pointer;min-height:40px}
+.cu-sheet-body{padding:12px 14px 18px}
+.cu-sheet-body .cpane{display:block}
+@media(max-width:520px){.cu-sheet{padding:0}.cu-sheet-box{max-height:100vh;border-radius:0;border:0}}
 .cpane[hidden]{display:none}
 .cpane>*{margin-inline:0}
 .pane-empty{color:var(--muted);padding:24px 0;text-align:center}
@@ -853,12 +862,12 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
     ".cu-whead .cu-wtag{margin-inline-start:auto;font-size:.72rem;color:#9FC4D6;border:1px solid rgba(94,224,245,.25);border-radius:99px;padding:1px 8px}",
     ".cu-sec{border-bottom:1px solid var(--line)}",
     ".cu-sec:last-child{border-bottom:0}",
-    ".cu-sec>summary{display:flex;align-items:center;gap:8px;padding:10px 12px;cursor:pointer;list-style:none;font-size:.88rem;color:var(--text)}",
+    ".cu-sec>summary{display:flex;align-items:center;gap:8px;padding:10px 12px;cursor:pointer;list-style:none;font-size:.88rem;color:var(--text);min-width:0}",
     ".cu-sec>summary::-webkit-details-marker{display:none}",
     ".cu-sec>summary::after{content:'عرض ▾';margin-inline-start:auto;color:#9FC4D6;font-size:.76rem;white-space:nowrap}",
     ".cu-sec[open]>summary::after{content:'إخفاء ▴'}",
     ".cu-sec-ico{font-size:.95rem}",
-    ".cu-sec-name{font-weight:600}",
+    ".cu-sec-name{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
     ".cu-sec-count{font-size:.72rem;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:0 7px;margin-inline-start:2px}",
     ".cu-sec>summary::after{margin-inline-start:6px}",
     ".cu-items{list-style:none;margin:0;padding:0 10px 10px}",
@@ -886,7 +895,7 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
     ":root[data-theme=\"light\"] .cu-item{background:#fff}",
     ":root[data-theme=\"light\"] .cu-unum{color:#0B5A69;border-color:rgba(10,147,166,.35)}",
     ":root[data-theme=\"light\"] .cu-umeta b,:root[data-theme=\"light\"] .cu-chev,:root[data-theme=\"light\"] .cu-sum-pct{color:#0A93A6}",
-    "@media(max-width:520px){.cu-uhead{padding:12px;gap:10px}.cu-unum{min-width:44px;height:44px}.cu-ulabel{font-size:.96rem}.cu-umeta{font-size:.72rem}.cu-body{padding:10px 10px 14px}.cu-item{font-size:.84rem}}"
+    "@media(max-width:520px){.cu-sec>summary{padding:11px 10px;gap:6px}.cu-sec-name{font-size:.86rem}.cu-sec-count{flex:0 0 auto}.cu-sec-ico{flex:0 0 auto}.cu-uhead{padding:12px;gap:10px}.cu-unum{min-width:44px;height:44px}.cu-ulabel{font-size:.96rem}.cu-umeta{font-size:.72rem}.cu-body{padding:10px 10px 14px}.cu-item{font-size:.84rem}}"
   ].join("\n");
 
   function style() {
@@ -939,7 +948,8 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
       d.from("lesson_files").select("id,lesson_id,title,url,position").in("lesson_id", ids),
       d.from("lesson_quiz_questions").select("lesson_id").in("lesson_id", ids),
       opts.grade ? d.from("exams").select("id,title,published,opens_at,duration_minutes,description").eq("grade", opts.grade).eq("published", true) : Promise.resolve({ data: [] }),
-      opts.grade ? d.from("assignments").select("id,title,due_at,published,description").eq("grade", opts.grade).eq("published", true) : Promise.resolve({ data: [] })
+      opts.grade ? d.from("assignments").select("id,title,due_at,published,description").eq("grade", opts.grade).eq("published", true) : Promise.resolve({ data: [] }),
+      opts.grade ? d.from("vocab_words").select("unit,word,meaning,position").eq("grade", opts.grade) : Promise.resolve({ data: [] })
     ];
     return Promise.all(jobs).then(function (r) {
       var files = (!r[0].error && r[0].data) || [];
@@ -947,13 +957,17 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
       ((!r[1].error && r[1].data) || []).forEach(function (q) { state.quizzes[q.lesson_id] = true; });
       state.exams = (!r[2].error && r[2].data) || [];
       state.assignments = (!r[3].error && r[3].data) || [];
+      ((!r[4].error && r[4].data) || []).forEach(function (w) {
+        var un = Number(w.unit) || 0;
+        (state.vocab[un] = state.vocab[un] || []).push(w);
+      });
     }).catch(function () {});
   }
 
   function build(opts) {
     style();
     opts = opts || {};
-    var state = { files: {}, quizzes: {}, exams: [], assignments: [] };
+    var state = { files: {}, quizzes: {}, exams: [], assignments: [], vocab: {} };
     var ui = { units: {}, secs: {} };
     var wrap = el("div", "cu-wrap");
     var first = true;
@@ -1020,6 +1034,7 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
       var isNew = opts.isNew || function () { return false; };
       var units = opts.units || [];
       var gotoTab = opts.gotoTab || function () {};
+      var openTool = opts.openTool || function (k, t) { gotoTab(k); };
 
       lessons.sort(function (a, b) { return (a.position || 0) - (b.position || 0); });
       var groups = {}, order = [];
@@ -1123,7 +1138,7 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
             if (a.unit && Number(a.unit) !== u) return;
             if (a.week && Number(a.week) !== wi + 1) return;
             if (!a.unit) return;
-            hw.push(itemRow({ title: a.title, sub: a.due_at ? "التسليم: " + new Date(a.due_at).toLocaleDateString("ar-EG") : "", go: "افتح", onClick: function (ev) { ev.preventDefault(); gotoTab("assign"); } }));
+            hw.push(itemRow({ title: a.title, sub: a.due_at ? "التسليم: " + new Date(a.due_at).toLocaleDateString("ar-EG") : "", go: "افتح", onClick: function (ev) { ev.preventDefault(); openTool("assign", "واجبات ولايف"); } }));
           });
           wk.appendChild(section("u" + u + "w" + wi + "-hw", "📝", "حل الواجب", hw));
 
@@ -1164,7 +1179,7 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
           eRow.href = "#";
           eRow.appendChild(el("b", "", "اختبار نهاية الوحدة " + u));
           eRow.appendChild(el("span", "", unitExams.length === 1 ? "امتحان واحد" : unitExams.length + " امتحانات"));
-          eRow.addEventListener("click", function (ev) { ev.preventDefault(); gotoTab("exams"); });
+          eRow.addEventListener("click", function (ev) { ev.preventDefault(); openTool("exams", "الامتحانات والإجابات"); });
           end.appendChild(eRow);
         } else {
           var eOff = el("div", "cu-end-row off");
@@ -1173,6 +1188,24 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
           end.appendChild(eOff);
         }
         body.appendChild(end);
+
+        // words that belong to this unit
+        var words = (state.vocab[u] || []).slice(0, 12);
+        if (words.length) {
+          body.appendChild(section("u" + u + "-voc", "🔤", "كلمات الوحدة", words.map(function (w) {
+            return itemRow({ title: w.word, sub: w.meaning || "", go: "" });
+          })));
+        }
+
+        // everything that used to live in the tab bar opens from here
+        var tools = [
+          ["exams", "الامتحانات والإجابات"], ["grades", "درجاتي"], ["words", "الكلمات والنصوص"],
+          ["rank", "الترتيب"], ["plan", "خطتي"], ["assign", "واجبات ولايف"],
+          ["groups", "مجموعاتي"], ["ach", "إنجازاتي"], ["more", "المزيد"]
+        ];
+        body.appendChild(section("u" + u + "-more", "⋯", "المزيد داخل الوحدة", tools.map(function (t) {
+          return itemRow({ title: t[1], go: "افتح", onClick: function (ev) { ev.preventDefault(); openTool(t[0], t[1]); } });
+        })));
 
         head.addEventListener("click", function () {
           card.classList.toggle("closed");
@@ -1202,7 +1235,7 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
           var li = document.createElement("li");
           li.appendChild(itemRow({
             title: e.title, sub: (e.duration_minutes ? e.duration_minutes + " دقيقة" : "امتحان") + (e.opens_at ? " · " + new Date(e.opens_at).toLocaleDateString("ar-EG") : ""),
-            go: "افتح", onClick: function (ev) { ev.preventDefault(); gotoTab("exams"); }
+            go: "افتح", onClick: function (ev) { ev.preventDefault(); openTool("exams", "الامتحانات والإجابات"); }
           }));
           eul.appendChild(li);
         });
@@ -1279,6 +1312,55 @@ TABS.forEach(t => {
   const sec = document.createElement('section'); sec.className = 'cpane'; sec.id = 'pane-' + t[0]; sec.setAttribute('role','tabpanel'); sec.hidden = true;
   sec.append(dyn, note); PANES[t[0]] = { sec, dyn, note };
 });
+
+/* Every tool that used to sit in the tab bar now opens from inside a unit.
+   The sheet moves the real pane in (so nothing is rebuilt or duplicated) and
+   puts it back where it came from on close. */
+let cuSheetClose = null;
+function openToolSheet(key, title){
+  const pane = PANES[key];
+  if (!pane) return;
+  if (cuSheetClose) { try { cuSheetClose(); } catch (e) {} }
+  let host = document.getElementById('cu-tool-sheet');
+  if (!host) {
+    host = document.createElement('div');
+    host.id = 'cu-tool-sheet';
+    host.className = 'cu-sheet';
+    host.setAttribute('role','dialog');
+    host.setAttribute('aria-modal','true');
+    document.body.appendChild(host);
+  }
+  const back = { parent: pane.sec.parentNode, next: pane.sec.nextSibling, hidden: pane.sec.hidden };
+  host.textContent = '';
+  const box = document.createElement('div'); box.className = 'cu-sheet-box';
+  const head = document.createElement('div'); head.className = 'cu-sheet-head';
+  const ttl = document.createElement('b'); ttl.textContent = title || '';
+  const x = document.createElement('button'); x.type = 'button'; x.className = 'cu-sheet-x'; x.textContent = 'إغلاق';
+  head.append(ttl, x);
+  const body = document.createElement('div'); body.className = 'cu-sheet-body';
+  box.append(head, body);
+  host.appendChild(box);
+  pane.sec.hidden = false;
+  body.appendChild(pane.sec);
+  host.classList.add('on');
+  function close(){
+    host.classList.remove('on');
+    pane.sec.hidden = back.hidden;
+    if (back.parent && back.parent.isConnected) {
+      if (back.next && back.next.parentNode === back.parent) back.parent.insertBefore(pane.sec, back.next);
+      else back.parent.appendChild(pane.sec);
+    }
+    host.textContent = '';
+    cuSheetClose = null;
+    document.removeEventListener('keydown', onKey);
+  }
+  cuSheetClose = close;
+  function onKey(e){ if (e.key === 'Escape') close(); }
+  x.addEventListener('click', close);
+  host.addEventListener('click', function(e){ if (e.target === host) close(); });
+  document.addEventListener('keydown', onKey);
+  try { x.focus(); } catch (e) {}
+}
 function putIn(key, node){ if (node) PANES[key].sec.insertBefore(node, PANES[key].note); }
 putIn('exams', HUB['student-exams']);
 putIn('plan', HUB['weekly-plan']); putIn('plan', HUB['placement-card']); putIn('plan', HUB['daily-card']);
@@ -2087,6 +2169,7 @@ async function showLessons(courseId){
   const lessonsV2 = !unitsV4 && !!(window.EngLessonsV2 && window.EngLessonsV2.enabled());
   const pairGrid = unitsV4
     ? window.EngCourseUnits.build({ lessons: l.data, doneSet, lockMap, isNew, units: UNIT_NAMES[c.data.grade] || [], grade: c.data.grade, courseId,
+        openTool: openToolSheet,
         gotoTab: function (k) { const i = TABS.findIndex(function (t) { return t[0] === k; }); const b = document.querySelectorAll('.ctab')[i]; if (b) b.click(); } })
     : lessonsV2
       ? window.EngLessonsV2.build({ lessons: l.data, doneSet, lockMap, isNew, units: UNIT_NAMES[c.data.grade] || [] })
@@ -2105,6 +2188,9 @@ async function showLessons(courseId){
     });
   }
   lessonSearch.addEventListener('input',filterLessons); lessonFilter.addEventListener('change',filterLessons);
+  /* With the units view the page is the units list and nothing else: no tab bar,
+     no search/filter row. Everything else opens from inside a unit. */
+  if (unitsV4) lessonTools.hidden = true;
   PANES.lessons.dyn.replaceChildren(accessBanner || '', gatePanel(gate, courseId, c.data.grade, () => showLessons(courseId)) || '', certificateButton(courseId, c.data.title, l.data) || '', lessonTools, pairGrid);
   const placePractice = () => { if (GRADES[c.data.grade] && window.EngPractice && !PANES.lessons.dyn.querySelector('#ux-practice')) PANES.lessons.dyn.prepend(window.EngPractice(c.data.grade)); };
   if (window.EngPractice) placePractice(); else document.addEventListener('DOMContentLoaded', placePractice, {once:true});
@@ -2176,6 +2262,8 @@ async function showLessons(courseId){
     b.addEventListener('click', () => pick(t[0], true));
     btns[t[0]] = b; tabBar.append(b);
   });
+  const unitsOnly = !!(window.EngCourseUnits && window.EngCourseUnits.enabled());
+  if (unitsOnly) tabBar.hidden = true;
   show(
     h('a',{class:'back',href:backToCourses().href},backToCourses().label),
     h('h1',{}, c.data.title),
