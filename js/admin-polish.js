@@ -108,6 +108,7 @@
   add("ft-link-script", "js/for-teachers-link.js");
   add("ab-book-script", "js/accounts-book.js");
   add("cq-script", "js/correction-queue.js");
+  add("asb-script", "js/assistant-board.js");
   add("nc-bell-script", "js/notify-center.js");
   add("ps-store-script", "js/points-store.js");
   if (/course\.html$/.test(location.pathname)) {
