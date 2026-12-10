@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المراجعة النهائية | Englirise</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0e7c86">
+<link rel="preconnect" href="https://muylazfwejossqxfxgis.supabase.co" crossorigin>
+<style>
+  :root{--bg:#f4f8fb;--panel:#fff;--edge:#dbe6ef;--ink:#12212e;--muted:#5b7183;--cyan:#0e7c86;--soft:#e3f4f5}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Cairo","Tajawal",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;line-height:1.8}
+  a{color:var(--cyan);text-decoration:none}
+  header.bar{background:#fff;border-bottom:1px solid var(--edge);position:sticky;top:0;z-index:5}
+  header.bar .in{max-width:900px;margin:0 auto;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 16px}
+  .brand{font-weight:800}.brand span{color:var(--cyan)}
+  .wrap{max-width:900px;margin:0 auto;padding:16px 16px 64px}
+  .card{background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:16px;margin-top:14px}
+  h1{font-size:1.5rem;margin:.1em 0 .3em}
+  h2{font-size:1.1rem;margin:1.2em 0 .3em}
+  .day{border:1px solid var(--edge);border-radius:12px;padding:12px;margin-top:10px}
+  .day h3{margin:0 0 6px;font-size:1rem}
+  .day label{display:flex;gap:8px;align-items:flex-start;font-size:.9rem;margin:4px 0;cursor:pointer}
+  .day input{margin-top:7px}
+  .muted{color:var(--muted);font-size:.85rem}
+  .bad{color:#d9534f;text-decoration:line-through}
+  .good{color:#1a9c6b;font-weight:700}
+  .links{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .links a{background:var(--soft);border:1px solid var(--cyan);color:var(--cyan);border-radius:10px;padding:8px 14px;font-weight:700;font-size:.9rem}
+  ul.tips{padding-inline-start:20px;margin:.3em 0}
+  ul.tips li{margin-bottom:4px}
+  .btn{display:inline-block;background:var(--cyan);color:#fff;border-radius:10px;padding:10px 18px;font-weight:700}
+</style>
+</head>
+<body>
+<header class="bar"><div class="in">
+  <a class="brand" href="course.html">Englirise <span>·</span> المراجعة النهائية</a>
+  <a href="course.html">رجوع للكورس</a>
+</div></header>
+<div class="wrap" id="app"><div class="card"><p class="muted">جاري التحميل…</p></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+(function () {
+  "use strict";
+  var URL = "https://muylazfwejossqxfxgis.supabase.co";
+  var KEY = "sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp";
+  var sb = window.supabase.createClient(URL, KEY);
+  var app = document.getElementById("app");
+  function el(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
+  function store(k) { try { return JSON.parse(localStorage.getItem("rev-" + k) || "[]"); } catch (e) { return []; } }
+  function save(k, v) { try { localStorage.setItem("rev-" + k, JSON.stringify(v)); } catch (e) {} }
+
+  sb.auth.getSession().then(function (s) {
+    if (!s.data || !s.data.session) {
+      app.textContent = "";
+      var c = el("div", "card");
+      c.appendChild(el("h1", null, "المراجعة النهائية"));
+      c.appendChild(el("p", null, "الصفحة دي للطلاب المشتركين. سجّل دخولك الأول."));
+      var a = el("a", "btn", "تسجيل الدخول"); a.href = "index.html"; c.appendChild(a);
+      app.appendChild(c);
+      return;
+    }
+    Promise.all([sb.rpc("my_revision"), sb.rpc("my_mistakes")]).then(function (res) {
+      var plan = (res[0] && res[0].data) || null;
+      var mistakes = ((res[1] && res[1].data) || []).slice(0, 10);
+      app.textContent = "";
+      var head = el("div", "card");
+      head.appendChild(el("h1", null, plan && plan.title ? plan.title : "خطة المراجعة النهائية"));
+      head.appendChild(el("p", "muted", "علّم على كل خطوة تخلصها — التقدم بيتحفظ على جهازك."));
+      var links = el("div", "links");
+      var g = el("a", null, "مرجع الجرامر"); g.href = "grammar.html"; links.appendChild(g);
+      var w = el("a", null, "نماذج الكتابة"); w.href = "writing.html"; links.appendChild(w);
+      head.appendChild(links);
+      app.appendChild(head);
+
+      if (plan && plan.days) {
+        var box = el("div", "card");
+        box.appendChild(el("h2", null, "خطة الأيام"));
+        plan.days.forEach(function (d, di) {
+          var day = el("div", "day");
+          var h = el("h3", null, d.d + " — " + d.title);
+          day.appendChild(h);
+          var done = store("d" + di);
+          (d.tasks || []).forEach(function (t, ti) {
+            var lab = el("label");
+            var cb = el("input"); cb.type = "checkbox"; cb.checked = done.indexOf(ti) >= 0;
+            cb.addEventListener("change", function () {
+              var cur = store("d" + di);
+              if (cb.checked) { if (cur.indexOf(ti) < 0) cur.push(ti); } else { cur = cur.filter(function (x) { return x !== ti; }); }
+              save("d" + di, cur);
+            });
+            lab.appendChild(cb);
+            lab.appendChild(el("span", null, t));
+            day.appendChild(lab);
+          });
+          box.appendChild(day);
+        });
+        app.appendChild(box);
+      }
+
+      if (mistakes.length) {
+        var mb = el("div", "card");
+        mb.appendChild(el("h2", null, "أهم 10 أخطاء تراجعها"));
+        mistakes.forEach(function (m) {
+          var row = el("div");
+          row.style.cssText = "padding:6px 0;border-bottom:1px dashed var(--edge)";
+          row.appendChild(el("div", null, m.wrong_text));
+          row.firstChild.className = "bad";
+          row.appendChild(el("div", null, m.right_text)).className = "good";
+          mb.appendChild(row);
+        });
+        var more = el("a", null, "افتح بنك الأخطاء كامل في صفحة الكورس");
+        more.href = "course.html";
+        more.style.cssText = "display:inline-block;margin-top:8px";
+        mb.appendChild(more);
+        app.appendChild(mb);
+      }
+
+      if (plan && plan.tips && plan.tips.length) {
+        var tb = el("div", "card");
+        tb.appendChild(el("h2", null, "نصايح يوم الامتحان"));
+        var ul = el("ul", "tips");
+        plan.tips.forEach(function (t) { ul.appendChild(el("li", null, t)); });
+        tb.appendChild(ul);
+        app.appendChild(tb);
+      }
+    }, function () {
+      app.textContent = "";
+      var c = el("div", "card");
+      c.appendChild(el("p", null, "مش قادرين نحمّل الخطة دلوقتي. جرّب تحدّث الصفحة."));
+      app.appendChild(c);
+    });
+  });
+})();
+</script>
+</body>
+</html>
