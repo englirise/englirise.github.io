@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>كويز سريع مجاني | Englirise</title>
 <meta name="description" content="ستة أسئلة إنجليزي سريعة من غير تسجيل، تعرف مستواك في دقيقة وتبدأ من المكان الصح.">
+<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="css/styles.css">
@@ -13,24 +14,24 @@
   .qz-wrap{max-width:760px;margin:0 auto;padding:24px 16px 60px}
   .qz-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
   .qz-top a{font-size:.9rem;text-decoration:none;opacity:.85}
-  .qz-card{background:var(--card,#0f1b23);border:1px solid var(--edge,#22323f);border-radius:16px;padding:18px;display:grid;gap:14px}
+  .qz-card{background:var(--panel,#0A1622);border:1px solid var(--edge,#16324A);border-radius:16px;padding:18px;display:grid;gap:14px}
   .qz-q{font-weight:700;font-size:1.05rem;line-height:1.6;margin:0}
   .qz-opts{display:grid;gap:10px}
-  .qz-opt{text-align:right;font:inherit;padding:12px 14px;border-radius:12px;border:1px solid var(--edge,#22323f);background:transparent;color:inherit;cursor:pointer;transition:border-color .15s,background .15s}
-  .qz-opt:hover{border-color:var(--cyan,#3ecfcf)}
+  .qz-opt{text-align:right;font:inherit;padding:12px 14px;border-radius:12px;border:1px solid var(--edge,#16324A);background:transparent;color:inherit;cursor:pointer;transition:border-color .15s,background .15s}
+  .qz-opt:hover{border-color:var(--cyan,#12C8DC)}
   .qz-opt[data-state="right"]{border-color:#2fbf71;background:rgba(47,191,113,.12)}
   .qz-opt[data-state="wrong"]{border-color:#e58b8b;background:rgba(229,139,139,.12)}
   .qz-opt:disabled{cursor:default}
   .qz-fb{margin:0;font-size:.92rem;line-height:1.7;opacity:.95;min-height:1.2em}
   .qz-bar{height:8px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
-  .qz-bar>i{display:block;height:100%;width:0;background:var(--cyan,#3ecfcf);transition:width .25s}
+  .qz-bar>i{display:block;height:100%;width:0;background:var(--cyan,#12C8DC);transition:width .25s}
   .qz-meta{display:flex;justify-content:space-between;font-size:.82rem;opacity:.75}
-  .qz-btn{font:inherit;padding:12px 18px;border-radius:12px;border:1px solid var(--edge,#22323f);background:var(--cyan,#3ecfcf);color:#04202a;font-weight:700;cursor:pointer;justify-self:start;text-decoration:none;display:inline-block}
+  .qz-btn{font:inherit;padding:12px 18px;border-radius:12px;border:1px solid var(--edge,#16324A);background:var(--cyan,#12C8DC);color:var(--onc,#04121C);font-weight:700;cursor:pointer;justify-self:start;text-decoration:none;display:inline-block}
   .qz-btn.ghost{background:transparent;color:inherit;font-weight:600}
   .qz-result{display:grid;gap:12px}
   .qz-score{font-size:1.6rem;font-weight:700;margin:0}
   .qz-list{display:grid;gap:8px;font-size:.9rem;opacity:.95}
-  .qz-list div{padding-top:8px;border-top:1px solid var(--edge,#22323f)}
+  .qz-list div{padding-top:8px;border-top:1px solid var(--edge,#16324A)}
   .qz-cta{display:flex;gap:10px;flex-wrap:wrap}
 </style>
 </head>
