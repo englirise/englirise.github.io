@@ -121,6 +121,9 @@
   add("rv2-script", "js/revision-link.js");
   add("prl-script", "js/pricing-link.js");
   add("stq-script", "js/short-task.js");
+  add("rvq-script", "js/review-queue.js");
+  add("dw-script", "js/daily-word.js");
+  add("aex-script", "js/audio-explain.js");
   add("nc-bell-script", "js/notify-center.js");
   add("ps-store-script", "js/points-store.js");
   if (/course\.html$/.test(location.pathname)) {
