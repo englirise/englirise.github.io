@@ -17,7 +17,7 @@
     return null;
   }
   function codesCard() {
-    var cards = document.querySelectorAll("section.card, .card");
+    var cards = document.querySelectorAll(".my-courses");
     for (var i = 0; i < cards.length; i++) {
       if ((cards[i].textContent || "").indexOf("أكواد تفعيل الكورسات") >= 0) return cards[i];
     }
@@ -74,10 +74,10 @@
   function load() {
     var client = sb(), anchor = codesCard();
     if (!client || !anchor || document.getElementById(ID)) return false;
-    var card = el("section", "card");
+    var card = el("div", "my-courses");
     card.id = ID;
     card.style.cssText = "display:grid;gap:8px;margin:12px 0 0";
-    card.appendChild(el("b", "", "دفتر الحسابات 📒 — " + monthLabel()));
+    card.appendChild(el("h4", "", "دفتر الحسابات 📒 — " + monthLabel()));
     var body = el("div", "ab-body");
     body.appendChild(el("p", "", "بنجهّز أرقام الشهر..."));
     card.appendChild(body);
