@@ -132,10 +132,12 @@
     return box;
   }
 
-  sb.auth.getSession().then(function (s) {
-    isAdmin = !!(s && s.data && s.data.session && window.EnglirisePerm && window.EnglirisePerm.isAdmin && window.EnglirisePerm.isAdmin());
-    return sb.rpc("public_pricing");
-  }).then(function (res) {
+  // هل اللي فاتح الصفحة أدمن؟ بنسأل السيرفر نفسه (مش بنعتمد على سكربت الصلاحيات).
+  var admProbe = sb.rpc("admin_set_plan", { p_slug: "__probe" }).then(function (r) {
+    isAdmin = !!(r && r.data && r.data.ok === true);
+  }).catch(function () {});
+
+  admProbe.then(function () { return sb.rpc("public_pricing"); }).then(function (res) {
     if (res.error) {
       app.textContent = "";
       app.appendChild(el("h1", null, "الأسعار"));
