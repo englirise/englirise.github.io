@@ -90,6 +90,33 @@
     return true;
   }
 
+  /* ---------- points card: the mission bonus is part of the total, shown ---------- */
+  function decoratePoints(client) {
+    client.rpc("my_mission_bonus").then(function (r) {
+      var mb = r && typeof r.data === "number" ? r.data : 0;
+      if (!mb) return;
+      var cards = document.querySelectorAll("div,section");
+      for (var i = 0; i < cards.length; i++) {
+        var c = cards[i];
+        if (c.getAttribute("data-cm-points")) continue;
+        var txt = c.textContent || "";
+        if (txt.indexOf("نقاطك ومستواك") < 0 || txt.length > 400) continue;
+        var ps = c.querySelectorAll("p");
+        for (var j = 0; j < ps.length; j++) {
+          var m = (ps[j].textContent || "").match(/المستوى\s*(\d+)\s*—\s*(\d+)\s*نقطة خبرة/);
+          if (!m) continue;
+          c.setAttribute("data-cm-points", "1");
+          var xp = parseInt(m[2], 10) + mb;
+          ps[j].textContent = ps[j].textContent.replace(m[2], String(xp));
+          var line = el("p", "", "منها " + mb + " من مهمة الصف 🤝");
+          line.style.cssText = "margin:0;font-size:.85rem;opacity:.85";
+          ps[j].parentNode.insertBefore(line, ps[j].nextSibling);
+          return;
+        }
+      }
+    });
+  }
+
   /* ---------- teacher ---------- */
   function teacherCard(client) {
     var anchor = toolsAnchor();
@@ -177,6 +204,7 @@
     busy = true;
     Promise.resolve(isAdmin() ? teacherCard(client) : studentCard(client))
       .then(function () { busy = false; }, function () { busy = false; });
+    if (!isAdmin()) decoratePoints(client);
   }
   mount();
   try {
