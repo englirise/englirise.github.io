@@ -177,6 +177,9 @@
   function mount() {
     var lessonId = currentLesson();
     if (!lessonId) { var old = document.getElementById(CARD); if (old) old.remove(); return; }
+    // درس مقفول: مفيش نسخة مكتوبة تظهر
+    var box = document.getElementById("app");
+    if (box && /لسه مقفول/.test(box.innerText || "")) { var lk = document.getElementById(CARD); if (lk) lk.remove(); return; }
     if (document.getElementById(CARD)) return;
     var client = sb();
     var host = anchor();
