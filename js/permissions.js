@@ -264,12 +264,16 @@
   function load(user) {
     var sb = client();
     if (!sb) return Promise.resolve(state);
+    if (state.pending) return state.pending;
     var id = user && user.id;
     if (!id) {
-      return sb.auth.getUser().then(function (r) {
+      /* One identity lookup per page, shared by every caller. */
+      state.pending = sb.auth.getUser().then(function (r) {
         var u = r && r.data && r.data.user;
+        state.pending = null;
         return u ? load(u) : state;
-      }).catch(function () { return state; });
+      }).catch(function () { state.pending = null; return state; });
+      return state.pending;
     }
     if (state.loadedFor === id && state.ready) return Promise.resolve(state);
     return sb.rpc("my_permissions").then(function (r) {
@@ -296,6 +300,7 @@
     state.grades = [];
     state.loadedFor = null;
     state.ready = false;
+    state.pending = null;
   }
 
   window.EnglirisePerm = {
