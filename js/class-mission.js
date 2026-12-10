@@ -208,9 +208,11 @@
     var client = sb();
     if (!client) return;
     busy = true;
-    Promise.resolve(isAdmin() ? teacherCard(client) : studentCard(client))
-      .then(function () { busy = false; }, function () { busy = false; });
-    if (!isAdmin()) decoratePoints(client);
+    try {
+      Promise.resolve(isAdmin() ? teacherCard(client) : studentCard(client))
+        .then(function () { busy = false; }, function () { busy = false; });
+      if (!isAdmin()) decoratePoints(client);
+    } catch (e) { busy = false; }
   }
   mount();
   /* The tools panel is built after this script runs, so keep checking for a
