@@ -140,7 +140,7 @@
       list.textContent = "";
       return;
     }
-    sb.from("writing_models").select("slug,title,summary:prompt,body,position,prompt,model,marker,tips,kind,words").eq("published", true).order("position").then(function (r) {
+    sb.from("writing_models").select("slug,title,summary:prompt,prompt,model,marker,tips,kind,words,position").eq("published", true).order("position").then(function (r) {
       rows = (r.data || []);
       if (!rows.length) { body.textContent = ""; body.appendChild(el("p", "empty", "المرجع لسه فاضي.")); list.textContent = ""; return; }
       paintList("");
