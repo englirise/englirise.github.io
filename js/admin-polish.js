@@ -104,6 +104,7 @@
   add("ds-saver-script", "js/data-saver.js");
   add("lpdf-script", "js/lesson-pdf.js");
   add("la-card-script", "js/live-attendance-card.js");
+  add("qt-teaser-script", "js/quiz-teaser.js");
   add("nc-bell-script", "js/notify-center.js");
   add("ps-store-script", "js/points-store.js");
   if (/course\.html$/.test(location.pathname)) {
