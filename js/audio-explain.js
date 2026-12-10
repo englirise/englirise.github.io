@@ -116,6 +116,13 @@
     });
   }
 
+  function probeAdmin(client) {
+    return client.rpc("am_i_admin").then(function (r) {
+      if (r && !r.error) return r.data === true;
+      return isAdmin();
+    }).catch(function () { return isAdmin(); });
+  }
+
   function mount() {
     if (document.getElementById(CARD)) return true;
     var app = document.getElementById("app");
@@ -136,7 +143,7 @@
     body.style.cssText = "display:grid;gap:8px";
     card.appendChild(body);
     app.insertBefore(card, app.firstChild);
-    paint(client, card, body, admin);
+    probeAdmin(client).then(function (adm) { paint(client, card, body, adm); });
     return true;
   }
   mount();
