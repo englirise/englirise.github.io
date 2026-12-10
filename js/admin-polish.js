@@ -125,6 +125,7 @@
   add("dw-script", "js/daily-word.js");
   add("aex-script", "js/audio-explain.js");
   add("ppv-script", "js/parent-preview.js");
+  add("dgl-script", "js/diagnostic-link.js");
   add("nc-bell-script", "js/notify-center.js");
   add("ps-store-script", "js/points-store.js");
   if (/course\.html$/.test(location.pathname)) {
