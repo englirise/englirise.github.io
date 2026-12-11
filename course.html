@@ -1451,14 +1451,22 @@ function lsUseData(){
 function lsLoadData(){
   if (lsUseData()) return Promise.resolve();
   if (lsDataReq) return lsDataReq;
-  lsDataReq = new Promise(function (resolve, reject) {
-    const s = document.createElement('script');
-    s.src = 'js/listening-data.js?v=' + LS_DATA_V;
-    s.async = true;
-    s.onload = function () { if (lsUseData()) { resolve(); } else { lsDataReq = null; reject(new Error('bad listening data')); } };
-    s.onerror = function () { lsDataReq = null; reject(new Error('listening data failed')); };
-    document.head.appendChild(s);
-  });
+  function attempt(n){
+    return new Promise(function (resolve, reject) {
+      const s = document.createElement('script');
+      /* محاولة تانية بتتخطى الكاش عشان الطلب اللي اتقطع ميتكررش زي ما هو. */
+      s.src = 'js/listening-data.js?v=' + LS_DATA_V + (n > 1 ? '&r=' + Date.now() : '');
+      s.async = true;
+      s.onload = function () { if (lsUseData()) resolve(); else reject(new Error('bad listening data')); };
+      s.onerror = function () { reject(new Error('listening data failed')); };
+      document.head.appendChild(s);
+    });
+  }
+  /* نت الموبايل بيقطع الطلب مرة واحدة ويرجع: بنجرّب تاني مرة واحدة بعد لحظة،
+     وبعد كده بس بنسيب للطالب زرار «جرّب تاني». */
+  lsDataReq = attempt(1)
+    .catch(function () { return new Promise(function (res) { setTimeout(res, 700); }).then(function () { return attempt(2); }); })
+    .catch(function (e) { lsDataReq = null; throw e; });
   return lsDataReq;
 }
 
