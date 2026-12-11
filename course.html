@@ -1246,7 +1246,7 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
           wk.appendChild(section("u" + u + "w" + wi + "-lec", "🎬", "شرح المحاضرة", wl.map(function (x, i) {
             var locked = lockMap.has(x.id);
             return itemRow({
-              href: "#l-" + x.id, num: i + 1, title: x.title, locked: locked,
+              href: "#l-" + x.id, num: i + 1, title: egCleanTitle(x.title), locked: locked,
               lockText: locked && lockMap.get(x.id) ? lockMap.get(x.id).text : "",
               done: doneSet.has(x.id), isNew: isNew(x),
               sub: (x.has_video === false ? "شرح مكتوب" : "فيديو") + (state.files[x.id] ? " · " + state.files[x.id].length + " ملف" : ""),
@@ -1266,7 +1266,7 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
 
           // 3) الامتحانات والإجابات
           var ex = wl.filter(function (x) { return state.quizzes[x.id]; }).map(function (x) {
-            return itemRow({ href: "#l-" + x.id, title: "تدريب على «" + x.title + "»", sub: "أسئلة على الدرس بتصحيح فوري", go: "ابدأ" });
+            return itemRow({ href: "#l-" + x.id, title: "تدريب على «" + egCleanTitle(x.title) + "»", sub: "أسئلة على الدرس بتصحيح فوري", go: "ابدأ" });
           });
           wk.appendChild(section("u" + u + "w" + wi + "-ex", "📊", "الامتحانات والإجابات", ex));
 
@@ -2826,7 +2826,7 @@ async function showLessons(courseId){
     h('h1',{}, c.data.title),
     h('p',{class:'sub'}, l.data.length ? l.data.length + ' درس' : 'الدروس هتنزل قريب'),
     progressBar(l.data),
-    next ? h('a',{class:'cont-btn',href:'#l-'+next.id}, h('span',{},'كمّل من هنا: ' + next.title), h('span',{},'◀')) : '',
+    next ? h('a',{class:'cont-btn',href:'#l-'+next.id}, h('span',{},'كمّل من هنا: ' + egCleanTitle(next.title)), h('span',{},'◀')) : '',
     tabBar,
     ...TABS.map(t => PANES[t[0]].sec)
   );
@@ -3367,6 +3367,13 @@ async function renderExtraPane(grade){
   mount.replaceChildren(h('h2',{class:'egq-h'},'كويز وتدريب'), h('p',{class:'egq-note'},'اختار الوحدة، وبعدها كويز ٥ دقايق أو تدريب من غير وقت.'), picker, stage);
 }
 
+function egCleanTitle(t){
+  return String(t || '')
+    .replace(/^\s*إنجليزي\s+[^|]*\|\s*/, '')
+    .replace(/إجرائي/g, '')
+    .replace(/^\s*الوحدة\s+\S+\s*\|\s*/, '')
+    .trim();
+}
 function showPublic(){
   const g = new URLSearchParams(location.search).get('grade');
   const login = {href:'index.html#student-hub'};
@@ -3511,6 +3518,7 @@ function firstCachedView(){ const c = readViewCache(); for (const k in c) { if (
 </script>
 </body>
   </html>
+
 
 
 
