@@ -106,7 +106,7 @@
         try {
           c.auth.getSession().then(function (s) {
             if (s && s.data && s.data.session) fire();
-          }, function () {});
+          }, function () { fire(); });
         } catch (e) { fire(); }
       } else {
         fire();
