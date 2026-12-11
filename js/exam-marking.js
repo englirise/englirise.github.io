@@ -102,6 +102,18 @@
 
   var state = { loading: false, done: false, admin: false };
 
+  /* الصف بيتقرا من الكورس المفتوح (#c-<id>) عن طريق نفس القايمة اللي الصفحة
+     حمّلتها أصلاً، فمفيش تخمين ومفيش قراية زيادة. */
+  async function activeGrade() {
+    try {
+      var m = /#c-([0-9a-f-]{8,})/i.exec(location.hash || "");
+      if (!m || !window.__coursesPrefetch) return "";
+      var r = await window.__coursesPrefetch;
+      var c = ((r && r.data) || []).filter(function (x) { return x.id === m[1]; })[0];
+      return (c && c.grade) || "";
+    } catch (e) { return ""; }
+  }
+
   async function checkAdmin() {
     var s = session();
     if (!s) return false;
@@ -268,7 +280,10 @@
       });
       body.appendChild(c);
     });
-    var ex = await api("exams?select=id,title&order=created_at.desc&limit=30");
+    /* امتحانات الصف المفتوح بس. لو معرفناش الصف، بنسيبها زي ما كانت. */
+    var g = await activeGrade();
+    var exQ = "exams?select=id,title&order=created_at.desc&limit=30" + (g ? "&grade=eq." + encodeURIComponent(g) : "");
+    var ex = await api(exQ);
     (ex.data || []).forEach(function (e) {
       if (byExam[e.id]) return;
       addForm(e.id, e.title, body, render);
