@@ -91,6 +91,28 @@
 .tool-box>.card{margin:0 !important}
 .tool-box>.card[hidden]{display:none !important}
 .tool-tabs{margin-top:0}
+.ls-item{display:flex;flex-direction:column;gap:8px;padding:10px 0 2px;border-top:1px solid var(--line)}
+.ls-item:first-child{border-top:0;padding-top:0}
+.ls-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ls-audio{width:100%;height:38px;border-radius:10px;background:transparent}
+.ls-audio[hidden]{display:none}
+.ls-play{align-self:flex-start;font-family:inherit;font-size:.82rem;font-weight:700;padding:9px 16px;border-radius:10px;border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer}
+.ls-play:disabled{opacity:.6;cursor:default}
+.ls-qbtn{align-self:flex-start;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:99px;padding:6px 12px;font-size:.78rem;font-family:inherit;cursor:pointer}
+.ls-qbtn[aria-expanded="true"]{color:var(--accent);border-color:var(--accent)}
+.ls-qbox{display:flex;flex-direction:column;gap:12px;padding:2px 0 4px}
+.ls-qbox[hidden]{display:none}
+.ls-q{display:flex;flex-direction:column;gap:6px}
+.ls-qq{margin:0;font-size:.86rem;line-height:1.5;unicode-bidi:isolate}
+.ls-opts{display:flex;flex-wrap:wrap;gap:6px}
+.ls-opt{font-family:inherit;font-size:.8rem;padding:7px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:inherit;cursor:pointer;text-align:start;unicode-bidi:isolate}
+.ls-opt:disabled{cursor:default;opacity:.7}
+.ls-opt.ok{border-color:#2FBF71;background:rgba(47,191,113,.18);color:#7BE0A8;opacity:1}
+.ls-opt.bad{border-color:#E5544B;background:rgba(229,84,75,.16);color:#FF9A93;opacity:1}
+.ls-ans{margin:0;font-size:.8rem;color:var(--muted)}
+:root[data-theme="light"] .ls-opt{background:#fff}
+:root[data-theme="light"] .ls-opt.ok{background:rgba(47,191,113,.14);color:#1D7A46}
+:root[data-theme="light"] .ls-opt.bad{background:rgba(229,84,75,.12);color:#B3322A}
 :root[data-theme="light"] .ls-card{background:#fff;border-color:#C7DCE7;box-shadow:0 1px 3px rgba(16,40,60,.08)}
 :root[data-theme="light"] .ls-part{border-color:rgba(10,147,166,.45);background:rgba(10,147,166,.07)}
 :root[data-theme="light"] .ls-title small{border-color:#C7DCE7}
@@ -1321,6 +1343,85 @@ TABS.forEach(t => {
 /* قناة المستر على تليجرام: مقاطع استماع قصيرة، كل واحد في بوست. الرابط بيفتح البوست نفسه. */
 const LISTEN = [[6,"at home",1],[8,"at home",2],[10,"My Favorite Photographs",null],[12,"Location",1],[14,"location",2],[16,"Color",1],[18,"color",2],[20,"No Questions",null],[22,"short answer",null],[24,"Telephone Call",2],[26,"What's A Grant?",null],[28,"I'm Busy On Friday",null],[30,"Bless You",null],[32,"I Don't Feel Well",null],[34,"Can You Help Me?",null],[38,"Taking a Cab",null],[40,"I Hate to Get Up",null],[42,"A Hot Day",null],[44,"Phone Out of Order",1],[46,"Phone Out of Order",2],[48,"Getting A Visa",null],[51,"Employing a new member",null],[53,"A Date",1],[55,"What did you do yesterday?",null],[57,"Travelling by Air",null],[60,"At the Customs",null],[63,"A New Baby",null],[65,"Is English Difficult?",null],[67,"Washing His Car",null],[69,"At the Restaurant",null],[71,"When's the Baby Due?",null],[73,"Bus Stop",null],[75,"Gardening",null],[77,"A Lazy Boy",null],[79,"Can I Drive There?",null],[81,"A New Dress",null],[83,"A Picnic",null],[85,"I'm Going Skiing",null],[87,"Traffic Rules",1],[89,"Housework",null],[91,"Oral Exams",null],[93,"Would You Call me?",null],[95,"Can I Let You Know?",null],[97,"On the Phone-A Less Formal Call",null],[99,"A Cup of Coffee",null],[103,"How About a Drink?",null],[106,"I Have a Sore Throat",null],[108,"On Sale",null],[110,"Not a Cloud in the Sky",null],[112,"Cold and Windy",null],[114,"It's Beginning to Snow.",null],[116,"A House at the Shore",null],[118,"A Soccer Game",null],[120,"Not So Young",null],[122,"Is She Single?",null],[124,"To Buy a Birthday Present",null],[126,"Telephone",null],[128,"A Light Eater",null],[130,"A Nice Flat",1],[132,"A Nice Flat",2]];
 
+const LS_AUDIO = 'audio/listening/';
+const LSF = {"6": "at-home-1", "8": "at-home-2", "10": "my-favorite-photographs", "12": "location-1", "14": "location-2", "16": "color-1", "18": "color-2", "20": "no-questions", "22": "short-answer", "24": "telephone-call-2", "26": "whats-a-grant", "28": "im-busy-on-friday", "30": "bless-you", "32": "i-dont-feel-well", "34": "can-you-help-me", "38": "taking-a-cab", "40": "i-hate-to-get-up", "42": "a-hot-day", "44": "phone-out-of-order-1", "46": "phone-out-of-order-2", "48": "getting-a-visa", "51": "employing-a-new-member", "53": "a-date-1", "55": "what-did-you-do-yesterday", "57": "travelling-by-air", "60": "at-the-customs", "63": "a-new-baby", "65": "is-english-difficult", "67": "washing-his-car", "69": "at-the-restaurant", "71": "whens-the-baby-due", "73": "bus-stop", "75": "gardening", "77": "a-lazy-boy", "79": "can-i-drive-there", "81": "a-new-dress", "83": "a-picnic", "85": "im-going-skiing", "87": "traffic-rules-1", "89": "housework", "91": "oral-exams", "93": "would-you-call-me", "95": "can-i-let-you-know", "97": "on-the-phone-a-less-formal-call", "99": "a-cup-of-coffee", "103": "how-about-a-drink", "106": "i-have-a-sore-throat", "108": "on-sale", "110": "not-a-cloud-in-the-sky", "112": "cold-and-windy", "114": "its-beginning-to-snow", "116": "a-house-at-the-shore", "118": "a-soccer-game", "120": "not-so-young", "122": "is-she-single", "124": "to-buy-a-birthday-present", "126": "telephone", "128": "a-light-eater", "130": "a-nice-flat-1", "132": "a-nice-flat-2"};
+const LSQ = {"at-home-1":[["Where is Jane?","In the living room",["In the kitchen","In the garage"]],["What is the dog doing?","Eating",["Sleeping","Playing"]]],"at-home-2":[["What is the speaker doing?","Cooking dinner",["Watching TV","Sleeping"]],["Where is the cat?","In the dining room",["In the kitchen","In the living room"]]],"my-favorite-photographs":[["Who is the woman in the photograph?","The speaker's sister",["The speaker's cousin","The speaker's friend"]],["Which city is she in?","Toronto",["Vancouver","Montreal"]]],"location-1":[["Where is the school?","Between the library and the park",["Next to the bank","Across from the church"]],["Where is the post office?","Across from the movie theater",["Behind the school","Near the gas station"]]],"location-2":[["Which street is the bank on?","Geneva Street",["Maple Street","Saint David Street"]],["What does the man offer to do?","Walk with her and show her",["Draw a map","Call a taxi"]]],"color-1":[["What is the customer looking for?","An umbrella",["A coat","A hat"]],["What color umbrella does the shop offer?","Yellow",["Black","Brown"]]],"color-2":[["Whose umbrella is brown?","The other person's",["The speaker's","Nobody's"]],["What color is the speaker's umbrella?","Yellow",["Brown","Black"]]],"no-questions":[["Is the speaker married?","No, he is single",["Yes, he is married","He does not say"]],["What are the new neighbors like?","Noisy",["Quiet","Friendly"]]],"short-answer":[["Is Bill tall or short?","Short",["Tall","Average"]],["How were the last examinations?","Difficult",["Easy","Long"]]],"telephone-call-2":[["What does Dave want to return?","A book",["A DVD","A coat"]],["What time will Dave come over?","6:00",["7:00","8:00"]]],"whats-a-grant":[["What is a grant?","A gift of money you do not pay back",["Money you pay back","A kind of loan from a bank"]],["Why is the daughter's college expensive?","She needs a loan as well as the grant",["She has no grant","She is studying abroad"]]],"im-busy-on-friday":[["What is the invitation for?","A pop concert",["A movie","A dinner"]],["Why can't the person go?","He is busy on Friday",["He does not like music","He is travelling"]]],"bless-you":[["What is the person doing a lot?","Sneezing",["Coughing","Yawning"]],["What does the cold medicine do?","It makes him sleepy",["It makes him sick","It keeps him awake"]]],"i-dont-feel-well":[["Where is the man going?","To the doctor",["To work","To the pharmacy"]],["What is his problem?","He has a pain in his chest",["He has a fever","He has a headache"]]],"can-you-help-me":[["What is the man's problem?","He can't get into his car",["He lost his wallet","His car won't start"]],["How will the officer open the car?","With a coat hanger",["With a key","With a tool from the car"]]],"taking-a-cab":[["Where does the passenger want to go?","70 Maple Street",["70 Mibble Street","Saint David Street"]],["How long has the passenger been in town?","One week",["One month","One year"]]],"i-hate-to-get-up":[["What time does the first speaker get up?","At 6:00",["At 7:00","At 8:00"]],["What time does the bookstore open?","At 8:30",["At 8:00","At 7:00"]]],"a-hot-day":[["How hot is it?","95 degrees",["85 degrees","75 degrees"]],["What does the heat make them feel?","Lazy",["Energetic","Hungry"]]],"phone-out-of-order-1":[["What is wrong with the phone?","There is a strange noise",["It has no dial tone at all","It is dead"]],["Who should they get in touch with?","The phone company",["The police","A neighbor"]]],"phone-out-of-order-2":[["What must they do about the phone?","Notify the phone company",["Buy a new phone","Fix it themselves"]],["Whose phone do they decide to use?","Mrs. Riley's across the street",["The neighbor next door","The pay phone"]]],"getting-a-visa":[["How long does it take to get a visa?","From one to two months",["Two weeks","Six months"]],["What must you do first?","Fill out an application form",["Pay a fine","Call the embassy"]]],"employing-a-new-member":[["What quality does the woman have plenty of?","Ambition",["Patience","Experience"]],["What do they decide to do?","Give her a try and see",["Reject her","Ask her to come back later"]]],"a-date-1":[["Which night is the date?","Friday",["Saturday","Sunday"]],["Why isn't Sandy in town on Saturday?","She is visiting a friend in Quebec",["She is working","She is sick"]]],"what-did-you-do-yesterday":[["Why is the person tired?","He danced all night at a nightclub",["He worked late","He could not sleep"]],["What time did he leave the nightclub?","About 3:00 a.m.",["About midnight","About 1:00 a.m."]]],"travelling-by-air":[["How many pieces of luggage are allowed?","Two",["Three","One"]],["How much does the extra suitcase cost?","45 dollars",["15 dollars","40 dollars"]]],"at-the-customs":[["How much whiskey does he declare first?","A liter",["Three bottles","Half a liter"]],["What does the officer find in the case?","Three bottles, 400 cigarettes and perfume",["Only cigarettes","Nothing at all"]]],"a-new-baby":[["What did the man just become?","A father",["A grandfather","An uncle"]],["How heavy is the baby?","9 lb 3 oz",["7 lb 3 oz","9 lb 13 oz"]]],"is-english-difficult":[["Why is he going to Canada?","To learn English",["To work","To visit family"]],["Where is the school?","In St. Catharines, Ontario",["In Toronto","In Quebec"]]],"washing-his-car":[["What is Kevin doing?","Washing his car",["Cleaning his room","Fixing his car"]],["What is always dirty?","His room",["His car","His shoes"]]],"at-the-restaurant":[["What does the second person order?","Steak and mashed potatoes",["Chicken and peas","Turkey"]],["Why does he order no vegetables?","He doesn't like vegetables",["He is full","They are out of vegetables"]]],"whens-the-baby-due":[["What are they hoping for?","A girl",["A boy","Twins"]],["When is the baby due?","The beginning of September",["The end of September","December"]]],"bus-stop":[["Where does Jane work?","In a law office",["At a restaurant","In a hospital"]],["What does Jane's husband do?","He is a doctor",["He is a cook","He is a teacher"]]],"gardening":[["Who cuts the grass?","A boy from the neighborhood",["The owner","Nobody"]],["What does the owner do himself?","Trim the bushes and weed the beds",["Cut the grass","Nothing"]]],"a-lazy-boy":[["What is the problem with Harry?","He never studies",["He is rude to teachers","He misses school"]],["What does the parent consider getting?","A tutor",["A new school","A punishment"]]],"can-i-drive-there":[["Where is the person going?","To the dentist",["To the doctor","To work"]],["How long has he had the toothache?","For weeks",["For two days","For a year"]]],"a-new-dress":[["What is in the box?","A new dress",["A pair of shoes","A hat"]],["What is wrong with the other dresses?","They are not this one",["They are old","They are too small"]]],"a-picnic":[["Where do they decide to go?","To the park",["To the beach","To the lake house"]],["What will the first person make?","Sandwiches",["Salad","Cake"]]],"im-going-skiing":[["What is the person going to do?","Go skiing",["Stay home","Shovel the snow"]],["How much snow is there?","Ten inches",["Twelve inches","Two inches"]]],"traffic-rules-1":[["Why can't Sarah park there?","It's a bus stop",["It's a no-parking street","It's a taxi zone"]],["Why does Sarah think she is safe?","The traffic wardens have gone home",["It's a holiday","Nobody parks there"]]],"housework":[["Who usually makes dinner?","The wife",["The husband","Nobody"]],["Which job has the husband never done?","The laundry",["Setting the table","Making the bed"]]],"oral-exams":[["Who did Cindy take the exam with?","Mrs. Lester",["Mr. Scott","Mrs. Riley"]],["What was the first question?","What her name was",["Where she lived","What her hobbies were"]]],"would-you-call-me":[["What time does he want to be called?","6:00 in the morning",["6:00 in the evening","7:00 in the morning"]],["What will the other person be doing?","Sleeping in",["Shopping","Working"]]],"can-i-let-you-know":[["What time is Leonard picking her up?","6:30",["6:00","5:45"]],["Why can't she answer about shopping tomorrow?","She may have to work at the store",["She is going away","She has no money"]]],"on-the-phone-a-less-formal-call":[["Who is calling?","George Martin",["Mr. Scott","Mr. Smith"]],["What does the caller decide to do?","Call back later",["Leave a message","Wait on the line"]]],"a-cup-of-coffee":[["How does the first person take the coffee?","A little milk, no sugar",["Milk and sugar","Black with sugar"]],["Why doesn't he drink coffee at night?","It keeps him awake",["It tastes bad","It gives him a headache"]]],"how-about-a-drink":[["Where do they agree to meet?","The Relax Bar",["The bus stop","The restaurant"]],["What time will they meet?","8:00",["7:00","9:00"]]],"i-have-a-sore-throat":[["What is he taking for his throat?","Hot tea and honey",["Cough drops","Aspirin"]],["Is he going to work today?","No, he is staying home",["Yes, but late","He does not say"]]],"on-sale":[["How much was the coat?","80 dollars",["40 dollars","100 dollars"]],["Where was it bought?","Sears",["The mall","The market"]]],"not-a-cloud-in-the-sky":[["What is the temperature?","70 degrees",["60 degrees","80 degrees"]],["What is the speaker's favorite season?","Fall",["Summer","Winter"]]],"cold-and-windy":[["Why is he going to the post office?","To mail a package",["To buy a coat","To meet a friend"]],["How long will he be?","20 minutes",["10 minutes","An hour"]]],"its-beginning-to-snow":[["Why does he hate snow?","He doesn't like driving in it",["It is ugly","It is too cold for him"]],["How much snow do they expect?","About 12 inches",["About 2 inches","About 20 inches"]]],"a-house-at-the-shore":[["Where are they going on vacation?","To a house on the shore",["To the mountains","To visit family"]],["Why are they going if they don't swim much?","They all bought new swimsuits",["They got a free house","The children want to"]]],"a-soccer-game":[["Who is he playing with?","Some friends from work",["His brother","His classmates"]],["When does the game begin?","9:00",["8:00","10:00"]]],"not-so-young":[["What is happening today?","His son is graduating from high school",["His daughter is getting married","It is his birthday"]],["How long ago did they get married?","25 years",["20 years","30 years"]]],"is-she-single":[["How old is the cousin?","24",["22","26"]],["Is the cousin single?","No, she is married with two children",["Yes, she is single","She is divorced"]]],"to-buy-a-birthday-present":[["Why not a shirt for Jim?","He got him one last year",["Jim doesn't wear shirts","It is too expensive"]],["What does he decide to get instead?","A briefcase",["A watch","A book"]]],"telephone":[["What number did the caller dial?","6855290",["6855291","6855299"]],["What does the person say?","You have the wrong number",["Mary is not home","Call back later"]]],"a-light-eater":[["How does the guest take the coffee?","With sugar, no cream",["With cream, no sugar","Black"]],["Why does he refuse more food?","He is already full",["He doesn't like the food","He is in a hurry"]]],"a-nice-flat-1":[["How many rooms does the flat have?","A living room, kitchen, bedroom and bathroom",["Two bedrooms and a kitchen","A living room and a bedroom only"]],["What do the friends not have?","A bidet",["A fridge","A cooker"]]],"a-nice-flat-2":[["What is in the kitchen?","A cooker, a fridge and cupboards",["A table and chairs","A washing machine"]],["Where are the chairs?","In the living room",["In the kitchen","In the bedroom"]]]};
+function lsQuestions(file, qs){
+  const wrap = document.createElement('div'); wrap.className = 'ls-qs';
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'ls-qbtn';
+  btn.textContent = 'أسئلة الفهم (' + qs.length + ')';
+  btn.setAttribute('aria-expanded', 'false');
+  const box = document.createElement('div'); box.className = 'ls-qbox'; box.hidden = true;
+  qs.forEach(function (q, i) {
+    const item = document.createElement('div'); item.className = 'ls-q';
+    const p = document.createElement('p'); p.className = 'ls-qq'; p.dir = 'ltr';
+    p.textContent = (i + 1) + '. ' + q[0];
+    item.appendChild(p);
+    const opts = document.createElement('div'); opts.className = 'ls-opts';
+    const all = [q[1]].concat(q[2] || []).slice(0, 3);
+    for (let k = all.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); const t = all[k]; all[k] = all[j]; all[j] = t; }
+    all.forEach(function (text) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'ls-opt'; b.dir = 'ltr'; b.textContent = text;
+      b.addEventListener('click', function () {
+        if (item.dataset.done) return;
+        item.dataset.done = '1';
+        Array.prototype.forEach.call(opts.children, function (o) {
+          o.disabled = true;
+          if (o.textContent === q[1]) o.classList.add('ok');
+        });
+        if (text !== q[1]) b.classList.add('bad');
+        const ans = document.createElement('p'); ans.className = 'ls-ans';
+        ans.append('الإجابة: ');
+        const av = document.createElement('span'); av.dir = 'ltr'; av.textContent = q[1]; ans.appendChild(av);
+        item.appendChild(ans);
+      });
+      opts.appendChild(b);
+    });
+    item.appendChild(opts);
+    box.appendChild(item);
+  });
+  btn.addEventListener('click', function () {
+    box.hidden = !box.hidden;
+    btn.setAttribute('aria-expanded', String(!box.hidden));
+  });
+  wrap.append(btn, box);
+  return wrap;
+}
+function lsPlay(file, au, btn){
+  /* الملفات محفوظة في نفس مخزن ملفات الدروس (bucket مقفول)، فالرابط بيتوقّع
+     لحظة التشغيل زي ملفات الدروس بالظبط — ساعة تكفي المقطع كله. */
+  if (au.dataset.ready) { au.play(); return; }
+  btn.disabled = true; const was = btn.textContent; btn.textContent = '…';
+  db.storage.from('lesson-files').createSignedUrl('listening/' + file + '.mp3', 3600).then(function (r) {
+    btn.disabled = false;
+    if (r.error || !r.data || !r.data.signedUrl) { btn.textContent = 'المقطع مش متاح دلوقتي، جرّب تاني'; return; }
+    au.dataset.ready = '1';
+    au.src = r.data.signedUrl;
+    btn.remove();
+    au.hidden = false;
+    au.play().catch(function () {});
+  }).catch(function () { btn.disabled = false; btn.textContent = was; });
+}
+function lsPlayer(series, p){
+  const li = document.createElement('li'); li.className = 'ls-item';
+  const file = LSF[p.id];
+  const head = document.createElement('div'); head.className = 'ls-row';
+  const n = document.createElement('span'); n.className = 'ls-n';
+  n.textContent = (series.parts.length > 1 || p.part) ? ('جزء ' + (p.part || 1)) : 'استمع';
+  head.appendChild(n); li.appendChild(head);
+  if (file) {
+    const au = document.createElement('audio');
+    au.className = 'ls-audio'; au.controls = true; au.preload = 'none'; au.dir = 'ltr'; au.hidden = true;
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'ls-play';
+    btn.textContent = '▶ شغّل المقطع';
+    btn.addEventListener('click', function () { lsPlay(file, au, btn); });
+    li.append(btn, au);
+    if (LSQ[file]) li.appendChild(lsQuestions(file, LSQ[file]));
+  }
+  return li;
+}
 function listeningCards(){
   const series = new Map();
   LISTEN.forEach(function (row) {
@@ -1337,7 +1438,7 @@ function listeningCards(){
 
   const wrap = document.createElement('div'); wrap.className = 'ls-wrap';
   const lead = document.createElement('p'); lead.className = 'ls-lead';
-  lead.textContent = 'مقاطع استماع قصيرة من قناة المستر على تليجرام، مرتبة زي ما اتنشرت. دوس على المقطع تسمعه هناك.';
+  lead.textContent = 'دوس تشغيل وتسمع المقطع هنا على طول، وتحت كل مقطع سؤالين فهم — اختار إجابة وهتظهر لك الصح.';
   wrap.appendChild(lead);
   const grid = document.createElement('div'); grid.className = 'ls-grid';
   list.forEach(function (s) {
@@ -1348,22 +1449,13 @@ function listeningCards(){
     if (s.parts.length > 1) { const c = document.createElement('small'); c.textContent = s.parts.length + ' أجزاء'; h.appendChild(c); }
     card.appendChild(h);
     const ul = document.createElement('ul'); ul.className = 'ls-parts';
-    s.parts.forEach(function (p) {
-      const li = document.createElement('li');
-      const a = document.createElement('a'); a.className = 'ls-part';
-      a.href = 'https://t.me/englirise/' + p.id;
-      a.target = '_blank'; a.rel = 'noopener noreferrer';
-      const n = document.createElement('span'); n.className = 'ls-n';
-      n.textContent = (s.parts.length > 1 || p.part) ? ('جزء ' + (p.part || 1)) : 'استمع';
-      const g = document.createElement('span'); g.className = 'ls-go'; g.textContent = '▶';
-      a.append(n, g); li.appendChild(a); ul.appendChild(li);
-    });
+    s.parts.forEach(function (p) { ul.appendChild(lsPlayer(s, p)); });
     card.appendChild(ul);
     grid.appendChild(card);
   });
   wrap.appendChild(grid);
   const note = document.createElement('p'); note.className = 'ls-note';
-  note.textContent = 'المقاطع على تليجرام، فبتفتح في التطبيق أو المتصفح اللي عندك.';
+  note.textContent = 'المقاطع شغالة جوه المنصة، مفيش داعي تفتح تليجرام.';
   wrap.appendChild(note);
   return wrap;
 }
@@ -2755,7 +2847,13 @@ function firstCachedView(){ const c = readViewCache(); for (const k in c) { if (
 
 (async function init(){
   const { data:{ session } } = await db.auth.getSession();
-  if (!session) return showPublic();
+  if (!session) {
+    /* مهارات اللغة والاستماع محتوى مفتوح: الزائر بيوصلهم من كارت الرئيسية،
+       فبنحترم الرابط بدل ما نرميه على صفحة «اختار صفّك». */
+    const h0 = location.hash.slice(1);
+    if (h0 === 'skills' || h0 === 'listen') { window.addEventListener('hashchange', route); return route(); }
+    return showPublic();
+  }
   // Start the courses query now so it runs alongside the profile/admin lookups
   // instead of after them. showCourses() picks it up.
   try { window.__coursesPrefetch = db.from('courses').select('id,title,description,position,grade').eq('published', true).order('grade').order('position'); } catch (e) {}
