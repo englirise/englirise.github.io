@@ -1843,6 +1843,21 @@ async function showCourses(){
 const SKILLS = [['listening','استماع','🎧','افهم الإنجليزي وهو بيتقال'],['reading','قراءة','📖','نصوص وأسئلة فهم'],['writing','كتابة','✍️','اكتب جُمل وفقرات صح'],['speaking','محادثة','🎤','انطق وتكلم بثقة']];
 async function showSkills(){
   show(h('a',{class:'back',href:backToCourses().href},backToCourses().label), h('h1',{},'مهارات اللغة'), h('p',{class:'sub'},'مسار مستقل عن المنهج. اختار المهارة اللي عايز تقويها.'), skeletonList(2));
+  if (lsGuest) {
+    /* الزائر مالوش صلاحية قراءة جدول الكورسات، فبنبني المهارات من القايمة
+       المدمجة في الصفحة نفسها (SKILLS) من غير أي استعلام، عشان ميشوفش خطأ. */
+    const guestTiles = SKILLS.map(function (s) {
+      const rows = [];
+      if (s[0] === 'listening') {
+        rows.push(h('a',{class:'row',href:'#listen'}, h('span',{}, h('span',{class:'t'},'مقاطع الاستماع من القناة'), h('span',{class:'d'}, LISTEN.length + ' مقطع قصير، مرتبين بالسلسلة'))));
+      }
+      rows.push(h('a',{class:'row',href:'index.html#student-hub'}, h('span',{}, h('span',{class:'t'},'سجّل دخول عشان تشوف دروس ' + s[1]))));
+      return h('div',{class:'sk-tile'},
+        h('div',{class:'sk-head'}, h('span',{class:'sk-ico','aria-hidden':'true'}, s[2]), h('div',{}, h('b',{}, s[1]), h('small',{}, s[3]))),
+        h('div',{class:'course-list'}, rows));
+    });
+    return show(h('a',{class:'back',href:backToCourses().href},backToCourses().label), h('h1',{},'مهارات اللغة'), h('p',{class:'sub'},'مسار مستقل عن المنهج. اختار المهارة اللي عايز تقويها.'), h('div',{class:'sk-grid'}, guestTiles));
+  }
   const r = await db.from('courses').select('id,title,description,position,skill').eq('grade','skills').eq('published',true).order('position');
   if (r.error) return msg('حصلت مشكلة في تحميل المهارات. جرّب تعمل تحديث للصفحة.');
   const by = {}; (r.data || []).forEach(x => { (by[x.skill] = by[x.skill] || []).push(x); });
