@@ -791,3 +791,13 @@ body:has(#pwa-tip.show){padding-bottom:calc(env(safe-area-inset-bottom,0px) + 96
 :root[data-theme="light"] .ag-ctx{background:#E8F4F8;border-color:var(--cyan);color:#0B1A28}
 :root[data-theme="light"] .ag-ctx b{color:#066B79}
 :root[data-theme="light"] .ib{border-color:#B9CFDC;background:#F7FBFD;color:#0B1A28}
+
+/* على الشاشات الضيقة الزرار العايم كان بيقعد فوق زرار «دخول» في بوابة الطالب،
+   وهو الزرار الوحيد اللي الطالب لازم يدوسه. صغّرناه ورفعناه شوية، وسبنا مساحة
+   تحت فورم الدخول، وبينخفي خالص وهو فاتح بوابة الطالب. */
+@media (max-width:600px){
+  #wa-float{width:48px;height:48px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px)}
+  #wa-float svg{width:26px;height:26px}
+  #student-auth{padding-bottom:96px}
+  body:has(#student-hub:target) #wa-float{display:none}
+}
