@@ -87,8 +87,11 @@
 })();
 
 /* Teacher side of the written exam layer: admin-only marking and authoring.
-   Same additive pattern - a separate file, no change to any existing code. */
+   Same additive pattern - a separate file, no change to any existing code.
+   Teacher controls belong inside the grade pages, so this never loads on the
+   public home page (it used to render the marking block under the homepage). */
 (function () {
+  if (!/\/course\.html$/.test(location.pathname)) return;
   if (document.querySelector("script[data-exam-marking]")) return;
   var s = document.createElement("script");
   s.src = "js/exam-marking.js";
