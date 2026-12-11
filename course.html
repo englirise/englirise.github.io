@@ -2742,7 +2742,8 @@ async function showLessons(courseId){
      no search/filter row. Everything else opens from inside a unit. */
   if (unitsV4) lessonTools.hidden = true;
   PANES.lessons.dyn.replaceChildren(accessBanner || '', gatePanel(gate, courseId, c.data.grade, () => showLessons(courseId)) || '', certificateButton(courseId, c.data.title, l.data) || '', lessonTools, pairGrid);
-  const placePractice = () => { if (GRADES[c.data.grade] && window.EngPractice && !PANES.lessons.dyn.querySelector('#ux-practice')) PANES.lessons.dyn.prepend(window.EngPractice(c.data.grade)); };
+  /* تدريب الوحدة بقى في تاب «تدريب وإضافات»، وتاب الوحدات للوحدات بس. */
+  const placePractice = () => { if (GRADES[c.data.grade] && window.EngPractice && PANES.extra && !PANES.extra.dyn.querySelector('#ux-practice')) PANES.extra.dyn.append(window.EngPractice(c.data.grade)); };
   if (window.EngPractice) placePractice(); else document.addEventListener('DOMContentLoaded', placePractice, {once:true});
   PANES.words.dyn.replaceChildren(vocabBox, mistakesBox || '');
   /* ترتيب النقاط: أسماء أولى بس، ومين خبّى اسمه مش بيظهر، ومفيش أسماء كاملة ولا صور.
@@ -3209,14 +3210,13 @@ function pairSummary(d, units){
 const EGQ = { timer:null, running:false };
 function egqClear(){ if (EGQ.timer) { clearInterval(EGQ.timer); EGQ.timer = null; } EGQ.running = false; }
 async function egqLoad(grade){
-  const cs = await db.from('courses').select('id').eq('grade', grade);
-  const ids = ((cs.error ? [] : cs.data) || []).map(c => c.id);
+  const cs = await egqRest('courses?select=id&grade=eq.' + encodeURIComponent(grade));
+  const ids = cs.map(c => c.id);
   if (!ids.length) return [];
-  const ls = await db.from('lessons').select('id,unit,title').in('course_id', ids).eq('published', true);
-  const lessons = (ls.error ? [] : ls.data) || [];
+  const ls = await egqRest('lessons?select=id,unit,title&course_id=in.(' + ids.join(',') + ')&published=is.true');
+  const lessons = ls;
   if (!lessons.length) return [];
-  const q = await db.from('lesson_quiz_questions').select('id,lesson_id,question,options,position').in('lesson_id', lessons.map(l => l.id));
-  const qs = (q.error ? [] : q.data) || [];
+  const qs = await egqRest('lesson_quiz_questions?select=id,lesson_id,question,options,position&lesson_id=in.(' + lessons.map(l => l.id).join(',') + ')');
   const byLesson = {};
   lessons.forEach(l => { byLesson[l.id] = l; });
   const out = [];
@@ -3225,10 +3225,13 @@ async function egqLoad(grade){
 }
 function egqShuffle(a){ const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = r[i]; r[i] = r[j]; r[j] = t; } return r; }
 function egqScore(pool, answers){
-  return db.rpc('eg_quiz_check', { p_questions: pool.map(x => x.id), p_answers: answers }).then(function (r) {
-    if (r.error || !r.data) return null;
-    return r.data;
-  }).catch(function () { return null; });
+  const c = egqCtx();
+  if (!c.url || !c.key) return Promise.resolve(null);
+  return fetch(c.url + '/rest/v1/rpc/eg_quiz_check', {
+    method: 'POST',
+    headers: { apikey: c.key, Authorization: 'Bearer ' + (c.tok || c.key), 'Content-Type': 'application/json' },
+    body: JSON.stringify({ p_questions: pool.map(x => x.id), p_answers: answers })
+  }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
 }
 function egqRunner(mount, pool, timed){
   egqClear();
@@ -3479,6 +3482,7 @@ function firstCachedView(){ const c = readViewCache(); for (const k in c) { if (
 </script>
 </body>
   </html>
+
 
 
 
