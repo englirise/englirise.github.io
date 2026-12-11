@@ -223,7 +223,6 @@
       var isNew = opts.isNew || function () { return false; };
       var units = opts.units || [];
       var gotoTab = opts.gotoTab || function () {};
-      var openTool = opts.openTool || function (k, t) { gotoTab(k); };
 
       lessons.sort(function (a, b) { return (a.position || 0) - (b.position || 0); });
       var groups = {}, order = [];
@@ -327,7 +326,7 @@
             if (a.unit && Number(a.unit) !== u) return;
             if (a.week && Number(a.week) !== wi + 1) return;
             if (!a.unit) return;
-            hw.push(itemRow({ title: a.title, sub: a.due_at ? "التسليم: " + new Date(a.due_at).toLocaleDateString("ar-EG") : "", go: "افتح", onClick: function (ev) { ev.preventDefault(); openTool("assign", "واجبات ولايف"); } }));
+            hw.push(itemRow({ title: a.title, sub: a.due_at ? "التسليم: " + new Date(a.due_at).toLocaleDateString("ar-EG") : "", go: "افتح", onClick: function (ev) { ev.preventDefault(); gotoTab("assign"); } }));
           });
           wk.appendChild(section("u" + u + "w" + wi + "-hw", "📝", "حل الواجب", hw));
 
@@ -368,7 +367,7 @@
           eRow.href = "#";
           eRow.appendChild(el("b", "", "اختبار نهاية الوحدة " + u));
           eRow.appendChild(el("span", "", unitExams.length === 1 ? "امتحان واحد" : unitExams.length + " امتحانات"));
-          eRow.addEventListener("click", function (ev) { ev.preventDefault(); openTool("exams", "الامتحانات والإجابات"); });
+          eRow.addEventListener("click", function (ev) { ev.preventDefault(); gotoTab("exams"); });
           end.appendChild(eRow);
         } else {
           var eOff = el("div", "cu-end-row off");
@@ -385,17 +384,6 @@
             return itemRow({ title: w.word, sub: w.meaning || "", go: "" });
           })));
         }
-
-        // everything that used to live in the tab bar opens from here
-        var tools = [
-          ["exams", "الامتحانات والإجابات"], ["grades", "درجاتي"], ["words", "الكلمات والنصوص"],
-          ["rank", "الترتيب"], ["plan", "خطتي"], ["assign", "واجبات ولايف"],
-          ["groups", "مجموعاتي"], ["ach", "إنجازاتي"], ["more", "المزيد"]
-        ];
-        body.appendChild(section("u" + u + "-more", "⋯", "المزيد داخل الوحدة", tools.map(function (t) {
-          return itemRow({ title: t[1], go: "افتح", onClick: function (ev) { ev.preventDefault(); openTool(t[0], t[1]); } });
-        })));
-
         head.addEventListener("click", function () {
           card.classList.toggle("closed");
           head.setAttribute("aria-expanded", String(!card.classList.contains("closed")));
@@ -424,7 +412,7 @@
           var li = document.createElement("li");
           li.appendChild(itemRow({
             title: e.title, sub: (e.duration_minutes ? e.duration_minutes + " دقيقة" : "امتحان") + (e.opens_at ? " · " + new Date(e.opens_at).toLocaleDateString("ar-EG") : ""),
-            go: "افتح", onClick: function (ev) { ev.preventDefault(); openTool("exams", "الامتحانات والإجابات"); }
+            go: "افتح", onClick: function (ev) { ev.preventDefault(); gotoTab("exams"); }
           }));
           eul.appendChild(li);
         });
