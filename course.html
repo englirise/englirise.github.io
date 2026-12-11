@@ -2825,6 +2825,7 @@ function oneCourseStudent(){
   return !isAdmin && Array.isArray(window.__myCourses) && window.__myCourses.length === 1;
 }
 function backToCourses(){
+  if (!hasSession()) return {href:'index.html', label:'الرئيسية'};
   return oneCourseStudent() ? {href:'index.html', label:'الرئيسية'} : {href:'#', label:'رجوع لكورساتي'};
 }
 
