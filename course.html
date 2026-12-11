@@ -1301,7 +1301,7 @@ const app = document.getElementById('app');
 })();
 const HUB = {};
 ['student-exams','top-board','class-board','weekly-plan','placement-card','daily-card','assign-card','live-card','course-groups-card','ach-card'].forEach(id => { HUB[id] = document.getElementById(id); });
-const TABS = [['lessons','الوحدات'],['listen','الاستماع'],['exams','الامتحانات والإجابات'],['grades','درجاتي'],['words','الكلمات والنصوص'],['rank','الترتيب'],['plan','خطتي'],['assign','واجبات ولايف'],['groups','مجموعاتي'],['ach','إنجازاتي'],['more','المزيد']];
+const TABS = [['lessons','الوحدات'],['exams','الامتحانات والإجابات'],['grades','درجاتي'],['words','الكلمات والنصوص'],['rank','الترتيب'],['plan','خطتي'],['assign','واجبات ولايف'],['groups','مجموعاتي'],['ach','إنجازاتي'],['more','المزيد']];
 const PANES = {};
 TABS.forEach(t => {
   const note = document.createElement('p'); note.className = 'pane-empty'; note.hidden = true; note.textContent = 'مفيش حاجة هنا لسه.';
@@ -1313,10 +1313,7 @@ TABS.forEach(t => {
 /* قناة المستر على تليجرام: مقاطع استماع قصيرة، كل واحد في بوست. الرابط بيفتح البوست نفسه. */
 const LISTEN = [[6,"at home",1],[8,"at home",2],[10,"My Favorite Photographs",null],[12,"Location",1],[14,"location",2],[16,"Color",1],[18,"color",2],[20,"No Questions",null],[22,"short answer",null],[24,"Telephone Call",2],[26,"What's A Grant?",null],[28,"I'm Busy On Friday",null],[30,"Bless You",null],[32,"I Don't Feel Well",null],[34,"Can You Help Me?",null],[38,"Taking a Cab",null],[40,"I Hate to Get Up",null],[42,"A Hot Day",null],[44,"Phone Out of Order",1],[46,"Phone Out of Order",2],[48,"Getting A Visa",null],[51,"Employing a new member",null],[53,"A Date",1],[55,"What did you do yesterday?",null],[57,"Travelling by Air",null],[60,"At the Customs",null],[63,"A New Baby",null],[65,"Is English Difficult?",null],[67,"Washing His Car",null],[69,"At the Restaurant",null],[71,"When's the Baby Due?",null],[73,"Bus Stop",null],[75,"Gardening",null],[77,"A Lazy Boy",null],[79,"Can I Drive There?",null],[81,"A New Dress",null],[83,"A Picnic",null],[85,"I'm Going Skiing",null],[87,"Traffic Rules",1],[89,"Housework",null],[91,"Oral Exams",null],[93,"Would You Call me?",null],[95,"Can I Let You Know?",null],[97,"On the Phone-A Less Formal Call",null],[99,"A Cup of Coffee",null],[103,"How About a Drink?",null],[106,"I Have a Sore Throat",null],[108,"On Sale",null],[110,"Not a Cloud in the Sky",null],[112,"Cold and Windy",null],[114,"It's Beginning to Snow.",null],[116,"A House at the Shore",null],[118,"A Soccer Game",null],[120,"Not So Young",null],[122,"Is She Single?",null],[124,"To Buy a Birthday Present",null],[126,"Telephone",null],[128,"A Light Eater",null],[130,"A Nice Flat",1],[132,"A Nice Flat",2]];
 
-function renderListening(){
-  const host = PANES.listen && PANES.listen.dyn;
-  if (!host || host.dataset.ready) return;
-  host.dataset.ready = '1';
+function listeningCards(){
   const series = new Map();
   LISTEN.forEach(function (row) {
     const title = row[1], part = row[2];
@@ -1360,9 +1357,18 @@ function renderListening(){
   const note = document.createElement('p'); note.className = 'ls-note';
   note.textContent = 'المقاطع على تليجرام، فبتفتح في التطبيق أو المتصفح اللي عندك.';
   wrap.appendChild(note);
-  host.replaceChildren(wrap);
+  return wrap;
 }
-renderListening();
+
+/* مهارات اللغة ← استماع: مقاطع القناة بتظهر جوه صفحة المهارة نفسها. */
+function showListening(){
+  show(
+    h('a',{class:'back',href:'#skills'},'مهارات اللغة'),
+    h('h1',{},'الاستماع'),
+    h('p',{class:'sub'},'60 مقطع قصير، من الأسهل للأصعب زي ما اتنشروا.'),
+    listeningCards()
+  );
+}
 
 
 function putIn(key, node){ if (node) PANES[key].sec.insertBefore(node, PANES[key].note); }
@@ -1647,9 +1653,13 @@ async function showSkills(){
   const by = {}; (r.data || []).forEach(x => { (by[x.skill] = by[x.skill] || []).push(x); });
   const tiles = SKILLS.map(s => {
     const list = by[s[0]] || [];
+    const rows = list.map(x => h('a',{class:'row',href:'#c-'+x.id}, h('span',{}, h('span',{class:'t'}, x.title), x.description ? h('span',{class:'d'}, x.description) : '')));
+    if (s[0] === 'listening') {
+      rows.unshift(h('a',{class:'row',href:'#listen'}, h('span',{}, h('span',{class:'t'},'مقاطع الاستماع من القناة'), h('span',{class:'d'}, LISTEN.length + ' مقطع قصير، مرتبين بالسلسلة'))));
+    }
     return h('div',{class:'sk-tile'},
       h('div',{class:'sk-head'}, h('span',{class:'sk-ico','aria-hidden':'true'}, s[2]), h('div',{}, h('b',{}, s[1]), h('small',{}, s[3]))),
-      list.length ? h('div',{class:'course-list'}, list.map(x => h('a',{class:'row',href:'#c-'+x.id}, h('span',{}, h('span',{class:'t'}, x.title), x.description ? h('span',{class:'d'}, x.description) : ''))))
+      rows.length ? h('div',{class:'course-list'}, rows)
                   : h('p',{class:'pane-empty'}, 'الدروس هتنزل قريب.'));
   });
   show(h('a',{class:'back',href:backToCourses().href},backToCourses().label), h('h1',{},'مهارات اللغة'), h('p',{class:'sub'},'مسار مستقل عن المنهج. اختار المهارة اللي عايز تقويها.'), h('div',{class:'sk-grid'}, tiles));
@@ -2613,6 +2623,7 @@ function route(){
   if (hash.startsWith('c-')) return showLessons(hash.slice(2));
   if (hash.startsWith('l-')) return showLesson(hash.slice(2));
   if (hash === 'skills') return showSkills();
+  if (hash === 'listen') return showListening();
   return showCourses();
 }
 
