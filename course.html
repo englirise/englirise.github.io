@@ -3274,7 +3274,7 @@ function firstCachedView(){ const c = readViewCache(); for (const k in c) { if (
 </script>
 
 <script>
-/* polish 2026-12-05: never leave the page on a silent spinner */
+/* polish 2026-12-05: never leave the page on a silent spinner; 2026-12-11: warn calmly instead of wiping the page */
 (function(){
   var app = document.getElementById('app');
   function pill(on){
@@ -3293,21 +3293,30 @@ function firstCachedView(){ const c = readViewCache(); for (const k in c) { if (
     setTimeout(function(){ if (!settled) pill(false); }, 15000);
   });
   var t0 = Date.now();
+  var note = null;
+  function clearNote(){
+    if (note && note.parentNode) note.parentNode.removeChild(note);
+    note = null;
+  }
   var iv = setInterval(function(){
     var a = document.getElementById('app');
     if (!a) return;
     var t = (a.textContent || '').trim();
-    if (t && t.indexOf('جاري التحميل') < 0) return;
-    if (Date.now() - t0 < 12000) return;
-    clearInterval(iv);
-    a.textContent = '';
-    var p = document.createElement('p');
-    p.className = 'empty';
-    p.textContent = 'التحميل واخد وقت أطول من المعتاد. اتأكد من النت وجرّب تاني.';
+    if (t && t.indexOf('جاري التحميل') < 0) { clearNote(); clearInterval(iv); return; }
+    if (Date.now() - t0 < 30000) return;
+    if (note) return;
+    note = document.createElement('div');
+    note.id = 'slow-load-note';
+    note.setAttribute('role','status');
+    note.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:9px 14px;font-size:.9rem;line-height:1.7;background:var(--surface,#0C1826);color:var(--text,#F2F7FB);border-bottom:1px solid var(--line,#16324A);';
+    var p = document.createElement('span');
+    p.textContent = 'التحميل بياخد وقت أطول من المعتاد، استنى شوية';
     var b = document.createElement('button');
-    b.type = 'button'; b.className = 'ctab'; b.textContent = 'جرّب تاني';
+    b.type = 'button'; b.textContent = 'جرّب تاني';
+    b.style.cssText = 'font:inherit;font-size:.85rem;padding:3px 12px;border-radius:99px;border:1px solid var(--line,#16324A);background:var(--bg,#050C14);color:var(--accent,#12C8DC);cursor:pointer;';
     b.addEventListener('click', function(){ location.reload(); });
-    a.appendChild(p); a.appendChild(b);
+    note.appendChild(p); note.appendChild(b);
+    document.body.insertBefore(note, document.body.firstChild);
   }, 1500);
 })();
 </script>
