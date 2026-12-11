@@ -354,6 +354,29 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
 @keyframes skelPulse{0%{background-position:0 0}100%{background-position:-200% 0}}
 .courses-extra:empty{display:none}
 .ctabs{box-shadow:0 10px 18px -12px rgba(0,0,0,.9)}
+.egq{margin:6px 0 16px}
+.egq-h{margin:0 0 6px;font-size:1.1rem}
+.egq-note{color:var(--muted);font-size:.88rem;margin:0 0 10px}
+.egq-units{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.egq-unit{font:inherit;font-size:.84rem;padding:8px 12px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;min-height:40px}
+.egq-unit.on{background:var(--accent);border-color:var(--accent);color:#06202B;font-weight:700}
+.egq-actions{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+.egq-start{flex:1 1 160px;font:inherit;font-weight:700;padding:13px 14px;border-radius:12px;border:0;background:var(--accent);color:#06202B;cursor:pointer;min-height:46px}
+.egq-start.alt{background:var(--surface);color:var(--text);border:1px solid var(--line)}
+.egq-head{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.86rem;color:var(--muted);margin:0 0 8px}
+.egq-head b{color:#5EE0F5;font-size:1rem}
+.egq-n{font-size:.8rem;color:var(--muted);margin:0 0 6px}
+.egq-q{font-size:.98rem;margin:0 0 10px;line-height:1.6}
+.egq-opt{display:block;width:100%;text-align:start;font:inherit;padding:12px 14px;margin:0 0 8px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);cursor:pointer;min-height:46px}
+.egq-opt.sel{border-color:#5EE0F5;background:rgba(34,184,207,.14)}
+.egq-nav{display:flex;gap:8px;margin:6px 0 0}
+.egq-btn{flex:1 1 auto;font:inherit;padding:11px 12px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;min-height:44px}
+.egq-btn.go{background:var(--accent);border-color:var(--accent);color:#06202B;font-weight:700}
+.egq-rev{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:11px;border:1px solid var(--line);margin:0 0 8px;font-size:.88rem}
+.egq-rev.ok{border-color:rgba(52,199,89,.45)}
+.egq-rev.bad{border-color:rgba(255,95,95,.45)}
+.egq-rev small{color:var(--muted)}
+
 .prog,.cont-btn,.pair-cards{scroll-margin-top:64px}
 #app .btn{background:var(--accent);color:#08131d;border-radius:10px;transform:none;padding:10px 20px;font-weight:700;box-shadow:none;text-align:center}
 #app .btn>span{transform:none}
@@ -1391,7 +1414,7 @@ const app = document.getElementById('app');
 })();
 const HUB = {};
 ['student-exams','top-board','class-board','weekly-plan','placement-card','daily-card','assign-card','live-card','course-groups-card','ach-card'].forEach(id => { HUB[id] = document.getElementById(id); });
-const TABS = [['lessons','الوحدات'],['tools','أدواتي'],['exams','الامتحانات والإجابات'],['grades','درجاتي'],['words','الكلمات والنصوص'],['rank','الترتيب'],['plan','خطتي'],['assign','واجبات ولايف'],['groups','مجموعاتي'],['ach','إنجازاتي'],['more','المزيد']];
+const TABS = [['lessons','الوحدات'],['extra','تدريب وإضافات'],['tools','أدواتي'],['exams','الامتحانات والإجابات'],['grades','درجاتي'],['words','الكلمات والنصوص'],['rank','الترتيب'],['plan','خطتي'],['assign','واجبات ولايف'],['groups','مجموعاتي'],['ach','إنجازاتي'],['more','المزيد']];
 const PANES = {};
 TABS.forEach(t => {
   const note = document.createElement('p'); note.className = 'pane-empty'; note.hidden = true; note.textContent = 'مفيش حاجة هنا لسه.';
@@ -1882,7 +1905,7 @@ function routeWidgets(){
       const title = ((head && head.textContent) || w.textContent || '').trim().slice(0, 60);
       let key = 'more';
       for (const r of ROUTES) { if (r[1].some(s => title.includes(s))) { key = r[0]; break; } }
-      if (key === 'lessons') { PANES.lessons.sec.insertBefore(w, PANES.lessons.note); } else putIn(key, w);
+      if (key === 'lessons') { putIn('extra', w); } else putIn(key, w);
     });
   });
   TABS.forEach(t => { const p = PANES[t[0]]; p.note.hidden = [...p.sec.children].some(e => e !== p.note && !e.hidden && e.offsetHeight > 0); });
@@ -2805,6 +2828,7 @@ async function showLessons(courseId){
     try { const s = sessionStorage.getItem('ctab'); if (s && btns[s]) k = s; } catch (e) {}
   }
   pick(k);
+  try { renderExtraPane(c.data.grade); } catch (e) {}
   loadMyGrades();
   renderVocab(c.data.grade, vocabBox).then(() => { if (vocabBox.childNodes.length) vocabBox.hidden = false; });
 }
@@ -3178,6 +3202,139 @@ function pairSummary(d, units){
   if (!parts.length) return 'الدروس لسه بتترفع في الصف ده';
   return parts.map(x => x.n + ' دروس في الوحدة ' + x.u).join(' · ');
 }
+/* ===== تاب «تدريب وإضافات»: كويز 5 دقايق + تدريب على الوحدة =====
+   الأسئلة بتيجي من تدريبات الدروس نفسها (lesson_quiz_questions). التصحيح محتاج
+   دالة على السيرفر ترجّع الإجابة الصح، فلو الدالة مش موجودة بنقول للطالب كده
+   بدل ما نخمّن. مفيش جدول جديد ولا صلاحية جديدة هنا. */
+const EGQ = { timer:null, running:false };
+function egqClear(){ if (EGQ.timer) { clearInterval(EGQ.timer); EGQ.timer = null; } EGQ.running = false; }
+async function egqLoad(grade){
+  const cs = await db.from('courses').select('id').eq('grade', grade);
+  const ids = ((cs.error ? [] : cs.data) || []).map(c => c.id);
+  if (!ids.length) return [];
+  const ls = await db.from('lessons').select('id,unit,title').in('course_id', ids).eq('published', true);
+  const lessons = (ls.error ? [] : ls.data) || [];
+  if (!lessons.length) return [];
+  const q = await db.from('lesson_quiz_questions').select('id,lesson_id,question,options,position').in('lesson_id', lessons.map(l => l.id));
+  const qs = (q.error ? [] : q.data) || [];
+  const byLesson = {};
+  lessons.forEach(l => { byLesson[l.id] = l; });
+  const out = [];
+  qs.forEach(x => { const l = byLesson[x.lesson_id]; if (l && l.unit) out.push({ id:x.id, unit:l.unit, lesson:l.title, q:x.question, options:x.options || [] }); });
+  return out;
+}
+function egqShuffle(a){ const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = r[i]; r[i] = r[j]; r[j] = t; } return r; }
+function egqScore(pool, answers){
+  return db.rpc('eg_quiz_check', { p_questions: pool.map(x => x.id), p_answers: answers }).then(function (r) {
+    if (r.error || !r.data) return null;
+    return r.data;
+  }).catch(function () { return null; });
+}
+function egqRunner(mount, pool, timed){
+  egqClear();
+  const qs = egqShuffle(pool).slice(0, timed ? 5 : 10);
+  const answers = {};
+  let i = 0;
+  const head = h('div',{class:'egq-head'});
+  const body = h('div',{class:'egq-body'});
+  const out = h('p',{class:'result',role:'status'});
+  const left = h('b',{}, timed ? '5:00' : 'تدريب');
+  head.append(h('span',{}, timed ? 'كويز 5 دقايق' : 'تدريب من غير وقت'), left);
+  function paintQ(){
+    body.replaceChildren();
+    const it = qs[i];
+    body.append(h('p',{class:'egq-n'}, 'سؤال ' + (i + 1) + ' من ' + qs.length));
+    body.append(h('p',{class:'egq-q'}, it.q));
+    it.options.forEach(function (opt, oi) {
+      const b = h('button',{class:'egq-opt',type:'button'}, String(opt));
+      if (answers[it.id] === oi) b.classList.add('sel');
+      b.addEventListener('click', function () {
+        answers[it.id] = oi;
+        body.querySelectorAll('.egq-opt').forEach(function (x) { x.classList.remove('sel'); });
+        b.classList.add('sel');
+        if (i < qs.length - 1) { i++; paintQ(); }
+      });
+      body.append(b);
+    });
+    const nav = h('div',{class:'egq-nav'});
+    if (i > 0) { const p = h('button',{class:'egq-btn',type:'button'},'السابق'); p.addEventListener('click', function(){ i--; paintQ(); }); nav.append(p); }
+    if (i < qs.length - 1) { const n = h('button',{class:'egq-btn',type:'button'},'التالي'); n.addEventListener('click', function(){ i++; paintQ(); }); nav.append(n); }
+    const go = h('button',{class:'egq-btn go',type:'button'}, timed ? 'سلّم' : 'خلاص');
+    go.addEventListener('click', function () {
+      egqClear();
+      const unanswered = qs.filter(function (x) { return answers[x.id] === undefined; }).length;
+      if (unanswered) { out.textContent = 'فاضل ' + unanswered + ' سؤال من غير إجابة.'; return; }
+      out.textContent = 'بنصحح…';
+      egqScore(qs, answers).then(function (res) {
+        if (!res) { out.textContent = 'التصحيح الذاتي لسه مش متاح على السيرفر، فمش هنقدر نقولك نتيجتك هنا. إجاباتك مش محفوظة.'; return; }
+        const rows = (res.rows || res || []);
+        let right = 0;
+        rows.forEach(function (r) { if (r && r.chosen === r.correct_index) right++; });
+        out.textContent = 'نتيجتك: ' + right + ' من ' + qs.length;
+        body.replaceChildren();
+        qs.forEach(function (it, k) {
+          const r = rows.find ? rows.find(function (x) { return x.question_id === it.id; }) : null;
+          const ok = r && r.chosen === r.correct_index;
+          body.append(h('div',{class:'egq-rev ' + (ok ? 'ok' : 'bad')},
+            h('b',{}, (k + 1) + '. ' + (ok ? 'صح' : 'غلط')),
+            h('span',{}, it.q),
+            r ? h('small',{}, 'الصح: ' + String(it.options[r.correct_index])) : ''));
+        });
+      });
+    });
+    nav.append(go);
+    body.append(nav);
+  }
+  if (timed) {
+    let t = 300;
+    EGQ.running = true;
+    EGQ.timer = setInterval(function () {
+      t--;
+      const m = Math.floor(t / 60), sec = t % 60;
+      left.textContent = m + ':' + (sec < 10 ? '0' + sec : sec);
+      if (t <= 0) { egqClear(); const go = body.querySelector('.egq-btn.go'); if (go) go.click(); }
+    }, 1000);
+  }
+  paintQ();
+  mount.replaceChildren(head, body, out);
+}
+async function renderExtraPane(grade){
+  const pane = PANES.extra;
+  if (!pane || !pane.dyn) return;
+  const mount = h('div',{class:'egq'});
+  pane.dyn.insertBefore(mount, pane.dyn.firstChild || null);
+  mount.append(h('p',{class:'egq-note'},'بنجهّز الأسئلة…'));
+  const pool = await egqLoad(grade);
+  if (!pool.length) {
+    mount.replaceChildren(h('p',{class:'egq-note'},'لسه مفيش أسئلة على الصف ده. أول ما تتنزّل هتلاقيها هنا.'));
+    return;
+  }
+  const units = [...new Set(pool.map(x => x.unit))].sort((a, b) => a - b);
+  let unit = units[0];
+  const picker = h('div',{class:'egq-units'});
+  const stage = h('div',{});
+  const info = h('p',{class:'egq-note'});
+  function paintUnits(){
+    picker.replaceChildren();
+    units.forEach(function (u) {
+      const n = pool.filter(function (x) { return x.unit === u; }).length;
+      const b = h('button',{class:'egq-unit' + (u === unit ? ' on' : ''),type:'button'}, 'الوحدة ' + u + ' · ' + n + ' سؤال');
+      b.addEventListener('click', function () { unit = u; paintUnits(); });
+      picker.append(b);
+    });
+    const sub = pool.filter(function (x) { return x.unit === unit; });
+    info.textContent = sub.length + ' سؤال على الوحدة ' + unit + ' من تدريبات دروسها.';
+    stage.replaceChildren();
+    const b1 = h('button',{class:'egq-start',type:'button'},'ابدأ كويز 5 دقايق');
+    b1.addEventListener('click', function () { egqRunner(stage, sub, true); });
+    const b2 = h('button',{class:'egq-start alt',type:'button'},'تدريب من غير وقت');
+    b2.addEventListener('click', function () { egqRunner(stage, sub, false); });
+    stage.append(h('div',{class:'egq-actions'}, b1, b2), info);
+  }
+  paintUnits();
+  mount.replaceChildren(h('h2',{class:'egq-h'},'كويز وتدريب'), h('p',{class:'egq-note'},'اختار الوحدة، وبعدها كويز ٥ دقايق أو تدريب من غير وقت.'), picker, stage);
+}
+
 function showPublic(){
   const g = new URLSearchParams(location.search).get('grade');
   const login = {href:'index.html#student-hub'};
@@ -3322,5 +3479,6 @@ function firstCachedView(){ const c = readViewCache(); for (const k in c) { if (
 </script>
 </body>
   </html>
+
 
 
