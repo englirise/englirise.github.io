@@ -3209,6 +3209,26 @@ function pairSummary(d, units){
    بدل ما نخمّن. مفيش جدول جديد ولا صلاحية جديدة هنا. */
 const EGQ = { timer:null, running:false };
 function egqClear(){ if (EGQ.timer) { clearInterval(EGQ.timer); EGQ.timer = null; } EGQ.running = false; }
+function egqCtx(){
+  let url = '', key = '', tok = '';
+  try { url = db.supabaseUrl || ''; key = db.supabaseKey || ''; } catch (e) {}
+  try {
+    for (const k of Object.keys(localStorage)) {
+      if (k.indexOf('-auth-token') >= 0) { const v = JSON.parse(localStorage.getItem(k) || 'null'); if (v && v.access_token) tok = v.access_token; break; }
+    }
+  } catch (e) {}
+  return { url: url, key: key, tok: tok };
+}
+async function egqRest(path){
+  const c = egqCtx();
+  if (!c.url || !c.key) return [];
+  try {
+    const r = await fetch(c.url + '/rest/v1/' + path, { headers: { apikey: c.key, Authorization: 'Bearer ' + (c.tok || c.key) } });
+    if (!r.ok) return [];
+    const j = await r.json();
+    return Array.isArray(j) ? j : [];
+  } catch (e) { return []; }
+}
 async function egqLoad(grade){
   const cs = await egqRest('courses?select=id&grade=eq.' + encodeURIComponent(grade));
   const ids = cs.map(c => c.id);
@@ -3307,7 +3327,8 @@ async function renderExtraPane(grade){
   const mount = h('div',{class:'egq'});
   pane.dyn.insertBefore(mount, pane.dyn.firstChild || null);
   mount.append(h('p',{class:'egq-note'},'بنجهّز الأسئلة…'));
-  const pool = await egqLoad(grade);
+  let pool = [];
+  try { pool = await egqLoad(grade); } catch (e) { mount.replaceChildren(h('p',{class:'egq-note'},'مش قادرين نحمّل الأسئلة دلوقتي. جرّب تحديث الصفحة.')); return; }
   if (!pool.length) {
     mount.replaceChildren(h('p',{class:'egq-note'},'لسه مفيش أسئلة على الصف ده. أول ما تتنزّل هتلاقيها هنا.'));
     return;
@@ -3482,6 +3503,7 @@ function firstCachedView(){ const c = readViewCache(); for (const k in c) { if (
 </script>
 </body>
   </html>
+
 
 
 
