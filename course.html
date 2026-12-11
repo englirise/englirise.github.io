@@ -149,6 +149,7 @@
 :root[data-theme="light"] .ls-mbtn.ok{background:rgba(47,191,113,.14);color:#1D7A46;border-color:#2FBF71}
 :root[data-theme="light"] .ls-mbtn.bad{background:rgba(229,84,75,.12);color:#B3322A;border-color:#E5544B}
 
+
 :root[data-theme="light"] .ls-opt{background:#fff}
 :root[data-theme="light"] .ls-opt.ok{background:rgba(47,191,113,.14);color:#1D7A46}
 :root[data-theme="light"] .ls-opt.bad{background:rgba(229,84,75,.12);color:#B3322A}
@@ -1438,7 +1439,14 @@ const LSLESS = {
 "phone-out-of-order-2": {level:"A2", m:"fV1dItiq2YLYpNmFINmE2K0g2K3Yp9ix2KrZgtinIiAsIi5lbm9ocCByZWggZXN1IHN1IHRlbCBkJ2VocyBlcnVzIG0nSSJbICxdItip2YPYsdi02YTYpyDYutmK2YTYqNiqINix2KfYsdmCIiAsIi55bmFwbW9jIGVub2hwIGVodCB5Zml0b24gcmV0dGViIGQnZVciWyAsXSLYqNmK2LHYutmE2Kcg2KrZiNi12YTYpyDZgdi12YgiICwiLmVub3QgbGFpZCBhIGVraWwgZG51b3MgdCduc2VvZCB0SSJbWyA6Im1zIiAsXV0i2YTYqNin2YLZhdmE2Kcg2LnYsdin2LTZhNinINmK2YEiICwidGVlcnRzIGVodCBzc29yY2EiWyAsXSLYr9itINmG2YUg2YHZiNix2LnZhSDYqNmE2LfYqiIgLCJlbm9lbW9zIGZvIHJ1b3ZhZiBhIGtzYSJbICxdItmG2YUg2YnZg9i02KrZiiIgLCJ0dW9iYSBuaWFscG1vYyJbICxdItix2KfYrCIgLCJydW9iaGdpZW4iWyAsXSLYutmR2YTYqNmKIiAsInlmaXRvbiJbICxdIti32K7ZhNinINip2YXYutmGIiAsImVub3QgbGFpZCJbICxdIillZ25hcnRzINmJ2YbYudmFINiz2YHZhigg2KjZitix2LoiICwicmFpbHVjZXAiW1sgOiJ2Ins=", g:{q:"الاتنين قرروا يعملوا إيه؟", a:"يستلفوا تليفون من جارتهم", d:["يشتروا تليفون جديد", "يستنوا لحد بكرة"]}, q:[["What does the noise not sound like?", "A dial tone", ["A busy signal", "A voice"]], ["What do they decide they must do?", "Notify the phone company", ["Fix the phone themselves", "Wait until tomorrow"]], ["Why don't they want to ask the neighbour next door?", "He is always complaining about people", ["He is not at home", "He has no phone"]], ["Whose phone do they decide to use?", "Mrs. Riley's, across the street", ["The neighbour's next door", "A pay phone"]]], p:[["What's the matter with the phone?", "في إيه في التليفون؟"], ["It doesn't sound like a dial tone.", "الصوت مش نغمة الخط"], ["It must be out of order.", "أكيد بايظ"], ["We'd better notify the phone company.", "الأحسن نبلّغ شركة التليفون"], ["Let's go next door.", "تعالى نروح للجار"], ["I don't want to ask any favours of him.", "مش عايز أطلب منه معروف"], ["How about across the street?", "إيه رأيك في اللي في الشارع المقابل؟"], ["I'm sure she'd let us use her phone.", "أكيد هتسيبنا نستخدم تليفونها"]], t:"LmVub2hwIHJlaCBlc3Ugc3UgdGVsIGQnZWhzIGVydXMgbSdJIC55ZWxpUiAuc3JNIHR1b2JhIHRvZ3JvZiBJCj90ZWVydHMgZWh0IHNzb3JjYSB0dW9iYSB3b0gKLm1paCBmbyBzcnVvdmFmIHluYSBrc2Egb3QgdG5hdyB0J25vZCBJIC5lbHBvZXAgdHVvYmEgZ25pbmlhbHBtb2Mgc3lhd2xhIHMnZUgKLmVub2hwIHMncnVvYmhnaWVuIHJ1byBlc3UgZG5hIHJvb2QgdHhlbiBvZyBzJ3RlTAouZW5vaHAgZWh0IGVzdSB0J25hYyBlVyA/dGFodCBvZCBldyBvZCB3b0gKLnluYXBtb2MgZW5vaHAgZWh0IHlmaXRvbiByZXR0ZWIgZCdlVwoucmVkcm8gZm8gdHVvIGViIHRzdW0gdEkgLmVub3QgbGFpZCBhIGVraWwgZG51b3MgdCduc2VvZCB0SQouZXNpb24gcmFpbHVjZXAgc2lodCBvdCBuZXRzaWwgLGVyZUgKP2Vub2hwIGVodCBodGl3IHJldHRhbSBlaHQgcyd0YWh3ICx5ZUgKLjIgcmVkck8gZm8gdHVPIGVub2hQIF3Yudi32YLZhdmE2Kcg2YTZiNijINmK2YEg2YbYp9mI2YbYudmE2Kdb", note:"أول سطر في المقطع هو العنوان، مش جزء من الحوار.", speak:"احكي ٤٠ ثانية عن مشكلة حصلت في البيت، وإيه الحلول اللي فكرتوا فيها.", write:"اكتب ٤ جمل: المشكلة، مين هتبلّغوه، وليه رفضتوا حل، والحل اللي اخترتوه."}
 };
 
-function lsDecode(s){ try { return atob(s).split('').reverse().join(''); } catch (e) { return ''; } }
+function lsDecode(s){
+  try {
+    const bin = atob(s);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder('utf-8').decode(bytes).split('').reverse().join('');
+  } catch (e) { return ''; }
+}
 function lsStep(n, title){
   const s = document.createElement('section'); s.className = 'ls-step';
   const h = document.createElement('h4'); h.className = 'ls-stept'; h.textContent = n + '. ' + title;
