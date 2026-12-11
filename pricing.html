@@ -150,6 +150,7 @@
     }
     if (PERIOD[o.slug]) box.appendChild(el("span", "per", PERIOD[o.slug]));
     c.appendChild(box);
+    if (!o.free) c.appendChild(el("p", "sub", "للاشتراك، ابعتلنا على واتساب وهنرتب التفعيل معاك."));
 
     var inc = el("div", "inc");
     inc.appendChild(el("b", null, "يشمل:"));
@@ -164,7 +165,15 @@
     c.appendChild(meta);
 
     var a = el("a", "cta" + (o.free ? " ghost" : ""), o.free ? "ابدأ التجربة" : "اشترك");
-    a.href = "index.html";
+    if (o.free) {
+      a.href = "index.html#student-hub";
+    } else {
+      var message = "السلام عليكم، عايز أشترك في " + o.title + ".";
+      var whatsappBase = "https://wa.me/201558582141?text=";
+      a.href = whatsappBase + encodeURIComponent(message).replace(/%20/g, "+");
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+    }
     c.appendChild(a);
     return c;
   }
