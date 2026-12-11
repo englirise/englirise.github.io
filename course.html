@@ -67,6 +67,33 @@
 #app .sk-entry .d{color:var(--muted);font-size:13.5px;line-height:1.6}
 #app .sk-entry:hover{border-color:#F4B84D;background:linear-gradient(90deg,rgba(244,184,77,.2),rgba(244,184,77,.04))}
 
+/* ---- مسارين الأكسنت (أمريكي/بريطاني): سلم مستويات CEFR من A1 لـ C2 ---- */
+.acc-ladder{display:grid;grid-template-columns:1fr;gap:12px;margin:0 0 8px}
+@media(min-width:760px){.acc-ladder{grid-template-columns:1fr 1fr;gap:14px}}
+.acc-level{display:flex;flex-direction:column;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:0 1px 2px rgba(0,0,0,.16);transition:border-color .18s,box-shadow .18s,transform .18s}
+.acc-level:hover{border-color:rgba(242,184,75,.5);box-shadow:0 6px 18px rgba(0,0,0,.22);transform:translateY(-1px)}
+.acc-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.acc-code{direction:ltr;unicode-bidi:isolate;display:inline-grid;place-items:center;min-width:46px;height:46px;padding:0 8px;border-radius:13px;background:rgba(242,184,75,.13);border:1px solid rgba(242,184,75,.34);color:var(--accent);font-weight:700;font-size:1rem;letter-spacing:.04em}
+.acc-name{font-weight:700;font-size:1.05rem}
+.acc-start{margin-inline-start:auto;font-size:.72rem;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--accent);color:#221a06;white-space:nowrap}
+.acc-level.is-start{border-color:rgba(242,184,75,.55);background:linear-gradient(180deg,rgba(242,184,75,.09),rgba(242,184,75,0) 70%),var(--surface)}
+.acc-empty{display:flex;align-items:center;gap:8px;margin:0;padding:9px 12px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);font-size:.84rem;background:rgba(255,255,255,.015)}
+.acc-empty-dot{width:7px;height:7px;border-radius:99px;background:var(--accent);opacity:.8;flex:none}
+.acc-lock{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin:0;padding:9px 12px;border:1px dashed rgba(242,184,75,.5);border-radius:12px;color:var(--accent);font-size:.86rem;font-weight:600;text-decoration:none;background:rgba(242,184,75,.06)}
+.acc-lock:hover{border-style:solid}
+.acc-note{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--muted);font-size:.88rem;line-height:1.6}
+.acc-note-link{margin-inline-start:auto;color:var(--accent);font-weight:700;text-decoration:none;border-bottom:1px solid rgba(242,184,75,.5);white-space:nowrap}
+.acc-h1-ico{display:inline-grid;place-items:center;min-width:34px;height:26px;padding:0 6px;margin-inline-end:8px;border-radius:9px;background:rgba(242,184,75,.14);border:1px solid rgba(242,184,75,.34);color:var(--accent);font-size:.78rem;font-weight:800;letter-spacing:.06em;vertical-align:middle;direction:ltr;unicode-bidi:isolate}
+.sk-ico.acc-ico{font-size:.92rem;font-weight:800;letter-spacing:.06em;color:var(--accent);direction:ltr;unicode-bidi:isolate}
+:root[data-theme="light"] .acc-level{box-shadow:0 1px 3px rgba(16,40,60,.08)}
+:root[data-theme="light"] .acc-level:hover{box-shadow:0 6px 18px rgba(16,40,60,.12)}
+:root[data-theme="light"] .acc-level.is-start{border-color:rgba(10,147,166,.55);background:linear-gradient(180deg,rgba(10,147,166,.08),rgba(10,147,166,0) 70%),var(--surface)}
+:root[data-theme="light"] .acc-code,:root[data-theme="light"] .acc-h1-ico{background:rgba(10,147,166,.1);border-color:rgba(10,147,166,.32);color:#0A93A6}
+:root[data-theme="light"] .acc-start{background:#0A93A6;color:#fff}
+:root[data-theme="light"] .acc-lock{border-color:rgba(10,147,166,.45);background:rgba(10,147,166,.06)}
+:root[data-theme="light"] .acc-empty,:root[data-theme="light"] .acc-note{background:#fff}
+@media(max-width:520px){.acc-code{min-width:42px;height:42px;font-size:.95rem}.acc-name{font-size:1rem}}
+
 .ctabs{position:sticky;top:0;z-index:20;display:flex;gap:4px;overflow-x:auto;background:var(--bg);border-bottom:1px solid var(--line);margin:14px -4px 16px;padding:0 4px;scrollbar-width:none;scroll-behavior:smooth}
 .ctabs.has-overflow{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 18px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 18px),transparent 100%)}
 .ctabs::-webkit-scrollbar{display:none}
@@ -2250,7 +2277,7 @@ async function showCourses(){
   renderMistakes().then(box => { if (box) extra.append(box); }).catch(() => {});
 }
 
-const SKILLS = [['listening','استماع','🎧','افهم الإنجليزي وهو بيتقال'],['reading','قراءة','📖','نصوص وأسئلة فهم'],['writing','كتابة','✍️','اكتب جُمل وفقرات صح'],['speaking','محادثة','🎤','انطق وتكلم بثقة']];
+const SKILLS = [['listening','استماع','🎧','افهم الإنجليزي وهو بيتقال'],['reading','قراءة','📖','نصوص وأسئلة فهم'],['writing','كتابة','✍️','اكتب جُمل وفقرات صح'],['speaking','محادثة','🎤','انطق وتكلم بثقة'],['accent-us','الأكسنت الأمريكي','US','نطق أمريكي'],['accent-uk','الأكسنت البريطاني','GB','نطق بريطاني']];
 async function showSkills(){
   show(h('a',{class:'back',href:backToCourses().href},backToCourses().label), h('h1',{},'مهارات اللغة'), h('p',{class:'sub'},'مسار مستقل عن المنهج. اختار المهارة اللي عايز تقويها.'), skeletonList(2));
   if (lsGuest) {
@@ -2261,9 +2288,10 @@ async function showSkills(){
       if (s[0] === 'listening') {
         rows.push(h('a',{class:'row',href:'#listen'}, h('span',{}, h('span',{class:'t'},'مقاطع الاستماع من القناة'), h('span',{class:'d'}, LS_COUNT + ' مقطع قصير، مرتبين بالسلسلة'))));
       }
-      rows.push(h('a',{class:'row',href:'index.html#student-hub'}, h('span',{}, h('span',{class:'t'},'سجّل دخول عشان تشوف دروس ' + s[1]))));
+      if (ACCENTS[s[0]]) rows.push(accentRow(s[0]));
+      else rows.push(h('a',{class:'row',href:'index.html#student-hub'}, h('span',{}, h('span',{class:'t'},'سجّل دخول عشان تشوف دروس ' + s[1]))));
       return h('div',{class:'sk-tile'},
-        h('div',{class:'sk-head'}, h('span',{class:'sk-ico','aria-hidden':'true'}, s[2]), h('div',{}, h('b',{}, s[1]), h('small',{}, s[3]))),
+        h('div',{class:'sk-head'}, h('span',{class:'sk-ico' + (ACCENTS[s[0]] ? ' acc-ico' : ''),'aria-hidden':'true'}, s[2]), h('div',{}, h('b',{}, s[1]), h('small',{}, s[3]))),
         h('div',{class:'course-list'}, rows));
     });
     return show(h('a',{class:'back',href:backToCourses().href},backToCourses().label), h('h1',{},'مهارات اللغة'), h('p',{class:'sub'},'مسار مستقل عن المنهج. اختار المهارة اللي عايز تقويها.'), h('div',{class:'sk-grid'}, guestTiles));
@@ -2272,6 +2300,12 @@ async function showSkills(){
   if (r.error) return msg('حصلت مشكلة في تحميل المهارات. جرّب تعمل تحديث للصفحة.');
   const by = {}; (r.data || []).forEach(x => { (by[x.skill] = by[x.skill] || []).push(x); });
   const tiles = SKILLS.map(s => {
+    /* مسار الأكسنت مالوش كورسات في الجدول: الكارت بيفتح صفحة المستويات. */
+    if (ACCENTS[s[0]]) {
+      return h('div',{class:'sk-tile'},
+        h('div',{class:'sk-head'}, h('span',{class:'sk-ico acc-ico','aria-hidden':'true'}, s[2]), h('div',{}, h('b',{}, s[1]), h('small',{}, s[3]))),
+        h('div',{class:'course-list'}, accentRow(s[0])));
+    }
     const list = by[s[0]] || [];
     const rows = list.map(x => h('a',{class:'row',href:'#c-'+x.id}, h('span',{}, h('span',{class:'t'}, x.title), x.description ? h('span',{class:'d'}, x.description) : '')));
     if (s[0] === 'listening') {
@@ -2283,6 +2317,42 @@ async function showSkills(){
                   : h('p',{class:'pane-empty'}, 'الدروس هتنزل قريب.'));
   });
   show(h('a',{class:'back',href:backToCourses().href},backToCourses().label), h('h1',{},'مهارات اللغة'), h('p',{class:'sub'},'مسار مستقل عن المنهج. اختار المهارة اللي عايز تقويها.'), h('div',{class:'sk-grid'}, tiles));
+}
+
+/* ---- مسارين الأكسنت: أمريكي وبريطاني، كل واحد 6 مستويات CEFR من A1 لـ C2.
+   الهيكل بس: مفيش دروس ولا استعلامات، عشان الزائر يشوف الشكل والطالب يشوف المستويات.
+   لما الدروس تنزل بتتحط جوه كارت المستوى مكان الحالة الفاضية. ---- */
+const ACCENTS = {
+  'accent-us': { title:'الأكسنت الأمريكي', code:'US', lead:'مسار نطق أمريكي من أول مستوى لحد الإتقان، مقسوم على ست مستويات من المبتدئ للإتقان.' },
+  'accent-uk': { title:'الأكسنت البريطاني', code:'GB', lead:'مسار نطق بريطاني من أول مستوى لحد الإتقان، مقسوم على ست مستويات من المبتدئ للإتقان.' }
+};
+const CEFR_LEVELS = [['A1','مبتدئ'],['A2','أساسي'],['B1','متوسط'],['B2','فوق المتوسط'],['C1','متقدم'],['C2','إتقان']];
+function accentRow(key){
+  return h('a',{class:'row',href:'#'+key},
+    h('span',{}, h('span',{class:'t'},'6 مستويات من A1 لـ C2'), h('span',{class:'d'},'افتح المستويات')));
+}
+function showAccent(key){
+  const a = ACCENTS[key] || ACCENTS['accent-us'];
+  const cards = CEFR_LEVELS.map(function (lv, i) {
+    const body = lsGuest
+      ? h('a',{class:'acc-lock',href:'index.html#student-hub'},'سجّل دخول عشان تشوف دروس المستوى')
+      : h('p',{class:'acc-empty'}, h('span',{class:'acc-empty-dot','aria-hidden':'true'}), 'الدروس هتنزل قريب');
+    return h('div',{class:'acc-level' + (i === 0 ? ' is-start' : ''), 'aria-label':lv[0] + ' ' + lv[1]},
+      h('div',{class:'acc-top'},
+        h('span',{class:'acc-code',dir:'ltr'}, lv[0]),
+        h('span',{class:'acc-name'}, lv[1]),
+        i === 0 ? h('span',{class:'acc-start'},'ابدأ من هنا') : ''),
+      body);
+  });
+  show(
+    h('a',{class:'back',href:'#skills'},'مهارات اللغة'),
+    h('h1',{}, h('span',{class:'acc-h1-ico','aria-hidden':'true'}, a.code), a.title),
+    h('p',{class:'sub'}, a.lead),
+    lsGuest ? h('p',{class:'acc-note'},
+      h('span',{}, 'المستويات ظاهرة قدامك. سجّل دخول عشان تشوف دروس المستوى.'),
+      h('a',{class:'acc-note-link',href:'index.html#student-hub'},'سجّل دخول')) : '',
+    h('div',{class:'acc-ladder'}, cards)
+  );
 }
 
 const PAIRS = [
@@ -3252,6 +3322,7 @@ function route(){
   if (hash.startsWith('c-')) return showLessons(hash.slice(2));
   if (hash.startsWith('l-')) return showLesson(hash.slice(2));
   if (hash === 'skills') return showSkills();
+  if (ACCENTS[hash]) return showAccent(hash);
   if (hash === 'listen') return showListening();
   return showCourses();
 }
@@ -3539,7 +3610,7 @@ function clearSlowBootNote(){ const n = document.getElementById('slow-boot-note'
     /* مهارات اللغة والاستماع محتوى مفتوح: الزائر بيوصلهم من كارت الرئيسية،
        فبنحترم الرابط بدل ما نرميه على صفحة «اختار صفّك». */
     const h0 = location.hash.slice(1);
-    if (h0 === 'skills' || h0 === 'listen') { lsGuest = true; window.addEventListener('hashchange', route); return route(); }
+    if (h0 === 'skills' || h0 === 'listen' || ACCENTS[h0]) { lsGuest = true; window.addEventListener('hashchange', route); return route(); }
     return showPublic();
   }
   // Start the courses query now so it runs alongside the profile/admin lookups
@@ -3599,7 +3670,7 @@ function clearSlowBootNote(){ const n = document.getElementById('slow-boot-note'
        لسه في الطريق: الزائر بيشوف الصفحة دي على طول، والطالب المسجّل المفروض
        يشوفها هي كمان مش شاشة «بنحمّل كورساتك». */
     const hSlow = location.hash.slice(1);
-    if (hSlow === 'skills' || hSlow === 'listen' || profile.grade || firstCachedView()) { route(); slowBootNote(); }
+    if (hSlow === 'skills' || hSlow === 'listen' || ACCENTS[hSlow] || profile.grade || firstCachedView()) { route(); slowBootNote(); }
     else show(h('h1',{},'كورساتي'), h('p',{class:'sub'},'بنحمّل كورساتك…'));
     boot.then(function (r) {
       if (!r || !r[0] || r[0].error) return;   // لسه مفيش بروفايل حقيقي: نسيب الكاش زي ما هو
@@ -3629,12 +3700,14 @@ function clearSlowBootNote(){ const n = document.getElementById('slow-boot-note'
      طول، ومسار المسجّل بيمر على البروفايل والصلاحيات الأول. بنتأكد مرة واحدة
      بعد ما الفتح يستقر إن اللي ظاهر هو اللي في اللينك، وإلا بنعيد الرسم. */
   const wantHash = location.hash.slice(1);
-  if (wantHash === 'listen' || wantHash === 'skills') {
+  if (wantHash === 'listen' || wantHash === 'skills' || ACCENTS[wantHash]) {
     setTimeout(function () {
       if (location.hash.slice(1) !== wantHash) return;
       const shown = wantHash === 'listen'
         ? !!document.querySelector('.ls-wrap, .ls-lead')
-        : /مهارات اللغة/.test(((document.querySelector('#app h1') || {}).textContent) || '');
+        : ACCENTS[wantHash]
+          ? !!document.querySelector('.acc-ladder')
+          : /مهارات اللغة/.test(((document.querySelector('#app h1') || {}).textContent) || '');
       if (!shown) route();
     }, 1500);
   }
