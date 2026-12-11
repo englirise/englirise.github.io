@@ -1922,7 +1922,13 @@ function dockTools(){
     box.className = 'tool-box';
     pane.dyn.replaceChildren(bar, box);
   }
+  /* كارت واحد لكل id في الصندوق: القايمة ممكن تحتوي على نسخ اتشالت من
+     الصفحة أصلاً، وكانت بترجع تتحط في الصندوق بعد ما تتشال. */
+  const docked = {};
   loose.forEach(function (card) {
+    if (!card.isConnected) return;
+    if (docked[card.id]) return;
+    docked[card.id] = 1;
     if (card.parentNode === box) return;
     /* شبكة أمان: كارت واحد بس لكل id، مهما كان اللوب اللي عمل الزيادة.
        بنشيل أي نسخة تانية بنفس الـ id قبل ما نحط الكارت في الصندوق. */
@@ -1941,6 +1947,16 @@ function dockTools(){
     }
     box.appendChild(card);
   });
+  /* شبكة أمان أخيرة: لو الصندوق فيه أكتر من كارت بنفس الـ id من قبل،
+     بيفضل واحد بس. */
+  (function () {
+    const seen = {};
+    Array.prototype.slice.call(box.children).forEach(function (c) {
+      if (!c.id) return;
+      if (seen[c.id]) { c.remove(); return; }
+      seen[c.id] = 1;
+    });
+  })();
   if (!box.children.length) return;
   if (!box.dataset.picked) {
     box.dataset.picked = '1';
