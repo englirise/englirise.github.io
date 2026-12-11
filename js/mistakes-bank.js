@@ -141,8 +141,11 @@
     list.style.cssText = "display:grid;gap:8px;margin-top:8px;max-height:360px;overflow:auto";
     card.appendChild(list);
 
+    /* نفس الفكرة: إجابة واحدة للصفحة كلها، والكارت اللي بيرجع بيتحط
+       بيرسم منها على طول بدل ما يسأل السيرفر تاني. */
     function load() {
-      client.rpc("my_mistakes").then(function (r) {
+      if (!window.__mkPromise) window.__mkPromise = client.rpc("my_mistakes");
+      window.__mkPromise.then(function (r) {
         if (r && r.error) { drop(card, r.error); return; }
         var rows = (r && r.data) || [];
         if (!admin && !rows.length) { gone = true; card.remove(); return; }
@@ -175,6 +178,7 @@
         if (!d.ok) { btn.textContent = "مش اتحفظ: " + (d.reason || "خطأ"); return; }
         btn.textContent = "ضيف";
         w.input.value = rr.input.value = wy.input.value = tg.input.value = "";
+        window.__mkPromise = null;
         load();
       }, function () { btn.disabled = false; btn.textContent = "جرّب تاني"; });
     });

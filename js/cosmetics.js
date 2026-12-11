@@ -61,8 +61,15 @@
     if (!err || isAuthErr(err) || ++tries >= 3) gone = true;
     card.remove();
   }
+  /* الإجابة بتتخزن على مستوى الصفحة: لو الكارت اتحط تاني بعد إعادة رسم،
+     بيرسم من نفس الإجابة بدل ما يسأل السيرفر من الأول. */
+  var looksP = null;
+  function loadLooks(client) {
+    if (!looksP) looksP = client.rpc("my_looks");
+    return looksP;
+  }
   function paint(client, card, body) {
-    client.rpc("my_looks").then(function (r) {
+    loadLooks(client).then(function (r) {
       body.textContent = "";
       if (r && r.error) { drop(card, r.error); return; }
       var rows = (r && r.data) || [];
@@ -93,6 +100,7 @@
               client.rpc("pick_look", { p_kind: kind, p_key: x.key }).then(function (res) {
                 var d = (res && res.data) || {};
                 if (!d.ok) { chip.disabled = false; chip.textContent = "مش متاح لسه"; return; }
+                looksP = null;
                 paint(client, card, body);
               }, function () { chip.disabled = false; });
             });
