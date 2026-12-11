@@ -12,3 +12,43 @@
     f.addEventListener("reset", function () { go(1); });
     go(1);
   })();
+
+/* رسائل التحقق بالعربي: المتصفح بيعرض رسالته الافتراضية بالإنجليزي على فورم عربي،
+   والطالب بيشوفها أول حاجة لو نسي حقل. بنستبدلها برسالة عربية لكل حالة. */
+(function () {
+  var MSG = {
+    valueMissing: "من فضلك اكمل الحقل ده.",
+    typeMismatch: "اتأكد من صيغة اللي كتبته.",
+    patternMismatch: "اتأكد من صيغة اللي كتبته.",
+    tooShort: "كلمة المرور لازم تكون 8 أحرف على الأقل.",
+    tooLong: "اللي كتبته أطول من المسموح.",
+    badInput: "اتأكد من اللي كتبته.",
+    rangeUnderflow: "الرقم أصغر من المسموح.",
+    rangeOverflow: "الرقم أكبر من المسموح."
+  };
+  document.addEventListener("invalid", function (e) {
+    var el = e.target;
+    if (!el || !el.setCustomValidity || !el.validity) return;
+    var v = el.validity, m = "";
+    for (var k in MSG) { if (v[k]) { m = MSG[k]; break; } }
+    el.setCustomValidity(m);
+  }, true);
+  function clear(e) {
+    var el = e.target;
+    if (el && el.setCustomValidity) el.setCustomValidity("");
+  }
+  document.addEventListener("input", clear, true);
+  document.addEventListener("change", clear, true);
+})();
+
+/* الزرار العايم بيتشال وهو بوابة الطالب على الشاشة، عشان ما يغطيش حقول الدخول. */
+(function () {
+  var hub = document.getElementById("student-hub");
+  if (!hub || typeof IntersectionObserver !== "function") return;
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      document.body.classList.toggle("hub-in-view", en.isIntersecting && en.intersectionRatio > 0.1);
+    });
+  }, { threshold: [0, 0.1, 0.4] });
+  io.observe(hub);
+})();
