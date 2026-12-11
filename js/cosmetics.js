@@ -5,6 +5,8 @@
   "use strict";
   if (window.__cxLoaded) return;
   window.__cxLoaded = 1;
+  window.__cxDbg = window.__cxDbg || { exec: 0, paint: 0, load: 0 };
+  window.__cxDbg.exec++;
   if (!/course\.html$/.test(location.pathname)) return;
 
   var CARD = "cx-card";
@@ -65,10 +67,11 @@
      بيرسم من نفس الإجابة بدل ما يسأل السيرفر من الأول. */
   var looksP = null;
   function loadLooks(client) {
-    if (!looksP) looksP = client.rpc("my_looks");
+    if (!looksP) { window.__cxDbg.load++; looksP = client.rpc("my_looks"); }
     return looksP;
   }
   function paint(client, card, body) {
+    try { window.__cxDbg.paint++; } catch (e) {}
     loadLooks(client).then(function (r) {
       body.textContent = "";
       if (r && r.error) { drop(card, r.error); return; }
