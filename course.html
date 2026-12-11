@@ -1953,6 +1953,24 @@ function dockTools(){
   }
 }
 setInterval(dockTools, 1200);
+
+/* فيه بلوكات بتكتب «جارٍ التحميل...» وبتمسحها لما البيانات توصل. لو البيانات
+   مجتش خالص (خطأ شبكة، صف مش معروف، جدول فاضي) السطر بيفضل يدور للأبد.
+   بعد ما الصفحة تستقر بنستبدله بسطر صريح — أي بلوك بيوصل بعده بيمسحه ويكتب
+   بياناته عادي، فمفيش خطر إنه يغطي على حاجة حقيقية. */
+function settlePlaceholders(){
+  var nodes = document.querySelectorAll('.exam-muted, .pane-empty, #app, main p, section p, div p');
+  for (var i = 0; i < nodes.length; i++) {
+    var n = nodes[i];
+    if (n.children.length) continue;
+    var t = (n.textContent || '').trim();
+    if (t !== 'جارٍ التحميل...' && t !== 'جاري التحميل…' && t !== 'جارٍ التحميل…' && t !== 'جاري التحميل...') continue;
+    if (n.closest('[hidden]')) continue;
+    n.textContent = 'مفيش حاجة تتعرض هنا دلوقتي.';
+  }
+}
+setTimeout(settlePlaceholders, 15000);
+setTimeout(settlePlaceholders, 35000);
 setTimeout(dockTools, 300);
 
 /* مهارات اللغة ← استماع: مقاطع القناة بتظهر جوه صفحة المهارة نفسها. */
