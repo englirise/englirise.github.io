@@ -1707,7 +1707,17 @@ async function showCourses(){
   if (window.__coursesPrefetch) { q = window.__coursesPrefetch; window.__coursesPrefetch = null; }
   else q = db.from('courses').select('id,title,description,position,grade').eq('published', true).order('grade').order('position');
   const { data, error } = await q;
-  if (error) return msg('حصلت مشكلة في تحميل الكورسات. جرّب تعمل تحديث للصفحة.');
+  if (error) {
+    /* لو السيرفر وقع، منرميش الطالب على رسالة خطأ وهو عنده آخر نسخة شافها:
+       بنعرض الكورسات المحفوظة من آخر مرة مع تنبيه هادي. */
+    if (cached && Array.isArray(cached.rows) && cached.rows.length) {
+      paint(cached.rows);
+      extra.append(h('p',{class:'resume-note',role:'status',style:'margin:0 0 12px'},
+        'بنعرض آخر نسخة من كورساتك محفوظة على الجهاز، وممكن تكون مش محدّثة. جرّب تحديث الصفحة بعد شوية.'));
+      return;
+    }
+    return msg('حصلت مشكلة في تحميل الكورسات. جرّب تعمل تحديث للصفحة.');
+  }
   let rows = (data || []).map(c => ({ id: c.id, title: c.title, description: c.description || '', grade: c.grade }));
   if (!isAdmin) rows = rows.filter(c => c.grade === profile.grade);
   else if (admG) rows = rows.filter(c => c.grade === admG);
