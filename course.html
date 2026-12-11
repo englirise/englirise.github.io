@@ -1415,8 +1415,11 @@ function lsPlayer(series, p){
     au.className = 'ls-audio'; au.controls = true; au.preload = 'none'; au.dir = 'ltr'; au.hidden = true;
     const btn = document.createElement('button');
     btn.type = 'button'; btn.className = 'ls-play';
-    btn.textContent = '▶ شغّل المقطع';
-    btn.addEventListener('click', function () { lsPlay(file, au, btn); });
+    btn.textContent = lsGuest ? '🔒 سجّل دخول عشان تسمع المقطع' : '▶ شغّل المقطع';
+    btn.addEventListener('click', function () {
+      if (lsGuest) { location.href = 'index.html#student-hub'; return; }
+      lsPlay(file, au, btn);
+    });
     li.append(btn, au);
     if (LSQ[file]) li.appendChild(lsQuestions(file, LSQ[file]));
   }
@@ -1583,6 +1586,7 @@ function routeWidgets(){
 setInterval(routeWidgets, 1000);
 let profile = null;
 let isAdmin = false;
+let lsGuest = false;
 let doneSet = new Set();
 let doneOK = false;
 async function loadDone(){
@@ -2851,7 +2855,7 @@ function firstCachedView(){ const c = readViewCache(); for (const k in c) { if (
     /* مهارات اللغة والاستماع محتوى مفتوح: الزائر بيوصلهم من كارت الرئيسية،
        فبنحترم الرابط بدل ما نرميه على صفحة «اختار صفّك». */
     const h0 = location.hash.slice(1);
-    if (h0 === 'skills' || h0 === 'listen') { window.addEventListener('hashchange', route); return route(); }
+    if (h0 === 'skills' || h0 === 'listen') { lsGuest = true; window.addEventListener('hashchange', route); return route(); }
     return showPublic();
   }
   // Start the courses query now so it runs alongside the profile/admin lookups
