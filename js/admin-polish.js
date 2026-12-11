@@ -196,3 +196,39 @@
     if (tries > 240) clearInterval(iv);
   }, 500);
 })();
+
+/* The tool cards these loaders create land directly in #app before dockTools()
+   moves them into أدواتي. While a card is still loose it must not sit on top of
+   the page: a visitor has no أدواتي pane at all, and for a student the docking
+   can miss a card that arrives late. Hide loose tool cards in CSS, and ask
+   dockTools() to retry whenever one appears. */
+(function () {
+  var st = document.createElement('style');
+  st.id = 'loose-tool-cards';
+  st.textContent = '#app > .card[id$="-card"]{display:none!important}';
+  (document.head || document.documentElement).appendChild(st);
+
+  function looseCards() {
+    var app = document.getElementById('app');
+    if (!app) return [];
+    return Array.prototype.filter.call(app.children, function (n) {
+      return n.classList && n.classList.contains('card') && n.id && /-card$/.test(n.id);
+    });
+  }
+  var queued = false;
+  function check() {
+    if (queued) return;
+    queued = true;
+    setTimeout(function () {
+      queued = false;
+      if (!looseCards().length) return;
+      if (typeof window.dockTools === 'function') window.dockTools();
+    }, 60);
+  }
+  var app = document.getElementById('app');
+  if (app && typeof MutationObserver === 'function') {
+    new MutationObserver(check).observe(app, { childList: true });
+  }
+  check();
+  window.addEventListener('load', check);
+})();
