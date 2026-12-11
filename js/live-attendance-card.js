@@ -8,6 +8,7 @@
   window.__laLoaded = 1;
 
   var ID = "la-card";
+  var built = false;
   var data = null, loaded = false, fetching = false;
 
   function el(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
@@ -71,6 +72,10 @@
   }
 
   function load() {
+    if (window.__engReady !== true || built) return;
+    if (document.getElementById(ID)) { built = true; return; }
+    built = true;
+    if (window.__engReady !== true) return;
     var client = sb(), h = host();
     if (!client || !h || document.getElementById(ID)) return;
     var card = el("section", "card");

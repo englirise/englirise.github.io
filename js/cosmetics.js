@@ -125,7 +125,7 @@
   }
 
   function mount() {
-    if (window.__engNoSession) return false;
+    if (window.__engReady !== true) return false;
     if (gone) return false;
     if (isAdmin()) return false;
     var client = sb();

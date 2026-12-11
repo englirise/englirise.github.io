@@ -77,7 +77,7 @@
   }
 
   function mount() {
-    if (window.__engNoSession) return false;
+    if (window.__engReady !== true) return false;
     if (document.getElementById(CARD)) return true;
     var client = sb();
     var app = document.getElementById("app");

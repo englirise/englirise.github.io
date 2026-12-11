@@ -91,7 +91,7 @@
   }
 
   function mount() {
-    if (window.__engNoSession) return false;
+    if (window.__engReady !== true) return false;
     if (document.getElementById(CARD)) return true;
     var app = document.getElementById("app");
     if (!app || !app.firstChild) return false;

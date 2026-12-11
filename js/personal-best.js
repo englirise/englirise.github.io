@@ -8,6 +8,7 @@
   window.__pbLoaded = 1;
 
   var ID = "pb-card";
+  var built = false;
   var Q = null;   /* الطلب بيتعمل مرة واحدة في الصفحة: إعادة الرسم بتستخدم نفس الإجابة */
 
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
@@ -106,6 +107,10 @@
   }
 
   function load() {
+    if (window.__engReady !== true || built) return;
+    if (document.getElementById(ID)) { built = true; return; }
+    built = true;
+    if (window.__engReady !== true) return;
     var client = sb(), h = host();
     if (!client || !h || document.getElementById(ID)) return;
     var card = el("section", "card");

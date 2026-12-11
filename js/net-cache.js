@@ -18,6 +18,7 @@
      لو مقدرناش نتأكد (خطأ أو مهلة) بنسمح بالتحميل زي الأول، عشان طالب مسجل
      ميفقدش بلوكاته أبداً بسبب شبكة وحشة. */
   window.__engNoSession = false;
+  window.__engReady = false;
   var gates = [];
   var bound = false;
   function bindAuth(c) {
@@ -27,6 +28,7 @@
       c.auth.onAuthStateChange(function (event, session) {
         if (!(session && session.user)) return;
         window.__engNoSession = false;
+        window.__engReady = true;
         gates.forEach(function (cb) { try { cb(true); } catch (e) {} });
       });
     } catch (e) {}
@@ -38,6 +40,7 @@
       if (done) return;
       done = true;
       if (!ok) window.__engNoSession = true;
+      window.__engReady = true;
       try { cb(!!ok); } catch (e) {}
     }
     var waited = 0;

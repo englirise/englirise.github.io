@@ -48,6 +48,10 @@
   }
 
   function load() {
+    if (window.__engReady !== true || built) return;
+    if (document.getElementById(ID)) { built = true; return; }
+    built = true;
+    if (window.__engReady !== true) return;
     var client = sb(), h = host();
     if (!client || !h || document.getElementById(ID)) return;
     var card = el("section", "card");

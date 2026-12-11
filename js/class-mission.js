@@ -219,7 +219,7 @@
 
   var busy = false;
   function mount() {
-    if (window.__engNoSession) return false;
+    if (window.__engReady !== true) return false;
     if (gone) return;
     if (busy) return;
     if (document.getElementById(ADMIN) || document.getElementById(STUDENT)) return;
