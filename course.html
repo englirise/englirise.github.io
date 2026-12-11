@@ -76,6 +76,13 @@
 .ctabs.tidy .ctab[aria-selected="true"]{color:#06202b;background:var(--accent);border-color:var(--accent);font-weight:700}
 .ls-wrap{display:flex;flex-direction:column;gap:12px}
 .ls-lead{margin:0;color:var(--muted);font-size:.9rem;line-height:1.6}
+.ls-bar{display:flex;gap:8px;overflow-x:auto;padding:0 2px 6px;margin:0 -2px;scrollbar-width:thin}
+.ls-bar::-webkit-scrollbar{height:6px}
+.ls-chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:99px;padding:7px 12px;font:inherit;font-size:.82rem;line-height:1.2;cursor:pointer;white-space:nowrap}
+.ls-chip b{font-weight:700;font-size:.75rem;color:var(--accent)}
+.ls-chip[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#06202b;font-weight:700}
+.ls-chip[aria-selected="true"] b{color:#06202b}
+.ls-card{scroll-margin-top:12px}
 .ls-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
 .ls-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
 .ls-title{margin:0;font-size:.95rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -1807,6 +1814,7 @@ function lsPlayer(series, p){
   if (LS_IO) { li.__lsFill = fill; LS_IO.observe(li); } else { fill(); }
   return li;
 }
+function arDigits(n){ return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
 function listeningCards(){
   const series = new Map();
   LISTEN.forEach(function (row) {
@@ -1825,8 +1833,36 @@ function listeningCards(){
   const lead = document.createElement('p'); lead.className = 'ls-lead';
   lead.textContent = 'دوس تشغيل واسمع المقطع. الدروس المطوّرة بتبدأ بمطابقة كلمات وجمل قبل ما تسمع، وبعدها المقطع، وأربع أسئلة فهم، والسكريبت بيفتح بعد ما تحل، وكلمات المقطع، ومهمة صغيرة تكتبها أو تقولها. والباقي لسه بنطوّره.';
   wrap.appendChild(lead);
+  /* شريط السلاسل: قفزة سريعة بدل سكرول طويل. الضغط على سلسلة بيبني دروسها لو
+     لسه مابنتتش (عشان القفزة توصل لمكانها الصح) وبعدين ينطّ لها. */
+  const bar = document.createElement('div'); bar.className = 'ls-bar';
+  bar.setAttribute('role', 'tablist'); bar.setAttribute('aria-label', 'سلاسل الاستماع');
   const grid = document.createElement('div'); grid.className = 'ls-grid';
-  list.forEach(function (s) {
+  const chips = [];
+  function lsPick(i) {
+    const card = grid.children[i];
+    chips.forEach(function (c, k) { c.setAttribute('aria-selected', String(k === i)); });
+    if (!card) return;
+    card.querySelectorAll('.ls-item').forEach(function (li) {
+      const f = li.__lsFill; if (f) { li.__lsFill = null; f(); }
+    });
+    /* قفزة على طول: السكرول الناعم بيدخل على سلاسل في السكة فبتبني وتزحزح الهدف. */
+    const root = document.documentElement, prev = root.style.scrollBehavior;
+    root.style.scrollBehavior = 'auto';
+    window.scrollTo(0, card.getBoundingClientRect().top + window.scrollY - 8);
+    root.style.scrollBehavior = prev;
+  }
+  list.forEach(function (s, i) {
+    const chip = document.createElement('button');
+    chip.type = 'button'; chip.className = 'ls-chip';
+    chip.setAttribute('role', 'tab'); chip.setAttribute('aria-selected', 'false');
+    chip.setAttribute('aria-label', s.title + ' — ' + (s.parts.length > 1 ? arDigits(s.parts.length) + ' أجزاء' : 'جزء واحد'));
+    const nm = document.createElement('span'); nm.dir = 'ltr'; nm.lang = 'en'; nm.textContent = s.title;
+    const ct = document.createElement('b'); ct.textContent = arDigits(s.parts.length);
+    chip.append(nm, ct);
+    chip.addEventListener('click', function () { lsPick(i); });
+    chips.push(chip); bar.appendChild(chip);
+
     const card = document.createElement('article'); card.className = 'ls-card';
     const h = document.createElement('h3'); h.className = 'ls-title';
     const en = document.createElement('span'); en.lang = 'en'; en.dir = 'ltr'; en.textContent = s.title;
@@ -1838,7 +1874,7 @@ function listeningCards(){
     card.appendChild(ul);
     grid.appendChild(card);
   });
-  wrap.appendChild(grid);
+  wrap.append(bar, grid);
   const note = document.createElement('p'); note.className = 'ls-note';
   note.textContent = 'المقاطع شغالة جوه المنصة، مفيش داعي تفتح تليجرام.';
   wrap.appendChild(note);
