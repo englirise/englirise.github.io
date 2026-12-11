@@ -29,6 +29,8 @@
         if (!(session && session.user)) return;
         window.__engNoSession = false;
         window.__engReady = true;
+        if (window.__engHadSession) return;
+        window.__engHadSession = true;
         gates.forEach(function (cb) { try { cb(true); } catch (e) {} });
       });
     } catch (e) {}
@@ -41,7 +43,10 @@
       done = true;
       if (!ok) window.__engNoSession = true;
       window.__engReady = true;
-      try { cb(!!ok); } catch (e) {}
+      /* أول رد: لو فيه جلسة، البلوك بيرسم نفسه بنفسه زي ما كان قبل البوابة. */
+      if (!ok) return;
+      if (!window.__engHadSession) { window.__engHadSession = true; return; }
+      try { cb(true); } catch (e) {}
     }
     var waited = 0;
     var tick = setInterval(function () {
