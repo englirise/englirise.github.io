@@ -318,6 +318,8 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
 .vp-list{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
 .vp-list li{display:flex;gap:9px;align-items:baseline;background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:9px 11px;font-size:.88rem;line-height:1.55}
 .vp-list .n{color:#5EE0F5;font-weight:700;font-size:.78rem;min-width:1.4em;text-align:center}
+.pair-body .vp-list{margin:6px 0 2px}
+.vp-unit-h{font-size:.8rem;color:var(--muted);margin:10px 0 0}
 :root[data-theme="light"] .vp-row b{color:#0A93A6}
 :root[data-theme="light"] .vp-list .n{color:#0A93A6}
 @media(max-width:520px){.vp-stats{grid-template-columns:repeat(2,1fr)}}
@@ -3147,7 +3149,8 @@ const PUBLIC_PREVIEW = {
   grade10: { units: 6, lessons: 0, questions: 0, files: 0, perUnit: {} },
   grade11: { units: 6, lessons: 0, questions: 15, files: 0, perUnit: {} },
   grade12: { units: 6, lessons: 18, questions: 155, files: 18,
-    perUnit: { 1: 5, 2: 5, 3: 2, 4: 4, 5: 1, 6: 1 } }
+    perUnit: { 1: 5, 2: 5, 3: 2, 4: 4, 5: 1, 6: 1 },
+    lessonsByUnit: {"1": ["المضارع البسيط (Present Simple)", "Personal Identity | شرح الدرس 1 و2 كامل", "حل تدريبات المعاصر الدرس 1 و2 (الجزء الثاني)", "زمن المضارع التام Present Perfect (الجزء الأول)", "المضارع التام (الجزء الثاني) شرح وحل"], "2": ["شرح وحل الدرسين 1 و2 كامل", "شرح وحل الدرس الثالث Lesson 3", "Sports | شرح وقراءة الدرسين 5 و6", "Sports | شرح الدرسين 5 و6 (الجزء الثاني)", "المهارات والمحادثة والبراجراف شرح وحل"], "3": ["قاعدة Used to | شرح وحل تمارين الوحدة السابعة", "قصة الترم الثاني | الفصل الأول Chapter 1 شرح كامل"], "4": ["الحالات الشرطية (1) | الحالة الصفرية Zero Conditional", "الحالات الشرطية (2) | الحالة الأولى First Conditional", "الحالات الشرطية (3) | الحالة الثانية Second Conditional", "الحالات الشرطية (4) | الحالة الثالثة Third Conditional"], "5": ["جرامر الوحدة الثانية | شرح كامل"], "6": ["أهم كلمات المنهج كاملة | مراجعة قبل الامتحان"]} }
 };
 function publicPrice(){
   return h('div',{class:'vp-price'},
@@ -3185,9 +3188,21 @@ function showPublic(){
   }
   const d = PUBLIC_PREVIEW[g] || { units:6, lessons:0, questions:0, files:0, perUnit:{} };
   const cards = PAIRS.map(p => pairCard(p.label, p.cover, [], p.units.map(u => ({ num: u, name: UNIT_NAMES[g][u-1] }))));
-  cards.forEach((c, i) => { const soon = c.querySelector('.pair-soon'); if (soon) soon.textContent = pairSummary(d, PAIRS[i].units);
+  cards.forEach((c, i) => {
     const rib = c.querySelector('.pair-ribbon'); if (rib) rib.remove();
-    const cov = c.querySelector('.pair-cover'); if (cov) cov.remove(); });
+    const cov = c.querySelector('.pair-cover'); if (cov) cov.remove();
+    const body = c.querySelector('.pair-body');
+    let shown = 0;
+    PAIRS[i].units.forEach(u => {
+      const ls = (d.lessonsByUnit && d.lessonsByUnit[u]) || [];
+      if (!ls.length) return;
+      shown += ls.length;
+      body.append(h('div',{class:'vp-unit-h'}, 'الوحدة ' + u));
+      body.append(h('ul',{class:'vp-list'}, ls.map((t, k) => h('li',{}, h('span',{class:'n'}, String(k + 1)), h('span',{}, t)))));
+    });
+    const soon = c.querySelector('.pair-soon');
+    if (soon) { if (shown) soon.remove(); else soon.textContent = pairSummary(d, PAIRS[i].units); }
+  });
   show(
     h('a',{class:'back',href:'index.html'},'الرئيسية'),
     h('h1',{}, GRADES[g]),
@@ -3298,4 +3313,5 @@ function firstCachedView(){ const c = readViewCache(); for (const k in c) { if (
 </script>
 </body>
   </html>
+
 
