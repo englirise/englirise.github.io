@@ -3589,7 +3589,11 @@ function clearSlowBootNote(){ const n = document.getElementById('slow-boot-note'
     isAdmin = false;
     window.__offlineBoot = true;
     window.addEventListener('hashchange', route);
-    if (profile.grade || firstCachedView()) { route(); slowBootNote(); }
+    /* لينك مباشر لصفحة مهارات أو استماع بيتحترم هنا كمان، حتى لو البروفايل
+       لسه في الطريق: الزائر بيشوف الصفحة دي على طول، والطالب المسجّل المفروض
+       يشوفها هي كمان مش شاشة «بنحمّل كورساتك». */
+    const hSlow = location.hash.slice(1);
+    if (hSlow === 'skills' || hSlow === 'listen' || profile.grade || firstCachedView()) { route(); slowBootNote(); }
     else show(h('h1',{},'كورساتي'), h('p',{class:'sub'},'بنحمّل كورساتك…'));
     boot.then(function (r) {
       if (!r || !r[0] || r[0].error) return;   // لسه مفيش بروفايل حقيقي: نسيب الكاش زي ما هو
@@ -3615,6 +3619,19 @@ function clearSlowBootNote(){ const n = document.getElementById('slow-boot-note'
   if (bootGate()) return;
   window.addEventListener('hashchange', route);
   route();
+  /* لينك مباشر لصفحة الاستماع أو مهارات اللغة: مسار الزائر بيروح للصفحة على
+     طول، ومسار المسجّل بيمر على البروفايل والصلاحيات الأول. بنتأكد مرة واحدة
+     بعد ما الفتح يستقر إن اللي ظاهر هو اللي في اللينك، وإلا بنعيد الرسم. */
+  const wantHash = location.hash.slice(1);
+  if (wantHash === 'listen' || wantHash === 'skills') {
+    setTimeout(function () {
+      if (location.hash.slice(1) !== wantHash) return;
+      const shown = wantHash === 'listen'
+        ? !!document.querySelector('.ls-wrap, .ls-lead')
+        : /مهارات اللغة/.test(((document.querySelector('#app h1') || {}).textContent) || '');
+      if (!shown) route();
+    }, 1500);
+  }
 })();
 </script>
 
