@@ -8,6 +8,7 @@
   window.__pbLoaded = 1;
 
   var ID = "pb-card";
+  var Q = null;   /* الطلب بيتعمل مرة واحدة في الصفحة: إعادة الرسم بتستخدم نفس الإجابة */
 
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
   function sb() {
@@ -114,10 +115,11 @@
     var note = el("p", "best pb-note", "بنجهّز أرقامك...");
     card.appendChild(note);
     h.insertBefore(card, h.firstChild);
-    Promise.all([
+    if (!Q) { Q = Promise.all([
       client.from("exam_results").select("score,total,created_at").order("created_at", { ascending: false }).limit(300),
       client.from("mock_results").select("correct,total,seconds,created_at").order("created_at", { ascending: false }).limit(300)
-    ]).then(function (a) {
+    ]); }
+    Q.then(function (a) {
       draw(card, ((a[0] && a[0].data) || []), ((a[1] && a[1].data) || []));
     }, function () {
       note.textContent = "مش قادر أجيب نتايجك دلوقتي، جرّب تحديث الصفحة.";

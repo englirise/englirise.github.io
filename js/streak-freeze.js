@@ -7,6 +7,7 @@
   window.__sfLoaded = 1;
 
   var ID = "sf-card", COOLDOWN_DAYS = 7;
+  var Q = null;   /* قراءة واحدة في الصفحة */
   function el(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
   function sb() {
     if (window.__sb && window.__sb.from) return window.__sb;
@@ -62,7 +63,8 @@
     card.appendChild(btn);
     if (h.before) h.node.insertBefore(card, h.before); else h.node.insertBefore(card, h.node.firstChild);
 
-    client.from("streak_freezes").select("day").limit(60).then(function (r) {
+    if (!Q) Q = client.from("streak_freezes").select("day").limit(60);
+    Q.then(function (r) {
       var rows = (r && r.data) || [];
       draw(card, note, btn, rows);
       btn.addEventListener("click", function () {

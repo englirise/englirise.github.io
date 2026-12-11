@@ -7,6 +7,7 @@
   window.__ccLoaded = 1;
 
   var ID = "cc-card";
+  var Q = null, Qcid = null;   /* الطلب بيتعمل مرة واحدة في الصفحة: إعادة الرسم بتستخدم نفس الإجابة */
   function el(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
   function sb() {
     if (window.__sb && window.__sb.from) return window.__sb;
@@ -76,11 +77,12 @@
     card.appendChild(note);
     h.insertBefore(card, h.firstChild);
     var cid = courseId();
-    Promise.all([
+    if (!Q || (Qcid !== null && Qcid !== cid)) { Q = Promise.all([
       cid ? client.from("lessons").select("id,title").eq("course_id", cid).limit(500) : Promise.resolve({ data: [] }),
       client.from("lesson_progress").select("lesson_id").limit(2000),
       client.from("exams").select("id,title,opens_at,published").eq("published", true).limit(200)
-    ]).then(function (a) {
+    ]); Qcid = cid; }
+    Q.then(function (a) {
       var done = {};
       ((a[1] && a[1].data) || []).forEach(function (r) { done[r.lesson_id] = 1; });
       draw(card, note, ((a[0] && a[0].data) || []), done, ((a[2] && a[2].data) || []));

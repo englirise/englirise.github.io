@@ -8,6 +8,7 @@
   window.__qcLoaded = 1;
 
   var ID = "qc-card";
+  var Q = null, Qcid = null;   /* الطلب بيتعمل مرة واحدة في الصفحة: إعادة الرسم بتستخدم نفس الإجابة */
   function el(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
   function sb() {
     if (window.__sb && window.__sb.from) return window.__sb;
@@ -63,10 +64,11 @@
     var note = el("p", "best", "بنجهّز التغطية...");
     card.appendChild(note);
     h.insertBefore(card, h.firstChild);
-    Promise.all([
+    if (!Q || (Qcid !== null && Qcid !== cid)) { Q = Promise.all([
       client.from("lessons").select("id,title,unit,position").eq("course_id", cid).limit(500),
       client.from("lesson_quiz_questions").select("lesson_id").limit(5000)
-    ]).then(function (a) {
+    ]); Qcid = cid; }
+    Q.then(function (a) {
       var counts = {};
       ((a[1] && a[1].data) || []).forEach(function (r) { counts[r.lesson_id] = (counts[r.lesson_id] || 0) + 1; });
       draw(card, note, ((a[0] && a[0].data) || []), counts);

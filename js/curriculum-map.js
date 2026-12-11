@@ -8,6 +8,7 @@
   window.__cmLoaded = 1;
 
   var CARD = "cm-card";
+  var Q = null, Qcid = null;   /* الطلب بيتعمل مرة واحدة في الصفحة: إعادة الرسم بتستخدم نفس الإجابة */
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
   function box(css) { var n = document.createElement("div"); n.style.cssText = css; return n; }
   function sb() {
@@ -93,10 +94,11 @@
     if (document.getElementById(CARD)) return;
     var ui = build(host, cid);
     // No session lookup: row-level security already limits lesson_progress to this student's rows.
-    Promise.all([
+    if (!Q || (Qcid !== null && Qcid !== cid)) { Q = Promise.all([
       client.from("lessons").select("id,title,unit,position").eq("course_id", cid).limit(500),
       client.from("lesson_progress").select("lesson_id").limit(2000)
-    ]).then(function (a) {
+    ]); Qcid = cid; }
+    Q.then(function (a) {
       var lessons = (a[0] && a[0].data) || [];
       var done = {};
       ((a[1] && a[1].data) || []).forEach(function (r) { done[r.lesson_id] = 1; });

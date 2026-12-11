@@ -7,6 +7,7 @@
   window.__cgLoaded = 1;
 
   var ID = "cg-card";
+  var Q = null, Qcid = null;   /* الطلب بيتعمل مرة واحدة في الصفحة: إعادة الرسم بتستخدم نفس الإجابة */
   function el(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
   function sb() {
     if (window.__sb && window.__sb.from) return window.__sb;
@@ -71,11 +72,12 @@
     var note = el("p", "best", "بنجهّز النواقص...");
     card.appendChild(note);
     h.insertBefore(card, h.firstChild);
-    Promise.all([
+    if (!Q || (Qcid !== null && Qcid !== cid)) { Q = Promise.all([
       client.from("lessons").select("id,title,unit,has_video").eq("course_id", cid).limit(500),
       client.from("lesson_files").select("lesson_id").limit(3000),
       client.from("lesson_quiz_questions").select("lesson_id").limit(5000)
-    ]).then(function (a) {
+    ]); Qcid = cid; }
+    Q.then(function (a) {
       var files = {}, quiz = {};
       ((a[1] && a[1].data) || []).forEach(function (r) { files[r.lesson_id] = 1; });
       ((a[2] && a[2].data) || []).forEach(function (r) { quiz[r.lesson_id] = 1; });
