@@ -1657,7 +1657,7 @@ async function showCourses(){
   const gq = new URLSearchParams(location.search).get('grade');
   const admG = isAdmin && GRADES[gq] ? gq : null;
   const viewKey = 'courses:' + (admG || (isAdmin ? 'all' : (profile && profile.grade) || 'none'));
-  const cached = readViewCache()[viewKey];
+  const cached = readViewCache()[viewKey] || (window.__offlineBoot ? firstCachedView() : null);
   const extra = h('div',{class:'courses-extra'});
   const head = h('h1',{}, admG ? GRADES[admG] : 'كورساتي');
   const sub = h('p',{class:'sub'}, profile.full_name ? 'أهلاً يا ' + profile.full_name : 'اختار كورس وكمّل مذاكرتك');
@@ -1690,6 +1690,7 @@ async function showCourses(){
   // A student with one course never sees this list: hand straight over to the course,
   // replacing this history entry so the browser back button skips it.
   const skipIfSingle = (list) => {
+    if (window.__offlineBoot) return false;   // من غير نت، القائمة أفضل من صفحة كورس مش هتفتح
     if (isAdmin || !Array.isArray(list) || list.length !== 1) return false;
     window.__myCourses = list;
     const target = '#c-' + list[0].id;
@@ -2744,18 +2745,43 @@ function showPublic(){
   );
 }
 
+/* بيانات العرض اللي بنحفظها عشان الصفحة تفتح لو السيرفر وقع.
+   الصف والاسم بس — مفيش isAdmin ولا approved هنا، والحاجات دي مابتتقريش
+   من الكاش أبدًا: أي حد بيعدّل الـ localStorage بتاعه بيلاقي نفسه طالب عادي. */
+const BOOT_CACHE = 'eg:boot:v1';
+function readBoot(){ try { return JSON.parse(localStorage.getItem(BOOT_CACHE) || 'null') || {}; } catch (e) { return {}; } }
+function writeBoot(p){ try { localStorage.setItem(BOOT_CACHE, JSON.stringify({ grade: (p && p.grade) || null, name: (p && p.full_name) || '' })); } catch (e) {} }
+function firstCachedView(){ const c = readViewCache(); for (const k in c) { if (c[k] && Array.isArray(c[k].rows) && c[k].rows.length) return c[k]; } return null; }
+
 (async function init(){
   const { data:{ session } } = await db.auth.getSession();
   if (!session) return showPublic();
   // Start the courses query now so it runs alongside the profile/admin lookups
   // instead of after them. showCourses() picks it up.
   try { window.__coursesPrefetch = db.from('courses').select('id,title,description,position,grade').eq('published', true).order('grade').order('position'); } catch (e) {}
-  const [p, adm] = await Promise.all([
-    db.from('profiles').select('full_name,grade,approved').eq('id', session.user.id).maybeSingle(),
-    db.from('admins').select('user_id').eq('user_id', session.user.id).maybeSingle()
-  ]);
+  let bootFailed = false;
+  let p = { data: null }, adm = { data: null, error: true };
+  try {
+    const r = await Promise.all([
+      db.from('profiles').select('full_name,grade,approved').eq('id', session.user.id).maybeSingle(),
+      db.from('admins').select('user_id').eq('user_id', session.user.id).maybeSingle()
+    ]);
+    p = r[0]; adm = r[1];
+    if (p.error) bootFailed = true;   // السيرفر رد بخطأ: مفيش بروفايل نتكأ عليه
+  } catch (e) { bootFailed = true; }
+  if (bootFailed) {
+    /* السيرفر مش راد: بنفتح الصفحة بآخر بيانات عرض محفوظة، وبنعتبر المستخدم
+       طالب عادي مهما كان — لوحة الإدارة وموانع الموافقة مابيفتحوش من الكاش. */
+    const b = readBoot();
+    profile = { full_name: b.name || '', grade: b.grade || null };
+    isAdmin = false;
+    window.__offlineBoot = true;
+    window.addEventListener('hashchange', route);
+    return route();
+  }
   profile = p.data;
   isAdmin = !!(adm.data && !adm.error);
+  writeBoot(profile);
   try { if (window.EnglirisePerm) await window.EnglirisePerm.load(session.user); } catch (e) {}
   if (!profile) profile = { full_name: '', grade: null };
   if (!isAdmin && profile.approved === false) return msg('حسابك اتسجّل وفي انتظار موافقة الأستاذ. أول ما يفعّله هتقدر تفتح الدروس. لو اتأخر كلّم أ/ كريم على واتساب أو تليجرام.');
