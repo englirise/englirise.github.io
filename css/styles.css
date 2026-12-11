@@ -239,7 +239,7 @@ details{border-radius:14px}
 .course:hover .vis{filter:saturate(1.12)}
 .teacher{margin:0 0 14px;font-size:21px;font-weight:700;line-height:1.7}
 .teacher b{color:var(--cyan);font-family:Montserrat,Cairo,sans-serif;font-weight:700;letter-spacing:.2px;white-space:nowrap}
-.teacher-ar{margin:-10px 0 22px;font-size:21px;font-weight:700;color:var(--cyan);line-height:1.7}
+.teacher-ar{margin:8px 0 22px;font-size:21px;font-weight:700;color:var(--cyan);line-height:1.7}
 html[lang="en"] .teacher-ar{display:none}
 footer .f-brand{display:flex;align-items:center;gap:12px;margin-bottom:6px}
 footer .f-brand img{width:48px;margin:0}
@@ -701,7 +701,8 @@ body:has(#pwa-tip.show){padding-bottom:calc(94px + env(safe-area-inset-bottom,0p
 body.ag-has-fab{padding-bottom:88px}
 
 /* --- polish pass 2026-12-05: header bar, grade cards, footer, install bar --- */
-.bar{position:sticky;top:0;max-width:none;width:100%;margin:0;border:0;border-bottom:1px solid var(--edge);border-radius:0;justify-content:center;gap:clamp(10px,3vw,34px);padding:8px 16px;background:var(--panel);box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.bar{position:sticky;top:0;max-width:none;width:100%;margin:0;border:0;border-bottom:1px solid var(--edge);border-radius:0;justify-content:flex-start;gap:clamp(10px,3vw,34px);padding:8px 16px;background:var(--panel);box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.bar #langButton{margin-inline-start:auto}
 .banner{margin-top:0}
 @media(max-width:600px){
   .bar{margin:0;width:100%;border-radius:0;padding:6px 12px}
