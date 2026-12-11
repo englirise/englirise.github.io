@@ -5,8 +5,12 @@
   window.__dglLoaded = 1;
   if (!/course\.html$/.test(location.pathname)) return;
   var CARD = "dgl-card";
+  var built = false;
   function el(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
   function mount() {
+    if (built) return true;
+    if (document.getElementById(CARD)) { built = true; return true; }
+    built = true;
     if (document.getElementById(CARD)) return true;
     var app = document.getElementById("app");
     if (!app || !app.firstChild) return false;

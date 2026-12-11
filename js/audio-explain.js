@@ -8,6 +8,7 @@
   if (!/course\.html$/.test(location.pathname)) return;
 
   var CARD = "aex-card";
+  var built = false;
   var wrongP = null, admP = null;   /* طلب واحد لكل واحد في الصفحة */
   function el(t, c, x) {
     var n = document.createElement(t);
@@ -127,6 +128,9 @@
   }
 
   function mount() {
+    if (built) return true;
+    if (document.getElementById(CARD)) { built = true; return true; }
+    built = true;
     if (document.getElementById(CARD)) return true;
     var app = document.getElementById("app");
     if (!app || !app.firstChild) return false;

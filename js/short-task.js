@@ -8,6 +8,7 @@
   if (!/course\.html$/.test(location.pathname)) return;
 
   var CARD = "stq-card";
+  var built = false;
   function el(t, c, x) {
     var n = document.createElement(t);
     if (c && typeof c === "object") { for (var k in c) n.setAttribute(k, c[k]); }
@@ -126,6 +127,9 @@
   }
 
   function mount() {
+    if (built) return true;
+    if (document.getElementById(CARD)) { built = true; return true; }
+    built = true;
     if (document.getElementById(CARD)) return true;
     var app = document.getElementById("app");
     if (!app || !app.firstChild) return false;

@@ -5,6 +5,7 @@
   window.__rvqLoaded = 1;
   if (!/course\.html$/.test(location.pathname)) return;
   var CARD = "rvq-card";
+  var built = false;
   var dueP = null;   /* نتيجة «إيه المستحق» بتتشارك؛ زر «مراجعة تانية» هو اللي بيطلب نسخة جديدة */
   function el(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
   function sb() {
@@ -91,6 +92,9 @@
   }
 
   function mount() {
+    if (built) return true;
+    if (document.getElementById(CARD)) { built = true; return true; }
+    built = true;
     if (window.__engReady !== true) return false;
     if (document.getElementById(CARD)) return true;
     var app = document.getElementById("app");

@@ -5,6 +5,7 @@
   window.__dwLoaded = 1;
   if (!/course\.html$/.test(location.pathname)) return;
   var CARD = "dw-card";
+  var built = false;
   var dwP = null;   /* الطلب بيتبعت مرة واحدة في الصفحة: الكارت لما يتحرك أو الصفحة لما ترسم
                        تاني مبنبعتش نفس السؤال للسيرفر من جديد. */
   function el(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
@@ -31,6 +32,9 @@
   }
 
   function mount() {
+    if (built) return true;
+    if (document.getElementById(CARD)) { built = true; return true; }
+    built = true;
     if (window.__engReady !== true) return false;
     if (document.getElementById(CARD)) return true;
     var app = document.getElementById("app");

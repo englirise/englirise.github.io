@@ -5,6 +5,7 @@
   window.__wsLoaded = 1;
   if (!/course\.html$/.test(location.pathname)) return;
   var CARD = "ws-card";
+  var built = false;
   var storyP = null;   /* القصة بتتطلب مرة واحدة في الصفحة */
   function sb() {
     if (window.__sb && window.__sb.from) return window.__sb;
@@ -77,6 +78,9 @@
   }
 
   function mount() {
+    if (built) return true;
+    if (document.getElementById(CARD)) { built = true; return true; }
+    built = true;
     if (window.__engReady !== true) return false;
     if (document.getElementById(CARD)) return true;
     var client = sb();
