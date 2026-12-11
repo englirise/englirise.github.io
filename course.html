@@ -86,6 +86,13 @@
 .ls-n{white-space:nowrap}
 .ls-go{color:#5EE0F5;font-size:.7rem}
 .ls-note{margin:0;color:var(--muted);font-size:.8rem}
+.tool-box{display:flex;flex-direction:column;gap:12px}
+.tool-box>.card{margin:0 !important}
+.tool-box>.card[hidden]{display:none !important}
+.tool-tabs{margin-top:0}
+:root[data-theme="light"] .ls-card{background:#fff;border-color:#C7DCE7;box-shadow:0 1px 3px rgba(16,40,60,.08)}
+:root[data-theme="light"] .ls-part{border-color:rgba(10,147,166,.45);background:rgba(10,147,166,.07)}
+:root[data-theme="light"] .ls-title small{border-color:#C7DCE7}
 @media(max-width:520px){.ls-grid{grid-template-columns:1fr}.ls-part{min-height:44px}}
 @media(max-width:520px){.ctabs.tidy .ctab{font-size:.8rem;padding:7px 10px}}
 @media(min-width:721px){.ctabs.tidy{flex-wrap:wrap;overflow:visible;mask-image:none;-webkit-mask-image:none}}
@@ -1301,7 +1308,7 @@ const app = document.getElementById('app');
 })();
 const HUB = {};
 ['student-exams','top-board','class-board','weekly-plan','placement-card','daily-card','assign-card','live-card','course-groups-card','ach-card'].forEach(id => { HUB[id] = document.getElementById(id); });
-const TABS = [['lessons','الوحدات'],['exams','الامتحانات والإجابات'],['grades','درجاتي'],['words','الكلمات والنصوص'],['rank','الترتيب'],['plan','خطتي'],['assign','واجبات ولايف'],['groups','مجموعاتي'],['ach','إنجازاتي'],['more','المزيد']];
+const TABS = [['lessons','الوحدات'],['tools','أدواتي'],['exams','الامتحانات والإجابات'],['grades','درجاتي'],['words','الكلمات والنصوص'],['rank','الترتيب'],['plan','خطتي'],['assign','واجبات ولايف'],['groups','مجموعاتي'],['ach','إنجازاتي'],['more','المزيد']];
 const PANES = {};
 TABS.forEach(t => {
   const note = document.createElement('p'); note.className = 'pane-empty'; note.hidden = true; note.textContent = 'مفيش حاجة هنا لسه.';
@@ -1359,6 +1366,76 @@ function listeningCards(){
   wrap.appendChild(note);
   return wrap;
 }
+
+/* أدوات الطالب: البطاقات اللي كانت بتترص فوق الكورس (امتحن مستواك، تقرير ولي الأمر،
+   شرح صوتي، كلمة اليوم...) بقت في تاب «أدواتي»، وكل بطاقة ليها تاب صغير جوه التاب ده
+   عشان الصفحة تفضل نضيفة. البطاقات نفسها بتتنقل زي ما هي، مفيش حاجة بتتبني من جديد. */
+const TOOL_LABELS = [
+  ['dgl-card','امتحن مستواك'],['ppv-card','تقرير ولي الأمر'],['aex-card','شرح صوتي'],
+  ['dw-card','كلمة اليوم'],['rvq-card','مراجعة الأخطاء'],['stq-card','أقل من 10 دقايق'],
+  ['rvl-card','المراجعة النهائية'],['ws-card','قصة الأسبوع'],['wl-card','الكتابة'],['gl-card','جرامر']
+];
+function toolLabel(id, card){
+  const hit = TOOL_LABELS.find(function (t) { return t[0] === id; });
+  if (hit) return hit[1];
+  const b = card.querySelector('b,strong,h2,h3,h4');
+  return b ? b.textContent.replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu, '').trim().slice(0, 22) : 'أداة';
+}
+function showTool(id){
+  const pane = PANES.tools; if (!pane) return;
+  const box = pane.dyn.querySelector('.tool-box');
+  const bar = pane.dyn.querySelector('.tool-tabs');
+  if (!box || !bar) return;
+  Array.prototype.forEach.call(box.children, function (c) { c.hidden = c.id !== id; });
+  Array.prototype.forEach.call(bar.querySelectorAll('.ctab'), function (b) {
+    b.setAttribute('aria-selected', String(b.dataset.tool === id));
+  });
+  try { sessionStorage.setItem('tooltab', id); } catch (e) {}
+}
+function dockTools(){
+  const pane = PANES.tools; if (!pane) return;
+  let bar = pane.dyn.querySelector('.tool-tabs');
+  let box = pane.dyn.querySelector('.tool-box');
+  if (!bar || !box) {
+    bar = document.createElement('div');
+    bar.className = 'ctabs tidy tool-tabs';
+    bar.setAttribute('role', 'tablist');
+    bar.setAttribute('aria-label', 'أدواتي');
+    box = document.createElement('div');
+    box.className = 'tool-box';
+    pane.dyn.replaceChildren(bar, box);
+  }
+  const app = document.getElementById('app');
+  if (!app) return;
+  const loose = Array.prototype.filter.call(app.children, function (n) {
+    return n.classList && n.classList.contains('card') && n.id && !n.closest('.cpane') &&
+      (TOOL_LABELS.some(function (t) { return t[0] === n.id; }) || /-card$/.test(n.id));
+  });
+  loose.forEach(function (card) {
+    if (card.parentNode === box) return;
+    if (!bar.querySelector('[data-tool="' + card.id + '"]')) {
+      const chip = document.createElement('button');
+      chip.type = 'button'; chip.className = 'ctab'; chip.dataset.tool = card.id;
+      chip.setAttribute('role', 'tab'); chip.setAttribute('aria-selected', 'false');
+      chip.textContent = toolLabel(card.id, card);
+      chip.addEventListener('click', function () { showTool(card.id); });
+      bar.appendChild(chip);
+    }
+    box.appendChild(card);
+  });
+  if (!box.children.length) return;
+  if (!box.dataset.picked) {
+    box.dataset.picked = '1';
+    let first = box.children[0].id;
+    try { const saved = sessionStorage.getItem('tooltab'); if (saved && box.querySelector('#' + CSS.escape(saved))) first = saved; } catch (e) {}
+    showTool(first);
+  } else {
+    const sel = bar.querySelector('.ctab[aria-selected="true"]');
+    showTool(sel ? sel.dataset.tool : box.children[0].id);
+  }
+}
+setInterval(dockTools, 1200);
+setTimeout(dockTools, 300);
 
 /* مهارات اللغة ← استماع: مقاطع القناة بتظهر جوه صفحة المهارة نفسها. */
 function showListening(){
