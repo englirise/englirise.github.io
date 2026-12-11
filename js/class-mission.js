@@ -44,6 +44,22 @@
     return wrap;
   }
 
+  /* لو الإجابة 401/403 مفيش فايدة من المحاولة تاني. أي فشل تاني (نت واقف،
+     timeout، 500) بياخد لحد 3 محاولات قبل ما البلوك يختفي خالص. */
+  var gone = false;
+  var tries = 0;
+  function isAuthErr(e) {
+    if (!e) return false;
+    var s = e.status || e.statusCode;
+    if (s === 401 || s === 403) return true;
+    return /jwt|permission denied|row-level security|invalid api key|not signed in|unauthorized|forbidden/i
+      .test(String(e.message || "") + " " + String(e.code || ""));
+  }
+  function drop(card, err) {
+    if (!err || isAuthErr(err) || ++tries >= 3) gone = true;
+    card.remove();
+  }
+
   /* ---------- student ---------- */
   function studentCard(client) {
     var host = document.getElementById("ux-practice");
@@ -59,9 +75,9 @@
     parent.insertBefore(card, parent.firstChild);
 
     client.rpc("my_class_mission").then(function (r) {
-      if (r.error) { card.remove(); return; }
+      if (r && r.error) { drop(card, r.error); return; }
       var m = (r.data || [])[0];
-      if (!m) { card.remove(); return; }
+      if (!m) { gone = true; card.remove(); return; }
       body.appendChild(el("p", "", "الهدف: " + m.done_count + " من " + m.target_count + " طالب يخلّصوا «" + (m.lesson_title || "الدرس") + "»"));
       body.appendChild(bar(m.done_count, m.target_count));
       var line = el("p", "", "لما نوصل، كل واحد خلّص الدرس بياخد +" + m.bonus_points + " نقطة.");
@@ -203,6 +219,7 @@
 
   var busy = false;
   function mount() {
+    if (gone) return;
     if (busy) return;
     if (document.getElementById(ADMIN) || document.getElementById(STUDENT)) return;
     var client = sb();

@@ -168,10 +168,13 @@
         // fills the card, driven by page activity as well as a timer.
         load();
         var lastTry = Date.now();
+        var kicks = 0;
         var kick = function () {
           if (!card || !status || !/بنجهّز/.test(status.textContent)) return;
+          if (kicks >= 3) { status.textContent = "مش قادر أجيب القايمة دلوقتي، افتح الصفحة تاني."; btn.disabled = false; return; }
           if (Date.now() - lastTry < 3000) return;
           lastTry = Date.now();
+          kicks++;
           load();
         };
         try { new MutationObserver(kick).observe(document.body, { childList: true, subtree: true }); } catch (e) {}

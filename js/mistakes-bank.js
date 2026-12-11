@@ -113,7 +113,22 @@
     });
   }
 
-  var gone = false; /* لاتش: نفس علاج الكوزمتكس — ميرجعش يتحط بعد ما يفشل أو يفضى */
+  /* لاتش: نفس علاج الكوزمتكس — ميرجعش يتحط بعد ما يفشل أو يفضى */
+  /* لو الإجابة 401/403 مفيش فايدة من المحاولة تاني. أي فشل تاني (نت واقف،
+     timeout، 500) بياخد لحد 3 محاولات قبل ما البلوك يختفي خالص. */
+  var gone = false;
+  var tries = 0;
+  function isAuthErr(e) {
+    if (!e) return false;
+    var s = e.status || e.statusCode;
+    if (s === 401 || s === 403) return true;
+    return /jwt|permission denied|row-level security|invalid api key|not signed in|unauthorized|forbidden/i
+      .test(String(e.message || "") + " " + String(e.code || ""));
+  }
+  function drop(card, err) {
+    if (!err || isAuthErr(err) || ++tries >= 3) gone = true;
+    card.remove();
+  }
 
   function build(client, card) {
     var admin = isAdmin();
@@ -128,10 +143,11 @@
 
     function load() {
       client.rpc("my_mistakes").then(function (r) {
-        var rows = (r && !r.error && r.data) || [];
+        if (r && r.error) { drop(card, r.error); return; }
+        var rows = (r && r.data) || [];
         if (!admin && !rows.length) { gone = true; card.remove(); return; }
         renderRows(list, rows, admin, client, load);
-      }, function () { gone = true; card.remove(); });
+      }, function () { drop(card, null); });
     }
     load();
 

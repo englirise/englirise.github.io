@@ -10,7 +10,6 @@
   var CARD = "cx-card";
   /* لاتش: لو الإجابة رجعت فاضية أو فشلت، البلوك ميرجعش يتحط تاني
      (كان بيشيل نفسه، والمراقب كان بيرجّعه، فبيسأل السيرفر 5 مرات في الثانية) */
-  var gone = false;
   var KIND_LABEL = { frame: "إطار", theme: "ثيم", cert: "شهادة" };
 
   function el(t, c, x) {
@@ -47,10 +46,26 @@
     }
   }
 
+  /* لو الإجابة 401/403 مفيش فايدة من المحاولة تاني. أي فشل تاني (نت واقف،
+     timeout، 500) بياخد لحد 3 محاولات قبل ما البلوك يختفي خالص. */
+  var gone = false;
+  var tries = 0;
+  function isAuthErr(e) {
+    if (!e) return false;
+    var s = e.status || e.statusCode;
+    if (s === 401 || s === 403) return true;
+    return /jwt|permission denied|row-level security|invalid api key|not signed in|unauthorized|forbidden/i
+      .test(String(e.message || "") + " " + String(e.code || ""));
+  }
+  function drop(card, err) {
+    if (!err || isAuthErr(err) || ++tries >= 3) gone = true;
+    card.remove();
+  }
   function paint(client, card, body) {
     client.rpc("my_looks").then(function (r) {
       body.textContent = "";
-      var rows = (r && !r.error && r.data) || [];
+      if (r && r.error) { drop(card, r.error); return; }
+      var rows = (r && r.data) || [];
       if (!rows.length) { gone = true; card.remove(); return; }
       var level = 0;
       rows.forEach(function (x) { if (x.level > level && x.unlocked) level = x.level; });
@@ -87,7 +102,7 @@
         });
         body.appendChild(row);
       });
-    }, function () { gone = true; card.remove(); });
+    }, function () { drop(card, null); });
   }
 
   function studentCard(client) {
