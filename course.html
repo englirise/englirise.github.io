@@ -2068,6 +2068,19 @@ function msg(text, link){
   if (link) box.append(h('a',{href:link.href}, link.label));
   show(box);
 }
+/* زائر بيحاول يفتح كورس أو درس من اللينك: «مش متاح ليك» بتوقف الطريق. بنقول
+   له إيه اللي بيفتح بعد الدخول، ونديله اختيارين: حساب، أو دروس مجانية. */
+function visitorGate(title){
+  show(
+    h('a',{class:'back',href:'index.html'},'الرئيسية'),
+    h('h1',{}, title),
+    h('div',{class:'msg'},
+      h('p',{style:'margin:0 0 12px'},'الدروس والفيديوهات والامتحانات والملفات بتفتح بعد تسجيل الدخول — الحساب دقيقة واحدة.'),
+      h('a',{href:'index.html#student-hub'},'تسجيل الدخول / حساب جديد')),
+    h('a',{class:'row',href:'free.html',style:'margin-top:14px'}, h('span',{class:'t'},'🎁 جرّب دروس مجانية بدون تسجيل')),
+    h('p',{class:'sub',style:'margin-top:12px'},'لو عندك حساب ومش فاتح معاك، كلّم أ/ كريم على واتساب.')
+  );
+}
 function ytId(u){
   try{
     const x = new URL(u); let id = null;
@@ -2751,7 +2764,10 @@ async function showLessons(courseId){
     courseMeta(courseId),
     db.from('lessons').select('id,title,position,unit,created_at,has_video').eq('course_id', courseId).eq('published', true).order('position')
   ]);
-  if (c.error || l.error || !c.data) return msg('الكورس ده مش متاح ليك.', {href:'#', label:'رجوع لكورساتي'});
+  if (c.error || l.error || !c.data) {
+    if (!hasSession()) return visitorGate('الدروس');
+    return msg('الكورس ده مش متاح ليك.', {href:'#', label:'رجوع لكورساتي'});
+  }
   let accessBanner = '';
   if (c.data.access_days) {
     const ar = await db.from('course_access').select('granted_at').eq('course_id', courseId).maybeSingle();
@@ -3156,7 +3172,10 @@ async function showLesson(id){
     db.from('lessons').select('id,course_id,title,content,position,requires_quiz_pass').eq('id', id).maybeSingle(),
     db.from('lesson_files').select('id,title,url,position').eq('lesson_id', id).order('position')
   ]);
-  if (l.error || !l.data) return msg('الدرس ده مش متاح ليك.', {href:'#', label:'رجوع لكورساتي'});
+  if (l.error || !l.data) {
+    if (!hasSession()) return visitorGate('الدروس');
+    return msg('الدرس ده مش متاح ليك.', {href:'#', label:'رجوع لكورساتي'});
+  }
   const d = l.data;
   // The video link is no longer in the row: the server hands it over only when this
   // lesson is open for this student (public.lesson_video + my_lesson_state).
