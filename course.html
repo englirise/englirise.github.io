@@ -1924,6 +1924,13 @@ function dockTools(){
   }
   loose.forEach(function (card) {
     if (card.parentNode === box) return;
+    /* شبكة أمان: كارت واحد بس لكل id، مهما كان اللوب اللي عمل الزيادة.
+       بنشيل أي نسخة تانية بنفس الـ id قبل ما نحط الكارت في الصندوق. */
+    try {
+      Array.prototype.slice.call(document.querySelectorAll('[id="' + CSS.escape(card.id) + '"]')).forEach(function (dup) {
+        if (dup !== card) dup.remove();
+      });
+    } catch (e) {}
     if (!bar.querySelector('[data-tool="' + card.id + '"]')) {
       const chip = document.createElement('button');
       chip.type = 'button'; chip.className = 'ctab'; chip.dataset.tool = card.id;
