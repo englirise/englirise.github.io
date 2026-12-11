@@ -82,7 +82,9 @@
     var sub = el("p", "em-sub", T("الأسئلة المقالية وإجابات الطلاب ودرجاتها. الدرجة المقترحة ليست نهائية حتى تعتمدها.", "Written questions, student answers and their marks. A suggested mark is not a grade until you accept it."));
     sub.style.cssText = "font-size:13px;color:#667085;margin:0 0 10px";
     b.appendChild(sub);
-    var host = document.querySelector("main") || document.body;
+    /* teacher-only block; it belongs inside the exams tab, not under every view */
+    var host = document.getElementById("pane-exams");
+    if (!host) return null;
     host.appendChild(b);
     if (!document.getElementById("em-force-style")) {
       var css = document.createElement("style");
