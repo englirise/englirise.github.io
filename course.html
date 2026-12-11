@@ -3450,9 +3450,16 @@ function firstCachedView(){ const c = readViewCache(); for (const k in c) { if (
   let bootFailed = false;
   let p = { data: null }, adm = { data: null, error: true };
   try {
+    /* الصلاحيات مش مستنية البروفايل: بنطلبها في نفس اللحظة. load() بتخزّن
+       نتيجتها، فالنداء اللي تحت (await window.EnglirisePerm.load) بيلاقيها
+       جاهزة وبيرجع فورًا، فبنشيل رحلة كاملة (~0.8 ثانية) من مسار الفتح. */
+    const permP = window.EnglirisePerm
+      ? window.EnglirisePerm.load(session.user).catch(() => null)
+      : Promise.resolve(null);
     const r = await Promise.all([
       db.from('profiles').select('full_name,grade,approved').eq('id', session.user.id).maybeSingle(),
-      db.from('admins').select('user_id').eq('user_id', session.user.id).maybeSingle()
+      db.from('admins').select('user_id').eq('user_id', session.user.id).maybeSingle(),
+      permP
     ]);
     p = r[0]; adm = r[1];
     if (p.error) bootFailed = true;   // السيرفر رد بخطأ: مفيش بروفايل نتكأ عليه

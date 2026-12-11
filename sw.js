@@ -1,6 +1,6 @@
 // Englirise service worker: network-first, so updates to index.html show up right away.
 // Only same-origin GET requests are cached. Supabase, YouTube and fonts are never touched.
-var CACHE = "englirise-v194";
+var CACHE = "englirise-v195";
 var SHELL = ["./", "./index.html", "./course.html", "./stats.html", "./free.html", "./js/free-lessons.js", "./css/styles.css", "./js/config-i18n.js", "./js/net-cache.js", "./js/permissions.js", "./js/portal.js", "./js/account-center.js", "./js/student-admin.js", "./js/pwa.js", "./js/signup.js", "./js/public-courses.js", "./js/extras.js", "./js/extras2.js", "./js/extras3.js", "./js/monthly-export.js", "./js/extras4.js", "./js/extras5.js", "./js/extras6.js", "./js/ux1.js", "./js/exam-written.js",
   "./js/exam-marking.js", "./js/lesson-prereq.js", "./js/ux2.js", "./js/admin-grades.js", "./js/admin-grade-page.js", "./js/admin-polish.js", "./js/lesson-studio.js", "./js/lesson-qr.js", "./js/exam-print.js", "./js/missed-alerts.js", "./js/teacher-report.js", "./js/notify-center.js", "./js/data-saver.js", "./js/grades-export.js", "./js/xlsx-lite.js", "./js/bank-admin.js", "./lesson-layout-v2.js", "./js/course-cards-v3.js", "./lesson-layout-v2.css", "./verify.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
