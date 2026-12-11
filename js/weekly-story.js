@@ -5,6 +5,7 @@
   window.__wsLoaded = 1;
   if (!/course\.html$/.test(location.pathname)) return;
   var CARD = "ws-card";
+  var storyP = null;   /* القصة بتتطلب مرة واحدة في الصفحة */
   function sb() {
     if (window.__sb && window.__sb.from) return window.__sb;
     try { if (typeof db !== "undefined" && db && db.from) return db; } catch (e) {}
@@ -15,9 +16,10 @@
   function build(client, card) {
     card.textContent = "";
     card.appendChild(el("b", "", "قصة الأسبوع 📖"));
-    client.rpc("current_story").then(function (r) {
+    if (!storyP) storyP = client.rpc("current_story");
+    storyP.then(function (r) {
       var s = (r && !r.error) ? r.data : null;
-      if (!s) { card.remove(); return; }
+      if (!s) { card.style.display = "none"; return; }
       var meta = el("p", "muted", [s.level, s.words ? s.words + " كلمة" : null].filter(Boolean).join(" · "));
       meta.style.cssText = "margin:0;font-size:.8rem;opacity:.8";
       card.appendChild(meta);
@@ -71,7 +73,7 @@
         m.style.cssText = "margin:8px 0 0;font-size:.85rem;opacity:.85";
         card.appendChild(m);
       }
-    }, function () { card.remove(); });
+    }, function () { card.style.display = "none"; });
   }
 
   function mount() {

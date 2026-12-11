@@ -8,6 +8,7 @@
   if (!/course\.html$/.test(location.pathname)) return;
 
   var CARD = "aex-card";
+  var wrongP = null, admP = null;   /* طلب واحد لكل واحد في الصفحة */
   function el(t, c, x) {
     var n = document.createElement(t);
     if (c && typeof c === "object") { for (var k in c) n.setAttribute(k, c[k]); }
@@ -40,14 +41,15 @@
   }
 
   function paint(client, card, body, admin) {
-    client.rpc("top_wrong_questions", { p_limit: 5 }).then(function (r) {
+    if (!wrongP) wrongP = client.rpc("top_wrong_questions", { p_limit: 5 });
+    wrongP.then(function (r) {
       body.textContent = "";
       var rows = (r && !r.error && r.data) || [];
       if (typeof rows === "string") { try { rows = JSON.parse(rows); } catch (e) { rows = []; } }
       var withAudio = rows.filter(function (x) { return x.audio_url; });
       if (!rows.length) { body.appendChild(el("p", "", "لسه مفيش بيانات كفاية عن الأسئلة. خلي الطلاب يحلوا امتحانات أول.")); return; }
 
-      if (!admin && !withAudio.length) { card.remove(); return; }
+      if (!admin && !withAudio.length) { card.style.display = "none"; return; }
 
       if (!admin) body.appendChild(el("p", "", "دي الأسئلة اللي أكتر ناس بتغلط فيها. اسمع الشرح قبل ما تحل تاني."));
 
@@ -117,10 +119,11 @@
   }
 
   function probeAdmin(client) {
-    return client.rpc("am_i_admin").then(function (r) {
+    if (!admP) admP = client.rpc("am_i_admin").then(function (r) {
       if (r && !r.error) return r.data === true;
       return isAdmin();
     }).catch(function () { return isAdmin(); });
+    return admP;
   }
 
   function mount() {

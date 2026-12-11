@@ -5,6 +5,7 @@
   window.__ppvLoaded = 1;
   if (!/course\.html$/.test(location.pathname)) return;
   var CARD = "ppv-card";
+  var snapP = null;   /* طلب واحد في الصفحة، عشان إعادة الرسم ما تعملش رحلة زيادة */
   function el(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
   function sb() {
     if (window.__sb && window.__sb.from) return window.__sb;
@@ -37,7 +38,8 @@
     card.appendChild(body);
     app.insertBefore(card, app.firstChild);
 
-    client.rpc("weekly_snapshot").then(function (r) {
+    if (!snapP) snapP = client.rpc("weekly_snapshot");
+    snapP.then(function (r) {
       var d = (r && !r.error && r.data) || {};
       if (typeof d === "string") { try { d = JSON.parse(d); } catch (e) { d = {}; } }
       if (d.ok === false) { body.appendChild(el("p", "", "سجّل دخولك عشان يظهر ملخصك.")); return; }

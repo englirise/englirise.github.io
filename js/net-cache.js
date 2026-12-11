@@ -88,7 +88,13 @@
     }
 
     if (methodOf(init) !== "GET") {
-      cache.clear();                       // any write can change any read
+      /* During a boot this page makes ~20 read-only rpc calls (my_permissions,
+         current_story, my_bonus, weekly_challenge_board...). Each POST used to
+         wipe the whole shared read cache, so nothing was ever reused: 180
+         requests went out where 75 would have. Writes only happen after the
+         student acts, i.e. after the boot window. */
+      var booting = (typeof performance !== "undefined" && performance.now() < 15000);
+      if (!(booting && url.indexOf("/rest/v1/rpc/") !== -1)) cache.clear();
       return origFetch(input, init);
     }
 

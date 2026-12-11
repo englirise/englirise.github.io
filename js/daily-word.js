@@ -5,6 +5,8 @@
   window.__dwLoaded = 1;
   if (!/course\.html$/.test(location.pathname)) return;
   var CARD = "dw-card";
+  var dwP = null;   /* الطلب بيتبعت مرة واحدة في الصفحة: الكارت لما يتحرك أو الصفحة لما ترسم
+                       تاني مبنبعتش نفس السؤال للسيرفر من جديد. */
   function el(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
   function sb() {
     if (window.__sb && window.__sb.from) return window.__sb;
@@ -43,11 +45,14 @@
     card.appendChild(body);
     app.insertBefore(card, app.firstChild);
 
-    client.rpc("daily_word").then(function (r) {
+    if (!dwP) dwP = client.rpc("daily_word");
+    dwP.then(function (r) {
       body.textContent = "";
       var w = (r && !r.error && r.data) || null;
       if (typeof w === "string") { try { w = JSON.parse(w); } catch (e) { w = null; } }
-      if (!w || !w.word) { card.remove(); return; }
+      /* مفيش كلمة النهاردة؟ بنخفي الكارت بدل ما نشيله. شيله كان بيعمل mutation
+         في الـ body، والـ observer تحت كان بيرجّعه على طول ويسأل السيرفر تاني. */
+      if (!w || !w.word) { card.style.display = "none"; return; }
       var s = streak();
       var big = el("div", "", w.word);
       big.style.cssText = "font-size:1.5rem;font-weight:800;color:var(--cyan,#0e7c86)";

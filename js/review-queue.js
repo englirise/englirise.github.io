@@ -5,6 +5,7 @@
   window.__rvqLoaded = 1;
   if (!/course\.html$/.test(location.pathname)) return;
   var CARD = "rvq-card";
+  var dueP = null;   /* نتيجة «إيه المستحق» بتتشارك؛ زر «مراجعة تانية» هو اللي بيطلب نسخة جديدة */
   function el(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
   function sb() {
     if (window.__sb && window.__sb.from) return window.__sb;
@@ -18,13 +19,14 @@
     return b;
   }
 
-  function run(client, card) {
+  function run(client, card, fresh) {
     card.textContent = "";
     card.appendChild(el("b", "", "مراجعة الأخطاء 🔁"));
     var body = el("div");
     body.style.cssText = "display:grid;gap:8px;margin-top:6px";
     card.appendChild(body);
-    client.rpc("review_due", { p_n: 5 }).then(function (r) {
+    if (fresh || !dueP) dueP = client.rpc("review_due", { p_n: 5 });
+    dueP.then(function (r) {
       body.textContent = "";
       var d = (r && !r.error && r.data) || {};
       if (d.ok === false) { body.appendChild(el("p", "", "سجّل دخولك الأول.")); return; }
@@ -53,7 +55,7 @@
         body.textContent = "";
         body.appendChild(el("p", "", "خلصت المراجعة — " + right + " من " + qs.length + " صح. اللي غلطت فيه هيرجع لك تاني بعد شوية."));
         var again = btn("مراجعة تانية", true);
-        again.onclick = function () { run(client, card); };
+        again.onclick = function () { run(client, card, true); };
         body.appendChild(again);
         return;
       }
