@@ -93,7 +93,7 @@
          wipe the whole shared read cache, so nothing was ever reused: 180
          requests went out where 75 would have. Writes only happen after the
          student acts, i.e. after the boot window. */
-      var booting = (typeof performance !== "undefined" && performance.now() < 15000);
+      var booting = (typeof window !== "undefined" && window.__bootPhase === true);
       if (!(booting && url.indexOf("/rest/v1/rpc/") !== -1)) cache.clear();
       return origFetch(input, init);
     }

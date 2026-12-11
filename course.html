@@ -3510,6 +3510,14 @@ function slowBootNote(){
 function clearSlowBootNote(){ const n = document.getElementById('slow-boot-note'); if (n && n.parentNode) n.parentNode.removeChild(n); }
 
 (async function init(){
+  /* مرحلة الفتح: القراءات بتتشارك، وأي POST (ومعظم الـ rpc هنا قراءة) مابيمسحش
+     الكاش. المرحلة بتخلص أول ما الطالب يلمس الصفحة، أو بعد ٩٠ ثانية كسقف.
+     الوقت وحده مش مقياس كويس: فتح الصفحة على نت بطيء بيعدّي أي رقم ثابت. */
+  window.__bootPhase = true;
+  const endBootPhase = function () { window.__bootPhase = false; };
+  window.addEventListener('pointerdown', endBootPhase, { once: true, passive: true });
+  window.addEventListener('keydown', endBootPhase, { once: true });
+  setTimeout(endBootPhase, 90000);
   const { data:{ session } } = await db.auth.getSession();
   if (!session) {
     /* مهارات اللغة والاستماع محتوى مفتوح: الزائر بيوصلهم من كارت الرئيسية،
