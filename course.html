@@ -1937,6 +1937,8 @@ function showListening(){
     if (mount.isConnected) mount.replaceChildren(listeningCards());
   }).catch(function () {
     if (!mount.isConnected) return;
+    /* الطلب اتأخر عن السقف بس وصل بعدها: البيانات موجودة، بنرسم على طول بدل رسالة خطأ. */
+    if (lsUseData()) { mount.replaceChildren(listeningCards()); return; }
     const p = h('p',{class:'ls-lead'},'الدروس مش راضية تتحمّل. اتأكد من النت وجرّب تاني.');
     const b = h('button',{type:'button',class:'btn'},'جرّب تاني');
     b.addEventListener('click', function () {
