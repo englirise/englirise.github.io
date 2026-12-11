@@ -1447,12 +1447,12 @@ TABS.forEach(t => {
    مش مع تحميل الصفحة. الملف ده بيتولّد من gen_listening_data.py — متعدّلوش بإيدك. */
 const LS_COUNT = 60;
 const LS_DATA_V = "c91f2fa1c1";
-let LISTEN = [], LSF = {}, LSQ = {}, LSLESS = {};
+let LISTEN = [], LSF = {}, LSLESS = {};
 let lsDataReq = null;
 function lsUseData(){
   const d = window.LS_DATA;
   if (!d || !d.listen) return false;
-  LISTEN = d.listen; LSF = d.lsf || {}; LSQ = d.lsq || {}; LSLESS = d.lsless || {};
+  LISTEN = d.listen; LSF = d.lsf || {}; LSLESS = d.lsless || {};
   return true;
 }
 function lsLoadData(){
@@ -1464,8 +1464,10 @@ function lsLoadData(){
       /* محاولة تانية بتتخطى الكاش عشان الطلب اللي اتقطع ميتكررش زي ما هو. */
       s.src = 'js/listening-data.js?v=' + LS_DATA_V + (n > 1 ? '&r=' + Date.now() : '');
       s.async = true;
-      s.onload = function () { if (lsUseData()) resolve(); else reject(new Error('bad listening data')); };
-      s.onerror = function () { reject(new Error('listening data failed')); };
+      /* طلب بيعلّق من غير ما يرد ولا يفشل: بنعتبره فشل بعد ٨ ثواني عشان المحاولة التانية تشتغل. */
+      const t = setTimeout(function () { reject(new Error('listening data timeout')); }, 8000);
+      s.onload = function () { clearTimeout(t); if (lsUseData()) resolve(); else reject(new Error('bad listening data')); };
+      s.onerror = function () { clearTimeout(t); reject(new Error('listening data failed')); };
       document.head.appendChild(s);
     });
   }
@@ -1719,48 +1721,6 @@ function lsLesson(file){
   refresh();
   return wrap;
 }
-function lsQuestions(file, qs){
-  const wrap = document.createElement('div'); wrap.className = 'ls-qs';
-  const btn = document.createElement('button');
-  btn.type = 'button'; btn.className = 'ls-qbtn';
-  btn.textContent = 'أسئلة الفهم (' + qs.length + ')';
-  btn.setAttribute('aria-expanded', 'false');
-  const box = document.createElement('div'); box.className = 'ls-qbox'; box.hidden = true;
-  qs.forEach(function (q, i) {
-    const item = document.createElement('div'); item.className = 'ls-q';
-    const p = document.createElement('p'); p.className = 'ls-qq'; p.dir = 'ltr';
-    p.textContent = (i + 1) + '. ' + q[0];
-    item.appendChild(p);
-    const opts = document.createElement('div'); opts.className = 'ls-opts';
-    const all = [q[1]].concat(q[2] || []).slice(0, 3);
-    for (let k = all.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); const t = all[k]; all[k] = all[j]; all[j] = t; }
-    all.forEach(function (text) {
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'ls-opt'; b.dir = 'ltr'; b.textContent = text;
-      b.addEventListener('click', function () {
-        if (item.dataset.done) return;
-        item.dataset.done = '1';
-        Array.prototype.forEach.call(opts.children, function (o) {
-          o.disabled = true;
-          if (o.textContent === q[1]) o.classList.add('ok');
-        });
-        if (text !== q[1]) b.classList.add('bad');
-        const ans = document.createElement('p'); ans.className = 'ls-ans';
-        ans.append('الإجابة: ');
-        const av = document.createElement('span'); av.dir = 'ltr'; av.textContent = q[1]; ans.appendChild(av);
-        item.appendChild(ans);
-      });
-      opts.appendChild(b);
-    });
-    item.appendChild(opts);
-    box.appendChild(item);
-  });
-  btn.addEventListener('click', function () {
-    box.hidden = !box.hidden;
-    btn.setAttribute('aria-expanded', String(!box.hidden));
-  });
-  wrap.append(btn, box);
-  return wrap;
-}
 function lsPlay(file, au, btn){
   /* الملفات محفوظة في نفس مخزن ملفات الدروس (bucket مقفول)، فالرابط بيتوقّع
      لحظة التشغيل زي ملفات الدروس بالظبط — ساعة تكفي المقطع كله. */
@@ -1808,7 +1768,6 @@ function lsPlayer(series, p){
       lsPlay(file, au, btn);
     });
     li.append(btn, au);
-    if (LSQ[file]) li.appendChild(lsQuestions(file, LSQ[file]));
   }
   head.addEventListener('click', fill);
   if (LS_IO) { li.__lsFill = fill; LS_IO.observe(li); } else { fill(); }
