@@ -86,6 +86,7 @@
 .ls-n{white-space:nowrap}
 .ls-go{color:#5EE0F5;font-size:.7rem}
 .ls-note{margin:0;color:var(--muted);font-size:.8rem}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:16px;padding:18px;margin:14px 0}
 .tool-box{display:flex;flex-direction:column;gap:12px}
 .tool-box>.card{margin:0 !important}
 .tool-box>.card[hidden]{display:none !important}
@@ -1392,8 +1393,24 @@ function showTool(id){
   });
   try { sessionStorage.setItem('tooltab', id); } catch (e) {}
 }
+function hasSession(){
+  try {
+    const s = JSON.parse(localStorage.getItem('sb-muylazfwejossqxfxgis-auth-token') || 'null');
+    return !!(s && s.access_token);
+  } catch (e) { return false; }
+}
 function dockTools(){
-  const pane = PANES.tools; if (!pane) return;
+  const pane = PANES.tools;
+  const app = document.getElementById('app');
+  if (!app) return;
+  const loose = Array.prototype.filter.call(app.children, function (n) {
+    return n.classList && n.classList.contains('card') && n.id && !n.closest('.cpane') &&
+      (TOOL_LABELS.some(function (t) { return t[0] === n.id; }) || /-card$/.test(n.id));
+  });
+  /* A visitor has no أدواتي pane, so these cards used to stay stacked above the
+     grade title and push the units thousands of pixels down. Hide them instead. */
+  if (!hasSession()) { loose.forEach(function (card) { card.hidden = true; }); return; }
+  if (!pane || !pane.dyn) return;
   let bar = pane.dyn.querySelector('.tool-tabs');
   let box = pane.dyn.querySelector('.tool-box');
   if (!bar || !box) {
@@ -1405,12 +1422,6 @@ function dockTools(){
     box.className = 'tool-box';
     pane.dyn.replaceChildren(bar, box);
   }
-  const app = document.getElementById('app');
-  if (!app) return;
-  const loose = Array.prototype.filter.call(app.children, function (n) {
-    return n.classList && n.classList.contains('card') && n.id && !n.closest('.cpane') &&
-      (TOOL_LABELS.some(function (t) { return t[0] === n.id; }) || /-card$/.test(n.id));
-  });
   loose.forEach(function (card) {
     if (card.parentNode === box) return;
     if (!bar.querySelector('[data-tool="' + card.id + '"]')) {
