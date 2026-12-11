@@ -97,5 +97,5 @@
     setTimeout(function () { if (!document.getElementById(ID)) wait(); }, 500);
   })(); };
   if (window.engSignedIn) window.engSignedIn(function (ok) { if (ok) __engStart(); }); else __engStart();
-  try { new MutationObserver(function () { if (!document.getElementById(ID)) load(); }).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+  try { new MutationObserver(function () { if (document.getElementById(ID)) return; clearTimeout(window.__mtd_streak_freeze); window.__mtd_streak_freeze = setTimeout(function () { if (!document.getElementById(ID)) load(); }, 250); }).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
 })();

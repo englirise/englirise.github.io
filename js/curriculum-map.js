@@ -117,6 +117,6 @@
     }, 400);
   })();
   try {
-    new MutationObserver(function () { if (!document.getElementById(CARD)) load(); }).observe(document.body, { childList: true, subtree: true });
+    new MutationObserver(function () { if (document.getElementById(CARD)) return; clearTimeout(window.__mtd_curriculum_map); window.__mtd_curriculum_map = setTimeout(function () { if (!document.getElementById(CARD)) load(); }, 250); }).observe(document.body, { childList: true, subtree: true });
   } catch (e) {}
 })();

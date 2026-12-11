@@ -140,5 +140,5 @@
     setTimeout(function () { if (!document.getElementById(ID)) wait(); }, 400);
   })(); };
   if (window.engSignedIn) window.engSignedIn(function (ok) { if (ok) __engStart(); }); else __engStart();
-  try { new MutationObserver(function () { if (!document.getElementById(ID)) load(); }).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+  try { new MutationObserver(function () { if (document.getElementById(ID)) return; clearTimeout(window.__mtd_personal_best); window.__mtd_personal_best = setTimeout(function () { if (!document.getElementById(ID)) load(); }, 250); }).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
 })();

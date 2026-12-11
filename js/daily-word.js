@@ -87,5 +87,5 @@
   if (window.engSignedIn) window.engSignedIn(function (ok) { if (ok) mount(); }); else mount();
   var ticks = 0;
   var iv = setInterval(function () { if (mount() || ++ticks > 150) clearInterval(iv); }, 1000);
-  try { new MutationObserver(function () { if (!document.getElementById(CARD)) mount(); }).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+  try { new MutationObserver(function () { if (document.getElementById(CARD)) return; clearTimeout(window.__mtd_daily_word); window.__mtd_daily_word = setTimeout(function () { if (!document.getElementById(CARD)) mount(); }, 250); }).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
 })();

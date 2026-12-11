@@ -91,5 +91,5 @@
     if (++tries > 40) return;
     setTimeout(function () { if (!document.getElementById(ID)) wait(); }, 500);
   })();
-  try { new MutationObserver(function () { if (!document.getElementById(ID)) load(); }).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+  try { new MutationObserver(function () { if (document.getElementById(ID)) return; clearTimeout(window.__mtd_content_gaps); window.__mtd_content_gaps = setTimeout(function () { if (!document.getElementById(ID)) load(); }, 250); }).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
 })();

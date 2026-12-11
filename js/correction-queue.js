@@ -150,5 +150,5 @@
     if (++tries > 60) return;
     setTimeout(wait, 700);
   })();
-  try { new MutationObserver(function () { if (!document.getElementById(ID)) load(); }).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+  try { new MutationObserver(function () { if (document.getElementById(ID)) return; clearTimeout(window.__mtd_correction_queue); window.__mtd_correction_queue = setTimeout(function () { if (!document.getElementById(ID)) load(); }, 250); }).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
 })();
