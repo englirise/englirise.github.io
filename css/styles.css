@@ -800,4 +800,5 @@ body:has(#pwa-tip.show){padding-bottom:calc(env(safe-area-inset-bottom,0px) + 96
   #wa-float svg{width:26px;height:26px}
   #student-auth{padding-bottom:96px}
   body:has(#student-hub:target) #wa-float{display:none}
+  body.hub-in-view #wa-float{display:none}
 }
