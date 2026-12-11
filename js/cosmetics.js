@@ -8,6 +8,9 @@
   if (!/course\.html$/.test(location.pathname)) return;
 
   var CARD = "cx-card";
+  /* لاتش: لو الإجابة رجعت فاضية أو فشلت، البلوك ميرجعش يتحط تاني
+     (كان بيشيل نفسه، والمراقب كان بيرجّعه، فبيسأل السيرفر 5 مرات في الثانية) */
+  var gone = false;
   var KIND_LABEL = { frame: "إطار", theme: "ثيم", cert: "شهادة" };
 
   function el(t, c, x) {
@@ -48,7 +51,7 @@
     client.rpc("my_looks").then(function (r) {
       body.textContent = "";
       var rows = (r && !r.error && r.data) || [];
-      if (!rows.length) { card.remove(); return; }
+      if (!rows.length) { gone = true; card.remove(); return; }
       var level = 0;
       rows.forEach(function (x) { if (x.level > level && x.unlocked) level = x.level; });
       applyLooks(rows);
@@ -84,7 +87,7 @@
         });
         body.appendChild(row);
       });
-    }, function () { card.remove(); });
+    }, function () { gone = true; card.remove(); });
   }
 
   function studentCard(client) {
@@ -107,6 +110,7 @@
   }
 
   function mount() {
+    if (gone) return false;
     if (isAdmin()) return false;
     var client = sb();
     if (!client) return false;
@@ -115,11 +119,11 @@
   mount();
   var ticks = 0;
   var iv = setInterval(function () {
-    if (document.getElementById(CARD) || ++ticks > 150) { clearInterval(iv); return; }
+    if (gone || document.getElementById(CARD) || ++ticks > 150) { clearInterval(iv); return; }
     mount();
   }, 1000);
   try {
-    new MutationObserver(function () { if (!document.getElementById(CARD)) mount(); })
+    new MutationObserver(function () { if (!gone && !document.getElementById(CARD)) mount(); })
       .observe(document.body, { childList: true, subtree: true });
   } catch (e) {}
 })();

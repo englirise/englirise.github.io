@@ -113,6 +113,8 @@
     });
   }
 
+  var gone = false; /* لاتش: نفس علاج الكوزمتكس — ميرجعش يتحط بعد ما يفشل أو يفضى */
+
   function build(client, card) {
     var admin = isAdmin();
     card.textContent = "";
@@ -127,9 +129,9 @@
     function load() {
       client.rpc("my_mistakes").then(function (r) {
         var rows = (r && !r.error && r.data) || [];
-        if (!admin && !rows.length) { card.remove(); return; }
+        if (!admin && !rows.length) { gone = true; card.remove(); return; }
         renderRows(list, rows, admin, client, load);
-      }, function () { card.remove(); });
+      }, function () { gone = true; card.remove(); });
     }
     load();
 
@@ -176,6 +178,7 @@
   }
 
   function mount() {
+    if (gone) return false;
     if (document.getElementById(CARD)) return true;
     var client = sb();
     var parent = host();
@@ -189,9 +192,9 @@
   }
   mount();
   var ticks = 0;
-  var iv = setInterval(function () { if (mount() || ++ticks > 150) clearInterval(iv); }, 1000);
+  var iv = setInterval(function () { if (gone || mount() || ++ticks > 150) clearInterval(iv); }, 1000);
   try {
-    new MutationObserver(function () { if (!document.getElementById(CARD)) mount(); })
+    new MutationObserver(function () { if (!gone && !document.getElementById(CARD)) mount(); })
       .observe(document.body, { childList: true, subtree: true });
   } catch (e) {}
 })();
