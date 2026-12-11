@@ -59,7 +59,7 @@
     <h1 class="qz-q" id="qz-title">كويز سريع: مستواك في الإنجليزي في دقيقة 🎯</h1>
     <p class="qz-fb" id="qz-note">ستة أسئلة اختيار من متعدد. من غير تسجيل ومن غير بيانات، وكل سؤال بيوريك الإجابة الصح وليه.</p>
     <div class="qz-bar"><i id="qz-fill"></i></div>
-    <div class="qz-meta"><span id="qz-count">سؤال 0 من 6</span><span id="qz-right">0 صح</span></div>
+    <div class="qz-meta"><span id="qz-count">سؤال 1 من 6</span><span id="qz-right">0 صح</span></div>
     <button class="qz-btn" type="button" id="qz-start">يلا نبدأ</button>
   </section>
 
@@ -143,8 +143,11 @@
   function finish() {
     show("qz-play", false);
     show("qz-done", true);
-    var pct = Math.round((right / QS.length) * 100);
-    $("qz-score").textContent = "جبت " + right + " من " + QS.length + " (" + pct + "%)";
+    /* النتيجة بتتحسب على اللي اتجاوب فعلاً، عشان الرقم اللي فوق يطابق السطور اللي تحت. */
+    var answeredCount = log.length, skipped = QS.length - answeredCount;
+    var pct = answeredCount ? Math.round((right / answeredCount) * 100) : 0;
+    $("qz-score").textContent = "جبت " + right + " من " + answeredCount +
+      (skipped ? " (سيبت " + skipped + " من غير إجابة)" : "") + " (" + pct + "%)";
     var advice = right <= 2
       ? "مستواك لسه في الأساسيات: ركّز على الأزمنة البسيطة والكلمات الشائعة، وده اللي بنبدأ بيه في أولى وتانية ثانوي."
       : right <= 4
@@ -158,6 +161,13 @@
       d.textContent = (r.ok ? "✅ " : "❌ ") + r.q + " — الإجابة الصح: " + r.right;
       list.appendChild(d);
     });
+    QS.forEach(function (item) {
+      var done = log.some(function (r) { return r.q === item.q; });
+      if (done) return;
+      var d = document.createElement("div");
+      d.textContent = "⏭ سؤال سيبته من غير إجابة: " + item.q + " — الإجابة الصح: " + item.opts[item.a];
+      list.appendChild(d);
+    });
   }
 
   $("qz-start").addEventListener("click", function () {
@@ -168,6 +178,8 @@
   });
 
   $("qz-next").addEventListener("click", function () {
+    /* ضغطتين سريعتين كانت بتعدّي سؤال من غير ما يتحل. */
+    if (!answered) return;
     i++;
     if (i >= QS.length) { finish(); return; }
     ask();
