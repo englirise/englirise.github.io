@@ -3352,6 +3352,14 @@ function publicPrice(){
     h('div',{class:'vp-row'}, h('b',{},'مجانًا'), h('span',{},'أسبوع تجربة')),
     h('a',{class:'vp-cta',href:'index.html#student-hub'},'اعمل حسابك وابدأ'));
 }
+/* عربي سليم: 1 مفرد، 2 مثنى، 3-10 جمع، 11-99 مفرد منصوب */
+function arNoun(n, one, two, few, many){
+  n = Math.abs(Number(n) || 0);
+  if (n === 1) return one;
+  if (n === 2) return two;
+  if (n >= 3 && n <= 10) return few;
+  return many;
+}
 function publicPreview(g){
   const d = PUBLIC_PREVIEW[g] || { units:6, lessons:0, questions:0, files:0, perUnit:{} };
   const note = d.lessons
@@ -3359,10 +3367,10 @@ function publicPreview(g){
     : 'منهج الصف ده 6 وحدات، والدروس بتترفع عليه دلوقتي. أول ما تنزل هتلاقيها هنا.';
   return h('div',{class:'vp'},
     h('div',{class:'vp-stats'},
-      h('div',{class:'vp-stat'}, h('b',{}, String(d.units)), h('span',{},'وحدات')),
-      h('div',{class:'vp-stat'}, h('b',{}, String(d.lessons)), h('span',{},'دروس')),
-      h('div',{class:'vp-stat'}, h('b',{}, String(d.questions)), h('span',{},'أسئلة')),
-      h('div',{class:'vp-stat'}, h('b',{}, String(d.files)), h('span',{},'ملفات'))),
+      h('div',{class:'vp-stat'}, h('b',{}, String(d.units)), h('span',{}, arNoun(d.units,'وحدة','وحدتان','وحدات','وحدةً'))),
+      h('div',{class:'vp-stat'}, h('b',{}, String(d.lessons)), h('span',{}, arNoun(d.lessons,'درس','درسان','دروس','درسًا'))),
+      h('div',{class:'vp-stat'}, h('b',{}, String(d.questions)), h('span',{}, arNoun(d.questions,'سؤال','سؤالان','أسئلة','سؤالًا'))),
+      h('div',{class:'vp-stat'}, h('b',{}, String(d.files)), h('span',{}, arNoun(d.files,'ملف','ملفان','ملفات','ملفًا')))),
     h('p',{class:'vp-note'}, note),
     publicPrice());
 }
