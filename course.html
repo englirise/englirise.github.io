@@ -3435,6 +3435,37 @@ function readBoot(){ try { return JSON.parse(localStorage.getItem(BOOT_CACHE) ||
 function writeBoot(p){ try { localStorage.setItem(BOOT_CACHE, JSON.stringify({ grade: (p && p.grade) || null, name: (p && p.full_name) || '' })); } catch (e) {} }
 function firstCachedView(){ const c = readViewCache(); for (const k in c) { if (c[k] && Array.isArray(c[k].rows) && c[k].rows.length) return c[k]; } return null; }
 
+/* بوابات الفتح (الموافقة، الصف، لينك صف تاني) في مكان واحد، عشان مسار الفتح
+   العادي ومسار «السيرفر اتأخر» يمشوا على نفس القواعد بالظبط. بترجّع true لو
+   وقفت الصفحة على رسالة. */
+function bootGate(){
+  if (!profile) profile = { full_name: '', grade: null };
+  if (!isAdmin && profile.approved === false) { msg('حسابك اتسجّل وفي انتظار موافقة الأستاذ. أول ما يفعّله هتقدر تفتح الدروس. لو اتأخر كلّم أ/ كريم على واتساب أو تليجرام.'); return true; }
+  if (!isAdmin && !profile.grade) { msg('لسه ماتحددش صفّك الدراسي. كلّم أ/ كريم عشان يفعّل حسابك.'); return true; }
+  const asked = new URLSearchParams(location.search).get('grade');
+  if (!isAdmin && asked && GRADES[asked] && asked !== profile.grade) {
+    msg('الكورسات دي لطلاب ' + GRADES[asked] + '. حسابك مسجّل في ' + (GRADES[profile.grade] || 'صف تاني') + '.',
+      {href:'course.html', label:'افتح كورسات صفّي'});
+    return true;
+  }
+  return false;
+}
+
+/* ملاحظة هادية تحت العنوان لما الصفحة تفتح ببيانات محفوظة والطلب الحقيقي لسه
+   في الطريق. جوه #app عشان أي رسم جديد يشيلها لوحده. */
+function slowBootNote(){
+  const box = document.getElementById('app');
+  if (!box || document.getElementById('slow-boot-note')) return;
+  const n = document.createElement('p');
+  n.id = 'slow-boot-note';
+  n.setAttribute('role', 'status');
+  n.className = 'resume-note';
+  n.style.cssText = 'margin:0 0 12px;font-size:.85rem;color:var(--muted)';
+  n.textContent = 'بنعرض آخر بيانات محفوظة على جهازك، ولسه بنجيب الأحدث. هيتحدّث لوحده أول ما يوصل.';
+  box.insertBefore(n, box.firstChild);
+}
+function clearSlowBootNote(){ const n = document.getElementById('slow-boot-note'); if (n && n.parentNode) n.parentNode.removeChild(n); }
+
 (async function init(){
   const { data:{ session } } = await db.auth.getSession();
   if (!session) {
@@ -3449,6 +3480,11 @@ function firstCachedView(){ const c = readViewCache(); for (const k in c) { if (
   try { window.__coursesPrefetch = db.from('courses').select('id,title,description,position,grade').eq('published', true).order('grade').order('position'); } catch (e) {}
   let bootFailed = false;
   let p = { data: null }, adm = { data: null, error: true };
+  let slowBoot = false;
+  let boot = null;
+  /* سقف للانتظار: السيرفر لو اتأخر أكتر من كده الصفحة مابتقفش عليه. بنفتحها
+     بآخر بيانات محفوظة وبنكمل نجيب الحقيقي في الخلفية. */
+  const BOOT_CEILING_MS = 8000;
   try {
     /* الصلاحيات مش مستنية البروفايل: بنطلبها في نفس اللحظة. load() بتخزّن
        نتيجتها، فالنداء اللي تحت (await window.EnglirisePerm.load) بيلاقيها
@@ -3456,13 +3492,22 @@ function firstCachedView(){ const c = readViewCache(); for (const k in c) { if (
     const permP = window.EnglirisePerm
       ? window.EnglirisePerm.load(session.user).catch(() => null)
       : Promise.resolve(null);
-    const r = await Promise.all([
+    boot = Promise.all([
       db.from('profiles').select('full_name,grade,approved').eq('id', session.user.id).maybeSingle(),
       db.from('admins').select('user_id').eq('user_id', session.user.id).maybeSingle(),
       permP
     ]);
-    p = r[0]; adm = r[1];
-    if (p.error) bootFailed = true;   // السيرفر رد بخطأ: مفيش بروفايل نتكأ عليه
+    boot.catch(function () {});   // لو رفضت بعد ما سبنا الانتظار، مفيش رفض من غير معالج
+    const r = await Promise.race([
+      boot,
+      new Promise(function (res) { setTimeout(function () { res(null); }, BOOT_CEILING_MS); })
+    ]);
+    if (r) {
+      p = r[0]; adm = r[1];
+      if (p.error) bootFailed = true;   // السيرفر رد بخطأ: مفيش بروفايل نتكأ عليه
+    } else {
+      slowBoot = true;
+    }
   } catch (e) { bootFailed = true; }
   if (bootFailed) {
     /* السيرفر مش راد: بنفتح الصفحة بآخر بيانات عرض محفوظة، وبنعتبر المستخدم
@@ -3474,18 +3519,39 @@ function firstCachedView(){ const c = readViewCache(); for (const k in c) { if (
     window.addEventListener('hashchange', route);
     return route();
   }
+  if (slowBoot) {
+    /* السيرفر اتأخر: فتحنا بالكاش، وقلناها للطالب بهدوء. الطلبات لسه شغالة؛
+       أول ما ترد بنحدّث البروفايل ونرسم تاني — بس لو فيه حاجة اتغيرت فعلًا،
+       عشان مايحصلش رفة زيادة. الصلاحيات بتتطبق لوحدها لما load() ترد. */
+    const b = readBoot();
+    profile = { full_name: b.name || '', grade: b.grade || null };
+    isAdmin = false;
+    window.__offlineBoot = true;
+    window.addEventListener('hashchange', route);
+    if (profile.grade || firstCachedView()) { route(); slowBootNote(); }
+    else show(h('h1',{},'كورساتي'), h('p',{class:'sub'},'بنحمّل كورساتك…'));
+    boot.then(function (r) {
+      if (!r || !r[0] || r[0].error) return;   // لسه مفيش بروفايل حقيقي: نسيب الكاش زي ما هو
+      const real = r[0].data || { full_name: '', grade: null };
+      const realAdmin = !!(r[1] && r[1].data && !r[1].error);
+      const changed = realAdmin !== isAdmin ||
+        (real.grade || null) !== (profile.grade || null) ||
+        (real.full_name || '') !== (profile.full_name || '') ||
+        (real.approved === false) !== (profile.approved === false);
+      profile = real;
+      isAdmin = realAdmin;
+      writeBoot(profile);
+      window.__offlineBoot = false;
+      if (bootGate()) return;                  // موافقة/صف/رابط صف تاني: نفس قواعد الفتح العادي
+      if (changed) route(); else clearSlowBootNote();
+    }).catch(function () {});
+    return;
+  }
   profile = p.data;
   isAdmin = !!(adm.data && !adm.error);
   writeBoot(profile);
   try { if (window.EnglirisePerm) await window.EnglirisePerm.load(session.user); } catch (e) {}
-  if (!profile) profile = { full_name: '', grade: null };
-  if (!isAdmin && profile.approved === false) return msg('حسابك اتسجّل وفي انتظار موافقة الأستاذ. أول ما يفعّله هتقدر تفتح الدروس. لو اتأخر كلّم أ/ كريم على واتساب أو تليجرام.');
-  if (!isAdmin && !profile.grade) return msg('لسه ماتحددش صفّك الدراسي. كلّم أ/ كريم عشان يفعّل حسابك.');
-  const asked = new URLSearchParams(location.search).get('grade');
-  if (!isAdmin && asked && GRADES[asked] && asked !== profile.grade) {
-    return msg('الكورسات دي لطلاب ' + GRADES[asked] + '. حسابك مسجّل في ' + (GRADES[profile.grade] || 'صف تاني') + '.',
-      {href:'course.html', label:'افتح كورسات صفّي'});
-  }
+  if (bootGate()) return;
   window.addEventListener('hashchange', route);
   route();
 })();
