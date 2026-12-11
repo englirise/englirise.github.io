@@ -219,6 +219,7 @@
 
   var busy = false;
   function mount() {
+    if (window.__engNoSession) return false;
     if (gone) return;
     if (busy) return;
     if (document.getElementById(ADMIN) || document.getElementById(STUDENT)) return;
@@ -231,7 +232,7 @@
       if (!isAdmin()) decoratePoints(client);
     } catch (e) { busy = false; window.__cmErr = String(e && e.stack || e); }
   }
-  mount();
+  if (window.engSignedIn) window.engSignedIn(function (ok) { if (ok) mount(); }); else mount();
   /* The tools panel is built after this script runs, so keep checking for a
      couple of minutes instead of relying on one mutation. */
   var ticks = 0;

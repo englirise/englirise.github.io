@@ -77,6 +77,7 @@
   }
 
   function mount() {
+    if (window.__engNoSession) return false;
     if (document.getElementById(CARD)) return true;
     var client = sb();
     var app = document.getElementById("app");
@@ -88,7 +89,7 @@
     build(client, card);
     return true;
   }
-  mount();
+  if (window.engSignedIn) window.engSignedIn(function (ok) { if (ok) mount(); }); else mount();
   var ticks = 0;
   var iv = setInterval(function () { if (mount() || ++ticks > 150) clearInterval(iv); }, 1000);
   try { new MutationObserver(function () { if (!document.getElementById(CARD)) mount(); }).observe(document.body, { childList: true, subtree: true }); } catch (e) {}

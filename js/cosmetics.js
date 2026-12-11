@@ -125,13 +125,14 @@
   }
 
   function mount() {
+    if (window.__engNoSession) return false;
     if (gone) return false;
     if (isAdmin()) return false;
     var client = sb();
     if (!client) return false;
     return studentCard(client);
   }
-  mount();
+  if (window.engSignedIn) window.engSignedIn(function (ok) { if (ok) mount(); }); else mount();
   var ticks = 0;
   var iv = setInterval(function () {
     if (gone || document.getElementById(CARD) || ++ticks > 150) { clearInterval(iv); return; }

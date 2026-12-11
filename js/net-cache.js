@@ -13,6 +13,51 @@
   if (window.__engNetCache) return;
   window.__engNetCache = true;
 
+  /* بوابة الجلسة: البلوكات اللي بتسأل عن بيانات الطالب نفسه (أخطائي، سلسلتي،
+     تقدمي) مش بتتحط خالص لو مفيش جلسة — بدل ما تسأل السيرفر وترجع 401.
+     لو مقدرناش نتأكد (خطأ أو مهلة) بنسمح بالتحميل زي الأول، عشان طالب مسجل
+     ميفقدش بلوكاته أبداً بسبب شبكة وحشة. */
+  window.__engNoSession = false;
+  var gates = [];
+  var bound = false;
+  function bindAuth(c) {
+    if (bound || !c || !c.auth || !c.auth.onAuthStateChange) return;
+    bound = true;
+    try {
+      c.auth.onAuthStateChange(function (event, session) {
+        if (!(session && session.user)) return;
+        window.__engNoSession = false;
+        gates.forEach(function (cb) { try { cb(true); } catch (e) {} });
+      });
+    } catch (e) {}
+  }
+  window.engSignedIn = function (cb) {
+    gates.push(cb);
+    var done = false;
+    function finish(ok) {
+      if (done) return;
+      done = true;
+      if (!ok) window.__engNoSession = true;
+      try { cb(!!ok); } catch (e) {}
+    }
+    var waited = 0;
+    var tick = setInterval(function () {
+      waited += 50;
+      var c = window.__sb;
+      if (c && c.auth && c.auth.getSession) {
+        clearInterval(tick);
+        try {
+          bindAuth(c);
+          c.auth.getSession().then(function (r) {
+            finish(!!(r && r.data && r.data.session));
+          }, function () { finish(true); });
+        } catch (e) { finish(true); }
+        return;
+      }
+      if (waited >= 4000) { clearInterval(tick); finish(true); }
+    }, 50);
+  };
+
   var origFetch = window.fetch ? window.fetch.bind(window) : null;
   if (!origFetch || typeof Response !== "function") return;
 

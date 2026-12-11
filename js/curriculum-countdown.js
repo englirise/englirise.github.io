@@ -90,10 +90,13 @@
   }
 
   var tries = 0;
-  (function wait() {
+  var __engStarted = false;
+  var __engStart = function () { if (__engStarted) return; __engStarted = true; (function wait() {
+    if (window.__engNoSession) return;
     if (document.getElementById("ux-practice") || document.getElementById("app")) { load(); }
     if (++tries > 40) return;
     setTimeout(function () { if (!document.getElementById(ID)) wait(); }, 400);
-  })();
+  })(); };
+  if (window.engSignedIn) window.engSignedIn(function (ok) { if (ok) __engStart(); }); else __engStart();
   try { new MutationObserver(function () { if (!document.getElementById(ID)) load(); }).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
 })();
