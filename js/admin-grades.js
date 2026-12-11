@@ -97,7 +97,20 @@
     if (sel._agLabel) sel._agLabel.style.display = "none";
     if (sel.value !== state.grade) {
       sel.value = state.grade;
-      sel.dispatchEvent(new Event("change", { bubbles: true }));
+      /* مفيش تسجيل دخول = مفيش داعي نبعت change: اللي سامعه بادي اللوحة
+         بيحمّل بيانات المدرس كلها (سبع قرايات) لزائر مش مسجل. لو مقدرناش
+         نتأكد، بنبعت زي الأول عشان لوحة المدرس ماتتأثرش. */
+      var fire = function () { sel.dispatchEvent(new Event("change", { bubbles: true })); };
+      var c = window.__sb;
+      if (c && c.auth && c.auth.getSession) {
+        try {
+          c.auth.getSession().then(function (s) {
+            if (s && s.data && s.data.session) fire();
+          }, function () {});
+        } catch (e) { fire(); }
+      } else {
+        fire();
+      }
     }
   }
 
