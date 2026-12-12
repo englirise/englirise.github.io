@@ -1537,7 +1537,7 @@ function lsLoadData(){
       s.src = 'js/listening-data.js?v=' + LS_DATA_V + (n > 1 ? '&r=' + Date.now() : '');
       s.async = true;
       /* طلب بيعلّق من غير ما يرد ولا يفشل: بنعتبره فشل بعد ٨ ثواني عشان المحاولة التانية تشتغل. */
-      const t = setTimeout(function () { reject(new Error('listening data timeout')); }, 8000);
+      const t = setTimeout(function () { reject(new Error("listening data timeout")); }, 20000);
       s.onload = function () { clearTimeout(t); if (lsUseData()) resolve(); else reject(new Error('bad listening data')); };
       s.onerror = function () { clearTimeout(t); reject(new Error('listening data failed')); };
       document.head.appendChild(s);
@@ -2566,7 +2566,7 @@ function refreshWhenReady(hash, paint){
     n++;
     if (location.hash !== hash) { clearInterval(t); return; }
     if (window.LS_DATA && LISTEN.length) { clearInterval(t); paint(); return; }
-    if (n > 30) clearInterval(t);
+    if (n > 60) clearInterval(t);
   }, 1000);
 }
 function showLevel(track, code){
