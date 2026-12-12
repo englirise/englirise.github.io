@@ -10,6 +10,8 @@
 
   var CARD_ID = "lem-card";
   var POLL_MS = 20000;
+  /* لو الشبكة اتعلّقت، البطاقة ما تفضلش بتلف على «بنجهّز» للأبد. */
+  var TIMEOUT_MS = 12000;
   var ATTEMPT_LOOKBACK_MS = 24 * 3600 * 1000;
   /* امتحان من غير مؤقت: بنعتبر الطالب «فاتح دلوقتي» لو بدأ في آخر 3 ساعات بس،
      عشان محاولة قديمة متروكة ما تفضلش ظاهرة كأنها شغالة. */
@@ -35,6 +37,20 @@
     if (window.__sb && window.__sb.from) return window.__sb;
     try { if (typeof db !== "undefined" && db && db.from) return db; } catch (e) {}
     return null;
+  }
+  /* أي قراءة بترجع {data,error} زي عميل Supabase، بس لو عدّت 12 ثانية بترجع خطأ. */
+  function q(builder) {
+    return Promise.race([
+      Promise.resolve(builder),
+      new Promise(function (res) {
+        setTimeout(function () { res({ data: null, error: { message: "timeout" } }); }, TIMEOUT_MS);
+      })
+    ]);
+  }
+  function msgFor(prefix, error) {
+    var m = (error && error.message) || "";
+    if (m === "timeout") return "الشبكة بطيئة والتحميل ما خلصش. جرّب «تحديث»، أو استنى البطاقة بتحاول لوحدها كل 20 ثانية.";
+    return prefix + m;
   }
   function uniq(list) {
     var out = [];
@@ -219,9 +235,16 @@
 
   function fail(msg) {
     if (!body) return;
+    msg = msg || "تعذر تحميل المراقبة دلوقتي. جرّب «تحديث».";
+    /* لو عندنا قائمة ظاهرة خلاص، منمسحهاش بسبب قراءة فشلت: بنسيبها ونوضّح إن التحديث فشل. */
+    if (loadedOnce && rows.length) {
+      if (stamp) stamp.textContent = "آخر تحديث فشل · بنعيد المحاولة لوحدنا كل 20 ثانية";
+      return;
+    }
     body.textContent = "";
-    body.appendChild(el("p", "lem-empty", msg || "تعذر تحميل المراقبة دلوقتي. جرّب «تحديث»."));
+    body.appendChild(el("p", "lem-empty", msg));
     if (pill) pill.textContent = "—";
+    if (stamp) stamp.textContent = "";
   }
 
   async function load() {
@@ -232,21 +255,21 @@
     try {
       var now = Date.now();
       var since = new Date(now - ATTEMPT_LOOKBACK_MS).toISOString();
-      var ar = await client.from("exam_attempts")
+      var ar = await q(client.from("exam_attempts")
         .select("id,user_id,exam_id,started_at,expires_at")
         .gte("started_at", since)
         .order("started_at", { ascending: false })
-        .limit(300);
-      if (ar.error) { loadedOnce = true; fail("تعذر تحميل المحاولات: " + ar.error.message); return; }
+        .limit(300));
+      if (ar.error) { loadedOnce = true; fail(msgFor("تعذر تحميل المحاولات: ", ar.error)); return; }
       var attempts = ar.data || [];
       if (!attempts.length) { rows = []; loadedOnce = true; draw(); return; }
 
       var examIds = uniq(attempts.map(function (a) { return a.exam_id; }));
 
-      var exRes = await client.from("exams")
+      var exRes = await q(client.from("exams")
         .select("id,title,grade,closes_at,duration_minutes,bank_unit,published")
-        .in("id", examIds);
-      if (exRes.error) { loadedOnce = true; fail("تعذر تحميل الامتحانات: " + exRes.error.message); return; }
+        .in("id", examIds));
+      if (exRes.error) { loadedOnce = true; fail(msgFor("تعذر تحميل الامتحانات: ", exRes.error)); return; }
       var examById = {};
       (exRes.data || []).forEach(function (e) { examById[e.id] = e; });
 
@@ -280,13 +303,13 @@
       var liveExamIds = uniq(live.map(function (x) { return x.a.exam_id; }));
 
       var res = await Promise.all([
-        client.from("profiles").select("id,full_name,grade").in("id", userIds),
-        client.from("exam_results").select("exam_id,user_id").in("user_id", userIds),
-        client.from("exam_questions").select("exam_id,unit").in("exam_id", liveExamIds).not("unit", "is", null).limit(2000),
-        client.from("admins").select("user_id")
+        q(client.from("profiles").select("id,full_name,grade").in("id", userIds)),
+        q(client.from("exam_results").select("exam_id,user_id").in("user_id", userIds)),
+        q(client.from("exam_questions").select("exam_id,unit").in("exam_id", liveExamIds).not("unit", "is", null).limit(2000)),
+        q(client.from("admins").select("user_id"))
       ]);
       var pfRes = res[0], rsRes = res[1], qRes = res[2], adRes = res[3];
-      if (pfRes.error) { loadedOnce = true; fail("تعذر تحميل أسماء الطلاب: " + pfRes.error.message); return; }
+      if (pfRes.error) { loadedOnce = true; fail(msgFor("تعذر تحميل أسماء الطلاب: ", pfRes.error)); return; }
 
       var profById = {};
       (pfRes.data || []).forEach(function (p) { profById[p.id] = p; });
