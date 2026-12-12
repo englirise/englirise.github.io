@@ -140,6 +140,7 @@
     add("pp-script", "js/past-papers.js");
     add("sa-script", "js/skill-analysis.js");
     add("sp30-script", "js/study-plan-30.js");
+    add("sg-script", "js/study-groups.js");
   }
 })();
 
