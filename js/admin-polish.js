@@ -135,6 +135,7 @@
     add("ba-admin-script", "js/bank-admin.js");
     add("sn-notes-script", "js/student-notes.js");
     add("qq-quiz-script", "js/quick-quiz.js");
+    add("pe-sim-script", "js/practice-exam.js");
     add("me-missed-script", "js/missed-exams.js");
     add("lem-script", "js/live-exam-monitor.js");
     add("ca-class-script", "js/class-average.js");
