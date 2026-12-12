@@ -1021,6 +1021,8 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
 <script src="js/question-coverage.js" defer></script>
 <script src="js/content-gaps.js" defer></script>
 <script src="js/streak-freeze.js" defer></script>
+<script src="js/unit-reviews.js"></script>
+<script src="js/lesson-homework.js"></script>
 <script>
 /* Englirise: course page v4 — units, weeks, four sections, unit review and a unit-end exam.
 
@@ -1373,12 +1375,21 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
         });
 
         var end = el("div", "cu-end");
+        /* المراجعة: لو فيه درس مراجعة متسجل في الكورس بنفتحه، ولو مفيش
+           بنفتح مراجعة الوحدة المكتوبة (js/unit-reviews.js) لو موجودة. */
+        var hasReview = !!(u && opts.grade && window.EngUnitReview && window.EngUnitReview.has(opts.grade, u));
         if (reviewLesson) {
           var rv = el("a", "cu-end-row");
           rv.href = "#l-" + reviewLesson.id;
           rv.appendChild(el("b", "", "مراجعة الوحدة " + (u || "")));
           rv.appendChild(el("span", "", "شاهد"));
           end.appendChild(rv);
+        } else if (hasReview) {
+          var rvData = el("a", "cu-end-row");
+          rvData.href = "#rv-" + u;
+          rvData.appendChild(el("b", "", "مراجعة الوحدة " + u));
+          rvData.appendChild(el("span", "", "افتح المراجعة"));
+          end.appendChild(rvData);
         } else {
           var rvOff = el("div", "cu-end-row off");
           rvOff.appendChild(el("b", "", "مراجعة الوحدة " + (u || "")));
@@ -3275,6 +3286,11 @@ async function showLessons(courseId){
     try { const s = sessionStorage.getItem('ctab'); if (s && btns[s]) k = s; } catch (e) {}
   }
   pick(k);
+  /* طلب فتح تاب معين من صفحة تانية (زي «اختبار نهاية الوحدة» من المراجعة). */
+  try {
+    const want = sessionStorage.getItem('ctab-want');
+    if (want) { sessionStorage.removeItem('ctab-want'); if (btns[want]) pick(want); }
+  } catch (e) {}
   try { renderExtraPane(c.data.grade); } catch (e) {}
   loadMyGrades();
   renderVocab(c.data.grade, vocabBox).then(() => { if (vocabBox.childNodes.length) vocabBox.hidden = false; });
@@ -3582,6 +3598,7 @@ async function showLesson(id){
     files.length ? h('div',{class:'files'}, h('h2',{},'الملفات'),
       files.map(fileLink)) : '',
     doneOK ? btn : '',
+    (window.EngLessonHW ? window.EngLessonHW.build(d) : null),
     h('div',{id:'fav-mount'})
   );
   renderFavorite(d.id, document.getElementById('fav-mount'));
@@ -3608,10 +3625,35 @@ function backToCourses(){
   return oneCourseStudent() ? {href:'index.html', label:'رجوع'} : {href:'#', label:'رجوع لكورساتي'};
 }
 
+/* مراجعة الوحدة: صفحة قراءة واحدة لكل وحدة، مكتوبة من دروس الوحدة ومن امتحان
+   نهايتها (js/unit-reviews.js). قراءة بس: مفيش أي كتابة على السيرفر. */
+async function reviewCourse(){
+  const list = Array.isArray(window.__myCourses) ? window.__myCourses : [];
+  const hit = list.filter(c => c && c.grade === 'grade12')[0];
+  if (hit) return hit;
+  try {
+    const r = await db.from('courses').select('id,grade,title').eq('grade','grade12').eq('published', true).limit(1);
+    return ((r.data || [])[0]) || null;
+  } catch (e) { return null; }
+}
+async function showUnitReview(unit){
+  if (!hasSession()) return visitorGate('المراجعة');
+  if (!window.EngUnitReview) return msg('المراجعة مش محمّلة دلوقتي. حدّث الصفحة وجرّب تاني.');
+  if (!unit || !window.EngUnitReview.has('grade12', unit)) return msg('مراجعة الوحدة دي لسه مش جاهزة.', {href:'#', label:'رجوع لكورساتي'});
+  const course = await reviewCourse();
+  const backHref = course ? '#c-' + course.id : 'index.html';
+  const node = window.EngUnitReview.build('grade12', unit, {
+    backLink: backHref,
+    examLink: course ? function(){ try { sessionStorage.setItem('ctab-want','exams'); } catch (e) {} location.hash = '#c-' + course.id; } : null
+  });
+  show(h('a',{class:'back',href:backHref},'رجوع للدروس'), node);
+}
+
 function route(){
   const hash = location.hash.slice(1);
   if (hash.startsWith('c-')) return showLessons(hash.slice(2));
   if (hash.startsWith('l-')) return showLesson(hash.slice(2));
+  if (hash.startsWith('rv-')) return showUnitReview(Number(hash.slice(3)));
   if (hash === 'skills') return showSkills();
   if (ACCENTS[hash]) return showAccent(hash);
   if (hash === 'listen') return showListening();
