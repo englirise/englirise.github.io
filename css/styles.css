@@ -802,3 +802,6 @@ body:has(#pwa-tip.show){padding-bottom:calc(env(safe-area-inset-bottom,0px) + 96
   body:has(#student-hub:target) #wa-float{display:none}
   body.hub-in-view #wa-float{display:none}
 }
+
+/* على الموبايل زرار واتساب العايم كان بيغطي آخر سطر في الفوتر */
+@media (max-width:520px){footer{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 84px)}}
