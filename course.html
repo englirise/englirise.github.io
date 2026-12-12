@@ -2565,7 +2565,10 @@ function refreshWhenReady(hash, paint){
   const t = setInterval(function () {
     n++;
     if (location.hash !== hash) { clearInterval(t); return; }
-    if (window.LS_DATA && LISTEN.length) { clearInterval(t); paint(); return; }
+    if (window.LS_DATA) {
+      try { lsUseData(); } catch (e) {}
+      if (LISTEN.length) { clearInterval(t); paint(); return; }
+    }
     if (n > 60) clearInterval(t);
   }, 1000);
 }
