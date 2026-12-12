@@ -2562,6 +2562,8 @@ function levelChips(track, code){
    مكانها. بنسأل لحد ٣٠ ثانية، وبنقف لو المستخدم ساب الصفحة. */
 function refreshWhenReady(hash, paint){
   let n = 0;
+  /* لازم نطلب الملف الأول؛ المراقبة لوحدها مش بتحمّل حاجة. */
+  lsLoadData().then(function () { if (location.hash === hash) paint(); }).catch(function () {});
   const t = setInterval(function () {
     n++;
     if (location.hash !== hash) { clearInterval(t); return; }
