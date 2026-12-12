@@ -138,6 +138,7 @@
     add("me-missed-script", "js/missed-exams.js");
     add("ca-class-script", "js/class-average.js");
     add("pp-script", "js/past-papers.js");
+    add("sa-script", "js/skill-analysis.js");
   }
 })();
 
