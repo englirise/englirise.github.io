@@ -121,6 +121,28 @@
 .ls-n{white-space:nowrap}
 .ls-go{color:#5EE0F5;font-size:.7rem}
 .ls-note{margin:0;color:var(--muted);font-size:.8rem}
+/* مهارات اللغة ← التعبيرات الاصطلاحية: كروت عمودية 9:16 لفيديوهات الشورتس. */
+.id-wrap{display:flex;flex-direction:column;gap:14px}
+.id-lead{margin:0;color:var(--muted);font-size:.9rem;line-height:1.6}
+.id-sec{display:flex;flex-direction:column;gap:10px;scroll-margin-top:14px}
+.id-sech{margin:0;font-size:1rem;font-weight:700;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.id-sech b{font-weight:700}
+.id-sech small{color:var(--muted);font-size:.72rem;border:1px solid var(--line);border-radius:99px;padding:0 7px;font-weight:400}
+.id-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px}
+.id-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.id-card.is-open{border-color:var(--accent)}
+.id-thumb{position:relative;display:block;width:100%;aspect-ratio:9/16;padding:0;border:0;background:#04121C;cursor:pointer;overflow:hidden;line-height:0}
+.id-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.id-thumb:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.id-play{position:absolute;inset-inline-start:8px;inset-block-start:8px;width:34px;height:34px;border-radius:50%;background:rgba(4,18,28,.75);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.85rem;border:1px solid rgba(255,255,255,.4);line-height:1}
+.id-frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;display:block}
+.id-meta{display:flex;flex-direction:column;gap:3px;padding:8px 10px 10px}
+.id-meta b{font-size:.88rem;line-height:1.35;unicode-bidi:isolate;text-align:start}
+.id-meta span{font-size:.76rem;color:var(--muted);line-height:1.45}
+.id-lock{font-size:.76rem;color:var(--accent);text-decoration:underline}
+.id-yt{font-size:.72rem;color:var(--muted)}
+.id-note{margin:0;color:var(--muted);font-size:.8rem}
+@media(max-width:520px){.id-grid{grid-template-columns:repeat(2,1fr);gap:8px}.id-meta{padding:7px 8px 9px}}
 .card{background:var(--panel);border:1px solid var(--edge);border-radius:16px;padding:18px;margin:14px 0}
 .tool-box{display:flex;flex-direction:column;gap:12px}
 .tool-box>.card{margin:0 !important}
@@ -2019,6 +2041,146 @@ function showListening(){
 }
 
 
+/* ---- مهارات اللغة ← التعبيرات الاصطلاحية ----
+   فيديوهات أ/ كريم عن الإيديومز على يوتيوب (شورتس)، متجمّعة على ثيمات مش على
+   تاريخ النشر. المقطع بيفتح جوه المنصة في فريم 9:16، من غير ما الصفحة تسيبها.
+   المحتوى مفتوح لكل الصفوف ومن غير اشتراك: المسجّل بيشغّل على طول، والزائر
+   بيشوف الأسماء والصور وبيتقاله يسجّل دخول عشان يشغّل — زي الاستماع. */
+const IDIOMS = [
+  { t:'بتوصف شخص', rows:[
+    ['wJkSlL5af1M','Class Clown','بهلوان الفصل'],
+    ['r8oHWUM0bqQ',"Teacher's Pet",'المدلل عند المدرس'],
+    ['4aborEL9iAs','Bookworm','دودة كتب — بيقرا كتير'],
+    ['SPldTFI5pd4','Wimp','شخص ضعيف / جبان']
+  ]},
+  { t:'مشاعر ومواقف', rows:[
+    ['eOCIxQ4iM9M',"Achilles' Heel",'نقطة ضعفك'],
+    ['BAuOjIGYM7s','Crocodile Tears','دموع تماسيح'],
+    ['WOr2tIqYciY','Smell a Rat','حسّ إن في حاجة غلط'],
+    ['ttXmXNKNuB0','Kick the Bucket','يموت (بالعامية)']
+  ]},
+  { t:'فلوس ووقت', rows:[
+    ['QYlCd6M9hQU','Bread and Butter','مصدر رزقك'],
+    ['7rQpn45zyww','Big Bucks','فلوس كتير'],
+    ['-ScGw-5F2t4','Once in a Blue Moon','كل فين وفين'],
+    ['3hHX9wPaB8Y','When Pigs Fly','في المشمش — عمرو ما يحصل']
+  ]},
+  { t:'كلام يومي', rows:[
+    ['z5ydIydcriQ','Raining Cats and Dogs','بتمطر بغزارة'],
+    ['6dwyU2UTMNg','Spill the Tea','افشي السر'],
+    ['NDFiFpIJu9E','You Crack Me Up','بتضحكني'],
+    ['Om-rERv5220',"Don't Sass Me",'متتكلمش وقح معايا'],
+    ['Is_eeRCh5is','Eeny, Meeny, Miny, Moe','عدّاد الأطفال']
+  ]}
+];
+const IDIOM_COUNT = IDIOMS.reduce(function (n, g) { return n + g.rows.length; }, 0);
+function idiomCard(r, open){
+  const id = r[0], en = r[1], ar = r[2];
+  const card = document.createElement('article'); card.className = 'id-card';
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'id-thumb';
+  btn.setAttribute('aria-label', 'شغّل المقطع: ' + en);
+  btn.setAttribute('aria-expanded', 'false');
+  const img = document.createElement('img');
+  img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
+  /* مش كل مقطع عنده oardefault: فيه مقاطع oar2 بس. بننزل في السلسلة لحد ما صورة تفتح. */
+  const SHOTS = ['oar2', 'oardefault', 'hqdefault'];
+  let shot = 0;
+  img.addEventListener('error', function () {
+    shot += 1;
+    if (shot < SHOTS.length) img.src = 'https://i.ytimg.com/vi/' + id + '/' + SHOTS[shot] + '.jpg';
+  });
+  img.src = 'https://i.ytimg.com/vi/' + id + '/' + SHOTS[0] + '.jpg';
+  const play = document.createElement('span');
+  play.className = 'id-play'; play.setAttribute('aria-hidden', 'true'); play.textContent = '▶';
+  btn.append(img, play);
+  const meta = document.createElement('div'); meta.className = 'id-meta';
+  const b = document.createElement('b'); b.lang = 'en'; b.dir = 'ltr'; b.textContent = en;
+  const sp = document.createElement('span'); sp.textContent = ar;
+  meta.append(b, sp);
+  let opened = false;
+  btn.addEventListener('click', function () {
+    if (lsGuest) {
+      if (!meta.querySelector('.id-lock')) {
+        const a = document.createElement('a');
+        a.className = 'id-lock'; a.href = 'index.html#student-hub';
+        a.textContent = '🔒 سجّل دخول عشان تشغّل المقطع';
+        meta.appendChild(a);
+      }
+      return;
+    }
+    if (opened) return;
+    opened = true;
+    /* مقطع واحد شغال في نفس الوقت: اللي قبله بيتقفل. */
+    if (open.frame && open.frame.parentNode) open.frame.parentNode.removeChild(open.frame);
+    const f = document.createElement('iframe');
+    f.className = 'id-frame';
+    f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?rel=0&playsinline=1&autoplay=1';
+    f.title = en;
+    f.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture');
+    f.setAttribute('allowfullscreen', '');
+    btn.replaceChildren(f);
+    btn.setAttribute('aria-expanded', 'true');
+    card.classList.add('is-open');
+    open.frame = f;
+    const yt = document.createElement('a');
+    yt.className = 'id-yt'; yt.href = 'https://www.youtube.com/shorts/' + id;
+    yt.target = '_blank'; yt.rel = 'noopener noreferrer';
+    yt.textContent = 'افتحه على يوتيوب ↗';
+    meta.appendChild(yt);
+  });
+  card.append(btn, meta);
+  return card;
+}
+function showIdioms(){
+  const wrap = document.createElement('div'); wrap.className = 'id-wrap';
+  const lead = document.createElement('p'); lead.className = 'id-lead';
+  lead.textContent = arDigits(IDIOM_COUNT) + ' مقطع قصير، متجمّعين على ' + arDigits(IDIOMS.length) + ' ثيمات. دوس على أي مقطع يتشغّل هنا على طول.';
+  wrap.appendChild(lead);
+  const open = { frame: null };
+  const bar = document.createElement('div'); bar.className = 'ls-bar';
+  bar.setAttribute('role', 'tablist'); bar.setAttribute('aria-label', 'ثيمات التعبيرات الاصطلاحية');
+  const secs = IDIOMS.map(function (g, gi) {
+    const sec = document.createElement('section');
+    sec.className = 'id-sec'; sec.id = 'idiom-' + gi;
+    const hd = document.createElement('h3'); hd.className = 'id-sech';
+    const bb = document.createElement('b'); bb.textContent = g.t;
+    const sm = document.createElement('small'); sm.textContent = arDigits(g.rows.length) + ' مقاطع';
+    hd.append(bb, sm); sec.appendChild(hd);
+    const grid = document.createElement('div'); grid.className = 'id-grid';
+    g.rows.forEach(function (r) { grid.appendChild(idiomCard(r, open)); });
+    sec.appendChild(grid);
+    return sec;
+  });
+  const chips = IDIOMS.map(function (g, gi) {
+    const c = document.createElement('button');
+    c.type = 'button'; c.className = 'ls-chip';
+    c.setAttribute('role', 'tab'); c.setAttribute('aria-selected', gi === 0 ? 'true' : 'false');
+    const nm = document.createElement('span'); nm.textContent = g.t;
+    const ct = document.createElement('b'); ct.textContent = arDigits(g.rows.length);
+    c.append(nm, ct);
+    c.addEventListener('click', function () {
+      chips.forEach(function (x, k) { x.setAttribute('aria-selected', String(k === gi)); });
+      const root = document.documentElement, prev = root.style.scrollBehavior;
+      root.style.scrollBehavior = 'auto';
+      const sec = secs[gi];
+      if (sec) window.scrollTo(0, sec.getBoundingClientRect().top + window.scrollY - 10);
+      root.style.scrollBehavior = prev;
+    });
+    bar.appendChild(c);
+    return c;
+  });
+  wrap.append(bar, ...secs);
+  const note = document.createElement('p'); note.className = 'id-note';
+  note.textContent = 'المقاطع شغالة جوه المنصة، مفيش داعي تفتح يوتيوب. وكلها مفتوحة لكل الصفوف من غير اشتراك.';
+  wrap.appendChild(note);
+  show(
+    h('a',{class:'back',href:'#skills'},'مهارات اللغة'),
+    h('h1',{},'التعبيرات الاصطلاحية'),
+    h('p',{class:'sub'},'إيديومز حقيقية زي اللي بتتقال في الأفلام والامتحانات، بشرح أ/ كريم.'),
+    wrap
+  );
+}
 function putIn(key, node){ if (node) PANES[key].sec.insertBefore(node, PANES[key].note); }
 putIn('exams', HUB['student-exams']);
 putIn('plan', HUB['weekly-plan']); putIn('plan', HUB['placement-card']); putIn('plan', HUB['daily-card']);
@@ -2318,7 +2480,7 @@ async function showCourses(){
   renderMistakes().then(box => { if (box) extra.append(box); }).catch(() => {});
 }
 
-const SKILLS = [['listening','استماع','🎧','افهم الإنجليزي وهو بيتقال'],['reading','قراءة','📖','نصوص وأسئلة فهم'],['writing','كتابة','✍️','اكتب جُمل وفقرات صح'],['speaking','محادثة','🎤','انطق وتكلم بثقة'],['accent-us','الأكسنت الأمريكي','US','نطق أمريكي'],['accent-uk','الأكسنت البريطاني','GB','نطق بريطاني']];
+const SKILLS = [['listening','استماع','🎧','افهم الإنجليزي وهو بيتقال'],['reading','قراءة','📖','نصوص وأسئلة فهم'],['writing','كتابة','✍️','اكتب جُمل وفقرات صح'],['speaking','محادثة','🎤','انطق وتكلم بثقة'],['idioms','التعبيرات الاصطلاحية','💬','إيديومز من فيديوهات أ/ كريم'],['accent-us','الأكسنت الأمريكي','US','نطق أمريكي'],['accent-uk','الأكسنت البريطاني','GB','نطق بريطاني']];
 async function showSkills(){
   show(h('a',{class:'back',href:backToCourses().href},backToCourses().label), h('h1',{},'مهارات اللغة'), h('p',{class:'sub'},'مسار مستقل عن المنهج. اختار المهارة اللي عايز تقويها.'), skeletonList(2));
   if (lsGuest) {
@@ -2329,8 +2491,11 @@ async function showSkills(){
       if (s[0] === 'listening') {
         rows.push(h('a',{class:'row',href:'#listen'}, h('span',{}, h('span',{class:'t'},'مقاطع الاستماع من القناة'), h('span',{class:'d'}, LS_COUNT + ' مقطع قصير، مرتبين بالسلسلة'))));
       }
+      if (s[0] === 'idioms') {
+        rows.push(h('a',{class:'row',href:'#idioms'}, h('span',{}, h('span',{class:'t'},'المقاطع كلها'), h('span',{class:'d'}, arDigits(IDIOM_COUNT) + ' مقطع قصير، متجمّعين على ٤ ثيمات'))));
+      }
       if (ACCENTS[s[0]]) rows.push(accentRow(s[0]));
-      else rows.push(h('a',{class:'row',href:'index.html#student-hub'}, h('span',{}, h('span',{class:'t'},'سجّل دخول عشان تشوف دروس ' + s[1]))));
+      else if (s[0] !== 'idioms') rows.push(h('a',{class:'row',href:'index.html#student-hub'}, h('span',{}, h('span',{class:'t'},'سجّل دخول عشان تشوف دروس ' + s[1]))));
       return h('div',{class:'sk-tile'},
         h('div',{class:'sk-head'}, h('span',{class:'sk-ico' + (ACCENTS[s[0]] ? ' acc-ico' : ''),'aria-hidden':'true'}, s[2]), h('div',{}, h('b',{}, s[1]), h('small',{}, s[3]))),
         h('div',{class:'course-list'}, rows));
@@ -2351,6 +2516,9 @@ async function showSkills(){
     const rows = list.map(x => h('a',{class:'row',href:'#c-'+x.id}, h('span',{}, h('span',{class:'t'}, x.title), x.description ? h('span',{class:'d'}, x.description) : '')));
     if (s[0] === 'listening') {
       rows.unshift(h('a',{class:'row',href:'#listen'}, h('span',{}, h('span',{class:'t'},'مقاطع الاستماع من القناة'), h('span',{class:'d'}, LS_COUNT + ' مقطع قصير، مرتبين بالسلسلة'))));
+    }
+    if (s[0] === 'idioms') {
+      rows.unshift(h('a',{class:'row',href:'#idioms'}, h('span',{}, h('span',{class:'t'},'المقاطع كلها'), h('span',{class:'d'}, arDigits(IDIOM_COUNT) + ' مقطع قصير، متجمّعين على ٤ ثيمات'))));
     }
     return h('div',{class:'sk-tile'},
       h('div',{class:'sk-head'}, h('span',{class:'sk-ico','aria-hidden':'true'}, s[2]), h('div',{}, h('b',{}, s[1]), h('small',{}, s[3]))),
@@ -3366,6 +3534,7 @@ function route(){
   if (hash === 'skills') return showSkills();
   if (ACCENTS[hash]) return showAccent(hash);
   if (hash === 'listen') return showListening();
+  if (hash === 'idioms') return showIdioms();
   return showCourses();
 }
 
@@ -3660,7 +3829,7 @@ function clearSlowBootNote(){ const n = document.getElementById('slow-boot-note'
     /* مهارات اللغة والاستماع محتوى مفتوح: الزائر بيوصلهم من كارت الرئيسية،
        فبنحترم الرابط بدل ما نرميه على صفحة «اختار صفّك». */
     const h0 = location.hash.slice(1);
-    if (h0 === 'skills' || h0 === 'listen' || ACCENTS[h0]) { lsGuest = true; window.addEventListener('hashchange', route); return route(); }
+    if (h0 === 'skills' || h0 === 'listen' || h0 === 'idioms' || ACCENTS[h0]) { lsGuest = true; window.addEventListener('hashchange', route); return route(); }
     return showPublic();
   }
   // Start the courses query now so it runs alongside the profile/admin lookups
@@ -3720,7 +3889,7 @@ function clearSlowBootNote(){ const n = document.getElementById('slow-boot-note'
        لسه في الطريق: الزائر بيشوف الصفحة دي على طول، والطالب المسجّل المفروض
        يشوفها هي كمان مش شاشة «بنحمّل كورساتك». */
     const hSlow = location.hash.slice(1);
-    if (hSlow === 'skills' || hSlow === 'listen' || ACCENTS[hSlow] || profile.grade || firstCachedView()) { route(); slowBootNote(); }
+    if (hSlow === 'skills' || hSlow === 'listen' || hSlow === 'idioms' || ACCENTS[hSlow] || profile.grade || firstCachedView()) { route(); slowBootNote(); }
     else show(h('h1',{},'كورساتي'), h('p',{class:'sub'},'بنحمّل كورساتك…'));
     boot.then(function (r) {
       if (!r || !r[0] || r[0].error) return;   // لسه مفيش بروفايل حقيقي: نسيب الكاش زي ما هو
@@ -3750,14 +3919,16 @@ function clearSlowBootNote(){ const n = document.getElementById('slow-boot-note'
      طول، ومسار المسجّل بيمر على البروفايل والصلاحيات الأول. بنتأكد مرة واحدة
      بعد ما الفتح يستقر إن اللي ظاهر هو اللي في اللينك، وإلا بنعيد الرسم. */
   const wantHash = location.hash.slice(1);
-  if (wantHash === 'listen' || wantHash === 'skills' || ACCENTS[wantHash]) {
+  if (wantHash === 'listen' || wantHash === 'skills' || wantHash === 'idioms' || ACCENTS[wantHash]) {
     setTimeout(function () {
       if (location.hash.slice(1) !== wantHash) return;
       const shown = wantHash === 'listen'
         ? !!document.querySelector('.ls-wrap, .ls-lead')
-        : ACCENTS[wantHash]
-          ? !!document.querySelector('.acc-ladder')
-          : /مهارات اللغة/.test(((document.querySelector('#app h1') || {}).textContent) || '');
+        : wantHash === 'idioms'
+          ? !!document.querySelector('.id-wrap, .id-lead')
+          : ACCENTS[wantHash]
+            ? !!document.querySelector('.acc-ladder')
+            : /مهارات اللغة/.test(((document.querySelector('#app h1') || {}).textContent) || '');
       if (!shown) route();
     }, 1500);
   }
