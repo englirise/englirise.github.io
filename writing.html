@@ -41,7 +41,7 @@
 </head>
 <body>
 <header class="bar"><div class="in">
-  <a class="brand" href="course.html">Englirise <span>·</span> مرجع الجرامر</a>
+  <a class="brand" href="course.html">Englirise <span>·</span> الإجابات النموذجية</a>
   <a href="course.html">رجوع للكورس</a>
 </div></header>
 
@@ -74,7 +74,7 @@
       if (!f) return true;
       return (r.title + " " + (r.summary || "")).indexOf(f) >= 0;
     });
-    if (!shown.length) { list.appendChild(el("span", "empty", "مفيش قاعدة بالاسم ده.")); return; }
+    if (!shown.length) { list.appendChild(el("span", "empty", "مفيش نموذج بالاسم ده.")); return; }
     shown.forEach(function (r) {
       var a = el("a", null, r.title);
       a.href = "#" + r.slug;
@@ -133,8 +133,8 @@
     if (!s.data || !s.data.session) {
       body.textContent = "";
       var c = el("div");
-      c.appendChild(el("h1", null, "مرجع الجرامر"));
-      c.appendChild(el("p", null, "المرجع ده للطلاب المشتركين. سجّل دخولك الأول وارجع للصفحة دي."));
+      c.appendChild(el("h1", null, "الإجابات النموذجية"));
+      c.appendChild(el("p", null, "نماذج إجابات الكتابة للطلاب المشتركين. سجّل دخولك الأول وارجع للصفحة دي."));
       var a = el("a", "btn", "تسجيل الدخول");
       a.href = "index.html";
       c.appendChild(a);
@@ -144,10 +144,10 @@
     }
     sb.from("writing_models").select("slug,title,summary:prompt,prompt,model,marker,tips,kind,words,position").eq("published", true).order("position").then(function (r) {
       rows = (r.data || []);
-      if (!rows.length) { body.textContent = ""; body.appendChild(el("p", "empty", "المرجع لسه فاضي.")); list.textContent = ""; return; }
+      if (!rows.length) { body.textContent = ""; body.appendChild(el("p", "empty", "لسه مفيش إجابات نموذجية منشورة على المنصة. أول ما ننشر نماذج الكتابة هتلاقيها هنا.")); list.textContent = ""; return; }
       paintList("");
       route();
-    }, function () { body.textContent = ""; body.appendChild(el("p", "empty", "مش قادرين نحمّل المرجع دلوقتي.")); });
+    }, function () { body.textContent = ""; body.appendChild(el("p", "empty", "مش قادرين نحمّل النماذج دلوقتي.")); });
   });
 
   q.addEventListener("input", function () { paintList(q.value); });
