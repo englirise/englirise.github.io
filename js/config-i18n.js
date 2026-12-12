@@ -212,6 +212,10 @@ var CONFIG = {
   Object.assign(arToEn, {
     "أنشئ حسابك أو سجّل دخولك لمتابعة ملفك الدراسي.":"Create an account or sign in to follow your studies."
   });
+  Object.assign(arToEn, {
+    "الوحدات المعلّمة «مجاني» متاحة بدون كود تفعيل. الاشتراك 100 جنيه للشهر أو الشهرين أو الترم، و200 جنيه للسنة كاملة.":"Units marked “Free” are available without an activation code. A subscription is 100 EGP for a month, two months, or a term, and 200 EGP for the full year.",
+    "تفاصيل الأسعار":"See pricing"
+  });
   var enToAr = {};
   Object.keys(arToEn).forEach(function (key) { enToAr[arToEn[key]] = key; });
   function translatePage(lang) {
