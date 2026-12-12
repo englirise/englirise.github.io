@@ -78,49 +78,6 @@ self.addEventListener("fetch", function (e) {
     return net;
   }));
 });
-self.addEventListener("fetch", function (e) {
-  var req = e.request;
-  if (req.method !== "GET") return;
-  var url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
-  // Cache only the static app shell. Supabase/API or user-specific responses are never stored.
-  if (!/(?:^|\/)(?:[^/]+\.(?:html|css|js|json|png|webp|svg|webmanifest)|)$/.test(url.pathname)) return;
-  var cacheKey = url.origin + url.pathname;
-  var isPage = req.mode === "navigate" || /(?:^|\/)(?:[^/]+\.html|)$/.test(url.pathname);
-  function store(res) {
-    if (res && res.status === 200) {
-      var copy = res.clone();
-      e.waitUntil(caches.open(CACHE).then(function (c) { return c.put(cacheKey, copy); }));
-    }
-    return res;
-  }
-  function offline() {
-    return caches.match(cacheKey).then(function (hit) {
-      if (hit) return hit;
-      if (req.mode === "navigate") return caches.match("./index.html");
-      return new Response("Offline", { status: 503, statusText: "Offline" });
-    });
-  }
-  if (isPage) {
-    // Pages: network first, but on a weak connection fall back to the saved copy after 4 seconds.
-    e.respondWith(new Promise(function (resolve) {
-      var done = false;
-      var timer = setTimeout(function () {
-        caches.match(cacheKey).then(function (hit) { if (hit && !done) { done = true; resolve(hit); } });
-      }, 4000);
-      fetch(req).then(store).then(function (res) { clearTimeout(timer); if (!done) { done = true; resolve(res); } })
-        .catch(function () { clearTimeout(timer); if (!done) { done = true; offline().then(resolve); } });
-    }));
-    return;
-  }
-  // Scripts, styles and images: serve the saved copy instantly, refresh it in the background.
-  e.respondWith(caches.match(cacheKey).then(function (hit) {
-    var net = fetch(req).then(store).catch(function () { return hit || offline(); });
-    if (hit) { e.waitUntil(net.catch(function () {})); return hit; }
-    return net;
-  }));
-});
-
 
 
 
