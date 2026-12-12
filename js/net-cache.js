@@ -72,6 +72,58 @@
   var TTL = 30000;          // a read stays shared for 30s
   var AUTH_TTL = 10000;     // the signed-in identity stays shared for 10s
   var MAX = 400;            // hard cap on cached reads
+
+  /* Boot opens ~180 reads at once. Chrome then holds dozens of sockets to the
+     project, and when the proxy drops an idle one the tab can stop reaching
+     Supabase entirely while a fresh tab is fine. So reads go through a small
+     queue, and a read that never answers is abandoned and retried once instead
+     of leaving a card spinning forever. */
+  var MAX_CONCURRENT = 6;
+  var READ_TIMEOUT = 12000;
+  var active = 0;
+  var waiting = [];
+
+  function acquire() {
+    if (active < MAX_CONCURRENT) { active++; return Promise.resolve(); }
+    return new Promise(function (res) { waiting.push(res); });
+  }
+  function release() {
+    var next = waiting.shift();
+    if (next) { next(); return; }
+    active = Math.max(0, active - 1);
+  }
+  function timed(fn) {
+    return new Promise(function (resolve, reject) {
+      var settled = false;
+      var timer = setTimeout(function () {
+        if (settled) return;
+        settled = true;
+        reject(new Error("supabase_read_timeout"));
+      }, READ_TIMEOUT);
+      fn().then(function (r) {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        resolve(r);
+      }, function (e) {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        reject(e);
+      });
+    });
+  }
+  function queuedRead(fn) {
+    return acquire().then(function () {
+      var done = false;
+      function finish() { if (!done) { done = true; release(); } }
+      return timed(fn).catch(function () {
+        /* one more try: a request stuck on a dead socket usually succeeds on a
+           fresh connection. */
+        return timed(fn);
+      }).then(function (r) { finish(); return r; }, function (e) { finish(); throw e; });
+    });
+  }
   var cache = new Map();    // key -> {t: timestamp, p: Promise<Response>}
 
   function authOf(init) {
@@ -134,7 +186,7 @@
       var anow = Date.now();
       var ahit = cache.get(akey);
       if (ahit && anow - ahit.t < AUTH_TTL) return ahit.p.then(function (r) { return r.clone(); });
-      var ap = origFetch(input, init).then(snapshot).then(function (snap) { return rebuild(snap); });
+      var ap = queuedRead(function () { return origFetch(input, init); }).then(snapshot).then(function (snap) { return rebuild(snap); });
       cache.set(akey, { t: anow, p: ap });
       ap.catch(function () { cache.delete(akey); });
       return ap.then(function (r) { return r.clone(); });
@@ -156,7 +208,7 @@
     var hit = cache.get(key);
     if (hit && now - hit.t < TTL) return hit.p.then(function (r) { return r.clone(); });
 
-    var p = origFetch(input, init).then(snapshot).then(function (snap) {
+    var p = queuedRead(function () { return origFetch(input, init); }).then(snapshot).then(function (snap) {
       return rebuild(snap);
     });
     cache.set(key, { t: now, p: p });
