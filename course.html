@@ -145,7 +145,7 @@
 @media(max-width:520px){.id-grid{grid-template-columns:repeat(2,1fr);gap:8px}.id-meta{padding:7px 8px 9px}}
 /* مهارات اللغة: كروت المسارين + صفحة المستوى */
 .trk-grid{display:grid;grid-template-columns:1fr;gap:12px;margin:14px 0}
-@media(min-width:760px){.trk-grid{grid-template-columns:1fr 1fr}}
+@media(min-width:760px){.trk-grid{grid-template-columns:1fr 1fr}.trk-grid.is-one{grid-template-columns:1fr}}
 .trk-card{display:flex;align-items:center;gap:12px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--surface);text-decoration:none;color:var(--text)}
 .trk-card:hover{border-color:var(--accent)}
 .trk-code{flex:none;display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:12px;background:rgba(242,184,75,.14);color:var(--accent);font-weight:800;font-size:.95rem;letter-spacing:.5px}
@@ -2528,24 +2528,38 @@ const ACCENTS = {
   'accent-us': { title:'الأكسنت الأمريكي', code:'US' },
   'accent-uk': { title:'الأكسنت البريطاني', code:'GB' }
 };
+/* المسار البريطاني مقفول مؤقتًا: كل اللي مرفوع على المنصة استماع أمريكي، فالمسار
+   البريطاني كان بيعرض نفس المقاطع بصوت أمريكي تحت اسم بريطاني — وده غلط في منصة
+   بتعلّم أكسنت. أول ما كريم ينزّل محتوى بريطاني حقيقي، السطر اللي تحت يبقى true
+   ويرجع المسار زي ما كان، وكل حاجة تظهر تاني لوحدها. */
+const ACCENT_UK_LIVE = false;
+function trackLive(k){ return k === 'accent-uk' ? ACCENT_UK_LIVE : true; }
+function liveTracks(){ return ['accent-us','accent-uk'].filter(trackLive); }
 const CEFR_LEVELS = [['A1','مبتدئ'],['A2','أساسي'],['B1','متوسط'],['B2','فوق المتوسط'],['C1','متقدم'],['C2','إتقان']];
 function skillsHead(extra){
+  const one = liveTracks().length < 2;
   return [h('a',{class:'back',href:backToCourses().href},backToCourses().label),
     h('h1',{},'مهارات اللغة'),
-    h('p',{class:'sub'}, extra || 'مسارين للأكسنت، وكل مسار فيه نفس المهارات مقسومة على ست مستويات من A1 لـ C2.')];
+    h('p',{class:'sub'}, extra || (one
+      ? 'مسار الأكسنت الأمريكي، وفيه المهارات كلها مقسومة على ست مستويات من A1 لـ C2.'
+      : 'مسارين للأكسنت، وكل مسار فيه نفس المهارات مقسومة على ست مستويات من A1 لـ C2.'))];
 }
 async function showSkills(){
   show(...skillsHead(), skeletonList(2));
-  const tracks = ['accent-us','accent-uk'].map(function (k) {
+  const live = liveTracks();
+  const tracks = live.map(function (k) {
     const a = ACCENTS[k];
     return h('a',{class:'trk-card',href:'#'+k},
       h('span',{class:'trk-code',dir:'ltr'}, a.code),
       h('span',{class:'trk-body'}, h('b',{}, a.title), h('small',{}, 'استماع · قراءة · كتابة · محادثة · تعبيرات اصطلاحية، على ٦ مستويات')),
       h('span',{class:'trk-go'},'افتح'));
   });
-  show(...skillsHead(),
-    h('p',{class:'id-note'},'الدروس نفسها في المسارين — اللي بيختلف هو الأكسنت اللي بتتدرب عليه. اختار مسارك وابدأ من مستواك.'),
-    h('div',{class:'trk-grid'}, tracks));
+  /* كلام «الدروس نفسها في المسارين» مالوش معنى ومسار واحد ظاهر، فبيظهر بس
+     لما يبقى فيه مسارين مفتوحين فعلًا. */
+  const note = live.length > 1
+    ? h('p',{class:'id-note'},'الدروس نفسها في المسارين — اللي بيختلف هو الأكسنت اللي بتتدرب عليه. اختار مسارك وابدأ من مستواك.')
+    : null;
+  show(...skillsHead(), ...[note].filter(Boolean), h('div',{class:'trk-grid' + (tracks.length < 2 ? ' is-one' : '')}, tracks));
 }
 
 /* مستوى الدرس جاي من بيانات الدرس نفسه (LSLESS[file].level)، مش من ترتيبه. */
@@ -2563,7 +2577,8 @@ function levelCounts(code){
 function trkKey(k){ return k === 'accent-uk' ? 'uk' : 'us'; }
 function trkOfKey(k){ return k === 'uk' ? 'accent-uk' : 'accent-us'; }
 function levelChips(track, code){
-  const other = track === 'accent-uk' ? 'accent-us' : 'accent-uk';
+  /* سويتش المسار مالوش لازمة وهو مسار واحد: بيتخفي مع المسار المخفي. */
+  if (liveTracks().length < 2) return null;
   return h('div',{class:'lvl-tracks'},
     h('span',{class:'lvl-tracks-l'},'المسار'),
     h('a',{class:'lvl-trk' + (track === 'accent-us' ? ' is-on' : ''),href:'#level-us-'+code},'أمريكي US'),
@@ -2597,8 +2612,9 @@ function showLevel(track, code){
   const c = levelCounts(lv[0]);
   const open = { frame: null };
   const kids = [];
-  kids.push(levelChips(track, lv[0]));
-  kids.push(h('p',{class:'id-note'},'نفس الدروس في المسارين؛ اللي بيختلف هو الأكسنت اللي بتتدرب عليه.'));
+  const chips = levelChips(track, lv[0]);
+  if (chips) kids.push(chips);
+  if (liveTracks().length > 1) kids.push(h('p',{class:'id-note'},'نفس الدروس في المسارين؛ اللي بيختلف هو الأكسنت اللي بتتدرب عليه.'));
   if (c.listen) {
     kids.push(h('div',{class:'lvl-sec'},
       h('h3',{class:'id-sech'}, h('b',{},'استماع'), h('small',{}, arDigits(c.listen) + ' مقطع')),
@@ -2622,6 +2638,7 @@ function showLevel(track, code){
   }
 }
 function showAccent(key){
+  if (!trackLive(key)) key = liveTracks()[0];
   const myHash = location.hash;
   paint();
   refreshWhenReady(myHash, paint);
@@ -2647,10 +2664,10 @@ function showAccent(key){
     h('a',{class:'back',href:'#skills'},'مهارات اللغة'),
     h('h1',{}, h('span',{class:'acc-h1-ico','aria-hidden':'true'}, a.code), a.title),
     h('p',{class:'sub'}, 'كل مهارات المسار ده على ست مستويات من A1 لـ C2. افتح المستوى اللي انت فيه.'),
-    h('div',{class:'lvl-tracks'},
+    ...[liveTracks().length > 1 ? h('div',{class:'lvl-tracks'},
       h('span',{class:'lvl-tracks-l'},'المسار'),
       h('a',{class:'lvl-trk' + (key === 'accent-us' ? ' is-on' : ''),href:'#accent-us'},'أمريكي US'),
-      h('a',{class:'lvl-trk' + (key === 'accent-uk' ? ' is-on' : ''),href:'#accent-uk'},'بريطاني GB')),
+      h('a',{class:'lvl-trk' + (key === 'accent-uk' ? ' is-on' : ''),href:'#accent-uk'},'بريطاني GB')) : null].filter(Boolean),
     h('div',{class:'acc-ladder'}, cards)
   );
   }
@@ -3655,10 +3672,21 @@ function route(){
   if (hash.startsWith('l-')) return showLesson(hash.slice(2));
   if (hash.startsWith('rv-')) return showUnitReview(Number(hash.slice(3)));
   if (hash === 'skills') return showSkills();
-  if (ACCENTS[hash]) return showAccent(hash);
+  /* لينك قديم لمسار مقفول (أو مستوى جواه) بيتحوّل للمسار المفتوح بدل ما يدي
+     صفحة فاضية: #accent-uk → #accent-us، و#level-uk-A1 → #level-us-A1. */
+  if (ACCENTS[hash]) {
+    if (!trackLive(hash)) { location.replace('#' + liveTracks()[0]); return; }
+    return showAccent(hash);
+  }
   if (hash === 'listen') return showListening();
   if (hash === 'idioms') return showIdioms();
-  if (hash.indexOf('level-') === 0) { const parts = hash.split('-'); return showLevel(trkOfKey(parts[1]), String(parts[2] || 'a1').toUpperCase()); }
+  if (hash.indexOf('level-') === 0) {
+    const parts = hash.split('-');
+    const code = String(parts[2] || 'a1').toUpperCase();
+    const trk = trkOfKey(parts[1]);
+    if (!trackLive(trk)) { location.replace('#level-' + trkKey(liveTracks()[0]) + '-' + code); return; }
+    return showLevel(trk, code);
+  }
   return showCourses();
 }
 
