@@ -209,6 +209,9 @@ var CONFIG = {
     "أساس قوي في القواعد والقراءة والكتابة.":"A solid base in grammar, reading and writing.",
     "قواعد متقدمة وكتابة بمستوى الامتحان.":"Advanced grammar and exam-level writing.",
   });
+  Object.assign(arToEn, {
+    "أنشئ حسابك أو سجّل دخولك لمتابعة ملفك الدراسي.":"Create an account or sign in to follow your studies."
+  });
   var enToAr = {};
   Object.keys(arToEn).forEach(function (key) { enToAr[arToEn[key]] = key; });
   function translatePage(lang) {
