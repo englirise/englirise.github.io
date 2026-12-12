@@ -18,7 +18,7 @@
     e.preventDefault();
     deferred = e;
     if (closed()) return;
-    msg.textContent = "ثبّت Englirise على موبايلك كأنه تطبيق";
+    msg.textContent = document.documentElement.lang === "en" ? "Install Englirise on your phone and use it like an app" : "ثبّت Englirise على موبايلك كأنه تطبيق";
     btn.hidden = false;
     tip.classList.add("show");
   });
@@ -32,7 +32,7 @@
   var isIOS = /iPhone|iPad|iPod/.test(ua) && !window.MSStream;
   var isSafari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
   if (isIOS && isSafari && !closed()) {
-    msg.textContent = "للتثبيت: دوس زرار المشاركة ثم «إضافة إلى الشاشة الرئيسية»";
+    msg.textContent = document.documentElement.lang === "en" ? "To install: tap Share, then Add to Home Screen" : "للتثبيت: دوس زرار المشاركة ثم «إضافة إلى الشاشة الرئيسية»";
     setTimeout(function () { tip.classList.add("show"); }, 2500);
   }
 })();
