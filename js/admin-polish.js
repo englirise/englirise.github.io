@@ -136,6 +136,7 @@
     add("sn-notes-script", "js/student-notes.js");
     add("qq-quiz-script", "js/quick-quiz.js");
     add("me-missed-script", "js/missed-exams.js");
+    add("lem-script", "js/live-exam-monitor.js");
     add("ca-class-script", "js/class-average.js");
     add("pp-script", "js/past-papers.js");
     add("sa-script", "js/skill-analysis.js");
