@@ -2558,9 +2558,13 @@ function levelChips(track, code){
     h('a',{class:'lvl-trk' + (track === 'accent-us' ? ' is-on' : ''),href:'#level-us-'+code},'أمريكي US'),
     h('a',{class:'lvl-trk' + (track === 'accent-uk' ? ' is-on' : ''),href:'#level-uk-'+code},'بريطاني GB'));
 }
-async function showLevel(track, code){
-  /* عدّاد الاستماع محتاج بيانات الدروس، فبنستناها الأول. */
-  try { await lsLoadData(); } catch (e) {}
+function showLevel(track, code){
+  /* بنرسم فورًا، وبعدين لو بيانات الاستماع وصلت بنعيد الرسم. كده نت بطيء
+     ما بيسيبش الصفحة فاضية، والعدّاد بيظهر أول ما البيانات تجهز. */
+  const myHash = location.hash;
+  paint();
+  lsLoadData().then(function () { if (location.hash === myHash) paint(); }).catch(function () {});
+  function paint(){
   const lv = CEFR_LEVELS.filter(function (x) { return x[0] === code; })[0] || CEFR_LEVELS[0];
   const a = ACCENTS[track] || ACCENTS['accent-us'];
   const c = levelCounts(lv[0]);
@@ -2588,9 +2592,13 @@ async function showLevel(track, code){
     h('h1',{}, h('span',{class:'acc-h1-ico','aria-hidden':'true'}, a.code), lv[0] + ' · ' + lv[1]),
     h('p',{class:'sub'},'مستوى ' + lv[0] + ' من مسار ' + a.title + ': كل دروس المستوى ده في مكان واحد.'),
     h('div',{class:'lvl-wrap'}, kids));
+  }
 }
-async function showAccent(key){
-  try { await lsLoadData(); } catch (e) {}
+function showAccent(key){
+  const myHash = location.hash;
+  paint();
+  lsLoadData().then(function () { if (location.hash === myHash) paint(); }).catch(function () {});
+  function paint(){
   const a = ACCENTS[key] || ACCENTS['accent-us'];
   const cards = CEFR_LEVELS.map(function (lv, i) {
     const c = levelCounts(lv[0]);
@@ -2618,6 +2626,7 @@ async function showAccent(key){
       h('a',{class:'lvl-trk' + (key === 'accent-uk' ? ' is-on' : ''),href:'#accent-uk'},'بريطاني GB')),
     h('div',{class:'acc-ladder'}, cards)
   );
+  }
 }
 
 const PAIRS = [
