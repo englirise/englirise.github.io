@@ -1537,7 +1537,7 @@ function lsLoadData(){
       s.src = 'js/listening-data.js?v=' + LS_DATA_V + (n > 1 ? '&r=' + Date.now() : '');
       s.async = true;
       /* طلب بيعلّق من غير ما يرد ولا يفشل: بنعتبره فشل بعد ٨ ثواني عشان المحاولة التانية تشتغل. */
-      const t = setTimeout(function () { reject(new Error('listening data timeout')); }, 8000);
+      const t = setTimeout(function () { reject(new Error("listening data timeout")); }, 20000);
       s.onload = function () { clearTimeout(t); if (lsUseData()) resolve(); else reject(new Error('bad listening data')); };
       s.onerror = function () { clearTimeout(t); reject(new Error('listening data failed')); };
       document.head.appendChild(s);
@@ -2558,12 +2558,23 @@ function levelChips(track, code){
     h('a',{class:'lvl-trk' + (track === 'accent-us' ? ' is-on' : ''),href:'#level-us-'+code},'أمريكي US'),
     h('a',{class:'lvl-trk' + (track === 'accent-uk' ? ' is-on' : ''),href:'#level-uk-'+code},'بريطاني GB'));
 }
+/* الصفحة بترسم على طول. بيانات الاستماع لو وصلت بعدين (نت بطيء) بنعيد الرسم
+   مكانها. بنسأل لحد ٣٠ ثانية، وبنقف لو المستخدم ساب الصفحة. */
+function refreshWhenReady(hash, paint){
+  let n = 0;
+  const t = setInterval(function () {
+    n++;
+    if (location.hash !== hash) { clearInterval(t); return; }
+    if (window.LS_DATA && LISTEN.length) { clearInterval(t); paint(); return; }
+    if (n > 60) clearInterval(t);
+  }, 1000);
+}
 function showLevel(track, code){
   /* بنرسم فورًا، وبعدين لو بيانات الاستماع وصلت بنعيد الرسم. كده نت بطيء
      ما بيسيبش الصفحة فاضية، والعدّاد بيظهر أول ما البيانات تجهز. */
   const myHash = location.hash;
   paint();
-  lsLoadData().then(function () { if (location.hash === myHash) paint(); }).catch(function () {});
+  refreshWhenReady(myHash, paint);
   function paint(){
   const lv = CEFR_LEVELS.filter(function (x) { return x[0] === code; })[0] || CEFR_LEVELS[0];
   const a = ACCENTS[track] || ACCENTS['accent-us'];
@@ -2597,7 +2608,7 @@ function showLevel(track, code){
 function showAccent(key){
   const myHash = location.hash;
   paint();
-  lsLoadData().then(function () { if (location.hash === myHash) paint(); }).catch(function () {});
+  refreshWhenReady(myHash, paint);
   function paint(){
   const a = ACCENTS[key] || ACCENTS['accent-us'];
   const cards = CEFR_LEVELS.map(function (lv, i) {
