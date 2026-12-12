@@ -78,8 +78,8 @@
      Supabase entirely while a fresh tab is fine. So reads go through a small
      queue, and a read that never answers is abandoned and retried once instead
      of leaving a card spinning forever. */
-  var MAX_CONCURRENT = 6;
-  var READ_TIMEOUT = 12000;
+  var MAX_CONCURRENT = 8;
+  var READ_TIMEOUT = 20000;
   var active = 0;
   var waiting = [];
 
@@ -113,7 +113,19 @@
       });
     });
   }
-  function queuedRead(fn) {
+  /* A read that fails must never turn into a thrown TypeError inside this
+     wrapper: callers get the last value we did get for that URL if we have one,
+     otherwise a plain 503 the app can show as "could not load" instead of a
+     broken screen. */
+  var lastGood = new Map();
+
+  function unreachable() {
+    return { body: JSON.stringify({ message: "unreachable", code: "ENGLIRISE_UNREACHABLE" }),
+             status: 503, statusText: "Service Unavailable",
+             headers: new Headers({ "Content-Type": "application/json" }) };
+  }
+
+  function queuedRead(fn, key) {
     return acquire().then(function () {
       var done = false;
       function finish() { if (!done) { done = true; release(); } }
@@ -121,7 +133,15 @@
         /* one more try: a request stuck on a dead socket usually succeeds on a
            fresh connection. */
         return timed(fn);
-      }).then(function (r) { finish(); return r; }, function (e) { finish(); throw e; });
+      }).then(function (r) { finish(); return r; }, function (e) {
+        finish();
+        if (key && lastGood.has(key)) {
+          try { console.warn("englirise: using the last saved copy of " + key.split("?")[0].split("/").pop()); } catch (x) {}
+          return rebuild(lastGood.get(key));
+        }
+        try { console.warn("englirise: could not reach the server for " + String((key || "").split("?")[0].split("/").pop())); } catch (x) {}
+        return rebuild(unreachable());
+      });
     });
   }
   var cache = new Map();    // key -> {t: timestamp, p: Promise<Response>}
@@ -186,7 +206,7 @@
       var anow = Date.now();
       var ahit = cache.get(akey);
       if (ahit && anow - ahit.t < AUTH_TTL) return ahit.p.then(function (r) { return r.clone(); });
-      var ap = queuedRead(function () { return origFetch(input, init); }).then(snapshot).then(function (snap) { return rebuild(snap); });
+      var ap = queuedRead(function () { return origFetch(input, init); }, null).then(snapshot).then(function (snap) { return rebuild(snap); });
       cache.set(akey, { t: anow, p: ap });
       ap.catch(function () { cache.delete(akey); });
       return ap.then(function (r) { return r.clone(); });
@@ -208,7 +228,8 @@
     var hit = cache.get(key);
     if (hit && now - hit.t < TTL) return hit.p.then(function (r) { return r.clone(); });
 
-    var p = queuedRead(function () { return origFetch(input, init); }).then(snapshot).then(function (snap) {
+    var p = queuedRead(function () { return origFetch(input, init); }, key).then(snapshot).then(function (snap) {
+      if (snap.status >= 200 && snap.status < 300) lastGood.set(key, snap);
       return rebuild(snap);
     });
     cache.set(key, { t: now, p: p });
