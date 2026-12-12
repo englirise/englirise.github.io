@@ -28,13 +28,32 @@ revoke all on public.study_group_members from anon;
 grant select on public.study_groups to authenticated;
 grant select on public.study_group_members to authenticated;
 
+-- Direct reads are closed on purpose: a group row carries the invite code and the
+-- owner id, so no student may read the table itself. Everything the card shows
+-- comes from my_study_group(), which is caller-scoped.
 drop policy if exists "Read own grade groups" on public.study_groups;
-create policy "Read own grade groups" on public.study_groups for select to authenticated
-  using (public.is_admin() or grade = (select p.grade::text from public.profiles p where p.id = auth.uid()));
+drop policy if exists "Admin reads groups" on public.study_groups;
+create policy "Admin reads groups" on public.study_groups for select to authenticated
+  using (public.is_admin());
+
+-- The caller's own group id, read with definer rights so this policy does not
+-- select from the table it protects (that would raise "infinite recursion").
+create or replace function public.my_group_id()
+returns uuid
+language sql
+stable
+security definer
+set search_path = pg_catalog
+as $function$
+  select m.group_id from public.study_group_members m where m.user_id = auth.uid() limit 1;
+$function$;
+revoke all on function public.my_group_id() from public, anon;
+grant execute on function public.my_group_id() to authenticated;
 
 drop policy if exists "Read own group members" on public.study_group_members;
-create policy "Read own group members" on public.study_group_members for select to authenticated
-  using (public.is_admin() or group_id in (select m.group_id from public.study_group_members m where m.user_id = auth.uid()));
+drop policy if exists "Read own membership" on public.study_group_members;
+create policy "Read own membership" on public.study_group_members for select to authenticated
+  using (user_id = auth.uid() or public.is_admin());
 
 -- Helper: activity points = finished lessons + submitted exams (same idea as class_leaderboard).
 create or replace function public.study_group_points(p_user uuid)
@@ -71,8 +90,8 @@ begin
   end if;
   loop
     v_try := v_try + 1;
-    v_code := upper(substr(replace(encode(gen_random_bytes(6), 'base64'), '/', 'A'), 1, 6));
-    v_code := regexp_replace(v_code, '[^A-Z0-9]', 'X', 'g');
+    -- no pgcrypto dependency: a uuid is core, and its hex is A-Z0-9 already.
+    v_code := upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 6));
     begin
       insert into public.study_groups (grade, name, code, owner_id)
       values (v_grade, btrim(p_name), v_code, v_uid);
