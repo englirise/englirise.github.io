@@ -238,6 +238,9 @@
     if (!state.admin) return;
     state.loading = true;
     var b = mount();
+    /* المكوّن بيتحط جوه تبويب الامتحانات بس. لو التبويب مش موجود، منرسمش
+       حاجة ونرجع بهدوء بدل ما نرمي استثناء يوقف باقي الصفحة. */
+    if (!b) { state.loading = false; return; }
     var data = null;
     try {
       data = await loadAll();
@@ -301,7 +304,7 @@
       state.admin = true;
     }
     if (state.done) return;
-    await render();
+    try { await render(); } catch (e) { state.loading = false; }
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);

@@ -1851,7 +1851,7 @@ function arDigits(n){ return String(n).replace(/[0-9]/g, function (d) { return '
 function listeningCards(levelFilter){
   const series = new Map();
   const rowsIn = levelFilter
-    ? LISTEN.filter(function (row) { const f = LSF[row[0]]; const lv = f && LSLESS[f] ? LSLESS[f].level : null; return lv === levelFilter; })
+    ? LISTEN.filter(function (row) { const f = LSF[row[0]]; if (!f) return false; return lsLevelOf(row) === levelFilter; })
     : LISTEN;
   rowsIn.forEach(function (row) {
     const title = row[1], part = row[2];
@@ -2538,7 +2538,11 @@ async function showSkills(){
 }
 
 /* مستوى الدرس جاي من بيانات الدرس نفسه (LSLESS[file].level)، مش من ترتيبه. */
-function lsLevelOf(row){ const f = LSF[row[0]]; return (f && LSLESS[f] && LSLESS[f].level) || null; }
+/* كريم قال إن كل الاستماع اللي موجود دلوقتي هو A1، وA2 وB1 هيتنزّلوا بعدين
+   بمواد جديدة. فالتجميع هنا في الواجهة: كل درس استماع بيتحسب A1 مهما كان
+   المستوى المكتوب في البيانات، والملف نفسه ما اتغيّرش. */
+const LS_VIEW_LEVEL = 'A1';
+function lsLevelOf(row){ const f = LSF[row[0]]; if (!f) return null; return LS_VIEW_LEVEL; }
 function levelCounts(code){
   const listen = LISTEN.filter(function (r) { return lsLevelOf(r) === code; }).length;
   const themes = IDIOMS.filter(function (g) { return g.level === code; });
