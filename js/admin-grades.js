@@ -306,9 +306,12 @@
     timer = setTimeout(function () { timer = null; apply(); }, 250);
   }
 
+  var initialized = false;
   function init() {
+    if (initialized) return;
     var p = panel();
-    if (!p) return;
+    if (!p || p.hidden) return;
+    initialized = true;
     build(p);
     classify(p);
     apply();
@@ -316,6 +319,14 @@
     new MutationObserver(function () { scheduleApply(); }).observe(p, { childList: true, subtree: true });
   }
 
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
-  else init();
+  function watchPanel() {
+    var p = panel();
+    if (!p) return;
+    init();
+    if (!initialized) {
+      try { new MutationObserver(init).observe(p, { attributes: true, attributeFilter: ["hidden"] }); } catch (e) {}
+    }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", watchPanel);
+  else watchPanel();
 })();

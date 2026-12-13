@@ -193,7 +193,8 @@
   var tries = 0;
   var iv = setInterval(function () {
     tries++;
-    if (document.getElementById("exam-admin-list")) {
+    var adminPanel = document.getElementById("admin-panel");
+    if (adminPanel && !adminPanel.hidden && document.getElementById("exam-admin-list")) {
       clearInterval(iv);
       if (!document.getElementById("ma-alerts-script")) {
         var s = document.createElement("script");
