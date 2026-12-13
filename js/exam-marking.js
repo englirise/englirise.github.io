@@ -143,6 +143,7 @@
     var examIds = [];
     questions.forEach(function (q) { if (examIds.indexOf(q.exam_id) < 0) examIds.push(q.exam_id); });
     var ex = await api("exams?select=id,title&id=in.(" + examIds.map(encodeURIComponent).join(",") + ")");
+    if (ex.error) return { error: ex.error };
     var exams = {};
     (ex.data || []).forEach(function (e) { exams[e.id] = e.title; });
     var qIds = questions.map(function (q) { return q.id; });
@@ -157,6 +158,7 @@
     var names = {};
     if (uids.length) {
       var pr = await apiAll("profiles?select=id,full_name&id=in.(" + uids.map(encodeURIComponent).join(",") + ")");
+      if (pr.error) return { error: pr.error };
       (pr.data || []).forEach(function (p) { names[p.id] = p.full_name || ""; });
     }
     return { questions: questions, exams: exams, answers: answers, names: names };
