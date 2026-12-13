@@ -187,6 +187,10 @@
       });
       btn.disabled = false;
       if (r.error) { note(row, r.error, true); return; }
+      if (!Array.isArray(r.data) || !r.data.length) {
+        note(row, T("لم يتم حفظ الدرجة. حدّث الصفحة وحاول مرة أخرى.", "The mark was not saved. Refresh and try again."), true);
+        return;
+      }
       answer.mark = Number(v);
       st.textContent = T("مصحّحة", "marked");
       st.style.color = "#067647";
@@ -197,7 +201,7 @@
     host.appendChild(row);
   }
 
-  function addForm(examId, examTitle, host, rerender) {
+  function addForm(examId, examTitle, host, rerender, nextPosition) {
     var c = card(T("إضافة سؤال مقالي إلى: ", "Add a written question to: ") + (examTitle || examId));
     var ta = document.createElement("textarea");
     ta.rows = 2;
@@ -214,10 +218,12 @@
     btn.addEventListener("click", async function () {
       var q = String(ta.value || "").trim();
       if (!q) { note(c, T("اكتب نص السؤال", "Write the question first"), true); return; }
+      var maxMark = Number(mk.value);
+      if (!isFinite(maxMark) || maxMark < 1) { note(c, T("الدرجة النهائية لازم تكون 1 أو أكتر.", "The maximum mark must be at least 1."), true); return; }
       btn.disabled = true;
       var r = await api("exam_written_questions", {
         method: "POST",
-        body: { exam_id: examId, question: q, max_mark: Number(mk.value) || 10, position: 1 },
+        body: { exam_id: examId, question: q, max_mark: maxMark, position: nextPosition || 1 },
         prefer: "return=representation"
       });
       btn.disabled = false;
@@ -288,8 +294,11 @@
     var exQ = "exams?select=id,title&order=created_at.desc&limit=30" + (g ? "&grade=eq." + encodeURIComponent(g) : "");
     var ex = await api(exQ);
     (ex.data || []).forEach(function (e) {
-      if (byExam[e.id]) return;
-      addForm(e.id, e.title, body, render);
+      var existing = byExam[e.id] || [];
+      var nextPosition = existing.reduce(function (max, q) {
+        return Math.max(max, Number(q.position) || 0);
+      }, 0) + 1;
+      addForm(e.id, e.title, body, render, nextPosition);
     });
     state.done = true;
   }
