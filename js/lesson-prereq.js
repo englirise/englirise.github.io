@@ -33,7 +33,7 @@
   var statePending = {};   // lesson ids with a state request in flight
   var ID_TAG = "#L:"; // the lesson id rides along in the ticket's first message
 
-  function db() {
+  function getDb() {
     if (window.__sb && window.__sb.from) return window.__sb;
     try { if (typeof dbc !== "undefined") return dbc; } catch (e) {}
     try { if (typeof db !== "undefined") return db; } catch (e) {}
@@ -102,7 +102,7 @@
     }
 
     btn.addEventListener("click", function () {
-      var d = db();
+      var d = getDb();
       if (!d) { note.textContent = "مش قادر أوصل للسيرفر دلوقتي. جرّب تاني بعد شوية."; return; }
       if (sending || btn.disabled) return;
       sending = true;
@@ -164,7 +164,7 @@
     if (ask && ask.classList.contains("lpr-ask")) folds.push(ask);
     folds.forEach(function (n) { n.style.display = "none"; });
     if (prevId) {
-      var dd = db();
+      var dd = getDb();
       if (dd) dd.from("lesson_quiz_results").select("score,total").eq("lesson_id", prevId).order("created_at", { ascending: false }).limit(1).then(function (q) {
         var note = el("div", "lpr-note", "");
         if (!q.error && q.data && q.data.length) {
@@ -179,7 +179,7 @@
   }
 
   function run() {
-    var d = db();
+    var d = getDb();
     if (!d) return;
     var rows = lessonRows().filter(function (r) { return lessonIdFromRow(r); });
     if (!rows.length) return;
