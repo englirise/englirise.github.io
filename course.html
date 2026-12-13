@@ -1685,7 +1685,16 @@ function lsShuffle(a){
   for (let k = b.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); const t = b[k]; b[k] = b[j]; b[j] = t; }
   return b;
 }
-function lsMatch(pairs, label, onDone){
+/* تقدّم الطالب في تمارين الاستماع بيتحفظ على الجهاز لكل درس، ويرجع زي ما هو لما
+   يفتح الدرس تاني: المطابقات اللي خلّصها والأسئلة اللي جاوبها. */
+function lsAnsGet(key){
+  try { const all = JSON.parse(localStorage.getItem('lsAns') || '{}'); return all[key] || null; } catch (e) { return null; }
+}
+function lsAnsSet(key, val){
+  try { const all = JSON.parse(localStorage.getItem('lsAns') || '{}'); all[key] = val; localStorage.setItem('lsAns', JSON.stringify(all)); } catch (e) {}
+}
+
+function lsMatch(pairs, label, onDone, key){
   const wrap = document.createElement('div'); wrap.className = 'ls-mwrap';
   const box = document.createElement('div'); box.className = 'ls-match';
   const colL = document.createElement('div'); colL.className = 'ls-mcol';
@@ -1711,6 +1720,7 @@ function lsMatch(pairs, label, onDone){
         a.disabled = true; c.disabled = true;
         done++;
         st.textContent = label + ': وصّلت ' + done + ' من ' + pairs.length;
+        if (key) { const got = lsAnsGet(key) || []; if (got.indexOf(a.dataset.i) < 0) { got.push(a.dataset.i); lsAnsSet(key, got); } }
         if (done === pairs.length && onDone) onDone();
       } else {
         a.classList.add('bad'); c.classList.add('bad');
@@ -1726,6 +1736,20 @@ function lsMatch(pairs, label, onDone){
   lsShuffle(pairs.map(function (p, i) { return [p[1], i]; })).forEach(function (x) { colR.appendChild(mk(x[0], x[1], 'r', true)); });
   box.append(colL, colR);
   wrap.append(box, st);
+  if (key) {
+    const saved = lsAnsGet(key) || [];
+    saved.forEach(function (idx) {
+      Array.prototype.forEach.call(box.querySelectorAll('.ls-mbtn'), function (b) {
+        if (b.dataset.i === String(idx) && !b.disabled) {
+          b.classList.add('ok'); b.disabled = true; done++;
+        }
+      });
+    });
+    if (done) {
+      st.textContent = label + ': وصّلت ' + done + ' من ' + pairs.length;
+      if (done === pairs.length && onDone) onDone();
+    }
+  }
   return wrap;
 }
 function lsReview(rows){
@@ -1769,13 +1793,13 @@ function lsLesson(file){
   const m1 = lsMatch(vocab, 'الكلمات', function () {
     if (sent.length) { unlockListen(); }
     else { allDone(); }
-  });
+  }, 'mv:' + file);
   s1.append(h1, m1);
   if (sent.length) {
     sentBox = document.createElement('div'); sentBox.className = 'ls-sub'; sentBox.hidden = true;
     const h2 = document.createElement('p'); h2.className = 'ls-hint';
     h2.textContent = 'دلوقتي نفس الحكاية بالجمل: وصّل الجملة بالمعنى أو الموقف اللي بتناسبه.';
-    const m2 = lsMatch(sent, 'الجمل', function () { allDone(); });
+    const m2 = lsMatch(sent, 'الجمل', function () { allDone(); }, 'ms:' + file);
     sentBox.append(h2, m2);
     s1.appendChild(sentBox);
   }
@@ -1845,11 +1869,14 @@ function lsLesson(file){
         ans.append('الإجابة: ');
         const av = document.createElement('span'); av.dir = 'ltr'; av.textContent = q[1]; ans.appendChild(av);
         item.appendChild(ans);
+        lsAnsSet('q' + i + ':' + file, text);
         refresh();
       });
       opts.appendChild(b);
     });
     item.appendChild(opts);
+    const savedA = lsAnsGet('q' + i + ':' + file);
+    if (savedA) { Array.prototype.forEach.call(opts.children, function (o) { if (o.textContent === savedA) o.click(); }); }
     s3.appendChild(item);
   });
   s3.appendChild(score);
@@ -2608,6 +2635,7 @@ function ukScript(slug){
 
 function ukLesson(x){
   const L = UK_LESSONS[x.u];
+  let mSeq = 0;
   const wrap = document.createElement('div'); wrap.className = 'ls-lesson';
   const lvl = document.createElement('p'); lvl.className = 'ls-level';
   lvl.textContent = 'درس استماع · ' + (L.level || x.lv);
@@ -2635,7 +2663,7 @@ function ukLesson(x){
       s1b.appendChild(h);
       if (task.kind === 'order') s1b.appendChild(ukOrder(task));
       else if (task.kind === 'group') s1b.appendChild(ukGroup(task.items, task.groups, function () {}));
-      else if (task.kind === 'match') s1b.append(lsMatch(task.pairs, 'الجمل', function () {}), lsReview(task.pairs));
+      else if (task.kind === 'match') s1b.append(lsMatch(task.pairs, 'الجمل', function () {}, 'mm' + (mSeq++) + ':' + x.u), lsReview(task.pairs));
       else if (task.kind === 'mcq') {
         const sc = document.createElement('p'); sc.className = 'ls-score';
         let done = 0, right = 0;
@@ -2654,18 +2682,21 @@ function ukLesson(x){
               if (text !== q[1]) b2.classList.add('bad'); else right++;
               done++;
               sc.textContent = 'جاوبت ' + done + ' من ' + task.items.length + ' · صح ' + right + '.';
+              lsAnsSet('uq' + i + ':' + x.u, text);
             });
             opts.appendChild(b2);
           });
           item.appendChild(opts);
+          const savedB = lsAnsGet('uq' + i + ':' + x.u);
+          if (savedB) { Array.prototype.forEach.call(opts.children, function (o) { if (o.textContent === savedB) o.click(); }); }
           s1b.appendChild(item);
         });
         s1b.appendChild(sc);
       }
     });
     const cr0 = document.createElement('p'); cr0.className = 'ls-credit'; cr0.textContent = L.credit;
-    if (UK_SCRIPTS[x.u]) wrap.appendChild(ukScript(x.u));
     wrap.append(s0, s1b, cr0);
+    if (UK_SCRIPTS[x.u]) wrap.appendChild(ukScript(x.u));
     return wrap;
   }
 
@@ -2711,7 +2742,7 @@ function ukLesson(x){
   L.after.forEach(function (task) {
     const h = document.createElement('p'); h.className = 'ls-hint'; h.textContent = task.hint;
     s3.appendChild(h);
-    if (task.kind === 'match') s3.append(lsMatch(task.pairs, 'الجمل', function () {}), lsReview(task.pairs));
+    if (task.kind === 'match') s3.append(lsMatch(task.pairs, 'الجمل', function () {}, 'mm' + (mSeq++) + ':' + x.u), lsReview(task.pairs));
     else if (task.kind === 'order') s3.appendChild(ukOrder(task));
     else if (task.kind === 'group') s3.appendChild(ukGroup(task.items, task.groups, function () {}));
     else if (task.kind === 'mcq') {
@@ -2742,9 +2773,9 @@ function ukLesson(x){
     }
   });
 
-  if (UK_SCRIPTS[x.u]) wrap.appendChild(ukScript(x.u));
   const cr = document.createElement('p'); cr.className = 'ls-credit'; cr.textContent = L.credit;
   wrap.append(s1, s2, s3, cr);
+  if (UK_SCRIPTS[x.u]) wrap.appendChild(ukScript(x.u));
   return wrap;
 }
 function ukCards(level){
