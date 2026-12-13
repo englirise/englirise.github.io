@@ -290,6 +290,10 @@
         });
         var app = document.getElementById("app") || document.body;
         app.insertBefore(p, app.firstChild);
+      }).catch(function () {
+        // A rejected request (for example, a dropped connection) must release the
+        // guard so the next run() can retry loading the teacher's open requests.
+        adminBusy = false;
       });
   }
 
