@@ -43,7 +43,7 @@
     return p.can ? p.can("exams") !== false : true;
   }
 
-  var obs = null;
+  var obs = null, obsPanel = null;
 
   /* Returns true once the card exists. Retries because the role arrives from
      the database after this file runs: an early call sees "student" and bails. */
@@ -53,11 +53,14 @@
     if (document.getElementById(CARD)) return true;
     if (!allowed()) return false;
     if (panel.hidden) {
-      if (!obs) {
+      if (obsPanel !== panel) {
+        if (obs) obs.disconnect();
+        obsPanel = panel;
         obs = new MutationObserver(function () {
           if (panel.hidden) return;
           obs.disconnect();
           obs = null;
+          obsPanel = null;
           build();
         });
         obs.observe(panel, { attributes: true, attributeFilter: ["hidden"] });
@@ -219,12 +222,7 @@
     var tries = 0;
     (function attempt() {
       if (build()) return;
-      var p = perm();
-      if (p && p.role) {
-        var r = p.role();
-        if ((r === "admin" || r === "assistant") && tries > 2) return;
-      }
-      if (++tries > 40) return;
+      if (++tries > 240) return;
       window.setTimeout(attempt, 500);
     })();
   }
