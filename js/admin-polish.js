@@ -146,6 +146,7 @@
     add("sa-script", "js/skill-analysis.js");
     add("sp30-script", "js/study-plan-30.js");
     add("sg-script", "js/study-groups.js");
+    add("bb-script", "js/bank-browse.js");
   }
 })();
 
