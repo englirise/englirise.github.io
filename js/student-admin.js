@@ -124,9 +124,16 @@
           btn.disabled = true;
           btn.textContent = "بينحذف...";
           noteIn(card, "");
-          var r = await client.rpc("admin_delete_student", { p_user_id: hit.id });
-          if (r.error) {
-            var m = String(r.error.message || "");
+          var r;
+          try {
+            r = await client.rpc("admin_delete_student", { p_user_id: hit.id });
+          } catch (networkError) {
+            btn.disabled = false;
+            disarm();
+            return noteIn(card, "الاتصال بالسيرفر انقطع؛ مش هنعرف نأكد الحذف. حدّث القائمة وحاول تاني.", true);
+          }
+          if (!r || r.error) {
+            var m = String((r && r.error && r.error.message) || "تعذر الاتصال بالسيرفر");
             btn.disabled = false;
             disarm();
             if (m.indexOf("not_allowed") !== -1) return noteIn(card, "الحذف للأدمن بس.", true);
