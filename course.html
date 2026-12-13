@@ -3366,10 +3366,16 @@ function reviewSession(box, items){
         btns.forEach(x => { x.disabled = true; });
         let res = null;
         try { const r = await db.rpc('review_answer', { p_id: m.id, p_choice: idx }); if (!r.error) res = r.data; } catch (e) {}
-        const ok = res ? !!res.correct : (idx === m.correct_index);
-        if (ok) { right++; b.classList.add('ok'); } else { wrong++; b.classList.add('bad'); if (btns[m.correct_index]) btns[m.correct_index].classList.add('ok'); }
-        box.append(h('p',{class:'best'}, ok ? 'صح 👏' : 'الصح: ' + String(opts[m.correct_index] === undefined ? '' : opts[m.correct_index])));
-        if (res && res.mastered) box.append(h('p',{class:'rev-note'},'السؤال ده ثبت خلاص 🎯'));
+        if (!res) {
+          done = false;
+          btns.forEach(x => { x.disabled = false; });
+          box.append(h('p',{class:'rev-note'},'التصحيح مش متاح دلوقتي. جرّب اختيارك مرة تانية بعد لحظة.'));
+          return;
+        }
+        const ok = !!res.correct;
+        if (ok) { right++; b.classList.add('ok'); } else { wrong++; b.classList.add('bad'); }
+        box.append(h('p',{class:'best'}, ok ? 'صح 👏' : 'إجابتك مش صحيحة.'));
+        if (res.mastered) box.append(h('p',{class:'rev-note'},'السؤال ده ثبت خلاص 🎯'));
         const n = h('button',{class:'rev-next',type:'button'}, i + 1 >= items.length ? 'خلصنا' : 'اللي بعده');
         n.addEventListener('click', () => { i++; next(); });
         box.append(n);
