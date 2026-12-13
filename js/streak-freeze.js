@@ -8,6 +8,10 @@
 
   var ID = "sf-card", COOLDOWN_DAYS = 7;
   var Q = null;   /* قراءة واحدة في الصفحة */
+  /* built lives in this scope: it used to be read without being declared here,
+     so every call threw ReferenceError and the MutationObserver called it again
+     on the next DOM change, flooding the console on the course page. */
+  var built = false;
   function el(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
   function sb() {
     if (window.__sb && window.__sb.from) return window.__sb;
@@ -50,10 +54,9 @@
   function load() {
     if (window.__engReady !== true || built) return;
     if (document.getElementById(ID)) { built = true; return; }
-    built = true;
-    if (window.__engReady !== true) return;
     var client = sb(), h = host();
-    if (!client || !h || document.getElementById(ID)) return;
+    if (!client || !h) return;
+    built = true;
     var card = el("section", "card");
     card.id = ID;
     card.style.cssText = "display:grid;gap:8px;margin:0 0 16px";
