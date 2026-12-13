@@ -1,7 +1,12 @@
 /* Englirise: طابور التصحيح 🗂️ — كارت واحد في أدوات الصف بيجمع كل حاجة مستنية
    تصحيح (غرفة الكتابة، تسجيلات الصوت، تسليم الواجبات، إجابات الامتحانات المكتوبة)،
    الأقدم الأول، مع عبارات جاهزة يضغط عليها بدل ما يكتب. قراءة بس: التصحيح نفسه
-   بيتم في الكارت المخصص له، والكارت ده بيفتح عليه. */
+   بيتم في الكارت المخصص له، والكارت ده بيفتح عليه.
+
+   ملاحظة مهمة: كل جدول له عمود وقت مختلف — writing_submissions و voice_recordings
+   عندهم created_at، لكن assignment_submissions و exam_written_answers عندهم
+   submitted_at بس. عشان كده عمود الوقت متعرّف مرة واحدة في KINDS (ts) وبيتستخدم
+   في الترتتيب وفي ترتيب الطابور وفي عمر الصف. */
 (function () {
   "use strict";
   if (!/course\.html$/.test(location.pathname)) return;
@@ -10,10 +15,10 @@
 
   var ID = "cq-card";
   var KINDS = [
-    { table: "writing_submissions", label: "غرفة الكتابة", icon: "✍️", target: "تصحيح غرفة الكتابة" },
-    { table: "voice_recordings", label: "تسجيل صوتي", icon: "🎙️", target: null },
-    { table: "assignment_submissions", label: "تسليم واجب", icon: "📝", target: null },
-    { table: "exam_written_answers", label: "إجابة امتحان", icon: "🧾", target: null }
+    { table: "writing_submissions", label: "غرفة الكتابة", icon: "✍️", target: "تصحيح غرفة الكتابة", ts: "created_at" },
+    { table: "voice_recordings", label: "تسجيل صوتي", icon: "🎙️", target: null, ts: "created_at" },
+    { table: "assignment_submissions", label: "تسليم واجب", icon: "📝", target: null, ts: "submitted_at" },
+    { table: "exam_written_answers", label: "إجابة امتحان", icon: "🧾", target: null, ts: "submitted_at" }
   ];
 
   function el(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
@@ -32,11 +37,14 @@
   }
   function age(iso) {
     if (!iso) return "";
-    var d = Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
+    var ms = Date.parse(iso);
+    if (isNaN(ms)) return "";
+    var d = Math.floor((Date.now() - ms) / 86400000);
     if (d <= 0) return "النهاردة";
     if (d === 1) return "امبارح";
     return "من " + d + " يوم";
   }
+  function stamp(kind, row) { return (row && row[kind.ts]) || ""; }
   function pendingOf(rows, kind) {
     return rows.filter(function (r) {
       if (!r) return false;
@@ -45,19 +53,35 @@
       if (fb != null && String(fb).trim() !== "") return false;
       if (marked != null) return false;
       return true;
-    }).map(function (r) { return { kind: kind, row: r }; });
+    }).map(function (r) { return { kind: kind, row: r, at: stamp(kind, r) }; });
+  }
+  function sortItems(items) {
+    return items.sort(function (p, q) {
+      var a = Date.parse(p.at), b = Date.parse(q.at);
+      if (isNaN(a)) a = 0;
+      if (isNaN(b)) b = 0;
+      return a - b;
+    });
   }
 
-  function draw(card, items, names, phrases) {
+  function draw(card, items, names, phrases, failed) {
     var body = card.querySelector(".cq-body");
     if (!body) return;
     body.textContent = "";
 
-    var head = el("p", "", items.length
-      ? items.length + " حاجة مستنية تصحيح، الأقدم الأول."
-      : "مفيش حاجة مستنية تصحيح دلوقتي ✅");
+    var msg;
+    if (items.length) msg = items.length + " حاجة مستنية تصحيح، الأقدم الأول.";
+    else if (failed && failed.length) msg = "مش عارف أحمّل الطابور دلوقتي.";
+    else msg = "مفيش حاجة مستنية تصحيح دلوقتي ✅";
+    var head = el("p", "", msg);
     head.style.cssText = "margin:0;font-size:.9rem;opacity:.9";
     body.appendChild(head);
+
+    if (failed && failed.length) {
+      var warn = el("p", "", "مش قادر أحمّل: " + failed.join("، ") + " — الطابور ناقص، جرّب تحديث الصفحة.");
+      warn.style.cssText = "margin:0;font-size:.82rem;color:#ffb4a2";
+      body.appendChild(warn);
+    }
 
     items.slice(0, 15).forEach(function (it) {
       var r = it.row;
@@ -66,7 +90,7 @@
       var line1 = el("div");
       line1.style.cssText = "display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:.9rem";
       line1.appendChild(el("b", "", it.kind.icon + " " + it.kind.label));
-      line1.appendChild(el("span", "", (names[r.user_id] || "طالب") + " · " + age(r.created_at)));
+      line1.appendChild(el("span", "", (names[r.user_id] || "طالب") + " · " + age(it.at)));
       row.appendChild(line1);
       var snippet = r.body || r.answer_text || r.text || r.answer || r.note || r.storage_path || "";
       if (snippet) {
@@ -113,32 +137,37 @@
     a.parentNode.insertBefore(card, a.nextSibling);
 
     var jobs = KINDS.map(function (k) {
-      return client.from(k.table).select("*").order("created_at", { ascending: true }).limit(50)
-        .then(function (r) { return { kind: k, rows: (r && !r.error && r.data) || [] }; },
-              function () { return { kind: k, rows: [] }; });
+      return client.from(k.table).select("*").order(k.ts, { ascending: true }).limit(50)
+        .then(function (r) {
+          if (r && r.error) return { kind: k, rows: [], error: r.error.message || "خطأ في القراءة" };
+          return { kind: k, rows: (r && r.data) || [] };
+        }, function (e) {
+          return { kind: k, rows: [], error: (e && e.message) || "مشكلة في الاتصال" };
+        });
     });
 
     Promise.all(jobs).then(function (res) {
-      var items = [];
-      res.forEach(function (x) { items = items.concat(pendingOf(x.rows, x.kind)); });
-      items.sort(function (p, q) {
-        return new Date(p.row.created_at || 0) - new Date(q.row.created_at || 0);
+      var items = [], failed = [];
+      res.forEach(function (x) {
+        if (x.error) failed.push(x.kind.label);
+        else items = items.concat(pendingOf(x.rows, x.kind));
       });
+      sortItems(items);
       var ids = {};
       items.forEach(function (it) { if (it.row.user_id) ids[it.row.user_id] = 1; });
       var idList = Object.keys(ids);
       var namesP = idList.length
         ? client.from("profiles").select("id,full_name").in("id", idList).then(function (r) {
             var m = {};
-            ((r && r.data) || []).forEach(function (p) { m[p.id] = p.full_name; });
+            ((r && !r.error && r.data) || []).forEach(function (p) { m[p.id] = p.full_name; });
             return m;
           }, function () { return {}; })
         : Promise.resolve({});
       var phP = client.from("canned_replies").select("id,title,body").limit(12)
-        .then(function (r) { return (r && r.data) || []; }, function () { return []; });
+        .then(function (r) { return (r && !r.error && r.data) || []; }, function () { return []; });
       Promise.all([namesP, phP]).then(function (x) {
         var c = document.getElementById(ID);
-        if (c) draw(c, items, x[0], x[1]);
+        if (c) draw(c, items, x[0], x[1], failed);
       });
     });
     return true;
@@ -151,4 +180,6 @@
     setTimeout(wait, 700);
   })();
   try { new MutationObserver(function () { if (document.getElementById(ID)) return; clearTimeout(window.__mtd_correction_queue); window.__mtd_correction_queue = setTimeout(function () { if (!document.getElementById(ID)) load(); }, 250); }).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+
+  window.__cq = { KINDS: KINDS, age: age, stamp: stamp, pendingOf: pendingOf, sortItems: sortItems, load: load };
 })();
