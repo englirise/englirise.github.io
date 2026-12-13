@@ -2534,11 +2534,11 @@ const UK_LESSONS = {
     ]
   }
 };
-function ukGroup(items, groups, onDone){
+function ukGroup(items, groups, onDone, key){
   const box = document.createElement('div');
   const sc = document.createElement('p'); sc.className = 'ls-score';
   let done = 0, right = 0;
-  items.forEach(function (it) {
+  items.forEach(function (it, gi) {
     const row = document.createElement('div'); row.className = 'ls-q';
     const q = document.createElement('p'); q.className = 'ls-qq'; q.dir = 'ltr'; q.textContent = it[0];
     const opts = document.createElement('div'); opts.className = 'ls-opts';
@@ -2551,17 +2551,22 @@ function ukGroup(items, groups, onDone){
         if (g !== it[1]) b.classList.add('bad'); else right++;
         done++;
         sc.textContent = 'جاوبت ' + done + ' من ' + items.length + ' · صح ' + right + '.';
+        if (key) { const got = lsAnsGet(key) || []; got[gi] = g; lsAnsSet(key, got); }
         if (done === items.length && onDone) onDone();
       });
       opts.appendChild(b);
     });
     row.append(q, opts);
+    if (key) {
+      const savedG = (lsAnsGet(key) || [])[gi];
+      if (savedG) { Array.prototype.forEach.call(opts.children, function (o) { if (o.textContent === savedG) o.click(); }); }
+    }
     box.appendChild(row);
   });
   box.appendChild(sc);
   return box;
 }
-function ukOrder(task){
+function ukOrder(task, key){
   const box = document.createElement('div');
   const score = document.createElement('p'); score.className = 'ls-score';
   const rows = [];
@@ -2587,8 +2592,16 @@ function ukOrder(task){
     });
     check.disabled = true;
     score.textContent = 'صح ' + right + ' من ' + rows.length + '.';
+    if (key) lsAnsSet(key, { vals: rows.map(function (r) { return r.sel.value; }), checked: true });
   });
   box.append(check, score);
+  if (key) {
+    const sv = lsAnsGet(key);
+    if (sv && sv.vals) {
+      sv.vals.forEach(function (v, i) { if (rows[i]) rows[i].sel.value = String(v); });
+      if (sv.checked) check.click();
+    }
+  }
   return box;
 }
 const UK_SCRIPTS = {
@@ -2635,7 +2648,7 @@ function ukScript(slug){
 
 function ukLesson(x){
   const L = UK_LESSONS[x.u];
-  let mSeq = 0;
+  let mSeq = 0, tSeq = 0;
   const wrap = document.createElement('div'); wrap.className = 'ls-lesson';
   const lvl = document.createElement('p'); lvl.className = 'ls-level';
   lvl.textContent = 'درس استماع · ' + (L.level || x.lv);
@@ -2661,8 +2674,8 @@ function ukLesson(x){
     L.after.forEach(function (task) {
       const h = document.createElement('p'); h.className = 'ls-hint'; h.textContent = task.hint;
       s1b.appendChild(h);
-      if (task.kind === 'order') s1b.appendChild(ukOrder(task));
-      else if (task.kind === 'group') s1b.appendChild(ukGroup(task.items, task.groups, function () {}));
+      if (task.kind === 'order') s1b.appendChild(ukOrder(task, 'o' + (tSeq++) + ':' + x.u));
+      else if (task.kind === 'group') s1b.appendChild(ukGroup(task.items, task.groups, function () {}, 'g' + (tSeq++) + ':' + x.u));
       else if (task.kind === 'match') s1b.append(lsMatch(task.pairs, 'الجمل', function () {}, 'mm' + (mSeq++) + ':' + x.u), lsReview(task.pairs));
       else if (task.kind === 'mcq') {
         const sc = document.createElement('p'); sc.className = 'ls-score';
@@ -2707,12 +2720,12 @@ function ukLesson(x){
     prepEl = lsMatch(L.prep.pairs, 'الكلمات', function () {
       if (pbtn) { pbtn.disabled = false; pbtn.textContent = lsGuest ? '🔒 سجّل دخول عشان تسمع المقطع' : '▶ شغّل المقطع دلوقتي'; }
       if (hint) hint.textContent = 'تمام، خلّصت التمهيد. دوس تشغيل واسمع المقطع مرة واحدة.';
-    });
+    }, 'pm:' + x.u);
   } else {
     prepEl = ukGroup(L.prep.items, L.prep.groups, function () {
       if (pbtn) { pbtn.disabled = false; pbtn.textContent = lsGuest ? '🔒 سجّل دخول عشان تسمع المقطع' : '▶ شغّل المقطع دلوقتي'; }
       if (hint) hint.textContent = 'تمام، خلّصت التمهيد. دوس تشغيل واسمع المقطع مرة واحدة.';
-    });
+    }, 'pg:' + x.u);
   }
   s1.append(h1, prepEl);
 
@@ -2743,8 +2756,8 @@ function ukLesson(x){
     const h = document.createElement('p'); h.className = 'ls-hint'; h.textContent = task.hint;
     s3.appendChild(h);
     if (task.kind === 'match') s3.append(lsMatch(task.pairs, 'الجمل', function () {}, 'mm' + (mSeq++) + ':' + x.u), lsReview(task.pairs));
-    else if (task.kind === 'order') s3.appendChild(ukOrder(task));
-    else if (task.kind === 'group') s3.appendChild(ukGroup(task.items, task.groups, function () {}));
+    else if (task.kind === 'order') s3.appendChild(ukOrder(task, 'o' + (tSeq++) + ':' + x.u));
+    else if (task.kind === 'group') s3.appendChild(ukGroup(task.items, task.groups, function () {}, 'g' + (tSeq++) + ':' + x.u));
     else if (task.kind === 'mcq') {
       const sc = document.createElement('p'); sc.className = 'ls-score';
       let done = 0, right = 0;
