@@ -206,12 +206,17 @@
         statePending[id] = true;
         d.rpc("my_lesson_state", { p_lesson: id }).then(function (s) {
           delete statePending[id];
-          if (s.error) return;
+          if (!s || s.error) return;
           stateCache[id] = { v: s.data === "locked" ? "locked" : "open", t: Date.now() };
           if (s.data !== "locked") return;
           lockRow(row, prev ? prev.title : null, prev ? prev.id : null);
+        }).catch(function () {
+          // A rejected request must not leave this lesson permanently marked pending.
+          delete statePending[id];
         });
       });
+    }).catch(function () {
+      // The next observer/interval pass can retry loading lesson metadata.
     });
     if (adminNow()) adminPanel(d);
   }
