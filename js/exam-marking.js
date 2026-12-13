@@ -259,6 +259,10 @@
       });
       btn.disabled = false;
       if (r.error) { note(c, r.error, true); return; }
+      if (!Array.isArray(r.data) || !r.data.length || !r.data[0].id) {
+        note(c, T("لم يتم تأكيد إضافة السؤال. حدّث الصفحة وتأكد قبل إعادة المحاولة.", "The question insertion was not confirmed. Refresh and check before retrying."), true);
+        return;
+      }
       ta.value = "";
       note(c, T("تمت إضافة السؤال", "Question added"));
       if (rerender) rerender();
@@ -323,6 +327,7 @@
     var g = await activeGrade();
     var exQ = "exams?select=id,title&order=created_at.desc&limit=30" + (g ? "&grade=eq." + encodeURIComponent(g) : "");
     var ex = await api(exQ);
+    if (ex.error) note(body, T("تعذر تحميل قائمة الامتحانات لإضافة الأسئلة: ", "Could not load exams for adding questions: ") + ex.error, true);
     (ex.data || []).forEach(function (e) {
       var existing = byExam[e.id] || [];
       var nextPosition = existing.reduce(function (max, q) {
