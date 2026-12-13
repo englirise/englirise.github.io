@@ -252,7 +252,13 @@
       const fz = await client.from("streak_freezes").select("day");
       if (!fz.error && fz.data) fz.data.forEach(function (r) { frozen.add(String(r.day)); });
     } catch (fzError) {}
-    lessonDates.concat(exams.map(function (r) { return r.created_at; })).concat(challengeDays).forEach(function (v) {
+    /* إملاء كلمات الدرس الناجح يوم مذاكرة كمان، عشان السلسلة تتحسب من نفس الأيام. */
+    let dictationDates = [];
+    try {
+      const dd = await client.from("lesson_dictation_results").select("created_at,pct").gte("pct", 60);
+      if (!dd.error && dd.data) dictationDates = dd.data.map(function (r) { return r.created_at; });
+    } catch (ddError) {}
+    lessonDates.concat(exams.map(function (r) { return r.created_at; })).concat(challengeDays).concat(dictationDates).forEach(function (v) {
       const d = new Date(v);
       if (!isNaN(d)) days.add(localDateKey(d));
     });

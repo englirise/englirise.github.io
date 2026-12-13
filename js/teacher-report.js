@@ -130,7 +130,7 @@
       var uid = s.data.session.user.id;
       var grade = gradeSel.value;
       var idleDays = Number(idleSel.value) || 7;
-      var [profiles, courses, lessons, progress, results, quiz, study, admins] = await Promise.all([
+      var [profiles, courses, lessons, progress, results, quiz, study, admins, dictation] = await Promise.all([
         all("profiles", "id,full_name,grade"),
         all("courses", "id,grade,title,published"),
         all("lessons", "id,course_id,title,unit,published"),
@@ -138,7 +138,8 @@
         all("exam_results", "user_id,exam_id,score,total,created_at"),
         all("lesson_quiz_results", "user_id,lesson_id,score,total,created_at"),
         all("study_sessions", "user_id,created_at"),
-        all("admins", "user_id")
+        all("admins", "user_id"),
+        all("lesson_dictation_results", "user_id,lesson_id,correct,total,pct,created_at")
       ]);
       var adminIds = {};
       (admins.data || []).forEach(function (a) { adminIds[a.user_id] = 1; });
@@ -236,6 +237,38 @@
       }
       if (untouched.length) {
         body.appendChild(el("p", "فيه " + untouched.length + " درس لسه محدش حل كويزهم خالص.", "margin:0 0 16px;font-size:.82rem;color:var(--muted,#8fb2c4)"));
+      }
+
+      /* 3) word dictation: who scored under 60% on a lesson's unit words */
+      var dictBy = {};
+      ((dictation && dictation.data) || []).forEach(function (d) {
+        var info = lessonInfo[d.lesson_id];
+        if (!info || !byId[d.user_id] || (grade && info.grade !== grade)) return;
+        if (Number(d.pct) >= 60) return;
+        var k = d.user_id + "|" + d.lesson_id;
+        var prev = dictBy[k];
+        if (!prev || Number(d.pct) > Number(prev.pct)) {
+          dictBy[k] = {
+            name: byId[d.user_id].full_name || "طالب",
+            lesson: info.title,
+            unit: info.unit,
+            correct: d.correct,
+            total: d.total,
+            pct: Number(d.pct),
+            at: String(d.created_at || "").slice(0, 10)
+          };
+        }
+      });
+      var dictList = Object.keys(dictBy).map(function (k) { return dictBy[k]; })
+        .sort(function (a, b) { return a.pct - b.pct; });
+      body.appendChild(head2("إملاء الكلمات: أقل من 60%", "أفضل محاولة لكل طالب في إملاء كلمات كل درس، والمتعثرين تحت 60%"));
+      if (dictList.length) {
+        body.appendChild(table(["الطالب", "الدرس", "الوحدة", "النتيجة", "%", "آخر محاولة"],
+          dictList.slice(0, 30).map(function (d) {
+            return [d.name, d.lesson, d.unit ? "الوحدة " + d.unit : "-", d.correct + " / " + d.total, d.pct + "%", d.at];
+          })));
+      } else {
+        body.appendChild(el("p", "مفيش حد تحت 60% في إملاء الكلمات لحد دلوقتي.", "margin:0 0 16px;font-size:.85rem;color:var(--muted,#8fb2c4)"));
       }
       loaded = true;
       btn.textContent = "حدّث التقرير";
