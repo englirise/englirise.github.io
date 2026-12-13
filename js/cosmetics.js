@@ -62,10 +62,15 @@
     card.remove();
   }
   /* الإجابة بتتخزن على مستوى الصفحة: لو الكارت اتحط تاني بعد إعادة رسم،
-     بيرسم من نفس الإجابة بدل ما يسأل السيرفر من الأول. */
+     بيرسم من نفس الإجابة بدل ما يسأل السيرفر من الأول.
+     مهم: rpc() في supabase بترجّع thenable مش وعد — كل مرة تتسلسل عليها
+     بتبعت الطلب من جديد. عشان كده بنلفها في Promise حقيقي مرة واحدة،
+     وإلا الكارت الواحد بيسأل السيرفر بعدد مرات رسمه (كان 15 مرة في تحميل واحد). */
   var looksP = null;
   function loadLooks(client) {
-    if (!looksP) looksP = client.rpc("my_looks");
+    if (!looksP) {
+      looksP = Promise.resolve(client.rpc("my_looks")).then(function (r) { return r; }, function (e) { looksP = null; throw e; });
+    }
     return looksP;
   }
   function paint(client, card, body) {
@@ -113,10 +118,14 @@
     }, function () { drop(card, null); });
   }
 
+  /* الكارت اللي اتبنى مرة بيفضل في الميموري: لو إعادة رسم الصفحة شالته،
+     بنرجّعه زي ما هو بدل ما نبنيه من الأول ونسأل السيرفر تاني. */
+  var cardEl = null;
   function studentCard(client) {
     var host = document.getElementById("ux-practice");
     var parent = (host && host.parentNode) || document.getElementById("app");
     if (!parent || document.getElementById(CARD)) return false;
+    if (cardEl) { parent.insertBefore(cardEl, parent.firstChild); return true; }
     var card = el("section", "card");
     card.id = CARD;
     card.style.cssText = "display:grid;gap:8px;margin:12px 0 0";
@@ -127,6 +136,7 @@
     var body = el("div");
     body.style.cssText = "display:grid;gap:8px";
     card.appendChild(body);
+    cardEl = card;
     parent.insertBefore(card, parent.firstChild);
     paint(client, card, body);
     return true;
