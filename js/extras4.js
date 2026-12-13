@@ -26,7 +26,7 @@ function start(){
   box=h("div");box.id="extras4-box";box.setAttribute("data-mode",mode);ap.appendChild(box);adminUI(box);
  });
 }
-setInterval(start,1000);
+setInterval(start,2500);
 function adminUI(box){
  var names={};var namesP=db.from("profiles").select("id,full_name,grade").limit(1000).then(function(r){(r.data||[]).forEach(function(p){names[p.id]=p.full_name||p.id.slice(0,8);});});
  // 12) declining students
