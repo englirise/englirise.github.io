@@ -45,6 +45,10 @@
     ".cu-body{padding:10px 12px 14px;display:flex;flex-direction:column;gap:10px}",
     ".cu-unit.closed .cu-body{display:none}",
     ".cu-week{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:rgba(9,20,31,.55)}",
+    ".cu-wplan{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:rgba(9,20,31,.35)}",
+    ".cu-wplan-h{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.95rem;margin:0 0 8px}",
+    ".cu-wplan video{width:100%;max-width:560px;border-radius:12px;display:block;background:#000}",
+    ".cu-wplan-empty{margin:0;font-size:.85rem;color:var(--muted)}",
     ".cu-whead{display:flex;align-items:center;gap:10px;padding:10px 12px;background:linear-gradient(90deg,rgba(34,184,207,.16),rgba(34,184,207,.02));border-bottom:1px solid var(--line)}",
     ".cu-whead b{font-size:.92rem}",
     ".cu-whead small{color:var(--muted);font-size:.76rem}",
@@ -81,6 +85,7 @@
     ":root[data-theme=\"light\"] .cu-unit{background:linear-gradient(180deg,#FFFFFF,#F4FAFD);border-color:#CFE0EA}",
     ":root[data-theme=\"light\"] .cu-sum-bar{background:#D7E5EE}",
     ":root[data-theme=\"light\"] .cu-week{background:#F8FCFE}",
+    ":root[data-theme=\"light\"] .cu-wplan{background:#F1F8FC}",
     ":root[data-theme=\"light\"] .cu-item{background:#fff}",
     ":root[data-theme=\"light\"] .cu-unum{color:#0B5A69;border-color:rgba(10,147,166,.35)}",
     ":root[data-theme=\"light\"] .cu-umeta b,:root[data-theme=\"light\"] .cu-chev,:root[data-theme=\"light\"] .cu-sum-pct{color:#0A93A6}",
@@ -108,6 +113,18 @@
   }
 
   var WEEK_NAMES = ["الأسبوع الأول", "الأسبوع الثاني", "الأسبوع الثالث", "الأسبوع الرابع"];
+
+  /* خطة الأسبوع: فيديو قصير أول حاجة في كل أسبوع، من مخزن الدروس تحت week-plan/.
+     دلوقتي تالتة ثانوي بس عندها فيديوهات؛ أي أسبوع لسه من غير فيديو بيعرض مكانه
+     فاضي من غير مشغل خالص. */
+  var WEEK_VIDEOS = {
+    "1-1": "g12-u1-w1.mp4", "1-2": "g12-u1-w2.mp4",
+    "2-1": "g12-u2-w1.mp4", "2-2": "g12-u2-w2.mp4",
+    "3-1": "g12-u3-w1.mp4",
+    "4-1": "g12-u4-w1.mp4", "4-2": "g12-u4-w2.mp4",
+    "5-1": "g12-u5-w1.mp4",
+    "6-1": "g12-u6-w1.mp4"
+  };
 
   function splitWeeks(list) {
     var n = list.length;
@@ -307,6 +324,34 @@
           wh.appendChild(el("b", "", WEEK_NAMES[wi] || ("الأسبوع " + (wi + 1))));
           wh.appendChild(el("small", "", wl.length + " محاضرة" + (wQuizzes ? " · " + wQuizzes + " تدريب" : "") + (wFiles ? " · " + wFiles + " ملف" : "")));
           wk.appendChild(wh);
+
+          // 0) خطة الأسبوع — أول عنصر في الأسبوع
+          if (opts.grade === "grade12" && u) {
+            var vfile = WEEK_VIDEOS[String(u) + "-" + (wi + 1)];
+            var wplan = el("section", "cu-wplan");
+            var wph = el("div", "cu-wplan-h");
+            wph.appendChild(el("span", "", "🎯"));
+            wph.appendChild(el("span", "", "خطة الأسبوع"));
+            wplan.appendChild(wph);
+            if (vfile) {
+              var vid = el("video");
+              vid.controls = true;
+              vid.preload = "metadata";
+              vid.playsInline = true;
+              vid.setAttribute("controlsList", "nodownload");
+              vid.setAttribute("aria-label", "فيديو خطة الأسبوع");
+              var vc = client();
+              if (vc) {
+                vc.storage.from("lesson-files").createSignedUrl("week-plan/" + vfile, 3600).then(function (r) {
+                  if (r && r.data && r.data.signedUrl) vid.src = r.data.signedUrl;
+                });
+              }
+              wplan.appendChild(vid);
+            } else {
+              wplan.appendChild(el("p", "cu-wplan-empty", "فيديو خطة الأسبوع لسه مش متاح."));
+            }
+            wk.appendChild(wplan);
+          }
 
           // 1) شرح المحاضرة
           wk.appendChild(section("u" + u + "w" + wi + "-lec", "🎬", "شرح المحاضرة", wl.map(function (x, i) {
