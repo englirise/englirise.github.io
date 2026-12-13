@@ -1206,8 +1206,11 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
       done = true;
       vid.remove();
       note.textContent = "الفيديو مش متاح دلوقتي — حدّث الصفحة وجرّب تاني.";
-    }, 12000);
-    attach();
+    }, 25000);
+    /* التسع بلوكات بتتفتح مع بعض؛ لو طلبنا التسع روابط في نفس اللحظة السيرفر
+       بيرجع مهلة لبعضهم، فبنفرّق الطلبات. */
+    var slot = (window.__vpSlot = (window.__vpSlot || 0) + 1);
+    window.setTimeout(attach, (slot - 1) * 700);
     return box;
   }
 
