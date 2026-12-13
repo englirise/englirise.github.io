@@ -84,33 +84,52 @@
     var box = el("div", "lpr-ask");
     var btn = el("button", "lpr-btn", "اطلب من المدرس يفتح الحصة");
     var note = el("div", "lpr-note", "");
+    var pendingTicketId = null;
+    var sending = false;
     btn.type = "button";
+
+    function sendMessage(d, ticketId) {
+      return d.from("ticket_messages").insert({
+        ticket_id: ticketId,
+        sender: "student",
+        body: "الحصة «" + (lessonTitle || "") + "» مقفولة عندي ومش عارف أعدي الكويز اللي قبلها. ممكن تفتحهالي؟\\n" + ID_TAG + lessonId
+      }).then(function (r) {
+        if (r && r.error) throw r.error;
+        note.textContent = "وصل طلبك للمدرس. هتلاقي الرد في التذاكر.";
+        btn.textContent = "اتبعت ✓";
+        btn.disabled = true;
+      });
+    }
+
     btn.addEventListener("click", function () {
       var d = db();
       if (!d) { note.textContent = "مش قادر أوصل للسيرفر دلوقتي. جرّب تاني بعد شوية."; return; }
+      if (sending || btn.disabled) return;
+      sending = true;
       btn.disabled = true;
       note.textContent = "بنبعت طلبك…";
-      d.from("tickets")
-        .insert({ subject: REQ_PREFIX + (lessonTitle || "حصة") })
-        .select("id")
-        .maybeSingle()
-        .then(function (r) {
-          if (r.error || !r.data) {
-            btn.disabled = false;
-            note.textContent = "الطلب مابعتش. جرّب تاني.";
-            return;
-          }
-          var tid = r.data.id;
-          d.from("ticket_messages").insert({
-            ticket_id: tid,
-            sender: "student",
-            body: "الحصة «" + (lessonTitle || "") + "» مقفولة عندي ومش عارف أعدي الكويز اللي قبلها. ممكن تفتحهالي؟\n" + ID_TAG + lessonId
-          }).then(function () {
-            note.textContent = "وصل طلبك للمدرس. هتلاقي الرد في التذاكر.";
-            btn.textContent = "اتبعت ✓";
-          });
-        });
+
+      var create = pendingTicketId
+        ? Promise.resolve({ data: { id: pendingTicketId } })
+        : d.from("tickets").insert({ subject: REQ_PREFIX + (lessonTitle || "حصة") }).select("id").maybeSingle();
+
+      create.then(function (r) {
+        if (!r || r.error || !r.data || !r.data.id) throw (r && r.error) || new Error("ticket-create-failed");
+        pendingTicketId = r.data.id;
+        return sendMessage(d, pendingTicketId);
+      }).catch(function () {
+        note.textContent = pendingTicketId
+          ? "الطلب اتفتح لكن الرسالة ما اتبعتتش. اضغط تاني لإعادة إرسالها."
+          : "الطلب مابعتش. جرّب تاني.";
+        btn.textContent = pendingTicketId ? "إعادة إرسال الرسالة" : "حاول تاني";
+        btn.disabled = false;
+      }).then(function () {
+        sending = false;
+      }, function () {
+        sending = false;
+      });
     });
+
     box.appendChild(btn);
     box.appendChild(note);
     var anchor = (after && after.parentNode === row.parentNode) ? after : row;
