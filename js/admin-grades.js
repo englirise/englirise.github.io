@@ -221,15 +221,36 @@
         if (b) b.textContent = counts[g[0]].c + " كورسات · " + counts[g[0]].s + " طالب";
       });
     }
-    try {
-      window.__sb.from("courses").select("grade").limit(1000).then(function (r) {
-        (r.data || []).forEach(function (c) { if (counts[c.grade]) counts[c.grade].c++; });
-        return window.__sb.from("profiles").select("grade").limit(5000);
-      }).then(function (r) {
-        (r && r.data || []).forEach(function (pr) { if (counts[pr.grade]) counts[pr.grade].s++; });
-        render();
-      }).catch(function () {});
-    } catch (e) {}
+    // PostgREST may cap a response at 1,000 rows. Read grade-only pages so
+    // the admin counts remain accurate as the platform grows.
+    function readAllGrades(table) {
+      var rows = [], offset = 0, pageSize = 1000;
+      function next() {
+        return window.__sb.from(table).select("grade")
+          .range(offset, offset + pageSize - 1)
+          .then(function (r) {
+            if (r.error) throw r.error;
+            var page = r.data || [];
+            rows = rows.concat(page);
+            if (page.length === pageSize) {
+              offset += pageSize;
+              return next();
+            }
+            return rows;
+          });
+      }
+      return next();
+    }
+    Promise.all([readAllGrades("courses"), readAllGrades("profiles")]).then(function (all) {
+      all[0].forEach(function (x) { if (counts[x.grade]) counts[x.grade].c++; });
+      all[1].forEach(function (x) { if (counts[x.grade]) counts[x.grade].s++; });
+      render();
+    }).catch(function () {
+      GRADES.forEach(function (g) {
+        var b = document.querySelector('.ag-gtab[data-grade="' + g[0] + '"] small');
+        if (b) b.textContent = "تعذر تحميل الأعداد";
+      });
+    });
   }
 
   function apply() {
