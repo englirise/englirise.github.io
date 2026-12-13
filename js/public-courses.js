@@ -1,10 +1,16 @@
 (function () {
   var lists = document.querySelectorAll(".pub-list");
   function en() { return document.documentElement.lang === "en"; }
-  function fill(by) {
+  var loadVersion = 0;
+  function fill(by, failed) {
     Array.prototype.forEach.call(lists, function (box) {
       var items = by[box.getAttribute("data-grade")] || [];
       box.textContent = "";
+      if (failed) {
+        var err = document.createElement("p"); err.className = "none";
+        err.textContent = en() ? "Could not load lessons. Please try again later." : "تعذر تحميل الدروس حاليًا. حاول تاني بعد شوية.";
+        box.appendChild(err); return;
+      }
       if (!items.length) {
         var p = document.createElement("p"); p.className = "none";
         p.textContent = en() ? "Lessons are added gradually. Sign in to follow your grade." : "الدروس بتنزل تباعًا. سجّل دخولك وتابع صفّك.";
@@ -14,17 +20,27 @@
     });
   }
   async function load() {
-    var by = {};
+    var version = ++loadVersion;
+    var by = {}, failed = false;
     try {
       if (window.__sb) {
-        var r = await window.__sb.from("courses").select("grade, title").eq("published", true).order("position");
-        if (!r.error && r.data) r.data.forEach(function (c) { (by[c.grade] = by[c.grade] || []).push(c.title); });
+        var offset = 0, pageSize = 500;
+        while (true) {
+          var r = await window.__sb.from("courses").select("grade, title")
+            .eq("published", true).order("position").range(offset, offset + pageSize - 1);
+          if (r.error) throw r.error;
+          var rows = Array.isArray(r.data) ? r.data : [];
+          rows.forEach(function (c) { (by[c.grade] = by[c.grade] || []).push(c.title); });
+          if (rows.length < pageSize) break;
+          offset += pageSize;
+        }
       }
-    } catch (e) {}
-    fill(by);
+    } catch (e) { failed = true; }
+    if (version === loadVersion) fill(by, failed);
   }
   load();
   if (window.__sb) window.__sb.auth.onAuthStateChange(function () { setTimeout(load, 0); });
+
   Array.prototype.forEach.call(document.querySelectorAll(".go-grade"), function (a) {
     a.addEventListener("click", function () {
       var sel = document.getElementById("signup-grade"), dash = document.getElementById("student-dashboard"), tab = document.getElementById("show-signup");
