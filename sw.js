@@ -1,8 +1,8 @@
-// Englirise service worker - v270
+// Englirise service worker - v271
 // The app shell is same-origin static files only. Anything on another origin (Supabase REST,
 // auth and storage, YouTube, Google Fonts) is never touched here, so js/net-cache.js keeps
 // owning duplicate reads and the signed-in session gate exactly as before.
-var CACHE = "englirise-v270";
+var CACHE = "englirise-v271";
 var SHELL = [
   "./", "./index.html", "./course.html", "./stats.html", "./free.html", "./js/free-lessons.js",
   "./css/styles.css", "./js/config-i18n.js", "./js/net-cache.js", "./js/permissions.js", "./js/portal.js",
@@ -13,7 +13,7 @@ var SHELL = [
   "./js/admin-polish.js", "./js/lesson-studio.js", "./js/lesson-qr.js", "./js/exam-print.js",
   "./js/missed-alerts.js", "./js/live-exam-monitor.js", "./js/teacher-report.js", "./js/lesson-dictation.js",
   "./js/notify-center.js", "./js/data-saver.js", "./js/grades-export.js", "./js/xlsx-lite.js",
-  "./js/bank-admin.js", "./js/past-papers.js", "./js/skill-analysis.js", "./js/study-plan-30.js",
+  "./js/bank-admin.js", "./js/quick-quiz.js", "./js/past-papers.js", "./js/skill-analysis.js", "./js/study-plan-30.js",
   "./js/study-groups.js", "./js/practice-exam.js", "./js/us-lessons.js", "./js/bank-browse.js",
   "./js/sb-wrap.js", "./lesson-layout-v2.js", "./js/course-cards-v3.js", "./js/unit-reviews.js",
   "./js/lesson-homework.js", "./lesson-layout-v2.css", "./verify.html", "./manifest.json",
