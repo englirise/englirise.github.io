@@ -151,7 +151,7 @@
   }
 
   async function loadAll() {
-    var qs = await apiAll("exam_written_questions?select=id,exam_id,position,question,max_mark&order=exam_id.asc,position.asc");
+    var qs = await apiAll("exam_written_questions?select=id,exam_id,position,question,max_mark&order=exam_id.asc,position.asc,id.asc");
     if (qs.error) return { error: qs.error };
     var questions = qs.data || [];
     if (!questions.length) return { questions: [], exams: {}, answers: {}, names: {} };
@@ -162,7 +162,7 @@
     var exams = {};
     (ex.data || []).forEach(function (e) { exams[e.id] = e.title; });
     var qIds = questions.map(function (q) { return q.id; });
-    var an = await apiAllByIds("exam_written_answers", "id,question_id,user_id,answer_text,submitted_at,mark", "question_id", qIds, "&order=submitted_at.asc");
+    var an = await apiAllByIds("exam_written_answers", "id,question_id,user_id,answer_text,submitted_at,mark", "question_id", qIds, "&order=submitted_at.asc,id.asc");
     if (an.error) return { error: an.error };
     var answers = {};
     var uids = [];
