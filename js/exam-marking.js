@@ -135,6 +135,21 @@
     return { data: rows, error: null };
   }
 
+  // Split large IN filters into small requests to avoid URL-length limits.
+  async function apiAllByIds(table, select, field, ids, suffix) {
+    var all = [];
+    var batchSize = 100;
+    for (var i = 0; i < ids.length; i += batchSize) {
+      var batch = ids.slice(i, i + batchSize);
+      var filter = batch.map(encodeURIComponent).join(",");
+      var path = table + "?select=" + select + "&" + field + "=in.(" + filter + ")" + (suffix || "");
+      var result = await apiAll(path);
+      if (result.error) return result;
+      all = all.concat(result.data || []);
+    }
+    return { data: all, error: null };
+  }
+
   async function loadAll() {
     var qs = await apiAll("exam_written_questions?select=id,exam_id,position,question,max_mark&order=exam_id.asc,position.asc");
     if (qs.error) return { error: qs.error };
@@ -142,12 +157,12 @@
     if (!questions.length) return { questions: [], exams: {}, answers: {}, names: {} };
     var examIds = [];
     questions.forEach(function (q) { if (examIds.indexOf(q.exam_id) < 0) examIds.push(q.exam_id); });
-    var ex = await api("exams?select=id,title&id=in.(" + examIds.map(encodeURIComponent).join(",") + ")");
+    var ex = await apiAllByIds("exams", "id,title", "id", examIds);
     if (ex.error) return { error: ex.error };
     var exams = {};
     (ex.data || []).forEach(function (e) { exams[e.id] = e.title; });
     var qIds = questions.map(function (q) { return q.id; });
-    var an = await apiAll("exam_written_answers?select=id,question_id,user_id,answer_text,submitted_at,mark&question_id=in.(" + qIds.map(encodeURIComponent).join(",") + ")&order=submitted_at.asc");
+    var an = await apiAllByIds("exam_written_answers", "id,question_id,user_id,answer_text,submitted_at,mark", "question_id", qIds, "&order=submitted_at.asc");
     if (an.error) return { error: an.error };
     var answers = {};
     var uids = [];
@@ -157,7 +172,7 @@
     });
     var names = {};
     if (uids.length) {
-      var pr = await apiAll("profiles?select=id,full_name&id=in.(" + uids.map(encodeURIComponent).join(",") + ")");
+      var pr = await apiAllByIds("profiles", "id,full_name", "id", uids);
       if (pr.error) return { error: pr.error };
       (pr.data || []).forEach(function (p) { names[p.id] = p.full_name || ""; });
     }
