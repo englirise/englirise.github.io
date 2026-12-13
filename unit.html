@@ -88,8 +88,26 @@
     var hit = GRADES.filter(function (x) { return x[0] === g; })[0];
     return hit ? hit[1] : g;
   }
+  /* أسماء وحدات المنهج الجديدة (2026) — نفس الأسماء اللي في course.html و courses.html،
+     عشان الصفحات التلاتة تقول نفس الكلام. عناوين الوحدات القديمة اللي اتزرعت من دروس
+     التجربة بتتحوّل لاسم المنهج، وأي عنوان بيكتبه مستر كريم من صندوق الإدارة بيفضل زي ما هو. */
+  var UNIT_NAMES = {
+    grade10: ["Egypt's Heritage", "Hands Help, Hearts Care", "Truth Vs. Lies", "Save and Shine", "Using Technology at School", "Job Hunting"],
+    grade11: ["Egypt - Africa Cooperation", "Startups & Young Entrepreneurs", "Sustainable Development Goals (SDGs)", "Natural Disasters", "Media Manipulation", "Soft Skills Vs. Hard Skills"],
+    grade12: ["Inside the World of Care", "The Power of Machines", "Protect Nature, Protect Future", "Marine Life", "From Muscles to Mindset", "Let's Hang Out!"]
+  };
+  var OLD_UNIT_TITLES = ["Personal Identity", "Sports والقراءة", "Used to وقصة الترم", "الحالات الشرطية الأربع", "جرامر الوحدة الثانية", "أهم كلمات المنهج"];
   function unitTitle(u, title) {
-    return title && title.trim() ? title : "الوحدة " + u;
+    var t = (title || "").trim();
+    var names = UNIT_NAMES[grade] || [];
+    var name = names[Number(u) - 1] || "";
+    if (!t) return name || ("الوحدة " + u);
+    if (name) {
+      for (var i = 0; i < OLD_UNIT_TITLES.length; i++) {
+        if (t.indexOf(OLD_UNIT_TITLES[i]) >= 0) return name;
+      }
+    }
+    return t;
   }
 
   function gradeTabs(onPick) {
@@ -126,7 +144,9 @@
         var li = el("li");
         var a = el("a");
         a.href = "?g=" + encodeURIComponent(grade) + "&u=" + row.unit;
-        a.appendChild(el("b", null, unitTitle(row.unit, row.title)));
+        var nameEl = el("b", null, unitTitle(row.unit, row.title));
+        nameEl.dir = "auto";
+        a.appendChild(nameEl);
         a.appendChild(el("span", "muted", row.lesson_count + " درس · " + row.question_count + " سؤال"));
         li.appendChild(a);
         ul.appendChild(li);
@@ -156,7 +176,9 @@
       var d = r.data;
       var card = el("div", "card");
       card.appendChild(el("p", "muted", gradeName(d.grade) + " · صفحة عامة"));
-      card.appendChild(el("h1", null, unitTitle(d.unit, d.title)));
+      var unitH1 = el("h1", null, unitTitle(d.unit, d.title));
+      unitH1.dir = "auto";
+      card.appendChild(unitH1);
       card.appendChild(el("p", "muted", d.lesson_count + " درس · " + d.question_count + " سؤال في بنك الوحدة"));
 
       if (d.learnings && d.learnings.length) {
