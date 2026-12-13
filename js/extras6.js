@@ -27,7 +27,7 @@ function start(){
   box=h("div");box.id="extras6-box";box.setAttribute("data-mode",mode);ap.appendChild(box);adminUI(box);
  });
 }
-setInterval(start,1000);
+setInterval(start,2500);
 function adminUI(box){
  var names={};db.from("profiles").select("id,full_name").limit(2000).then(function(r){(r.data||[]).forEach(function(p){names[p.id]=p.full_name||"";});});
  // 2) past papers entry
