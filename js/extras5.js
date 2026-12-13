@@ -68,7 +68,7 @@ function start(){
   anchor.parentNode.insertBefore(box,anchor);studentUI(box,u);
  });
 }
-setInterval(start,1000);
+setInterval(start,2500);
 function studentUI(box,user){
  var uid=user.id,grade=null,name="";
  var C={};
