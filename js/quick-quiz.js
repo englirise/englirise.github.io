@@ -39,12 +39,17 @@
       var all = [];
       var units = [1, 2, 3, 4, 5, 6];
       var err = false;
-      for (var i = 0; i < units.length; i++) {
-        var r = await client.rpc("practice_unit_questions", { p_grade: grade, p_unit: units[i] });
-        if (r && r.error) { err = true; break; }
-        if (r && Array.isArray(r.data)) {
-          r.data.forEach(function (m) { if (m && m.id && Array.isArray(m.options) && m.options.length) all.push(m); });
+      try {
+        for (var i = 0; i < units.length; i++) {
+          var r = await client.rpc("practice_unit_questions", { p_grade: grade, p_unit: units[i] });
+          if (r && r.error) { err = true; break; }
+          if (r && Array.isArray(r.data)) {
+            r.data.forEach(function (m) { if (m && m.id && Array.isArray(m.options) && m.options.length) all.push(m); });
+          }
         }
+      } catch (e) {
+        // A dropped connection or rejected request should not leave the start button disabled.
+        err = true;
       }
       if (err) { box.textContent = ""; box.appendChild(el("p", "best", "الكويز مش متاح دلوقتي، جرّب بعد شوية.")); go.disabled = false; return; }
       if (!all.length) { box.textContent = ""; box.appendChild(el("p", "best", "لسه مفيش أسئلة كفاية للكويز. قريبًا إن شاء الله ✨")); go.disabled = false; return; }
