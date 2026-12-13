@@ -48,7 +48,8 @@
     b.addEventListener("click", function () {
       if (document.getElementById("pwa-guide")) return;
       var d = document.createElement("div");
-      d.id = "pwa-guide"; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", "طريقة تثبيت المنصة"); d.dir = "rtl";
+      var returnFocus = document.activeElement;
+      d.id = "pwa-guide"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-label", "طريقة تثبيت المنصة"); d.tabIndex = -1; d.dir = "rtl";
       d.style.cssText = "position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px";
       var c = document.createElement("div");
       c.style.cssText = "background:#0B1A28;color:#EAF4FA;border:1px solid #12C8DC;border-radius:16px;max-width:420px;width:100%;padding:18px;font:500 15px/1.8 Cairo,system-ui,sans-serif";
@@ -65,9 +66,18 @@
       var x = document.createElement("button");
       x.type = "button"; x.textContent = "تمام";
       x.style.cssText = "margin-top:14px;background:#12C8DC;color:#04121C;border:0;border-radius:10px;padding:8px 18px;font:700 14px Cairo,system-ui,sans-serif;cursor:pointer";
-      x.addEventListener("click", function () { d.remove(); });
-      d.addEventListener("click", function (e) { if (e.target === d) d.remove(); });
+      function closeGuide() {
+        d.remove();
+        if (returnFocus && typeof returnFocus.focus === "function") returnFocus.focus();
+      }
+      x.addEventListener("click", closeGuide);
+      d.addEventListener("click", function (e) { if (e.target === d) closeGuide(); });
+      d.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") { e.preventDefault(); closeGuide(); return; }
+        if (e.key === "Tab") { e.preventDefault(); x.focus(); }
+      });
       c.appendChild(x); d.appendChild(c); document.body.appendChild(d);
+      x.focus();
     });
     tip.appendChild(b);
   }
