@@ -1,8 +1,8 @@
-// Englirise service worker - v268
+// Englirise service worker - v269
 // The app shell is same-origin static files only. Anything on another origin (Supabase REST,
 // auth and storage, YouTube, Google Fonts) is never touched here, so js/net-cache.js keeps
 // owning duplicate reads and the signed-in session gate exactly as before.
-var CACHE = "englirise-v268";
+var CACHE = "englirise-v269";
 var SHELL = [
   "./", "./index.html", "./course.html", "./stats.html", "./free.html", "./js/free-lessons.js",
   "./css/styles.css", "./js/config-i18n.js", "./js/net-cache.js", "./js/permissions.js", "./js/portal.js",
@@ -19,6 +19,10 @@ var SHELL = [
   "./js/lesson-homework.js", "./lesson-layout-v2.css", "./verify.html", "./manifest.json",
   "./vendor/supabase.min.js", "./icon-192.png", "./icon-512.png", "./offline.html", "./icon-maskable-512.png",
   "./apple-touch-icon.png"
+  "./js/intro.js",
+  "./js/curriculum-map.js", "./js/personal-best.js", "./js/curriculum-countdown.js",
+  "./js/question-coverage.js", "./js/content-gaps.js", "./js/streak-freeze.js", "./js/exam-pdf-student.js",
+  "./banner.webp", "./hero-photo.webp", "./icon-192.webp",
 ];
 
 self.addEventListener("install", function (e) {
