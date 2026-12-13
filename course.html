@@ -1193,11 +1193,20 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
       if (!c) { retry(); return; }
       c.storage.from("lesson-files").createSignedUrl("week-plan/" + vfile, 3600).then(function (r) {
         if (r && r.data && r.data.signedUrl) {
+          done = true;
           vid.src = r.data.signedUrl;
           note.remove();
         } else { retry(); }
       }, function () { retry(); });
     }
+    var done = false;
+    window.setTimeout(function () {
+      /* لو الطلب اتعلّق من غير ما يرجع نجاح ولا فشل، منسيبش مشغل فاضي */
+      if (done || vid.src) return;
+      done = true;
+      vid.remove();
+      note.textContent = "الفيديو مش متاح دلوقتي — حدّث الصفحة وجرّب تاني.";
+    }, 12000);
     attach();
     return box;
   }
