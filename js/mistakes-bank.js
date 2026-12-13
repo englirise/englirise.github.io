@@ -144,7 +144,11 @@
     /* نفس الفكرة: إجابة واحدة للصفحة كلها، والكارت اللي بيرجع بيتحط
        بيرسم منها على طول بدل ما يسأل السيرفر تاني. */
     function load() {
-      if (!window.__mkPromise) window.__mkPromise = client.rpc("my_mistakes");
+      /* نفس علاج الكوزمتكس: rpc() thenable بتبعت الطلب مع كل تسلسل، فالوعد
+         الحقيقي هو اللي بيتخزن — طلب واحد لكل تحميل صفحة. */
+      if (!window.__mkPromise) {
+        window.__mkPromise = Promise.resolve(client.rpc("my_mistakes")).then(function (r) { return r; }, function (e) { window.__mkPromise = null; throw e; });
+      }
       window.__mkPromise.then(function (r) {
         if (r && r.error) { drop(card, r.error); return; }
         var rows = (r && r.data) || [];
@@ -197,6 +201,9 @@
     return app || null;
   }
 
+  /* الكارت اللي اتبنى مرة بيفضل في الميموري: إعادة رسم الصفحة بترجّعه بدل
+     ما تبنيه من الأول وتسأل السيرفر تاني. */
+  var cardEl = null;
   function mount() {
     if (window.__engReady !== true) return false;
     if (gone) return false;
@@ -204,9 +211,11 @@
     var client = sb();
     var parent = host();
     if (!client || !parent) return false;
+    if (cardEl) { parent.insertBefore(cardEl, parent.firstChild); return true; }
     var card = el("section", "card");
     card.id = CARD;
     card.style.cssText = "display:grid;gap:6px;margin:12px 0";
+    cardEl = card;
     parent.insertBefore(card, parent.firstChild);
     build(client, card);
     return true;
