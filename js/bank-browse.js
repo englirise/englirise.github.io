@@ -43,19 +43,27 @@
     return p.can ? p.can("exams") !== false : true;
   }
 
+  var obs = null;
+
+  /* Returns true once the card exists. Retries because the role arrives from
+     the database after this file runs: an early call sees "student" and bails. */
   function build() {
     var panel = document.getElementById("admin-panel");
-    if (!panel || document.getElementById(CARD)) return;
+    if (!panel) return false;
+    if (document.getElementById(CARD)) return true;
+    if (!allowed()) return false;
     if (panel.hidden) {
-      var watch = new MutationObserver(function () {
-        if (panel.hidden) return;
-        watch.disconnect();
-        build();
-      });
-      watch.observe(panel, { attributes: true, attributeFilter: ["hidden"] });
-      return;
+      if (!obs) {
+        obs = new MutationObserver(function () {
+          if (panel.hidden) return;
+          obs.disconnect();
+          obs = null;
+          build();
+        });
+        obs.observe(panel, { attributes: true, attributeFilter: ["hidden"] });
+      }
+      return false;
     }
-    if (!allowed()) return;
 
     var client = sb();
     if (!client) return;
@@ -65,31 +73,31 @@
 
     var card = el("div", "my-courses");
     card.id = CARD;
-    card.style.cssText = "display:block;max-width:900px";
+    card.style.cssText = "display:block;grid-column:1 / -1;width:100%;max-width:none";
     card.appendChild(el("h4", "", "بنك الأسئلة — تصفح 🔎"));
     card.appendChild(el("p", "exam-muted",
       "بتشوف الأسئلة اللي في البنك والإجابة الصح لكل سؤال. الشاشة دي للقراءة بس، " +
       "مفيش تعديل ولا حذف من هنا."));
 
     var bar = el("div");
-    bar.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 10px;justify-content:flex-start";
+    bar.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 10px";
 
     var gradeSel = el("select");
     gradeSel.id = "bb-grade";
-    gradeSel.style.cssText = "flex:0 0 auto;width:auto;max-width:220px";
+    gradeSel.style.cssText = "width:100%;max-width:none";
     grades.forEach(function (g) { gradeSel.appendChild(new Option(GRADE_LABEL[g] || g, g)); });
     bar.appendChild(gradeSel);
 
     var unitSel = el("select");
     unitSel.id = "bb-unit";
-    unitSel.style.cssText = "flex:0 0 auto;width:auto;max-width:180px";
+    unitSel.style.cssText = "width:100%;max-width:none";
     unitSel.appendChild(new Option("كل الوحدات", ""));
     for (var u = 1; u <= 6; u++) unitSel.appendChild(new Option("وحدة " + u, String(u)));
     bar.appendChild(unitSel);
 
     var diffSel = el("select");
     diffSel.id = "bb-diff";
-    diffSel.style.cssText = "flex:0 0 auto;width:auto;max-width:180px";
+    diffSel.style.cssText = "width:100%;max-width:none";
     diffSel.appendChild(new Option("أي مستوى", ""));
     diffSel.appendChild(new Option("سهل", "easy"));
     diffSel.appendChild(new Option("متوسط", "medium"));
@@ -100,7 +108,7 @@
     search.type = "search";
     search.id = "bb-search";
     search.placeholder = "دوّر في نص السؤال…";
-    search.style.cssText = "flex:1;min-width:180px";
+    search.style.cssText = "grid-column:1 / -1;width:100%";
     bar.appendChild(search);
     card.appendChild(bar);
 
@@ -204,13 +212,21 @@
 
     panel.appendChild(card);
     load();
+    return true;
   }
 
   function start() {
-    var p = perm();
-    if (!p) { window.setTimeout(start, 600); return; }
-    if (!p.role || (p.role() === "student")) return;
-    build();
+    var tries = 0;
+    (function attempt() {
+      if (build()) return;
+      var p = perm();
+      if (p && p.role) {
+        var r = p.role();
+        if ((r === "admin" || r === "assistant") && tries > 2) return;
+      }
+      if (++tries > 40) return;
+      window.setTimeout(attempt, 500);
+    })();
   }
 
   if (document.readyState === "loading") {
