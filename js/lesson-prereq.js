@@ -242,34 +242,43 @@
           rowEl.appendChild(el("span", null, t.subject.replace(REQ_PREFIX, "")));
           var b = el("button", "lpr-btn", "افتح الحصة");
           b.type = "button";
-          b.addEventListener("click", function () {
+          b.addEventListener("click", async function () {
             b.disabled = true;
-            // The student id comes from the ticket itself; RLS lets an admin read it.
-            d.from("tickets").select("user_id").eq("id", t.id).maybeSingle().then(function (q) {
-              var uid = q && q.data && q.data.user_id;
-              if (!uid) { b.disabled = false; return; }
+            try {
+              // The student id comes from the ticket itself; RLS lets an admin read it.
+              var q = await d.from("tickets").select("user_id").eq("id", t.id).maybeSingle();
+              if (!q || q.error || !q.data || !q.data.user_id) throw new Error("تعذر تحديد صاحب الطلب.");
+              var uid = q.data.user_id;
               var lessonTitle = t.subject.replace(REQ_PREFIX, "");
               // The student's first message carries the exact lesson id; fall back to the title.
-              d.from("ticket_messages").select("body").eq("ticket_id", t.id)
-                .order("created_at", { ascending: true }).limit(1).maybeSingle()
-                .then(function (m) {
-                  var body = (m && m.data && m.data.body) || "";
-                  var mm = body.match(/#L:([0-9a-f-]{8,36})/i);
-                  var pick = mm
-                    ? Promise.resolve({ data: { id: mm[1] } })
-                    : d.from("lessons").select("id").eq("title", lessonTitle).limit(1).maybeSingle();
-                  pick.then(function (L) {
-                    if (!L || !L.data) { b.disabled = false; return; }
-                    d.from("lesson_unlocks").insert({ lesson_id: L.data.id, user_id: uid, note: "من طلب الطالب" }).then(function (ins) {
-                      if (ins.error) { b.disabled = false; return; }
-                      d.from("tickets").update({ status: "solved" }).eq("id", t.id).then(function () {
-                        b.textContent = "اتفتحت ✓";
-                        rowEl.style.opacity = ".6";
-                      });
-                    });
-                  });
-                });
-            });
+              var m = await d.from("ticket_messages").select("body").eq("ticket_id", t.id)
+                .order("created_at", { ascending: true }).limit(1).maybeSingle();
+              if (m && m.error) throw m.error;
+              var body = (m && m.data && m.data.body) || "";
+              var mm = body.match(/#L:([0-9a-f-]{8,36})/i);
+              var L = mm
+                ? { data: { id: mm[1] } }
+                : await d.from("lessons").select("id").eq("title", lessonTitle).limit(1).maybeSingle();
+              if (!L || L.error || !L.data || !L.data.id) throw new Error("مش قادر أحدد الحصة المطلوبة.");
+              var ins = await d.from("lesson_unlocks").insert({ lesson_id: L.data.id, user_id: uid, note: "من طلب الطالب" });
+              if (!ins || ins.error) throw (ins && ins.error) || new Error("تعذر فتح الحصة.");
+              // Do not report full success unless the ticket was also closed successfully.
+              var upd = await d.from("tickets").update({ status: "solved" }).eq("id", t.id);
+              if (!upd || upd.error) {
+                b.textContent = "اتفتحت ✓ — تعذر إغلاق الطلب";
+                rowEl.style.opacity = ".8";
+                return;
+              }
+              b.textContent = "اتفتحت ✓";
+              rowEl.style.opacity = ".6";
+            } catch (err) {
+              b.disabled = false;
+              b.textContent = "حاول تاني";
+              var msg = err && (err.message || err);
+              var note = rowEl.querySelector(".lpr-note");
+              if (!note) { note = el("div", "lpr-note", ""); rowEl.appendChild(note); }
+              note.textContent = "تعذر تنفيذ الطلب: " + String(msg || "خطأ غير معروف");
+            }
           });
           rowEl.appendChild(b);
           p.appendChild(rowEl);
