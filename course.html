@@ -1623,12 +1623,12 @@ const app = document.getElementById('app');
 })();
 const HUB = {};
 ['student-exams','top-board','class-board','weekly-plan','placement-card','daily-card','assign-card','live-card','course-groups-card','ach-card'].forEach(id => { HUB[id] = document.getElementById(id); });
-const TABS = [['lessons','الوحدات'],['extra','تدريب وإضافات'],['tools','أدواتي'],['exams','الامتحانات والإجابات'],['grades','درجاتي'],['words','الكلمات والنصوص'],['rank','الترتيب'],['plan','خطتي'],['assign','واجبات ولايف'],['groups','مجموعاتي'],['ach','إنجازاتي'],['more','المزيد']];
+const TABS = [['lessons','الوحدات'],['plan','خطتي'],['exams','الامتحانات'],['grades','درجاتي'],['assign','واجبات ولايف'],['ach','إنجازاتي'],['tools','أدواتي'],['words','الكلمات والنصوص'],['rank','الترتيب'],['groups','مجموعاتي'],['extra','تدريب وإضافات'],['more','المزيد']];
 const PANES = {};
 TABS.forEach(t => {
   const note = document.createElement('p'); note.className = 'pane-empty'; note.hidden = true; note.textContent = 'مفيش حاجة هنا لسه.';
   const dyn = document.createElement('div'); dyn.className = 'pane-dyn';
-  const sec = document.createElement('section'); sec.className = 'cpane'; sec.id = 'pane-' + t[0]; sec.setAttribute('role','tabpanel'); sec.hidden = true;
+  const sec = document.createElement('section'); sec.className = 'cpane'; sec.id = 'pane-' + t[0]; sec.setAttribute('role','tabpanel'); sec.setAttribute('aria-labelledby','tab-' + t[0]); sec.tabIndex = -1; sec.hidden = true;
   sec.append(dyn, note); PANES[t[0]] = { sec, dyn, note };
 });
 
@@ -4274,7 +4274,7 @@ async function showLessons(courseId){
   setTimeout(paintTabFade, 300);
   function pick(k, fromUser){
     try { sessionStorage.setItem('ctab', k); } catch (e) {}
-    TABS.forEach(t => { btns[t[0]].setAttribute('aria-selected', String(t[0] === k)); PANES[t[0]].sec.hidden = t[0] !== k; });
+    TABS.forEach(t => { const active = t[0] === k; btns[t[0]].setAttribute('aria-selected', String(active)); btns[t[0]].tabIndex = active ? 0 : -1; PANES[t[0]].sec.hidden = !active; });
     if (fromUser || k !== TABS[0][0]) btns[k].scrollIntoView({inline:'center',block:'nearest'});
     else tabBar.scrollLeft = 0;
     paintTabFade();
@@ -4282,8 +4282,21 @@ async function showLessons(courseId){
     if (k === 'rank') renderRankPane();
   }
   TABS.forEach(t => {
-    const b = h('button',{class:'ctab',type:'button',role:'tab','aria-selected':'false'}, t[1]);
+    const b = h('button',{class:'ctab',type:'button',role:'tab',id:'tab-' + t[0],'aria-controls':'pane-' + t[0],'aria-selected':'false',tabindex:'-1'}, t[1]);
     b.addEventListener('click', () => pick(t[0], true));
+    b.addEventListener('keydown', e => {
+      const current = TABS.findIndex(x => x[0] === t[0]);
+      let next = current;
+      if (e.key === 'ArrowRight') next = (current + 1) % TABS.length;
+      else if (e.key === 'ArrowLeft') next = (current - 1 + TABS.length) % TABS.length;
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = TABS.length - 1;
+      else return;
+      e.preventDefault();
+      const target = TABS[next][0];
+      pick(target, true);
+      btns[target].focus();
+    });
     btns[t[0]] = b; tabBar.append(b);
   });
   show(
