@@ -22,25 +22,38 @@
     return e;
   }
 
-  function loadClassList(done) {
+  async function loadClassList(done) {
     if (loading) return;
     if (byKey && Date.now() - loadedAt < 60000) return done(byKey);
-    loading = true;
     var client = sb();
-    client.from("profiles").select("id, full_name, grade, contact_email").then(function (r) {
-      loading = false;
+    if (!client) return;
+    loading = true;
+    try {
       var map = {};
-      if (r && !r.error && r.data) {
-        r.data.forEach(function (p) {
+      var offset = 0;
+      var pageSize = 1000;
+      while (true) {
+        var r = await client.from("profiles")
+          .select("id, full_name, grade, contact_email")
+          .range(offset, offset + pageSize - 1);
+        if (!r || r.error) throw (r && r.error) || new Error("Could not load student list");
+        var rows = Array.isArray(r.data) ? r.data : [];
+        rows.forEach(function (p) {
           var key = String(p.full_name || "").trim() + "|" + String(p.grade || "");
           if (map[key]) map[key].dup = true;
           else map[key] = { id: p.id, email: p.contact_email || "", dup: false };
         });
+        if (rows.length < pageSize) break;
+        offset += pageSize;
       }
       byKey = map;
       loadedAt = Date.now();
       done(map);
-    }, function () { loading = false; });
+    } catch (e) {
+      try { console.warn("englirise: student list could not be fully loaded; delete actions remain unavailable.", e); } catch (ignored) {}
+    } finally {
+      loading = false;
+    }
   }
 
   function gradeOf(card) {
