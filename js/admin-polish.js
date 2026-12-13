@@ -108,7 +108,6 @@
   if (onCourse) add("lpdf-script", "js/lesson-pdf.js");
   if (onCourse) add("la-card-script", "js/live-attendance-card.js");
   if (onHome) add("qt-teaser-script", "js/quiz-teaser.js");
-  if (onHome) add("ft-link-script", "js/for-teachers-link.js");
   if (onCourse) add("ab-book-script", "js/accounts-book.js");
   if (onCourse) add("cq-script", "js/correction-queue.js");
   if (onCourse) add("asb-script", "js/assistant-board.js");
