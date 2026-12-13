@@ -1972,6 +1972,7 @@ function lsPlayer(series, p){
   function fill(){
     if (li.dataset.built) return;
     li.dataset.built = '1';
+    if (UK_LESSONS[file] && UK_LESSONS[file].track === 'us') { li.appendChild(ukLesson({ u: file, lv: UK_LESSONS[file].level, t: series.title })); return; }
     if (LSLESS[file]) { li.appendChild(lsLesson(file)); return; }
     const au = document.createElement('audio');
     au.className = 'ls-audio'; au.controls = true; au.preload = 'none'; au.dir = 'ltr'; au.hidden = true;
@@ -2041,7 +2042,16 @@ const UK_AUDIO_READY = true;
    بالنص مع مفاتيح الإجابات المنشورة في نفس الورقة. التمهيد قبل الاستماع، وبعده
    تمارين الورقة. الملفات الصوتية نفسها لسه مش مرفوعة. ---- */
 const UK_LESSONS = {
-  'a1-01-request-from-your-boss': {
+  'telephone': {
+    level: 'A1',
+    track: 'us',
+    credit: 'المصدر: سلسلة الاستماع الأمريكية — نفس المقطع ونفس الأسئلة.',
+    prep: { kind: 'match', hint: 'وصّل كل جملة بالمعنى اللي بتناسبه.', pairs: [["Hello, is Mary there?", "how you ask for a person on the phone"], ["I'm sorry, you have the wrong number.", "how you tell a caller the number is wrong"], ["Is this 6855290?", "checking the number you dialled"], ["That's okay.", "a short, friendly answer"], ["I'm sorry.", "a short apology"]] },
+    after: [
+      { kind: 'mcq', hint: 'اختار الإجابة الصح.', items: [["Who does the caller want to speak to?", "Mary", ["Mary's mother", "A company"]], ["What number does the caller ask about?", "6855290", ["6855291", "6855299"]], ["What does the other person say?", "You have the wrong number", ["Mary is not home", "Call back later"]], ["How does the call end?", "Politely: the caller apologises and the other person says it's okay", ["They argue about the number", "The caller dials the same number again"]]] }
+    ]
+  }
+  ,  'a1-01-request-from-your-boss': {
     level: 'A1',
     credit: 'المصدر: British Council LearnEnglish — A1 listening.',
     prep: { kind: 'group', hint: 'صنّف كل جملة: مستعجل ولا مش مستعجل.', groups: ['Urgent', 'Not urgent'], items: [
@@ -2605,6 +2615,7 @@ function ukOrder(task, key){
   return box;
 }
 const UK_SCRIPTS = {
+  "telephone": ["That's okay.", "No, it's not. I'm sorry.", "Oh, is this 6855290?", "I'm sorry, you have the wrong number.", "Hello, is Mary there?", "Hello."],
   "a1-04-business-cards": ["A", "A: Hello, Doctor Miller. It’s nice to meet you.", "B: Please call me Peter.", "A: OK. Are you a medical doctor? It must be helpful when you sell medical equipment.", "B: Actually, no. My doctorate was in electronic engineering, but it’s still helpful for me when I sell our equipment.", "B", "Good morning, everyone. I’m happy to be here today to tell you about our new project. My name is Alessandro Rossi. I’m the project leader on the Starlight programming project.", "C", "Pleased to meet you. Here’s my card. My real name is Megumi Tanaka, but people who are not from my country think it’s difficult to say my name, so I use another name, Meg, when I’m working internationally.", "D", "Hello, everyone. My name’s Andres Mulligan. I’m very happy to be joining this team for the next few months and learning more about research and development."],
   "a2-06-four-conversations": ["A", "Man: How did it go?", "Woman: Umm, I think it went quite well. I did a lot of research and prepared a lot. I was in there for ... I don’t know ... half an hour?", "Man: And? What did they say?", "Woman: Nothing much. At the end I asked them, ‘What happens now?’, and the woman said, ‘We’ll call you back with news in three or four days.’", "Man: Really?", "Woman: Yeah, I think I’ve got the job. There weren’t a lot of other people there. I was the only interview that day, you know?", "Man: Well, good luck with it.", "B", "Man: Anyway, you were saying ...", "Woman: Oh, yeah, um ... let’s see. Yes, so I was in the museum and there were, I don’t know, a hundred people waiting to get into the room. Finally, I got in, and I tried to see the Mona Lisa but I couldn’t look at it.", "Man: Why not?", "Woman: Because the room was filled with people taking photographs of it!", "Man: Oh, right.", "Woman: Yes! And selfies.", "Man: Wait a minute. You can take photos while you’re in there?", "Woman: Yes, but you can’t use flash. I don’t know ... Why do we take photos of everything we see when we travel?", "Man: I know. And we never look at the photos after.", "Woman: Exactly! I’m tired of always taking photos. I don’t feel I’m enjoying things."],
   "a2-10-transport-announcements": ["A", "The next train to arrive at Platform 2 is the 12.20 to Bristol Temple Meads, calling at Reading, Oxford and Bristol Parkway. Platform 2 for the 12.20 to Bristol. First class is in the rear carriage.", "B", "This is a platform announcement for passengers for the 12.20 service to Bristol Temple Meads. This train is delayed by approximately 8 minutes. The train will now depart from Platform 9. Passengers for the 12.20 train to Bristol, please make your way to Platform 9.", "C", "Passengers for Flight EB380 to Paris please make your way to Gate 13 for boarding. Gate 13 for flight EB380 to Paris. Please have your passports and boarding passes ready. Your flight is ready to board.", "D", "This is a London Underground service to Liverpool Street. The next station is Liverpool Street. Upon arrival, the first set of doors will not open. Customers in the first carriage, please move towards the rear doors to leave the train. The next station is Liverpool Street. Change here for Central Line, Circle Line, Hammersmith & City Line and Metropolitan Line and Main Line Suburban rail services. Please mind the gap between the train and the platform. This train terminates at Redbridge."],
@@ -2666,7 +2677,7 @@ function ukLesson(x){
     b0.textContent = lsGuest ? 'سجّل دخول عشان تسمع المقطع' : 'شغّل المقطع';
     b0.addEventListener('click', function () {
       if (lsGuest) { location.href = 'index.html#student-hub'; return; }
-      lsPlayUk(x.u, au0, b0);
+      if (L.track === 'us') lsPlay(x.u, au0, b0); else lsPlayUk(x.u, au0, b0);
     });
     pl0.append(b0, au0);
     s0.append(h0, pl0);
@@ -2741,7 +2752,7 @@ function ukLesson(x){
   pbtn.addEventListener('click', function () {
     if (lsGuest) { location.href = 'index.html#student-hub'; return; }
     if (pbtn.disabled) return;
-    lsPlayUk(x.u, au, pbtn);
+    if (L.track === 'us') lsPlay(x.u, au, pbtn); else lsPlayUk(x.u, au, pbtn);
   });
   player.append(pbtn, au);
   s2.append(hint, player);
