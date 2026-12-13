@@ -93,6 +93,9 @@
 /* Batch Dec 7: وضع البيانات الأقل + تنبيهات المنصة + تقرير المتابعة.
    Small separate files, loaded as loaders so they ship without touching course.html. */
 (function () {
+  // Don't fetch modules whose own pathname guard immediately exits.
+  var onCourse = /course\.html$/.test(location.pathname);
+  var onHome = /(?:\/|index\.html)$/.test(location.pathname);
   function add(id, src) {
     if (document.getElementById(id)) return;
     var s = document.createElement("script");
@@ -102,46 +105,48 @@
     document.head.appendChild(s);
   }
   add("ds-saver-script", "js/data-saver.js");
-  add("lpdf-script", "js/lesson-pdf.js");
-  add("la-card-script", "js/live-attendance-card.js");
-  add("qt-teaser-script", "js/quiz-teaser.js");
-  add("ft-link-script", "js/for-teachers-link.js");
-  add("ab-book-script", "js/accounts-book.js");
-  add("cq-script", "js/correction-queue.js");
-  add("asb-script", "js/assistant-board.js");
-  add("vr-script", "js/voice-reply.js");
-  add("cm-script", "js/class-mission.js");
-  add("cx-script", "js/cosmetics.js");
-  add("pl-script", "js/points-level.js");
-  add("lt-script", "js/lesson-transcript.js");
-  add("mb2-script", "js/mistakes-bank.js");
-  add("gl2-script", "js/grammar-link.js");
-  add("wl2-script", "js/writing-link.js");
-  add("ws-script", "js/weekly-story.js");
-  add("rv2-script", "js/revision-link.js");
+  if (onCourse) add("lpdf-script", "js/lesson-pdf.js");
+  if (onCourse) add("la-card-script", "js/live-attendance-card.js");
+  if (onHome) add("qt-teaser-script", "js/quiz-teaser.js");
+  if (onHome) add("ft-link-script", "js/for-teachers-link.js");
+  if (onCourse) add("ab-book-script", "js/accounts-book.js");
+  if (onCourse) add("cq-script", "js/correction-queue.js");
+  if (onCourse) add("asb-script", "js/assistant-board.js");
+  if (onCourse) add("vr-script", "js/voice-reply.js");
+  if (onCourse) add("cm-script", "js/class-mission.js");
+  if (onCourse) add("cx-script", "js/cosmetics.js");
+  if (onCourse) add("pl-script", "js/points-level.js");
+  if (onCourse) add("lt-script", "js/lesson-transcript.js");
+  if (onCourse) add("mb2-script", "js/mistakes-bank.js");
+  if (onCourse) add("gl2-script", "js/grammar-link.js");
+  if (onCourse) add("wl2-script", "js/writing-link.js");
+  if (onCourse) add("ws-script", "js/weekly-story.js");
+  if (onCourse) add("rv2-script", "js/revision-link.js");
   add("prl-script", "js/pricing-link.js");
-  add("stq-script", "js/short-task.js");
-  add("rvq-script", "js/review-queue.js");
-  add("dw-script", "js/daily-word.js");
-  add("aex-script", "js/audio-explain.js");
-  add("ppv-script", "js/parent-preview.js");
-  add("dgl-script", "js/diagnostic-link.js");
+  if (onCourse) add("stq-script", "js/short-task.js");
+  if (onCourse) add("rvq-script", "js/review-queue.js");
+  if (onCourse) add("dw-script", "js/daily-word.js");
+  if (onCourse) add("aex-script", "js/audio-explain.js");
+  if (onCourse) add("ppv-script", "js/parent-preview.js");
+  if (onCourse) add("dgl-script", "js/diagnostic-link.js");
   add("nc-bell-script", "js/notify-center.js");
   add("ps-store-script", "js/points-store.js");
-  if (/course\.html$/.test(location.pathname)) {
+  if (onCourse) {
     add("tr-report-script", "js/teacher-report.js");
     add("gx-xlsx-script", "js/xlsx-lite.js");
     add("gx-export-script", "js/grades-export.js");
     add("ba-admin-script", "js/bank-admin.js");
     add("sn-notes-script", "js/student-notes.js");
     add("qq-quiz-script", "js/quick-quiz.js");
+    add("pe-sim-script", "js/practice-exam.js");
     add("me-missed-script", "js/missed-exams.js");
+    add("lem-script", "js/live-exam-monitor.js");
     add("ca-class-script", "js/class-average.js");
     add("pp-script", "js/past-papers.js");
     add("sa-script", "js/skill-analysis.js");
     add("sp30-script", "js/study-plan-30.js");
     add("sg-script", "js/study-groups.js");
-    add("sbw-script", "js/sb-wrap.js");
+    add("bb-script", "js/bank-browse.js");
   }
 })();
 

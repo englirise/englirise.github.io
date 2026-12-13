@@ -1110,6 +1110,18 @@
     head.appendChild(mk("p", "exam-muted", t("الدرجة: ", "Score: ") + result.score + " / " + result.total));
     examPlayer.appendChild(head);
     renderScoreCard(examPlayer, result);
+    /* ورق الطالب: نموذج الإجابة، وأخطائي بس. الاتنين من بيانات الطالب نفسه بس. */
+    const pdfRow = mk("div", "exam-pdf-row");
+    pdfRow.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;margin:12px 0";
+    [["\ud83d\udcc4 \u0646\u0645\u0648\u0630\u062c \u0627\u0644\u0625\u062c\u0627\u0628\u0629", "Answer key PDF", "answerKey"], ["\ud83d\udcc4 \u0623\u062e\u0637\u0627\u0626\u064a \u0628\u0633", "My mistakes only", "mistakes"]].forEach(function (spec) {
+      const b = mk("button", "btn", t(spec[0], spec[1]));
+      b.type = "button";
+      b.addEventListener("click", function () {
+        if (window.__examPrint && window.__examPrint[spec[2]]) window.__examPrint[spec[2]](exam.id);
+      });
+      pdfRow.appendChild(b);
+    });
+    examPlayer.appendChild(pdfRow);
     await showExamReview(examPlayer, exam, result);
     examPlayer.appendChild(admBtn(t("رجوع للامتحانات", "Back to exams"), "", function () {
       examPlayer.hidden = true;

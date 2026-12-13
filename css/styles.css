@@ -822,3 +822,11 @@ body:has(#pwa-tip.show){padding-bottom:calc(env(safe-area-inset-bottom,0px) + 96
   :where(.btn,.btn-outline,.auth-tab,.lesson-btn){border-width:2px}
   :where(.card,.course,.auth-panel,.auth-box,.hub-card){border-color:currentColor}
 }
+
+ /* على الموبايل زرار واتساب العايم كان بيغطي آخر سطر في الفوتر */
+ @media (max-width:520px){footer{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 84px)}}
+
+/* الشعار: شريحة غامقة للوضع الغامق وشريحة فاتحة للوضع الفاتح */
+ .ek-light{display:none}
+ :root[data-theme="light"] .ek-dark{display:none}
+ :root[data-theme="light"] .ek-light{display:inline-block}

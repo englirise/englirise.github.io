@@ -34,7 +34,8 @@
   var pill = null;
   function paint() {
     if (!pill) return;
-    pill.textContent = on ? "بيانات أقل ✓" : "بيانات أقل";
+    var en = document.documentElement.lang === "en";
+    pill.textContent = en ? (on ? "Data saver ✓" : "Data saver") : (on ? "بيانات أقل ✓" : "بيانات أقل");
     pill.setAttribute("aria-pressed", on ? "true" : "false");
     pill.title = on ? "وضع البيانات الأقل شغال: الفيديو بيشتغل لما تدوس عليه بجودة أقل، والملفات بتتحمّل مرة واحدة." : "شغّله لو باقتك صغيرة: فيديو أخف وملاحظات للتحميل.";
   }

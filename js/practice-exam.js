@@ -1,0 +1,190 @@
+/* Englirise: محاكاة الامتحان — a practice exam that never touches his grades.
+   Additive only. It reads questions through practice_unit_questions (the same
+   source the unit practice card uses), times the run like an exam, marks it on
+   the device, and writes nothing: no attempt, no result, no answers row.
+   The student sees why he got each one wrong, then can run it again. */
+(function () {
+  "use strict";
+  if (window.__peLoaded) return;
+  window.__peLoaded = 1;
+  if (!/course\.html$/.test(location.pathname)) return;
+
+  var CARD = "pe-card";
+  var COUNT = 15;
+  var MINUTES = 20;
+
+  function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; }
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function mmss(s) { var m = Math.floor(s / 60), r = s % 60; return m + ":" + (r < 10 ? "0" : "") + r; }
+  function client() {
+    if (window.__sb && window.__sb.rpc) return window.__sb;
+    try { if (typeof db !== "undefined" && db && db.rpc) return db; } catch (e) {}
+    return null;
+  }
+
+  function build(grade, host) {
+    if (!host || document.getElementById(CARD)) return;
+    var card = el("div", "card");
+    card.id = CARD;
+    card.style.cssText = "display:grid;gap:8px;margin:0 0 16px";
+    card.appendChild(el("b", "", "محاكاة الامتحان 🕯️"));
+    card.appendChild(el("span", "best", "امتحان كامل بوقت زي الحصة، بيتصحّح على جهازك، ومش بيتحسب في درجاتك."));
+
+    var row = el("div");
+    row.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;align-items:center";
+    var sel = el("select", "course-filter");
+    sel.setAttribute("aria-label", "اختار الوحدة");
+    var all = el("option", "", "كل الوحدات");
+    all.value = "all";
+    sel.appendChild(all);
+    for (var u = 1; u <= 6; u++) { var o = el("option", "", "الوحدة " + u); o.value = String(u); sel.appendChild(o); }
+    var go = el("button", "btn", "ابدأ المحاكاة");
+    go.type = "button";
+    row.appendChild(sel); row.appendChild(go);
+    card.appendChild(row);
+
+    var box = el("div");
+    card.appendChild(box);
+    host.insertBefore(card, host.firstChild);
+
+    go.addEventListener("click", async function () {
+      go.disabled = true;
+      box.textContent = "";
+      box.appendChild(el("p", "best", "بنجهّز الورقة..."));
+      var c = client();
+      if (!c) { box.textContent = ""; box.appendChild(el("p", "best", "المحاكاة مش متاحة دلوقتي، جرّب تحديث الصفحة.")); go.disabled = false; return; }
+      var units = sel.value === "all" ? [1, 2, 3, 4, 5, 6] : [Number(sel.value)];
+      var pool = [];
+      for (var i = 0; i < units.length; i++) {
+        var r = await c.rpc("practice_unit_questions", { p_grade: grade, p_unit: units[i] });
+        if (r && r.error) { box.textContent = ""; box.appendChild(el("p", "best", "مش قادرين نجيب الأسئلة دلوقتي. جرّب بعد شوية.")); go.disabled = false; return; }
+        if (r && Array.isArray(r.data)) {
+          r.data.forEach(function (q) {
+            if (q && Array.isArray(q.options) && q.options.length && q.correct_index != null) pool.push(q);
+          });
+        }
+      }
+      if (pool.length < 5) {
+        box.textContent = "";
+        box.appendChild(el("p", "best", "لسه مفيش أسئلة كفاية للمحاكاة في الاختيار ده."));
+        go.disabled = false;
+        return;
+      }
+      run(shuffle(pool).slice(0, COUNT));
+    });
+
+    function run(rows) {
+      box.textContent = "";
+      row.style.display = "none";
+      var answers = new Array(rows.length).fill(null);
+      var idx = 0, left = MINUTES * 60, done = false;
+      var clock = el("p", "best", "");
+      var stage = el("div");
+      box.appendChild(clock); box.appendChild(stage);
+
+      var timer = setInterval(function () {
+        if (done) return;
+        left--;
+        clock.textContent = "الوقت الباقي: " + mmss(Math.max(0, left));
+        if (left <= 0) { clearInterval(timer); finish(); }
+      }, 1000);
+      clock.textContent = "الوقت الباقي: " + mmss(left);
+
+      function ask() {
+        stage.textContent = "";
+        var q = rows[idx];
+        stage.appendChild(el("p", "best", "سؤال " + (idx + 1) + " من " + rows.length));
+        var qt = el("p", "", q.question);
+        qt.dir = "auto";
+        qt.style.cssText = "font-weight:600;margin:6px 0 10px";
+        stage.appendChild(qt);
+        q.options.forEach(function (opt, oi) {
+          var picked = answers[idx] === oi;
+          var b = el("button", picked ? "btn" : "btn-outline", String.fromCharCode(65 + oi) + ". " + opt);
+          b.type = "button";
+          b.style.cssText = "display:block;width:100%;text-align:start;margin:6px 0;line-height:1.6;padding:12px 14px;border-radius:12px";
+          b.addEventListener("click", function () { answers[idx] = oi; ask(); });
+          stage.appendChild(b);
+        });
+        var nav = el("div");
+        nav.style.cssText = "display:flex;gap:8px;justify-content:space-between;margin-top:10px";
+        var back = el("button", "btn-outline", "السابق");
+        back.type = "button";
+        back.disabled = idx === 0;
+        back.addEventListener("click", function () { if (idx > 0) { idx--; ask(); } });
+        var next = el("button", "btn", idx === rows.length - 1 ? "سلّم الورقة" : "التالي");
+        next.type = "button";
+        next.addEventListener("click", function () {
+          if (idx === rows.length - 1) finish();
+          else { idx++; ask(); }
+        });
+        nav.appendChild(back); nav.appendChild(next);
+        stage.appendChild(nav);
+        var answered = answers.filter(function (a) { return a !== null; }).length;
+        stage.appendChild(el("p", "best", "جاوبت " + answered + " من " + rows.length));
+      }
+
+      function finish() {
+        if (done) return;
+        done = true;
+        clearInterval(timer);
+        var right = 0;
+        rows.forEach(function (q, i) { if (answers[i] === q.correct_index) right++; });
+        var pct = Math.round(right * 100 / rows.length);
+        stage.textContent = "";
+        clock.textContent = "";
+        var head = el("p", "", "نتيجتك في المحاكاة: " + right + " من " + rows.length + " (" + pct + "%)");
+        head.style.cssText = "font-weight:700;margin:6px 0";
+        stage.appendChild(head);
+        stage.appendChild(el("p", "best", "المحاكاة مش بتتحسب في درجاتك ومش بتتسجل عند المدرس. لو عايز الدرجة الرسمية، ادخل الامتحان من تاب الامتحانات."));
+        rows.forEach(function (q, i) {
+          var ok = answers[i] === q.correct_index;
+          var line = el("p", "", (ok ? "✅ " : "❌ ") + (i + 1) + ". " + q.question);
+          line.dir = "auto";
+          line.style.cssText = "margin:8px 0 2px;font-size:14px";
+          stage.appendChild(line);
+          if (!ok) {
+            var fix = el("p", "best", "الصح: " + q.options[q.correct_index] +
+              (answers[i] == null ? " — سيبتها فاضية" : " — إجابتك: " + q.options[answers[i]]));
+            fix.dir = "auto";
+            stage.appendChild(fix);
+          }
+        });
+        var again = el("button", "btn", "محاكاة تانية");
+        again.type = "button";
+        again.addEventListener("click", function () {
+          go.disabled = false;
+          row.style.display = "";
+          box.textContent = "";
+        });
+        stage.appendChild(again);
+      }
+
+      ask();
+    }
+  }
+
+  function place() {
+    if (document.getElementById(CARD)) return;
+    var p = document.getElementById("ux-practice");
+    var g = new URLSearchParams(location.search).get("grade");
+    if (p && p.parentNode && g && /^grade\d+$/.test(g)) build(g, p.parentNode);
+  }
+
+  (function hook() {
+    if (typeof window.EngPractice !== "function" || window.EngPractice.__pe) return;
+    var orig = window.EngPractice;
+    var wrapped = function () {
+      var card = orig.apply(this, arguments);
+      setTimeout(place, 0);
+      return card;
+    };
+    wrapped.__pe = true;
+    window.EngPractice = wrapped;
+  })();
+
+  try { new MutationObserver(function () { place(); }).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+  place();
+  setTimeout(place, 700);
+  setInterval(place, 2500);
+})();

@@ -121,7 +121,11 @@
     }
     function done() {
       body.textContent = "";
-      body.appendChild(el("div", "big", right + " / " + rows.length));
+      var sc = el("div", "big", right + " / " + rows.length);
+      sc.setAttribute("dir", "ltr");
+      sc.style.direction = "ltr";
+      sc.style.unicodeBidi = "isolate";
+      body.appendChild(sc);
       var msg = right >= 8 ? "مستواك كويس — الخطة هتشغلك على الحاجات اللي تفرق في الدرجة." :
                 right >= 4 ? "أساسك موجود — محتاج تثبيت في الأزمنة والكلمات." :
                 "محتاج تبدأ من الأساس — والخطة دي معمولة عشان تبدأ صح.";

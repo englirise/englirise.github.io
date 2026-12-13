@@ -209,6 +209,19 @@ var CONFIG = {
     "أساس قوي في القواعد والقراءة والكتابة.":"A solid base in grammar, reading and writing.",
     "قواعد متقدمة وكتابة بمستوى الامتحان.":"Advanced grammar and exam-level writing.",
   });
+  Object.assign(arToEn, {
+    "أنشئ حسابك أو سجّل دخولك لمتابعة ملفك الدراسي.":"Create an account or sign in to follow your studies."
+  });
+  Object.assign(arToEn, {
+    "الوحدات المعلّمة «مجاني» متاحة بدون كود تفعيل. الاشتراك 100 جنيه للشهر أو الشهرين أو الترم، و200 جنيه للسنة كاملة.":"Units marked “Free” are available without an activation code. A subscription is 100 EGP for a month, two months, or a term, and 200 EGP for the full year.",
+    "تفاصيل الأسعار":"See pricing"
+  });
+  Object.assign(arToEn, {
+    "Englirise Kareem Farrag. جميع الحقوق محفوظة.":"Englirise Kareem Farrag. All rights reserved.",
+    "ثبّت Englirise على موبايلك كأنه تطبيق":"Install Englirise on your phone and use it like an app",
+    "للتثبيت: دوس زرار المشاركة ثم «إضافة إلى الشاشة الرئيسية»":"To install: tap Share, then Add to Home Screen",
+    "تثبيت":"Install","إغلاق":"Close","مش دلوقتي":"Not now"
+  });
   var enToAr = {};
   Object.keys(arToEn).forEach(function (key) { enToAr[arToEn[key]] = key; });
   function translatePage(lang) {

@@ -52,7 +52,7 @@
   }
   function drop(card, err) {
     if (!err || isAuthErr(err) || ++tries >= 3) gone = true;
-    card.remove();
+    if (card && card.parentNode && card.remove) card.remove();
   }
   function missingTable(err) {
     var s = String((err && (err.code || "")) + " " + (err && err.message || ""));

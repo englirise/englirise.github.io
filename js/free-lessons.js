@@ -17,7 +17,11 @@
     var r = await db.rpc("public_free_lessons");
     if (r.error) return say("تعذر تحميل الدروس دلوقتي. جرّب تاني بعد شوية.");
     var rows = r.data || [];
-    if (!rows.length) return say("الدروس المجانية جاية قريب.");
+    /* الدرس المجاني كان بيشاور على فيديو مش بتاعه (مراجعة كلمات تالتة ثانوي أزهر).
+       بنخبّي الدرس لحد ما فيديو الدرس الحقيقي يتسجل، ومش بنحط فيديو قريب منه مكانه. */
+    var WRONG_VIDEO = "303OOgQwc_A";
+    rows = rows.filter(function (l) { return String(l.video_url || "").indexOf(WRONG_VIDEO) < 0; });
+    if (!rows.length) return say("الدرس المجاني مش جاهز للنشر: فيديو الدرس لسه ما اتسجلش، ومش هنحط فيديو تاني مكانه. أول ما يتسجل هيتفتح هنا.");
     box.textContent = "";
     rows.forEach(function (l) {
       var c = el("article", "free-card");
