@@ -220,6 +220,7 @@ var CONFIG = {
     "للاستفسار عن الكورسات وطريقة الاشتراك، اختار وسيلة التواصل المناسبة.":"For course and enrolment questions, pick how you would like to reach us.",
     "سياسة الخصوصية":"Privacy policy",
     "ازاي أثبته؟":"How do I install?",
+    "افتح الصف":"Open grade",
     "تثبيت":"Install"
   });
   Object.assign(arToEn, {
