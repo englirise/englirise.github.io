@@ -102,7 +102,7 @@
       .then(function (ctx) {
         if (!ctx || !ctx.exams.length) { host.textContent = ""; state.loading = false; state.done = true; return null; }
         var ids = ctx.exams.map(function (e) { return e.id; }).join(",");
-        return apiAll("exam_written_questions?select=id,exam_id,position,question,max_mark&exam_id=in.(" + ids + ")&order=position", 500)
+        return apiAll("exam_written_questions?select=id,exam_id,position,question,max_mark&exam_id=in.(" + ids + ")&order=position.asc,id.asc", 500)
           .then(function (questions) {
             return apiAll("exam_written_answers?select=question_id,answer_text,mark,submitted_at&user_id=eq." + encodeURIComponent(s.uid) + "&order=question_id.asc", 500)
               .then(function (answers) { return { exams: ctx.exams, questions: questions, answers: answers }; });
@@ -190,6 +190,9 @@
             status.textContent = T("تم التسليم. المدرس هيصحح ويحط الدرجة.", "Submitted. The teacher will mark it.");
             state.done = false;
             setTimeout(render, 1200);
+          }).catch(function (err) {
+            save.disabled = false;
+            status.textContent = T("حصل خطأ في الاتصال. حاول التسليم مرة تانية.", "A connection error occurred. Please try submitting again.");
           });
         });
         form.appendChild(save);
