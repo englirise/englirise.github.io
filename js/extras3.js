@@ -26,7 +26,7 @@ function start(){
   anchor.parentNode.insertBefore(box,anchor);studentUI(box,u);
  });
 }
-setInterval(start,1000);
+setInterval(start,2500);
 function studentUI(box,user){
  try{db.rpc("publish_due");}catch(e){}
  // 8) profile
