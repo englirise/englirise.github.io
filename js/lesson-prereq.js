@@ -92,7 +92,7 @@
       return d.from("ticket_messages").insert({
         ticket_id: ticketId,
         sender: "student",
-        body: "الحصة «" + (lessonTitle || "") + "» مقفولة عندي ومش عارف أعدي الكويز اللي قبلها. ممكن تفتحهالي؟\\n" + ID_TAG + lessonId
+        body: "الحصة «" + (lessonTitle || "") + "» مقفولة عندي ومش عارف أعدي الكويز اللي قبلها. ممكن تفتحهالي؟\n" + ID_TAG + lessonId
       }).then(function (r) {
         if (r && r.error) throw r.error;
         note.textContent = "وصل طلبك للمدرس. هتلاقي الرد في التذاكر.";
