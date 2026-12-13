@@ -212,6 +212,16 @@ var CONFIG = {
   Object.assign(arToEn, {
     "أنشئ حسابك أو سجّل دخولك لمتابعة ملفك الدراسي.":"Create an account or sign in to follow your studies."
   });
+  /* النصوص اللي كانت بتفضل عربي في الوضع الإنجليزي على الصفحة الرئيسية */
+  Object.assign(arToEn, {
+    "مع أستاذ كريم فراج":"With Mr. Kareem Farrag",
+    "الصف الأول الثانوي":"Grade 10","الصف الثاني الثانوي":"Grade 11","الصف الثالث الثانوي":"Grade 12",
+    "افتح المسار":"Open track",
+    "للاستفسار عن الكورسات وطريقة الاشتراك، اختار وسيلة التواصل المناسبة.":"For course and enrolment questions, pick how you would like to reach us.",
+    "سياسة الخصوصية":"Privacy policy",
+    "ازاي أثبته؟":"How do I install?",
+    "تثبيت":"Install"
+  });
   Object.assign(arToEn, {
     "الوحدات المعلّمة «مجاني» متاحة بدون كود تفعيل. الاشتراك 100 جنيه للشهر أو الشهرين أو الترم، و200 جنيه للسنة كاملة.":"Units marked “Free” are available without an activation code. A subscription is 100 EGP for a month, two months, or a term, and 200 EGP for the full year.",
     "تفاصيل الأسعار":"See pricing"
@@ -256,6 +266,11 @@ var CONFIG = {
     if (menu) menu.setAttribute("aria-label", toEnglish ? "Main menu" : "القائمة");
     try { localStorage.setItem("site-language", lang); } catch (e) {}
   }
+  /* بعض الأجزاء بتترسم بعد تحميل الصفحة (زرار التثبيت مثلًا)، فبنعيد الترجمة بعد ما تظهر. */
+  window.translatePage = translatePage;
+  function retranslate() { if (currentLang === "en") translatePage("en"); }
+  window.addEventListener("load", retranslate);
+  setTimeout(retranslate, 3200);
 
   var root = document.documentElement;
   var themeButton = document.getElementById("tb");
