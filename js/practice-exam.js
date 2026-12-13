@@ -60,7 +60,7 @@
         if (r && r.error) { box.textContent = ""; box.appendChild(el("p", "best", "مش قادرين نجيب الأسئلة دلوقتي. جرّب بعد شوية.")); go.disabled = false; return; }
         if (r && Array.isArray(r.data)) {
           r.data.forEach(function (q) {
-            if (q && Array.isArray(q.options) && q.options.length && q.correct_index != null) pool.push(q);
+            if (q && q.id && Array.isArray(q.options) && q.options.length) pool.push(q);
           });
         }
       }
@@ -70,10 +70,10 @@
         go.disabled = false;
         return;
       }
-      run(shuffle(pool).slice(0, COUNT));
+      run(shuffle(pool).slice(0, COUNT), c);
     });
 
-    function run(rows) {
+    function run(rows, c) {
       box.textContent = "";
       row.style.display = "none";
       var answers = new Array(rows.length).fill(null);
@@ -124,12 +124,31 @@
         stage.appendChild(el("p", "best", "جاوبت " + answered + " من " + rows.length));
       }
 
-      function finish() {
+      async function finish() {
         if (done) return;
         done = true;
         clearInterval(timer);
+        var payload = {};
+        rows.forEach(function (q, i) { if (answers[i] !== null) payload[q.id] = answers[i]; });
+        var checked;
+        try {
+          var result = await c.rpc("eg_quiz_check", { p_questions: rows.map(function (q) { return q.id; }), p_answers: payload });
+          if (result && result.error) throw result.error;
+          checked = result && result.data;
+        } catch (e) {
+          stage.textContent = "";
+          stage.appendChild(el("p", "best", "حصلت مشكلة في التصحيح. إجاباتك لم تُسجّل، حدّث الصفحة وحاول مرة تانية."));
+          return;
+        }
+        if (!Array.isArray(checked) || checked.length !== rows.length) {
+          stage.textContent = "";
+          stage.appendChild(el("p", "best", "التصحيح مش متاح دلوقتي. حاول مرة تانية بعد تحديث الصفحة."));
+          return;
+        }
+        var byId = {};
+        checked.forEach(function (r) { byId[r.question_id] = r; });
         var right = 0;
-        rows.forEach(function (q, i) { if (answers[i] === q.correct_index) right++; });
+        rows.forEach(function (q) { var r = byId[q.id]; if (r && r.chosen != null && r.chosen === r.correct_index) right++; });
         var pct = Math.round(right * 100 / rows.length);
         stage.textContent = "";
         clock.textContent = "";
@@ -138,13 +157,15 @@
         stage.appendChild(head);
         stage.appendChild(el("p", "best", "المحاكاة مش بتتحسب في درجاتك ومش بتتسجل عند المدرس. لو عايز الدرجة الرسمية، ادخل الامتحان من تاب الامتحانات."));
         rows.forEach(function (q, i) {
-          var ok = answers[i] === q.correct_index;
+          var resultRow = byId[q.id];
+          var ok = !!(resultRow && resultRow.chosen != null && resultRow.chosen === resultRow.correct_index);
           var line = el("p", "", (ok ? "✅ " : "❌ ") + (i + 1) + ". " + q.question);
           line.dir = "auto";
           line.style.cssText = "margin:8px 0 2px;font-size:14px";
           stage.appendChild(line);
           if (!ok) {
-            var fix = el("p", "best", "الصح: " + q.options[q.correct_index] +
+            var correct = resultRow && resultRow.correct_index != null ? q.options[resultRow.correct_index] : "غير متاح";
+            var fix = el("p", "best", "الصح: " + correct +
               (answers[i] == null ? " — سيبتها فاضية" : " — إجابتك: " + q.options[answers[i]]));
             fix.dir = "auto";
             stage.appendChild(fix);
