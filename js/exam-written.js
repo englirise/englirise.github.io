@@ -110,7 +110,8 @@
     data.exams.forEach(function (exam) {
       var qs = byExam[exam.id];
       if (!qs || !qs.length) return;
-      var closed = exam.closes_at && new Date(exam.closes_at).getTime() < now;
+      var notOpen = exam.opens_at && new Date(exam.opens_at).getTime() > now;
+      var closed = !!notOpen || !!(exam.closes_at && new Date(exam.closes_at).getTime() < now);
       var card = el("article", "exam-card");
       card.style.cssText = "display:block;margin:10px 0";
       card.appendChild(el("h5", "", exam.title));
@@ -136,6 +137,8 @@
           note.textContent = T("درجتك: " + prev.mark + " من " + q.max_mark, "Your mark: " + prev.mark + " of " + q.max_mark);
         } else if (prev) {
           note.textContent = T("تم التسليم - في انتظار تصحيح المدرس.", "Submitted - waiting for the teacher to mark it.");
+        } else if (notOpen) {
+          note.textContent = T("الامتحان لسه مفتحش.", "This exam has not opened yet.");
         } else if (closed) {
           note.textContent = T("الامتحان اتقفل.", "This exam is closed.");
         }
@@ -148,11 +151,16 @@
         var save = el("button", "btn", T("تسليم الإجابات المقالية", "Submit written answers"));
         save.type = "button";
         save.addEventListener("click", function () {
+          var currentSession = session();
+          if (!currentSession) {
+            status.textContent = T("انتهت جلسة الدخول. سجّل دخولك تاني قبل التسليم.", "Your session expired. Sign in again before submitting.");
+            return;
+          }
           var rows = [];
           for (var id in boxes) {
             var text = String(boxes[id].value || "").trim();
             if (!text) continue;
-            rows.push({ question_id: id, exam_id: exam.id, user_id: session().uid, answer_text: text, submitted_at: new Date().toISOString() });
+            rows.push({ question_id: id, exam_id: exam.id, user_id: currentSession.uid, answer_text: text, submitted_at: new Date().toISOString() });
           }
           if (!rows.length) { status.textContent = T("اكتب إجابتك الأول.", "Write your answer first."); return; }
           save.disabled = true;
