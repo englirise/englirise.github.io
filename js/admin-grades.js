@@ -39,7 +39,7 @@
     if (sg === "general" || GRADES.some(function (g) { return g[0] === sg; })) state.grade = sg;
     if (TABS.some(function (t) { return t[0] === st; })) state.tab = st;
   } catch (e) {}
-  var applying = false, countsDone = false, built = false, lockedGrade = null;
+  var applying = false, countsDone = false, countsLoading = false, countsLastAttempt = 0, built = false, lockedGrade = null;
 
   function gradeName(v) { for (var i = 0; i < GRADES.length; i++) if (GRADES[i][0] === v) return GRADES[i][1]; return ""; }
   function panel() { return document.getElementById("admin-panel"); }
@@ -212,8 +212,9 @@
   }
 
   function loadCounts() {
-    if (countsDone || !window.__sb) return;
-    countsDone = true;
+    if (countsDone || countsLoading || !window.__sb || Date.now() - countsLastAttempt < 30000) return;
+    countsLoading = true;
+    countsLastAttempt = Date.now();
     var counts = { grade10: { c: 0, s: 0 }, grade11: { c: 0, s: 0 }, grade12: { c: 0, s: 0 } };
     function render() {
       GRADES.forEach(function (g) {
@@ -244,11 +245,14 @@
     Promise.all([readAllGrades("courses"), readAllGrades("profiles")]).then(function (all) {
       all[0].forEach(function (x) { if (counts[x.grade]) counts[x.grade].c++; });
       all[1].forEach(function (x) { if (counts[x.grade]) counts[x.grade].s++; });
+      countsDone = true;
+      countsLoading = false;
       render();
     }).catch(function () {
+      countsLoading = false;
       GRADES.forEach(function (g) {
         var b = document.querySelector('.ag-gtab[data-grade="' + g[0] + '"] small');
-        if (b) b.textContent = "تعذر تحميل الأعداد";
+        if (b) b.textContent = "تعذر تحميل الأعداد — ستتم إعادة المحاولة";
       });
     });
   }
