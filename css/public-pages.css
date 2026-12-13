@@ -53,3 +53,9 @@ h1{margin:0 0 10px;color:var(--ink);font-size:clamp(30px,6vw,48px);line-height:1
 @media(max-width:760px){.grade-grid{grid-template-columns:1fr;gap:13px}.grade-head{min-height:82px;padding:15px 18px}.grade-head strong{font-size:54px}.grade-body{padding:15px 18px}.unit-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 12px}.feature-list{grid-template-columns:1fr 1fr}}
 @media(max-width:480px){main{width:min(100% - 24px,980px);padding-top:14px}.public-top{margin-bottom:26px}.brand{font-size:16px}.page-hero{text-align:start}.page-hero h1{font-size:31px}.page-hero>p{margin-inline:0}.page-note{font-size:13px}.grade-grid{margin:18px 0 26px}.grade-head{min-height:72px}.grade-head strong{font-size:48px}.grade-body h2{font-size:18px}.card-actions .btn,.page-actions .btn{flex:1 1 100%;width:100%}.unit-list{font-size:12px}.faq-list summary{padding:14px 44px 14px 14px;font-size:15px}.faq-list summary::before{inset-inline-start:12px}.section-card{border-radius:18px}.contact-card{align-items:stretch}.social-actions .btn{flex:1 1 calc(50% - 8px)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+
+/* ---- Wide screens: the content column uses the monitor width. Phones and tablets unchanged. ---- */
+@media (min-width:1000px){
+  main{width:min(100% - 48px,1400px)}
+  .feature-list{grid-template-columns:repeat(3,minmax(0,1fr))}
+}

@@ -193,3 +193,8 @@ html.layout-v2 #cm-card { display: none; }
   unicode-bidi: plaintext;
   text-align: left;
 }
+
+/* ---- Wide screens: the lessons preview uses the monitor width. Phones and tablets unchanged. ---- */
+@media (min-width:1000px){
+  .pair-cards.lessons-v2{max-width:1400px}
+}

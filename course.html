@@ -491,6 +491,20 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
 #app .btn>span{transform:none}
 #app .btn:hover{filter:brightness(1.05);transform:none}
 #app .btn-outline{background:transparent;color:var(--accent);border:1px solid var(--accent);box-shadow:none}
+/* ---- Wide screens: the course page uses the monitor width. Phones and tablets unchanged. ---- */
+@media (min-width:1000px){
+  header{max-width:1400px}
+  main{max-width:1400px}
+  .pair-cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .ls-grid{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+  /* the price/CTA card keeps a readable width inside the wide page */
+  .vp{max-width:1000px;margin-inline:auto}
+  /* lesson rows fill their card instead of hugging their text */
+  .cu-items>li{display:block}
+  .cu-item{width:100%}
+  /* the week-plan video grows instead of sitting small in the corner */
+  .cu-wplan video{max-width:min(100%,860px);margin-inline:auto}
+}
 </style>
 <link rel="stylesheet" href="lesson-layout-v2.css">
 </head>

@@ -830,3 +830,13 @@ body:has(#pwa-tip.show){padding-bottom:calc(env(safe-area-inset-bottom,0px) + 96
  .ek-light{display:none}
  :root[data-theme="light"] .ek-dark{display:none}
  :root[data-theme="light"] .ek-light{display:inline-block}
+
+/* ---- Wide screens: use the whole monitor instead of a narrow centred column.
+   Every rule here is inside min-width:1000px, so phones and tablets render exactly as before. ---- */
+@media (min-width:1000px){
+  .wrap{max-width:1400px}
+  /* the sign-in card keeps a readable width; everything around it goes wide */
+  .auth-panel{max-width:1080px;margin-inline:auto}
+  /* the three grade cards stay three across, just roomier */
+  #courses .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
