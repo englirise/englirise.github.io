@@ -32,6 +32,7 @@
     var headers = { apikey: KEY, Authorization: "Bearer " + s.token };
     if (opts.body) headers["Content-Type"] = "application/json";
     if (opts.prefer) headers.Prefer = opts.prefer;
+    if (opts.range) headers.Range = opts.range;
     return fetch(URL + "/rest/v1/" + path, {
       method: opts.method || "GET",
       headers: headers,
@@ -121,8 +122,21 @@
     return !r.error && Array.isArray(r.data) && r.data.length > 0;
   }
 
+  async function apiAll(path) {
+    var rows = [];
+    var pageSize = 500;
+    for (var offset = 0; ; offset += pageSize) {
+      var r = await api(path, { range: offset + "-" + (offset + pageSize - 1) });
+      if (r.error) return { data: null, error: r.error };
+      var page = Array.isArray(r.data) ? r.data : [];
+      rows = rows.concat(page);
+      if (page.length < pageSize) break;
+    }
+    return { data: rows, error: null };
+  }
+
   async function loadAll() {
-    var qs = await api("exam_written_questions?select=id,exam_id,position,question,max_mark&order=exam_id.asc,position.asc");
+    var qs = await apiAll("exam_written_questions?select=id,exam_id,position,question,max_mark&order=exam_id.asc,position.asc");
     if (qs.error) return { error: qs.error };
     var questions = qs.data || [];
     if (!questions.length) return { questions: [], exams: {}, answers: {}, names: {} };
@@ -132,7 +146,7 @@
     var exams = {};
     (ex.data || []).forEach(function (e) { exams[e.id] = e.title; });
     var qIds = questions.map(function (q) { return q.id; });
-    var an = await api("exam_written_answers?select=id,question_id,user_id,answer_text,submitted_at,mark&question_id=in.(" + qIds.map(encodeURIComponent).join(",") + ")&order=submitted_at.asc");
+    var an = await apiAll("exam_written_answers?select=id,question_id,user_id,answer_text,submitted_at,mark&question_id=in.(" + qIds.map(encodeURIComponent).join(",") + ")&order=submitted_at.asc");
     if (an.error) return { error: an.error };
     var answers = {};
     var uids = [];
@@ -142,7 +156,7 @@
     });
     var names = {};
     if (uids.length) {
-      var pr = await api("profiles?select=id,full_name&id=in.(" + uids.map(encodeURIComponent).join(",") + ")");
+      var pr = await apiAll("profiles?select=id,full_name&id=in.(" + uids.map(encodeURIComponent).join(",") + ")");
       (pr.data || []).forEach(function (p) { names[p.id] = p.full_name || ""; });
     }
     return { questions: questions, exams: exams, answers: answers, names: names };
