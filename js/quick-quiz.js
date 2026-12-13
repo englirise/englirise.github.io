@@ -82,12 +82,14 @@
           checked = result && result.data;
         } catch (e) {
           stage.textContent = "";
-          stage.appendChild(el("p", "best", "حصلت مشكلة في التصحيح. حدّث الصفحة وحاول مرة تانية."));
+          stage.appendChild(el("p", "best", "حصلت مشكلة في التصحيح. جرّب تبدأ الكويز من جديد."));
+          go.disabled = false;
           return;
         }
         if (!Array.isArray(checked) || checked.length !== rows.length) {
           stage.textContent = "";
-          stage.appendChild(el("p", "best", "التصحيح مش متاح دلوقتي. حاول مرة تانية بعد تحديث الصفحة."));
+          stage.appendChild(el("p", "best", "التصحيح مش متاح دلوقتي. جرّب تبدأ الكويز من جديد."));
+          go.disabled = false;
           return;
         }
         var byId = {};
