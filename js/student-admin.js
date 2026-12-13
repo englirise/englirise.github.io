@@ -35,6 +35,7 @@
       while (true) {
         var r = await client.from("profiles")
           .select("id, full_name, grade, contact_email")
+          .order("id", { ascending: true })
           .range(offset, offset + pageSize - 1);
         if (!r || r.error) throw (r && r.error) || new Error("Could not load student list");
         var rows = Array.isArray(r.data) ? r.data : [];
