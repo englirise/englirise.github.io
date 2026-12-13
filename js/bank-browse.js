@@ -219,12 +219,14 @@
   }
 
   function start() {
-    var tries = 0;
-    (function attempt() {
-      if (build()) return;
-      if (++tries > 240) return;
-      window.setTimeout(attempt, 500);
-    })();
+    build();
+    /* The class panel is rebuilt by the page after load, and the role arrives
+       from the database a moment later, so keep checking instead of guessing
+       when it is ready. build() is cheap and returns at once when the card
+       already exists. */
+    window.setInterval(function () {
+      if (!document.getElementById(CARD)) build();
+    }, 1500);
   }
 
   if (document.readyState === "loading") {
