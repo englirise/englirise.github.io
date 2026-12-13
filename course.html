@@ -1162,6 +1162,46 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
     "6-1": "g12-u6-w1.mp4"
   };
 
+  /* بلوك فيديو خطة الأسبوع: بيجيب رابط موقّع من مخزن الدروس. لو الرابط فشل بيعيد
+     المحاولة 3 مرات، وبعدها بيشيل المشغل ويسيب رسالة — مفيش مشغل فاضي أو مكسور. */
+  function weekPlanBlock(vfile) {
+    var box = el("section", "cu-wplan");
+    var h = el("div", "cu-wplan-h");
+    h.appendChild(el("span", "", "🎯"));
+    h.appendChild(el("span", "", "خطة الأسبوع"));
+    box.appendChild(h);
+    var vid = el("video");
+    vid.controls = true;
+    vid.preload = "metadata";
+    vid.playsInline = true;
+    vid.setAttribute("controlsList", "nodownload");
+    vid.setAttribute("aria-label", "فيديو خطة الأسبوع");
+    var note = el("p", "cu-wplan-empty", "بنجهّز الفيديو…");
+    box.appendChild(vid);
+    box.appendChild(note);
+    var tries = 0;
+    function retry() {
+      if (++tries > 3) {
+        vid.remove();
+        note.textContent = "الفيديو مش متاح دلوقتي — حدّث الصفحة وجرّب تاني.";
+        return;
+      }
+      window.setTimeout(attach, 1200 * tries);
+    }
+    function attach() {
+      var c = client();
+      if (!c) { retry(); return; }
+      c.storage.from("lesson-files").createSignedUrl("week-plan/" + vfile, 3600).then(function (r) {
+        if (r && r.data && r.data.signedUrl) {
+          vid.src = r.data.signedUrl;
+          note.remove();
+        } else { retry(); }
+      }, function () { retry(); });
+    }
+    attach();
+    return box;
+  }
+
   function splitWeeks(list) {
     var n = list.length;
     if (!n) return [];
@@ -1364,29 +1404,16 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
           // 0) خطة الأسبوع — أول عنصر في الأسبوع
           if (opts.grade === "grade12" && u) {
             var vfile = WEEK_VIDEOS[String(u) + "-" + (wi + 1)];
-            var wplan = el("section", "cu-wplan");
-            var wph = el("div", "cu-wplan-h");
-            wph.appendChild(el("span", "", "🎯"));
-            wph.appendChild(el("span", "", "خطة الأسبوع"));
-            wplan.appendChild(wph);
-            if (vfile) {
-              var vid = el("video");
-              vid.controls = true;
-              vid.preload = "metadata";
-              vid.playsInline = true;
-              vid.setAttribute("controlsList", "nodownload");
-              vid.setAttribute("aria-label", "فيديو خطة الأسبوع");
-              var vc = client();
-              if (vc) {
-                vc.storage.from("lesson-files").createSignedUrl("week-plan/" + vfile, 3600).then(function (r) {
-                  if (r && r.data && r.data.signedUrl) vid.src = r.data.signedUrl;
-                });
-              }
-              wplan.appendChild(vid);
-            } else {
-              wplan.appendChild(el("p", "cu-wplan-empty", "فيديو خطة الأسبوع لسه مش متاح."));
-            }
-            wk.appendChild(wplan);
+            wk.appendChild(vfile ? weekPlanBlock(vfile)
+              : (function () {
+                  var e2 = el("section", "cu-wplan");
+                  var h2 = el("div", "cu-wplan-h");
+                  h2.appendChild(el("span", "", "🎯"));
+                  h2.appendChild(el("span", "", "خطة الأسبوع"));
+                  e2.appendChild(h2);
+                  e2.appendChild(el("p", "cu-wplan-empty", "فيديو خطة الأسبوع لسه مش متاح."));
+                  return e2;
+                })());
           }
 
           // 1) شرح المحاضرة
@@ -1428,6 +1455,9 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
 
           body.appendChild(wk);
         });
+        if (!weeks.length && opts.grade === "grade12" && u && WEEK_VIDEOS[String(u) + "-1"]) {
+          body.insertBefore(weekPlanBlock(WEEK_VIDEOS[String(u) + "-1"]), body.firstChild);
+        }
 
         var end = el("div", "cu-end");
         /* المراجعة: لو فيه درس مراجعة متسجل في الكورس بنفتحه، ولو مفيش
