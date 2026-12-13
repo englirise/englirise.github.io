@@ -51,8 +51,12 @@
 
   function build() {
     if (card || document.getElementById("tr-card")) return;
-    var panel = document.getElementById("admin-panel");
-    if (!panel) return;
+    /* Mount as a loose card inside #app, the way the question-bank and short-task
+       cards do: the page's own dockTools() then moves it into the class tools
+       (أدواتي) pane with its own tab. #admin-panel sits inside #hub-host, which
+       is hidden markup on course.html, so a card mounted there never showed. */
+    var host = document.getElementById("app");
+    if (!host || !host.firstChild) return;
     card = el("section", null, "margin:18px 0 0;padding:14px;border:1px solid var(--edge,#2a3a48);border-radius:14px;background:var(--panel,#0f1b25)");
     card.id = "tr-card";
     card.setAttribute("data-ag-group", "students");
@@ -88,7 +92,7 @@
     btn.addEventListener("click", function () { load(); });
     gradeSel.addEventListener("change", function () { if (loaded) load(); });
     idleSel.addEventListener("change", function () { if (loaded) load(); });
-    panel.appendChild(card);
+    host.appendChild(card);
   }
 
   function table(headers, rows) {
@@ -294,7 +298,8 @@
   var tries = 0;
   var timer = setInterval(function () {
     tries++;
-    if (document.getElementById("admin-panel")) {
+    var app = document.getElementById("app");
+    if (app && app.firstChild) {
       init().then(function () {
         if (card || tries > 40) clearInterval(timer);
       }).catch(function () {});
