@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مفيش نت — Englirise</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#050C14">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    padding: 24px; background: #050C14; color: #E7F1FA;
+    font-family: "Cairo", "Segoe UI", Tahoma, sans-serif; text-align: center;
+  }
+  .card { max-width: 420px; width: 100%; }
+  .logo {
+    width: 72px; height: 72px; margin: 0 auto 20px; border-radius: 20px;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(145deg, #0B1B2B, #07131F);
+    border: 1px solid rgba(34, 211, 238, .35); color: #22D3EE;
+    font-weight: 700; font-size: 26px; letter-spacing: .5px;
+  }
+  h1 { font-size: 22px; margin: 0 0 10px; font-weight: 700; }
+  p { margin: 0 0 14px; line-height: 1.8; color: #9FB3C8; font-size: 15px; }
+  ul { text-align: right; margin: 0 0 22px; padding: 0 20px 0 0; color: #9FB3C8; font-size: 14px; line-height: 2; }
+  .btn {
+    display: inline-block; border: 0; cursor: pointer; border-radius: 14px;
+    padding: 14px 28px; font-family: inherit; font-size: 16px; font-weight: 700;
+    background: #22D3EE; color: #04121B; text-decoration: none;
+  }
+  .btn:active { transform: scale(.98); }
+  .ghost { display: block; margin-top: 14px; color: #7C93A8; font-size: 13px; text-decoration: none; }
+</style>
+</head>
+<body>
+  <main class="card">
+    <div class="logo">EK</div>
+    <h1>مفيش اتصال بالإنترنت</h1>
+    <p>الصفحة دي محتاجة نت عشان تفتح. اتأكد من الشبكة وجرب تاني.</p>
+    <ul>
+      <li>لو النت رجع، دوس «جرّب تاني».</li>
+      <li>الصفحات اللي فتحتها قبل كده ممكن تفتح من غير نت.</li>
+    </ul>
+    <button class="btn" type="button" onclick="location.reload()">جرّب تاني</button>
+    <a class="ghost" href="./index.html">رجوع للصفحة الرئيسية</a>
+  </main>
+  <script>
+    window.addEventListener("online", function () { location.reload(); });
+  </script>
+</body>
+</html>
