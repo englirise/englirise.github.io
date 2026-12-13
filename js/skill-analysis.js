@@ -52,6 +52,16 @@
     return /PGRST202|42883|does not exist|not find the function|schema cache/i.test(s);
   }
 
+  /* تقرير المهارات بيتطلب مرة واحدة في الصفحة: rpc() thenable، فبنلفها في
+     وعد حقيقي وإلا كل إعادة رسم بتبعت طلب جديد. */
+  var reportP = null;
+  function loadReport(client) {
+    if (!reportP) {
+      reportP = Promise.resolve(client.rpc("my_skill_report")).then(function (r) { return r; }, function (e) { reportP = null; throw e; });
+    }
+    return reportP;
+  }
+
   function build(client, card) {
     card.textContent = "";
     card.appendChild(el("b", "", "🎯 مهاراتي"));
@@ -65,7 +75,7 @@
     client.auth.getSession().then(function (r) {
       var u = r && r.data && r.data.session && r.data.session.user;
       if (!u) { drop(card, { status: 401 }); return; }
-      client.rpc("my_skill_report").then(function (res) {
+      loadReport(client).then(function (res) {
         if (res && res.error && missingFn(res.error)) return fallback(client, body);
         if (res && res.error) { drop(card, res.error); return; }
         var d = (res && res.data) || {};
@@ -175,6 +185,9 @@
     }
   }
 
+  /* الكارت اللي اتبنى مرة بيفضل في الميموري: إعادة رسم الصفحة بترجّعه زي ما
+     هو بدل ما تبنيه وتسأل السيرفر تاني (كان بيسأل 12 مرة في تحميل واحد). */
+  var cardEl = null;
   function mount() {
     if (window.__engReady !== true) return false;
     if (gone) return false;
@@ -182,9 +195,11 @@
     var client = sb();
     var parent = document.getElementById("app");
     if (!client || !parent) return false;
+    if (cardEl) { parent.insertBefore(cardEl, parent.firstChild); return true; }
     var card = el("section", "card");
     card.id = CARD;
     card.style.cssText = "display:grid;gap:6px;margin:12px 0";
+    cardEl = card;
     parent.insertBefore(card, parent.firstChild);
     build(client, card);
     return true;
