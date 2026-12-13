@@ -70,7 +70,9 @@
         if (left <= 0 && !finished) { clearInterval(iv); done(true); }
       }, 1000);
       async function done(timedOut) {
+        if (finished) return;
         finished = true;
+        clearInterval(iv);
         stage.textContent = "";
         stage.appendChild(el("p", "best", "بنصحح إجاباتك..."));
         var checked;
