@@ -75,7 +75,7 @@ function start(){
   if(mode==="admin"){ap.appendChild(box);adminUI(box);}else{anchor.parentNode.insertBefore(box,anchor);studentUI(box);}
  });
 }
-setInterval(start,1000);
+setInterval(start,2500);
 function studentUI(box){
  var anchor=document.getElementById("my-courses");if(!anchor||!anchor.parentNode)return;
  // XP
