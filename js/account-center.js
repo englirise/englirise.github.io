@@ -58,120 +58,15 @@
     m.className = "auth-message" + (kind ? " " + kind : "");
   }
 
-  /* ---------- 1) forgot password ---------- */
-
-  function buildForgot() {
-    var box = document.querySelector(".auth-box");
-    if (!box) return null;
-    var form = h("form", "auth-form");
-    form.id = "forgot-form";
-    form.setAttribute("novalidate", "novalidate");
-
-    var title = h("p", "", "استرجاع كلمة المرور");
-    title.style.cssText = "margin:0 0 4px;font-size:16px;font-weight:800";
-
-    var lPhone = h("label", "", "رقم الموبايل");
-    lPhone.setAttribute("for", "forgot-phone");
-    var iPhone = h("input", "");
-    iPhone.id = "forgot-phone"; iPhone.name = "phone"; iPhone.type = "tel";
-    iPhone.setAttribute("inputmode", "numeric"); iPhone.required = true;
-    iPhone.placeholder = "01xxxxxxxxx";
-
-    var lMail = h("label", "", "الإيميل المسجّل على حسابك");
-    lMail.setAttribute("for", "forgot-email");
-    var iMail = h("input", "");
-    iMail.id = "forgot-email"; iMail.name = "email"; iMail.type = "email";
-    iMail.required = true; iMail.placeholder = "example@gmail.com";
-    iMail.setAttribute("autocomplete", "email");
-
-    var hint = h("p", "exam-muted", "هنبعتلك رابط على الإيميل ده تغيّر منه كلمة المرور. لو مش فاكر الإيميل أو مش مسجّل، كلّم أ/ كريم.");
-    hint.style.fontSize = "12px"; hint.style.margin = "6px 0 0";
-
-    var submit = h("button", "btn auth-submit");
-    submit.type = "submit";
-    submit.appendChild(h("span", "", "ابعتلي رابط التغيير"));
-
-    var back = h("button", "text-action", "رجوع لتسجيل الدخول");
-    back.type = "button";
-    back.addEventListener("click", function () { hideForgot(); });
-
-    form.append(title, lPhone, iPhone, lMail, iMail, submit, back, hint);
-
-    form.addEventListener("submit", async function (event) {
-      event.preventDefault();
-      var phone = egPhone(iPhone.value);
-      var email = String(iMail.value || "").trim().toLowerCase();
-      if (!phone) return authSay("اكتب رقم موبايل مصري صحيح (11 رقم يبدأ بـ 01).", "error");
-      if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(email)) return authSay("اكتب إيميل صحيح.", "error");
-      var client = sb();
-      if (!client) return authSay("الصفحة لسه بتجهز، جرّب تاني بعد ثانية.", "error");
-
-      submit.disabled = true;
-      authSay("بنتأكد من البيانات...");
-      var check;
-      try {
-        check = await client.rpc("student_email_matches", { p_phone: phone, p_email: email });
-      } catch (e) {
-        submit.disabled = false;
-        return authSay("تعذر الاتصال بالسيرفر. جرّب تاني.", "error");
-      }
-      if (check.error) {
-        submit.disabled = false;
-        return authSay("مش عارف أتأكد من البيانات دلوقتي. جرّب تاني أو كلّم أ/ كريم.", "error");
-      }
-      if (check.data !== true) {
-        submit.disabled = false;
-        return authSay("الرقم والإيميل مش متطابقين مع حساب مسجّل. راجعهم أو كلّم أ/ كريم.", "error");
-      }
-
-      authSay("بنبعت الإيميل...");
-      var sent = await client.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
-      submit.disabled = false;
-      if (sent.error) {
-        var m = String(sent.error.message || "");
-        if (/rate limit|too many/i.test(m)) return authSay("بعتناه كتير في وقت قصير. استنى شوية وجرّب تاني.", "error");
-        return authSay("تعذر إرسال الإيميل دلوقتي. جرّب تاني أو كلّم أ/ كريم.", "error");
-      }
-      form.reset();
-      authSay("بعتنالك رابط على " + email + ". افتح الإيميل واضغط الرابط وغيّر كلمة المرور. لو ملكيتوش، بص في Spam.", "success");
-    });
-
-    return form;
-  }
-
+  /* ---------- password recovery is intentionally disabled ---------- */
+  // The platform uses phone-derived internal Auth emails. A safe reset flow
+  // needs a server-side recovery endpoint and a configured transactional mailer.
+  // Do not restore the old client-side email-match RPC flow.
   function showForgot() {
-    var box = document.querySelector(".auth-box");
-    if (!box) return;
-    if (!forgotShown) {
-      var form = buildForgot();
-      if (!form) return;
-      box.insertBefore(form, box.lastElementChild);
-      forgotShown = true;
-    }
-    var login = document.getElementById("login-form");
-    var signup = document.getElementById("signup-form");
-    var recovery = document.getElementById("recovery-form");
-    var tabs = document.querySelector(".auth-tabs");
-    var form = document.getElementById("forgot-form");
-    if (login) login.hidden = true;
-    if (signup) signup.hidden = true;
-    if (recovery) recovery.hidden = true;
-    if (tabs) { tabs.hidden = true; tabs.style.display = "none"; }
-    if (form) form.hidden = false;
-    authSay("اكتب رقم موبايلك والإيميل اللي مسجّل على الحساب.");
-    var f = document.getElementById("forgot-phone");
-    if (f) f.focus();
+    authSay("استرجاع كلمة المرور غير متاح حاليًا. تواصل مع أ/ كريم للمساعدة.", "error");
   }
 
   function hideForgot() {
-    var form = document.getElementById("forgot-form");
-    if (form) form.hidden = true;
-    var tabs = document.querySelector(".auth-tabs");
-    if (tabs) { tabs.hidden = false; tabs.style.display = ""; }
-    var login = document.getElementById("login-form");
-    if (login) login.hidden = false;
-    var signup = document.getElementById("signup-form");
-    if (signup) signup.hidden = true;
     authSay("");
   }
 
