@@ -176,6 +176,26 @@
     return String((init && init.method) || "GET").toUpperCase();
   }
 
+  /* Session gate for private reads only. On a cold profile the page fires its
+     private GETs (my rows, my progress, my balance) before supabase-js has
+     restored the session, so the first answers come back as the signed-out
+     shape and get cached under that URL. A signed-in read then reuses the
+     anonymous answer for its 30s window and the portal shows numbers that are
+     not the student's. So a read that carries a bearer token waits for the
+     session decision first. Public reads, sign-in and every write are untouched,
+     and the wait gives up after 2.5s so a page can never hang on it. */
+  var SESSION_WAIT = 2500;
+  function waitForSession() {
+    if (window.__engReady) return Promise.resolve();
+    return new Promise(function (res) {
+      var waited = 0;
+      var t = setInterval(function () {
+        waited += 50;
+        if (window.__engReady || waited >= SESSION_WAIT) { clearInterval(t); res(); }
+      }, 50);
+    });
+  }
+
   function snapshot(res) {
     return res.text().then(function (body) {
       return { body: body, status: res.status, statusText: res.statusText, headers: res.headers };
@@ -223,16 +243,22 @@
       return origFetch(input, init);
     }
 
-    var key = normalize(url) + "|" + authOf(init);
+    var auth = authOf(init);
+    var key = normalize(url) + "|" + auth;
     var now = Date.now();
     var hit = cache.get(key);
     if (hit && now - hit.t < TTL) return hit.p.then(function (r) { return r.clone(); });
 
-    var p = queuedRead(function () { return origFetch(input, init); }, key).then(snapshot).then(function (snap) {
+    var started = auth ? waitForSession() : Promise.resolve();
+    var p = started.then(function () {
+      return queuedRead(function () { return origFetch(input, init); }, key);
+    }).then(snapshot).then(function (snap) {
       if (snap.status >= 200 && snap.status < 300) lastGood.set(key, snap);
       return rebuild(snap);
     });
-    cache.set(key, { t: now, p: p });
+    /* A signed-in read answered before the session was decided is not shared:
+       the next caller has to ask for itself. */
+    if (!auth || window.__engReady) cache.set(key, { t: now, p: p });
     p.catch(function () { cache.delete(key); });
     if (cache.size > MAX) {
       var oldest = null;
