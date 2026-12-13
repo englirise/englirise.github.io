@@ -37,15 +37,27 @@
     return Promise.all([
       c.from("exams").select("id,title,grade").eq("id", examId).maybeSingle(),
       c.from("exam_questions").select("id,position,question,options").eq("exam_id", examId).order("position"),
-      c.from("exam_results").select("answers,score,total").eq("exam_id", examId).order("created_at", { ascending: false }).limit(1),
+      c.from("exam_results").select("answers,score,total,created_at").eq("exam_id", examId).order("created_at", { ascending: false }).limit(1),
       c.rpc("get_exam_review", { p_exam_id: examId })
     ]).then(function (r) {
       var exam = r[0].data, qs = r[1].data || [], row = (r[2].data || [])[0] || null;
-      if (!exam || !qs.length) return;
+      if (!exam || !qs.length) {
+        return openWin(shell(exam || { title: "Englirise", grade: "" }, '<p class="empty">مش قادرين نجهّز الورقة دلوقتي. جرّب تحديث الصفحة وجرّب تاني.</p>'));
+      }
       var mine = {}, rev = {};
       (Array.isArray(row && row.answers) ? row.answers : []).forEach(function (a) { if (a && a.question_id) mine[a.question_id] = a.selected_index; });
       ((r[3] && !r[3].error && r[3].data) || []).forEach(function (x) { rev[x.question_id] = x; });
       var score = row ? ('<p class="score">درجتك: ' + Number(row.score) + " / " + Number(row.total) + "</p>") : "";
+      /* get_exam_review بيرجّع أخطاء المحاولة الأخيرة في أول 10 دقايق بعد التسليم بس.
+         بعد كده الإجابات الصح مش متاحة للطالب خالص، فأي ورقة تطلع بعد كده هتكتب
+         إجابته هو على إنها الصح. بنقول له الحقيقة بدل ورقة غلط. */
+      var age = row && row.created_at ? (Date.now() - Date.parse(row.created_at)) : null;
+      var closed = age !== null && age > 10 * 60 * 1000;
+      if (!row || closed) {
+        return openWin(shell(exam, score + '<p class="empty">' + (row
+          ? "ورقة المراجعة بتتاح في أول 10 دقايق بعد تسليم الامتحان، والوقت ده عدّى. راجع أخطاءك من صفحة الامتحان، ولو محتاج الورقة كلّم مستر كريم."
+          : "مفيش نتيجة محفوظة للامتحان ده على حسابك.") + "</p>"));
+      }
       if (mode === "mistakes") {
         var wrong = qs.filter(function (q) { return rev[q.id]; });
         if (!wrong.length) return openWin(shell(exam, score + '<p class="empty">مفيش أخطاء مسجلة في الامتحان ده. تحفة.</p>'));
