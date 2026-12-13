@@ -46,6 +46,23 @@
     }).catch(function (e) { return { data: null, error: String(e && e.message || e) }; });
   }
 
+  // Read every matching row in small pages; PostgREST may cap a single response.
+  function apiAll(path, pageSize) {
+    var size = pageSize || 500;
+    var rows = [];
+    function page(offset) {
+      var separator = path.indexOf("?") >= 0 ? "&" : "?";
+      return api(path + separator + "limit=" + size + "&offset=" + offset).then(function (r) {
+        if (r.error) throw new Error(r.error);
+        var batch = Array.isArray(r.data) ? r.data : [];
+        rows = rows.concat(batch);
+        if (batch.length === size) return page(offset + size);
+        return rows;
+      });
+    }
+    return page(0);
+  }
+
   function el(tag, cls, text) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -85,10 +102,10 @@
       .then(function (ctx) {
         if (!ctx || !ctx.exams.length) { host.textContent = ""; state.loading = false; state.done = true; return null; }
         var ids = ctx.exams.map(function (e) { return e.id; }).join(",");
-        return api("exam_written_questions?select=id,exam_id,position,question,max_mark&exam_id=in.(" + ids + ")&order=position")
-          .then(function (q) {
-            return api("exam_written_answers?select=question_id,answer_text,mark,submitted_at&user_id=eq." + encodeURIComponent(s.uid))
-              .then(function (a) { return { exams: ctx.exams, questions: q.data || [], answers: a.data || [] }; });
+        return apiAll("exam_written_questions?select=id,exam_id,position,question,max_mark&exam_id=in.(" + ids + ")&order=position", 500)
+          .then(function (questions) {
+            return apiAll("exam_written_answers?select=question_id,answer_text,mark,submitted_at&user_id=eq." + encodeURIComponent(s.uid), 500)
+              .then(function (answers) { return { exams: ctx.exams, questions: questions, answers: answers }; });
           });
       })
       .then(function (data) {
