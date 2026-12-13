@@ -182,7 +182,7 @@
       profile.contact_email = v;
       say("اتحفظ إيميلك ✓", true);
     });
-    body.appendChild(row("الإيميل (لاسترجاع كلمة المرور)", mailIn, mailBtn, "هنبعت عليه رابط تغيير كلمة المرور لو نسيتها."));
+    body.appendChild(row("الإيميل للتواصل (اختياري)", mailIn, mailBtn, "ده إيميل للتواصل معاك؛ استرجاع كلمة المرور مش متاح تلقائيًا حاليًا."));
 
     /* password */
     var curIn = field("acc-cur", "password", "", "كلمة المرور الحالية", { autocomplete: "current-password" });
