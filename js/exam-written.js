@@ -96,7 +96,7 @@
       .then(function (prof) {
         var grade = prof.data && prof.data[0] && prof.data[0].grade;
         if (!grade) return null;
-        return api("exams?select=id,title,opens_at,closes_at&published=eq.true&grade=eq." + encodeURIComponent(grade) + "&order=position")
+        return api("exams?select=id,title,opens_at,closes_at&published=eq.true&grade=eq." + encodeURIComponent(grade) + "&order=position.asc,id.asc")
           .then(function (ex) { return { grade: grade, exams: ex.data || [] }; });
       })
       .then(function (ctx) {
@@ -104,7 +104,7 @@
         var ids = ctx.exams.map(function (e) { return e.id; }).join(",");
         return apiAll("exam_written_questions?select=id,exam_id,position,question,max_mark&exam_id=in.(" + ids + ")&order=position", 500)
           .then(function (questions) {
-            return apiAll("exam_written_answers?select=question_id,answer_text,mark,submitted_at&user_id=eq." + encodeURIComponent(s.uid), 500)
+            return apiAll("exam_written_answers?select=question_id,answer_text,mark,submitted_at&user_id=eq." + encodeURIComponent(s.uid) + "&order=question_id.asc", 500)
               .then(function (answers) { return { exams: ctx.exams, questions: questions, answers: answers }; });
           });
       })
