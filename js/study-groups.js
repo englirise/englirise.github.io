@@ -82,10 +82,17 @@
     load(body, card);
   }
 
+  /* مجموعة الطالب بتتقرأ مرة واحدة في الصفحة. rpc() thenable بتبعت الطلب مع
+     كل تسلسل، فبنخزن وعد حقيقي؛ ولما الطالب يعمل/ينضم/يطلع من مجموعة بنمسحه
+     عشان يتقرأ من جديد مرة واحدة. */
+  var groupP = null;
   function load(body, card) {
     body.textContent = "";
     body.appendChild(el("p", "muted", "بنجيب مجموعتك…"));
-    S().rpc("my_study_group").then(function (r) {
+    if (!groupP) {
+      groupP = Promise.resolve(S().rpc("my_study_group")).then(function (r) { return r; }, function (e) { groupP = null; throw e; });
+    }
+    groupP.then(function (r) {
       if (r && r.error && missingFn(r.error)) { gone = true; card.remove(); return; }
       if (r && r.error) { drop(card, r.error); return; }
       var d = (r && r.data) || {};
@@ -132,6 +139,7 @@
       var d = (r && r.data) || {};
       if (r && r.error) { msg.textContent = REASONS[reasonOf(r.error)] || "مش اتعملت. جرّب تاني."; return; }
       if (!d.ok) { msg.textContent = REASONS[d.message] || "مش اتعملت. جرّب تاني."; return; }
+      groupP = null;
       load(document.querySelector("#" + CARD + " > div:last-child"), document.getElementById(CARD));
     }, function () { msg.textContent = "مش اتعملت. جرّب تاني."; });
   }
@@ -143,6 +151,7 @@
       var d = (r && r.data) || {};
       if (r && r.error) { msg.textContent = REASONS[reasonOf(r.error)] || "مش قدرنا ننضم. جرّب تاني."; return; }
       if (!d.ok) { msg.textContent = REASONS[d.message] || "مش قدرنا ننضم. جرّب تاني."; return; }
+      groupP = null;
       load(document.querySelector("#" + CARD + " > div:last-child"), document.getElementById(CARD));
     }, function () { msg.textContent = "مش قدرنا ننضم. جرّب تاني."; });
   }
@@ -206,12 +215,16 @@
     foot.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;align-items:center";
     foot.appendChild(ghost("اطلع من المجموعة", function () {
       S().rpc("leave_study_group").then(function () {
+        groupP = null;
         load(document.querySelector("#" + CARD + " > div:last-child"), document.getElementById(CARD));
       }, function () {});
     }));
     body.appendChild(foot);
   }
 
+  /* الكارت اللي اتبنى مرة بيفضل في الميموري، فإعادة رسم الصفحة بترجّعه بدل
+     ما تبنيه وتسأل السيرفر تاني. */
+  var cardEl = null;
   function mount() {
     if (window.__engReady !== true) return false;
     if (gone) return false;
@@ -219,9 +232,11 @@
     var client = sb();
     var parent = document.getElementById("app");
     if (!client || !parent) return false;
+    if (cardEl) { parent.insertBefore(cardEl, parent.firstChild); return true; }
     var card = el("section", "card");
     card.id = CARD;
     card.style.cssText = "display:grid;gap:6px;margin:12px 0";
+    cardEl = card;
     parent.insertBefore(card, parent.firstChild);
     build(client, card);
     return true;
