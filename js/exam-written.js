@@ -94,10 +94,14 @@
     state.loading = true;
     api("profiles?select=grade&id=eq." + encodeURIComponent(s.uid))
       .then(function (prof) {
+        if (prof.error) throw new Error(prof.error);
         var grade = prof.data && prof.data[0] && prof.data[0].grade;
         if (!grade) return null;
         return api("exams?select=id,title,opens_at,closes_at&published=eq.true&grade=eq." + encodeURIComponent(grade) + "&order=position.asc,id.asc")
-          .then(function (ex) { return { grade: grade, exams: ex.data || [] }; });
+          .then(function (ex) {
+            if (ex.error) throw new Error(ex.error);
+            return { grade: grade, exams: ex.data || [] };
+          });
       })
       .then(function (ctx) {
         if (!ctx || !ctx.exams.length) { host.textContent = ""; state.loading = false; state.done = true; return null; }
@@ -114,7 +118,14 @@
         if (!data || !data.questions.length) { host.textContent = ""; return; }
         paint(host, data);
       })
-      .catch(function () { state.loading = false; host.textContent = ""; });
+      .catch(function (err) {
+        state.loading = false;
+        state.done = false;
+        host.textContent = "";
+        var msg = el("p", "auth-message", T("تعذر تحميل الأسئلة المقالية. تأكد من اتصال الإنترنت ثم حدّث الصفحة.", "Could not load written questions. Check your connection and refresh the page."));
+        msg.setAttribute("role", "alert");
+        host.appendChild(msg);
+      });
   }
 
   function paint(host, data) {
