@@ -271,13 +271,12 @@
       note(eb, "loadAll failed: " + (e && (e.message || e)), true);
       return;
     }
-    state.loading = false;
     window.__emDbg = { q: (data.questions || []).length, ex: Object.keys(data.exams || {}).length, ans: Object.keys(data.answers || {}).length, err: data.error || null };
     var old = b.querySelector(".em-body");
     if (old) old.parentNode.removeChild(old);
     var body = el("div", "em-body");
     b.appendChild(body);
-    if (data.error) { note(body, data.error, true); return; }
+    if (data.error) { note(body, data.error, true); state.loading = false; return; }
     var exams = data.exams || {};
     var byExam = {};
     (data.questions || []).forEach(function (q) { (byExam[q.exam_id] = byExam[q.exam_id] || []).push(q); });
@@ -315,6 +314,7 @@
       addForm(e.id, e.title, body, render, nextPosition);
     });
     state.done = true;
+    state.loading = false;
   }
 
   async function boot() {
