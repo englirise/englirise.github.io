@@ -18,7 +18,7 @@ var SHELL = [
   "./js/sb-wrap.js", "./lesson-layout-v2.js", "./js/course-cards-v3.js", "./js/unit-reviews.js",
   "./js/lesson-homework.js", "./lesson-layout-v2.css", "./verify.html", "./manifest.json",
   "./vendor/supabase.min.js", "./icon-192.png", "./icon-512.png", "./offline.html", "./icon-maskable-512.png",
-  "./apple-touch-icon.png"
+  "./apple-touch-icon.png",
   "./js/intro.js",
   "./js/curriculum-map.js", "./js/personal-best.js", "./js/curriculum-countdown.js",
   "./js/question-coverage.js", "./js/content-gaps.js", "./js/streak-freeze.js", "./js/exam-pdf-student.js",
