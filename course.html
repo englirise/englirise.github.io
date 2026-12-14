@@ -4623,7 +4623,7 @@ function renderTools(d, hasVid){
   }
 }
 window.addEventListener('hashchange', function(){ document.body.classList.remove('quiet'); });
-async function showLessonLocked(d){
+async function showLessonLocked(d, isStaleRoute){
   let prev = null;
   try {
     const pr = await db.from('lessons').select('id,title,position')
@@ -4631,6 +4631,7 @@ async function showLessonLocked(d){
       .lt('position', d.position).order('position', {ascending:false}).limit(1).maybeSingle();
     prev = pr.data || null;
   } catch (e) {}
+  if (isStaleRoute && isStaleRoute()) return;
   const note = h('div',{class:'lpr-note'});
   const btn = h('button',{class:'lpr-btn',type:'button'},'اطلب من المدرس يفتح الحصة');
   btn.addEventListener('click', async () => {
@@ -4674,7 +4675,7 @@ async function showLesson(id, routeToken){
   if (!isAdmin) {
     const st = await db.rpc('my_lesson_state', { p_lesson: d.id });
     if (isStaleRoute()) return;
-    if (!st.error && st.data === 'locked') return showLessonLocked(d);
+    if (!st.error && st.data === 'locked') return showLessonLocked(d, isStaleRoute);
   }
   const vres = await db.rpc('lesson_video', { p_lesson: d.id });
   if (isStaleRoute()) return;
