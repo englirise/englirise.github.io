@@ -133,28 +133,50 @@
     }, 450);
   }
 
+  var loadVersion = 0;
+  var activeUid = "";
+
   async function load() {
+    var version = ++loadVersion;
     var client = sb();
     if (!client) return;
-    var s = await client.auth.getSession();
-    if (!s || !s.data || !s.data.session) return;
-    var uid = s.data.session.user.id;
-    // Two round trips, not four: the page is already busy with its own queries.
+    var sessionRes = await client.auth.getSession();
+    if (version !== loadVersion) return;
+    var session = sessionRes && sessionRes.data && sessionRes.data.session;
+    var uid = session && session.user && session.user.id;
+    if (!uid) {
+      activeUid = "";
+      items = [];
+      seenKey = "";
+      paintBadge(0);
+      if (panel) render();
+      return;
+    }
+    activeUid = uid;
     var who = await Promise.all([
       client.from("admins").select("user_id").eq("user_id", uid).maybeSingle(),
       client.from("profiles").select("grade").eq("id", uid).maybeSingle()
     ]);
+    if (version !== loadVersion || activeUid !== uid) return;
     var adm = who[0], p = who[1];
-    if (adm && adm.data) return; // the teacher does not need new-content alerts for his own uploads
+    if (adm && adm.data) {
+      items = []; seenKey = ""; paintBadge(0); if (panel) render(); return;
+    }
     var grade = p && p.data && p.data.grade;
-    if (!grade) return;
+    if (!grade) {
+      items = []; seenKey = ""; paintBadge(0); if (panel) render(); return;
+    }
     var both = await Promise.all([
       client.from("courses").select("id").eq("published", true).eq("grade", grade),
-      client.from("exams").select("*").eq("published", true).eq("grade", grade).limit(20)
+      client.from("exams").select("id,title,created_at,opens_at").eq("published", true).eq("grade", grade).limit(20)
     ]);
+    if (version !== loadVersion || activeUid !== uid) return;
     var cs = both[0], exams = both[1];
+    if ((cs && cs.error) || (exams && exams.error)) return;
     var ids = ((cs && cs.data) || []).map(function (c) { return c.id; });
     var lessons = ids.length ? await client.from("lessons").select("id,title,created_at").eq("published", true).in("course_id", ids).order("created_at", { ascending: false }).limit(20) : { data: [] };
+    if (version !== loadVersion || activeUid !== uid) return;
+    if (lessons && lessons.error) return;
     var out = [];
     ((lessons && lessons.data) || []).forEach(function (l) {
       if (l.created_at) out.push({ kind: "lesson", id: l.id, title: l.title, at: l.created_at });
@@ -166,13 +188,26 @@
     out.sort(function (a, b) { return String(b.at).localeCompare(String(a.at)); });
     items = out.slice(0, 12);
     seenKey = "engl-notif-seen:" + uid;
-    if (!seenAt()) { markSeen(); paintBadge(0); return; }
-    paintBadge(unread());
+    if (!seenAt()) { markSeen(); paintBadge(0); }
+    else paintBadge(unread());
+    if (panel && !panel.hidden) render();
   }
 
   function start() {
     buildBell();
     load().catch(function () {});
+    var client = sb();
+    if (client && client.auth && client.auth.onAuthStateChange) {
+      client.auth.onAuthStateChange(function () {
+        loadVersion++;
+        activeUid = "";
+        items = [];
+        seenKey = "";
+        paintBadge(0);
+        if (panel) render();
+        Promise.resolve().then(function () { load().catch(function () {}); });
+      });
+    }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
   else start();
