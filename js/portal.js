@@ -48,6 +48,11 @@
   }
 
   const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); window.__sb = client;
+  let profileGeneration = 0;
+  let activeProfileUid = null;
+  function isCurrentProfile(generation, userId) {
+    return generation === profileGeneration && activeProfileUid === userId;
+  }
 
   function youtubeId(url) {
     const m = String(url).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/);
@@ -224,25 +229,30 @@
     }, 1300);
   }
 
-  async function loadProgress() {
+  async function loadProgress(generation, userId) {
     const { data, error } = await client.from("lesson_progress").select("lesson_id, completed_at");
+    if (generation !== undefined && !isCurrentProfile(generation, userId)) return false;
     progressOK = !error;
-    progress = new Set(error ? [] : data.map(function (r) { return r.lesson_id; }));
-    lessonDates = error ? [] : data.map(function (r) { return r.completed_at; });
+    progress = new Set(error ? [] : (data || []).map(function (r) { return r.lesson_id; }));
+    lessonDates = error ? [] : (data || []).map(function (r) { return r.completed_at; });
+    return true;
   }
 
   // Study streak and badges. Uses only the student's own rows (lesson_progress.completed_at, exam_results.created_at).
   // A study day = a day (device local time) with a lesson marked done or an exam submitted. No login tracking.
-  async function loadAchievements() {
+  async function loadAchievements(generation, userId) {
+    const isStale = function () { return generation !== undefined && !isCurrentProfile(generation, userId); };
     const card = document.getElementById("ach-card");
     if (!card) return;
     const ex = await client.from("exam_results").select("score, total, created_at");
+    if (isStale()) return;
     if (!progressOK || ex.error) { card.hidden = true; return; }
     const exams = ex.data || [];
     const days = new Set();
     let challengeDays = [];
     try {
       const ch = await client.from("daily_challenge_results").select("day").eq("correct", true);
+      if (isStale()) return;
       if (!ch.error && ch.data) challengeDays = ch.data.map(function (r) { return String(r.day); });
     } catch (chError) {}
     // Frozen days (streak freeze): a day the student protected keeps the chain alive
@@ -250,12 +260,14 @@
     const frozen = new Set();
     try {
       const fz = await client.from("streak_freezes").select("day");
+      if (isStale()) return;
       if (!fz.error && fz.data) fz.data.forEach(function (r) { frozen.add(String(r.day)); });
     } catch (fzError) {}
     /* إملاء كلمات الدرس الناجح يوم مذاكرة كمان، عشان السلسلة تتحسب من نفس الأيام. */
     let dictationDates = [];
     try {
       const dd = await client.from("lesson_dictation_results").select("created_at,pct").gte("pct", 60);
+      if (isStale()) return;
       if (!dd.error && dd.data) dictationDates = dd.data.map(function (r) { return r.created_at; });
     } catch (ddError) {}
     lessonDates.concat(exams.map(function (r) { return r.created_at; })).concat(challengeDays).concat(dictationDates).forEach(function (v) {
@@ -278,6 +290,7 @@
     const lessons = lessonDates.length;
     const best = exams.reduce(function (m, r) { return r.total ? Math.max(m, r.score * 100 / r.total) : m; }, 0);
     const qz = await client.from("lesson_quiz_results").select("score, total");
+    if (isStale()) return;
     const quizRows = qz.error ? [] : (qz.data || []);
     const quizBest = quizRows.reduce(function (m, r) { return r.total ? Math.max(m, r.score * 100 / r.total) : m; }, 0);
     const badges = [
@@ -432,11 +445,13 @@
     }
     if (!open.length && visible.length) weeklyPlanList.prepend(mk("p","weekly-empty",t("ممتاز! أنهيت كل دروس الخطة حتى الآن.","Great work! You have completed all scheduled lessons so far.")));
   }
-  async function loadStudentWeeklyPlan(grade) {
+  async function loadStudentWeeklyPlan(grade, generation, userId) {
+    const isStale = function () { return generation !== undefined && !isCurrentProfile(generation, userId); };
     weeklyPlan.hidden = !grade;
     if (!grade) return;
     weeklyPlanList.textContent = ""; weeklyPlanList.appendChild(mk("p","weekly-empty",t("جارٍ تحميل الخطة...","Loading your plan...")));
     const {data,error}=await client.from("weekly_lesson_plan").select("id, grade, lesson_id, week_start, position").eq("grade",grade).order("week_start").order("position");
+    if (isStale()) return;
     if (error) { weeklyPlanEntries=[]; weeklyPlan.hidden=true; weeklyPlanList.textContent=""; return; }
     weeklyPlanEntries=(data||[]).map(function (entry) {
       const ref=lessonRefs.find(function (r) { return r.l.id===entry.lesson_id; });
@@ -454,9 +469,9 @@
     const { error } = had ? await q.delete().eq("lesson_id", current) : await q.insert({ lesson_id: current });
     if (error) return say("تعذر حفظ التقدّم: " + error.message, "error");
     if (had) progress.delete(current); else progress.add(current);
-    await loadProgress();
+    if (!(await loadProgress(profileGeneration, activeProfileUid))) return;
     paint();
-    loadAchievements();
+    loadAchievements(profileGeneration, activeProfileUid);
   });
 
   function playLesson(btn, id, lessonId) {
@@ -486,14 +501,17 @@
     player.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
-  async function loadCourses() {
+  async function loadCourses(generation, userId) {
+    const isStale = function () { return generation !== undefined && !isCurrentProfile(generation, userId); };
     const { data: courses, error } = await client
       .from("courses").select("id, title, description").eq("published", true).neq("grade", "skills").order("position");
+    if (isStale()) return;
     if (error) { myCourses.hidden = true; adminPanel.hidden = true; return; }
     const { data: lessons } = await client
       .from("lessons").select("id, course_id, title, has_video").eq("published", true).order("position");
-    await loadProgress();
-    loadAchievements();
+    if (isStale()) return;
+    if (!(await loadProgress(generation, userId))) return;
+    loadAchievements(generation, userId);
     coursesList.textContent = "";
     player.hidden = true; player.textContent = ""; doneBtn.hidden = true; current = null;
     lessonRefs = []; courseRefs = [];
@@ -3917,6 +3935,9 @@
   });
 
   async function loadProfile(user) {
+    const generation = ++profileGeneration;
+    activeProfileUid = user.id;
+    const isStale = function () { return !isCurrentProfile(generation, user.id); };
     const adminPromise = isAdminAccount(user);
     let { data, error } = await client
       .from("profiles")
@@ -3928,16 +3949,19 @@
       ({ data, error } = await client.from("profiles").select("full_name, grade, approved").eq("id", user.id).single());
     }
 
+    if (isStale()) return;
     if (error) {
       say("تم تسجيل الدخول، لكن تعذر تحميل الملف الشخصي. تأكد من تطبيق ملف إعداد قاعدة البيانات.", "error");
       return;
     }
 
     const admin = await adminPromise;
+    if (isStale()) return;
     if (user.user_metadata && (user.user_metadata.student_type || user.user_metadata.parent_phone)) {
       client.rpc("apply_signup_extras").then(function () {}, function () {});
     }
     const perm = window.EnglirisePerm ? await window.EnglirisePerm.load(user) : null;
+    if (isStale()) return;
     setDailyReminderAccount(user.id);
     examNotificationUserId = user.id;
     if (examNotificationToggle) {
@@ -3988,8 +4012,9 @@
       const go = document.getElementById("student-go-course"); if (go) { go.hidden = true; go.style.display = "none"; }
       return;
     }
-    await loadCourses();
-    loadStudentWeeklyPlan(data.grade);
+    await loadCourses(generation, user.id);
+    if (isStale()) return;
+    loadStudentWeeklyPlan(data.grade, generation, user.id);
     loadStudentExams(data.grade);
     loadPlacementCard(admin);
     loadDailyChallenge(data.grade);
@@ -4054,8 +4079,9 @@
   }
 
   async function refreshSession() {
+    const generation = profileGeneration;
     const { data } = await client.auth.getSession();
-    if (!data.session) return;
+    if (generation !== profileGeneration || !data.session) return;
     if (isRecovery) return showRecovery();
     await loadProfile(data.session.user);
   }
@@ -4156,6 +4182,8 @@
   signoutButton.addEventListener("click", async function () {
     const { error } = await client.auth.signOut();
     if (error) return say(error.message, "error");
+    profileGeneration++;
+    activeProfileUid = null;
     setDailyReminderAccount(null);
     dashboard.hidden = true;
     myCourses.hidden = true; adminPanel.hidden = true;
@@ -4169,6 +4197,8 @@
   client.auth.onAuthStateChange(function (event, session) {
     if (event === "PASSWORD_RECOVERY") showRecovery();
     if (event === "SIGNED_OUT") {
+      profileGeneration++;
+      activeProfileUid = null;
       setDailyReminderAccount(null);
       myCourses.hidden = true; adminPanel.hidden = true;
       if (window.EnglirisePerm) window.EnglirisePerm.reset();
