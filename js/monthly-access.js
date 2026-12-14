@@ -80,8 +80,14 @@
   }
   function statusFor(rows, no) {
     var r = (rows || []).find(function (x) { return Number(x.month_no) === no; });
-    if (!r) return { kind: "none", row: null, label: "غير مشترك" };
-    var active = !!r.is_active && new Date(r.expires_at).getTime() > Date.now();
+    if (!r) return { kind: "none", row: null, label: "غير مُفعّل" };
+    var now = Date.now();
+    var starts = new Date(r.starts_at).getTime();
+    var ends = new Date(r.expires_at).getTime();
+    if (Number.isFinite(starts) && starts > now) {
+      return { kind: "scheduled", row: r, label: "لم يبدأ بعد" };
+    }
+    var active = !!r.is_active && Number.isFinite(ends) && ends > now;
     return { kind: active ? "active" : "expired", row: r, label: active ? "اشتراك نشط" : "انتهى الاشتراك" };
   }
   function buildMonthCard(month, status, lessons, doneIds) {
