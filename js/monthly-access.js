@@ -743,21 +743,25 @@
 
   function scan() {
     var grade = new URLSearchParams(location.search).get("grade");
-    if (grade && grade !== "grade12") return;
-    // Prefer the real unit container. A legacy .pair-cards may exist earlier
-    // in a hidden pane and must not become the insertion anchor for month cards.
-    var grid = document.querySelector("#app .cu-wrap") || document.querySelector("#app .pair-cards");
-    var existing = document.querySelector("#app .eg-monthly-wrap");
-    if (existing) nestCourseUnits(existing);
-    if (grid && !existing) {
-      // Never leave the old standalone unit list on screen while waiting for
-      // account/course RPCs. Move the actual unit DOM into month cards first.
-      existing = renderStudentFallback(grid);
-      if (existing && client() && !studentRendering) {
-        studentRendering = true;
-        renderStudent(grid).catch(function () {}).finally(function () { studentRendering = false; });
+    // Only the student course layout is grade-scoped. Do not return early:
+    // doing so also prevented the admin monthly panel from mounting on other
+    // dashboard routes (or URLs carrying a different grade parameter).
+    if (!grade || grade === "grade12") {
+      // Prefer the real unit container. A legacy .pair-cards may exist earlier
+      // in a hidden pane and must not become the insertion anchor for month cards.
+      var grid = document.querySelector("#app .cu-wrap") || document.querySelector("#app .pair-cards");
+      var existing = document.querySelector("#app .eg-monthly-wrap");
+      if (existing) nestCourseUnits(existing);
+      if (grid && !existing) {
+        // Move the actual unit DOM into month cards immediately.
+        existing = renderStudentFallback(grid);
+        if (existing && client() && !studentRendering) {
+          studentRendering = true;
+          renderStudent(grid).catch(function () {}).finally(function () { studentRendering = false; });
+        }
       }
     }
+    // Admin mounting must run regardless of the current course URL/grade.
     mountAdmin();
   }
   function start() {
