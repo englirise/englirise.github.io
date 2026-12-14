@@ -46,34 +46,71 @@
     var box = el("div");
     card.appendChild(box);
     host.insertBefore(card, host.firstChild);
+    var activeUid = null, runVersion = 0, running = false, authWatch = null;
+
+    function readUid(c) {
+      if (!c || !c.auth || !c.auth.getSession) return Promise.resolve(null);
+      return c.auth.getSession().then(function (r) {
+        return r && r.data && r.data.session && r.data.session.user
+          ? r.data.session.user.id : null;
+      }).catch(function () { return null; });
+    }
+    function invalidateRun(message) {
+      runVersion++;
+      running = false;
+      activeUid = null;
+      if (authWatch) { clearInterval(authWatch); authWatch = null; }
+      box.textContent = "";
+      row.style.display = "";
+      go.disabled = false;
+      if (message) box.appendChild(el("p", "best", message));
+    }
 
     go.addEventListener("click", async function () {
+      var version = ++runVersion;
       go.disabled = true;
       box.textContent = "";
       box.appendChild(el("p", "best", "بنجهّز الورقة..."));
       var c = client();
       if (!c) { box.textContent = ""; box.appendChild(el("p", "best", "المحاكاة مش متاحة دلوقتي، جرّب تحديث الصفحة.")); go.disabled = false; return; }
+      var uid = await readUid(c);
+      if (!uid || version !== runVersion) {
+        if (version === runVersion) invalidateRun("سجّل دخولك الأول عشان تبدأ المحاكاة.");
+        return;
+      }
+      activeUid = uid;
       var units = sel.value === "all" ? [1, 2, 3, 4, 5, 6] : [Number(sel.value)];
       var pool = [];
       for (var i = 0; i < units.length; i++) {
+        if (version !== runVersion || await readUid(c) !== uid) { if (version === runVersion) invalidateRun("الحساب اتغيّر؛ ابدأ المحاكاة من جديد."); return; }
         var r = await c.rpc("practice_unit_questions", { p_grade: grade, p_unit: units[i] });
-        if (r && r.error) { box.textContent = ""; box.appendChild(el("p", "best", "مش قادرين نجيب الأسئلة دلوقتي. جرّب بعد شوية.")); go.disabled = false; return; }
+        if (version !== runVersion || await readUid(c) !== uid) { if (version === runVersion) invalidateRun("الحساب اتغيّر؛ ابدأ المحاكاة من جديد."); return; }
+        if (r && r.error) { box.textContent = ""; box.appendChild(el("p", "best", "مش قادرين نجيب الأسئلة دلوقتي. جرّب بعد شوية.")); go.disabled = false; activeUid = null; return; }
         if (r && Array.isArray(r.data)) {
           r.data.forEach(function (q) {
             if (q && q.id && Array.isArray(q.options) && q.options.length) pool.push(q);
           });
         }
       }
+      if (version !== runVersion || await readUid(c) !== uid) { if (version === runVersion) invalidateRun("الحساب اتغيّر؛ ابدأ المحاكاة من جديد."); return; }
       if (pool.length < 5) {
         box.textContent = "";
         box.appendChild(el("p", "best", "لسه مفيش أسئلة كفاية للمحاكاة في الاختيار ده."));
         go.disabled = false;
+        activeUid = null;
         return;
       }
-      run(shuffle(pool).slice(0, COUNT), c);
+      run(shuffle(pool).slice(0, COUNT), c, uid, version);
     });
 
-    function run(rows, c) {
+    function run(rows, c, uid, version) {
+      running = true;
+      if (authWatch) clearInterval(authWatch);
+      authWatch = setInterval(function () {
+        readUid(c).then(function (current) {
+          if (running && (current !== uid || version !== runVersion)) invalidateRun("تم إيقاف المحاكاة لأن الحساب اتغيّر أو تم تسجيل الخروج.");
+        });
+      }, 900);
       box.textContent = "";
       row.style.display = "none";
       var answers = new Array(rows.length).fill(null);
@@ -126,13 +163,25 @@
 
       async function finish() {
         if (done) return;
+        if (version !== runVersion || await readUid(c) !== uid) {
+          done = true;
+          clearInterval(timer);
+          invalidateRun("تم إيقاف المحاكاة لأن الحساب اتغيّر أو تم تسجيل الخروج.");
+          return;
+        }
         done = true;
+        running = false;
+        if (authWatch) { clearInterval(authWatch); authWatch = null; }
         clearInterval(timer);
         var payload = {};
         rows.forEach(function (q, i) { if (answers[i] !== null) payload[q.id] = answers[i]; });
         var checked;
         try {
           var result = await c.rpc("eg_quiz_check", { p_questions: rows.map(function (q) { return q.id; }), p_answers: payload });
+          if (version !== runVersion || await readUid(c) !== uid) {
+            invalidateRun("تم إيقاف المحاكاة لأن الحساب اتغيّر أو تم تسجيل الخروج.");
+            return;
+          }
           if (result && result.error) throw result.error;
           checked = result && result.data;
         } catch (e) {
