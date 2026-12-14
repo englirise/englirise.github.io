@@ -790,12 +790,22 @@
       var grid = document.querySelector("#app .cu-wrap") || document.querySelector("#app .pair-cards");
       var existing = document.querySelector("#app .eg-monthly-wrap");
       if (existing) nestCourseUnits(existing);
-      if (grid && !existing) {
-        // Move the actual unit DOM into month cards immediately.
-        existing = renderStudentFallback(grid);
-        if (existing && client() && !studentRendering) {
+      if (grid && !existing && !studentRendering) {
+        // Keep the original course container attached until renderStudent has
+        // inserted the real monthly cards. The fallback used to move the units
+        // and remove every empty .cu-wrap first, which detached `grid`;
+        // renderStudent then could not insert its fully populated card layout.
+        if (client()) {
           studentRendering = true;
-          renderStudent(grid).catch(function () {}).finally(function () { studentRendering = false; });
+          renderStudent(grid).catch(function () {
+            // If the metadata request fails, still show the three month shells
+            // and preserve the lesson DOM rather than leaving a blank pane.
+            if (grid.parentNode && !document.querySelector("#app .eg-monthly-wrap")) {
+              renderStudentFallback(grid);
+            }
+          }).finally(function () { studentRendering = false; });
+        } else {
+          existing = renderStudentFallback(grid);
         }
       }
     }
