@@ -23,6 +23,8 @@
   var rows = [];
   var loadedOnce = false;
   var busy = false;
+  var loadVersion = 0;
+  var authSubscription = null;
   var timer = null;
   var tickTimer = null;
   var card = null, body = null, pill = null, stamp = null, sel = null, note = null;
@@ -252,6 +254,8 @@
     if (!client || !body) return;
     if (busy) return;
     busy = true;
+    var version = ++loadVersion;
+    function current() { return version === loadVersion; }
     try {
       var now = Date.now();
       var since = new Date(now - ATTEMPT_LOOKBACK_MS).toISOString();
@@ -260,6 +264,7 @@
         .gte("started_at", since)
         .order("started_at", { ascending: false })
         .limit(300));
+      if (!current()) return;
       if (ar.error) { loadedOnce = true; fail(msgFor("تعذر تحميل المحاولات: ", ar.error)); return; }
       var attempts = ar.data || [];
       if (!attempts.length) { rows = []; loadedOnce = true; draw(); return; }
@@ -269,6 +274,7 @@
       var exRes = await q(client.from("exams")
         .select("id,title,grade,closes_at,duration_minutes,bank_unit,published")
         .in("id", examIds));
+      if (!current()) return;
       if (exRes.error) { loadedOnce = true; fail(msgFor("تعذر تحميل الامتحانات: ", exRes.error)); return; }
       var examById = {};
       (exRes.data || []).forEach(function (e) { examById[e.id] = e; });
@@ -308,6 +314,7 @@
         q(client.from("exam_questions").select("exam_id,unit").in("exam_id", liveExamIds).not("unit", "is", null).limit(2000)),
         q(client.from("admins").select("user_id"))
       ]);
+      if (!current()) return;
       var pfRes = res[0], rsRes = res[1], qRes = res[2], adRes = res[3];
       if (pfRes.error) { loadedOnce = true; fail(msgFor("تعذر تحميل أسماء الطلاب: ", pfRes.error)); return; }
 
@@ -352,14 +359,31 @@
       loadedOnce = true;
       draw();
     } catch (e) {
+      if (!current()) return;
       loadedOnce = true;
       fail("تعذر تحميل المراقبة دلوقتي. جرّب «تحديث».");
     } finally {
-      busy = false;
+      if (current()) busy = false;
     }
   }
 
   function startPolling() {
+    var client = sb();
+    try {
+      if (authSubscription && authSubscription.unsubscribe) authSubscription.unsubscribe();
+      if (client && client.auth && client.auth.onAuthStateChange) {
+        var authResult = client.auth.onAuthStateChange(function () {
+          /* أي نتيجة بدأت بحساب قديم لا يجوز أن تظهر بعد تبديل الحساب أو تسجيل الخروج. */
+          loadVersion++;
+          busy = false;
+          rows = [];
+          loadedOnce = false;
+          draw();
+          if (!document.hidden) load();
+        });
+        authSubscription = authResult && authResult.data && authResult.data.subscription;
+      }
+    } catch (e) {}
     if (timer) clearInterval(timer);
     timer = setInterval(function () {
       if (document.hidden) return;
