@@ -25,9 +25,10 @@
     } catch (e) { return null; }
   }
 
-  function api(path, init) {
+  function api(path, init, expectedUid) {
     var s = session();
     if (!s) return Promise.resolve({ data: null, error: "signed_out" });
+    if (expectedUid && s.uid !== expectedUid) return Promise.resolve({ data: null, error: "session_changed" });
     var opts = init || {};
     var headers = { apikey: KEY, Authorization: "Bearer " + s.token };
     if (opts.body) headers["Content-Type"] = "application/json";
@@ -205,7 +206,9 @@
           status.textContent = T("جارٍ التسليم...", "Submitting...");
           api("exam_written_answers?on_conflict=question_id,user_id", {
             method: "POST", body: rows, prefer: "resolution=merge-duplicates,return=minimal"
-          }).then(function (r) {
+          }, currentSession.uid).then(function (r) {
+            var latestSession = session();
+            if (!latestSession || latestSession.uid !== currentSession.uid) return;
             save.disabled = false;
             if (r.error) { status.textContent = T("تعذر التسليم: ", "Could not submit: ") + r.error; return; }
             status.textContent = T("تم التسليم. المدرس هيصحح ويحط الدرجة.", "Submitted. The teacher will mark it.");
