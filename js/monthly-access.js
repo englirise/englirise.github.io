@@ -220,17 +220,23 @@
     var sb = client();
     if (!sb || !pairGrid || !pairGrid.parentNode) return;
     var version = ++renderToken;
-    var auth = await sb.auth.getUser();
+    var user = null;
+    try {
+      var auth = await sb.auth.getUser();
+      user = auth && auth.data && auth.data.user ? auth.data.user : null;
+    } catch (authError) {
+      // Monthly cards are informational while access enforcement is disabled.
+      // A temporary auth/session lookup failure must not hide the course layout.
+      user = null;
+    }
     if (version !== renderToken) return;
-    var user = auth && auth.data && auth.data.user;
-    if (!user) return;
     // The page/course is already scoped to Grade 12. Do not make the student-card
     // rendering depend on a second profiles lookup: older/test profiles may use
     // a different grade label even though the signed-in student is on this course.
     var course = await courseInfo();
     if (version !== renderToken || !course) return;
     var [access, lessons] = await Promise.all([
-      sb.rpc("my_month_access", { p_course_id: course.id }),
+      user ? sb.rpc("my_month_access", { p_course_id: course.id }) : Promise.resolve({ data: [], error: null }),
       sb.from("lessons").select("id,unit,is_free").eq("course_id", course.id).eq("published", true)
     ]);
     if (version !== renderToken) return;
@@ -240,7 +246,7 @@
     var lessonRows = lessons.error ? [] : (lessons.data || []);
     var ids = lessonRows.map(function (l) { return l.id; });
     var doneIds = new Set();
-    if (ids.length) {
+    if (user && ids.length) {
       var progress = await sb.from("lesson_progress").select("lesson_id").eq("user_id", user.id).in("lesson_id", ids);
       if (version !== renderToken) return;
       if (!progress.error) (progress.data || []).forEach(function (p) { doneIds.add(p.lesson_id); });
