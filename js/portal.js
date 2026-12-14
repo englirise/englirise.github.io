@@ -2142,18 +2142,18 @@
       const lesson=byId[item.lesson_id];
       const row=mk("div","exam-admin-card"), line=mk("div","adm-row");
       line.append(mk("strong","",lesson?lesson.title:t("درس محذوف","Deleted lesson")),mk("span","adm-tag",GRADES[item.grade]||item.grade),mk("span","adm-tag",item.week_start));
-      line.appendChild(admBtn(t("حذف من الخطة","Remove from plan"),"del",async function(){if(!confirm(t("تحذف هذا الدرس من الخطة الأسبوعية؟","Remove this lesson from the weekly plan?")))return;const {error:delError}=await client.from("weekly_lesson_plan").delete().eq("id",item.id);if(delError)admSay(t("تعذر الحذف: ","Could not delete: ")+delError.message,"error");else{admSay(t("تم حذف الدرس من الخطة.","Lesson removed from the plan."),"success");refreshWeeklyAdmin();}}));
+      line.appendChild(admBtn(t("حذف من الخطة","Remove from plan"),"del",async function(){if(isStale()||!confirm(t("تحذف هذا الدرس من الخطة الأسبوعية؟","Remove this lesson from the weekly plan?")))return;const {error:delError}=await client.from("weekly_lesson_plan").delete().eq("id",item.id);if(isStale())return;if(delError)admSay(t("تعذر الحذف: ","Could not delete: ")+delError.message,"error");else{admSay(t("تم حذف الدرس من الخطة.","Lesson removed from the plan."),"success");refreshWeeklyAdmin();}}));
       row.appendChild(line);weeklyAdminList.appendChild(row);
     });
     if(!items||!items.length)weeklyAdminList.appendChild(mk("p","exam-muted",t("لم تضف دروسًا للخطة الأسبوعية بعد.","No lessons have been added to the weekly plan yet.")));
   }
   weeklyForm.addEventListener("submit",async function(event){
-    event.preventDefault();const values=new FormData(weeklyForm),grade=String(values.get("grade")),courseId=String(values.get("course_id")),lessonId=String(values.get("lesson_id")),weekStart=String(values.get("week_start"));
+    event.preventDefault();const generation=profileGeneration,userId=activeProfileUid,isStale=function(){return !isCurrentProfile(generation,userId);};if(isStale())return;const values=new FormData(weeklyForm),grade=String(values.get("grade")),courseId=String(values.get("course_id")),lessonId=String(values.get("lesson_id")),weekStart=String(values.get("week_start"));
     const lesson=adminLessons.find(function(l){return l.id===lessonId;});
     if(!lesson||lesson.course_id!==courseId||!lesson.published)return admSay(t("اختر درسًا منشورًا من الكورس المحدد.","Choose a published lesson from the selected course."),"error");
     admSay(t("جارٍ إضافة الدرس إلى الخطة...","Adding lesson to the plan..."));
-    const {error}=await client.from("weekly_lesson_plan").insert({grade:grade,lesson_id:lessonId,week_start:weekStart,position:Number(values.get("position")||0)});
-    if(error)return admSay(t("تعذر إضافة الدرس: ","Could not add lesson: ")+error.message,"error");
+    if(isStale())return;const {error}=await client.from("weekly_lesson_plan").insert({grade:grade,lesson_id:lessonId,week_start:weekStart,position:Number(values.get("position")||0)});
+    if(isStale())return;if(error)return admSay(t("تعذر إضافة الدرس: ","Could not add lesson: ")+error.message,"error");
     const keepGrade=grade;weeklyForm.reset();weeklyGradeSelect.value=keepGrade;updateWeeklyCourseChoices();admSay(t("تمت إضافة الدرس إلى الخطة الأسبوعية.","Lesson added to the weekly plan."),"success");refreshWeeklyAdmin();
   });
   function afterChange() { refreshAdmin(); loadCourses(); }
@@ -3783,14 +3783,16 @@
       const row = mk("div", "adm-row");
       row.append(
         mk("span", "", a.title + " (" + (GRADES[a.grade] || a.grade) + ")" + (a.due_at ? " — " + new Date(a.due_at).toLocaleString("ar-EG") : "")),
-        admBtn(a.published ? "إخفاء" : "نشر", "", async function () { await client.from("assignments").update({ published: !a.published }).eq("id", a.id); refreshAssignments(); }),
-        admBtn("حذف", "del", async function () { if (!confirm("حذف الواجب وكل تسليماته؟")) return; await client.from("assignments").delete().eq("id", a.id); refreshAssignments(); }));
+        admBtn(a.published ? "إخفاء" : "نشر", "", async function () { if (isStale()) return; const { error: pe } = await client.from("assignments").update({ published: !a.published }).eq("id", a.id); if (isStale()) return; if (pe) return admSay("تعذر تغيير حالة الواجب: " + pe.message, "error"); refreshAssignments(); }),
+        admBtn("حذف", "del", async function () { if (isStale() || !confirm("حذف الواجب وكل تسليماته؟")) return; const { error: de } = await client.from("assignments").delete().eq("id", a.id); if (isStale()) return; if (de) return admSay("تعذر حذف الواجب: " + de.message, "error"); refreshAssignments(); }));
       asgList.appendChild(row);
     });
     if (!rows.length) asgList.appendChild(mk("p", "exam-muted", "مفيش واجبات لسه."));
   }
   if (asgForm) asgForm.addEventListener("submit", async function (e) {
     e.preventDefault();
+    const generation = profileGeneration, userId = activeProfileUid, isStale = function () { return !isCurrentProfile(generation, userId); };
+    if (isStale()) return;
     const dueVal = document.getElementById("asg-due").value;
     const { error } = await client.from("assignments").insert({
       grade: document.getElementById("asg-grade").value,
@@ -3800,6 +3802,7 @@
       published: document.getElementById("asg-published").checked,
       position: Math.floor(Date.now() / 1000)
     });
+    if (isStale()) return;
     if (error) return admSay("تعذر إضافة الواجب: " + error.message, "error");
     admSay("تمت إضافة الواجب.", "success");
     asgForm.reset(); document.getElementById("asg-published").checked = true;
@@ -3838,7 +3841,9 @@
       card.appendChild(admBtn("حفظ الدرجة", "", async function () {
         const sc = scoreInput.value === "" ? null : Number(scoreInput.value);
         if (sc === null || !Number.isInteger(sc) || sc < 0 || sc > 100) return admSay("اكتب درجة صحيحة من 0 لـ 100.", "error");
+        if (isStale() || aid !== asgSubsSelect.value) return;
         const { error: ue } = await client.from("assignment_submissions").update({ score: sc, feedback: ta.value.trim() || null, graded_at: new Date().toISOString() }).eq("id", s.id);
+        if (isStale() || aid !== asgSubsSelect.value) return;
         if (ue) admSay("تعذر حفظ الدرجة: " + ue.message, "error"); else { admSay("تم حفظ الدرجة.", "success"); refreshSubs(); }
       }));
       asgSubs.appendChild(card);
@@ -3866,8 +3871,8 @@
       row.append(
         mk("span", "", s.title + " (" + (GRADES[s.grade] || s.grade) + ") — " + new Date(s.starts_at).toLocaleString("ar-EG") + " — محجوز: " + (seats === null || seats === undefined ? "?" : seats) + (s.capacity ? " / " + s.capacity : "")),
         admBtn("تسجيل الحضور", "", async function () { await openLiveAttendance(s, row); }),
-        admBtn(s.published ? "إخفاء" : "نشر", "", async function () { await client.from("live_sessions").update({ published: !s.published }).eq("id", s.id); refreshLiveAdmin(); }),
-        admBtn("حذف", "del", async function () { if (!confirm("حذف الحصة وكل حجوزاتها؟")) return; await client.from("live_sessions").delete().eq("id", s.id); refreshLiveAdmin(); }));
+        admBtn(s.published ? "إخفاء" : "نشر", "", async function () { if (isStale()) return; const { error: pe } = await client.from("live_sessions").update({ published: !s.published }).eq("id", s.id); if (isStale()) return; if (pe) return admSay("تعذر تغيير حالة الحصة: " + pe.message, "error"); refreshLiveAdmin(); }),
+        admBtn("حذف", "del", async function () { if (isStale() || !confirm("حذف الحصة وكل حجوزاتها؟")) return; const { error: de } = await client.from("live_sessions").delete().eq("id", s.id); if (isStale()) return; if (de) return admSay("تعذر حذف الحصة: " + de.message, "error"); refreshLiveAdmin(); }));
       lsList.appendChild(row);
     }
     if (!rows.length) lsList.appendChild(mk("p", "exam-muted", "مفيش حصص لسه."));
@@ -3971,13 +3976,16 @@
       row.append(
         mk("span", "", (courseNames[group.course_id] || "كورس") + " — " + group.group_name + " — " + group.schedule_text + " — " + (seats === null || seats === undefined ? "?" : seats) + " / " + group.capacity),
         admBtn(group.published ? "إغلاق الحجز" : "فتح الحجز", "", async function () {
+          if (isStale()) return;
           const { error: updateError } = await client.from("course_groups").update({ published: !group.published }).eq("id", group.id);
+          if (isStale()) return;
           if (updateError && courseGroupAdminMessage) courseGroupAdminMessage.textContent = "تعذر تحديث المجموعة: " + updateError.message;
           else refreshCourseGroupsAdmin();
         }),
         admBtn("حذف المجموعة", "del", async function () {
-          if (!confirm("حذف المجموعة وكل حجوزاتها؟")) return;
+          if (isStale() || !confirm("حذف المجموعة وكل حجوزاتها؟")) return;
           const { error: deleteError } = await client.from("course_groups").delete().eq("id", group.id);
+          if (isStale()) return;
           if (deleteError && courseGroupAdminMessage) courseGroupAdminMessage.textContent = "تعذر حذف المجموعة: " + deleteError.message;
           else refreshCourseGroupsAdmin();
         })
@@ -3989,6 +3997,8 @@
 
   if (courseGroupForm) courseGroupForm.addEventListener("submit", async function (e) {
     e.preventDefault();
+    const generation = profileGeneration, userId = activeProfileUid, isStale = function () { return !isCurrentProfile(generation, userId); };
+    if (isStale()) return;
     const courseId = courseGroupCourse.value;
     const groupName = document.getElementById("course-group-name").value.trim();
     const scheduleText = document.getElementById("course-group-schedule").value.trim();
@@ -3998,9 +4008,11 @@
       if (courseGroupAdminMessage) courseGroupAdminMessage.textContent = "أكمل بيانات المجموعة وحدد سعة صحيحة.";
       return;
     }
+    if (isStale()) return;
     const { error } = await client.from("course_groups").insert({
       course_id: courseId, group_name: groupName, schedule_text: scheduleText, capacity: capacity, published: published
     });
+    if (isStale()) return;
     if (error) {
       if (courseGroupAdminMessage) courseGroupAdminMessage.textContent = "تعذر إنشاء المجموعة: " + error.message;
       return;
