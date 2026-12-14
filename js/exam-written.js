@@ -83,7 +83,8 @@
     return b;
   }
 
-  var state = { loading: false, done: false };
+  var state = { loading: false, done: false, requestId: 0 };
+  var lastUid = null;
 
   function render() {
     var s = session();
@@ -91,6 +92,8 @@
     if (!host) return;
     if (!s) { host.textContent = ""; return; }
     if (state.loading) return;
+    var requestId = ++state.requestId;
+    var renderUid = s.uid;
     state.loading = true;
     api("profiles?select=grade&id=eq." + encodeURIComponent(s.uid))
       .then(function (prof) {
@@ -113,12 +116,17 @@
           });
       })
       .then(function (data) {
+        // Ignore an older student's response if the account changed while requests were in flight.
+        var current = session();
+        if (requestId !== state.requestId || !current || current.uid !== renderUid) return;
         state.loading = false;
         state.done = true;
         if (!data || !data.questions.length) { host.textContent = ""; return; }
         paint(host, data);
       })
       .catch(function (err) {
+        var current = session();
+        if (requestId !== state.requestId || !current || current.uid !== renderUid) return;
         state.loading = false;
         state.done = false;
         host.textContent = "";
@@ -230,7 +238,20 @@
      shared phone the next student could see the teacher's grading tools. Clear it as soon
      as the session disappears. */
   setInterval(function () {
-    if (session()) return;
+    var current = session();
+    var uid = current ? current.uid : null;
+    if (uid !== lastUid) {
+      lastUid = uid;
+      // Invalidate pending reads and remove the previous account's answers immediately.
+      state.requestId++;
+      state.loading = false;
+      state.done = false;
+      var changed = document.getElementById(BLOCK_ID);
+      if (changed) changed.textContent = "";
+      if (current) render();
+      return;
+    }
+    if (current) return;
     var stale = document.getElementById(BLOCK_ID);
     if (stale && stale.childNodes.length) { stale.textContent = ""; state.done = false; }
   }, 1200);
