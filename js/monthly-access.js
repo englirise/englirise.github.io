@@ -111,8 +111,13 @@
     } else {
       meta.appendChild(el("div", "", "التفعيل يدوي من الإدارة."));
     }
-    meta.appendChild(el("div", "", "إنجازك: " + done + " من " + total));
+    meta.appendChild(el("div", "", "إنجازك: " + done + " من " + total + " درس (" + pct + "%)"));
     var bar = el("div", "eg-month-progress");
+    bar.setAttribute("role", "progressbar");
+    bar.setAttribute("aria-label", "نسبة إنجاز " + month.title);
+    bar.setAttribute("aria-valuemin", "0");
+    bar.setAttribute("aria-valuemax", "100");
+    bar.setAttribute("aria-valuenow", String(pct));
     var fill = el("i");
     fill.style.width = pct + "%";
     bar.appendChild(fill);
