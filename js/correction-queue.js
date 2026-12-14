@@ -14,6 +14,7 @@
   window.__cqLoaded = 1;
 
   var ID = "cq-card";
+  var loadVersion = 0, activeUid = null, authBound = false;
   var KINDS = [
     { table: "writing_submissions", label: "غرفة الكتابة", icon: "✍️", target: "تصحيح غرفة الكتابة", ts: "created_at" },
     { table: "voice_recordings", label: "تسجيل صوتي", icon: "🎙️", target: null, ts: "created_at" },
@@ -126,49 +127,93 @@
 
   function load() {
     var client = sb(), a = anchor();
-    if (!client || !a || document.getElementById(ID)) return false;
-    var card = el("div", "my-courses");
-    card.id = ID;
-    card.style.cssText = "display:grid;gap:8px;margin:12px 0 0";
-    card.appendChild(el("h4", "", "طابور التصحيح 🗂️"));
-    var body = el("div", "cq-body");
-    body.appendChild(el("p", "", "بنجهّز الطابور..."));
-    card.appendChild(body);
-    a.parentNode.insertBefore(card, a.nextSibling);
+    if (!client || !a) return false;
+    if (document.getElementById(ID)) return true;
+    if (!client.auth || !client.auth.getSession) return false;
+    if (!authBound && client.auth.onAuthStateChange) {
+      authBound = true;
+      client.auth.onAuthStateChange(function (_event, session) {
+        var uid = session && session.user ? session.user.id : null;
+        if (uid === activeUid) return;
+        activeUid = uid;
+        loadVersion++;
+        var old = document.getElementById(ID);
+        if (old) old.remove();
+        if (uid) setTimeout(load, 0);
+      });
+    }
+    var version = ++loadVersion;
+    client.auth.getSession().then(async function (sessionResult) {
+      var session = sessionResult && sessionResult.data && sessionResult.data.session;
+      var uid = session && session.user && session.user.id;
+      if (!uid || version !== loadVersion) return;
+      var admin = await client.from("admins").select("user_id").eq("user_id", uid).maybeSingle();
+      var latest = await client.auth.getSession();
+      var current = latest && latest.data && latest.data.session;
+      if (version !== loadVersion || !current || !current.user || current.user.id !== uid || !admin || admin.error || !admin.data) return;
+      activeUid = uid;
 
-    var jobs = KINDS.map(function (k) {
-      return client.from(k.table).select("*").order(k.ts, { ascending: true }).limit(50)
-        .then(function (r) {
-          if (r && r.error) return { kind: k, rows: [], error: r.error.message || "خطأ في القراءة" };
-          return { kind: k, rows: (r && r.data) || [] };
-        }, function (e) {
-          return { kind: k, rows: [], error: (e && e.message) || "مشكلة في الاتصال" };
+      var card = el("div", "my-courses");
+      card.id = ID;
+      card.style.cssText = "display:grid;gap:8px;margin:12px 0 0";
+      card.appendChild(el("h4", "", "طابور التصحيح 🗂️"));
+      var body = el("div", "cq-body");
+      body.appendChild(el("p", "", "بنجهّز الطابور..."));
+      card.appendChild(body);
+      var freshAnchor = anchor();
+      if (!freshAnchor || document.getElementById(ID) || version !== loadVersion) return;
+      freshAnchor.parentNode.insertBefore(card, freshAnchor.nextSibling);
+
+      var jobs = KINDS.map(function (k) {
+        return client.from(k.table).select("*").order(k.ts, { ascending: true }).limit(50)
+          .then(function (r) {
+            if (r && r.error) return { kind: k, rows: [], error: r.error.message || "خطأ في القراءة" };
+            return { kind: k, rows: (r && r.data) || [] };
+          }, function (e) {
+            return { kind: k, rows: [], error: (e && e.message) || "مشكلة في الاتصال" };
+          });
+      });
+
+      Promise.all(jobs).then(async function (res) {
+        var check = await client.auth.getSession();
+        var active = check && check.data && check.data.session;
+        if (version !== loadVersion || !active || !active.user || active.user.id !== uid) {
+          if (card.parentNode) card.remove();
+          return;
+        }
+        var items = [], failed = [];
+        res.forEach(function (x) {
+          if (x.error) failed.push(x.kind.label);
+          else items = items.concat(pendingOf(x.rows, x.kind));
         });
-    });
-
-    Promise.all(jobs).then(function (res) {
-      var items = [], failed = [];
-      res.forEach(function (x) {
-        if (x.error) failed.push(x.kind.label);
-        else items = items.concat(pendingOf(x.rows, x.kind));
+        sortItems(items);
+        var ids = {};
+        items.forEach(function (it) { if (it.row.user_id) ids[it.row.user_id] = 1; });
+        var idList = Object.keys(ids);
+        var namesP = idList.length
+          ? client.from("profiles").select("id,full_name").in("id", idList).then(function (r) {
+              var m = {};
+              ((r && !r.error && r.data) || []).forEach(function (p) { m[p.id] = p.full_name; });
+              return m;
+            }, function () { return {}; })
+          : Promise.resolve({});
+        var phP = client.from("canned_replies").select("id,title,body").limit(12)
+          .then(function (r) { return (r && !r.error && r.data) || []; }, function () { return []; });
+        Promise.all([namesP, phP]).then(async function (x) {
+          var finalSession = await client.auth.getSession();
+          var finalUser = finalSession && finalSession.data && finalSession.data.session && finalSession.data.session.user;
+          if (version !== loadVersion || !finalUser || finalUser.id !== uid) {
+            if (card.parentNode) card.remove();
+            return;
+          }
+          if (card.isConnected) draw(card, items, x[0], x[1], failed);
+        });
       });
-      sortItems(items);
-      var ids = {};
-      items.forEach(function (it) { if (it.row.user_id) ids[it.row.user_id] = 1; });
-      var idList = Object.keys(ids);
-      var namesP = idList.length
-        ? client.from("profiles").select("id,full_name").in("id", idList).then(function (r) {
-            var m = {};
-            ((r && !r.error && r.data) || []).forEach(function (p) { m[p.id] = p.full_name; });
-            return m;
-          }, function () { return {}; })
-        : Promise.resolve({});
-      var phP = client.from("canned_replies").select("id,title,body").limit(12)
-        .then(function (r) { return (r && !r.error && r.data) || []; }, function () { return []; });
-      Promise.all([namesP, phP]).then(function (x) {
-        var c = document.getElementById(ID);
-        if (c) draw(c, items, x[0], x[1], failed);
-      });
+    }).catch(function () {
+      if (version === loadVersion) {
+        var failedCard = document.getElementById(ID);
+        if (failedCard) failedCard.remove();
+      }
     });
     return true;
   }
