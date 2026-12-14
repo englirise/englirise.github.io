@@ -1,0 +1,278 @@
+/* Englirise monthly subscriptions — student cards and admin grants.
+   This phase displays and manages monthly entitlements only. It does not lock
+   course content; access enforcement is deliberately deferred until current
+   students have been assigned a first-month entitlement and every content path
+   (lesson, quiz, file, media and practice RPC) has been covered. */
+(function () {
+  "use strict";
+  if (window.__engliriseMonthlyAccessUI) return;
+  window.__engliriseMonthlyAccessUI = true;
+
+  var MONTHS = [
+    { no: 1, title: "الشهر الأول", units: [1, 2] },
+    { no: 2, title: "الشهر الثاني", units: [3, 4] },
+    { no: 3, title: "الشهر الثالث", units: [5, 6] }
+  ];
+  var COURSE = null, COURSE_PROMISE = null, renderToken = 0, observer = null, adminStarted = false;
+
+  function client() { return window.__sb || null; }
+  function el(tag, cls, value) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (value != null) n.textContent = String(value);
+    return n;
+  }
+  function dateLabel(value) {
+    if (!value) return "—";
+    var d = new Date(value);
+    if (isNaN(d.getTime())) return "—";
+    try { return d.toLocaleDateString("ar-EG", { year: "numeric", month: "short", day: "numeric" }); }
+    catch (e) { return d.toLocaleDateString(); }
+  }
+  function monthName(no) { return MONTHS[Number(no) - 1] ? MONTHS[Number(no) - 1].title : "الشهر"; }
+  function addStyles() {
+    if (document.getElementById("eg-monthly-access-css")) return;
+    var s = el("style");
+    s.id = "eg-monthly-access-css";
+    s.textContent = [
+      ".eg-monthly-wrap{margin:14px 0 20px}",
+      ".eg-monthly-head{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:8px;margin:0 0 10px}",
+      ".eg-monthly-head h2{margin:0;font-size:1.12rem}",
+      ".eg-monthly-note{margin:4px 0 0;color:var(--muted);font-size:.85rem;line-height:1.6}",
+      ".eg-monthly-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}",
+      ".eg-month-card{background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:14px;min-width:0;box-shadow:0 8px 20px rgba(0,0,0,.08)}",
+      ".eg-month-card h3{margin:0 0 4px;font-size:1rem}",
+      ".eg-month-units{font-weight:700;color:var(--accent);margin:0 0 8px}",
+      ".eg-month-state{display:inline-flex;border:1px solid var(--line);border-radius:99px;padding:4px 9px;font-size:.78rem;font-weight:700;margin:0 0 8px}",
+      ".eg-month-state.active{color:#16a34a;border-color:rgba(22,163,74,.35)}",
+      ".eg-month-state.expired{color:#d97706;border-color:rgba(217,119,6,.35)}",
+      ".eg-month-meta{font-size:.84rem;color:var(--muted);line-height:1.65}",
+      ".eg-month-progress{height:7px;background:var(--bg);border-radius:99px;overflow:hidden;margin:8px 0 4px}",
+      ".eg-month-progress i{display:block;height:100%;background:linear-gradient(90deg,#22b8cf,var(--accent));border-radius:99px}",
+      ".eg-monthly-admin{margin:14px 0;padding:15px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}",
+      ".eg-monthly-admin h5{margin:0 0 6px;font-size:1rem}",
+      ".eg-monthly-admin p{color:var(--muted);font-size:.85rem;line-height:1.6}",
+      ".eg-monthly-admin .eg-admin-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:10px 0}",
+      ".eg-monthly-admin label{display:flex;flex-direction:column;gap:5px;font-size:.84rem}",
+      ".eg-monthly-admin select,.eg-monthly-admin input{width:100%;min-height:42px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--text);font:inherit}",
+      ".eg-monthly-admin button{min-height:42px;border:1px solid var(--accent);border-radius:9px;padding:8px 14px;background:var(--accent);color:#08202b;font:inherit;font-weight:700;cursor:pointer}",
+      ".eg-monthly-admin button:disabled{opacity:.55;cursor:wait}",
+      ".eg-monthly-admin .eg-month-record{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line);font-size:.85rem}",
+      ".eg-monthly-admin .eg-month-record button{min-height:34px;padding:5px 10px;background:transparent;color:var(--text);border-color:var(--line);font-size:.8rem}",
+      ".eg-monthly-msg{min-height:1.4em;font-size:.84rem;color:var(--muted)}",
+      "@media(max-width:720px){.eg-monthly-grid{grid-template-columns:1fr}.eg-monthly-admin .eg-admin-row{grid-template-columns:1fr}}"
+    ].join("");
+    document.head.appendChild(s);
+  }
+  async function courseInfo() {
+    if (COURSE) return COURSE;
+    if (COURSE_PROMISE) return COURSE_PROMISE;
+    var sb = client();
+    if (!sb) return null;
+    COURSE_PROMISE = sb.from("courses").select("id,title,grade").eq("grade", "grade12").eq("published", true).order("position").limit(1).maybeSingle()
+      .then(function (r) { COURSE = (!r.error && r.data) ? r.data : null; return COURSE; })
+      .catch(function () { return null; })
+      .finally(function () { COURSE_PROMISE = null; });
+    return COURSE_PROMISE;
+  }
+  function statusFor(rows, no) {
+    var r = (rows || []).find(function (x) { return Number(x.month_no) === no; });
+    if (!r) return { kind: "none", row: null, label: "غير مشترك" };
+    var active = !!r.is_active && new Date(r.expires_at).getTime() > Date.now();
+    return { kind: active ? "active" : "expired", row: r, label: active ? "اشتراك نشط" : "انتهى الاشتراك" };
+  }
+  function buildMonthCard(month, status, lessons, doneIds) {
+    var unitLessons = (lessons || []).filter(function (l) { return month.units.indexOf(Number(l.unit)) >= 0; });
+    var done = unitLessons.filter(function (l) { return doneIds.has(l.id); }).length;
+    var total = unitLessons.length;
+    var pct = total ? Math.round(done * 100 / total) : 0;
+    var card = el("article", "eg-month-card");
+    card.appendChild(el("h3", "", month.title));
+    card.appendChild(el("p", "eg-month-units", "الوحدتين " + month.units[0] + " و " + month.units[1]));
+    var badge = el("span", "eg-month-state " + status.kind, status.label);
+    card.appendChild(badge);
+    var meta = el("div", "eg-month-meta");
+    meta.appendChild(el("div", "", total + " درس"));
+    if (status.row) {
+      meta.appendChild(el("div", "", "ينتهي الاشتراك: " + dateLabel(status.row.expires_at)));
+    } else {
+      meta.appendChild(el("div", "", "التفعيل يدوي من الإدارة."));
+    }
+    meta.appendChild(el("div", "", "إنجازك: " + done + " من " + total));
+    var bar = el("div", "eg-month-progress");
+    var fill = el("i");
+    fill.style.width = pct + "%";
+    bar.appendChild(fill);
+    meta.appendChild(bar);
+    card.appendChild(meta);
+    return card;
+  }
+  async function renderStudent(pairGrid) {
+    var sb = client();
+    if (!sb || !pairGrid || !pairGrid.parentNode) return;
+    var version = ++renderToken;
+    var auth = await sb.auth.getUser();
+    if (version !== renderToken) return;
+    var user = auth && auth.data && auth.data.user;
+    if (!user) return;
+    var profile = await sb.from("profiles").select("grade").eq("id", user.id).maybeSingle();
+    if (version !== renderToken || profile.error || !profile.data || profile.data.grade !== "grade12") return;
+    var course = await courseInfo();
+    if (version !== renderToken || !course) return;
+    var [access, lessons] = await Promise.all([
+      sb.rpc("my_month_access", { p_course_id: course.id }),
+      sb.from("lessons").select("id,unit,is_free").eq("course_id", course.id).eq("published", true)
+    ]);
+    if (version !== renderToken) return;
+    if (access.error || lessons.error) return;
+    var ids = (lessons.data || []).map(function (l) { return l.id; });
+    var doneIds = new Set();
+    if (ids.length) {
+      var progress = await sb.from("lesson_progress").select("lesson_id").eq("user_id", user.id).in("lesson_id", ids);
+      if (version !== renderToken) return;
+      if (!progress.error) (progress.data || []).forEach(function (p) { doneIds.add(p.lesson_id); });
+    }
+    var old = pairGrid.parentNode.querySelector(":scope > .eg-monthly-wrap");
+    if (old) old.remove();
+    var wrap = el("section", "eg-monthly-wrap");
+    wrap.setAttribute("aria-label", "اشتراكات الشهور");
+    var head = el("div", "eg-monthly-head");
+    var titles = el("div");
+    titles.appendChild(el("h2", "", "اشتراكك الشهري"));
+    titles.appendChild(el("p", "eg-monthly-note", "كل شهر بيضم وحدتين. تفعيل الاشتراك يدوي من الإدارة، وتقدمك محفوظ حتى بعد انتهاء الاشتراك."));
+    head.appendChild(titles);
+    wrap.appendChild(head);
+    var grid = el("div", "eg-monthly-grid");
+    MONTHS.forEach(function (m) { grid.appendChild(buildMonthCard(m, statusFor(access.data, m.no), lessons.data || [], doneIds)); });
+    wrap.appendChild(grid);
+    var note = el("p", "eg-monthly-note", "مرحلة الإعداد: نظام الشهور لا يغيّر وصولك الحالي للدروس لحد ما يتم تجهيز وتفعيل الصلاحيات بأمان.");
+    wrap.appendChild(note);
+    pairGrid.parentNode.insertBefore(wrap, pairGrid);
+  }
+
+  function renderAdminRecords(client, courseId, studentId, list, msg) {
+    list.replaceChildren(el("p", "eg-monthly-msg", "جارٍ تحميل اشتراكات الطالب..."));
+    client.rpc("admin_month_access", { p_user_id: studentId, p_course_id: courseId }).then(function (r) {
+      if (r.error) { list.replaceChildren(el("p", "eg-monthly-msg", "تعذر تحميل الاشتراكات: " + r.error.message)); return; }
+      list.replaceChildren();
+      var rows = r.data || [];
+      MONTHS.forEach(function (m) {
+        var status = statusFor(rows, m.no);
+        var row = el("div", "eg-month-record");
+        var label = m.title + " — الوحدتين " + m.units[0] + " و" + m.units[1] + " — " + status.label;
+        if (status.row) label += " — حتى " + dateLabel(status.row.expires_at);
+        row.appendChild(el("span", "", label));
+        if (status.row) {
+          var revoke = el("button", "", "إلغاء التفعيل");
+          revoke.type = "button";
+          revoke.addEventListener("click", async function () {
+            if (!window.confirm("تلغي اشتراك " + m.title + " للطالب؟")) return;
+            revoke.disabled = true;
+            var out = await client.rpc("admin_revoke_month_access", { p_user_id: studentId, p_course_id: courseId, p_month_no: m.no });
+            if (out.error) { revoke.disabled = false; msg.textContent = "تعذر الإلغاء: " + out.error.message; return; }
+            msg.textContent = "تم إلغاء اشتراك " + m.title + ".";
+            renderAdminRecords(client, courseId, studentId, list, msg);
+          });
+          row.appendChild(revoke);
+        }
+        list.appendChild(row);
+      });
+    }).catch(function () { list.replaceChildren(el("p", "eg-monthly-msg", "تعذر الاتصال بقاعدة البيانات.")); });
+  }
+  async function mountAdmin() {
+    var panel = document.getElementById("admin-panel");
+    var P = window.EnglirisePerm;
+    var sb = client();
+    if (!panel || !P || !sb || panel.querySelector("#eg-monthly-admin") || adminStarted) return;
+    adminStarted = true;
+    try { await P.load(); } catch (e) {}
+    if (!P.isAdmin()) { adminStarted = false; return; }
+    var grade = new URLSearchParams(location.search).get("grade");
+    if (grade !== "grade12") { adminStarted = false; return; }
+    var course = await courseInfo();
+    if (!course) { adminStarted = false; return; }
+    var profiles = await sb.from("profiles").select("id,full_name,grade,approved").eq("grade", "grade12").eq("approved", true).order("full_name").limit(2000);
+    var section = el("section", "eg-monthly-admin");
+    section.id = "eg-monthly-admin";
+    section.setAttribute("aria-labelledby", "eg-monthly-admin-title");
+    section.appendChild(el("h5", "", "إدارة الاشتراك الشهري"));
+    section.appendChild(el("p", "", "فعّل شهرًا لطالب واحد لمدة 30 يومًا افتراضيًا. التفعيل هنا لا يغيّر نظام فتح الدروس الحالي؛ تفعيل القفل الشهري هيكون بعد تجهيز انتقال الطلاب."));
+    if (profiles.error) {
+      section.appendChild(el("p", "eg-monthly-msg", "تعذر تحميل قائمة الطلاب: " + profiles.error.message));
+    } else {
+      var row = el("div", "eg-admin-row");
+      var studentLabel = el("label", "", "الطالب");
+      var student = el("select");
+      student.id = "eg-monthly-student";
+      student.appendChild(new Option("اختر الطالب", ""));
+      (profiles.data || []).forEach(function (p) {
+        var option = new Option((p.full_name || "طالب") + " — " + (p.approved ? "مفعّل" : "غير مفعّل"), p.id);
+        student.appendChild(option);
+      });
+      studentLabel.appendChild(student);
+      var monthLabel = el("label", "", "الشهر");
+      var month = el("select");
+      month.id = "eg-monthly-month";
+      MONTHS.forEach(function (m) { month.appendChild(new Option(m.title + " — الوحدتين " + m.units[0] + " و" + m.units[1], String(m.no))); });
+      monthLabel.appendChild(month);
+      row.append(studentLabel, monthLabel);
+      section.appendChild(row);
+      var row2 = el("div", "eg-admin-row");
+      var daysLabel = el("label", "", "مدة الاشتراك بالأيام");
+      var days = el("input");
+      days.type = "number"; days.min = "1"; days.max = "365"; days.value = "30"; days.id = "eg-monthly-days";
+      daysLabel.appendChild(days);
+      var actionLabel = el("label", "", "تفعيل");
+      var grant = el("button", "", "تفعيل الشهر للطالب");
+      grant.type = "button";
+      actionLabel.appendChild(grant);
+      row2.append(daysLabel, actionLabel);
+      section.appendChild(row2);
+      var message = el("p", "eg-monthly-msg", "اختار الطالب لعرض اشتراكاته الحالية.");
+      message.setAttribute("aria-live", "polite");
+      section.appendChild(message);
+      var list = el("div");
+      section.appendChild(list);
+      student.addEventListener("change", function () {
+        if (student.value) renderAdminRecords(sb, course.id, student.value, list, message);
+        else list.replaceChildren();
+      });
+      grant.addEventListener("click", async function () {
+        if (!student.value) { message.textContent = "اختار الطالب الأول."; return; }
+        var n = Number(month.value), d = Number(days.value);
+        if (!Number.isInteger(d) || d < 1 || d > 365) { message.textContent = "مدة الاشتراك من يوم إلى 365 يوم."; return; }
+        grant.disabled = true;
+        message.textContent = "جارٍ تفعيل " + monthName(n) + "...";
+        var result = await sb.rpc("admin_grant_month_access", { p_user_id: student.value, p_course_id: course.id, p_month_no: n, p_days: d });
+        grant.disabled = false;
+        if (result.error) { message.textContent = "تعذر التفعيل: " + result.error.message; return; }
+        message.textContent = "تم تفعيل " + monthName(n) + " لمدة " + d + " يوم.";
+        renderAdminRecords(sb, course.id, student.value, list, message);
+      });
+    }
+    var title = panel.querySelector("h4");
+    if (title && title.parentNode) title.parentNode.insertBefore(section, title.nextSibling);
+    else panel.insertBefore(section, panel.firstChild);
+  }
+
+  function scan() {
+    var grade = new URLSearchParams(location.search).get("grade");
+    if (grade !== "grade12") return;
+    var grid = document.querySelector("#app .pair-cards, #app .cu-wrap");
+    if (grid && !grid.parentNode.querySelector(":scope > .eg-monthly-wrap")) renderStudent(grid);
+    mountAdmin();
+  }
+  function start() {
+    addStyles();
+    scan();
+    if (typeof MutationObserver !== "undefined" && !observer) {
+      observer = new MutationObserver(function () { scan(); });
+      var app = document.getElementById("app");
+      if (app) observer.observe(app, { childList: true, subtree: true });
+    }
+    window.addEventListener("hashchange", scan);
+    if (window.EnglirisePerm && window.EnglirisePerm.load) window.EnglirisePerm.load().then(scan).catch(function () {});
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, { once: true });
+  else start();
+})();
