@@ -4217,7 +4217,10 @@ function certificateButton(courseId, courseTitle, lessons){
   return btn;
 }
 
-async function showLessons(courseId){
+let lessonRouteToken = 0;
+async function showLessons(courseId, routeToken){
+  routeToken = routeToken || lessonRouteToken;
+  const isStaleRoute = () => routeToken !== lessonRouteToken;
   // Show the frame at once, fill it when the data lands.
   show(h('a',{class:'back',href:backToCourses().href},backToCourses().label), h('h1',{},'الدروس'), h('p',{class:'sub'},'جارٍ التحميل…'), skeletonList(2));
   // Course metadata, the lesson list and completed lessons are independent reads.
@@ -4227,6 +4230,7 @@ async function showLessons(courseId){
     db.from('lessons').select('id,title,position,unit,created_at,has_video').eq('course_id', courseId).eq('published', true).order('position'),
     loadDone()
   ]);
+  if (isStaleRoute()) return;
   if (c.error || l.error || !c.data) {
     if (!hasSession()) return visitorGate('الدروس');
     return msg('الكورس ده مش متاح ليك.', {href:'#', label:'رجوع لكورساتي'});
@@ -4234,12 +4238,14 @@ async function showLessons(courseId){
   let accessBanner = '';
   if (c.data.access_days) {
     const ar = await db.from('course_access').select('granted_at').eq('course_id', courseId).maybeSingle();
+    if (isStaleRoute()) return;
     if (ar.data && ar.data.granted_at) {
       const left = Math.ceil((new Date(ar.data.granted_at).getTime() + c.data.access_days * 864e5 - Date.now()) / 864e5);
       accessBanner = h('div',{class:'gr-help'}, h('span',{}, left > 0 ? 'اشتراكك في الكورس ده بيخلص بعد ' + left + ' يوم.' : 'مدة اشتراكك خلصت. كلّم الأستاذ على واتساب عشان تجددها.'), h('a',{class:'btn',href:SUPPORT_WA,target:'_blank',rel:'noopener noreferrer'},'واتساب'));
     }
   }
   const gate = c.data.gate_lessons ? await gateFor(courseId, c.data.grade, l.data || []) : { on:false, locks:new Map(), blocker:null };
+  if (isStaleRoute()) return;
   lockMap = gate.locks;
   let seenCourse = 0;
   try { seenCourse = Number(localStorage.getItem('seenCourse-' + courseId) || 0); } catch (e) {}
@@ -4263,6 +4269,7 @@ async function showLessons(courseId){
   if (rest.length) cards.push(pairCard(isSkills ? 'الدروس' : 'دروس أخرى', isSkills ? c.data.title : 'More', rest, null, isNew));
   const vocabBox = h('div',{hidden:''});
   const mistakesBox = await renderMistakes();
+  if (isStaleRoute()) return;
   const next = l.data.find(x => !doneSet.has(x.id) && !lockMap.has(x.id));
   const lessonSearch = h('input',{type:'search',class:'course-search',placeholder:'ابحث في الدروس', 'aria-label':'ابحث في الدروس'});
   const lessonFilter = h('select',{class:'course-filter','aria-label':'فلترة الدروس'},
@@ -4616,7 +4623,7 @@ function renderTools(d, hasVid){
   }
 }
 window.addEventListener('hashchange', function(){ document.body.classList.remove('quiet'); });
-async function showLessonLocked(d){
+async function showLessonLocked(d, isStaleRoute){
   let prev = null;
   try {
     const pr = await db.from('lessons').select('id,title,position')
@@ -4624,6 +4631,7 @@ async function showLessonLocked(d){
       .lt('position', d.position).order('position', {ascending:false}).limit(1).maybeSingle();
     prev = pr.data || null;
   } catch (e) {}
+  if (isStaleRoute && isStaleRoute()) return;
   const note = h('div',{class:'lpr-note'});
   const btn = h('button',{class:'lpr-btn',type:'button'},'اطلب من المدرس يفتح الحصة');
   btn.addEventListener('click', async () => {
@@ -4647,12 +4655,16 @@ async function showLessonLocked(d){
       btn, note)
   );
 }
-async function showLesson(id){
+async function showLesson(id, routeToken){
+  routeToken = routeToken || lessonRouteToken;
+  const isStaleRoute = () => routeToken !== lessonRouteToken;
   await loadDone();
+  if (isStaleRoute()) return;
   const [l, f] = await Promise.all([
     db.from('lessons').select('id,course_id,title,content,position,requires_quiz_pass').eq('id', id).maybeSingle(),
     db.from('lesson_files').select('id,title,url,position').eq('lesson_id', id).order('position')
   ]);
+  if (isStaleRoute()) return;
   if (l.error || !l.data) {
     if (!hasSession()) return visitorGate('الدروس');
     return msg('الدرس ده مش متاح ليك.', {href:'#', label:'رجوع لكورساتي'});
@@ -4662,15 +4674,20 @@ async function showLesson(id){
   // lesson is open for this student (public.lesson_video + my_lesson_state).
   if (!isAdmin) {
     const st = await db.rpc('my_lesson_state', { p_lesson: d.id });
-    if (!st.error && st.data === 'locked') return showLessonLocked(d);
+    if (isStaleRoute()) return;
+    if (!st.error && st.data === 'locked') return showLessonLocked(d, isStaleRoute);
   }
   const vres = await db.rpc('lesson_video', { p_lesson: d.id });
+  if (isStaleRoute()) return;
   const vid = (!vres.error && vres.data) ? ytId(vres.data) : null;
   if (!isAdmin) {
     const cm = await courseMeta(d.course_id);
+    if (isStaleRoute()) return;
     if (cm.data && cm.data.gate_lessons) {
       const ll = await db.from('lessons').select('id,title,position,unit').eq('course_id', d.course_id).eq('published', true);
+      if (isStaleRoute()) return;
       const g = await gateFor(d.course_id, cm.data.grade, (!ll.error && ll.data) || []);
+      if (isStaleRoute()) return;
       const lk = g.locks.get(d.id);
       if (lk) {
         return show(h('a',{class:'back',href:'#c-'+d.course_id},'رجوع للدروس'), h('h1',{}, d.title),
@@ -4758,9 +4775,10 @@ async function showUnitReview(unit){
 }
 
 function route(){
+  const routeToken = ++lessonRouteToken;
   const hash = location.hash.slice(1);
-  if (hash.startsWith('c-')) return showLessons(hash.slice(2));
-  if (hash.startsWith('l-')) return showLesson(hash.slice(2));
+  if (hash.startsWith('c-')) return showLessons(hash.slice(2), routeToken);
+  if (hash.startsWith('l-')) return showLesson(hash.slice(2), routeToken);
   if (hash.startsWith('rv-')) return showUnitReview(Number(hash.slice(3)));
   if (hash === 'skills') return showSkills();
   /* لينك قديم لمسار مقفول (أو مستوى جواه) بيتحوّل للمسار المفتوح بدل ما يدي
