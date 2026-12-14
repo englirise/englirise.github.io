@@ -153,26 +153,51 @@
       if (r && r.error) { drop(document.getElementById(CARD), r.error); return; }
       var saved = (r && r.data) || [];
       S.tasks = generate(S.lessons, S.doneIds, new Date(), S.days);
-      if (saved.length) {
-        var key = {};
-        saved.forEach(function (x) { key[x.day_date + "|" + x.position] = x; });
-        S.tasks.forEach(function (t) {
-          var hit = key[t.day + "|" + t.position];
-          if (hit) { t.done = !!hit.done; t.saved = true; }
-        });
-      } else {
-        saveNew(S.tasks);
-      }
+      var key = {};
+      saved.forEach(function (x) { key[x.day_date + "|" + x.position] = x; });
+      var missing = [];
+      S.tasks.forEach(function (t) {
+        var hit = key[t.day + "|" + t.position];
+        if (hit) {
+          t.done = !!hit.done;
+          t.saved = true;
+        } else {
+          t.saved = false;
+          missing.push(t);
+        }
+      });
+      if (missing.length) saveNew(missing);
       render(body);
     }, function () { S.db = false; render(body); });
   }
 
   function saveNew(tasks) {
-    if (!S.db) return;
+    if (!S.db || !tasks.length) return;
     var rows = tasks.map(function (t) {
       return { plan_id: S.planId, day_date: t.day, position: t.position, kind: t.kind, lesson_id: t.lesson_id, title: t.title, done: false };
     });
-    S.client.from("study_plan_tasks").insert(rows).then(function () {}, function () { S.db = false; });
+    S.client.from("study_plan_tasks").insert(rows).then(function (r) {
+      if (r && r.error) {
+        S.db = false;
+        tasks.forEach(function (t) { t.saved = false; localSet(t, t.done); });
+        return;
+      }
+      tasks.forEach(function (t) {
+        t.saved = true;
+        /* A student may tick a task while its first insert is still in flight.
+           The row starts unchecked; sync the current in-memory state afterward. */
+        if (t.done) {
+          S.client.from("study_plan_tasks").update({ done: true })
+            .eq("plan_id", S.planId).eq("day_date", t.day).eq("position", t.position)
+            .then(function (u) {
+              if (u && u.error) { S.db = false; localSet(t, t.done); }
+            }, function () { S.db = false; localSet(t, t.done); });
+        }
+      });
+    }, function () {
+      S.db = false;
+      tasks.forEach(function (t) { t.saved = false; localSet(t, t.done); });
+    });
   }
 
   function localKey() { return "sp30:" + S.uid + ":" + S.planId; }
