@@ -85,20 +85,31 @@
   /* مجموعة الطالب بتتقرأ مرة واحدة في الصفحة. rpc() thenable بتبعت الطلب مع
      كل تسلسل، فبنخزن وعد حقيقي؛ ولما الطالب يعمل/ينضم/يطلع من مجموعة بنمسحه
      عشان يتقرأ من جديد مرة واحدة. */
-  var groupP = null;
+  var groupP = null, groupUid = null, activeUid = null, groupVersion = 0, authBound = false;
   function load(body, card) {
+    var version = ++groupVersion, client = S();
     body.textContent = "";
     body.appendChild(el("p", "muted", "بنجيب مجموعتك…"));
-    if (!groupP) {
-      groupP = Promise.resolve(S().rpc("my_study_group")).then(function (r) { return r; }, function (e) { groupP = null; throw e; });
-    }
-    groupP.then(function (r) {
+    if (!client || !client.auth || !client.auth.getSession) return;
+    client.auth.getSession().then(async function (sessionResult) {
+      var session = sessionResult && sessionResult.data && sessionResult.data.session;
+      var uid = session && session.user && session.user.id;
+      if (!uid || version !== groupVersion) {
+        if (version === groupVersion) { body.textContent = ""; body.appendChild(el("p", "muted", "سجّل دخولك الأول.")); }
+        return;
+      }
+      if (activeUid !== uid || groupUid !== uid) { activeUid = uid; groupUid = uid; groupP = null; }
+      if (!groupP) groupP = Promise.resolve(client.rpc("my_study_group")).then(function (r) { return r; }, function (e) { groupP = null; throw e; });
+      var r = await groupP;
+      var latest = await client.auth.getSession();
+      var latestUser = latest && latest.data && latest.data.session && latest.data.session.user;
+      if (version !== groupVersion || !latestUser || latestUser.id !== uid || activeUid !== uid) return;
       if (r && r.error && missingFn(r.error)) { gone = true; card.remove(); return; }
       if (r && r.error) { drop(card, r.error); return; }
       var d = (r && r.data) || {};
       if (d.group) renderGroup(body, d);
       else renderJoin(body);
-    }, function () { drop(card, null); });
+    }).catch(function () { if (version === groupVersion) drop(card, null); });
   }
   function S() { return sb(); }
 
@@ -232,6 +243,23 @@
     var client = sb();
     var parent = document.getElementById("app");
     if (!client || !parent) return false;
+    if (!authBound && client.auth && client.auth.onAuthStateChange) {
+      authBound = true;
+      client.auth.onAuthStateChange(function (_event, session) {
+        var uid = session && session.user ? session.user.id : null;
+        if (uid === activeUid) return;
+        activeUid = uid;
+        groupVersion++;
+        groupP = null;
+        groupUid = null;
+        if (!uid) {
+          if (cardEl) cardEl.remove();
+          cardEl = null;
+          return;
+        }
+        if (cardEl) build(client, cardEl);
+      });
+    }
     if (cardEl) { parent.insertBefore(cardEl, parent.firstChild); return true; }
     var card = el("section", "card");
     card.id = CARD;
