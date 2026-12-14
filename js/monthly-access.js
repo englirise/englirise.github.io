@@ -74,6 +74,7 @@
       ".eg-account-status{display:inline-block;margin-inline-start:6px;padding:2px 7px;border:1px solid var(--line);border-radius:99px;font-size:.74rem}",
       ".eg-account-card button{min-height:36px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--text);font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}",
       ".eg-account-card button:disabled{opacity:.55;cursor:wait}",
+      ".eg-account-card .eg-account-delete{border-color:#dc2626;color:#dc2626}",
       ".eg-account-audit{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}",
       ".eg-account-audit h6{margin:0 0 8px;font-size:.92rem}",
       ".eg-account-audit-list{display:grid;gap:7px}",
@@ -324,7 +325,7 @@
         }
         entries.forEach(function (entry) {
           var item = el("div", "eg-account-audit-item");
-          var actionText = entry.action === "account_blocked" ? "أوقف دخول حساب" : "أعاد تفعيل حساب";
+          var actionText = entry.action === "account_blocked" ? "أوقف دخول حساب" : entry.action === "account_unblocked" ? "أعاد تفعيل حساب" : "حذف حساب";
           item.appendChild(el("strong", "", (entry.actor_name || "مدير") + " — " + actionText + " " + (entry.target_name || "حساب")));
           var when = el("time", "", new Date(entry.created_at).toLocaleString("ar-EG"));
           item.appendChild(when);
@@ -383,7 +384,34 @@
             action.disabled = false;
           }
         });
-        card.append(info, action);
+        var remove = el("button", "eg-account-delete", "حذف نهائي");
+        remove.type = "button";
+        remove.addEventListener("click", async function () {
+          var exactName = String(a.full_name || "").trim();
+          if (!window.confirm("تحذير: الحذف النهائي سيزيل حساب " + exactName + " وبياناته المرتبطة، ومنها تقدم الدروس ونتائج الامتحانات. لا يمكن التراجع عن ذلك.")) return;
+          var typedName = window.prompt("للتأكيد، اكتب اسم الحساب كما يظهر بالضبط:\n" + exactName);
+          if (typedName === null || typedName.trim() !== exactName) {
+            count.textContent = "تم إلغاء الحذف: الاسم المكتوب غير مطابق.";
+            return;
+          }
+          if (!window.confirm("تأكيد أخير: حذف " + exactName + " نهائيًا؟")) return;
+          remove.disabled = true;
+          count.textContent = "جارٍ حذف الحساب وبياناته المرتبطة...";
+          try {
+            var deleted = await sb.rpc("admin_delete_account", { p_user_id: a.user_id });
+            if (deleted.error) {
+              count.textContent = "تعذر حذف الحساب: " + deleted.error.message;
+              remove.disabled = false;
+              return;
+            }
+            count.textContent = "تم حذف حساب " + exactName + " نهائيًا. تم تحديث سجل الإدارة.";
+            await load();
+          } catch (e) {
+            count.textContent = "تعذر تأكيد الحذف بسبب مشكلة اتصال. حدّث القائمة قبل إعادة المحاولة.";
+            remove.disabled = false;
+          }
+        });
+        card.append(info, action, remove);
         list.appendChild(card);
       });
     }
