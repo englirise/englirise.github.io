@@ -3509,6 +3509,7 @@
       const file = document.createElement("input"); file.type = "file"; file.accept = "image/*,.pdf";
       item.appendChild(file);
       const btn = admBtn(my ? "تحديث التسليم" : "تسليم الواجب", "", async function () {
+        if (isStale()) return;
         const text = ta.value.trim();
         const f = file.files && file.files[0];
         if (!text && !f && !(my && my.answer_text)) return;
@@ -3517,17 +3518,22 @@
         if (f) {
           if (f.size > 10 * 1024 * 1024) { btn.disabled = false; alert("الملف أكبر من 10 ميجا."); return; }
           const { data: u } = await client.auth.getUser();
+          if (isStale()) return;
           const uid = u && u.user ? u.user.id : "";
+          if (!uid || uid !== userId) return;
           path = uid + "/" + a.id + "-" + Date.now() + "-" + f.name.replace(/[^A-Za-z0-9._-]/g, "_");
           const up = await client.storage.from("assignment-submissions").upload(path, f);
+          if (isStale()) return;
           if (up.error) { btn.disabled = false; alert("تعذر رفع الملف: " + up.error.message); return; }
         }
+        if (isStale()) return;
         const payload = { assignment_id: a.id, answer_text: text || null };
         if (path) payload.storage_path = path;
         const { error: ue } = await client.from("assignment_submissions").upsert(payload, { onConflict: "assignment_id,user_id" });
+        if (isStale()) return;
         btn.disabled = false;
         if (ue) alert("تعذر التسليم: " + ue.message);
-        else loadStudentAssignments(admin);
+        else loadStudentAssignments(admin, generation, userId);
       });
       item.appendChild(btn);
       body.appendChild(item);
@@ -3569,17 +3575,22 @@
           item.appendChild(a);
         }
         item.appendChild(admBtn("إلغاء الحجز", "del", async function () {
-          await client.from("live_bookings").delete().eq("session_id", s.id);
-          loadLiveSessions(admin);
+          if (isStale()) return;
+          const { error: cancelError } = await client.from("live_bookings").delete().eq("session_id", s.id);
+          if (isStale()) return;
+          if (cancelError) alert("تعذر إلغاء الحجز: " + cancelError.message);
+          else loadLiveSessions(admin, generation, userId);
         }));
       } else if (new Date(s.starts_at).getTime() > Date.now()) {
         if (!nextStart) nextStart = s.starts_at;
         const full = s.capacity && seats !== null && seats !== undefined && seats >= s.capacity;
         const b = admBtn(full ? "كامل العدد" : "احجز مكانك", "", async function () {
+          if (isStale()) return;
           b.disabled = true;
           const { error: be } = await client.from("live_bookings").insert({ session_id: s.id });
+          if (isStale()) return;
           if (be) { b.disabled = false; alert("تعذر الحجز: " + be.message); }
-          else loadLiveSessions(admin);
+          else loadLiveSessions(admin, generation, userId);
         });
         b.disabled = !!full;
         item.appendChild(b);
@@ -3637,9 +3648,11 @@
       if (booked.has(group.id)) {
         item.appendChild(mk("p", "", group.published ? "أنت مسجل في المجموعة ✓" : "حجزك محفوظ، لكن المجموعة أُغلقت للحجوزات الجديدة."));
         item.appendChild(admBtn("إلغاء الحجز", "del", async function () {
+          if (isStale()) return;
           const { error: cancelError } = await client.from("course_group_bookings").delete().eq("group_id", group.id);
+          if (isStale()) return;
           if (cancelError) alert("تعذر إلغاء الحجز: " + cancelError.message);
-          else loadStudentCourseGroups(admin);
+          else loadStudentCourseGroups(admin, generation, userId);
         }));
       } else if (!group.published) {
         item.appendChild(mk("p", "exam-muted", "المجموعة مغلقة."));
@@ -3647,12 +3660,14 @@
         item.appendChild(mk("p", "adm-tag warn", "اكتمل العدد"));
       } else {
         item.appendChild(admBtn("احجز مقعدك", "", async function () {
+          if (isStale()) return;
           const { error: bookError } = await client.rpc("book_course_group", { p_group_id: group.id });
+          if (isStale()) return;
           if (bookError) {
             const reason = String(bookError.message || "");
             alert(reason.includes("group_full") ? "اكتمل العدد في هذه المجموعة." : "تعذر الحجز. تأكد أن الكورس متاح لحسابك ثم حاول مرة أخرى.");
           }
-          loadStudentCourseGroups(admin);
+          loadStudentCourseGroups(admin, generation, userId);
         }));
       }
       body.appendChild(item);
