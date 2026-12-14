@@ -1117,3 +1117,55 @@ footer{
   #app .ctabs{overflow-x:auto;scrollbar-width:thin}
   #app .ctab{flex:0 0 auto}
 }
+
+
+/* Englirise visual refresh — lesson and quiz reading experience (presentation only). */
+.quiz,
+.exam-question,
+.exam-question-admin-card {
+  border: 1px solid var(--edge, #16324A);
+  border-radius: 16px;
+  background: linear-gradient(160deg, rgba(18,200,220,.055), transparent 58%), var(--panel, #0A1622);
+  box-shadow: 0 10px 28px rgba(0,0,0,.12);
+}
+.quiz { padding: clamp(14px, 2.5vw, 24px); margin: 14px 0; }
+.exam-question { padding: clamp(14px, 2.2vw, 22px); margin: 12px 0; }
+.exam-question legend,
+.quiz legend { max-width: 100%; padding: 0 8px; font-weight: 800; line-height: 1.7; }
+.quiz label,
+.exam-question label { border-radius: 12px; transition: background .18s ease, border-color .18s ease; }
+.quiz label:has(input[type="radio"]),
+.exam-question label:has(input[type="radio"]) {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 10px 12px; margin: 7px 0;
+  border: 1px solid var(--edge, #16324A);
+  background: rgba(255,255,255,.018);
+}
+.quiz label:has(input[type="radio"]:checked),
+.exam-question label:has(input[type="radio"]:checked) {
+  border-color: var(--cyan, #12C8DC);
+  background: rgba(18,200,220,.09);
+}
+.quiz input[type="radio"],
+.exam-question input[type="radio"] { accent-color: var(--cyan, #12C8DC); margin-top: .4em; flex: 0 0 auto; }
+.quiz input[type="text"], .quiz input[type="number"], .quiz textarea,
+.exam-question input[type="text"], .exam-question textarea {
+  width: 100%; max-width: 100%; min-height: 44px;
+  border: 1px solid var(--edge, #16324A); border-radius: 11px;
+  background: var(--bg, #050C14); color: var(--ink, #F2F7FB);
+  padding: 10px 12px; font: inherit;
+}
+.quiz :is(input,textarea,button,select):focus-visible,
+.exam-question :is(input,textarea,button,select):focus-visible {
+  outline: 3px solid rgba(18,200,220,.38); outline-offset: 2px;
+}
+.quiz button, .exam-question button { border-radius: 11px; min-height: 42px; }
+.quiz img, .exam-question img { max-width: 100%; height: auto; border-radius: 12px; }
+:root[data-theme="light"] .quiz,
+:root[data-theme="light"] .exam-question,
+:root[data-theme="light"] .exam-question-admin-card { box-shadow: 0 8px 24px rgba(16,40,60,.07); }
+@media (max-width: 600px) {
+  .quiz, .exam-question { border-radius: 13px; padding: 13px; }
+  .quiz label:has(input[type="radio"]),
+  .exam-question label:has(input[type="radio"]) { padding: 10px; gap: 8px; }
+}
