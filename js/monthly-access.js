@@ -69,7 +69,7 @@
     if (COURSE_PROMISE) return COURSE_PROMISE;
     var sb = client();
     if (!sb) return null;
-    COURSE_PROMISE = sb.from("courses").select("id,title,grade").eq("grade", "grade12").eq("published", true).order("position").limit(1).maybeSingle()
+    COURSE_PROMISE = sb.from("courses").select("id,title,grade,monthly_access_enabled").eq("grade", "grade12").eq("published", true).order("position").limit(1).maybeSingle()
       .then(function (r) { COURSE = (!r.error && r.data) ? r.data : null; return COURSE; })
       .catch(function () { return null; })
       .finally(function () { COURSE_PROMISE = null; });
@@ -81,7 +81,7 @@
     var active = !!r.is_active && new Date(r.expires_at).getTime() > Date.now();
     return { kind: active ? "active" : "expired", row: r, label: active ? "اشتراك نشط" : "انتهى الاشتراك" };
   }
-  function buildMonthCard(month, status, lessons, doneIds) {
+  function buildMonthCard(month, status, lessons, doneIds, monthlyEnabled) {
     var unitLessons = (lessons || []).filter(function (l) { return month.units.indexOf(Number(l.unit)) >= 0; });
     var done = unitLessons.filter(function (l) { return doneIds.has(l.id); }).length;
     var total = unitLessons.length;
@@ -92,7 +92,7 @@
     var badge = el("span", "eg-month-state " + status.kind, status.label);
     card.appendChild(badge);
     var meta = el("div", "eg-month-meta");
-    meta.appendChild(el("div", "", total + " درس"));
+    meta.appendChild(el("div", "", total ? total + " درس" : (monthlyEnabled && status.kind !== "active" ? "الدروس تفتح بعد الاشتراك" : "لا توجد دروس منشورة بعد")));
     if (status.row) {
       meta.appendChild(el("div", "", "ينتهي الاشتراك: " + dateLabel(status.row.expires_at)));
     } else {
@@ -143,9 +143,9 @@
     head.appendChild(titles);
     wrap.appendChild(head);
     var grid = el("div", "eg-monthly-grid");
-    MONTHS.forEach(function (m) { grid.appendChild(buildMonthCard(m, statusFor(access.data, m.no), lessons.data || [], doneIds)); });
+    MONTHS.forEach(function (m) { grid.appendChild(buildMonthCard(m, statusFor(access.data, m.no), lessons.data || [], doneIds, !!course.monthly_access_enabled)); });
     wrap.appendChild(grid);
-    var note = el("p", "eg-monthly-note", "مرحلة الإعداد: نظام الشهور لا يغيّر وصولك الحالي للدروس لحد ما يتم تجهيز وتفعيل الصلاحيات بأمان.");
+    var note = el("p", "eg-monthly-note", course.monthly_access_enabled ? "نظام الشهور مفعّل: كل وحدة تفتح حسب الاشتراك النشط الخاص بها." : "مرحلة الإعداد: وصولك الحالي للدروس مستمر، ولن يتغير حتى يكتمل تجهيز اشتراكات الشهر الأول للطلاب.");
     wrap.appendChild(note);
     pairGrid.parentNode.insertBefore(wrap, pairGrid);
   }
@@ -196,7 +196,34 @@
     section.id = "eg-monthly-admin";
     section.setAttribute("aria-labelledby", "eg-monthly-admin-title");
     section.appendChild(el("h5", "", "إدارة الاشتراك الشهري"));
-    section.appendChild(el("p", "", "فعّل شهرًا لطالب واحد لمدة 30 يومًا افتراضيًا. التفعيل هنا لا يغيّر نظام فتح الدروس الحالي؛ تفعيل القفل الشهري هيكون بعد تجهيز انتقال الطلاب."));
+    section.appendChild(el("p", "", "فعّل شهرًا لطالب واحد لمدة 30 يومًا افتراضيًا. تشغيل القفل الشهري لا يتم إلا بعد تفعيل الشهر الأول لكل الطلاب المعتمدين، حتى لا يُقفل المحتوى على طالب حالي."));
+    var toggleMessage = el("p", "eg-monthly-msg", course.monthly_access_enabled ? "قفل الشهور مفعّل حاليًا." : "قفل الشهور متوقف حاليًا؛ وصول الطلاب للدروس لم يتغير.");
+    section.appendChild(toggleMessage);
+    var toggle = el("button", "", course.monthly_access_enabled ? "إيقاف قفل الشهور" : "تشغيل قفل الشهور");
+    toggle.type = "button";
+    toggle.style.marginBottom = "10px";
+    toggle.addEventListener("click", async function () {
+      var next = !course.monthly_access_enabled;
+      var prompt = next
+        ? "هيتم تشغيل قفل الشهور، ولازم كل طالب معتمد يكون عنده اشتراك نشط في الشهر الأول. الوحدات 3–6 هتفضل مقفولة لحد تفعيل شهورها. متأكد؟"
+        : "هيتم إيقاف قفل الشهور وإرجاع وصول الطلاب الحالي للدروس. متأكد؟";
+      if (!window.confirm(prompt)) return;
+      toggle.disabled = true;
+      toggleMessage.textContent = "جارٍ تحديث إعداد الاشتراك...";
+      var changed = await sb.rpc("admin_set_monthly_access_enabled", { p_course_id: course.id, p_enabled: next });
+      toggle.disabled = false;
+      if (changed.error) {
+        var err = String(changed.error.message || "تعذر التحديث");
+        toggleMessage.textContent = err.indexOf("month_1_required_for_all_approved_students") >= 0
+          ? "قبل التشغيل، فعّل الشهر الأول لكل طالب معتمد في تالتة ثانوي."
+          : "تعذر تحديث النظام: " + err;
+        return;
+      }
+      course.monthly_access_enabled = next;
+      toggle.textContent = next ? "إيقاف قفل الشهور" : "تشغيل قفل الشهور";
+      toggleMessage.textContent = next ? "تم تشغيل قفل الشهور. الوحدات تفتح حسب اشتراك كل طالب." : "تم إيقاف قفل الشهور؛ الوصول الحالي للدروس رجع كما كان.";
+    });
+    section.appendChild(toggle);
     if (profiles.error) {
       section.appendChild(el("p", "eg-monthly-msg", "تعذر تحميل قائمة الطلاب: " + profiles.error.message));
     } else {
