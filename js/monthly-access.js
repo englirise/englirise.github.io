@@ -11,7 +11,7 @@
     { no: 2, title: "الشهر الثاني", units: [3, 4] },
     { no: 3, title: "الشهر الثالث", units: [5, 6] }
   ];
-  var COURSE = null, COURSE_PROMISE = null, renderToken = 0, observer = null, adminStarted = false;
+  var COURSE = null, COURSE_PROMISE = null, renderToken = 0, observer = null, adminStarted = false, studentRendering = false, scanRetries = 0, scanTimer = null;
 
   function client() { return window.__sb || null; }
   function el(tag, cls, value) {
@@ -673,9 +673,13 @@
 
   function scan() {
     var grade = new URLSearchParams(location.search).get("grade");
-    if (grade !== "grade12") return;
+    if (grade && grade !== "grade12") return;
     var grid = document.querySelector("#app .pair-cards, #app .cu-wrap");
-    if (grid && !grid.parentNode.querySelector(":scope > .eg-monthly-wrap")) renderStudent(grid);
+    var existing = grid && grid.parentNode && grid.parentNode.querySelector(":scope > .eg-monthly-wrap");
+    if (grid && !existing && !studentRendering && client()) {
+      studentRendering = true;
+      renderStudent(grid).catch(function () {}).finally(function () { studentRendering = false; });
+    }
     mountAdmin();
   }
   function start() {
@@ -683,11 +687,21 @@
     scan();
     if (typeof MutationObserver !== "undefined" && !observer) {
       observer = new MutationObserver(function () { scan(); });
-      var app = document.getElementById("app");
-      if (app) observer.observe(app, { childList: true, subtree: true });
+      observer.observe(document.documentElement, { childList: true, subtree: true });
     }
     window.addEventListener("hashchange", scan);
+    window.addEventListener("load", scan, { once: true });
     if (window.EnglirisePerm && window.EnglirisePerm.load) window.EnglirisePerm.load().then(scan).catch(function () {});
+    if (!scanTimer) {
+      scanTimer = window.setInterval(function () {
+        scan();
+        scanRetries += 1;
+        if (document.querySelector("#app .eg-monthly-wrap") || scanRetries >= 20) {
+          window.clearInterval(scanTimer);
+          scanTimer = null;
+        }
+      }, 1000);
+    }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, { once: true });
   else start();
