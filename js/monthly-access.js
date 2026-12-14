@@ -261,6 +261,14 @@
     // The page/course is already scoped to Grade 12. Do not make the student-card
     // rendering depend on a second profiles lookup: older/test profiles may use
     // a different grade label even though the signed-in student is on this course.
+    var isAdmin = false;
+    if (user) {
+      try {
+        var adminCheck = await sb.from("admins").select("user_id").eq("user_id", user.id).maybeSingle();
+        isAdmin = !!(adminCheck && !adminCheck.error && adminCheck.data);
+      } catch (adminError) {}
+    }
+    if (version !== renderToken) return;
     var course = await courseInfo();
     if (version !== renderToken || !course) return;
     var [access, lessons] = await Promise.all([
@@ -284,16 +292,25 @@
     wrap.setAttribute("aria-label", "اشتراكات الشهور");
     var head = el("div", "eg-monthly-head");
     var titles = el("div");
-    titles.appendChild(el("h2", "", "اشتراكك الشهري"));
-    titles.appendChild(el("p", "eg-monthly-note", "كل شهر بيضم وحدتين. تفعيل الاشتراك يدوي من الإدارة، وتقدمك محفوظ حتى بعد انتهاء الاشتراك."));
+    titles.appendChild(el("h2", "", isAdmin ? "استعراض المحتوى الشهري — حساب المدير" : "اشتراكك الشهري"));
+    titles.appendChild(el("p", "eg-monthly-note", isAdmin
+      ? "حساب المدير مستثنى من القفل الشهري: يمكنك فتح كل الوحدات والدروس والتمارين ومراجعة المحتوى دون إنشاء اشتراك تجريبي."
+      : "كل شهر بيضم وحدتين. تفعيل الاشتراك يدوي من الإدارة، وتقدمك محفوظ حتى بعد انتهاء الاشتراك."));
     head.appendChild(titles);
     wrap.appendChild(head);
     var grid = el("div", "eg-monthly-grid");
-    MONTHS.forEach(function (m) { grid.appendChild(buildMonthCard(m, statusFor(accessRows, m.no), lessonRows, doneIds)); });
+    MONTHS.forEach(function (m) {
+      var monthStatus = isAdmin
+        ? { kind: "admin", row: null, label: "وصول المدير الكامل" }
+        : statusFor(accessRows, m.no);
+      grid.appendChild(buildMonthCard(m, monthStatus, lessonRows, doneIds));
+    });
     wrap.appendChild(grid);
-    var note = el("p", "eg-monthly-note", course.monthly_access_enabled
-      ? "حالة كل شهر هنا توضح صلاحية الاشتراك الشهري. انتهاء الاشتراك لا يحذف تقدمك أو درجاتك أو محاولاتك."
-      : "تنبيه: نظام الاشتراكات الشهرية ما زال في مرحلة التجربة والقفل غير مفعّل. بطاقات الشهور للمتابعة فقط، وحالة (غير مُفعّل) لا تعني منعك من دخول الدروس؛ وصولك الحالي لم يتغير.");
+    var note = el("p", "eg-monthly-note", isAdmin
+      ? "استثناء المدير دائم ولا يعتمد على تفعيل اشتراك طالب. بيانات الطلاب واشتراكاتهم لا تتغير عند دخولك للمحتوى."
+      : (course.monthly_access_enabled
+        ? "حالة كل شهر هنا توضح صلاحية الاشتراك الشهري. انتهاء الاشتراك لا يحذف تقدمك أو درجاتك أو محاولاتك."
+        : "تنبيه: نظام الاشتراكات الشهرية ما زال في مرحلة التجربة والقفل غير مفعّل. بطاقات الشهور للمتابعة فقط، وحالة (غير مُفعّل) لا تعني منعك من دخول الدروس؛ وصولك الحالي لم يتغير."));
     wrap.appendChild(note);
     if (access.error || lessons.error) {
       wrap.appendChild(el("p", "eg-monthly-note", "البطاقات ظاهرة، لكن تعذّر تحميل بعض بيانات الاشتراك أو الدروس الآن. جرّب تحديث الصفحة لاحقًا."));
