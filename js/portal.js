@@ -2096,7 +2096,11 @@
   weeklyCourseSelect.addEventListener("change", updateWeeklyLessonChoices);
 
   async function refreshWeeklyAdmin() {
+    const requestGeneration = profileGeneration, requestUid = activeProfileUid;
+    const isStale = function () { return !isCurrentProfile(requestGeneration, requestUid); };
+    if (isStale()) return;
     const {data:items,error}=await client.from("weekly_lesson_plan").select("id, grade, lesson_id, week_start, position").order("week_start",{ascending:false}).order("position");
+    if (isStale()) return;
     weeklyAdminList.textContent="";
     if(error){weeklyAdminList.appendChild(mk("p","exam-muted",t("تعذر تحميل الخطة الأسبوعية. شغّل إعداد قاعدة البيانات أولًا.","Could not load the weekly plan. Apply the database setup first.")));return;}
     const byId={};adminLessons.forEach(function(l){byId[l.id]=l;});
@@ -3602,8 +3606,11 @@
   }
   if (pqAddOption) pqAddOption.addEventListener("click", function () { pqAddOptionField(""); });
   async function refreshPqList() {
-    if (!pqList) return;
+    const requestGeneration = profileGeneration, requestUid = activeProfileUid;
+    const isStale = function () { return !isCurrentProfile(requestGeneration, requestUid); };
+    if (!pqList || isStale()) return;
     const { data } = await client.from("placement_questions").select("id, question, position").order("position");
+    if (isStale()) return;
     pqList.textContent = "";
     if (!data || !data.length) { pqList.appendChild(mk("p", "exam-muted", "مفيش أسئلة لسه.")); return; }
     data.forEach(function (q, i) {
@@ -3788,6 +3795,9 @@
     if (!rows.length) lsList.appendChild(mk("p", "exam-muted", "مفيش حصص لسه."));
   }
   async function openLiveAttendance(session, row) {
+    const requestGeneration = profileGeneration, requestUid = activeProfileUid;
+    const isStale = function () { return !isCurrentProfile(requestGeneration, requestUid); };
+    if (isStale()) return;
     const existing = row.querySelector(".live-attendance-editor");
     if (existing) { existing.remove(); return; }
     const panel = mk("div", "live-attendance-editor");
@@ -3799,6 +3809,7 @@
       client.from("profiles").select("id, full_name").eq("grade", session.grade).order("full_name").limit(500),
       client.from("live_attendance").select("user_id, status").eq("session_id", session.id).limit(1000)
     ]);
+    if (isStale() || !panel.isConnected) return;
     if (studentResult.error || attendanceResult.error) {
       panel.textContent = "تعذر تحميل الحضور: " + ((studentResult.error || attendanceResult.error).message || "خطأ في الصلاحيات");
       return;
@@ -3820,10 +3831,12 @@
       select.value = statuses[student.id] || "";
       line.appendChild(select);
       const save = admBtn("حفظ", "", async function () {
+        if (isStale() || !panel.isConnected) return;
         save.disabled = true;
         let result;
         if (!select.value) result = await client.from("live_attendance").delete().eq("session_id", session.id).eq("user_id", student.id);
         else result = await client.from("live_attendance").upsert({ session_id: session.id, user_id: student.id, status: select.value, updated_at: new Date().toISOString(), recorded_by: teacherDashUserId }, { onConflict: "session_id,user_id" });
+        if (isStale() || !panel.isConnected) return;
         save.disabled = false;
         if (result.error) alert("تعذر حفظ الحضور: " + result.error.message);
         else save.textContent = "تم ✓";
