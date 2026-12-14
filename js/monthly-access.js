@@ -64,6 +64,17 @@
       ".eg-monthly-admin .eg-month-record{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line);font-size:.85rem}",
       ".eg-monthly-admin .eg-month-record button{min-height:34px;padding:5px 10px;background:transparent;color:var(--text);border-color:var(--line);font-size:.8rem}",
       ".eg-monthly-msg{min-height:1.4em;font-size:.84rem;color:var(--muted)}",
+      ".eg-account-admin{margin:14px 0;padding:15px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}",
+      ".eg-account-tools{display:grid;grid-template-columns:2fr 1fr auto;gap:8px;margin:10px 0}",
+      ".eg-account-tools input,.eg-account-tools select{min-width:0;min-height:42px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--text);font:inherit}",
+      ".eg-account-list{display:grid;gap:8px;margin-top:10px}",
+      ".eg-account-card{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px;border:1px solid var(--line);border-radius:11px;background:var(--bg)}",
+      ".eg-account-info{min-width:0;overflow-wrap:anywhere;font-size:.86rem;line-height:1.7}",
+      ".eg-account-info strong{display:block;font-size:.96rem}",
+      ".eg-account-status{display:inline-block;margin-inline-start:6px;padding:2px 7px;border:1px solid var(--line);border-radius:99px;font-size:.74rem}",
+      ".eg-account-card button{min-height:36px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--text);font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}",
+      ".eg-account-card button:disabled{opacity:.55;cursor:wait}",
+      "@media(max-width:620px){.eg-account-tools{grid-template-columns:1fr}.eg-account-card{align-items:flex-start;flex-direction:column}.eg-account-card button{width:100%}}"
       "@media(max-width:720px){.eg-monthly-grid{grid-template-columns:1fr}.eg-monthly-admin .eg-admin-row{grid-template-columns:1fr}.eg-monthly-overview{grid-template-columns:repeat(2,minmax(0,1fr))}}"
     ].join("");
     document.head.appendChild(s);
@@ -260,6 +271,109 @@
       });
     }).catch(function () { list.replaceChildren(el("p", "eg-monthly-msg", "تعذر الاتصال بقاعدة البيانات.")); });
   }
+  async function loadAccountManagement(sb, host) {
+    var section = el("section", "eg-account-admin");
+    section.appendChild(el("h5", "", "إدارة حسابات المنصة"));
+    section.appendChild(el("p", "", "اعرض الحسابات المسجلة في كل الصفوف، وابحث بالاسم أو البريد، وأوقف الدخول أو أعد تفعيله. إيقاف الحساب لا يحذف الدرجات أو نتائج الامتحانات أو تقدم الطالب."));
+    var tools = el("div", "eg-account-tools");
+    var search = el("input");
+    search.type = "search";
+    search.placeholder = "ابحث بالاسم أو البريد الإلكتروني";
+    search.setAttribute("aria-label", "البحث في الحسابات");
+    var grade = el("select");
+    grade.setAttribute("aria-label", "تصفية حسب الصف");
+    [["", "كل الصفوف"], ["grade10", "أولى ثانوي"], ["grade11", "تانية ثانوي"], ["grade12", "تالتة ثانوي"], ["skills", "المهارات"]].forEach(function (x) {
+      grade.appendChild(new Option(x[1], x[0]));
+    });
+    var refresh = el("button", "", "تحديث القائمة");
+    refresh.type = "button";
+    tools.append(search, grade, refresh);
+    section.appendChild(tools);
+    var count = el("p", "eg-monthly-msg", "جارٍ تحميل الحسابات...");
+    count.setAttribute("aria-live", "polite");
+    section.appendChild(count);
+    var list = el("div", "eg-account-list");
+    section.appendChild(list);
+    var rows = [];
+    var loading = false;
+    function draw() {
+      var q = String(search.value || "").trim().toLocaleLowerCase();
+      var g = grade.value;
+      var filtered = rows.filter(function (a) {
+        var hay = ((a.full_name || "") + " " + (a.email || "")).toLocaleLowerCase();
+        return (!g || a.grade === g) && (!q || hay.indexOf(q) >= 0);
+      });
+      count.textContent = "عدد الحسابات المعروضة: " + filtered.length + " من إجمالي " + rows.length;
+      list.replaceChildren();
+      if (!filtered.length) {
+        list.appendChild(el("p", "eg-monthly-msg", rows.length ? "لا توجد نتائج مطابقة للبحث." : "لا توجد حسابات مسجلة."));
+        return;
+      }
+      var grades = { grade10: "أولى ثانوي", grade11: "تانية ثانوي", grade12: "تالتة ثانوي", skills: "المهارات" };
+      filtered.forEach(function (a) {
+        var card = el("article", "eg-account-card");
+        var info = el("div", "eg-account-info");
+        var name = el("strong", "", a.full_name || "بدون اسم");
+        name.appendChild(el("span", "eg-account-status", a.login_blocked ? "الدخول موقوف" : "الدخول متاح"));
+        info.appendChild(name);
+        info.appendChild(el("div", "", (a.email || "بلا بريد") + " — " + (grades[a.grade] || a.grade || "بدون صف")));
+        info.appendChild(el("div", "", (a.approved ? "معتمد" : "بانتظار الموافقة") + " — تاريخ التسجيل: " + dateLabel(a.created_at)));
+        var action = el("button", "", a.login_blocked ? "إعادة تفعيل الدخول" : "إيقاف الحساب");
+        action.type = "button";
+        action.addEventListener("click", async function () {
+          var block = !a.login_blocked;
+          var prompt = block
+            ? "تأكيد إيقاف حساب " + (a.full_name || "") + "؟\nلن يستطيع تسجيل الدخول، وستُحفظ كل نتائجه ودرجاته وتقدمه."
+            : "تأكيد إعادة تفعيل حساب " + (a.full_name || "") + "؟\nسيتمكن من تسجيل الدخول مرة أخرى.";
+          if (!window.confirm(prompt)) return;
+          action.disabled = true;
+          count.textContent = block ? "جارٍ إيقاف الحساب..." : "جارٍ إعادة تفعيل الحساب...";
+          try {
+            var changed = await sb.rpc("admin_set_account_blocked", { p_user_id: a.user_id, p_blocked: block });
+            if (changed.error) {
+              count.textContent = "تعذر تعديل الحساب: " + changed.error.message;
+              action.disabled = false;
+              return;
+            }
+            await load();
+          } catch (e) {
+            count.textContent = "تعذر الاتصال. حدّث القائمة للتأكد من حالة الحساب.";
+            action.disabled = false;
+          }
+        });
+        card.append(info, action);
+        list.appendChild(card);
+      });
+    }
+    async function load() {
+      if (loading) return;
+      loading = true;
+      refresh.disabled = true;
+      count.textContent = "جارٍ تحميل الحسابات...";
+      try {
+        var result = await sb.rpc("admin_list_accounts", { p_grade: null });
+        if (result.error) {
+          rows = [];
+          list.replaceChildren(el("p", "eg-monthly-msg", "تعذر تحميل الحسابات: " + result.error.message));
+          count.textContent = "فشل تحميل القائمة.";
+          return;
+        }
+        rows = result.data || [];
+        draw();
+      } catch (e) {
+        count.textContent = "تعذر الاتصال بقاعدة البيانات.";
+      } finally {
+        loading = false;
+        refresh.disabled = false;
+      }
+    }
+    search.addEventListener("input", draw);
+    grade.addEventListener("change", draw);
+    refresh.addEventListener("click", load);
+    host.appendChild(section);
+    await load();
+  }
+
   async function mountAdmin() {
     var panel = document.getElementById("admin-panel");
     var P = window.EnglirisePerm;
@@ -278,6 +392,9 @@
     section.setAttribute("aria-labelledby", "eg-monthly-admin-title");
     section.appendChild(el("h5", "", "إدارة الاشتراك الشهري"));
     section.appendChild(el("p", "", "الحسابات الموجودة حاليًا للتجربة وليست طلابًا فعليين. استخدمها لاختبار الاشتراك شهرًا بشهر؛ ولا يتغير وصول أي حساب إلا عند تفعيل القفل الشهري بعد اكتمال الاختبار."));
+    var accountHost = el("div");
+    section.appendChild(accountHost);
+    loadAccountManagement(sb, accountHost);
     var overview = el("div", "eg-monthly-overview-wrap");
     section.appendChild(overview);
     if (!profiles.error) {
