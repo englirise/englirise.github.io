@@ -78,7 +78,7 @@
       ".eg-account-audit h6{margin:0 0 8px;font-size:.92rem}",
       ".eg-account-audit-list{display:grid;gap:7px}",
       ".eg-account-audit-item{padding:9px;border:1px solid var(--line);border-radius:9px;font-size:.82rem;line-height:1.6}",
-      ".eg-account-audit-item time{display:block;color:var(--muted);font-size:.75rem}"
+      ".eg-account-audit-item time{display:block;color:var(--muted);font-size:.75rem}",
       "@media(max-width:620px){.eg-account-tools{grid-template-columns:1fr}.eg-account-card{align-items:flex-start;flex-direction:column}.eg-account-card button{width:100%}}",
       "@media(max-width:720px){.eg-monthly-grid{grid-template-columns:1fr}.eg-monthly-admin .eg-admin-row{grid-template-columns:1fr}.eg-monthly-overview{grid-template-columns:repeat(2,minmax(0,1fr))}}"
     ].join("");
