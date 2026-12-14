@@ -134,7 +134,9 @@
       var v = String(nameIn.value || "").trim();
       if (v.length < 3) return say("اكتب اسمك بالكامل (3 حروف على الأقل).");
       nameBtn.disabled = true;
-      var r = await client.from("profiles").update({ full_name: v }).eq("id", user.id);
+      var r;
+      try { r = await client.from("profiles").update({ full_name: v }).eq("id", user.id); }
+      catch (e) { nameBtn.disabled = false; return say("تعذر الاتصال. الاسم ما اتحفظش؛ جرّب تاني."); }
       nameBtn.disabled = false;
       if (r.error) return say("ماحفظش الاسم: " + r.error.message);
       client.auth.updateUser({ data: { full_name: v } }).catch(function () {});
@@ -153,7 +155,9 @@
       if (v === phoneOf(user)) return say("الرقم ده هو رقمك الحالي.", true);
       phoneBtn.disabled = true;
       say("بغيّر الرقم...");
-      var r = await client.rpc("change_my_phone", { p_new_phone: v });
+      var r;
+      try { r = await client.rpc("change_my_phone", { p_new_phone: v }); }
+      catch (e) { phoneBtn.disabled = false; return say("تعذر الاتصال. الرقم ما اتغيرش؛ جرّب تاني."); }
       phoneBtn.disabled = false;
       if (r.error) {
         var m = String(r.error.message || "");
@@ -176,7 +180,9 @@
       var v = String(mailIn.value || "").trim().toLowerCase();
       if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(v)) return say("اكتب إيميل صحيح.");
       mailBtn.disabled = true;
-      var r = await client.from("profiles").update({ contact_email: v }).eq("id", user.id);
+      var r;
+      try { r = await client.from("profiles").update({ contact_email: v }).eq("id", user.id); }
+      catch (e) { mailBtn.disabled = false; return say("تعذر الاتصال. الإيميل ما اتحفظش؛ جرّب تاني."); }
       mailBtn.disabled = false;
       if (r.error) return say("ماحفظش الإيميل: " + r.error.message);
       profile.contact_email = v;
@@ -197,9 +203,13 @@
       passBtn.disabled = true;
       say("بتأكد من كلمة المرور الحالية...");
       var email = (user.email || "");
-      var check = await client.auth.signInWithPassword({ email: email, password: cur });
+      var check;
+      try { check = await client.auth.signInWithPassword({ email: email, password: cur }); }
+      catch (e) { passBtn.disabled = false; return say("تعذر الاتصال أثناء التحقق. جرّب تاني."); }
       if (check.error) { passBtn.disabled = false; return say("كلمة المرور الحالية غلط."); }
-      var upd = await client.auth.updateUser({ password: next });
+      var upd;
+      try { upd = await client.auth.updateUser({ password: next }); }
+      catch (e) { passBtn.disabled = false; return say("تعذر الاتصال. كلمة المرور ما اتغيرتش؛ جرّب تاني."); }
       passBtn.disabled = false;
       if (upd.error) {
         var m = String(upd.error.message || "");
