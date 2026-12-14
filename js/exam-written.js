@@ -107,6 +107,8 @@
           });
       })
       .then(function (ctx) {
+        var current = session();
+        if (requestId !== state.requestId || !current || current.uid !== renderUid) return null;
         if (!ctx || !ctx.exams.length) { host.textContent = ""; state.loading = false; state.done = true; return null; }
         var ids = ctx.exams.map(function (e) { return e.id; }).join(",");
         return apiAll("exam_written_questions?select=id,exam_id,position,question,max_mark&exam_id=in.(" + ids + ")&order=position.asc,id.asc", 500)
@@ -225,6 +227,7 @@
   function boot() {
     var s = session();
     if (!s) return;
+    if (lastUid === null) lastUid = s.uid;
     var list = document.getElementById("exam-list");
     if (!list) return;
     render();
