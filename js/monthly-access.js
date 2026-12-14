@@ -281,6 +281,44 @@
     var section = el("section", "eg-account-admin");
     section.appendChild(el("h5", "", "إدارة حسابات المنصة"));
     section.appendChild(el("p", "", "اعرض الحسابات المسجلة في كل الصفوف، وابحث بالاسم أو البريد، وأوقف الدخول أو أعد تفعيله. إيقاف الحساب لا يحذف الدرجات أو نتائج الامتحانات أو تقدم الطالب."));
+    var dashboard = el("div", "eg-account-dashboard");
+    var dashboardTitle = el("h6", "", "ملخص الحسابات");
+    var dashboardStats = el("div", "eg-account-stats");
+    dashboard.append(dashboardTitle, dashboardStats);
+    var exportButton = el("button", "eg-account-export", "تصدير قائمة الحسابات CSV");
+    exportButton.type = "button";
+    exportButton.addEventListener("click", function () {
+      var columns = [
+        ["الاسم", "full_name"], ["البريد الإلكتروني", "email"], ["الصف", "grade"],
+        ["حالة الاعتماد", "approved"], ["حالة الدخول", "login_blocked"], ["تاريخ التسجيل", "created_at"]
+      ];
+      function csvCell(value) {
+        var v = value == null ? "" : String(value);
+        if (/^[=+\\-@\\t\\r]/.test(v)) v = "'" + v;
+        return '"' + v.replace(/"/g, '""') + '"';
+      }
+      var lines = [columns.map(function (c) { return csvCell(c[0]); }).join(",")];
+      rows.forEach(function (a) {
+        lines.push(columns.map(function (c) {
+          var value = a[c[1]];
+          if (c[1] === "approved") value = value ? "معتمد" : "بانتظار الموافقة";
+          if (c[1] === "login_blocked") value = value ? "الدخول موقوف" : "الدخول متاح";
+          if (c[1] === "grade") value = ({grade10:"أولى ثانوي",grade11:"تانية ثانوي",grade12:"تالتة ثانوي",skills:"المهارات"})[value] || value;
+          return csvCell(value);
+        }).join(","));
+      });
+      var blob = new Blob(["\\uFEFF" + lines.join("\\r\\n")], { type: "text/csv;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var link = el("a");
+      link.href = url;
+      link.download = "englirise-accounts-" + new Date().toISOString().slice(0,10) + ".csv";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    });
+    dashboard.appendChild(exportButton);
+    section.appendChild(dashboard);
     var tools = el("div", "eg-account-tools");
     var search = el("input");
     search.type = "search";
@@ -347,6 +385,22 @@
         return (!g || a.grade === g) && (!q || hay.indexOf(q) >= 0);
       });
       count.textContent = "عدد الحسابات المعروضة: " + filtered.length + " من إجمالي " + rows.length;
+      var approvedCount = rows.filter(function (a) { return !!a.approved; }).length;
+      var blockedCount = rows.filter(function (a) { return !!a.login_blocked; }).length;
+      var grade12Count = rows.filter(function (a) { return a.grade === "grade12"; }).length;
+      dashboardStats.replaceChildren();
+      [
+        ["إجمالي الحسابات", rows.length],
+        ["حسابات معتمدة", approvedCount],
+        ["بانتظار الموافقة", rows.length - approvedCount],
+        ["دخول موقوف", blockedCount],
+        ["الصف الثالث الثانوي", grade12Count]
+      ].forEach(function (stat) {
+        var tile = el("div", "eg-account-stat");
+        tile.append(el("strong", "", String(stat[1])), el("span", "", stat[0]));
+        dashboardStats.appendChild(tile);
+      });
+      exportButton.disabled = !rows.length;
       list.replaceChildren();
       if (!filtered.length) {
         list.appendChild(el("p", "eg-monthly-msg", rows.length ? "لا توجد نتائج مطابقة للبحث." : "لا توجد حسابات مسجلة."));
