@@ -4111,12 +4111,17 @@
     loadLiveSessions(admin, generation, user.id);
     loadStudentCourseGroups(admin, generation, user.id);
     loadAdmin(user, admin, perm, generation);
-    if (admin) setupApprovalAdmin();
+    if (admin) setupApprovalAdmin(generation, user.id);
   }
 
   // Item 17: optional admin approval for new signups (default OFF). Enforced in the database.
-  async function setupApprovalAdmin() {
-    if (!adminPanel || document.getElementById("approval-card")) return;
+  let approvalSetupToken = 0;
+  async function setupApprovalAdmin(generation, userId) {
+    const isCurrent = function () { return isCurrentProfile(generation, userId); };
+    if (!adminPanel || !isCurrent()) return;
+    const setupToken = ++approvalSetupToken;
+    const previous = document.getElementById("approval-card");
+    if (previous) previous.remove();
     const card = document.createElement("div");
     card.id = "approval-card"; card.className = "msg";
     card.style.cssText = "margin:12px 0;padding:14px;border-radius:12px";
@@ -4130,26 +4135,64 @@
     const list = document.createElement("div"); list.id = "approval-pending";
     card.appendChild(h); card.appendChild(lab); card.appendChild(note); card.appendChild(list);
     adminPanel.insertBefore(card, adminPanel.firstChild);
+    const isSetupCurrent = function () {
+      return isCurrent() && setupToken === approvalSetupToken && card.isConnected;
+    };
     const cur = await client.from("app_settings").select("value").eq("key", "require_approval").maybeSingle();
-    cb.checked = !!(cur.data && (cur.data.value === true || cur.data.value === "true"));
+    if (!isSetupCurrent()) return;
+    if (cur.error) {
+      note.textContent = "تعذر تحميل إعداد الموافقة: " + cur.error.message;
+      cb.disabled = true;
+    } else {
+      cb.checked = !!(cur.data && (cur.data.value === true || cur.data.value === "true"));
+    }
     cb.addEventListener("change", async function () {
-      const r = await client.from("app_settings").upsert({ key: "require_approval", value: cb.checked, updated_at: new Date().toISOString() });
-      if (r.error) { cb.checked = !cb.checked; note.textContent = "تعذر الحفظ: " + r.error.message; }
-      else note.textContent = cb.checked ? "اشتغلت: أي حساب جديد هيستنى موافقتك." : "اتقفلت: أي حساب جديد بيدخل على طول.";
+      if (!isSetupCurrent()) return;
+      const desired = cb.checked;
+      cb.disabled = true;
+      const r = await client.from("app_settings").upsert({ key: "require_approval", value: desired, updated_at: new Date().toISOString() });
+      if (!isSetupCurrent()) return;
+      cb.disabled = false;
+      if (r.error) {
+        cb.checked = !desired;
+        note.textContent = "تعذر الحفظ: " + r.error.message;
+      } else {
+        note.textContent = desired ? "اشتغلت: أي حساب جديد هيستنى موافقتك." : "اتقفلت: أي حساب جديد بيدخل على طول.";
+      }
     });
+    let pendingLoadToken = 0;
     async function loadPending() {
+      const token = ++pendingLoadToken;
+      if (!isSetupCurrent()) return;
+      list.textContent = "جارٍ تحميل طلبات الموافقة...";
       const r = await client.from("profiles").select("id, full_name, grade, created_at").eq("approved", false).order("created_at");
+      if (!isSetupCurrent() || token !== pendingLoadToken) return;
       list.textContent = "";
-      if (r.error || !r.data || !r.data.length) return;
+      if (r.error) {
+        list.textContent = "تعذر تحميل طلبات الموافقة: " + r.error.message;
+        return;
+      }
+      if (!r.data || !r.data.length) {
+        list.textContent = "لا توجد حسابات في انتظار الموافقة.";
+        return;
+      }
       const t = document.createElement("p"); t.textContent = "في انتظار الموافقة (" + r.data.length + "):"; list.appendChild(t);
       r.data.forEach(function (row) {
         const line = document.createElement("div"); line.style.cssText = "display:flex;gap:8px;align-items:center;margin:4px 0";
         const nm = document.createElement("span"); nm.textContent = (row.full_name || "بدون اسم") + " . " + (row.grade || "");
         const b = document.createElement("button"); b.type = "button"; b.className = "ctab"; b.textContent = "قبول";
         b.addEventListener("click", async function () {
+          if (!isSetupCurrent()) return;
           b.disabled = true;
           const u = await client.from("profiles").update({ approved: true }).eq("id", row.id);
-          if (u.error) { b.disabled = false; note.textContent = "تعذر القبول: " + u.error.message; } else loadPending();
+          if (!isSetupCurrent()) return;
+          if (u.error) {
+            b.disabled = false;
+            note.textContent = "تعذر القبول: " + u.error.message;
+          } else {
+            note.textContent = "تم تفعيل الحساب.";
+            await loadPending();
+          }
         });
         line.appendChild(nm); line.appendChild(b); list.appendChild(line);
       });
