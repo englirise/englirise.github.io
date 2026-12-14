@@ -2067,7 +2067,7 @@ function lsPlayer(series, p){
   if (LS_IO) { li.__lsFill = fill; LS_IO.observe(li); } else { fill(); }
   return li;
 }
-/* ---- الاستماع البريطاني: ٢٨ مقطع بأكسنت بريطاني، A1 (١٢) وA2 (١٢) وB1 (٤).
+/* ---- الاستماع البريطاني: ٣٦ مقطع بأكسنت بريطاني، A1 (١٢) وA2 (١٢) وB1 (١٢).
    المقاطع بتشتغل جوه المنصة زي الاستماع الأمريكي بالظبط: الملف في مخزن الدروس تحت
    listening/uk/، والرابط بيتوقّع لحظة التشغيل. مفيش أوراق عمل مستضافة — الصوت بس. */
 const UK_LISTEN = [
@@ -2098,7 +2098,15 @@ const UK_LISTEN = [
   {lv:'B1',n:1,t:'A phone call from a customer',d:'2:26',u:'b1-01-a-phone-call-from-a-customer'},
   {lv:'B1',n:2,t:'A student discussion',d:'3:04',u:'b1-02-student-discussion'},
   {lv:'B1',n:3,t:'A team meeting about diversity',d:'2:56',u:'b1-03-a-team-meeting-about-diversity'},
-  {lv:'B1',n:4,t:'A weather forecast',d:'2:08',u:'b1-04-a-weather-forecast'}
+  {lv:'B1',n:4,t:'A weather forecast',d:'2:08',u:'b1-04-a-weather-forecast'},
+  {lv:'B1',n:5,t:'An interview about listening skills',d:'3:11',u:'b1-05-an-interview-about-listening-skills'},
+  {lv:'B1',n:6,t:'An introduction to a lecture',d:'3:31',u:'b1-06-an-introduction-to-a-lecture'},
+  {lv:'B1',n:7,t:'Arriving late to class',d:'2:24',u:'b1-07-arriving-late-to-class'},
+  {lv:'B1',n:8,t:'At the chemist',d:'1:38',u:'b1-08-at-the-chemist'},
+  {lv:'B1',n:9,t:'Chatting about a series',d:'3:01',u:'b1-09-chatting-about-a-series'},
+  {lv:'B1',n:10,t:'Making a decision',d:'3:29',u:'b1-10-making-a-decision'},
+  {lv:'B1',n:11,t:'Meeting an old friend',d:'2:25',u:'b1-11-meeting-an-old-friend'},
+  {lv:'B1',n:12,t:'Work-life balance',d:'2:59',u:'b1-12-work-life-balance'}
 ];
 function lsPlayUk(file, au, btn){
   if (au.dataset.ready) { au.play(); return; }
@@ -2113,7 +2121,7 @@ function lsPlayUk(file, au, btn){
     au.play().catch(function () {});
   }).catch(function () { btn.disabled = false; btn.textContent = was; });
 }
-/* التمانية وعشرين مقطع بقوا مرفوعين فعلاً في lesson-files/listening/uk/،
+/* الستة وتلاتين مقطع بقوا مرفوعين فعلاً في lesson-files/listening/uk/،
    فمفيش شارة «صوت تجريبي» في أي درس. */
 const UK_AUDIO_READY = true;
 /* ---- دروس بريتانية تفاعلية (نموذجين للمعاينة): أسئلة أوراق عمل British Council
@@ -2330,6 +2338,110 @@ const UK_LESSONS = {
         ['thunderstorms', 'Rainy weather'], ['showers', 'Rainy weather'],
         ['drizzle', 'Rainy weather'], ['wet weather', 'Rainy weather'],
         ['bright', 'Sunny weather'], ['a heatwave', 'Sunny weather'], ['dry', 'Sunny weather']
+      ] }
+    ]
+  },
+  'b1-05-an-interview-about-listening-skills': {
+    level: 'B1',
+    credit: 'المصدر: British Council LearnEnglish — B1 listening.',
+    prep: null,
+    after: [
+      { kind: 'mcq', hint: 'اختار الإجابة الصح.', items: [
+        ["What does the presenter say about speaking German?", "She finds listening harder than speaking.", ["She finds speaking the hardest part.", "She has never learned German."]],
+        ["What does Gabriella say about listening in an exam?", "You usually get only one or two chances to hear the dialogue.", ["You can ask the examiner to repeat things.", "Listening is easier than speaking in exams."]],
+        ["What is the first strategy she mentions?", "Pretending to understand and ending the conversation quickly.", ["Asking the person to speak more slowly.", "Writing down every word the person says."]],
+        ["What does she advise in an important conversation, like at a bank?", "Start summarising what they said and turn it into a small question.", ["Repeat the same question until they answer.", "Say nothing until the person finishes."]]
+      ] }
+    ]
+  },
+  'b1-06-an-introduction-to-a-lecture': {
+    level: 'B1',
+    credit: 'المصدر: British Council LearnEnglish — B1 listening.',
+    prep: null,
+    after: [
+      { kind: 'mcq', hint: 'اختار الإجابة الصح.', items: [
+        ["What is the new course about?", "Positive psychology", ["How to treat mental illness", "The history of universities"]],
+        ["According to Csikszentmihalyi, what makes us happy or sad?", "How we see the things that happen to us.", ["The things we own.", "The events themselves."]],
+        ["What is a state of flow?", "Being completely focused on what you are doing.", ["Working for days without a rest.", "Being carried away by a river."]],
+        ["What gave Csikszentmihalyi the idea for the theory?", "Watching how artists worked in a studio.", ["Interviewing happy students.", "Reading books about psychology."]]
+      ] }
+    ]
+  },
+  'b1-07-arriving-late-to-class': {
+    level: 'B1',
+    credit: 'المصدر: British Council LearnEnglish — B1 listening.',
+    prep: null,
+    after: [
+      { kind: 'mcq', hint: 'اختار الإجابة الصح.', items: [
+        ["When will the class get their mid-term tests back?", "Next Tuesday", ["Next Thursday", "In five minutes"]],
+        ["What page is the class on?", "Page 34", ["Page 43", "Page 14"]],
+        ["What does SEO mean?", "Search engine optimisation", ["Software engineering operations", "Search engine organisation"]],
+        ["Why does the first student leave?", "He is in the wrong class.", ["The lecture has finished.", "The teacher asks him to leave."]]
+      ] }
+    ]
+  },
+  'b1-08-at-the-chemist': {
+    level: 'B1',
+    credit: 'المصدر: British Council LearnEnglish — B1 listening.',
+    prep: null,
+    after: [
+      { kind: 'mcq', hint: 'اختار الإجابة الصح.', items: [
+        ["What is the customer's problem?", "He has a sore throat and a cough.", ["He has a headache and a fever.", "He has a bad back."]],
+        ["Why does he choose the lozenges?", "They are cheaper than the syrup.", ["The syrup is out of stock.", "The chemist says the syrup is bad for him."]],
+        ["How often should he take them?", "One every four to six hours, before meals", ["Two every four hours, after meals", "One every two hours"]],
+        ["Why can't he buy antibiotics?", "He needs a prescription for them.", ["They are too expensive.", "The chemist has none left."]]
+      ] }
+    ]
+  },
+  'b1-09-chatting-about-a-series': {
+    level: 'B1',
+    credit: 'المصدر: British Council LearnEnglish — B1 listening.',
+    prep: null,
+    after: [
+      { kind: 'mcq', hint: 'اختار الإجابة الصح.', items: [
+        ["What did the woman think of the final episode?", "It was the best episode.", ["It was boring.", "She missed it."]],
+        ["What didn't she like about this series?", "It was more predictable than the earlier ones.", ["The special effects were bad.", "It was too long."]],
+        ["How many episodes did this series have?", "Seven", ["Ten", "Twelve"]],
+        ["Who is her favourite character now?", "Cersei", ["Tyrion", "Jaime"]]
+      ] }
+    ]
+  },
+  'b1-10-making-a-decision': {
+    level: 'B1',
+    credit: 'المصدر: British Council LearnEnglish — B1 listening.',
+    prep: null,
+    after: [
+      { kind: 'mcq', hint: 'اختار الإجابة الصح.', items: [
+        ["What is the meeting about?", "Defining the timeline for a new project", ["Choosing a new project leader", "Planning a team holiday"]],
+        ["What does David want?", "A clear plan for the whole project before phase one starts.", ["To start phase one immediately.", "To cancel the project."]],
+        ["What does Jani mean by an agile approach?", "Start quickly and adapt as you go along.", ["Plan everything before starting.", "Work faster with fewer people."]],
+        ["What do the others decide?", "They follow Jani's approach.", ["They vote for David's plan.", "They postpone the decision."]]
+      ] }
+    ]
+  },
+  'b1-11-meeting-an-old-friend': {
+    level: 'B1',
+    credit: 'المصدر: British Council LearnEnglish — B1 listening.',
+    prep: null,
+    after: [
+      { kind: 'mcq', hint: 'اختار الإجابة الصح.', items: [
+        ["How long has it been since they last met?", "At least fifteen years", ["Five years", "Ten years"]],
+        ["Why did Selina leave London?", "The job wasn't what she hoped and rent was very expensive.", ["She found a better job at home.", "She didn't like the weather."]],
+        ["Where does she live now?", "With her parents", ["In her own flat in London", "With a friend"]],
+        ["What is Patrick's news?", "He has been married for ten years and has two children.", ["He has just moved to London.", "He has a new job."]]
+      ] }
+    ]
+  },
+  'b1-12-work-life-balance': {
+    level: 'B1',
+    credit: 'المصدر: British Council LearnEnglish — B1 listening.',
+    prep: null,
+    after: [
+      { kind: 'mcq', hint: 'اختار الإجابة الصح.', items: [
+        ["What is Chris Svensson's book about?", "Work-life balance", ["How to start a business", "Working from home"]],
+        ["In traditional workplaces, what was normal?", "Work and private life were clearly separated.", ["People worked every weekend.", "People never worked overtime."]],
+        ["What has changed, according to Chris?", "People can now read and answer work emails on their phones.", ["People work fewer hours.", "People stopped working overtime."]],
+        ["What advantage does he mention?", "People can work flexibly and catch up on work later.", ["People earn more money.", "People take longer holidays."]]
       ] }
     ]
   },
@@ -2722,6 +2834,14 @@ const UK_SCRIPTS = {
   "b1-02-student-discussion": ["Teacher: So you've got a few minutes to discuss with your partner.", "Student 1: So, as far as I know, the main similarity between Mars and Earth is that they can both support human life.", "Student 2: Yeah, but do we know that's actually true? I mean, Mars is much colder than Earth, isn't it? It says here it's about minus 55 degrees most of the time, whereas on Earth only places like Antarctica get that cold.", "Student 1: True. Well then, I suppose you could say both planets are a similar distance from the Sun?", "Student 2: No way! Mars is much further away! It says here it's about 228 million kilometres, while Earth is about 150 million.", "Student 1: Yes, but in space that's not that far. Jupiter is, like, almost 780 million kilometres. That's why we use astronomical units when we talk about distances in space. Earth is 1 astronomical unit from the Sun and Mars is 1.3. The difference doesn't sound so big when you look at it that way.", "Student 2: I see what you mean. Jupiter is 5.2 astronomical units so I guess you're right. What other similarities are there between the two planets?", "Student 1: Let's see … not the colour, obviously!", "Student 2: Yeah! Earth is called the blue planet and Mars is called the red planet for pretty obvious reasons!", "Student 1: Their sizes are pretty different. Mars is about half the size of Earth.", "Student 2: What about this? It looks like the days on both planets are almost the same length. Earth's day is 24 hours but Mars's is about half an hour longer.", "Student 1: You're right. OK, any other things they both share?", "Student 2: I suppose you could say they have water in common.", "Student 1: Could you? How?", "Student 2: Well, Earth is 70 per cent water and Mars probably had huge oceans in the past. It's just that most of the water there now is probably frozen.", "Student 1: Ah, I see. I don't think we can say the air is the same, though. Most of Earth's air is nitrogen and oxygen, but Mars …?", "Student 2: Mars doesn't really have air, not compared with Earth. It's got about one per cent as much air as Earth.", "Student 1: Right, and it's mostly carbon dioxide.", "Student 2: Gravity is another difference. I didn't know this, but Mars has higher gravity than the Moon. But it's much less than on Earth, of course.", "Student 1: Oh, yes. It says Mars has about 38 per cent of Earth's gravity.", "Teacher: OK, let's see what you've found …"],
   "b1-03-a-team-meeting-about-diversity": ["Nina: As you know, our team has grown a lot in the past year and we feel we need to address the diversity in the team.", "Brenda: How do you mean, 'address the diversity'?", "Nina: Well, we all know that diversity in teams is a good thing, but it can also be a challenge for some people to respect and value people's differences. We've got a really diverse team here – people of different nationalities, backgrounds, religions, ages … and sometimes I don't feel we make the most of this.", "Stefano: Yes, and even if it isn't specifically challenging, many people are simply unaware of the isolation that some team members may feel because they are different.", "Brenda: So, what does this mean? What are we going to do?", "Nina: Well, we need to create a workplace charter. You know, one that promotes equality, diversity and inclusion.", "Brenda: That sounds like a good idea. But will people just see it as something the management team has created? Maybe they won't even pay attention to it.", "Nina: I know. That's why we're going to involve everyone in creating it.", "Stefano: That's a good idea. We could run some workshops and get ideas from the employees about how we can create a more inclusive workplace.", "Nina: Exactly. I was thinking that before that we could run some team-building sessions so they can experience the value of diversity for themselves.", "Brenda: Yes, I like that. Many people see diversity as something negative, often because there are different opinions or ways of doing things.", "Nina: Yes, I know, but if there's no diversity, then the risk is that we all work in the same way, think the same and see the world the same. This makes it hard to be creative and to innovate.", "Stefano: I completely agree, Nina. OK. So, what do you want us to do?", "Nina: Stefano, can you look for a successful trainer who specialises in running workshops and team-building sessions on diversity and inclusion?", "Stefano: Sure. I'll be happy to.", "Nina: And Brenda, can you find a fun venue? Somewhere that is quite diverse itself. Something that's not the usual seminar-style environment?", "Brenda: Sure. That'll be fun.", "Nina: And I'm going to do some further research into how other organisations are benefiting from their diversity. I can share this with the whole team."],
   "b1-04-a-weather-forecast": ["Hello and good morning! Well, we're off to a good start in the south this week, as most of the rain from the weekend has disappeared – just a few patches of cloud and maybe some showers here on the east coast. They'll all clear up by lunchtime, though. Over the next day or so, London and the area around Kent can expect a couple of isolated showers, but mostly dry through until Thursday.", "It's not such good news for the north-west this week, I'm afraid: more wet weather, and not a lot of sunshine. Some of today's showers will be heavy – and even thundery in Manchester and across the Pennines. Leeds will escape the thunderstorms, with drizzle and light rain only throughout the rest of the day and tonight.", "Elsewhere it becomes dry today, but with some foggy patches towards Wales. In England, tomorrow morning will see a dry, bright start in most places, with high temperatures throughout the week. We might see one or two thunderstorms appearing as the week goes on, with temperatures everywhere at 29 to 30 degrees.", "By the weekend, unfortunately, the dry weather will make way for mostly cloudy skies and rain. The rain will move from Scotland, down towards the north and reach the south coast by Saturday afternoon. Temperatures, at least, will stay mostly warm at around 21 degrees for the weekend. It might feel like a nice change from the high twenties and early thirties we'll see in the week. That's all from me until tomorrow. Enjoy the mini-heatwave while you can!"],
+  "b1-05-an-interview-about-listening-skills": ["Presenter: So, today's expert teacher is Gabriella, a university English teacher from Leeds. Gabriella, hi and thanks for joining us today.", "Gabriella: Thanks for having me!", "Presenter: So, I have to confess today's topic is something I am really bad at: listening. Most people say speaking is the most stressful part of learning a new language but, for me, with my B1 German, speaking isn't so bad. At least I'm in control of it. But listening … woah … people speak so fast and it's like my brain just shuts down. Am I just really strange and bad at listening? Tell me, honestly, I can take it.", "Gabriella: No, you're not strange. In fact, it's really common. You know, in exams most people do pretty well in speaking compared with listening. Of course, exams are a different situation from real life because in an exam you can't ask for something to be repeated or explained. You usually have just one or maybe two opportunities to listen to the dialogue and then it's gone.", "Presenter: Right, but in real life I feel stupid always saying, 'Sorry, can you repeat that, please?', especially if I still don't understand even when they repeat it. And people out there listening, I hope you don't do this – quite often the person just repeats what they said equally as fast and I'm still lost!", "Gabriella: They do, don't they? In real life, you've got two strategies. One is to pretend to understand and get out of the conversation as fast as you can.", "Presenter: Yep, sounds familiar!", "Gabriella: But, obviously that's not going to help if it's a conversation with high stakes. It might have important consequences. I mean, if you're just chatting with a stranger at the bus stop, it doesn't matter. But imagine you're at a government office or a bank, trying to find out what paperwork you need to get your ID or open a bank account. What can you do then?", "Presenter: I hope you've got the answer, Gabriella, because I'm coming out in a cold sweat just thinking about either of those situations!", "Gabriella: The other strategy is to summarise what they said.", "Presenter: But how can you do that if you didn't understand what they said?", "Gabriella: Ah, well, you only start the summary, so you might say, in German in your case, 'OK, so the first thing I have to do is …?' and make it a question. Or, for example, 'And which office is that again?' Break it down into smaller questions and the other person will naturally start answering them. That way you're controlling the conversation a bit more.", "Presenter: I get you ..."],
+  "b1-06-an-introduction-to-a-lecture": ["Good afternoon, everyone. Welcome to the first lecture of our new course in Positive Psychology. While some people may associate psychology with looking at what's wrong with us, and at what problems we have, there is much more to psychology than that. Positive psychology, for example, looks at how to help people become happier.", "This lecture begins with a question: what makes a happy life?", "Now, I'm going to give you one possible answer. A happy life is a life in which you are completely absorbed in what you do. Now, how does this compare with what you and your partner said?", "This answer comes from the work of Mihaly Csikszentmihalyi and the theory of flow. Csikszentmihalyi is a psychologist who has spent much of his professional life on the study of what makes people happy and how we can find happiness.", "Csikszentmihalyi suggests the theory that happiness is not caused by external events or things that happen to us. Our perception of these things and how we see these events either makes us happy or sad. In other words, if we want happiness, we have to actively look for it. However, this does not mean that we should always look for happiness! Csikszentmihalyi believed that our happiest moments happen when we are in a state of flow.", "The theory of flow can be summarised like this: when we are totally involved in, or focused on, what we are doing, we are in a state of flow.", "Csikszentmihalyi got the inspiration for this theory when he noticed how artists worked in a studio. They completely lost track of time, they didn't notice they were hungry or tired, and they could work for hours, even days, without stopping. Anyone I have spoken to who has experienced this state of concentration has said it's difficult to explain. The best way to explain it is that it is like being in a river and the flow of the water carries you away.", "For the rest of this lecture, I will explore this theory of flow in more detail. First we will look at Csikszentmihalyi's life, and how it influenced his ideas. Then we will look at the conditions that go with a state of flow. What creates flow, exactly? Finally, we will look at activities that can help us achieve flow in our everyday lives. Will this course make you happy for life? Well, maybe. Maybe.", "Right, let's get started. If you look at the next slide …"],
+  "b1-07-arriving-late-to-class": ["Student 1: Sorry. Sorry, excuse me. I'm just … just coming to sit over here. Phew. Hey. How's it going? So, what have I missed?", "Student 2: Nothing. He just started around five minutes ago.", "Student 1: Did he say anything about the mid-term?", "Student 2: What?", "Student 1: About the mid-term tests. Did he say anything about when he was going to hand them back?", "Student 2: He's almost finished marking them, he said. We get them next Tuesday.", "Student 1: I'm sorry, I didn't catch that. When do we get them?", "Student 2: Tuesday. Next Tuesday.", "Student 1: OK. Got it. Sorry. What page are we meant to be on?", "Student 2: Page 34.", "Student 1: Page … 34. Oh, wait. I don't have my textbook. Can I … share with you? Wow. This is hard stuff.", "Student 2: Mmm.", "Student 1: What does SEO mean?", "Student 2: What?", "Student 1: SEO. This is all about SEO but he hasn't said what it means.", "Student 2: Search engine optimisation. How to appear on internet searches.", "Student 1: Internet searches. Right. Right. OK.", "Student 2: He said what it meant.", "Student 1: What?", "Student 2: He explained it before you got here.", "Student 1: Oh. Right. OK.", "Student 2: Can you be quiet? I'm trying to listen to the lecture.", "Student 1: So am I. Sorry. Sorry, one more question. What does this have to do with the American Revolution?", "Student 2: What?", "Student 1: I don't get it. Why is he talking about search engines in a course on the American Revolution?", "Student 2: What are you talking about? This is a class on software engineering.", "Student 1: You mean, it's not Early American History?", "Student 2: You're in the wrong class.", "Student 1: Oh, wow. Now it all makes sense. I'm so sorry.", "Student 2: It's fine.", "Student 1: Here, I'll just … excuse me. I'm in the wrong class. Excuse me. Thanks. Sorry."],
+  "b1-08-at-the-chemist": ["Chemist: Hello, can I help?", "Customer: Yes, my wife sent me here. I, erm, need something for a sore throat … and I can't stop coughing. It really hurts.", "Chemist: Do you have a headache too?", "Customer: Not really, no.", "Chemist: Well, we have this syrup. And these lozenges.", "Customer: Which is better?", "Chemist: They're both good. The syrup is more expensive.", "Customer: Oh, well … I'll take the lozenges, then. How many do I take?", "Chemist: Just one.", "Customer: Sorry, I'm sorry. Er, how often should I take it?", "Chemist: Just one every four to six hours. Take it before mealtimes. Are you allergic to any medicine?", "Customer: No.", "Chemist: Then you'll be fine with this.", "Customer: Can I get some antibiotics too?", "Chemist: I'm afraid you need a prescription for that.", "Customer: Ah.", "Chemist: You know, you should really see a doctor if that cough continues.", "Customer: Thanks. I know.", "Chemist: Anything else?", "Customer: No, thanks.", "Chemist: That'll be £7.49 then, please."],
+  "b1-09-chatting-about-a-series": ["Man: So, did you see the final episode last night?", "Woman: Of course! As if I would miss that!", "Man: And?", "Woman: It was by far the best episode, definitely.", "Man: Yeah, totally. The dragon at the end and all the special effects in that final scene were amazing.", "Woman: I loved that part! But I still don't think this series was as good as the others.", "Man: Really? But you said you wouldn't want to miss it?", "Woman: I know, but still … it's a lot more predictable than it used to be.", "Man: But that's because the story has been told so well that all the characters are reaching their destiny now.", "Woman: I don't know … before, anyone could die at any time so it was exciting! But, this series, no key characters died and we all knew they wouldn't. When Jaime fell in the water after the dragon attacked him, we knew he would make it somehow. And … oh, surprise, Bronn jumps in and saves him.", "Man: They did kill some characters in this series, though. What was that one's name …?", "Woman: Exactly, see! You can't even remember who died!", "Man: Hmm. The only thing I didn't like about this series was that it was shorter than the others. Seven episodes instead of ten. Maybe they spent all their money on that dragon!", "Woman: Right! I don't understand why they did it, as all the fans would happily watch ten episodes.", "Man: I reckon that now they're not using the story in the books any more, they don't have as many ideas.", "Woman: That would explain why they're not being as brave with the story too. It's more like a Hollywood film than a TV show now.", "Man: So, is Tyrion still your favourite character?", "Woman: You know … surprisingly, I think my favourite might be Cersei.", "Man: What?!", "Woman: She's so interesting! All the awful things she's done and the way she's just aiming for revenge, even though it won't make her happy. She still surprises us because we're expecting her to have a happy ending where she sees her mistakes and becomes a good person. But she never does, no matter what it costs her. She's unpredictable because we just can't believe anyone would be like her.", "Man: I guess. You don't have to like a character for them to be your favourite!"],
+  "b1-10-making-a-decision": ["Jani: Thanks for coming, everyone. So, we're here today to define the timeline for our new project.", "Emiko: Yes, Jani, that's a great idea.", "Carolina: OK. What do you need from us?", "Emiko: Hold on a moment. I think we need to decide between us what to do, to make sure it works for all departments.", "Jani: Yes, exactly, don't worry. We're going to discuss this and make a decision together. Let's first think about the scheduling of each project phase. What do you think, Emiko?", "David: Can I interrupt? I think we should first be clear about the process we'll use to make the decision. How are we going to do it?", "Jani: Ah, yes. Good point. Well, I think the best way is for each of you to give your opinion and then we can discuss and make a decision.", "David: OK. That sounds good.", "Emiko: Yes, that works for me too. I know we're still planning the structure of the later phases of the project, but I think we should begin phase one as soon as possible. We can work out the rest later, as we go along.", "David: I'm sorry, I don't think so. How can we start phase one if we're not fully clear on where the rest of the project will take us? We might make a wrong decision and waste time.", "Jani: I agree with you on that point, David. However, we'll waste too much time if we wait until everything is planned before we actually start working on the project. I think we should take an agile approach.", "David: Agile approach?", "Jani: Well, it means that we start quickly and then adapt as we go along.", "Emiko: That's right.", "Jani: Carolina, you've been very quiet.", "Carolina: Um … I'm sorry. I didn't want to interrupt. I'm listening … and thinking.", "David: Do you agree we should get the plan right first, and then start with phase one?", "Carolina: I'm sorry, David. I don't think I agree with you. It's important to have a good plan. But plans can change, even the good ones – and business changes often. We need to be flexible, and we also need to move quickly.", "Jani: OK. So should we take a vote?", "Emiko: Well, you're the project leader. Let's go with your decision.", "Carolina: Yes, I'll follow your lead, Jani.", "David: Well, I guess that's decided then. We'll follow your agile approach, Jani. Start quickly and keep planning the later stages of the project.", "Jani: Yes, that's right.", "David: I still don't think this is the right decision, but I'm happy to go with the majority. We should add some space into the schedule later for additional work this 'flexibility' will need.", "Jani: Don't worry, David, we will. OK, so it's decided then. We'll start phase one as soon as possible, and in the background we'll continue planning the later phases and adapt them as we go along."],
+  "b1-11-meeting-an-old-friend": ["Selina: Patrick? Is that you?", "Patrick: Selina! Hello!", "Selina: Well, well. Patrick Eastwood. How have you been?", "Patrick: Good. Great, actually. How are you? I haven't seen you for ... how long?", "Selina: It's been ages. At least fifteen years. Wow.", "Patrick: Yeah. Wow.", "Patrick and Selina: So, what are you doing here?", "Selina: Sorry, you go first.", "Patrick: OK. What are you doing here? I thought you'd moved to London.", "Selina: I was in London for a couple of years. But it didn't work out.", "Patrick: Oh, I'm sorry to hear that. Are you ... OK?", "Selina: I'm fine! The dream job wasn't really a dream, you know? Um ... and London is great but it's so expensive. I mean, just the rent on a flat is ... uh … crazy expensive.", "Patrick: I see.", "Selina: So, I came back. I've been back now for almost five months. Living back home with Mum and Dad. Which is err ... interesting. Um ... but anyway, what about you?", "Patrick: Me? Oh, nothing new. You know me – 'Patrick the predictable'. I never left here.", "Selina: Oh. And is that ...?", "Patrick: Oh, I'm very happy. I'm married now. We've just celebrated our tenth anniversary.", "Selina: No way! You? Married? To …?", "Patrick: I don't think you know her. Her name's Marigold. And we've got two kids. They're five and eight years old.", "Selina: Married and with two kids? Wow!", "Patrick: Don't look so surprised!", "Selina: No, no … I'm just amazed how time flies! I'm happy for you. I really am.", "Patrick: Thanks. You should really come round to the house one day.", "Selina: That would be great. Let's swap numbers and ..."],
+  "b1-12-work-life-balance": ["Presenter: Good morning, everyone. On today's show, we've got Chris Svensson with us, the author of No more nine to five, the new best-selling book about work–life balance in the current working world. Good morning, Chris. Thanks for coming.", "Chris: Thanks for having me, Anna.", "Presenter: So, Chris, tell us about your book and how the concept of a work–life balance has been changing?", "Chris: Well, in the more traditional workplaces, people's working lives and their private lives are, or were, clearly divided. People often work from nine in the morning until five or six in the evening. People sometimes stay late in the office and work in the evenings. This is called working overtime.", "Presenter: OK, and what else?", "Chris: Well, in these environments it isn't common for people to work at the weekend or while they're on holiday. They can clearly separate their working lives and their private lives. And the evenings, weekends and holidays are free to focus on non-work areas of life, such as hobbies, interests, sports, spending time with the family and friends, and so on. It's important and healthy not to spend all your time just working, right?", "Presenter: Right! So what has changed? How are things different now?", "Chris: Well, for a start, most people can now access their work emails from their mobile phones. So they are more likely to quickly reply to an important mail in the evening or at the weekend. The same goes for laptops. It's easier to access your work in the evenings from home or even from your hotel when you're on holiday.", "Presenter: That doesn't sound like much of a work–life balance. It sounds like all work.", "Chris: Exactly, but this new mobility brings a lot of advantages with it. More people are now able to work flexibly, so if they need to leave the office early one afternoon to be with their family, they can catch up on work that evening from home or somewhere else.", "Presenter: That sounds good. So, what you're saying is that although traditional divisions between work and life are fading, many employees now have more freedom to do their work from different locations and at different times.", "Chris: Yes, that's it."],
 };
 
 function ukScript(slug){
@@ -3597,7 +3717,7 @@ const ACCENTS = {
   'accent-uk': { title:'الأكسنت البريطاني', code:'GB' }
 };
 /* المسار البريطاني فتح: بقى فيه محتوى بريطاني حقيقي من قناة كريم
-   (British) Listening with Mr.Kareem Farrag — ٢٨ مقطع British Council بأكسنت
+   (British) Listening with Mr.Kareem Farrag — ٣٦ مقطع British Council بأكسنت
    بريطاني على A1 وA2 وB1، وكل مقطع معاه ورقة عمل PDF. المسار الأمريكي زي ما هو
    بالستين مقطع بتوعه، فمفيش حاجة بتتعرض تحت أكسنت مش بتاعها. */
 const ACCENT_UK_LIVE = true;
@@ -3627,7 +3747,7 @@ async function showSkills(){
   /* كلام «الدروس نفسها في المسارين» مالوش معنى ومسار واحد ظاهر، فبيظهر بس
      لما يبقى فيه مسارين مفتوحين فعلًا. */
   const note = live.length > 1
-    ? h('p',{class:'id-note'},'كل مسار بمحتواه: الأمريكي فيه ٦٠ مقطع، والبريطاني فيه ٢٨ مقطع على A1 وA2 وB1. اختار مسارك وابدأ من مستواك.')
+    ? h('p',{class:'id-note'},'كل مسار بمحتواه: الأمريكي فيه ٦٠ مقطع، والبريطاني فيه ٣٦ مقطع على A1 وA2 وB1. اختار مسارك وابدأ من مستواك.')
     : null;
   show(...skillsHead(), ...[note].filter(Boolean), h('div',{class:'trk-grid' + (tracks.length < 2 ? ' is-one' : '')}, tracks));
 }
