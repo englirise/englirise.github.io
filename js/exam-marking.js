@@ -102,6 +102,7 @@
   }
 
   var state = { loading: false, done: false, admin: false };
+  var authVersion = 0, lastUid = null;
 
   /* الصف بيتقرا من الكورس المفتوح (#c-<id>) عن طريق نفس القايمة اللي الصفحة
      حمّلتها أصلاً، فمفيش تخمين ومفيش قراية زيادة. */
@@ -278,26 +279,33 @@
     if (!s) return;
     if (!state.admin) return;
     state.loading = true;
+    var renderVersion = authVersion, renderUid = s.uid;
+    function current() {
+      var now = session();
+      return renderVersion === authVersion && !!now && now.uid === renderUid;
+    }
+    function finish() { if (renderVersion === authVersion) state.loading = false; }
     var b = mount();
     /* المكوّن بيتحط جوه تبويب الامتحانات بس. لو التبويب مش موجود، منرسمش
        حاجة ونرجع بهدوء بدل ما نرمي استثناء يوقف باقي الصفحة. */
-    if (!b) { state.loading = false; return; }
+    if (!b) { finish(); return; }
     var data = null;
     try {
       data = await loadAll();
     } catch (e) {
-      state.loading = false;
+      finish();
       var eb = b.querySelector(".em-body");
       if (!eb) { eb = el("div", "em-body"); b.appendChild(eb); }
       note(eb, "loadAll failed: " + (e && (e.message || e)), true);
       return;
     }
+    if (!current()) { finish(); return; }
     window.__emDbg = { q: (data.questions || []).length, ex: Object.keys(data.exams || {}).length, ans: Object.keys(data.answers || {}).length, err: data.error || null };
     var old = b.querySelector(".em-body");
     if (old) old.parentNode.removeChild(old);
     var body = el("div", "em-body");
     b.appendChild(body);
-    if (data.error) { note(body, data.error, true); state.loading = false; return; }
+    if (data.error) { note(body, data.error, true); finish(); return; }
     var exams = data.exams || {};
     var byExam = {};
     (data.questions || []).forEach(function (q) { (byExam[q.exam_id] = byExam[q.exam_id] || []).push(q); });
@@ -325,8 +333,10 @@
     });
     /* امتحانات الصف المفتوح بس. لو معرفناش الصف، بنسيبها زي ما كانت. */
     var g = await activeGrade();
+    if (!current()) { finish(); return; }
     var exQ = "exams?select=id,title&order=created_at.desc&limit=30" + (g ? "&grade=eq." + encodeURIComponent(g) : "");
     var ex = await api(exQ);
+    if (!current()) { finish(); return; }
     if (ex.error) note(body, T("تعذر تحميل قائمة الامتحانات لإضافة الأسئلة: ", "Could not load exams for adding questions: ") + ex.error, true);
     (ex.data || []).forEach(function (e) {
       var existing = byExam[e.id] || [];
@@ -336,12 +346,26 @@
       addForm(e.id, e.title, body, render, nextPosition);
     });
     state.done = true;
+    finish();
+  }
+
+  function syncAccount() {
+    var s = session();
+    var uid = s ? s.uid : null;
+    if (uid === lastUid) return s;
+    lastUid = uid;
+    authVersion++;
     state.loading = false;
+    state.done = false;
+    state.admin = false;
+    var old = document.getElementById(BLOCK_ID);
+    if (old) old.remove();
+    return s;
   }
 
   async function boot() {
+    var s = syncAccount();
     if (state.loading) return;
-    var s = session();
     if (!s) return;
     if (!state.admin) {
       var ok = await checkAdmin();
@@ -352,6 +376,9 @@
     try { await render(); } catch (e) { state.loading = false; }
   }
 
+  if (window.__sb && window.__sb.auth && window.__sb.auth.onAuthStateChange) {
+    window.__sb.auth.onAuthStateChange(function () { setTimeout(boot, 0); });
+  }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
   var tries = 0;
