@@ -368,7 +368,10 @@
     if (state.loading) return;
     if (!s) return;
     if (!state.admin) {
+      var checkVersion = authVersion, checkUid = s.uid;
       var ok = await checkAdmin();
+      var currentSession = session();
+      if (checkVersion !== authVersion || !currentSession || currentSession.uid !== checkUid) return;
       if (!ok) return;
       state.admin = true;
     }
