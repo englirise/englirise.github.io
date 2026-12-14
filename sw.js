@@ -1,4 +1,4 @@
-// Englirise service worker - v368
+// Englirise service worker - v369
 // The app shell is same-origin static files only. Anything on another origin (Supabase REST,
 // auth and storage, YouTube, Google Fonts) is never touched here, so js/net-cache.js keeps
 // owning duplicate reads and the signed-in session gate exactly as before.

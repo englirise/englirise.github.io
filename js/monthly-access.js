@@ -207,8 +207,11 @@
       sb.from("lessons").select("id,unit,is_free").eq("course_id", course.id).eq("published", true)
     ]);
     if (version !== renderToken) return;
-    if (access.error || lessons.error) return;
-    var ids = (lessons.data || []).map(function (l) { return l.id; });
+    // The subscription overview is informational while the monthly gate is disabled.
+    // A failed access RPC must never hide the cards themselves.
+    var accessRows = access.error ? [] : (access.data || []);
+    var lessonRows = lessons.error ? [] : (lessons.data || []);
+    var ids = lessonRows.map(function (l) { return l.id; });
     var doneIds = new Set();
     if (ids.length) {
       var progress = await sb.from("lesson_progress").select("lesson_id").eq("user_id", user.id).in("lesson_id", ids);
@@ -226,12 +229,15 @@
     head.appendChild(titles);
     wrap.appendChild(head);
     var grid = el("div", "eg-monthly-grid");
-    MONTHS.forEach(function (m) { grid.appendChild(buildMonthCard(m, statusFor(access.data, m.no), lessons.data || [], doneIds)); });
+    MONTHS.forEach(function (m) { grid.appendChild(buildMonthCard(m, statusFor(accessRows, m.no), lessonRows, doneIds)); });
     wrap.appendChild(grid);
     var note = el("p", "eg-monthly-note", course.monthly_access_enabled
       ? "حالة كل شهر هنا توضح صلاحية الاشتراك الشهري. انتهاء الاشتراك لا يحذف تقدمك أو درجاتك أو محاولاتك."
       : "تنبيه: نظام الاشتراكات الشهرية ما زال في مرحلة التجربة والقفل غير مفعّل. بطاقات الشهور للمتابعة فقط، وحالة (غير مُفعّل) لا تعني منعك من دخول الدروس؛ وصولك الحالي لم يتغير.");
     wrap.appendChild(note);
+    if (access.error || lessons.error) {
+      wrap.appendChild(el("p", "eg-monthly-note", "البطاقات ظاهرة، لكن تعذّر تحميل بعض بيانات الاشتراك أو الدروس الآن. جرّب تحديث الصفحة لاحقًا."));
+    }
     pairGrid.parentNode.insertBefore(wrap, pairGrid);
   }
 
