@@ -3458,9 +3458,13 @@
     if (isStale()) return;
     opt.checked = !!(prof && prof.show_on_class_board);
     opt.onchange = async function () {
-      const { error } = await client.rpc("set_class_board_optin", { p_on: opt.checked });
       if (isStale()) return;
-      if (error) { opt.checked = !opt.checked; return; }
+      const desired = opt.checked;
+      opt.disabled = true;
+      const { error } = await client.rpc("set_class_board_optin", { p_on: desired });
+      if (isStale()) return;
+      opt.disabled = false;
+      if (error) { opt.checked = !desired; return; }
       loadClassBoard(admin, generation, userId);
     };
     const { data, error } = await client.rpc("class_leaderboard");
@@ -3547,6 +3551,8 @@
     const body = document.getElementById("live-body");
     const cd = document.getElementById("live-countdown");
     if (!card || !body || !cd) return;
+    if (window.__liveCdTimer) { window.clearInterval(window.__liveCdTimer); window.__liveCdTimer = null; }
+    cd.textContent = "";
     const { data: rows, error } = await client.from("live_sessions")
       .select("id, title, description, starts_at, duration_minutes, capacity")
       .gte("starts_at", new Date(Date.now() - 86400000).toISOString()).order("starts_at").limit(5);
@@ -4432,6 +4438,7 @@
     profileGeneration++;
     activeProfileUid = null;
     setDailyReminderAccount(null);
+    if (window.__liveCdTimer) { window.clearInterval(window.__liveCdTimer); window.__liveCdTimer = null; }
     dashboard.hidden = true;
     myCourses.hidden = true; adminPanel.hidden = true;
     if (window.EnglirisePerm) window.EnglirisePerm.reset();
@@ -4447,6 +4454,7 @@
       profileGeneration++;
       activeProfileUid = null;
       setDailyReminderAccount(null);
+      if (window.__liveCdTimer) { window.clearInterval(window.__liveCdTimer); window.__liveCdTimer = null; }
       myCourses.hidden = true; adminPanel.hidden = true;
       if (window.EnglirisePerm) window.EnglirisePerm.reset();
       weeklyPlan.hidden = true; weeklyPlanEntries = []; weeklyPlanList.textContent = "";
