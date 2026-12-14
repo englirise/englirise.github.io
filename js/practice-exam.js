@@ -194,12 +194,28 @@
           checked = result && result.data;
         } catch (e) {
           stage.textContent = "";
-          stage.appendChild(el("p", "best", "حصلت مشكلة في التصحيح. إجاباتك لم تُسجّل، حدّث الصفحة وحاول مرة تانية."));
+          stage.appendChild(el("p", "best", "حصلت مشكلة في التصحيح. إجاباتك لم تُسجّل؛ تقدر تحاول تاني من غير ما تحدّث الصفحة."));
+          var retryAfterError = el("button", "btn", "حاول التصحيح تاني");
+          retryAfterError.type = "button";
+          retryAfterError.addEventListener("click", function () {
+            go.disabled = false;
+            row.style.display = "";
+            box.textContent = "";
+          });
+          stage.appendChild(retryAfterError);
           return;
         }
         if (!Array.isArray(checked) || checked.length !== rows.length) {
           stage.textContent = "";
-          stage.appendChild(el("p", "best", "التصحيح مش متاح دلوقتي. حاول مرة تانية بعد تحديث الصفحة."));
+          stage.appendChild(el("p", "best", "التصحيح مش متاح دلوقتي؛ تقدر تعيد المحاولة من هنا."));
+          var retryMalformed = el("button", "btn", "حاول تاني");
+          retryMalformed.type = "button";
+          retryMalformed.addEventListener("click", function () {
+            go.disabled = false;
+            row.style.display = "";
+            box.textContent = "";
+          });
+          stage.appendChild(retryMalformed);
           return;
         }
         var byId = {};
