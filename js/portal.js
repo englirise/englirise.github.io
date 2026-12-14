@@ -612,7 +612,8 @@
   function mk(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined && text !== null) e.textContent = text; return e; }
   function admBtn(label, cls, fn) { const b = mk("button", cls, label); b.type = "button"; b.addEventListener("click", fn); return b; }
 
-  async function loadStudentExams(grade) {
+  async function loadStudentExams(grade, generation, userId) {
+    const isStale = function () { return generation !== undefined && !isCurrentProfile(generation, userId); };
     studentGrade = grade || null;
     studentExams.hidden = !studentGrade;
     examPlayer.hidden = true;
@@ -623,6 +624,7 @@
     const { data: exams, error } = await client.from("exams")
       .select("id, grade, title, description, position, opens_at, closes_at, duration_minutes, shuffle_questions, shuffle_options, bank_draw_count")
       .eq("published", true).eq("grade", studentGrade).order("position");
+    if (isStale()) return;
     examList.textContent = "";
     if (error) {
       examList.appendChild(mk("p", "exam-muted", t("تعذر تحميل الامتحانات. حاول مرة أخرى بعد قليل.", "Could not load exams. Please try again shortly.")));
@@ -631,6 +633,7 @@
     examTitleById = {};
     // Exams this student already submitted (one attempt only). If this read fails the button stays and the server still blocks a second try.
     const doneRes = await client.from("exam_results").select("exam_id, score, total");
+    if (isStale()) return;
     const doneByExam = {};
     ((doneRes && doneRes.data) || []).forEach(function (r) { doneByExam[r.exam_id] = r; });
     examOpenTimers.forEach(window.clearTimeout); examOpenTimers = [];
@@ -3358,17 +3361,20 @@
     data.forEach(function (r) { list.appendChild(mk("li", "", r.first_name + " — " + r.activity + " نشاط")); });
   }
 
-  async function loadStudentAssignments(admin) {
+  async function loadStudentAssignments(admin, generation, userId) {
+    const isStale = function () { return generation !== undefined && !isCurrentProfile(generation, userId); };
     if (admin) return;
     const card = document.getElementById("assign-card");
     const body = document.getElementById("assign-body");
     if (!card || !body) return;
     const { data: rows, error } = await client.from("assignments").select("id, title, description, due_at").order("due_at");
+    if (isStale()) return;
     if (error || !rows) return;
     card.hidden = false;
     body.textContent = "";
     if (!rows.length) { body.appendChild(mk("p", "exam-muted", "مفيش واجبات دلوقتي.")); return; }
     const { data: subs } = await client.from("assignment_submissions").select("assignment_id, answer_text, storage_path, score, feedback");
+    if (isStale()) return;
     const byAsg = {};
     (subs || []).forEach(function (s) { byAsg[s.assignment_id] = s; });
     rows.forEach(function (a) {
@@ -3418,7 +3424,8 @@
     });
   }
 
-  async function loadLiveSessions(admin) {
+  async function loadLiveSessions(admin, generation, userId) {
+    const isStale = function () { return generation !== undefined && !isCurrentProfile(generation, userId); };
     if (admin) return;
     const card = document.getElementById("live-card");
     const body = document.getElementById("live-body");
@@ -3427,10 +3434,12 @@
     const { data: rows, error } = await client.from("live_sessions")
       .select("id, title, description, starts_at, duration_minutes, capacity")
       .gte("starts_at", new Date(Date.now() - 86400000).toISOString()).order("starts_at").limit(5);
+    if (isStale()) return;
     if (error || !rows || !rows.length) return;
     card.hidden = false;
     body.textContent = "";
     const { data: my } = await client.from("live_bookings").select("session_id");
+    if (isStale()) return;
     const mine = new Set((my || []).map(function (b) { return b.session_id; }));
     let nextStart = null;
     for (const s of rows) {
@@ -3439,10 +3448,12 @@
       item.appendChild(mk("p", "exam-muted", new Date(s.starts_at).toLocaleString("ar-EG") + (s.duration_minutes ? " — " + s.duration_minutes + " دقيقة" : "")));
       if (s.description) item.appendChild(mk("p", "exam-muted", s.description));
       const { data: seats } = await client.rpc("live_session_seats", { p_session_id: s.id });
+      if (isStale()) return;
       if (s.capacity) item.appendChild(mk("p", "exam-muted", "الأماكن: " + (seats === null || seats === undefined ? "?" : seats) + " / " + s.capacity));
       if (mine.has(s.id)) {
         item.appendChild(mk("p", "", "محجوز ليك ✓"));
         const { data: meetingUrl } = await client.rpc("live_session_meeting_url", { p_session_id: s.id });
+        if (isStale()) return;
         if (meetingUrl) {
           const a = mk("a", "", "رابط الحصة"); a.href = meetingUrl; a.target = "_blank"; a.rel = "noopener";
           item.appendChild(a);
@@ -3477,7 +3488,8 @@
     }
   }
 
-  async function loadStudentCourseGroups(admin) {
+  async function loadStudentCourseGroups(admin, generation, userId) {
+    const isStale = function () { return generation !== undefined && !isCurrentProfile(generation, userId); };
     if (admin) return;
     const card = document.getElementById("course-groups-card");
     const body = document.getElementById("course-groups-body");
@@ -3485,6 +3497,7 @@
     const { data: groups, error } = await client.from("course_groups")
       .select("id, course_id, group_name, schedule_text, capacity, published")
       .order("created_at", { ascending: false }).limit(100);
+    if (isStale()) return;
     if (error || !groups || !groups.length) { card.hidden = true; return; }
 
     const courseIds = Array.from(new Set(groups.map(function (g) { return g.course_id; })));
@@ -3492,6 +3505,7 @@
       client.from("course_group_bookings").select("group_id"),
       client.from("courses").select("id, title").in("id", courseIds)
     ]);
+    if (isStale()) return;
     const booked = new Set((bookingResult.data || []).map(function (b) { return b.group_id; }));
     const courseNames = {};
     (courseResult.data || []).forEach(function (c) { courseNames[c.id] = c.title; });
@@ -3503,6 +3517,7 @@
       item.appendChild(mk("strong", "", (courseNames[group.course_id] || "كورس") + " — " + group.group_name));
       item.appendChild(mk("p", "exam-muted", group.schedule_text));
       const { data: seats, error: seatError } = await client.rpc("course_group_seats", { p_group_id: group.id });
+      if (isStale()) return;
       if (seatError || seats === null || seats === undefined) {
         item.appendChild(mk("p", "exam-muted", "تعذر تحميل المقاعد المتاحة."));
       } else {
@@ -4015,13 +4030,13 @@
     await loadCourses(generation, user.id);
     if (isStale()) return;
     loadStudentWeeklyPlan(data.grade, generation, user.id);
-    loadStudentExams(data.grade);
+    loadStudentExams(data.grade, generation, user.id);
     loadPlacementCard(admin);
     loadDailyChallenge(data.grade);
     loadClassBoard(admin);
-    loadStudentAssignments(admin);
-    loadLiveSessions(admin);
-    loadStudentCourseGroups(admin);
+    loadStudentAssignments(admin, generation, user.id);
+    loadLiveSessions(admin, generation, user.id);
+    loadStudentCourseGroups(admin, generation, user.id);
     loadAdmin(user, admin, perm);
     if (admin) setupApprovalAdmin();
   }
