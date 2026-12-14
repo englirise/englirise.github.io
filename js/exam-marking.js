@@ -180,7 +180,7 @@
     return { questions: questions, exams: exams, answers: answers, names: names };
   }
 
-  function markRow(answer, question, names, host) {
+  function markRow(answer, question, names, host, isCurrent) {
     var row = el("div", "em-answer");
     row.style.cssText = "border-top:1px solid #f2f4f7;padding:8px 0";
     var who = names[answer.user_id] || (T("طالب", "Student") + " · " + String(answer.user_id).slice(0, 8));
@@ -205,6 +205,7 @@
     var st = el("span", "em-state", answer.mark === null || answer.mark === undefined ? T("بانتظار التصحيح", "awaiting a mark") : T("مصحّحة", "marked"));
     st.style.cssText = "font-size:12px;color:" + (answer.mark === null || answer.mark === undefined ? "#b54708" : "#067647");
     btn.addEventListener("click", async function () {
+      if (isCurrent && !isCurrent()) return;
       var v = String(inp.value).trim();
       if (v === "" || isNaN(Number(v)) || Number(v) < 0 || Number(v) > Number(question.max_mark || 10)) {
         note(row, T("اكتب درجة بين 0 و", "Enter a mark between 0 and ") + (question.max_mark || 10), true);
@@ -212,11 +213,13 @@
       }
       btn.disabled = true;
       var s = session();
+      if (isCurrent && !isCurrent()) { btn.disabled = false; return; }
       var r = await api("exam_written_answers?id=eq." + encodeURIComponent(answer.id), {
         method: "PATCH",
         body: { mark: Number(v), marked_by: s ? s.uid : null, marked_at: new Date().toISOString() },
         prefer: "return=representation"
       });
+      if (isCurrent && !isCurrent()) return;
       btn.disabled = false;
       if (r.error) { note(row, r.error, true); return; }
       if (!Array.isArray(r.data) || !r.data.length) {
@@ -233,7 +236,7 @@
     host.appendChild(row);
   }
 
-  function addForm(examId, examTitle, host, rerender, nextPosition) {
+  function addForm(examId, examTitle, host, rerender, nextPosition, isCurrent) {
     var c = card(T("إضافة سؤال مقالي إلى: ", "Add a written question to: ") + (examTitle || examId));
     var ta = document.createElement("textarea");
     ta.rows = 2;
@@ -248,16 +251,19 @@
     btn.type = "button";
     btn.style.cssText = "padding:6px 12px;border:0;border-radius:8px;background:#067647;color:#fff;font-size:13px;font-weight:600;cursor:pointer";
     btn.addEventListener("click", async function () {
+      if (isCurrent && !isCurrent()) return;
       var q = String(ta.value || "").trim();
       if (!q) { note(c, T("اكتب نص السؤال", "Write the question first"), true); return; }
       var maxMark = Number(mk.value);
       if (!isFinite(maxMark) || maxMark < 1) { note(c, T("الدرجة النهائية لازم تكون 1 أو أكتر.", "The maximum mark must be at least 1."), true); return; }
       btn.disabled = true;
+      if (isCurrent && !isCurrent()) { btn.disabled = false; return; }
       var r = await api("exam_written_questions", {
         method: "POST",
         body: { exam_id: examId, question: q, max_mark: maxMark, position: nextPosition || 1 },
         prefer: "return=representation"
       });
+      if (isCurrent && !isCurrent()) return;
       btn.disabled = false;
       if (r.error) { note(c, r.error, true); return; }
       if (!Array.isArray(r.data) || !r.data.length || !r.data[0].id) {
@@ -327,7 +333,7 @@
           none.style.cssText = "font-size:13px;color:#98a2b3";
           c.appendChild(none);
         }
-        list.forEach(function (a) { markRow(a, q, data.names || {}, c); });
+        list.forEach(function (a) { markRow(a, q, data.names || {}, c, current); });
       });
       body.appendChild(c);
     });
@@ -343,7 +349,7 @@
       var nextPosition = existing.reduce(function (max, q) {
         return Math.max(max, Number(q.position) || 0);
       }, 0) + 1;
-      addForm(e.id, e.title, body, render, nextPosition);
+      addForm(e.id, e.title, body, render, nextPosition, current);
     });
     state.done = true;
     finish();
