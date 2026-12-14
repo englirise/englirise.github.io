@@ -38,6 +38,7 @@
         var uid = session && session.user ? session.user.id : null;
         if (uid === adminUid) return;
         adminUid = null;
+        authCheckPending = false;
         requestVersion++;
         loaded = false;
         var old = document.getElementById("sn-card");
