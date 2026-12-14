@@ -2152,7 +2152,8 @@
     return box;
   }
   // Most-missed questions: reads exam_attempt_answers (filled by record_exam_answers after each submit).
-  async function renderMostMissed(token, allowed, examById) {
+  async function renderMostMissed(token, allowed, examById, generation, userId) {
+    const isStale = function () { return token !== teacherDashToken || !isCurrentProfile(generation, userId); };
     teacherDashBody.appendChild(mk("h6", "", t("الأسئلة الأكتر غلطًا", "Most-missed questions")));
     let attempts, questions;
     try {
@@ -2161,11 +2162,11 @@
         dashFetchAll("exam_questions", "id, exam_id, question, position")
       ]);
     } catch (error) {
-      if (token !== teacherDashToken) return;
+      if (isStale()) return;
       teacherDashBody.appendChild(mk("p", "exam-muted", t("الميزة لسه مش متفعلة: شغّل ملف supabase_exam_attempt_answers.sql في Supabase.", "Not enabled yet: run supabase_exam_attempt_answers.sql in Supabase.")));
       return;
     }
-    if (token !== teacherDashToken) return;
+    if (isStale()) return;
     const qById = {};
     questions.forEach(function (q) { qById[q.id] = q; });
     const stat = {};
@@ -2282,6 +2283,9 @@
   async function refreshTeacherDashboard() {
     if (!teacherDashBody) return;
     const token = ++teacherDashToken;
+    const requestGeneration = profileGeneration, requestUid = activeProfileUid;
+    const isStale = function () { return token !== teacherDashToken || !isCurrentProfile(requestGeneration, requestUid); };
+    if (isStale()) return;
     teacherDashBody.textContent = "";
     teacherDashBody.setAttribute("aria-busy", "true");
     teacherDashBody.appendChild(mk("p", "exam-muted", t("جارٍ التحميل...", "Loading...")));
@@ -2297,7 +2301,7 @@
         // database the dashboard still loads, it just has nothing to renew.
         dashFetchAll("course_access", "user_id, course_id, granted_at").catch(function () { return []; })
       ]);
-      if (token !== teacherDashToken) return;
+      if (isStale()) return;
       const accessBy = {};
       accessRows.forEach(function (a) { accessBy[a.user_id + "|" + a.course_id] = a; });
       const gradeFilter = teacherDashGrade ? teacherDashGrade.value : "";
@@ -2464,13 +2468,13 @@
         card.append(details, mk("strong", "exam-admin-result-score", dashPct(e.sum / e.n)));
         teacherDashBody.appendChild(card);
       });
-      await renderMostMissed(token, allowed, examById);
+      await renderMostMissed(token, allowed, examById, requestGeneration, requestUid);
     } catch (error) {
-      if (token !== teacherDashToken) return;
+      if (isStale()) return;
       teacherDashBody.textContent = "";
       teacherDashBody.appendChild(mk("p", "exam-muted exam-result-load-error", t("تعذر تحميل لوحة المتابعة: ", "Could not load the dashboard: ") + (error && error.message ? error.message : String(error))));
     } finally {
-      if (token === teacherDashToken) teacherDashBody.setAttribute("aria-busy", "false");
+      if (!isStale()) teacherDashBody.setAttribute("aria-busy", "false");
     }
   }
   if (teacherDashRefresh) teacherDashRefresh.addEventListener("click", refreshTeacherDashboard);
