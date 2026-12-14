@@ -294,10 +294,32 @@ a.acc-level.is-empty .acc-go{color:var(--muted);font-weight:400}
  box-shadow:0 5px 16px rgba(0,0,0,.055);
  transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease;
 }
+/* Distinct visual identity for each course section card. */
 .ctabs .ctab::before{
- content:"";display:block;width:28px;height:4px;border-radius:9px;
- background:var(--accent);opacity:.85;
+ content:"";display:grid;place-items:center;flex:none;
+ width:38px;height:38px;border-radius:12px;
+ background:var(--bg);font-size:21px;line-height:1;
+ box-shadow:inset 0 0 0 1px var(--line);
 }
+.ctabs .ctab:nth-child(1)::before{content:"📚"}
+.ctabs .ctab:nth-child(2)::before{content:"🗓️"}
+.ctabs .ctab:nth-child(3)::before{content:"📝"}
+.ctabs .ctab:nth-child(4)::before{content:"📊"}
+.ctabs .ctab:nth-child(5)::before{content:"📌"}
+.ctabs .ctab:nth-child(6)::before{content:"🏆"}
+.ctabs .ctab:nth-child(7)::before{content:"🧰"}
+.ctabs .ctab:nth-child(8)::before{content:"🔤"}
+.ctabs .ctab:nth-child(9)::before{content:"🥇"}
+.ctabs .ctab:nth-child(10)::before{content:"👥"}
+.ctabs .ctab:nth-child(11)::before{content:"🎯"}
+.ctabs .ctab:nth-child(12)::before{content:"➕"}
+.ctabs .ctab::after{
+ content:"↗";position:absolute;inset-inline-end:13px;bottom:12px;
+ color:var(--muted);font-size:.85rem;font-weight:700;opacity:.7;
+}
+.ctabs .ctab[aria-selected="true"]::before{background:var(--surface)}
+.ctabs .ctab[aria-selected="true"]::after{color:var(--accent);opacity:1}
+
 .ctabs .ctab[aria-selected="true"],.ctabs.tidy .ctab[aria-selected="true"]{
  color:var(--text);background:var(--surface);
  border:2px solid var(--accent);border-bottom:2px solid var(--accent);
