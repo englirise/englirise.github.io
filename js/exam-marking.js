@@ -25,9 +25,10 @@
     } catch (e) { return null; }
   }
 
-  function api(path, init) {
+  function api(path, init, expectedUid) {
     var s = session();
     if (!s) return Promise.resolve({ data: null, error: "signed_out" });
+    if (expectedUid && s.uid !== expectedUid) return Promise.resolve({ data: null, error: "session_changed" });
     var opts = init || {};
     var headers = { apikey: KEY, Authorization: "Bearer " + s.token };
     if (opts.body) headers["Content-Type"] = "application/json";
@@ -123,11 +124,11 @@
     return !r.error && Array.isArray(r.data) && r.data.length > 0;
   }
 
-  async function apiAll(path) {
+  async function apiAll(path, expectedUid) {
     var rows = [];
     var pageSize = 500;
     for (var offset = 0; ; offset += pageSize) {
-      var r = await api(path, { range: offset + "-" + (offset + pageSize - 1) });
+      var r = await api(path, { range: offset + "-" + (offset + pageSize - 1) }, expectedUid);
       if (r.error) return { data: null, error: r.error };
       var page = Array.isArray(r.data) ? r.data : [];
       rows = rows.concat(page);
@@ -137,33 +138,33 @@
   }
 
   // Split large IN filters into small requests to avoid URL-length limits.
-  async function apiAllByIds(table, select, field, ids, suffix) {
+  async function apiAllByIds(table, select, field, ids, suffix, expectedUid) {
     var all = [];
     var batchSize = 100;
     for (var i = 0; i < ids.length; i += batchSize) {
       var batch = ids.slice(i, i + batchSize);
       var filter = batch.map(encodeURIComponent).join(",");
       var path = table + "?select=" + select + "&" + field + "=in.(" + filter + ")" + (suffix || "");
-      var result = await apiAll(path);
+      var result = await apiAll(path, expectedUid);
       if (result.error) return result;
       all = all.concat(result.data || []);
     }
     return { data: all, error: null };
   }
 
-  async function loadAll() {
-    var qs = await apiAll("exam_written_questions?select=id,exam_id,position,question,max_mark&order=exam_id.asc,position.asc,id.asc");
+  async function loadAll(expectedUid) {
+    var qs = await apiAll("exam_written_questions?select=id,exam_id,position,question,max_mark&order=exam_id.asc,position.asc,id.asc", expectedUid);
     if (qs.error) return { error: qs.error };
     var questions = qs.data || [];
     if (!questions.length) return { questions: [], exams: {}, answers: {}, names: {} };
     var examIds = [];
     questions.forEach(function (q) { if (examIds.indexOf(q.exam_id) < 0) examIds.push(q.exam_id); });
-    var ex = await apiAllByIds("exams", "id,title", "id", examIds);
+    var ex = await apiAllByIds("exams", "id,title", "id", examIds, "", expectedUid);
     if (ex.error) return { error: ex.error };
     var exams = {};
     (ex.data || []).forEach(function (e) { exams[e.id] = e.title; });
     var qIds = questions.map(function (q) { return q.id; });
-    var an = await apiAllByIds("exam_written_answers", "id,question_id,user_id,answer_text,submitted_at,mark", "question_id", qIds, "&order=submitted_at.asc,id.asc");
+    var an = await apiAllByIds("exam_written_answers", "id,question_id,user_id,answer_text,submitted_at,mark", "question_id", qIds, "&order=submitted_at.asc,id.asc", expectedUid);
     if (an.error) return { error: an.error };
     var answers = {};
     var uids = [];
@@ -173,7 +174,7 @@
     });
     var names = {};
     if (uids.length) {
-      var pr = await apiAllByIds("profiles", "id,full_name", "id", uids);
+      var pr = await apiAllByIds("profiles", "id,full_name", "id", uids, "", expectedUid);
       if (pr.error) return { error: pr.error };
       (pr.data || []).forEach(function (p) { names[p.id] = p.full_name || ""; });
     }
@@ -214,11 +215,12 @@
       btn.disabled = true;
       var s = session();
       if (isCurrent && !isCurrent()) { btn.disabled = false; return; }
+      if (!s) { btn.disabled = false; return; }
       var r = await api("exam_written_answers?id=eq." + encodeURIComponent(answer.id), {
         method: "PATCH",
-        body: { mark: Number(v), marked_by: s ? s.uid : null, marked_at: new Date().toISOString() },
+        body: { mark: Number(v), marked_by: s.uid, marked_at: new Date().toISOString() },
         prefer: "return=representation"
-      });
+      }, s.uid);
       if (isCurrent && !isCurrent()) return;
       btn.disabled = false;
       if (r.error) { note(row, r.error, true); return; }
@@ -258,11 +260,13 @@
       if (!isFinite(maxMark) || maxMark < 1) { note(c, T("الدرجة النهائية لازم تكون 1 أو أكتر.", "The maximum mark must be at least 1."), true); return; }
       btn.disabled = true;
       if (isCurrent && !isCurrent()) { btn.disabled = false; return; }
+      var addSession = session();
+      if (!addSession) { btn.disabled = false; return; }
       var r = await api("exam_written_questions", {
         method: "POST",
         body: { exam_id: examId, question: q, max_mark: maxMark, position: nextPosition || 1 },
         prefer: "return=representation"
-      });
+      }, addSession.uid);
       if (isCurrent && !isCurrent()) return;
       btn.disabled = false;
       if (r.error) { note(c, r.error, true); return; }
@@ -297,7 +301,7 @@
     if (!b) { finish(); return; }
     var data = null;
     try {
-      data = await loadAll();
+      data = await loadAll(renderUid);
     } catch (e) {
       finish();
       var eb = b.querySelector(".em-body");
@@ -341,7 +345,7 @@
     var g = await activeGrade();
     if (!current()) { finish(); return; }
     var exQ = "exams?select=id,title&order=created_at.desc&limit=30" + (g ? "&grade=eq." + encodeURIComponent(g) : "");
-    var ex = await api(exQ);
+    var ex = await api(exQ, null, renderUid);
     if (!current()) { finish(); return; }
     if (ex.error) note(body, T("تعذر تحميل قائمة الامتحانات لإضافة الأسئلة: ", "Could not load exams for adding questions: ") + ex.error, true);
     (ex.data || []).forEach(function (e) {
