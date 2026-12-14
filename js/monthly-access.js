@@ -48,6 +48,9 @@
       ".eg-month-unit-tile .eg-unit-open{display:block;margin-top:7px;color:var(--accent);font-size:.78rem;font-weight:700}",
       ".eg-month-unit-tile strong{display:block;font-size:.9rem;color:var(--text);margin-bottom:4px}",
       ".eg-month-unit-tile span{display:block;font-size:.78rem;color:var(--muted);line-height:1.5}",
+      ".eg-unit-progress{height:6px;margin-top:7px;border-radius:99px;background:var(--line);overflow:hidden}",
+      ".eg-unit-progress i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#22B8CF,#5EE0F5)}",
+      ".eg-month-unit-tile .eg-unit-percent{margin-top:3px;font-size:.72rem;color:var(--muted)}",
       ".eg-month-state{display:inline-flex;border:1px solid var(--line);border-radius:99px;padding:4px 9px;font-size:.78rem;font-weight:700;margin:0 0 8px}",
       ".eg-month-state.active{color:#16a34a;border-color:rgba(22,163,74,.35)}",
       ".eg-month-state.expired{color:#d97706;border-color:rgba(217,119,6,.35)}",
@@ -128,10 +131,22 @@
       var unitDone = unitLessons.filter(function (l) { return doneIds.has(l.id); }).length;
       var tile = el("button", "eg-month-unit-tile");
       tile.type = "button";
-      tile.setAttribute("aria-label", "افتح الوحدة " + unitNo + "؛ " + unitLessons.length + " درس، أنجزت " + unitDone);
+      tile.setAttribute("aria-label", "افتح الوحدة " + unitNo + "؛ " + unitLessons.length + " درس، أنجزت " + unitDone + "، نسبة الإنجاز " + (unitLessons.length ? Math.round(unitDone * 100 / unitLessons.length) : 0) + "%");
       tile.appendChild(el("strong", "", "الوحدة " + unitNo));
       tile.appendChild(el("span", "", unitLessons.length + " درس"));
       tile.appendChild(el("span", "", "أنجزت " + unitDone + " من " + unitLessons.length));
+      var unitPct = unitLessons.length ? Math.round(unitDone * 100 / unitLessons.length) : 0;
+      var unitBar = el("span", "eg-unit-progress");
+      unitBar.setAttribute("role", "progressbar");
+      unitBar.setAttribute("aria-label", "نسبة إنجاز الوحدة " + unitNo);
+      unitBar.setAttribute("aria-valuemin", "0");
+      unitBar.setAttribute("aria-valuemax", "100");
+      unitBar.setAttribute("aria-valuenow", String(unitPct));
+      var unitFill = el("i");
+      unitFill.style.width = unitPct + "%";
+      unitBar.appendChild(unitFill);
+      tile.appendChild(unitBar);
+      tile.appendChild(el("span", "eg-unit-percent", unitPct + "% مكتمل"));
       tile.appendChild(el("span", "eg-unit-open", "افتح الوحدة ←"));
       tile.addEventListener("click", function () {
         var target = document.querySelector('#app [data-cu-unit="' + unitNo + '"]');
