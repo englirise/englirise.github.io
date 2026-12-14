@@ -462,16 +462,41 @@
     renderWeeklyPlan();
   }
 
+  let progressSavePending = false;
   doneBtn.addEventListener("click", async function () {
-    if (!current) return;
-    const had = progress.has(current);
-    const q = client.from("lesson_progress");
-    const { error } = had ? await q.delete().eq("lesson_id", current) : await q.insert({ lesson_id: current });
-    if (error) return say("تعذر حفظ التقدّم: " + error.message, "error");
-    if (had) progress.delete(current); else progress.add(current);
-    if (!(await loadProgress(profileGeneration, activeProfileUid))) return;
-    paint();
-    loadAchievements(profileGeneration, activeProfileUid);
+    const lessonId = current;
+    const generation = profileGeneration;
+    const userId = activeProfileUid;
+    if (!lessonId || !userId || progressSavePending) return;
+    const had = progress.has(lessonId);
+    progressSavePending = true;
+    doneBtn.disabled = true;
+    doneBtn.setAttribute("aria-busy", "true");
+    try {
+      const q = client.from("lesson_progress");
+      const { error } = had
+        ? await q.delete().eq("lesson_id", lessonId)
+        : await q.insert({ lesson_id: lessonId });
+      if (!isCurrentProfile(generation, userId)) return;
+      if (error) {
+        say("تعذر حفظ التقدّم: " + error.message, "error");
+        return;
+      }
+      if (had) progress.delete(lessonId); else progress.add(lessonId);
+      if (!(await loadProgress(generation, userId))) return;
+      paint();
+      loadAchievements(generation, userId);
+    } catch (error) {
+      if (isCurrentProfile(generation, userId)) {
+        say("تعذر حفظ التقدّم. حاول مرة أخرى.", "error");
+      }
+    } finally {
+      if (isCurrentProfile(generation, userId)) {
+        progressSavePending = false;
+        doneBtn.disabled = false;
+        doneBtn.removeAttribute("aria-busy");
+      }
+    }
   });
 
   function playLesson(btn, id, lessonId) {
