@@ -216,9 +216,37 @@
       if (!courseWrap.querySelector(".cu-unit[data-cu-unit]")) courseWrap.remove();
     });
   }
+  // Render the monthly containers directly from the already-built course DOM.
+  // This guarantees the units are visibly nested even if Supabase metadata requests fail.
+  function renderStudentFallback(courseWrap) {
+    if (!courseWrap || !courseWrap.parentNode) return null;
+    var wrap = el("section", "eg-monthly-wrap");
+    wrap.setAttribute("aria-label", "محتوى الكورس مقسم بالشهور");
+    var head = el("div", "eg-monthly-head");
+    var titles = el("div");
+    titles.appendChild(el("h2", "", "محتوى الكورس حسب الاشتراك الشهري"));
+    titles.appendChild(el("p", "eg-monthly-note", "كل بطاقة تحتوي الوحدتين والدروس الخاصة بالشهر."));
+    head.appendChild(titles);
+    wrap.appendChild(head);
+    var grid = el("div", "eg-monthly-grid");
+    MONTHS.forEach(function (month) {
+      var card = el("article", "eg-month-card");
+      card.setAttribute("data-eg-month-no", String(month.no));
+      card.appendChild(el("h3", "", month.title));
+      var units = el("div", "eg-month-content");
+      units.setAttribute("aria-label", "دروس " + month.title);
+      card.appendChild(units);
+      grid.appendChild(card);
+    });
+    wrap.appendChild(grid);
+    courseWrap.parentNode.insertBefore(wrap, courseWrap);
+    nestCourseUnits(wrap);
+    return wrap;
+  }
+
   async function renderStudent(pairGrid) {
     var sb = client();
-    if (!sb || !pairGrid || !pairGrid.parentNode) return;
+    if (!sb || !pairGrid) return;
     var version = ++renderToken;
     var user = null;
     try {
@@ -251,8 +279,7 @@
       if (version !== renderToken) return;
       if (!progress.error) (progress.data || []).forEach(function (p) { doneIds.add(p.lesson_id); });
     }
-    var old = pairGrid.parentNode.querySelector(":scope > .eg-monthly-wrap");
-    if (old) old.remove();
+    var old = document.querySelector("#app .eg-monthly-wrap");
     var wrap = el("section", "eg-monthly-wrap");
     wrap.setAttribute("aria-label", "اشتراكات الشهور");
     var head = el("div", "eg-monthly-head");
@@ -271,7 +298,9 @@
     if (access.error || lessons.error) {
       wrap.appendChild(el("p", "eg-monthly-note", "البطاقات ظاهرة، لكن تعذّر تحميل بعض بيانات الاشتراك أو الدروس الآن. جرّب تحديث الصفحة لاحقًا."));
     }
-    pairGrid.parentNode.insertBefore(wrap, pairGrid);
+    if (old && old.parentNode) old.replaceWith(wrap);
+    else if (pairGrid.parentNode) pairGrid.parentNode.insertBefore(wrap, pairGrid);
+    else return;
     nestCourseUnits(wrap);
   }
 
@@ -717,9 +746,14 @@
     var grid = document.querySelector("#app .pair-cards, #app .cu-wrap");
     var existing = document.querySelector("#app .eg-monthly-wrap");
     if (existing) nestCourseUnits(existing);
-    if (grid && !existing && !studentRendering && client()) {
-      studentRendering = true;
-      renderStudent(grid).catch(function () {}).finally(function () { studentRendering = false; });
+    if (grid && !existing) {
+      // Never leave the old standalone unit list on screen while waiting for
+      // account/course RPCs. Move the actual unit DOM into month cards first.
+      existing = renderStudentFallback(grid);
+      if (existing && client() && !studentRendering) {
+        studentRendering = true;
+        renderStudent(grid).catch(function () {}).finally(function () { studentRendering = false; });
+      }
     }
     mountAdmin();
   }
