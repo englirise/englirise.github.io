@@ -278,20 +278,41 @@
       days.type = "number"; days.min = "1"; days.max = "365"; days.value = "30"; days.id = "eg-monthly-days";
       daysLabel.appendChild(days);
       var actionLabel = el("label", "", "تفعيل");
-      var grant = el("button", "", "تفعيل الشهر للطالب");
+      var grant = el("button", "", "تفعيل / تجديد الشهر");
       grant.type = "button";
       actionLabel.appendChild(grant);
       row2.append(daysLabel, actionLabel);
       section.appendChild(row2);
-      var message = el("p", "eg-monthly-msg", "اختار الطالب لعرض اشتراكاته الحالية.");
-      message.setAttribute("aria-live", "polite");
-      section.appendChild(message);
+      var preview = el("p", "eg-monthly-state-note", "معاينة فقط: اختار طالبًا وشهرًا لعرض تاريخ الانتهاء المتوقع دون حفظ أي تغيير.");
+      preview.setAttribute("aria-live", "polite");
+      section.appendChild(preview);
+      var previewToken = 0;
+      async function updateGrantPreview() {
+        var token = ++previewToken;
+        if (!student.value) { preview.textContent = "معاينة فقط: اختار طالبًا وشهرًا لعرض تاريخ الانتهاء المتوقع دون حفظ أي تغيير."; return; }
+        var n = Number(month.value), d = Number(days.value);
+        if (!Number.isInteger(d) || d < 1 || d > 365) { preview.textContent = "أدخل مدة صحيحة من يوم إلى 365 يومًا."; return; }
+        preview.textContent = "جارٍ حساب تاريخ التجديد المتوقع...";
+        var current = await sb.rpc("admin_month_access", { p_user_id: student.value, p_course_id: course.id });
+        if (token !== previewToken) return;
+        if (current.error) { preview.textContent = "تعذرت المعاينة: " + current.error.message; return; }
+        var existing = (current.data || []).find(function (r) { return Number(r.month_no) === n; });
+        var active = existing && existing.is_active && new Date(existing.expires_at).getTime() > Date.now();
+        var base = active ? new Date(existing.expires_at).getTime() : Date.now();
+        var expected = new Date(base + d * 86400000);
+        preview.textContent = active
+          ? "معاينة تجديد: الاشتراك نشط؛ ستُضاف " + d + " يومًا إلى تاريخ انتهائه الحالي (" + dateLabel(existing.expires_at) + ")، ليصبح الانتهاء المتوقع " + dateLabel(expected.toISOString()) + ". لم يتم حفظ أي تغيير."
+          : "معاينة تفعيل: لا يوجد اشتراك نشط لهذا الشهر؛ سيبدأ من الآن لمدة " + d + " يومًا، والانتهاء المتوقع " + dateLabel(expected.toISOString()) + ". لم يتم حفظ أي تغيير.";
+      }
       var list = el("div");
       section.appendChild(list);
       student.addEventListener("change", function () {
         if (student.value) renderAdminRecords(sb, course.id, student.value, list, message);
         else list.replaceChildren();
+        updateGrantPreview();
       });
+      month.addEventListener("change", updateGrantPreview);
+      days.addEventListener("input", updateGrantPreview);
       grant.addEventListener("click", async function () {
         if (!student.value) { message.textContent = "اختار الطالب الأول."; return; }
         var n = Number(month.value), d = Number(days.value);
