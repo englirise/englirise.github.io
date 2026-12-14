@@ -2961,7 +2961,7 @@ function dockTools(){
   if (!app) return;
   const loose = Array.prototype.filter.call(app.children, function (n) {
     return n.classList && n.classList.contains('card') && n.id && !n.closest('.cpane') &&
-      (TOOL_LABELS.some(function (t) { return t[0] === n.id; }) || /-card$/.test(n.id));
+      TOOL_LABELS.some(function (t) { return t[0] === n.id; });
   });
   /* A visitor has no أدواتي pane, so these cards used to stay stacked above the
      grade title and push the units thousands of pixels down. Hide them instead. */
