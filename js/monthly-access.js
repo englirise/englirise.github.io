@@ -180,11 +180,15 @@
     var allowed = new Set((students || []).map(function (p) { return p.id; }));
     var now = Date.now();
     var activeUsers = new Set();
+    var scheduledUsers = new Set();
     var counts = { 1: new Set(), 2: new Set(), 3: new Set() };
     (result.data || []).forEach(function (r) {
       if (!allowed.has(r.user_id) || !counts[r.month_no]) return;
       var start = new Date(r.starts_at).getTime();
       var end = new Date(r.expires_at).getTime();
+      if (Number.isFinite(start) && Number.isFinite(end) && start > now && end > now) {
+        scheduledUsers.add(r.user_id + ":" + r.month_no);
+      }
       if (start <= now && end > now) {
         counts[r.month_no].add(r.user_id);
         activeUsers.add(r.user_id);
@@ -197,6 +201,7 @@
       { value: counts[1].size, label: "اشتراك الشهر الأول نشط" },
       { value: counts[2].size, label: "اشتراك الشهر الثاني نشط" },
       { value: counts[3].size, label: "اشتراك الشهر الثالث نشط" },
+      { value: scheduledUsers.size, label: "اشتراكات مجدولة لم تبدأ" },
       { value: Math.max(0, allowed.size - activeUsers.size), label: "حسابات بلا اشتراك شهري نشط" }
     ].forEach(function (item) {
       var stat = el("div", "eg-monthly-stat");
@@ -222,7 +227,11 @@
         var status = statusFor(rows, m.no);
         var row = el("div", "eg-month-record");
         var label = m.title + " — الوحدتين " + m.units[0] + " و" + m.units[1] + " — " + status.label;
-        if (status.row) label += " — حتى " + dateLabel(status.row.expires_at);
+        if (status.row) {
+          if (status.kind === "scheduled") label += " — يبدأ " + dateLabel(status.row.starts_at);
+          else label += " — بدأ " + dateLabel(status.row.starts_at);
+          label += " — ينتهي " + dateLabel(status.row.expires_at);
+        }
         row.appendChild(el("span", "", label));
         if (status.row) {
           var revoke = el("button", "", "إلغاء التفعيل");
