@@ -1848,7 +1848,11 @@
     }
   }
 
+  let adminExamQuestionsToken = 0;
   async function loadAdminExamQuestions(examId, clearForm) {
+    const generation = profileGeneration, userId = activeProfileUid;
+    const token = ++adminExamQuestionsToken;
+    const isStale = function () { return !isCurrentProfile(generation, userId) || token !== adminExamQuestionsToken || (examId || "") !== (selectedAdminExamId || ""); };
     selectedAdminExamId = examId || "";
     currentAdminQuestions = [];
     examQuestionList.textContent = "";
@@ -1871,6 +1875,7 @@
     examQuestionList.appendChild(mk("p", "exam-muted", t("جارٍ تحميل الأسئلة...", "Loading questions...")));
     const { data: questions, error } = await client.from("exam_questions")
       .select("id, position, question, options, unit, difficulty, bank_question_id, category").eq("exam_id", examId).order("position");
+    if (isStale()) return;
     examQuestionList.textContent = "";
     if (error) {
       examQuestionList.appendChild(mk("p", "exam-muted", t("تعذر تحميل أسئلة الامتحان: ", "Could not load exam questions: ") + error.message));
@@ -1884,6 +1889,7 @@
     const ids = currentAdminQuestions.map(function (question) { return question.id; });
     const { data: answers, error: answerError } = await client.from("exam_answers")
       .select("question_id, correct_index").in("question_id", ids);
+    if (isStale()) return;
     const answerMap = {};
     (answers || []).forEach(function (answer) { answerMap[answer.question_id] = answer.correct_index; });
     if (answerError) examQuestionList.appendChild(mk("p", "exam-muted", t("تعذر تحميل مفاتيح الإجابة؛ تحقق من صلاحيات الإدارة.", "Could not load answer keys; check administrator permissions.")));
@@ -2040,10 +2046,19 @@
   });
 
   async function refreshAdmin() {
+    const generation = profileGeneration, userId = activeProfileUid;
+    const isStale = function () { return !isCurrentProfile(generation, userId); };
+    if (isStale()) return;
     let { data: courses, error } = await client.from("courses").select("id, grade, title, published, gate_lessons, access_days").order("grade").order("position");
-    if (error) { const r2 = await client.from("courses").select("id, grade, title, published").order("grade").order("position"); courses = r2.data; error = r2.error; }
+    if (isStale()) return;
+    if (error) {
+      const r2 = await client.from("courses").select("id, grade, title, published").order("grade").order("position");
+      if (isStale()) return;
+      courses = r2.data; error = r2.error;
+    }
     if (error) return admSay("تعذر تحميل الكورسات: " + error.message, "error");
     const { data: lessons } = await client.from("lessons").select("id, course_id, title, published, unit, is_free").order("position");
+    if (isStale()) return;
     adminCourses = courses || []; adminLessons = lessons || [];
     updateWeeklyCourseChoices();
     admSelect.textContent = "";
