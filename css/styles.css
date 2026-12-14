@@ -1444,3 +1444,15 @@ footer{padding:24px 0;border-top:1px solid var(--edge);color:var(--muted);font-s
   #courses .course.gcard .gtitles h3{font-size:16px}
   #courses .course.gcard .cb{padding:14px 10px}
 }
+
+
+/* Account management dashboard */
+.eg-account-dashboard{margin:14px 0;padding:14px;border:1px solid var(--edge);border-radius:16px;background:var(--panel)}
+.eg-account-dashboard h6{margin:0 0 10px;font-size:1rem}
+.eg-account-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.eg-account-stat{padding:10px 8px;border:1px solid var(--edge);border-radius:12px;text-align:center;min-width:0}
+.eg-account-stat strong{display:block;color:var(--cyan);font-size:1.45rem;line-height:1.5}
+.eg-account-stat span{display:block;color:var(--muted);font-size:.78rem}
+.eg-account-export{margin-top:12px;width:100%;padding:10px 14px;border:1px solid var(--cyan);border-radius:10px;background:transparent;color:var(--cyan);font:inherit;font-weight:700;cursor:pointer}
+.eg-account-export:disabled{opacity:.45;cursor:not-allowed}
+@media(min-width:600px){.eg-account-stats{grid-template-columns:repeat(5,minmax(0,1fr))}}
