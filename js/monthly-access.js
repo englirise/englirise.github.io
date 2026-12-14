@@ -224,8 +224,9 @@
     if (version !== renderToken) return;
     var user = auth && auth.data && auth.data.user;
     if (!user) return;
-    var profile = await sb.from("profiles").select("grade").eq("id", user.id).maybeSingle();
-    if (version !== renderToken || profile.error || !profile.data || profile.data.grade !== "grade12") return;
+    // The page/course is already scoped to Grade 12. Do not make the student-card
+    // rendering depend on a second profiles lookup: older/test profiles may use
+    // a different grade label even though the signed-in student is on this course.
     var course = await courseInfo();
     if (version !== renderToken || !course) return;
     var [access, lessons] = await Promise.all([
