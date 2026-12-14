@@ -163,7 +163,9 @@
     var grid = el("div", "eg-monthly-grid");
     MONTHS.forEach(function (m) { grid.appendChild(buildMonthCard(m, statusFor(access.data, m.no), lessons.data || [], doneIds)); });
     wrap.appendChild(grid);
-    var note = el("p", "eg-monthly-note", "مرحلة الإعداد: نظام الشهور لا يغيّر وصولك الحالي للدروس لحد ما يتم تجهيز وتفعيل الصلاحيات بأمان.");
+    var note = el("p", "eg-monthly-note", course.monthly_access_enabled
+      ? "حالة كل شهر هنا توضح صلاحية الاشتراك الشهري. انتهاء الاشتراك لا يحذف تقدمك أو درجاتك أو محاولاتك."
+      : "تنبيه: نظام الاشتراكات الشهرية ما زال في مرحلة التجربة والقفل غير مفعّل. بطاقات الشهور للمتابعة فقط، وحالة (غير مُفعّل) لا تعني منعك من دخول الدروس؛ وصولك الحالي لم يتغير.");
     wrap.appendChild(note);
     pairGrid.parentNode.insertBefore(wrap, pairGrid);
   }
