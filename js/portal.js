@@ -2487,7 +2487,7 @@
   const wrStudent = document.getElementById("weekly-report-student");
   const wrWeek = document.getElementById("weekly-report-week");
   const wrBody = document.getElementById("weekly-report-body");
-  let wrData = null, wrUserId = "";
+  let wrData = null, wrUserId = "", wrLoadToken = 0;
   function wrWeekKey(offset) {
     const d = new Date(); d.setHours(0,0,0,0);
     d.setDate(d.getDate() - ((d.getDay()+1)%7) - offset*7);
@@ -2504,6 +2504,11 @@
   }
   async function loadWeeklyReportData() {
     if (!wrStudent) return;
+    const token = ++wrLoadToken;
+    const requestGeneration = profileGeneration, requestUid = activeProfileUid;
+    const isStale = function () { return token !== wrLoadToken || !isCurrentProfile(requestGeneration, requestUid); };
+    if (isStale()) return;
+    wrData = null;
     wrFillWeeks();
     try {
       const [profiles, lessons, progress, results, exams, plan] = await Promise.all([
@@ -2514,9 +2519,12 @@
         dashFetchAll("exams", "id, title, grade, published"),
         dashFetchAll("weekly_lesson_plan", "grade, lesson_id, week_start")
       ]);
+      if (isStale()) return;
       wrData = { profiles: profiles, lessons: lessons, progress: progress, results: results, exams: exams, plan: plan };
-      await loadParentPhones();
-      await loadReportLog();
+      await loadParentPhones(isStale);
+      if (isStale()) return;
+      await loadReportLog(isStale);
+      if (isStale()) return;
       const keep = wrStudent.value;
       wrStudent.textContent = "";
       wrStudent.appendChild(new Option("اختر الطالب", ""));
@@ -2530,19 +2538,21 @@
       renderFollowUp();
       renderAllReports();
     } catch (error) {
+      if (isStale()) return;
       wrBody.textContent = "";
       wrBody.appendChild(mk("p", "exam-muted exam-result-load-error", "تعذر تحميل بيانات التقرير: " + (error && error.message ? error.message : String(error))));
     }
   }
   // Parent phone numbers (admin only, table parent_contacts). Stored as 20XXXXXXXXXX. If the table does not exist yet, everything keeps working without numbers.
   let parentPhones = {}, parentPhonesReady = false;
-  async function loadParentPhones() {
+  async function loadParentPhones(isStale) {
     parentPhones = {}; parentPhonesReady = false;
     try {
       const rows = await dashFetchAll("parent_contacts", "student_id, parent_phone");
+      if (isStale && isStale()) return;
       rows.forEach(function (r) { parentPhones[r.student_id] = r.parent_phone; });
       parentPhonesReady = true;
-    } catch (e) { parentPhonesReady = false; }
+    } catch (e) { if (!isStale || !isStale()) parentPhonesReady = false; }
   }
   function normEgPhone(raw) {
     let d = String(raw || "").replace(/[٠-٩]/g, function (c) { return String(c.charCodeAt(0) - 1632); }).replace(/\D/g, "");
@@ -2708,12 +2718,13 @@
   const wbBuild = document.getElementById("weekly-batch-build");
   const wbBody = document.getElementById("weekly-batch-body");
   let reportLog = {};
-  async function loadReportLog() {
+  async function loadReportLog(isStale) {
     reportLog = {};
     try {
       const rows = await dashFetchAll("parent_report_log", "student_id, week_start");
+      if (isStale && isStale()) return;
       rows.forEach(function (r) { reportLog[r.student_id + "|" + String(r.week_start).slice(0, 10)] = true; });
-    } catch (e) { reportLog = {}; }
+    } catch (e) { if (!isStale || !isStale()) reportLog = {}; }
   }
   function wbRow(p, ws) {
     const key = p.id + "|" + ws;
