@@ -3700,8 +3700,9 @@
     data.forEach(function (q, i) {
       const row = mk("div", "adm-row");
       row.append(mk("span", "", (i + 1) + ". " + q.question), admBtn("حذف", "del", async function () {
-        if (!confirm("حذف السؤال؟")) return;
+        if (isStale() || !confirm("حذف السؤال؟")) return;
         const { error: de } = await client.from("placement_questions").delete().eq("id", q.id);
+        if (isStale()) return;
         if (de) admSay("تعذر الحذف: " + de.message, "error"); else refreshPqList();
       }));
       pqList.appendChild(row);
@@ -3709,12 +3710,17 @@
   }
   if (pqForm) pqForm.addEventListener("submit", async function (e) {
     e.preventDefault();
+    const generation = profileGeneration, userId = activeProfileUid;
+    const isStale = function () { return !isCurrentProfile(generation, userId); };
+    if (isStale()) return;
     const options = pqOptionInputs().map(function (i) { return i.value.trim(); }).filter(Boolean);
     const correctIndex = Number(pqCorrect.value);
     if (options.length < 2 || !Number.isInteger(correctIndex) || correctIndex < 0 || correctIndex >= options.length) return admSay("أكمل اختيارين على الأقل وحدد الإجابة الصحيحة.", "error");
     const { data: existing } = await client.from("placement_questions").select("position");
+    if (isStale()) return;
     const position = (existing || []).reduce(function (m, q) { return Math.max(m, Number(q.position) || 0); }, -1) + 1;
     const { error } = await client.rpc("admin_save_placement_question", { p_position: position, p_question: pqQuestion.value.trim(), p_options: options, p_correct_index: correctIndex });
+    if (isStale()) return;
     if (error) return admSay("تعذر حفظ السؤال: " + error.message, "error");
     admSay("تمت إضافة السؤال.", "success");
     pqQuestion.value = ""; pqOptionFields.textContent = ""; pqAddOptionField(""); pqAddOptionField("");
@@ -3755,12 +3761,16 @@
       actions.appendChild(admBtn("حفظ التقييم", "", async function () {
         const text = ta.value.trim();
         if (!text) return;
+        if (isStale()) return;
         const { error: ue } = await client.from("voice_recordings").update({ feedback: text, feedback_at: new Date().toISOString() }).eq("id", v.id);
+        if (isStale()) return;
         if (ue) admSay("تعذر حفظ التقييم: " + ue.message, "error"); else { admSay("تم حفظ التقييم.", "success"); refreshVoiceInbox(); }
       }));
       actions.appendChild(admBtn("حذف", "del", async function () {
         if (!confirm("حذف التسجيل نهائيًا؟")) return;
+        if (isStale()) return;
         await client.from("voice_recordings").delete().eq("id", v.id);
+        if (isStale()) return;
         refreshVoiceInbox();
       }));
       card.appendChild(actions);
@@ -3829,6 +3839,7 @@
     if (!rows.length) { asgSubs.appendChild(mk("p", "exam-muted", "مفيش تسليمات لسه.")); return; }
     const userIds = Array.from(new Set(rows.map(function (r) { return r.user_id; })));
     const { data: profs } = await client.from("profiles").select("id, full_name").in("id", userIds);
+    if (isStale() || aid !== asgSubsSelect.value) return;
     const nameBy = {}; (profs || []).forEach(function (p) { nameBy[p.id] = p.full_name || "طالب"; });
     rows.forEach(function (s) {
       const card = mk("div", "exam-admin-card");
