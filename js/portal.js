@@ -2996,16 +2996,24 @@
     lessonSel.value = adminLessons.some(function (l) { return l.id === prev; }) ? prev : "";
   }
 
+  let lessonFilesLoadToken = 0;
   async function refreshLessonFiles() {
+    const generation = profileGeneration, userId = activeProfileUid, lessonId = lfLesson.value;
+    const token = ++lessonFilesLoadToken;
+    const isStale = function () { return !isCurrentProfile(generation, userId) || token !== lessonFilesLoadToken || lessonId !== lfLesson.value; };
     lfList.textContent = "";
-    if (!lfLesson.value) return;
-    const { data, error } = await client.from("lesson_files").select("id, title, url, position").eq("lesson_id", lfLesson.value).order("position");
+    if (!lessonId || isStale()) return;
+    const { data, error } = await client.from("lesson_files").select("id, title, url, position").eq("lesson_id", lessonId).order("position");
+    if (isStale()) return;
     if (error) { lfList.appendChild(mk("p", "exam-muted", "تعذر تحميل الملفات: " + error.message)); return; }
     (data || []).forEach(function (f) {
       const row = mk("div", "adm-row");
       row.append(mk("span", "", "📄 " + f.title), admBtn("حذف", "del", async function () {
         if (!confirm("حذف الملف؟")) return;
+        const generation = profileGeneration, userId = activeProfileUid;
+        if (!isCurrentProfile(generation, userId)) return;
         const { error: de } = await client.from("lesson_files").delete().eq("id", f.id);
+        if (!isCurrentProfile(generation, userId)) return;
         if (de) return admSay("تعذر الحذف: " + de.message, "error");
         if (typeof f.url === "string" && f.url.startsWith("storage:lesson-files/")) {
           const path = f.url.slice("storage:lesson-files/".length);
@@ -3117,16 +3125,24 @@
   }
   qqAddOption.addEventListener("click", function () { qqAddOptionField(""); });
   qqAddOptionField(""); qqAddOptionField("");
+  let quizQuestionsLoadToken = 0;
   async function refreshQuizQList() {
+    const generation = profileGeneration, userId = activeProfileUid, lessonId = qqLesson.value;
+    const token = ++quizQuestionsLoadToken;
+    const isStale = function () { return !isCurrentProfile(generation, userId) || token !== quizQuestionsLoadToken || lessonId !== qqLesson.value; };
     qqList.textContent = "";
-    if (!qqLesson.value) return;
-    const { data, error } = await client.from("lesson_quiz_questions").select("id, question, options, position").eq("lesson_id", qqLesson.value).order("position");
+    if (!lessonId || isStale()) return;
+    const { data, error } = await client.from("lesson_quiz_questions").select("id, question, options, position").eq("lesson_id", lessonId).order("position");
+    if (isStale()) return;
     if (error) { qqList.appendChild(mk("p", "exam-muted", "تعذر تحميل الأسئلة: " + error.message)); return; }
     (data || []).forEach(function (q, i) {
       const row = mk("div", "adm-row");
       row.append(mk("span", "", (i + 1) + ". " + q.question), admBtn("حذف", "del", async function () {
         if (!confirm("حذف السؤال؟")) return;
+        const generation = profileGeneration, userId = activeProfileUid;
+        if (!isCurrentProfile(generation, userId)) return;
         const { error: de } = await client.from("lesson_quiz_questions").delete().eq("id", q.id);
+        if (!isCurrentProfile(generation, userId)) return;
         if (de) admSay("تعذر الحذف: " + de.message, "error"); else refreshQuizQList();
       }));
       qqList.appendChild(row);
@@ -3159,16 +3175,24 @@
     refreshQuizQList();
   });
 
+  let vocabListLoadToken = 0;
   async function refreshVocabList() {
+    const generation = profileGeneration, userId = activeProfileUid, grade = vcGrade.value;
+    const token = ++vocabListLoadToken;
+    const isStale = function () { return !isCurrentProfile(generation, userId) || token !== vocabListLoadToken || grade !== vcGrade.value; };
     vcList.textContent = "";
-    if (!vcGrade.value) return;
-    const { data, error } = await client.from("vocab_words").select("id, unit, word, meaning, position").eq("grade", vcGrade.value).order("unit").order("position");
+    if (!grade || isStale()) return;
+    const { data, error } = await client.from("vocab_words").select("id, unit, word, meaning, position").eq("grade", grade).order("unit").order("position");
+    if (isStale()) return;
     if (error) { vcList.appendChild(mk("p", "exam-muted", "تعذر تحميل الكلمات: " + error.message)); return; }
     (data || []).forEach(function (w) {
       const row = mk("div", "adm-row");
       row.append(mk("span", "", (w.unit ? "[و" + w.unit + "] " : "") + w.word + " — " + w.meaning), admBtn("حذف", "del", async function () {
         if (!confirm("حذف الكلمة؟")) return;
+        const generation = profileGeneration, userId = activeProfileUid;
+        if (!isCurrentProfile(generation, userId)) return;
         const { error: de } = await client.from("vocab_words").delete().eq("id", w.id);
+        if (!isCurrentProfile(generation, userId)) return;
         if (de) admSay("تعذر الحذف: " + de.message, "error"); else refreshVocabList();
       }));
       vcList.appendChild(row);
@@ -3193,10 +3217,16 @@
     refreshVocabList();
   });
 
+  let qaInboxLoadToken = 0;
   async function refreshQaInbox() {
+    const generation = profileGeneration, userId = activeProfileUid;
+    const token = ++qaInboxLoadToken;
+    const isStale = function () { return !isCurrentProfile(generation, userId) || token !== qaInboxLoadToken; };
+    if (isStale()) return;
     qaInbox.textContent = "";
     qaInbox.appendChild(mk("p", "exam-muted", "جارٍ التحميل..."));
     const { data, error } = await client.from("lesson_questions").select("id, lesson_id, user_id, question, answer, answered_at, created_at").order("created_at", { ascending: false }).limit(100);
+    if (isStale()) return;
     qaInbox.textContent = "";
     if (error) { qaInbox.appendChild(mk("p", "exam-muted", "تعذر تحميل الأسئلة: " + error.message)); return; }
     const rows = data || [];
@@ -3225,7 +3255,10 @@
       actions.appendChild(admBtn(q.answer ? "حفظ الرد" : "ابعت الرد", "", async function () {
         const text = ta.value.trim();
         if (!text) return;
+        const generation = profileGeneration, userId = activeProfileUid;
+        if (!isCurrentProfile(generation, userId)) return;
         const { error: ue } = await client.from("lesson_questions").update({ answer: text, answered_at: new Date().toISOString() }).eq("id", q.id);
+        if (!isCurrentProfile(generation, userId)) return;
         if (ue) admSay("تعذر حفظ الرد: " + ue.message, "error"); else { admSay("تم حفظ الرد.", "success"); refreshQaInbox(); }
       }));
       actions.appendChild(admBtn("حذف السؤال", "del", async function () {
