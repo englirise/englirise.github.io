@@ -181,7 +181,7 @@
     return { questions: questions, exams: exams, answers: answers, names: names };
   }
 
-  function markRow(answer, question, names, host, isCurrent) {
+  function markRow(answer, question, names, host, isCurrent, expectedUid) {
     var row = el("div", "em-answer");
     row.style.cssText = "border-top:1px solid #f2f4f7;padding:8px 0";
     var who = names[answer.user_id] || (T("طالب", "Student") + " · " + String(answer.user_id).slice(0, 8));
@@ -214,8 +214,7 @@
       }
       btn.disabled = true;
       var s = session();
-      if (isCurrent && !isCurrent()) { btn.disabled = false; return; }
-      if (!s) { btn.disabled = false; return; }
+      if (!s || (expectedUid && s.uid !== expectedUid) || (isCurrent && !isCurrent())) { btn.disabled = false; return; }
       var r = await api("exam_written_answers?id=eq." + encodeURIComponent(answer.id), {
         method: "PATCH",
         body: { mark: Number(v), marked_by: s.uid, marked_at: new Date().toISOString() },
@@ -238,7 +237,7 @@
     host.appendChild(row);
   }
 
-  function addForm(examId, examTitle, host, rerender, nextPosition, isCurrent) {
+  function addForm(examId, examTitle, host, rerender, nextPosition, isCurrent, expectedUid) {
     var c = card(T("إضافة سؤال مقالي إلى: ", "Add a written question to: ") + (examTitle || examId));
     var ta = document.createElement("textarea");
     ta.rows = 2;
@@ -261,7 +260,7 @@
       btn.disabled = true;
       if (isCurrent && !isCurrent()) { btn.disabled = false; return; }
       var addSession = session();
-      if (!addSession) { btn.disabled = false; return; }
+      if (!addSession || (expectedUid && addSession.uid !== expectedUid) || (isCurrent && !isCurrent())) { btn.disabled = false; return; }
       var r = await api("exam_written_questions", {
         method: "POST",
         body: { exam_id: examId, question: q, max_mark: maxMark, position: nextPosition || 1 },
@@ -337,7 +336,7 @@
           none.style.cssText = "font-size:13px;color:#98a2b3";
           c.appendChild(none);
         }
-        list.forEach(function (a) { markRow(a, q, data.names || {}, c, current); });
+        list.forEach(function (a) { markRow(a, q, data.names || {}, c, current, renderUid); });
       });
       body.appendChild(c);
     });
@@ -353,7 +352,7 @@
       var nextPosition = existing.reduce(function (max, q) {
         return Math.max(max, Number(q.position) || 0);
       }, 0) + 1;
-      addForm(e.id, e.title, body, render, nextPosition, current);
+      addForm(e.id, e.title, body, render, nextPosition, current, renderUid);
     });
     state.done = true;
     finish();
