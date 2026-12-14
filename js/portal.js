@@ -2052,6 +2052,7 @@
   async function refreshAdmin() {
     const generation = profileGeneration, userId = activeProfileUid;
     const isStale = function () { return !isCurrentProfile(generation, userId); };
+    const afterCurrentChange = function () { if (!isStale()) afterChange(); };
     if (isStale()) return;
     let { data: courses, error } = await client.from("courses").select("id, grade, title, published, gate_lessons, access_days").order("grade").order("position");
     if (isStale()) return;
@@ -2076,18 +2077,20 @@
       const st = mk("span", "adm-tag", c.published ? "منشور" : "مخفي");
       const gt = c.gate_lessons ? mk("span", "adm-tag", "قفل الحصص شغال") : "";
       head.append(nm, st, gt,
-        admBtn(c.gate_lessons ? "إيقاف قفل الحصص" : "تشغيل قفل الحصص", "", async function () { const { error: ge } = await client.from("courses").update({ gate_lessons: !c.gate_lessons }).eq("id", c.id); if (ge) return admSay("تعذر التعديل. لازم يتشغل ملف supabase_session_unlock.sql الأول.", "error"); afterChange(); }),
+        admBtn(c.gate_lessons ? "إيقاف قفل الحصص" : "تشغيل قفل الحصص", "", async function () { if (isStale()) return; const { error: ge } = await client.from("courses").update({ gate_lessons: !c.gate_lessons }).eq("id", c.id); if (isStale()) return; if (ge) return admSay("تعذر التعديل. لازم يتشغل ملف supabase_session_unlock.sql الأول.", "error"); afterCurrentChange(); }),
         admBtn(c.access_days ? "مدة الاشتراك: " + c.access_days + " يوم" : "تحديد مدة اشتراك", "", async function () {
           const v = prompt("عدد الأيام بعد التفعيل (سيب فاضي أو 0 لإلغاء المدة). بتنطبق على الكورسات اللي بكود تفعيل بس.", c.access_days || "");
           if (v === null) return;
           const n = parseInt(String(v).trim(), 10);
           const days = (!n || n < 1) ? null : Math.min(n, 3650);
+          if (isStale()) return;
           const { error: ae } = await client.from("courses").update({ access_days: days }).eq("id", c.id);
+          if (isStale()) return;
           if (ae) return admSay("تعذر التعديل. لازم يتشغل ملف supabase_access_period_signup.sql الأول.", "error");
-          afterChange();
+          afterCurrentChange();
         }),
-        admBtn(c.published ? "إخفاء" : "نشر", "", async function () { await client.from("courses").update({ published: !c.published }).eq("id", c.id); afterChange(); }),
-        admBtn("حذف", "del", async function () { if (!confirm("حذف الكورس وكل دروسه؟")) return; await client.from("courses").delete().eq("id", c.id); afterChange(); }));
+        admBtn(c.published ? "إخفاء" : "نشر", "", async function () { if (isStale()) return; const { error: pe } = await client.from("courses").update({ published: !c.published }).eq("id", c.id); if (isStale()) return; if (pe) return admSay("تعذر تغيير حالة النشر: " + pe.message, "error"); afterCurrentChange(); }),
+        admBtn("حذف", "del", async function () { if (isStale() || !confirm("حذف الكورس وكل دروسه؟")) return; const { error: de } = await client.from("courses").delete().eq("id", c.id); if (isStale()) return; if (de) return admSay("تعذر حذف الكورس: " + de.message, "error"); afterCurrentChange(); }));
       box.appendChild(head);
       (lessons || []).filter(function (l) { return l.course_id === c.id; }).forEach(function (l) {
         const r = mk("div", "adm-row");
@@ -2095,15 +2098,17 @@
         [["", "بدون وحدة"], [1, "وحدة 1"], [2, "وحدة 2"], [3, "وحدة 3"], [4, "وحدة 4"], [5, "وحدة 5"], [6, "وحدة 6"]].forEach(function (u) { const o = mk("option", "", u[1]); o.value = u[0]; us.appendChild(o); });
         us.value = l.unit ? String(l.unit) : "";
         us.addEventListener("change", async function () {
+          if (isStale()) return;
           us.disabled = true;
           const { error: ue } = await client.from("lessons").update({ unit: us.value ? Number(us.value) : null }).eq("id", l.id);
+          if (isStale()) return;
           if (ue) { admSay("تعذر تعديل الوحدة: " + ue.message, "error"); us.value = l.unit ? String(l.unit) : ""; us.disabled = false; return; }
-          afterChange();
+          afterCurrentChange();
         });
         r.append(mk("span", "", "▶ " + (l.unit ? "[وحدة " + l.unit + "] " : "") + l.title), mk("span", "adm-tag", l.published ? "منشور" : "مخفي"), l.is_free ? mk("span", "adm-tag", "مجاني") : "", us,
-          admBtn(l.is_free ? "إلغاء المجاني" : "اجعله مجاني", "", async function () { const { error: fe } = await client.from("lessons").update({ is_free: !l.is_free }).eq("id", l.id); if (fe) return admSay("تعذر التعديل: " + fe.message, "error"); afterChange(); }),
-          admBtn(l.published ? "إخفاء" : "نشر", "", async function () { await client.from("lessons").update({ published: !l.published }).eq("id", l.id); afterChange(); }),
-          admBtn("حذف", "del", async function () { if (!confirm("حذف الدرس؟")) return; await client.from("lessons").delete().eq("id", l.id); afterChange(); }));
+          admBtn(l.is_free ? "إلغاء المجاني" : "اجعله مجاني", "", async function () { if (isStale()) return; const { error: fe } = await client.from("lessons").update({ is_free: !l.is_free }).eq("id", l.id); if (isStale()) return; if (fe) return admSay("تعذر التعديل: " + fe.message, "error"); afterCurrentChange(); }),
+          admBtn(l.published ? "إخفاء" : "نشر", "", async function () { if (isStale()) return; const { error: le } = await client.from("lessons").update({ published: !l.published }).eq("id", l.id); if (isStale()) return; if (le) return admSay("تعذر تغيير حالة النشر: " + le.message, "error"); afterCurrentChange(); }),
+          admBtn("حذف", "del", async function () { if (isStale() || !confirm("حذف الدرس؟")) return; const { error: ld } = await client.from("lessons").delete().eq("id", l.id); if (isStale()) return; if (ld) return admSay("تعذر حذف الدرس: " + ld.message, "error"); afterCurrentChange(); }));
         box.appendChild(r);
       });
       admList.appendChild(box);
