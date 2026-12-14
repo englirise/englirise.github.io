@@ -1,8 +1,8 @@
-// Englirise service worker - v332
+// Englirise service worker - v333
 // The app shell is same-origin static files only. Anything on another origin (Supabase REST,
 // auth and storage, YouTube, Google Fonts) is never touched here, so js/net-cache.js keeps
 // owning duplicate reads and the signed-in session gate exactly as before.
-var CACHE = "englirise-v332";
+var CACHE = "englirise-v333";
 var SHELL = [
   "./", "./index.html", "./course.html", "./stats.html", "./free.html", "./js/free-lessons.js",
   "./css/styles.css", "./js/config-i18n.js", "./js/net-cache.js", "./js/permissions.js", "./js/portal.js",
