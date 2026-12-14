@@ -3644,7 +3644,7 @@
     if (!rows.length) { voiceInbox.appendChild(mk("p", "exam-muted", "مفيش تسجيلات لسه.")); return; }
     const userIds = Array.from(new Set(rows.map(function (r) { return r.user_id; })));
     const { data: profs } = await client.from("profiles").select("id, full_name").in("id", userIds);
-    if (isStale() || aid !== asgSubsSelect.value) return;
+    if (isStale()) return;
     const nameBy = {}; (profs || []).forEach(function (p) { nameBy[p.id] = p.full_name || "طالب"; });
     const lessonBy = {}; (adminLessons || []).forEach(function (l) { lessonBy[l.id] = l.title; });
     rows.sort(function (a, b) { return (a.feedback ? 1 : 0) - (b.feedback ? 1 : 0); });
@@ -3684,8 +3684,11 @@
   const asgSubsSelect = document.getElementById("asg-subs-select");
   const asgSubs = document.getElementById("asg-subs");
   async function refreshAssignments() {
-    if (!asgList || !asgSubsSelect) return;
+    const requestGeneration = profileGeneration, requestUid = activeProfileUid;
+    const isStale = function () { return !isCurrentProfile(requestGeneration, requestUid); };
+    if (!asgList || !asgSubsSelect || isStale()) return;
     const { data } = await client.from("assignments").select("id, grade, title, due_at, published").order("created_at", { ascending: false });
+    if (isStale()) return;
     const rows = data || [];
     asgList.textContent = "";
     asgSubsSelect.textContent = "";
@@ -3764,12 +3767,16 @@
   const courseGroupAdminList = document.getElementById("course-groups-admin-list");
   const courseGroupAdminMessage = document.getElementById("course-groups-admin-message");
   async function refreshLiveAdmin() {
-    if (!lsList) return;
+    const requestGeneration = profileGeneration, requestUid = activeProfileUid;
+    const isStale = function () { return !isCurrentProfile(requestGeneration, requestUid); };
+    if (!lsList || isStale()) return;
     const { data } = await client.from("live_sessions").select("id, grade, title, starts_at, duration_minutes, capacity, published").order("starts_at", { ascending: false }).limit(20);
+    if (isStale()) return;
     const rows = data || [];
     lsList.textContent = "";
     for (const s of rows) {
       const { data: seats } = await client.rpc("live_session_seats", { p_session_id: s.id });
+      if (isStale()) return;
       const row = mk("div", "adm-row");
       row.append(
         mk("span", "", s.title + " (" + (GRADES[s.grade] || s.grade) + ") — " + new Date(s.starts_at).toLocaleString("ar-EG") + " — محجوز: " + (seats === null || seats === undefined ? "?" : seats) + (s.capacity ? " / " + s.capacity : "")),
@@ -3846,9 +3853,12 @@
   });
 
   async function refreshCourseGroupsAdmin() {
-    if (!courseGroupAdminList) return;
+    const requestGeneration = profileGeneration, requestUid = activeProfileUid;
+    const isStale = function () { return !isCurrentProfile(requestGeneration, requestUid); };
+    if (!courseGroupAdminList || isStale()) return;
     const selectedCourse = courseGroupCourse ? courseGroupCourse.value : "";
     const { data: courses } = await client.from("courses").select("id, grade, title").order("grade").order("position");
+    if (isStale()) return;
     if (courseGroupCourse) {
       courseGroupCourse.textContent = "";
       courseGroupCourse.appendChild(new Option("اختر الكورس", ""));
@@ -3860,10 +3870,12 @@
     const { data: groups, error } = await client.from("course_groups")
       .select("id, course_id, group_name, schedule_text, capacity, published")
       .order("created_at", { ascending: false }).limit(100);
+    if (isStale()) return;
     courseGroupAdminList.textContent = "";
     if (error) { courseGroupAdminList.appendChild(mk("p", "exam-muted", "تعذر تحميل المجموعات: " + error.message)); return; }
     for (const group of groups || []) {
       const { data: seats } = await client.rpc("course_group_seats", { p_group_id: group.id });
+      if (isStale()) return;
       const row = mk("div", "adm-row");
       row.append(
         mk("span", "", (courseNames[group.course_id] || "كورس") + " — " + group.group_name + " — " + group.schedule_text + " — " + (seats === null || seats === undefined ? "?" : seats) + " / " + group.capacity),
