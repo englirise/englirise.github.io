@@ -1912,7 +1912,9 @@
       });
       catSel.value = question.category || "";
       catSel.addEventListener("change", async function () {
+        if (isStale()) return;
         const { error: catError } = await client.from("exam_questions").update({ category: catSel.value || null }).eq("id", question.id);
+        if (isStale()) return;
         if (catError) admSay(t("تعذر حفظ التصنيف: ", "Could not save category: ") + catError.message, "error");
       });
       card.appendChild(catSel);
@@ -1927,10 +1929,12 @@
       card.appendChild(choices);
       if (!answerError && answerMap[question.id] === undefined) card.appendChild(mk("p", "exam-missing-answer", t("لم يُحفظ مفتاح إجابة لهذا السؤال.", "No answer key is saved for this question.")));
       const remove = admBtn(t("حذف السؤال", "Delete question"), "exam-delete-question", async function () {
+        if (isStale()) return;
         if (exam && exam.published) return admSay(t("ألغِ نشر الامتحان قبل حذف أسئلته.", "Unpublish the exam before deleting its questions."), "error");
         if (!confirm(t("سيُحذف السؤال ومفتاح إجابته. هل تريد المتابعة؟", "This question and its answer key will be deleted. Continue?"))) return;
         remove.disabled = true;
         const { error: deleteError } = await client.from("exam_questions").delete().eq("id", question.id);
+        if (isStale()) return;
         if (deleteError) {
           remove.disabled = false;
           return admSay(t("تعذر حذف السؤال: ", "Could not delete question: ") + deleteError.message, "error");
@@ -1943,8 +1947,10 @@
       questionActions.appendChild(remove);
       if (!question.bank_question_id) {
         const saveBank = admBtn(t("حفظ في بنك الأسئلة", "Save to question bank"), "exam-text-button", async function () {
+          if (isStale()) return;
           saveBank.disabled = true;
           const { error: bankError } = await client.rpc("admin_save_exam_question_to_bank", { p_question_id: question.id });
+          if (isStale()) return;
           if (bankError) { saveBank.disabled = false; return admSay(t("تعذر حفظ السؤال في البنك: ", "Could not save question to bank: ") + bankError.message, "error"); }
           admSay(t("تم حفظ السؤال في بنك الأسئلة.", "Question saved to the bank."), "success");
           await refreshAdminExams();
@@ -3930,6 +3936,8 @@
   }
   if (lsForm) lsForm.addEventListener("submit", async function (e) {
     e.preventDefault();
+    const generation = profileGeneration, userId = activeProfileUid, isStale = function () { return !isCurrentProfile(generation, userId); };
+    if (isStale()) return;
     const startsAt = document.getElementById("ls-starts").value;
     if (!startsAt || !localInputToIso(startsAt)) return admSay("حدد ميعاد الحصة.", "error");
     const { error } = await client.from("live_sessions").insert({
@@ -3942,6 +3950,7 @@
       capacity: document.getElementById("ls-capacity").value ? Number(document.getElementById("ls-capacity").value) : null,
       published: document.getElementById("ls-published").checked
     });
+    if (isStale()) return;
     if (error) return admSay("تعذر إضافة الحصة: " + error.message, "error");
     admSay("تمت إضافة الحصة.", "success");
     lsForm.reset(); document.getElementById("ls-published").checked = true;
@@ -4066,6 +4075,8 @@
 
   document.getElementById("course-form").addEventListener("submit", async function (e) {
     e.preventDefault();
+    const generation = profileGeneration, userId = activeProfileUid, isStale = function () { return !isCurrentProfile(generation, userId); };
+    if (isStale()) return;
     const f = e.target, v = new FormData(f);
     admSay("جارٍ الحفظ...");
     const skillVal = String(v.get("skill") || "");
@@ -4074,12 +4085,15 @@
       grade: v.get("grade"), skill: v.get("grade") === "skills" ? skillVal : null, title: String(v.get("title")).trim(), description: String(v.get("description") || "").trim(),
       published: f.elements.published.checked, position: Math.floor(Date.now() / 1000)
     });
+    if (isStale()) return;
     if (error) return admSay("تعذر الحفظ: " + error.message, "error");
     f.reset(); f.elements.published.checked = true; admSay("تمت إضافة الكورس.", "success"); afterChange();
   });
 
   document.getElementById("lesson-form").addEventListener("submit", async function (e) {
     e.preventDefault();
+    const generation = profileGeneration, userId = activeProfileUid, isStale = function () { return !isCurrentProfile(generation, userId); };
+    if (isStale()) return;
     const f = e.target, v = new FormData(f);
     const vurl = String(v.get("youtube_url") || "").trim();
     if (vurl && !youtubeId(vurl)) return admSay("رابط يوتيوب غير صحيح.", "error");
@@ -4091,6 +4105,7 @@
       unit: v.get("unit") ? Number(v.get("unit")) : null,
       published: f.elements.published.checked, position: Math.floor(Date.now() / 1000)
     });
+    if (isStale()) return;
     if (error) return admSay("تعذر الحفظ: " + error.message, "error");
     const keep = f.elements.course_id.value, keepUnit = f.elements.unit.value;
     f.reset(); f.elements.published.checked = true; f.elements.course_id.value = keep; f.elements.unit.value = keepUnit;
