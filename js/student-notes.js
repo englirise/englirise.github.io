@@ -24,11 +24,45 @@
   }
 
   var card = null, studentSel = null, body = null, saveBtn = null, status = null, list = null, loaded = false;
+  var adminUid = null, authWatchBound = false, authCheckPending = false, requestVersion = 0;
 
   function build() {
     if (card || document.getElementById("sn-card")) return;
     var panel = document.getElementById("admin-panel");
     if (!panel) return;
+    var client = sb();
+    if (!client || !client.auth || !client.auth.getSession) return;
+    if (!authWatchBound && client.auth.onAuthStateChange) {
+      authWatchBound = true;
+      client.auth.onAuthStateChange(function (_event, session) {
+        var uid = session && session.user ? session.user.id : null;
+        if (uid === adminUid) return;
+        adminUid = null;
+        requestVersion++;
+        loaded = false;
+        var old = document.getElementById("sn-card");
+        if (old) old.remove();
+        card = studentSel = body = saveBtn = status = list = null;
+        if (uid) setTimeout(build, 0);
+      });
+    }
+    if (!adminUid) {
+      if (authCheckPending) return;
+      authCheckPending = true;
+      client.auth.getSession().then(async function (r) {
+        var session = r && r.data && r.data.session;
+        var uid = session && session.user && session.user.id;
+        if (!uid) { authCheckPending = false; return; }
+        var admin = await client.from("admins").select("user_id").eq("user_id", uid).maybeSingle();
+        var latest = await client.auth.getSession();
+        var current = latest && latest.data && latest.data.session;
+        authCheckPending = false;
+        if (!current || !current.user || current.user.id !== uid || !admin || admin.error || !admin.data) return;
+        adminUid = uid;
+        build();
+      }).catch(function () { authCheckPending = false; });
+      return;
+    }
     if (panel.hidden) {
       var watch = new MutationObserver(function () {
         if (panel.hidden) return;
@@ -87,9 +121,15 @@
   }
 
   async function loadStudents() {
-    var client = sb();
-    if (!client) return say("تعذر الاتصال بالمنصة.", true);
+    var client = sb(), uid = adminUid, version = requestVersion;
+    if (!client || !uid) return say("تعذر الاتصال بالمنصة.", true);
+    var before = await client.auth.getSession();
+    var beforeUser = before && before.data && before.data.session && before.data.session.user;
+    if (!beforeUser || beforeUser.id !== uid || version !== requestVersion) return;
     var r = await client.from("profiles").select("id,full_name,grade").order("full_name");
+    var after = await client.auth.getSession();
+    var afterUser = after && after.data && after.data.session && after.data.session.user;
+    if (version !== requestVersion || !afterUser || afterUser.id !== uid) return;
     if (r.error) return say("تعذر تحميل الطلبة: " + r.error.message, true);
     var rows = (r.data || []).filter(function (p) { return TEST_ACCOUNT_IDS.indexOf(p.id) < 0; });
     rows.forEach(function (p) {
@@ -101,11 +141,17 @@
   }
 
   async function loadNotes() {
-    var client = sb();
+    var client = sb(), uid = adminUid, version = requestVersion;
     var id = studentSel.value;
     list.textContent = "";
-    if (!id || !client) return;
+    if (!id || !client || !uid) return;
+    var before = await client.auth.getSession();
+    var beforeUser = before && before.data && before.data.session && before.data.session.user;
+    if (!beforeUser || beforeUser.id !== uid || version !== requestVersion) return;
     var r = await client.from("student_notes").select("id,body,created_at,author_id").eq("student_id", id).order("created_at", { ascending: false }).limit(50);
+    var after = await client.auth.getSession();
+    var afterUser = after && after.data && after.data.session && after.data.session.user;
+    if (version !== requestVersion || !afterUser || afterUser.id !== uid || studentSel.value !== id) return;
     if (r.error) return say("تعذر تحميل الملاحظات: " + r.error.message, true);
     var rows = r.data || [];
     if (!rows.length) {
@@ -124,8 +170,14 @@
         var del = el("button", "امسح", "font:600 .78rem/1 system-ui,Tahoma,sans-serif;padding:6px 10px;border-radius:8px;border:1px solid #6b3a3a;background:transparent;color:#ff9b9b;cursor:pointer");
         del.type = "button";
         del.addEventListener("click", async function () {
+          var beforeDelete = await client.auth.getSession();
+          var beforeUser = beforeDelete && beforeDelete.data && beforeDelete.data.session && beforeDelete.data.session.user;
+          if (!beforeUser || beforeUser.id !== uid || version !== requestVersion) return;
           del.disabled = true;
           var d = await client.from("student_notes").delete().eq("id", n.id);
+          var afterDelete = await client.auth.getSession();
+          var afterUser = afterDelete && afterDelete.data && afterDelete.data.session && afterDelete.data.session.user;
+          if (!afterUser || afterUser.id !== uid || version !== requestVersion) return;
           if (d.error) { del.disabled = false; return say("تعذر المسح: " + d.error.message, true); }
           say("اتمسحت.");
           loadNotes();
@@ -138,15 +190,21 @@
   }
 
   async function save() {
-    var client = sb();
+    var client = sb(), uid = adminUid, version = requestVersion;
     var id = studentSel.value;
     var text = String(body.value || "").trim();
     if (!id) return say("اختار الطالب الأول.", true);
     if (!text) return say("اكتب الملاحظة الأول.", true);
-    if (!client) return say("تعذر الاتصال بالمنصة.", true);
+    if (!client || !uid) return say("تعذر الاتصال بالمنصة.", true);
+    var before = await client.auth.getSession();
+    var beforeUser = before && before.data && before.data.session && before.data.session.user;
+    if (!beforeUser || beforeUser.id !== uid || version !== requestVersion) return;
     saveBtn.disabled = true;
     say("باحفظ…");
     var r = await client.from("student_notes").insert({ student_id: id, body: text }).select("id").maybeSingle();
+    var after = await client.auth.getSession();
+    var afterUser = after && after.data && after.data.session && after.data.session.user;
+    if (!afterUser || afterUser.id !== uid || version !== requestVersion) return;
     saveBtn.disabled = false;
     if (r.error) return say("تعذر الحفظ: " + r.error.message, true);
     body.value = "";
