@@ -219,6 +219,7 @@
             if (out.error) { revoke.disabled = false; msg.textContent = "تعذر الإلغاء: " + out.error.message; return; }
             msg.textContent = "تم إلغاء اشتراك " + m.title + ".";
             renderAdminRecords(client, courseId, studentId, list, msg);
+            if (typeof window.__egRefreshMonthlyOverview === "function") window.__egRefreshMonthlyOverview();
           });
           row.appendChild(revoke);
         }
@@ -246,7 +247,11 @@
     section.appendChild(el("p", "", "الحسابات الموجودة حاليًا للتجربة وليست طلابًا فعليين. استخدمها لاختبار الاشتراك شهرًا بشهر؛ ولا يتغير وصول أي حساب إلا عند تفعيل القفل الشهري بعد اكتمال الاختبار."));
     var overview = el("div", "eg-monthly-overview-wrap");
     section.appendChild(overview);
-    if (!profiles.error) renderAdminOverview(sb, course, profiles.data || [], overview);
+    if (!profiles.error) {
+      var refreshOverview = function () { return renderAdminOverview(sb, course, profiles.data || [], overview); };
+      window.__egRefreshMonthlyOverview = refreshOverview;
+      refreshOverview();
+    }
     if (profiles.error) {
       section.appendChild(el("p", "eg-monthly-msg", "تعذر تحميل قائمة الطلاب: " + profiles.error.message));
     } else {
@@ -298,6 +303,7 @@
         if (result.error) { message.textContent = "تعذر التفعيل: " + result.error.message; return; }
         message.textContent = "تم تفعيل " + monthName(n) + " لمدة " + d + " يوم.";
         renderAdminRecords(sb, course.id, student.value, list, message);
+        if (typeof window.__egRefreshMonthlyOverview === "function") window.__egRefreshMonthlyOverview();
       });
     }
     var title = panel.querySelector("h4");
