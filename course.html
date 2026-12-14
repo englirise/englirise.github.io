@@ -3027,6 +3027,9 @@ function dockTools(){
   /* A visitor has no أدواتي pane, so these cards used to stay stacked above the
      grade title and push the units thousands of pixels down. Hide them instead. */
   if (!hasSession()) { loose.forEach(function (card) { card.hidden = true; }); return; }
+  /* Cards hidden before sign-in must become visible when the session appears
+     without requiring a full page reload. */
+  loose.forEach(function (card) { card.hidden = false; });
   if (!pane || !pane.dyn) return;
   let bar = pane.dyn.querySelector('.tool-tabs');
   let box = pane.dyn.querySelector('.tool-box');
