@@ -1,8 +1,6 @@
-/* Englirise monthly subscriptions — student cards and admin grants.
-   This phase displays and manages monthly entitlements only. It does not lock
-   course content; access enforcement is deliberately deferred until current
-   students have been assigned a first-month entitlement and every content path
-   (lesson, quiz, file, media and practice RPC) has been covered. */
+/* Englirise monthly subscriptions — student cards, admin grants and readiness.
+   Server-side content gates are staged but remain disabled at course level
+   until existing students have been deliberately transitioned. */
 (function () {
   "use strict";
   if (window.__engliriseMonthlyAccessUI) return;
@@ -52,6 +50,11 @@
       ".eg-monthly-admin{margin:14px 0;padding:15px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}",
       ".eg-monthly-admin h5{margin:0 0 6px;font-size:1rem}",
       ".eg-monthly-admin p{color:var(--muted);font-size:.85rem;line-height:1.6}",
+      ".eg-monthly-overview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}",
+      ".eg-monthly-stat{border:1px solid var(--line);border-radius:11px;padding:10px;background:var(--bg);min-width:0}",
+      ".eg-monthly-stat strong{display:block;font-size:1.15rem;line-height:1.4}",
+      ".eg-monthly-stat span{display:block;color:var(--muted);font-size:.78rem;line-height:1.45}",
+      ".eg-monthly-state-note{padding:9px 11px;border-radius:9px;background:var(--bg);border:1px solid var(--line);font-size:.83rem;line-height:1.6}",
       ".eg-monthly-admin .eg-admin-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:10px 0}",
       ".eg-monthly-admin label{display:flex;flex-direction:column;gap:5px;font-size:.84rem}",
       ".eg-monthly-admin select,.eg-monthly-admin input{width:100%;min-height:42px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--text);font:inherit}",
@@ -60,7 +63,7 @@
       ".eg-monthly-admin .eg-month-record{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line);font-size:.85rem}",
       ".eg-monthly-admin .eg-month-record button{min-height:34px;padding:5px 10px;background:transparent;color:var(--text);border-color:var(--line);font-size:.8rem}",
       ".eg-monthly-msg{min-height:1.4em;font-size:.84rem;color:var(--muted)}",
-      "@media(max-width:720px){.eg-monthly-grid{grid-template-columns:1fr}.eg-monthly-admin .eg-admin-row{grid-template-columns:1fr}}"
+      "@media(max-width:720px){.eg-monthly-grid{grid-template-columns:1fr}.eg-monthly-admin .eg-admin-row{grid-template-columns:1fr}.eg-monthly-overview{grid-template-columns:repeat(2,minmax(0,1fr))}}"
     ].join("");
     document.head.appendChild(s);
   }
@@ -69,7 +72,7 @@
     if (COURSE_PROMISE) return COURSE_PROMISE;
     var sb = client();
     if (!sb) return null;
-    COURSE_PROMISE = sb.from("courses").select("id,title,grade").eq("grade", "grade12").eq("published", true).order("position").limit(1).maybeSingle()
+    COURSE_PROMISE = sb.from("courses").select("id,title,grade,monthly_access_enabled").eq("grade", "grade12").eq("published", true).order("position").limit(1).maybeSingle()
       .then(function (r) { COURSE = (!r.error && r.data) ? r.data : null; return COURSE; })
       .catch(function () { return null; })
       .finally(function () { COURSE_PROMISE = null; });
@@ -150,6 +153,50 @@
     pairGrid.parentNode.insertBefore(wrap, pairGrid);
   }
 
+  async function renderAdminOverview(sb, course, students, target) {
+    target.replaceChildren(el("p", "eg-monthly-msg", "جارٍ تحميل ملخص الاشتراكات..."));
+    var result = await sb.from("student_month_access")
+      .select("user_id,month_no,starts_at,expires_at")
+      .eq("course_id", course.id);
+    if (result.error) {
+      target.replaceChildren(el("p", "eg-monthly-msg", "تعذر تحميل ملخص الاشتراكات: " + result.error.message));
+      return;
+    }
+    var allowed = new Set((students || []).map(function (p) { return p.id; }));
+    var now = Date.now();
+    var activeUsers = new Set();
+    var counts = { 1: new Set(), 2: new Set(), 3: new Set() };
+    (result.data || []).forEach(function (r) {
+      if (!allowed.has(r.user_id) || !counts[r.month_no]) return;
+      var start = new Date(r.starts_at).getTime();
+      var end = new Date(r.expires_at).getTime();
+      if (start <= now && end > now) {
+        counts[r.month_no].add(r.user_id);
+        activeUsers.add(r.user_id);
+      }
+    });
+    target.replaceChildren();
+    var grid = el("div", "eg-monthly-overview");
+    [
+      { value: allowed.size, label: "طلاب معتمدون" },
+      { value: counts[1].size, label: "اشتراك الشهر الأول نشط" },
+      { value: counts[2].size, label: "اشتراك الشهر الثاني نشط" },
+      { value: counts[3].size, label: "اشتراك الشهر الثالث نشط" },
+      { value: Math.max(0, allowed.size - activeUsers.size), label: "طلاب بلا تفعيل شهري نشط" }
+    ].forEach(function (item) {
+      var stat = el("div", "eg-monthly-stat");
+      stat.appendChild(el("strong", "", item.value));
+      stat.appendChild(el("span", "", item.label));
+      grid.appendChild(stat);
+    });
+    target.appendChild(grid);
+    target.appendChild(el("div", "eg-monthly-state-note",
+      course.monthly_access_enabled
+        ? "القفل الشهري مفعّل على الكورس. تأكد من اكتمال انتقال الطلاب قبل أي تغيير في صلاحياتهم."
+        : "القفل الشهري متوقف حاليًا؛ وصول الطلاب الحالي للدروس لم يتغير. الأرقام هنا تعرض التفعيلات الشهرية فقط، ولا تنفّذ أي تعديل على الطلاب."
+    ));
+  }
+
   function renderAdminRecords(client, courseId, studentId, list, msg) {
     list.replaceChildren(el("p", "eg-monthly-msg", "جارٍ تحميل اشتراكات الطالب..."));
     client.rpc("admin_month_access", { p_user_id: studentId, p_course_id: courseId }).then(function (r) {
@@ -196,7 +243,10 @@
     section.id = "eg-monthly-admin";
     section.setAttribute("aria-labelledby", "eg-monthly-admin-title");
     section.appendChild(el("h5", "", "إدارة الاشتراك الشهري"));
-    section.appendChild(el("p", "", "فعّل شهرًا لطالب واحد لمدة 30 يومًا افتراضيًا. التفعيل هنا لا يغيّر نظام فتح الدروس الحالي؛ تفعيل القفل الشهري هيكون بعد تجهيز انتقال الطلاب."));
+    section.appendChild(el("p", "", "فعّل شهرًا لطالب واحد لمدة 30 يومًا افتراضيًا. لا يتم تغيير وصول الطلاب الحالي إلا بعد اكتمال انتقالهم وتفعيل القفل الشهري."));
+    var overview = el("div", "eg-monthly-overview-wrap");
+    section.appendChild(overview);
+    if (!profiles.error) renderAdminOverview(sb, course, profiles.data || [], overview);
     if (profiles.error) {
       section.appendChild(el("p", "eg-monthly-msg", "تعذر تحميل قائمة الطلاب: " + profiles.error.message));
     } else {
