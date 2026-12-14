@@ -8,6 +8,7 @@
   window.__abLoaded = 1;
 
   var ID = "ab-card";
+  var loadVersion = 0, activeUid = null, authBound = false;
   var GRADES = { grade10: "أولى ثانوي", grade11: "تانية ثانوي", grade12: "تالتة ثانوي" };
 
   function el(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
@@ -73,32 +74,66 @@
 
   function load() {
     var client = sb(), anchor = codesCard();
-    if (!client || !anchor || document.getElementById(ID)) return false;
-    var card = el("div", "my-courses");
-    card.id = ID;
-    card.style.cssText = "display:grid;gap:8px;margin:12px 0 0";
-    card.appendChild(el("h4", "", "دفتر الحسابات 📒 — " + monthLabel()));
-    var body = el("div", "ab-body");
-    body.appendChild(el("p", "", "بنجهّز أرقام الشهر..."));
-    card.appendChild(body);
-    if (anchor.parentNode) anchor.parentNode.insertBefore(card, anchor.nextSibling);
+    if (!client || !anchor || !client.auth || !client.auth.getSession) return false;
+    if (document.getElementById(ID)) return true;
+    if (!authBound && client.auth.onAuthStateChange) {
+      authBound = true;
+      client.auth.onAuthStateChange(function (_event, session) {
+        var uid = session && session.user ? session.user.id : null;
+        if (uid === activeUid) return;
+        activeUid = uid;
+        loadVersion++;
+        var old = document.getElementById(ID);
+        if (old) old.remove();
+        if (uid) setTimeout(load, 0);
+      });
+    }
+    var version = ++loadVersion;
+    client.auth.getSession().then(async function (sessionResult) {
+      var session = sessionResult && sessionResult.data && sessionResult.data.session;
+      var uid = session && session.user && session.user.id;
+      if (!uid || version !== loadVersion) return;
+      var admin = await client.from("admins").select("user_id").eq("user_id", uid).maybeSingle();
+      var latest = await client.auth.getSession();
+      var current = latest && latest.data && latest.data.session;
+      if (version !== loadVersion || !current || !current.user || current.user.id !== uid || !admin || admin.error || !admin.data) return;
+      activeUid = uid;
 
-    var from = monthStart().toISOString();
-    Promise.all([
-      client.from("course_codes").select("code,course_id,redeemed_by,created_at").gte("created_at", from),
-      client.from("courses").select("id,grade")
-    ]).then(function (res) {
-      var rows = (res[0] && res[0].data) || [];
-      var courses = (res[1] && res[1].data) || [];
+      var card = el("div", "my-courses");
+      card.id = ID;
+      card.style.cssText = "display:grid;gap:8px;margin:12px 0 0";
+      card.appendChild(el("h4", "", "دفتر الحسابات 📒 — " + monthLabel()));
+      var body = el("div", "ab-body");
+      body.appendChild(el("p", "", "بنجهّز أرقام الشهر..."));
+      card.appendChild(body);
+      var freshAnchor = codesCard();
+      if (!freshAnchor || document.getElementById(ID) || version !== loadVersion) return;
+      if (freshAnchor.parentNode) freshAnchor.parentNode.insertBefore(card, freshAnchor.nextSibling);
+
+      var from = monthStart().toISOString();
+      var results = await Promise.all([
+        client.from("course_codes").select("code,course_id,redeemed_by,created_at").gte("created_at", from),
+        client.from("courses").select("id,grade")
+      ]);
+      var check = await client.auth.getSession();
+      var latestSession = check && check.data && check.data.session;
+      if (version !== loadVersion || !latestSession || !latestSession.user || latestSession.user.id !== uid) {
+        if (card.parentNode) card.remove();
+        return;
+      }
+      if (results[0] && results[0].error || results[1] && results[1].error) {
+        body.textContent = "تعذر قراءة أكواد الشهر دلوقتي.";
+        return;
+      }
+      var rows = (results[0] && results[0].data) || [];
+      var courses = (results[1] && results[1].data) || [];
       var gradeOf = {};
       courses.forEach(function (c) { gradeOf[c.id] = GRADES[c.grade] || c.grade || "غير محدد"; });
-      var c2 = document.getElementById(ID);
-      if (c2) draw(c2, rows, gradeOf);
-    }, function () {
-      var c2 = document.getElementById(ID);
-      if (c2) {
-        var b = c2.querySelector(".ab-body");
-        if (b) b.textContent = "تعذر قراءة أكواد الشهر دلوقتي.";
+      if (card.isConnected) draw(card, rows, gradeOf);
+    }).catch(function () {
+      if (version === loadVersion) {
+        var failedCard = document.getElementById(ID);
+        if (failedCard) failedCard.remove();
       }
     });
     return true;
