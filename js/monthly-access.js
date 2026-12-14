@@ -57,6 +57,7 @@
       ".eg-month-unit-tile .eg-unit-percent{margin-top:3px;font-size:.72rem;color:var(--muted)}",
       ".eg-month-state{display:inline-flex;border:1px solid var(--line);border-radius:99px;padding:4px 9px;font-size:.78rem;font-weight:700;margin:0 0 8px}",
       ".eg-month-state.active{color:#16a34a;border-color:rgba(22,163,74,.35)}",
+      ".eg-month-state.admin{color:#2563eb;border-color:rgba(37,99,235,.35)}",
       ".eg-month-state.expired{color:#d97706;border-color:rgba(217,119,6,.35)}",
        ".eg-month-state.scheduled{color:#2563eb;border-color:rgba(37,99,235,.35)}",
       ".eg-month-meta{font-size:.84rem;color:var(--muted);line-height:1.65}",
@@ -179,7 +180,9 @@
       }
       meta.appendChild(el("div", "", "ينتهي الاشتراك: " + dateLabel(status.row.expires_at)));
     } else {
-      meta.appendChild(el("div", "", "التفعيل يدوي من الإدارة."));
+      meta.appendChild(el("div", "", status.kind === "admin"
+        ? "كل الوحدات متاحة لحساب المدير دون اشتراك طالب."
+        : "التفعيل يدوي من الإدارة."));
     }
     meta.appendChild(el("div", "", "إنجازك: " + done + " من " + total + " درس (" + pct + "%)"));
     var bar = el("div", "eg-month-progress");
