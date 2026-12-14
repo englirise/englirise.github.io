@@ -124,6 +124,7 @@
         btn.type = "button";
         btn.style.cssText = "color:#e58b8b;border-color:rgba(229,139,139,.5)";
         var armed = false, armTimer = null;
+        var actionUid = activeUid, actionVersion = requestVersion;
 
         function disarm() {
           armed = false;
@@ -133,6 +134,11 @@
         }
 
         btn.addEventListener("click", async function () {
+          if (actionVersion !== requestVersion || actionUid !== activeUid) {
+            disarm();
+            btn.disabled = true;
+            return;
+          }
           if (!armed) {
             armed = true;
             btn.textContent = "تأكيد الحذف؟";
@@ -149,10 +155,12 @@
           try {
             r = await client.rpc("admin_delete_student", { p_user_id: hit.id });
           } catch (networkError) {
+            if (actionVersion !== requestVersion || actionUid !== activeUid) return;
             btn.disabled = false;
             disarm();
             return noteIn(card, "الاتصال بالسيرفر انقطع؛ مش هنعرف نأكد الحذف. حدّث القائمة وحاول تاني.", true);
           }
+          if (actionVersion !== requestVersion || actionUid !== activeUid) return;
           if (!r || r.error) {
             var m = String((r && r.error && r.error.message) || "تعذر الاتصال بالسيرفر");
             btn.disabled = false;
