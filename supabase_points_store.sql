@@ -53,7 +53,7 @@ grant select, insert, update, delete on public.reward_redemptions to authenticat
 
 -- Earned points for a student, computed server-side.
 create or replace function public.student_points(p_uid uuid)
-returns int language sql stable security definer set search_path = public as $$
+returns int language sql stable security definer set search_path = '' as $$
   select coalesce((
     select count(*) * 10 from public.lesson_progress where user_id = p_uid
   ), 0)
@@ -69,7 +69,7 @@ revoke all on function public.student_points(uuid) from public, anon;
 
 -- My balance: earned, spent, available.
 create or replace function public.my_points_balance()
-returns jsonb language sql stable security definer set search_path = public as $$
+returns jsonb language sql stable security definer set search_path = '' as $$
   with me as (select auth.uid() as uid)
   select jsonb_build_object(
     'earned', public.student_points((select uid from me)),
@@ -88,7 +88,7 @@ grant execute on function public.my_points_balance() to authenticated;
 
 -- Redeem: checks the balance server-side, respects stock, writes one row.
 create or replace function public.redeem_reward(p_reward_id uuid)
-returns jsonb language plpgsql security definer set search_path = public as $$
+returns jsonb language plpgsql security definer set search_path = '' as $$
 declare
   v_uid uuid := auth.uid();
   v_r public.rewards%rowtype;
