@@ -743,7 +743,9 @@
   function scan() {
     var grade = new URLSearchParams(location.search).get("grade");
     if (grade && grade !== "grade12") return;
-    var grid = document.querySelector("#app .pair-cards, #app .cu-wrap");
+    // Prefer the real unit container. A legacy .pair-cards may exist earlier
+    // in a hidden pane and must not become the insertion anchor for month cards.
+    var grid = document.querySelector("#app .cu-wrap") || document.querySelector("#app .pair-cards");
     var existing = document.querySelector("#app .eg-monthly-wrap");
     if (existing) nestCourseUnits(existing);
     if (grid && !existing) {
