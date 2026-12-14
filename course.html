@@ -267,6 +267,14 @@ a.acc-level.is-empty .acc-go{color:var(--muted);font-weight:400}
 @media(max-width:520px){.ls-grid{grid-template-columns:1fr}.ls-part{min-height:44px}}
 @media(max-width:520px){.ctabs.tidy .ctab{font-size:.8rem;padding:7px 10px}}
 @media(min-width:721px){.ctabs.tidy{flex-wrap:wrap;overflow:visible;mask-image:none;-webkit-mask-image:none}}
+/* Course navigation polish: clearer touch targets, keyboard focus and tool cards. */
+.ctabs.tidy{align-items:center;gap:8px;scroll-padding-inline:12px;overscroll-behavior-inline:contain}
+.ctabs.tidy .ctab{min-height:42px;display:inline-flex;align-items:center;justify-content:center;transition:background .16s ease,border-color .16s ease,color .16s ease}
+.ctabs.tidy .ctab:focus-visible,.ctab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tool-box{min-width:0}
+.tool-box>.card{width:100%;box-sizing:border-box;box-shadow:0 8px 22px rgba(0,0,0,.07)}
+.tool-box>.card h2,.tool-box>.card h3,.tool-box>.card h4{line-height:1.45}
+@media(max-width:520px){.ctabs.tidy{gap:7px;padding-bottom:9px}.ctabs.tidy .ctab{min-height:40px;padding:8px 11px;border-radius:12px}.tool-box>.card{padding:14px;border-radius:14px}}
 .cpane[hidden]{display:none}
 .cpane>*{margin-inline:0}
 .pane-empty{color:var(--muted);padding:24px 0;text-align:center}
