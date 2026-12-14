@@ -246,7 +246,7 @@
 
   async function renderStudent(pairGrid) {
     var sb = client();
-    if (!sb || !pairGrid || !pairGrid.parentNode) return;
+    if (!sb || !pairGrid) return;
     var version = ++renderToken;
     var user = null;
     try {
@@ -279,8 +279,7 @@
       if (version !== renderToken) return;
       if (!progress.error) (progress.data || []).forEach(function (p) { doneIds.add(p.lesson_id); });
     }
-    var old = pairGrid.parentNode.querySelector(":scope > .eg-monthly-wrap");
-    if (old) old.remove();
+    var old = document.querySelector("#app .eg-monthly-wrap");
     var wrap = el("section", "eg-monthly-wrap");
     wrap.setAttribute("aria-label", "اشتراكات الشهور");
     var head = el("div", "eg-monthly-head");
@@ -299,7 +298,9 @@
     if (access.error || lessons.error) {
       wrap.appendChild(el("p", "eg-monthly-note", "البطاقات ظاهرة، لكن تعذّر تحميل بعض بيانات الاشتراك أو الدروس الآن. جرّب تحديث الصفحة لاحقًا."));
     }
-    pairGrid.parentNode.insertBefore(wrap, pairGrid);
+    if (old && old.parentNode) old.replaceWith(wrap);
+    else if (pairGrid.parentNode) pairGrid.parentNode.insertBefore(wrap, pairGrid);
+    else return;
     nestCourseUnits(wrap);
   }
 
