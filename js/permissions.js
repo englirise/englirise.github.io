@@ -414,22 +414,37 @@
       invalidate(url);
       return nativeFetch.apply(window, arguments);
     }
+    // Scope cached and in-flight reads to the active bearer token. RLS can return
+    // different rows for the same URL after an account switch; URL-only keys could
+    // otherwise briefly reuse the previous student's response in the new session.
+    var requestKey = url;
+    try {
+      var requestHeaders = new Headers((input && input.headers) || {});
+      if (init && init.headers) {
+        new Headers(init.headers).forEach(function (value, name) {
+          requestHeaders.set(name, value);
+        });
+      }
+      requestKey += "|auth:" + (requestHeaders.get("Authorization") || "anonymous");
+    } catch (e) {
+      requestKey += "|auth:unknown";
+    }
     stats.requests++;
-    var now = Date.now(), hit = cache[url];
+    var now = Date.now(), hit = cache[requestKey];
     if (hit && now - hit.at < hit.ttl) { stats.reused++; return Promise.resolve(make(hit)); }
-    if (inflight[url]) { stats.reused++; return inflight[url].then(make); }
+    if (inflight[requestKey]) { stats.reused++; return inflight[requestKey].then(make); }
     var p = nativeFetch.apply(window, arguments).then(function (res) {
       return res.text().then(function (body) {
         var rec = {
           at: Date.now(), ttl: ttlFor(url), body: body,
           status: res.status, statusText: res.statusText, headers: res.headers
         };
-        if (res.ok) cache[url] = rec;
+        if (res.ok) cache[requestKey] = rec;
         return rec;
       });
     });
-    inflight[url] = p;
-    p.then(function () { delete inflight[url]; }, function () { delete inflight[url]; });
+    inflight[requestKey] = p;
+    p.then(function () { delete inflight[requestKey]; }, function () { delete inflight[requestKey]; });
     return p.then(make);
   };
 })();
