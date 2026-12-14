@@ -37,7 +37,11 @@
       ".eg-monthly-head{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:8px;margin:0 0 10px}",
       ".eg-monthly-head h2{margin:0;font-size:1.12rem}",
       ".eg-monthly-note{margin:4px 0 0;color:var(--muted);font-size:.85rem;line-height:1.6}",
-      ".eg-monthly-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}",
+      ".eg-monthly-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}",
+      ".eg-month-card>.cu-unit{margin-top:10px;width:100%}",
+      ".eg-month-content{display:flex;flex-direction:column;gap:10px;margin-top:12px}",
+      ".eg-month-content:empty{display:none}",
+      ":root[data-theme=light] .eg-month-card>.cu-unit{background:linear-gradient(180deg,#fff,#f4fafd);border-color:#cfe0ea}",
       ".eg-month-card{background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:14px;min-width:0;box-shadow:0 8px 20px rgba(0,0,0,.08)}",
       ".eg-month-card h3{margin:0 0 4px;font-size:1rem}",
       ".eg-month-units{font-weight:700;color:var(--accent);margin:0 0 8px}",
@@ -124,6 +128,7 @@
     var total = unitLessons.length;
     var pct = total ? Math.round(done * 100 / total) : 0;
     var card = el("article", "eg-month-card");
+    card.setAttribute("data-eg-month-no", String(month.no));
     card.appendChild(el("h3", "", month.title));
     var unitsGrid = el("div", "eg-month-units-grid");
     month.units.forEach(function (unitNo) {
@@ -188,7 +193,28 @@
     bar.appendChild(fill);
     meta.appendChild(bar);
     card.appendChild(meta);
+    var content = el("div", "eg-month-content");
+    content.setAttribute("aria-label", "دروس " + month.title);
+    card.appendChild(content);
     return card;
+  }
+  function nestCourseUnits(wrap) {
+    if (!wrap) return;
+    var grid = wrap.querySelector(".eg-monthly-grid");
+    if (!grid) return;
+    var summary = document.querySelector("#app .cu-wrap > .cu-sum");
+    if (summary && !wrap.querySelector(".cu-sum")) wrap.insertBefore(summary, grid);
+    var units = document.querySelectorAll("#app .cu-unit[data-cu-unit]");
+    units.forEach(function (unit) {
+      var no = Number(unit.getAttribute("data-cu-unit"));
+      if (!(no >= 1 && no <= 6)) return;
+      var monthNo = Math.ceil(no / 2);
+      var target = wrap.querySelector('[data-eg-month-no="' + monthNo + '"] .eg-month-content');
+      if (target && unit.parentNode !== target) target.appendChild(unit);
+    });
+    document.querySelectorAll("#app .cu-wrap").forEach(function (courseWrap) {
+      if (!courseWrap.querySelector(".cu-unit[data-cu-unit]")) courseWrap.remove();
+    });
   }
   async function renderStudent(pairGrid) {
     var sb = client();
@@ -239,6 +265,7 @@
       wrap.appendChild(el("p", "eg-monthly-note", "البطاقات ظاهرة، لكن تعذّر تحميل بعض بيانات الاشتراك أو الدروس الآن. جرّب تحديث الصفحة لاحقًا."));
     }
     pairGrid.parentNode.insertBefore(wrap, pairGrid);
+    nestCourseUnits(wrap);
   }
 
   async function renderAdminOverview(sb, course, students, target) {
@@ -681,7 +708,8 @@
     var grade = new URLSearchParams(location.search).get("grade");
     if (grade && grade !== "grade12") return;
     var grid = document.querySelector("#app .pair-cards, #app .cu-wrap");
-    var existing = grid && grid.parentNode && grid.parentNode.querySelector(":scope > .eg-monthly-wrap");
+    var existing = document.querySelector("#app .eg-monthly-wrap");
+    if (existing) nestCourseUnits(existing);
     if (grid && !existing && !studentRendering && client()) {
       studentRendering = true;
       renderStudent(grid).catch(function () {}).finally(function () { studentRendering = false; });
