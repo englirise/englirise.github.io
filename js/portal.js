@@ -3217,22 +3217,27 @@
   }
 
   // ================= Advanced student features (placement test, daily challenge, class board, assignments, live sessions) =================
-  async function loadPlacementCard(admin) {
-    if (admin) return;
+  async function loadPlacementCard(admin, generation, userId) {
+    const isStale = function () { return !isCurrentProfile(generation, userId); };
+    if (isStale() || admin) return;
     const card = document.getElementById("placement-card");
     const note = document.getElementById("placement-note");
     const startBtn = document.getElementById("placement-start");
     if (!card || !note || !startBtn) return;
     const { data } = await client.from("placement_results").select("score, total, recommended_grade").maybeSingle();
+    if (isStale()) return;
     card.hidden = false;
     if (data) note.textContent = "نتيجتك: " + data.score + " من " + data.total + " — المستوى المناسب ليك: " + (GRADES[data.recommended_grade] || "") + ". تقدر تعيد الاختبار أي وقت.";
-    startBtn.addEventListener("click", startPlacementTest);
+    startBtn.onclick = function () { startPlacementTest(generation, userId); };
   }
-  async function startPlacementTest() {
+  async function startPlacementTest(generation, userId) {
+    const isStale = function () { return !isCurrentProfile(generation, userId); };
+    if (isStale()) return;
     const body = document.getElementById("placement-body");
     if (!body) return;
     body.textContent = "";
     const { data: qs, error } = await client.from("placement_questions").select("id, position, question, options").order("position");
+    if (isStale()) return;
     if (error || !qs || !qs.length) { body.appendChild(mk("p", "exam-muted", "الاختبار لسه متجهزش. أ/ كريم هيضيف الأسئلة قريب.")); return; }
     const form = mk("form", "exam-form");
     qs.forEach(function (q, index) {
@@ -3260,6 +3265,7 @@
       const answers = {};
       qs.forEach(function (q) { answers[q.id] = Number(form.querySelector('input[name="pq-' + q.id + '"]:checked').value); });
       const { data, error } = await client.rpc("submit_placement_test", { p_answers: answers });
+      if (isStale()) return;
       if (error) { submit.disabled = false; status.textContent = "تعذر حفظ النتيجة، جرّب تاني."; return; }
       const r = Array.isArray(data) ? data[0] : data;
       form.replaceWith(mk("p", "exam-muted", "نتيجتك: " + r.score + " من " + r.total + ". أنسب مكان تبدأ منه: كورسات " + (GRADES[r.recommended_grade] || "") + ". لو حابب تغيّر صفك كلّم أ/ كريم."));
@@ -3267,7 +3273,9 @@
     body.appendChild(form);
   }
 
-  async function loadDailyChallenge(grade) {
+  async function loadDailyChallenge(grade, generation, userId) {
+    const isStale = function () { return !isCurrentProfile(generation, userId); };
+    if (isStale()) return;
     const card = document.getElementById("daily-card");
     const body = document.getElementById("daily-body");
     if (!card || !body) return;
@@ -3275,6 +3283,7 @@
     const now = new Date();
     const dayKey = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
     const { data: done } = await client.from("daily_challenge_results").select("correct").eq("day", dayKey).maybeSingle();
+    if (isStale()) return;
     card.hidden = false;
     body.textContent = "";
     if (done) {
@@ -3283,14 +3292,18 @@
     }
     const dayIndex = Math.floor(Date.now() / 86400000);
     const { data: words } = await client.from("vocab_words").select("id, word, meaning").eq("grade", grade);
+    if (isStale()) return;
     const { data: courses } = await client.from("courses").select("id").eq("grade", grade).eq("published", true);
+    if (isStale()) return;
     const courseIds = (courses || []).map(function (c) { return c.id; });
     let questions = [];
     if (courseIds.length) {
       const { data: lessons } = await client.from("lessons").select("id").eq("published", true).in("course_id", courseIds);
+      if (isStale()) return;
       const lessonIds = (lessons || []).map(function (l) { return l.id; });
       if (lessonIds.length) {
         const { data: qs } = await client.from("lesson_quiz_questions").select("id, question, options").in("lesson_id", lessonIds);
+        if (isStale()) return;
         questions = qs || [];
       }
     }
@@ -3322,6 +3335,7 @@
         const b = admBtn(String(opt), "daily-opt", async function () {
           qBox.querySelectorAll(".daily-opt").forEach(function (x) { x.disabled = true; });
           const res = await client.rpc("check_daily_question", { p_question_id: q.id, p_choice: oi });
+          if (isStale()) return;
           questionOk = res.data === true;
           this.classList.add(questionOk ? "is-correct" : "is-wrong");
           maybeFinish();
@@ -3335,26 +3349,31 @@
       if (questions.length && questionOk === null) return;
       const allRight = wordOk !== false && questionOk !== false;
       await client.from("daily_challenge_results").upsert({ day: dayKey, correct: allRight });
+      if (isStale()) return;
       body.appendChild(mk("p", "exam-muted", allRight ? "تحدي النهاردة صح ✓ اتسجل في سلسلتك!" : "اتسجل تحدي النهاردة. راجع وحاول بكرة 💪"));
       loadAchievements();
     }
   }
 
-  async function loadClassBoard(admin) {
-    if (admin) return;
+  async function loadClassBoard(admin, generation, userId) {
+    const isStale = function () { return !isCurrentProfile(generation, userId); };
+    if (isStale() || admin) return;
     const box = document.getElementById("class-board");
     const list = document.getElementById("class-board-list");
     const opt = document.getElementById("class-board-optin");
     if (!box || !list || !opt) return;
     box.hidden = false;
     const { data: prof } = await client.from("profiles").select("show_on_class_board").single();
+    if (isStale()) return;
     opt.checked = !!(prof && prof.show_on_class_board);
     opt.onchange = async function () {
       const { error } = await client.rpc("set_class_board_optin", { p_on: opt.checked });
+      if (isStale()) return;
       if (error) { opt.checked = !opt.checked; return; }
-      loadClassBoard(admin);
+      loadClassBoard(admin, generation, userId);
     };
     const { data, error } = await client.rpc("class_leaderboard");
+    if (isStale()) return;
     list.textContent = "";
     if (error) { list.appendChild(mk("li", "exam-muted", "اللوحة مش متاحة دلوقتي.")); return; }
     if (!data || !data.length) { list.appendChild(mk("li", "exam-muted", "لسه مفيش حد مشترك. اشترك من المربع تحت وابدأ المنافسة!")); return; }
@@ -3891,10 +3910,13 @@
     return !!data;
   }
 
-  async function loadAdmin(user, admin, perm) {
+  async function loadAdmin(user, admin, perm, generation) {
+    const isStale = function () { return !isCurrentProfile(generation, user && user.id); };
+    if (isStale()) return;
     adminPanel.hidden = true;
     if (user && user.id) { teacherDashUserId = user.id; wrUserId = user.id; }
     if (typeof admin !== "boolean") admin = await isAdminAccount(user);
+    if (isStale()) return;
     // Assistants (per-area helpers) get the panel too; the server decides what
     // each of them can actually read or change.
     // On the homepage admin-polish.js keeps #admin-panel display:none, so an
@@ -3903,10 +3925,11 @@
     const homePage = (location.pathname === "/" || /index\.html$/.test(location.pathname));
     const assistant = !!(perm && perm.role === "assistant") && !homePage;
     if (!admin && !assistant) return;
+    if (isStale()) return;
     adminPanel.hidden = false;
     const can = function (a) { return !perm || perm.role === "admin" || (perm.areas || []).indexOf(a) >= 0; };
-    if (can("lessons")) await refreshAdmin();
-    if (can("exams")) { await refreshAdminExams(); await refreshAdminExamResults(); }
+    if (can("lessons")) { await refreshAdmin(); if (isStale()) return; }
+    if (can("exams")) { await refreshAdminExams(); if (isStale()) return; await refreshAdminExamResults(); if (isStale()) return; }
     teacherDashUserId = user.id;
     wrUserId = user.id;
     if (can("students")) refreshTeacherDashboard();
@@ -4031,13 +4054,13 @@
     if (isStale()) return;
     loadStudentWeeklyPlan(data.grade, generation, user.id);
     loadStudentExams(data.grade, generation, user.id);
-    loadPlacementCard(admin);
-    loadDailyChallenge(data.grade);
-    loadClassBoard(admin);
+    loadPlacementCard(admin, generation, user.id);
+    loadDailyChallenge(data.grade, generation, user.id);
+    loadClassBoard(admin, generation, user.id);
     loadStudentAssignments(admin, generation, user.id);
     loadLiveSessions(admin, generation, user.id);
     loadStudentCourseGroups(admin, generation, user.id);
-    loadAdmin(user, admin, perm);
+    loadAdmin(user, admin, perm, generation);
     if (admin) setupApprovalAdmin();
   }
 
