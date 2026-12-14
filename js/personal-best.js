@@ -9,7 +9,7 @@
 
   var ID = "pb-card";
   var built = false;
-  var Q = null;   /* الطلب بيتعمل مرة واحدة في الصفحة: إعادة الرسم بتستخدم نفس الإجابة */
+  var Q = null, QUid = null, loadVersion = 0, activeUid = null, authBound = false;
 
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
   function sb() {
@@ -107,28 +107,65 @@
   }
 
   function load() {
-    if (window.__engReady !== true || built) return;
-    if (document.getElementById(ID)) { built = true; return; }
-    built = true;
-    if (window.__engReady !== true) return;
+    if (window.__engReady !== true) return false;
     var client = sb(), h = host();
-    if (!client || !h || document.getElementById(ID)) return;
-    var card = el("section", "card");
-    card.id = ID;
-    card.style.cssText = "display:grid;gap:8px;margin:0 0 16px";
-    card.appendChild(el("b", "", "أفضل نتيجة ليك 🏅"));
-    var note = el("p", "best pb-note", "بنجهّز أرقامك...");
-    card.appendChild(note);
-    h.insertBefore(card, h.firstChild);
-    if (!Q) { Q = Promise.all([
-      client.from("exam_results").select("score,total,created_at").order("created_at", { ascending: false }).limit(300),
-      client.from("mock_results").select("correct,total,seconds,created_at").order("created_at", { ascending: false }).limit(300)
-    ]); }
-    Q.then(function (a) {
-      draw(card, ((a[0] && a[0].data) || []), ((a[1] && a[1].data) || []));
-    }, function () {
-      note.textContent = "مش قادر أجيب نتايجك دلوقتي، جرّب تحديث الصفحة.";
-    });
+    if (!client || !client.auth || !client.auth.getSession || !h) return false;
+    if (document.getElementById(ID)) return true;
+    if (!authBound && client.auth.onAuthStateChange) {
+      authBound = true;
+      client.auth.onAuthStateChange(function (_event, session) {
+        var uid = session && session.user ? session.user.id : null;
+        if (uid === activeUid) return;
+        activeUid = uid;
+        loadVersion++;
+        Q = null;
+        QUid = null;
+        built = false;
+        var old = document.getElementById(ID);
+        if (old) old.remove();
+        if (uid) setTimeout(load, 0);
+      });
+    }
+    var version = ++loadVersion;
+    client.auth.getSession().then(async function (sessionResult) {
+      var session = sessionResult && sessionResult.data && sessionResult.data.session;
+      var uid = session && session.user && session.user.id;
+      if (!uid || version !== loadVersion || document.getElementById(ID)) return;
+      if (activeUid !== uid) { activeUid = uid; Q = null; QUid = null; }
+      var card = el("section", "card");
+      card.id = ID;
+      card.style.cssText = "display:grid;gap:8px;margin:0 0 16px";
+      card.appendChild(el("b", "", "أفضل نتيجة ليك 🏅"));
+      var note = el("p", "best pb-note", "بنجهّز أرقامك...");
+      card.appendChild(note);
+      var target = host();
+      if (!target || version !== loadVersion || document.getElementById(ID)) return;
+      target.insertBefore(card, target.firstChild);
+      if (!Q || QUid !== uid) {
+        QUid = uid;
+        Q = Promise.all([
+          client.from("exam_results").select("score,total,created_at").order("created_at", { ascending: false }).limit(300),
+          client.from("mock_results").select("correct,total,seconds,created_at").order("created_at", { ascending: false }).limit(300)
+        ]);
+      }
+      try {
+        var results = await Q;
+        var latest = await client.auth.getSession();
+        var latestUser = latest && latest.data && latest.data.session && latest.data.session.user;
+        if (version !== loadVersion || !latestUser || latestUser.id !== uid) {
+          if (card.parentNode) card.remove();
+          return;
+        }
+        if ((results[0] && results[0].error) || (results[1] && results[1].error)) {
+          note.textContent = "مش قادر أجيب نتايجك دلوقتي، جرّب تحديث الصفحة.";
+          return;
+        }
+        draw(card, ((results[0] && results[0].data) || []), ((results[1] && results[1].data) || []));
+      } catch (e) {
+        if (version === loadVersion) note.textContent = "مش قادر أجيب نتايجك دلوقتي، جرّب تحديث الصفحة.";
+      }
+    }).catch(function () {});
+    return true;
   }
 
   var tries = 0;
