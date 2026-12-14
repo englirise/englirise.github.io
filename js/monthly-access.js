@@ -792,7 +792,8 @@
     if (!grade || grade === "grade12") {
       // Prefer the real unit container. A legacy .pair-cards may exist earlier
       // in a hidden pane and must not become the insertion anchor for month cards.
-      var grid = document.querySelector("#app .cu-wrap") || document.querySelector("#app .pair-cards");
+      // Public curriculum exploration uses .pair-cards; monthly subscription cards belong only inside an opened course lesson layout.
+      var grid = document.querySelector("#app .cu-wrap");
       var existing = document.querySelector("#app .eg-monthly-wrap");
       if (existing) nestCourseUnits(existing);
       if (grid && !existing && !studentRendering) {
