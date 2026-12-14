@@ -137,7 +137,8 @@
     c.auth.getSession().then(async function (sessionResult) {
       var session = sessionResult && sessionResult.data && sessionResult.data.session;
       var uid = session && session.user && session.user.id;
-      if (!uid || version !== studentVersion) return;
+      if (!uid) { if (version === studentVersion) busy = false; return; }
+      if (version !== studentVersion) return;
       if (activeStudentUid && activeStudentUid !== uid) {
         activeStudentUid = uid;
         lastLoad = 0;
