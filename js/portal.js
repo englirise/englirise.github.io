@@ -1550,7 +1550,9 @@
 
   async function loadBankQuestions() {
     const requestToken = ++bankLoadToken;
-    if (!examBankList) return;
+    const generation = profileGeneration, userId = activeProfileUid;
+    const isStale = function () { return requestToken !== bankLoadToken || !isCurrentProfile(generation, userId); };
+    if (!examBankList || isStale()) return;
     const exam = adminExamRecords.find(function (item) { return item.id === selectedAdminExamId; });
     examBankList.textContent = ""; adminBankQuestions = [];
     if (!exam) { examBankList.appendChild(mk("p", "exam-muted", t("اختر مسودة امتحان لعرض أسئلة الصف المناسب.", "Choose an exam draft to view questions for its grade."))); return; }
@@ -1562,7 +1564,7 @@
     if (search) query = query.ilike("question", "%" + search.replace(/[\\%_]/g, "\\$&") + "%");
     const start = adminBankPage * ADMIN_BANK_PAGE_SIZE;
     const { data, error, count } = await query.range(start, start + ADMIN_BANK_PAGE_SIZE - 1);
-    if (requestToken !== bankLoadToken) return;
+    if (isStale()) return;
     examBankList.textContent = "";
     if (error) { examBankList.appendChild(mk("p", "exam-result-load-error", t("تعذر تحميل بنك الأسئلة: ", "Could not load question bank: ") + error.message)); return; }
     adminBankQuestions = data || [];
@@ -1575,9 +1577,11 @@
       card.appendChild(mk("p", "exam-bank-answer", t("الإجابة الصحيحة: ", "Correct answer: ") + String(correct || "")));
       if (item.explanation) card.appendChild(mk("p", "exam-muted", t("الشرح: ", "Explanation: ") + item.explanation));
       const add = admBtn(t("أضف للمسودة", "Add to draft"), "exam-text-button", async function () {
+        if (isStale() || selectedAdminExamId !== exam.id) return;
         const position = currentAdminQuestions.reduce(function (max, question) { return Math.max(max, Number(question.position) || 0); }, -1) + 1;
         add.disabled = true;
         const { error: addError } = await client.rpc("admin_add_bank_question_to_exam", { p_exam_id: exam.id, p_bank_question_id: item.id, p_position: position });
+        if (isStale() || selectedAdminExamId !== exam.id) return;
         if (addError) { add.disabled = false; return admSay(t("تعذر إضافة السؤال: ", "Could not add question: ") + addError.message, "error"); }
         admSay(t("تمت إضافة نسخة من السؤال إلى المسودة.", "A copy of the question was added to the draft."), "success");
         await refreshAdminExams();
