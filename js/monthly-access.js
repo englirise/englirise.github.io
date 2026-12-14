@@ -178,11 +178,11 @@
     target.replaceChildren();
     var grid = el("div", "eg-monthly-overview");
     [
-      { value: allowed.size, label: "طلاب معتمدون" },
+      { value: allowed.size, label: "حسابات تجريبية معتمدة" },
       { value: counts[1].size, label: "اشتراك الشهر الأول نشط" },
       { value: counts[2].size, label: "اشتراك الشهر الثاني نشط" },
       { value: counts[3].size, label: "اشتراك الشهر الثالث نشط" },
-      { value: Math.max(0, allowed.size - activeUsers.size), label: "طلاب بلا تفعيل شهري نشط" }
+      { value: Math.max(0, allowed.size - activeUsers.size), label: "حسابات بلا اشتراك شهري نشط" }
     ].forEach(function (item) {
       var stat = el("div", "eg-monthly-stat");
       stat.appendChild(el("strong", "", item.value));
@@ -243,7 +243,7 @@
     section.id = "eg-monthly-admin";
     section.setAttribute("aria-labelledby", "eg-monthly-admin-title");
     section.appendChild(el("h5", "", "إدارة الاشتراك الشهري"));
-    section.appendChild(el("p", "", "فعّل شهرًا لطالب واحد لمدة 30 يومًا افتراضيًا. لا يتم تغيير وصول الطلاب الحالي إلا بعد اكتمال انتقالهم وتفعيل القفل الشهري."));
+    section.appendChild(el("p", "", "الحسابات الموجودة حاليًا للتجربة وليست طلابًا فعليين. استخدمها لاختبار الاشتراك شهرًا بشهر؛ ولا يتغير وصول أي حساب إلا عند تفعيل القفل الشهري بعد اكتمال الاختبار."));
     var overview = el("div", "eg-monthly-overview-wrap");
     section.appendChild(overview);
     if (!profiles.error) renderAdminOverview(sb, course, profiles.data || [], overview);
