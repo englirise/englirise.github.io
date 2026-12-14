@@ -232,6 +232,27 @@
       if (!isAdmin()) decoratePoints(client);
     } catch (e) { busy = false; window.__cmErr = String(e && e.stack || e); }
   }
+  var authClient = sb(), authListenerBound = false, knownUid = null;
+  if (authClient && authClient.auth && authClient.auth.onAuthStateChange && !authListenerBound) {
+    authListenerBound = true;
+    authClient.auth.getSession().then(function (r) {
+      knownUid = r && r.data && r.data.session && r.data.session.user
+        ? r.data.session.user.id : null;
+    });
+    authClient.auth.onAuthStateChange(function (_event, session) {
+      var nextUid = session && session.user ? session.user.id : null;
+      if (nextUid === knownUid) return;
+      knownUid = nextUid;
+      gone = false;
+      tries = 0;
+      busy = false;
+      var adminCard = document.getElementById(ADMIN);
+      var studentCardNode = document.getElementById(STUDENT);
+      if (adminCard) adminCard.remove();
+      if (studentCardNode) studentCardNode.remove();
+      if (nextUid) setTimeout(mount, 0);
+    });
+  }
   if (window.engSignedIn) window.engSignedIn(function (ok) { if (ok) mount(); }); else mount();
   /* The tools panel is built after this script runs, so keep checking for a
      couple of minutes instead of relying on one mutation. */
