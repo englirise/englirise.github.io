@@ -18,6 +18,7 @@
   var RESET_ENABLED = false;
 
   var mountedFor = null;
+  var mountRequest = 0;
   var forgotShown = false;
 
   function sb() { return window.__sb || null; }
@@ -246,13 +247,28 @@
     if (!user || !user.id || mountedFor === user.id) return;
     var client = sb();
     if (!client) return;
+
+    // A direct account switch must not leave the previous student's card or
+    // unsaved field values visible while the new profile is loading.
+    var request = ++mountRequest;
     mountedFor = user.id;
+    var oldCard = document.getElementById("account-card");
+    if (oldCard) oldCard.remove();
 
     function placeCard(profile, loadError) {
+      if (request !== mountRequest || mountedFor !== user.id) return;
       var card = buildAccount(user, profile || {});
       if (loadError) {
-        var note = h("p", "exam-muted", "تعذر تحميل بعض بيانات الحساب. تقدر تعيد تحميل الصفحة أو تحاول الحفظ بعد رجوع الاتصال.");
+        var note = h("div", "");
         note.style.cssText = "margin:10px 0 0;font-size:12px";
+        var message = h("p", "exam-muted", "تعذر تحميل بعض بيانات الحساب بسبب الاتصال. تقدر تحاول تاني من غير ما تعيد تحميل الصفحة.");
+        var retry = action("إعادة المحاولة");
+        retry.addEventListener("click", function () {
+          retry.disabled = true;
+          retry.textContent = "بيحاول...";
+          loadProfile();
+        });
+        note.append(message, retry);
         card.insertBefore(note, card.children[1] || null);
       }
       var pane = document.querySelector("#pane-more .pane-dyn") || document.querySelector("#pane-more");
@@ -261,22 +277,25 @@
         card.style.margin = "12px 0 0";
         pane.appendChild(card);
       } else if (dash) {
-        // The dashboard is a two-column flex row; give the card its own line.
         dash.style.flexWrap = "wrap";
         card.style.flex = "1 1 100%";
         dash.appendChild(card);
       }
     }
 
-    Promise.resolve().then(function () {
-      return client.from("profiles").select("full_name, contact_email").eq("id", user.id).maybeSingle();
-    }).then(function (r) {
-      placeCard((r && r.data) || {}, !!(r && r.error));
-    }).catch(function () {
-      // A rejected network request must not leave an unhandled promise or hide
-      // the whole account panel for the rest of this signed-in session.
-      placeCard({}, true);
-    });
+    function loadProfile() {
+      var thisRequest = request;
+      Promise.resolve().then(function () {
+        return client.from("profiles").select("full_name, contact_email").eq("id", user.id).maybeSingle();
+      }).then(function (r) {
+        if (thisRequest !== mountRequest || mountedFor !== user.id) return;
+        placeCard((r && r.data) || {}, !!(r && r.error));
+      }).catch(function () {
+        if (thisRequest !== mountRequest || mountedFor !== user.id) return;
+        placeCard({}, true);
+      });
+    }
+    loadProfile();
   }
 
   function boot() {
@@ -285,10 +304,16 @@
     client.auth.getSession().then(function (s) {
       var session = s && s.data && s.data.session;
       if (session && session.user) mount(session.user);
-    });
+    }).catch(function () {});
     client.auth.onAuthStateChange(function (event, session) {
-      if (session && session.user) { if (event !== "TOKEN_REFRESHED") mount(session.user); }
-      else { mountedFor = null; var c = document.getElementById("account-card"); if (c) c.remove(); }
+      if (session && session.user) {
+        if (event !== "TOKEN_REFRESHED") mount(session.user);
+      } else {
+        ++mountRequest;
+        mountedFor = null;
+        var c = document.getElementById("account-card");
+        if (c) c.remove();
+      }
     });
     return true;
   }
