@@ -13,7 +13,7 @@
     { no: 2, title: "الشهر الثاني", units: [3, 4] },
     { no: 3, title: "الشهر الثالث", units: [5, 6] }
   ];
-  var COURSE = null, COURSE_PROMISE = null, renderToken = 0, observer = null;
+  var COURSE = null, COURSE_PROMISE = null, renderToken = 0, observer = null, adminStarted = false;
 
   function client() { return window.__sb || null; }
   function el(tag, cls, value) {
@@ -183,13 +183,14 @@
     var panel = document.getElementById("admin-panel");
     var P = window.EnglirisePerm;
     var sb = client();
-    if (!panel || !P || !sb || panel.querySelector("#eg-monthly-admin")) return;
+    if (!panel || !P || !sb || panel.querySelector("#eg-monthly-admin") || adminStarted) return;
+    adminStarted = true;
     try { await P.load(); } catch (e) {}
-    if (!P.isAdmin()) return;
+    if (!P.isAdmin()) { adminStarted = false; return; }
     var grade = new URLSearchParams(location.search).get("grade");
-    if (grade !== "grade12") return;
+    if (grade !== "grade12") { adminStarted = false; return; }
     var course = await courseInfo();
-    if (!course) return;
+    if (!course) { adminStarted = false; return; }
     var profiles = await sb.from("profiles").select("id,full_name,grade,approved").eq("grade", "grade12").eq("approved", true).order("full_name").limit(2000);
     var section = el("section", "eg-monthly-admin");
     section.id = "eg-monthly-admin";
