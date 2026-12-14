@@ -625,8 +625,9 @@
     adminStarted = true;
     try { await P.load(); } catch (e) {}
     if (!P.isAdmin()) { adminStarted = false; return; }
-    var grade = new URLSearchParams(location.search).get("grade");
-    if (grade !== "grade12") { adminStarted = false; return; }
+    // Admins can open the Grade 12 course directly from the dashboard,
+    // where the URL may not carry ?grade=grade12. courseInfo() is the
+    // authoritative Grade 12 course selector for this monthly-access module.
     var course = await courseInfo();
     if (!course) { adminStarted = false; return; }
     var profiles = await sb.from("profiles").select("id,full_name,grade,approved").eq("grade", "grade12").eq("approved", true).order("full_name").limit(2000);
