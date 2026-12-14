@@ -3260,7 +3260,7 @@
     form.append(submit, status);
     form.addEventListener("submit", async function (event) {
       event.preventDefault();
-      if (!form.reportValidity()) return;
+      if (isStale() || !form.reportValidity()) return;
       submit.disabled = true;
       const answers = {};
       qs.forEach(function (q) { answers[q.id] = Number(form.querySelector('input[name="pq-' + q.id + '"]:checked').value); });
@@ -3318,6 +3318,7 @@
       wBox.appendChild(mk("p", "", "كلمة اليوم — اختار المعنى: " + w.word));
       opts.forEach(function (o) {
         const b = admBtn(o.meaning, "daily-opt", function () {
+          if (isStale()) return;
           wBox.querySelectorAll(".daily-opt").forEach(function (x) { x.disabled = true; });
           wordOk = o.id === w.id;
           this.classList.add(wordOk ? "is-correct" : "is-wrong");
@@ -3345,6 +3346,7 @@
       body.appendChild(qBox);
     }
     async function maybeFinish() {
+      if (isStale()) return;
       if (wordTask && wordOk === null) return;
       if (questions.length && questionOk === null) return;
       const allRight = wordOk !== false && questionOk !== false;
