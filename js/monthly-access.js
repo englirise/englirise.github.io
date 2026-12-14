@@ -44,6 +44,7 @@
       ".eg-month-state{display:inline-flex;border:1px solid var(--line);border-radius:99px;padding:4px 9px;font-size:.78rem;font-weight:700;margin:0 0 8px}",
       ".eg-month-state.active{color:#16a34a;border-color:rgba(22,163,74,.35)}",
       ".eg-month-state.expired{color:#d97706;border-color:rgba(217,119,6,.35)}",
+       ".eg-month-state.scheduled{color:#2563eb;border-color:rgba(37,99,235,.35)}",
       ".eg-month-meta{font-size:.84rem;color:var(--muted);line-height:1.65}",
       ".eg-month-progress{height:7px;background:var(--bg);border-radius:99px;overflow:hidden;margin:8px 0 4px}",
       ".eg-month-progress i{display:block;height:100%;background:linear-gradient(90deg,#22b8cf,var(--accent));border-radius:99px}",
@@ -103,6 +104,9 @@
     var meta = el("div", "eg-month-meta");
     meta.appendChild(el("div", "", total + " درس"));
     if (status.row) {
+      if (status.kind === "scheduled") {
+        meta.appendChild(el("div", "", "يبدأ الاشتراك: " + dateLabel(status.row.starts_at)));
+      }
       meta.appendChild(el("div", "", "ينتهي الاشتراك: " + dateLabel(status.row.expires_at)));
     } else {
       meta.appendChild(el("div", "", "التفعيل يدوي من الإدارة."));
