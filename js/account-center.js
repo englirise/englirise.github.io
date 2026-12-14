@@ -248,9 +248,13 @@
     if (!client) return;
     mountedFor = user.id;
 
-    client.from("profiles").select("full_name, contact_email").eq("id", user.id).maybeSingle().then(function (r) {
-      var profile = (r && r.data) || {};
-      var card = buildAccount(user, profile);
+    function placeCard(profile, loadError) {
+      var card = buildAccount(user, profile || {});
+      if (loadError) {
+        var note = h("p", "exam-muted", "تعذر تحميل بعض بيانات الحساب. تقدر تعيد تحميل الصفحة أو تحاول الحفظ بعد رجوع الاتصال.");
+        note.style.cssText = "margin:10px 0 0;font-size:12px";
+        card.insertBefore(note, card.children[1] || null);
+      }
       var pane = document.querySelector("#pane-more .pane-dyn") || document.querySelector("#pane-more");
       var dash = document.getElementById("student-dashboard");
       if (pane) {
@@ -262,6 +266,16 @@
         card.style.flex = "1 1 100%";
         dash.appendChild(card);
       }
+    }
+
+    Promise.resolve().then(function () {
+      return client.from("profiles").select("full_name, contact_email").eq("id", user.id).maybeSingle();
+    }).then(function (r) {
+      placeCard((r && r.data) || {}, !!(r && r.error));
+    }).catch(function () {
+      // A rejected network request must not leave an unhandled promise or hide
+      // the whole account panel for the rest of this signed-in session.
+      placeCard({}, true);
     });
   }
 
