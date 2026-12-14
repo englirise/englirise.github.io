@@ -286,6 +286,9 @@
       var preview = el("p", "eg-monthly-state-note", "معاينة فقط: اختار طالبًا وشهرًا لعرض تاريخ الانتهاء المتوقع دون حفظ أي تغيير.");
       preview.setAttribute("aria-live", "polite");
       section.appendChild(preview);
+      var message = el("p", "eg-monthly-msg", "اختار الطالب لعرض اشتراكاته الحالية.");
+      message.setAttribute("aria-live", "polite");
+      section.appendChild(message);
       var previewToken = 0;
       async function updateGrantPreview() {
         var token = ++previewToken;
@@ -324,6 +327,7 @@
         if (result.error) { message.textContent = "تعذر التفعيل: " + result.error.message; return; }
         message.textContent = "تم تفعيل " + monthName(n) + " لمدة " + d + " يوم.";
         renderAdminRecords(sb, course.id, student.value, list, message);
+        updateGrantPreview();
         if (typeof window.__egRefreshMonthlyOverview === "function") window.__egRefreshMonthlyOverview();
       });
     }
