@@ -46,7 +46,7 @@
     var box = el("div");
     card.appendChild(box);
     host.insertBefore(card, host.firstChild);
-    var activeUid = null, runVersion = 0, running = false, authWatch = null;
+    var activeUid = null, runVersion = 0, running = false, authWatch = null, activeTimer = null;
 
     function readUid(c) {
       if (!c || !c.auth || !c.auth.getSession) return Promise.resolve(null);
@@ -60,6 +60,7 @@
       running = false;
       activeUid = null;
       if (authWatch) { clearInterval(authWatch); authWatch = null; }
+      if (activeTimer) { clearInterval(activeTimer); activeTimer = null; }
       box.textContent = "";
       row.style.display = "";
       go.disabled = false;
@@ -125,6 +126,7 @@
         clock.textContent = "الوقت الباقي: " + mmss(Math.max(0, left));
         if (left <= 0) { clearInterval(timer); finish(); }
       }, 1000);
+      activeTimer = timer;
       clock.textContent = "الوقت الباقي: " + mmss(left);
 
       function ask() {
@@ -173,6 +175,7 @@
         running = false;
         if (authWatch) { clearInterval(authWatch); authWatch = null; }
         clearInterval(timer);
+        activeTimer = null;
         var payload = {};
         rows.forEach(function (q, i) { if (answers[i] !== null) payload[q.id] = answers[i]; });
         var checked;
