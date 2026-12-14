@@ -237,7 +237,7 @@
           var revoke = el("button", "", "إلغاء التفعيل");
           revoke.type = "button";
           revoke.addEventListener("click", async function () {
-            if (!window.confirm("تأكيد إلغاء اشتراك " + m.title + " للطالب؟\\n\\nسيتم إيقاف صلاحية هذا الشهر فقط. لن يتم حذف التقدم أو الدرجات أو المحاولات.")) return;
+            if (!window.confirm("تأكيد إلغاء اشتراك " + m.title + " للطالب؟\n\nسيتم إيقاف صلاحية هذا الشهر فقط. لن يتم حذف التقدم أو الدرجات أو المحاولات.")) return;
             revoke.disabled = true;
             msg.textContent = "جارٍ إلغاء اشتراك " + m.title + "...";
             try {
@@ -353,9 +353,9 @@
         if (!Number.isInteger(d) || d < 1 || d > 365) { message.textContent = "مدة الاشتراك من يوم إلى 365 يوم."; return; }
         var selected = student.options[student.selectedIndex];
         var studentName = selected ? selected.textContent : "الطالب المحدد";
-        var confirmText = "تأكيد تفعيل / تجديد الاشتراك؟\\n\\nالطالب: " + studentName +
-          "\\nالشهر: " + monthName(n) + " (الوحدتان " + MONTHS[n - 1].units.join(" و") + ")" +
-          "\\nالمدة المضافة: " + d + " يوم\\n\\nلن يتم خصم أي مبلغ أو تعديل تقدم الطالب أو درجاته.";
+        var confirmText = "تأكيد تفعيل / تجديد الاشتراك؟\n\nالطالب: " + studentName +
+          "\nالشهر: " + monthName(n) + " (الوحدتان " + MONTHS[n - 1].units.join(" و") + ")" +
+          "\nالمدة المضافة: " + d + " يوم\n\nلن يتم خصم أي مبلغ أو تعديل تقدم الطالب أو درجاته.";
         if (!window.confirm(confirmText)) return;
         grant.disabled = true;
         message.textContent = "جارٍ تفعيل " + monthName(n) + "...";
