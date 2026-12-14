@@ -1602,6 +1602,9 @@
   examBankSearch.addEventListener("input", function () { adminBankPage = 0; window.clearTimeout(examBankSearch._timer); examBankSearch._timer = window.setTimeout(loadBankQuestions, 180); });
 
   async function refreshAdminExams() {
+    const generation = profileGeneration, userId = activeProfileUid;
+    const isStale = function () { return !isCurrentProfile(generation, userId); };
+    if (isStale()) return;
     const preferredId = examAdminSelect.value || selectedAdminExamId;
     const previouslySelectedId = selectedAdminExamId;
     examAdminList.textContent = "";
@@ -1611,6 +1614,7 @@
       client.from("exam_questions").select("id, exam_id"),
       client.from("exam_answers").select("question_id")
     ]);
+    if (isStale()) return;
     const examResult = results[0], questionResult = results[1], answerResult = results[2];
     if (examResult.error) {
       examAdminList.textContent = t("تعذر تحميل الامتحانات: ", "Could not load exams: ") + examResult.error.message;
@@ -1650,7 +1654,9 @@
     selectedAdminExamId = selected;
     const selectedExam = exams.find(function (exam) { return exam.id === selected; });
     examCsvImportButton.disabled = !selectedExam || selectedExam.published || !pendingCsvQuestions.length;
+    if (isStale()) return;
     await loadAdminExamQuestions(selected, false);
+    if (isStale()) return;
     await loadBankQuestions();
   }
 
@@ -1744,6 +1750,9 @@
   }
 
   async function refreshAdminExamResults() {
+    const generation = profileGeneration, userId = activeProfileUid;
+    const isStale = function () { return !isCurrentProfile(generation, userId); };
+    if (isStale()) return;
     const loadToken = ++adminResultLoadToken;
     const selectedExamId = examResultsFilter.value;
     currentAdminResultsForExport = [];
@@ -1761,7 +1770,7 @@
         .limit(100);
       if (selectedExamId) query = query.eq("exam_id", selectedExamId);
       const { data: results, error } = await query;
-      if (loadToken !== adminResultLoadToken) return;
+      if (loadToken !== adminResultLoadToken || isStale()) return;
       if (error) {
         examAdminResultsList.textContent = "";
         examAdminResultsList.appendChild(mk("p", "exam-muted exam-result-load-error", t("تعذر تحميل نتائج الطلاب: ", "Could not load student results: ") + error.message));
@@ -1779,7 +1788,7 @@
         profiles = profileResponse.data || [];
         profileError = profileResponse.error;
       }
-      if (loadToken !== adminResultLoadToken) return;
+      if (loadToken !== adminResultLoadToken || isStale()) return;
       const profileById = {};
       profiles.forEach(function (profile) { profileById[profile.id] = profile; });
       const examById = {};
@@ -1813,6 +1822,7 @@
           if (!window.confirm(t("هيتمسح ده النتيجة بتاعة " + studentName + " وهيقدر يحل الامتحان تاني. متأكد؟", "This deletes " + studentName + "'s result so they can take the exam again. Continue?"))) return;
           retry.disabled = true;
           const res = await client.rpc("admin_allow_exam_retry", { p_result_id: result.id });
+          if (isStale() || loadToken !== adminResultLoadToken) return;
           if (res.error) { retry.disabled = false; window.alert(t("تعذر التنفيذ: ", "Could not do it: ") + res.error.message); return; }
           refreshAdminExamResults();
         });
@@ -1824,7 +1834,7 @@
       if (profileError) examAdminResultsList.appendChild(mk("p", "exam-muted", t("تعذر تحميل بعض أسماء الطلاب؛ تظهر معرفات مختصرة بدلًا منها.", "Some student names could not be loaded; shortened IDs are shown instead.")));
       if (results.length === 100) examAdminResultsList.appendChild(mk("p", "exam-muted exam-results-limit-note", t("يعرض العرض والتصدير أحدث 100 نتيجة. استخدم التصفية لتضييق القائمة.", "The list and export include the latest 100 results. Use the filter to narrow the list.")));
     } catch (error) {
-      if (loadToken === adminResultLoadToken) {
+      if (loadToken === adminResultLoadToken && !isStale()) {
         currentAdminResultsForExport = [];
         examResultsExportButton.disabled = true;
         examAdminResultsList.textContent = "";
