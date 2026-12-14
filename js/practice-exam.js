@@ -10,8 +10,8 @@
   if (!/course\.html$/.test(location.pathname)) return;
 
   var CARD = "pe-card";
-  var COUNT = 15;
-  var MINUTES = 20;
+  var DEFAULT_COUNT = 15;
+  var MINUTES_PER_QUESTION = 1.35;
 
   function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; }
   function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
@@ -28,7 +28,7 @@
     card.id = CARD;
     card.style.cssText = "display:grid;gap:8px;margin:0 0 16px";
     card.appendChild(el("b", "", "محاكاة الامتحان 🕯️"));
-    card.appendChild(el("span", "best", "امتحان كامل بوقت زي الحصة، بيتصحّح على جهازك، ومش بيتحسب في درجاتك."));
+    card.appendChild(el("span", "best", "اختار الوحدة وعدد الأسئلة. وقت مناسب لكل ورقة، وتصحيح فوري على جهازك من غير ما تدخل في درجاتك الرسمية."));
 
     var row = el("div");
     row.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;align-items:center";
@@ -38,9 +38,12 @@
     all.value = "all";
     sel.appendChild(all);
     for (var u = 1; u <= 6; u++) { var o = el("option", "", "الوحدة " + u); o.value = String(u); sel.appendChild(o); }
+    var countSel = el("select", "course-filter");
+    countSel.setAttribute("aria-label", "عدد الأسئلة");
+    [5, 10, 15].forEach(function (n) { var op = el("option", "", n + " أسئلة"); op.value = String(n); if (n === DEFAULT_COUNT) op.selected = true; countSel.appendChild(op); });
     var go = el("button", "btn", "ابدأ المحاكاة");
     go.type = "button";
-    row.appendChild(sel); row.appendChild(go);
+    row.appendChild(sel); row.appendChild(countSel); row.appendChild(go);
     card.appendChild(row);
 
     var box = el("div");
@@ -101,7 +104,9 @@
         activeUid = null;
         return;
       }
-      run(shuffle(pool).slice(0, COUNT), c, uid, version);
+      var requestedCount = Number(countSel.value) || DEFAULT_COUNT;
+      var selectedRows = shuffle(pool).slice(0, Math.min(requestedCount, pool.length));
+      run(selectedRows, c, uid, version);
     });
 
     function run(rows, c, uid, version) {
@@ -115,7 +120,7 @@
       box.textContent = "";
       row.style.display = "none";
       var answers = new Array(rows.length).fill(null);
-      var idx = 0, left = MINUTES * 60, done = false;
+      var idx = 0, left = Math.ceil(rows.length * MINUTES_PER_QUESTION) * 60, done = false;
       var clock = el("p", "best", "");
       var stage = el("div");
       box.appendChild(clock); box.appendChild(stage);
