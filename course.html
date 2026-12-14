@@ -275,6 +275,37 @@ a.acc-level.is-empty .acc-go{color:var(--muted);font-weight:400}
 .tool-box>.card{width:100%;box-sizing:border-box;box-shadow:0 8px 22px rgba(0,0,0,.07)}
 .tool-box>.card h2,.tool-box>.card h3,.tool-box>.card h4{line-height:1.45}
 @media(max-width:520px){.ctabs.tidy{gap:7px;padding-bottom:9px}.ctabs.tidy .ctab{min-height:40px;padding:8px 11px;border-radius:12px}.tool-box>.card{padding:14px;border-radius:14px}}
+/* Main course sections presented as large, tappable cards. */
+.ctabs,.ctabs.tidy{
+ position:relative;top:auto;display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+ gap:12px;overflow:visible;scroll-behavior:auto;
+ margin:16px 0 20px;padding:0;border:0;background:transparent;
+ box-shadow:none;mask-image:none;-webkit-mask-image:none;
+}
+.ctabs .ctab,.ctabs.tidy .ctab{
+ position:relative;display:flex;flex-direction:column;
+ align-items:flex-start;justify-content:center;gap:8px;
+ min-width:0;min-height:92px;padding:16px 14px;
+ white-space:normal;text-align:right;text-align:start;
+ border:1px solid var(--line);border-bottom:1px solid var(--line);
+ border-radius:16px;background:var(--surface);color:var(--text);
+ font-size:.96rem;font-weight:700;line-height:1.45;
+ box-shadow:0 5px 16px rgba(0,0,0,.055);
+ transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease;
+}
+.ctabs .ctab::before{
+ content:"";display:block;width:28px;height:4px;border-radius:9px;
+ background:var(--accent);opacity:.85;
+}
+.ctabs .ctab[aria-selected="true"],.ctabs.tidy .ctab[aria-selected="true"]{
+ color:var(--text);background:var(--surface);
+ border:2px solid var(--accent);border-bottom:2px solid var(--accent);
+ box-shadow:0 8px 22px rgba(0,0,0,.10);
+}
+.ctabs .ctab:active{transform:scale(.98)}
+@media(min-width:900px){.ctabs,.ctabs.tidy{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}}
+@media(max-width:520px){.ctabs,.ctabs.tidy{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0 16px}.ctabs .ctab,.ctabs.tidy .ctab{min-height:82px;padding:12px 11px;border-radius:14px;font-size:.88rem}}
 .cpane[hidden]{display:none}
 .cpane>*{margin-inline:0}
 .pane-empty{color:var(--muted);padding:24px 0;text-align:center}
