@@ -1684,6 +1684,8 @@ const db = (window.__sb && typeof window.__sb.from === 'function') ? window.__sb
   'https://muylazfwejossqxfxgis.supabase.co',
   'sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp'
 );
+// Share the course Supabase client with permission and monthly-access modules.
+window.__sb = db;
 const app = document.getElementById('app');
 (function(){
   const tb = document.getElementById('tb');
