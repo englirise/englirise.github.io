@@ -11,7 +11,8 @@
   "use strict";
 
   var GRADES = { grade10: "أولى ثانوي", grade11: "تانية ثانوي", grade12: "تالتة ثانوي" };
-  var byKey = null, loadedAt = 0, loading = false;
+  var byKey = null, loadedAt = 0, loading = false, loadingUid = null;
+  var activeUid = null, requestVersion = 0;
 
   function sb() { return window.__sb || null; }
 
@@ -23,20 +24,32 @@
   }
 
   async function loadClassList(done) {
-    if (loading) return;
-    if (byKey && Date.now() - loadedAt < 60000) return done(byKey);
     var client = sb();
-    if (!client) return;
+    if (!client || !client.auth || !client.auth.getSession) return;
+    var auth;
+    try { auth = await client.auth.getSession(); } catch (e) { return; }
+    var user = auth && auth.data && auth.data.session && auth.data.session.user;
+    var uid = user && user.id;
+    if (!uid) return;
+    if (activeUid !== uid) {
+      activeUid = uid;
+      requestVersion++;
+      byKey = null;
+      loadedAt = 0;
+    }
+    if (byKey && uid === activeUid && Date.now() - loadedAt < 60000) return done(byKey);
+    if (loading && loadingUid === uid) return;
     loading = true;
+    loadingUid = uid;
+    var version = requestVersion, map = {};
     try {
-      var map = {};
-      var offset = 0;
-      var pageSize = 1000;
+      var offset = 0, pageSize = 1000;
       while (true) {
         var r = await client.from("profiles")
           .select("id, full_name, grade, contact_email")
           .order("id", { ascending: true })
           .range(offset, offset + pageSize - 1);
+        if (version !== requestVersion || activeUid !== uid) return;
         if (!r || r.error) throw (r && r.error) || new Error("Could not load student list");
         var rows = Array.isArray(r.data) ? r.data : [];
         rows.forEach(function (p) {
@@ -47,13 +60,19 @@
         if (rows.length < pageSize) break;
         offset += pageSize;
       }
+      if (version !== requestVersion || activeUid !== uid) return;
       byKey = map;
       loadedAt = Date.now();
       done(map);
     } catch (e) {
-      try { console.warn("englirise: student list could not be fully loaded; delete actions remain unavailable.", e); } catch (ignored) {}
+      if (version === requestVersion && activeUid === uid) {
+        try { console.warn("englirise: student list could not be fully loaded; delete actions remain unavailable.", e); } catch (ignored) {}
+      }
     } finally {
-      loading = false;
+      if (version === requestVersion && loadingUid === uid) {
+        loading = false;
+        loadingUid = null;
+      }
     }
   }
 
@@ -84,6 +103,7 @@
     if (!pending.length) return;
 
     loadClassList(function (map) {
+      if (!activeUid) return;
       pending.forEach(function (card) {
         if (card.dataset.deleteReady === "1") return;
         var nameEl = card.querySelector(".exam-admin-result-student");
@@ -158,5 +178,24 @@
     });
   }
 
+  if (window.__sb && window.__sb.auth && window.__sb.auth.onAuthStateChange) {
+    window.__sb.auth.onAuthStateChange(function (event, session) {
+      var uid = session && session.user && session.user.id || null;
+      if (uid === activeUid) return;
+      activeUid = uid;
+      requestVersion++;
+      byKey = null;
+      loadedAt = 0;
+      loading = false;
+      loadingUid = null;
+      // Remove account-scoped contact details and actions before another
+      // signed-in account can reuse the dashboard DOM.
+      var cards = document.querySelectorAll("#teacher-dash-body .teacher-dash-student");
+      Array.prototype.forEach.call(cards, function (card) {
+        card.querySelectorAll(".acc-delete-mail, .acc-delete-btn, .acc-delete-note").forEach(function (node) { node.remove(); });
+        delete card.dataset.deleteReady;
+      });
+    });
+  }
   setInterval(enhance, 900);
 })();
