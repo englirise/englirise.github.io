@@ -39,7 +39,7 @@
     if (sg === "general" || GRADES.some(function (g) { return g[0] === sg; })) state.grade = sg;
     if (TABS.some(function (t) { return t[0] === st; })) state.tab = st;
   } catch (e) {}
-  var applying = false, countsDone = false, countsLoading = false, countsLastAttempt = 0, built = false, lockedGrade = null;
+  var applying = false, countsDone = false, countsLoading = false, countsLastAttempt = 0, countsVersion = 0, countsUid = null, countsAuthWatch = false, built = false, lockedGrade = null;
 
   function gradeName(v) { for (var i = 0; i < GRADES.length; i++) if (GRADES[i][0] === v) return GRADES[i][1]; return ""; }
   function panel() { return document.getElementById("admin-panel"); }
@@ -212,48 +212,82 @@
   }
 
   function loadCounts() {
-    if (countsDone || countsLoading || !window.__sb || Date.now() - countsLastAttempt < 30000) return;
+    var c = window.__sb;
+    if (!c || !c.auth || !c.auth.getSession || !c.from) return;
+    if (!countsAuthWatch && c.auth.onAuthStateChange) {
+      countsAuthWatch = true;
+      c.auth.onAuthStateChange(function (_event, session) {
+        countsVersion++;
+        countsDone = false;
+        countsLoading = false;
+        countsUid = session && session.user ? session.user.id : null;
+        countsLastAttempt = 0;
+        GRADES.forEach(function (g) {
+          var badge = document.querySelector('.ag-gtab[data-grade="' + g[0] + '"] small');
+          if (badge) badge.textContent = "";
+        });
+        if (countsUid) loadCounts();
+      });
+    }
+    if (countsDone || countsLoading || Date.now() - countsLastAttempt < 30000) return;
     countsLoading = true;
     countsLastAttempt = Date.now();
-    var counts = { grade10: { c: 0, s: 0 }, grade11: { c: 0, s: 0 }, grade12: { c: 0, s: 0 } };
-    function render() {
-      GRADES.forEach(function (g) {
-        var b = document.querySelector('.ag-gtab[data-grade="' + g[0] + '"] small');
-        if (b) b.textContent = counts[g[0]].c + " كورسات · " + counts[g[0]].s + " طالب";
-      });
-    }
-    // PostgREST may cap a response at 1,000 rows. Read grade-only pages so
-    // the admin counts remain accurate as the platform grows.
-    function readAllGrades(table) {
-      var rows = [], offset = 0, pageSize = 1000;
-      function next() {
-        return window.__sb.from(table).select("grade")
-          .range(offset, offset + pageSize - 1)
-          .then(function (r) {
-            if (r.error) throw r.error;
-            var page = r.data || [];
-            rows = rows.concat(page);
-            if (page.length === pageSize) {
-              offset += pageSize;
-              return next();
-            }
-            return rows;
-          });
+    var version = ++countsVersion;
+    c.auth.getSession().then(function (sessionResult) {
+      var session = sessionResult && sessionResult.data && sessionResult.data.session;
+      var uid = session && session.user ? session.user.id : null;
+      if (!uid || version !== countsVersion) {
+        if (version === countsVersion) { countsLoading = false; countsUid = null; }
+        return;
       }
-      return next();
-    }
-    Promise.all([readAllGrades("courses"), readAllGrades("profiles")]).then(function (all) {
-      all[0].forEach(function (x) { if (counts[x.grade]) counts[x.grade].c++; });
-      all[1].forEach(function (x) { if (counts[x.grade]) counts[x.grade].s++; });
-      countsDone = true;
-      countsLoading = false;
-      render();
-    }).catch(function () {
-      countsLoading = false;
-      GRADES.forEach(function (g) {
-        var b = document.querySelector('.ag-gtab[data-grade="' + g[0] + '"] small');
-        if (b) b.textContent = "تعذر تحميل الأعداد — ستتم إعادة المحاولة";
+      countsUid = uid;
+      var counts = { grade10: { c: 0, s: 0 }, grade11: { c: 0, s: 0 }, grade12: { c: 0, s: 0 } };
+      function render() {
+        GRADES.forEach(function (g) {
+          var b = document.querySelector('.ag-gtab[data-grade="' + g[0] + '"] small');
+          if (b) b.textContent = counts[g[0]].c + " كورسات · " + counts[g[0]].s + " طالب";
+        });
+      }
+      function readAllGrades(table) {
+        var rows = [], offset = 0, pageSize = 1000;
+        function next() {
+          return c.from(table).select("grade")
+            .range(offset, offset + pageSize - 1)
+            .then(function (r) {
+              if (r.error) throw r.error;
+              var page = r.data || [];
+              rows = rows.concat(page);
+              if (page.length === pageSize) {
+                offset += pageSize;
+                return next();
+              }
+              return rows;
+            });
+        }
+        return next();
+      }
+      return Promise.all([readAllGrades("courses"), readAllGrades("profiles")]).then(function (all) {
+        return c.auth.getSession().then(function (latest) {
+          var current = latest && latest.data && latest.data.session;
+          if (version !== countsVersion || !current || !current.user || current.user.id !== uid) return;
+          all[0].forEach(function (x) { if (counts[x.grade]) counts[x.grade].c++; });
+          all[1].forEach(function (x) { if (counts[x.grade]) counts[x.grade].s++; });
+          countsDone = true;
+          countsLoading = false;
+          render();
+        });
       });
+    }).catch(function () {
+      if (version !== countsVersion) return;
+      countsLoading = false;
+      c.auth.getSession().then(function (latest) {
+        var current = latest && latest.data && latest.data.session;
+        if (!current || !current.user || current.user.id !== countsUid) return;
+        GRADES.forEach(function (g) {
+          var b = document.querySelector('.ag-gtab[data-grade="' + g[0] + '"] small');
+          if (b) b.textContent = "تعذر تحميل الأعداد — ستتم إعادة المحاولة";
+        });
+      }).catch(function () {});
     });
   }
 
