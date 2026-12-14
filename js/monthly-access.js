@@ -237,13 +237,20 @@
           var revoke = el("button", "", "إلغاء التفعيل");
           revoke.type = "button";
           revoke.addEventListener("click", async function () {
-            if (!window.confirm("تلغي اشتراك " + m.title + " للطالب؟")) return;
+            if (!window.confirm("تأكيد إلغاء اشتراك " + m.title + " للطالب؟\\n\\nسيتم إيقاف صلاحية هذا الشهر فقط. لن يتم حذف التقدم أو الدرجات أو المحاولات.")) return;
             revoke.disabled = true;
-            var out = await client.rpc("admin_revoke_month_access", { p_user_id: studentId, p_course_id: courseId, p_month_no: m.no });
-            if (out.error) { revoke.disabled = false; msg.textContent = "تعذر الإلغاء: " + out.error.message; return; }
-            msg.textContent = "تم إلغاء اشتراك " + m.title + ".";
-            renderAdminRecords(client, courseId, studentId, list, msg);
-            if (typeof window.__egRefreshMonthlyOverview === "function") window.__egRefreshMonthlyOverview();
+            msg.textContent = "جارٍ إلغاء اشتراك " + m.title + "...";
+            try {
+              var out = await client.rpc("admin_revoke_month_access", { p_user_id: studentId, p_course_id: courseId, p_month_no: m.no });
+              if (out.error) { msg.textContent = "تعذر الإلغاء: " + out.error.message; return; }
+              msg.textContent = "تم إلغاء اشتراك " + m.title + " دون حذف بيانات الطالب.";
+              renderAdminRecords(client, courseId, studentId, list, msg);
+              if (typeof window.__egRefreshMonthlyOverview === "function") window.__egRefreshMonthlyOverview();
+            } catch (e) {
+              msg.textContent = "تعذر إكمال الإلغاء بسبب مشكلة اتصال. راجع حالة الاشتراك قبل إعادة المحاولة.";
+            } finally {
+              revoke.disabled = false;
+            }
           });
           row.appendChild(revoke);
         }
