@@ -74,7 +74,12 @@
       ".eg-account-status{display:inline-block;margin-inline-start:6px;padding:2px 7px;border:1px solid var(--line);border-radius:99px;font-size:.74rem}",
       ".eg-account-card button{min-height:36px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--text);font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}",
       ".eg-account-card button:disabled{opacity:.55;cursor:wait}",
-      "@media(max-width:620px){.eg-account-tools{grid-template-columns:1fr}.eg-account-card{align-items:flex-start;flex-direction:column}.eg-account-card button{width:100%}}"
+      ".eg-account-audit{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}",
+      ".eg-account-audit h6{margin:0 0 8px;font-size:.92rem}",
+      ".eg-account-audit-list{display:grid;gap:7px}",
+      ".eg-account-audit-item{padding:9px;border:1px solid var(--line);border-radius:9px;font-size:.82rem;line-height:1.6}",
+      ".eg-account-audit-item time{display:block;color:var(--muted);font-size:.75rem}"
+      "@media(max-width:620px){.eg-account-tools{grid-template-columns:1fr}.eg-account-card{align-items:flex-start;flex-direction:column}.eg-account-card button{width:100%}}",
       "@media(max-width:720px){.eg-monthly-grid{grid-template-columns:1fr}.eg-monthly-admin .eg-admin-row{grid-template-columns:1fr}.eg-monthly-overview{grid-template-columns:repeat(2,minmax(0,1fr))}}"
     ].join("");
     document.head.appendChild(s);
@@ -294,6 +299,43 @@
     section.appendChild(count);
     var list = el("div", "eg-account-list");
     section.appendChild(list);
+    var audit = el("div", "eg-account-audit");
+    audit.appendChild(el("h6", "", "سجل تغييرات الحسابات"));
+    var auditRefresh = el("button", "", "تحديث السجل");
+    auditRefresh.type = "button";
+    audit.appendChild(auditRefresh);
+    var auditList = el("div", "eg-account-audit-list");
+    audit.appendChild(auditList);
+    section.appendChild(audit);
+    async function loadAudit() {
+      auditRefresh.disabled = true;
+      auditList.replaceChildren(el("p", "eg-monthly-msg", "جارٍ تحميل سجل التغييرات..."));
+      try {
+        var history = await sb.rpc("admin_list_account_audit", { p_limit: 50 });
+        if (history.error) {
+          auditList.replaceChildren(el("p", "eg-monthly-msg", "تعذر تحميل سجل التغييرات: " + history.error.message));
+          return;
+        }
+        auditList.replaceChildren();
+        var entries = history.data || [];
+        if (!entries.length) {
+          auditList.appendChild(el("p", "eg-monthly-msg", "لا توجد تغييرات مسجلة حتى الآن."));
+          return;
+        }
+        entries.forEach(function (entry) {
+          var item = el("div", "eg-account-audit-item");
+          var actionText = entry.action === "account_blocked" ? "أوقف دخول حساب" : "أعاد تفعيل حساب";
+          item.appendChild(el("strong", "", (entry.actor_name || "مدير") + " — " + actionText + " " + (entry.target_name || "حساب")));
+          var when = el("time", "", new Date(entry.created_at).toLocaleString("ar-EG"));
+          item.appendChild(when);
+          auditList.appendChild(item);
+        });
+      } catch (e) {
+        auditList.replaceChildren(el("p", "eg-monthly-msg", "تعذر الاتصال بقاعدة البيانات."));
+      } finally {
+        auditRefresh.disabled = false;
+      }
+    }
     var rows = [];
     var loading = false;
     function draw() {
@@ -360,6 +402,7 @@
         }
         rows = result.data || [];
         draw();
+        await loadAudit();
       } catch (e) {
         count.textContent = "تعذر الاتصال بقاعدة البيانات.";
       } finally {
@@ -370,6 +413,7 @@
     search.addEventListener("input", draw);
     grade.addEventListener("change", draw);
     refresh.addEventListener("click", load);
+    auditRefresh.addEventListener("click", loadAudit);
     host.appendChild(section);
     await load();
   }
