@@ -78,6 +78,8 @@
   }
 
   var lastRows = [];
+  var loadVersion = 0;
+  var activeUid = null;
 
   function render(rows) {
     body.textContent = "";
@@ -109,6 +111,7 @@
   async function load() {
     var client = sb();
     if (!client) return;
+    var version = ++loadVersion;
     btn.disabled = true;
     status.textContent = "بنجهّز القايمة...";
     body.textContent = "";
@@ -116,7 +119,12 @@
       var s = await client.auth.getSession();
       var me = s && s.data && s.data.session ? s.data.session.user.id : "";
       if (!me) { status.textContent = "محتاج تسجيل دخول."; btn.disabled = false; return; }
+      if (version !== loadVersion || !document.body.contains(card)) return;
+      activeUid = me;
       var adm = await client.from("admins").select("user_id").eq("user_id", me).maybeSingle();
+      var authAfterAdmin = await client.auth.getSession();
+      var uidAfterAdmin = authAfterAdmin && authAfterAdmin.data && authAfterAdmin.data.session ? authAfterAdmin.data.session.user.id : "";
+      if (version !== loadVersion || uidAfterAdmin !== me || !document.body.contains(card)) return;
       if (!adm || adm.error || !adm.data) { card.remove(); card = null; return; }
       var data = await Promise.all([
         all(client, "exams", "id,title,grade,published,closes_at"),
@@ -124,6 +132,9 @@
         all(client, "exam_results", "user_id,exam_id"),
         all(client, "exam_attempts", "user_id,exam_id")
       ]);
+      var authAfterData = await client.auth.getSession();
+      var uidAfterData = authAfterData && authAfterData.data && authAfterData.data.session ? authAfterData.data.session.user.id : "";
+      if (version !== loadVersion || uidAfterData !== me || !document.body.contains(card)) return;
       var now = Date.now();
       var closed = data[0].filter(function (e) {
         if (!e.published || !e.closes_at) return false;
@@ -158,6 +169,28 @@
     }
     btn.disabled = false;
   }
+
+  function watchAuth() {
+    var client = sb();
+    if (!client || !client.auth || !client.auth.onAuthStateChange) return false;
+    client.auth.onAuthStateChange(function (_event, session) {
+      var nextUid = session && session.user ? session.user.id : null;
+      if (nextUid === activeUid) return;
+      activeUid = nextUid;
+      loadVersion++;
+      lastRows = [];
+      if (body) body.textContent = "";
+      if (status) status.textContent = nextUid ? "الحساب اتغير، بنراجع الصلاحيات..." : "محتاج تسجيل دخول.";
+      if (nextUid && card) load();
+    });
+    return true;
+  }
+
+  var authTries = 0;
+  var authTimer = setInterval(function () {
+    authTries++;
+    if (watchAuth() || authTries >= 40) clearInterval(authTimer);
+  }, 500);
 
   var tries = 0;
   (function wait() {
