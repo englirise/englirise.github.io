@@ -491,11 +491,9 @@
         say("تعذر حفظ التقدّم. حاول مرة أخرى.", "error");
       }
     } finally {
-      if (isCurrentProfile(generation, userId)) {
-        progressSavePending = false;
-        doneBtn.disabled = false;
-        doneBtn.removeAttribute("aria-busy");
-      }
+      progressSavePending = false;
+      doneBtn.disabled = false;
+      doneBtn.removeAttribute("aria-busy");
     }
   });
 
