@@ -3174,6 +3174,7 @@
     if (!rows.length) { qaInbox.appendChild(mk("p", "exam-muted", "مفيش أسئلة من الطلاب لسه.")); return; }
     const userIds = Array.from(new Set(rows.map(function (r) { return r.user_id; })));
     const { data: profs } = await client.from("profiles").select("id, full_name").in("id", userIds);
+    if (isStale()) return;
     const nameBy = {}; (profs || []).forEach(function (p) { nameBy[p.id] = p.full_name || "طالب"; });
     const lessonBy = {}; adminLessons.forEach(function (l) { lessonBy[l.id] = l.title; });
     rows.sort(function (a, b) { return (a.answer ? 1 : 0) - (b.answer ? 1 : 0); });
@@ -3632,14 +3633,18 @@
 
   const voiceInbox = document.getElementById("voice-inbox");
   async function refreshVoiceInbox() {
-    if (!voiceInbox) return;
+    const requestGeneration = profileGeneration, requestUid = activeProfileUid;
+    const isStale = function () { return !isCurrentProfile(requestGeneration, requestUid); };
+    if (!voiceInbox || isStale()) return;
     voiceInbox.textContent = "";
     const { data, error } = await client.from("voice_recordings").select("id, user_id, lesson_id, storage_path, feedback, created_at").order("created_at", { ascending: false }).limit(50);
+    if (isStale()) return;
     if (error) { voiceInbox.appendChild(mk("p", "exam-muted", "تعذر التحميل: " + error.message)); return; }
     const rows = data || [];
     if (!rows.length) { voiceInbox.appendChild(mk("p", "exam-muted", "مفيش تسجيلات لسه.")); return; }
     const userIds = Array.from(new Set(rows.map(function (r) { return r.user_id; })));
     const { data: profs } = await client.from("profiles").select("id, full_name").in("id", userIds);
+    if (isStale() || aid !== asgSubsSelect.value) return;
     const nameBy = {}; (profs || []).forEach(function (p) { nameBy[p.id] = p.full_name || "طالب"; });
     const lessonBy = {}; (adminLessons || []).forEach(function (l) { lessonBy[l.id] = l.title; });
     rows.sort(function (a, b) { return (a.feedback ? 1 : 0) - (b.feedback ? 1 : 0); });
@@ -3649,7 +3654,7 @@
       head.append(mk("strong", "", nameBy[v.user_id] || "طالب"), mk("span", "adm-tag", lessonBy[v.lesson_id] || "درس"), mk("span", "adm-tag", v.feedback ? "تم التقييم" : "مستني تقييم"));
       card.appendChild(head);
       client.storage.from("voice-recordings").createSignedUrl(v.storage_path, 3600).then(function (sr) {
-        if (!sr.error && sr.data) { const audio = document.createElement("audio"); audio.controls = true; audio.src = sr.data.signedUrl; audio.style.width = "100%"; card.appendChild(audio); }
+        if (!isStale() && !sr.error && sr.data) { const audio = document.createElement("audio"); audio.controls = true; audio.src = sr.data.signedUrl; audio.style.width = "100%"; card.appendChild(audio); }
       });
       const ta = mk("textarea", "exam-note-input"); ta.rows = 2; ta.maxLength = 2000;
       ta.placeholder = "اكتب تقييمك للطالب هنا";
@@ -3714,11 +3719,14 @@
   });
   if (asgSubsSelect) asgSubsSelect.addEventListener("change", refreshSubs);
   async function refreshSubs() {
-    if (!asgSubs) return;
+    const requestGeneration = profileGeneration, requestUid = activeProfileUid;
+    const isStale = function () { return !isCurrentProfile(requestGeneration, requestUid); };
+    if (!asgSubs || isStale()) return;
     asgSubs.textContent = "";
     const aid = asgSubsSelect.value;
     if (!aid) return;
     const { data, error } = await client.from("assignment_submissions").select("id, user_id, answer_text, storage_path, score, feedback, submitted_at").eq("assignment_id", aid).order("submitted_at");
+    if (isStale() || aid !== asgSubsSelect.value) return;
     if (error) { asgSubs.appendChild(mk("p", "exam-muted", "تعذر التحميل: " + error.message)); return; }
     const rows = data || [];
     if (!rows.length) { asgSubs.appendChild(mk("p", "exam-muted", "مفيش تسليمات لسه.")); return; }
@@ -3731,7 +3739,7 @@
       if (s.answer_text) card.appendChild(mk("p", "", s.answer_text));
       if (s.storage_path) {
         client.storage.from("assignment-submissions").createSignedUrl(s.storage_path, 3600).then(function (sr) {
-          if (!sr.error && sr.data) { const a = mk("a", "", "الملف المرفوع 📎"); a.href = sr.data.signedUrl; a.target = "_blank"; a.rel = "noopener"; card.appendChild(a); }
+          if (!isStale() && aid === asgSubsSelect.value && !sr.error && sr.data) { const a = mk("a", "", "الملف المرفوع 📎"); a.href = sr.data.signedUrl; a.target = "_blank"; a.rel = "noopener"; card.appendChild(a); }
         });
       }
       const scoreInput = document.createElement("input"); scoreInput.type = "number"; scoreInput.min = "0"; scoreInput.max = "100"; scoreInput.placeholder = "الدرجة من 100";
