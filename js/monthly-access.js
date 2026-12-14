@@ -273,7 +273,12 @@
     }
     if (version !== renderToken) return;
     var course = await courseInfo();
-    if (version !== renderToken || !course) return;
+    if (version !== renderToken) return;
+    // Monthly cards are a presentation layer: do not hide them if the published-course metadata lookup is temporarily unavailable.
+    if (!course) {
+      if (!document.querySelector('#app .eg-monthly-wrap') && pairGrid.parentNode) renderStudentFallback(pairGrid);
+      return;
+    }
     var [access, lessons] = await Promise.all([
       user ? sb.rpc("my_month_access", { p_course_id: course.id }) : Promise.resolve({ data: [], error: null }),
       sb.from("lessons").select("id,unit,is_free").eq("course_id", course.id).eq("published", true)
