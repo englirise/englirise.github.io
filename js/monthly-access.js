@@ -621,10 +621,28 @@
     var panel = document.getElementById("admin-panel");
     var P = window.EnglirisePerm;
     var sb = client();
-    if (!panel || !P || !sb || panel.querySelector("#eg-monthly-admin") || adminStarted) return;
+    if (!panel || !sb || panel.querySelector("#eg-monthly-admin") || adminStarted) return;
     adminStarted = true;
-    try { await P.load(); } catch (e) {}
-    if (!P.isAdmin()) { adminStarted = false; return; }
+    // The main portal reveals this panel using the admins table, while the
+    // permissions RPC can briefly report a stale/default role during startup.
+    // Confirm the same signed-in account directly against its own admin row
+    // before mounting the monthly controls; never rely on a UI role alone.
+    var isAdmin = false;
+    try {
+      if (P && P.load) await P.load();
+      isAdmin = !!(P && P.isAdmin && P.isAdmin());
+      if (!isAdmin && sb.auth && sb.auth.getUser) {
+        var authResult = await sb.auth.getUser();
+        var user = authResult && authResult.data && authResult.data.user;
+        if (user && !authResult.error) {
+          var adminResult = await sb.from("admins").select("user_id").eq("user_id", user.id).maybeSingle();
+          isAdmin = !!(adminResult && !adminResult.error && adminResult.data);
+        }
+      }
+    } catch (e) {
+      isAdmin = false;
+    }
+    if (!isAdmin) { adminStarted = false; return; }
     // Admins can open the Grade 12 course directly from the dashboard,
     // where the URL may not carry ?grade=grade12. courseInfo() is the
     // authoritative Grade 12 course selector for this monthly-access module.
