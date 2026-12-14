@@ -1029,3 +1029,32 @@ footer{
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
+
+
+/* Mobile homepage refinement — presentation only */
+@media(max-width:600px){
+  .hero .banner{
+    height:clamp(260px,62vw,340px);
+    object-fit:cover;
+    object-position:center;
+  }
+  .hero-photo{
+    width:clamp(124px,30vw,150px);
+    margin:4px auto 10px;
+  }
+  .hero h1{
+    margin-top:6px;
+    font-size:clamp(30px,8vw,40px);
+    line-height:1.25;
+  }
+  .hero .teacher{margin:4px 0}
+  .hero .lead{line-height:1.8;margin-top:8px}
+  .hero-actions{margin-top:16px}
+  .hero-note{margin-top:14px;padding:11px 13px}
+  #wa-float{
+    bottom:calc(env(safe-area-inset-bottom,0px) + 76px);
+  }
+  body:has(#pwa-tip.show) #wa-float{
+    bottom:calc(env(safe-area-inset-bottom,0px) + 112px);
+  }
+}
