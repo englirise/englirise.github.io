@@ -42,7 +42,10 @@
       ".eg-month-card h3{margin:0 0 4px;font-size:1rem}",
       ".eg-month-units{font-weight:700;color:var(--accent);margin:0 0 8px}",
       ".eg-month-units-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 12px}",
-      ".eg-month-unit-tile{padding:10px;border:1px solid var(--line);border-radius:11px;background:var(--bg);min-width:0}",
+      ".eg-month-unit-tile{display:block;width:100%;padding:10px;border:1px solid var(--line);border-radius:11px;background:var(--bg);color:var(--text);text-align:start;font:inherit;min-width:0;cursor:pointer;transition:border-color .18s,transform .18s}",
+      ".eg-month-unit-tile:hover{border-color:var(--accent);transform:translateY(-1px)}",
+      ".eg-month-unit-tile:focus-visible{outline:3px solid var(--accent);outline-offset:2px}",
+      ".eg-month-unit-tile .eg-unit-open{display:block;margin-top:7px;color:var(--accent);font-size:.78rem;font-weight:700}",
       ".eg-month-unit-tile strong{display:block;font-size:.9rem;color:var(--text);margin-bottom:4px}",
       ".eg-month-unit-tile span{display:block;font-size:.78rem;color:var(--muted);line-height:1.5}",
       ".eg-month-state{display:inline-flex;border:1px solid var(--line);border-radius:99px;padding:4px 9px;font-size:.78rem;font-weight:700;margin:0 0 8px}",
@@ -123,10 +126,26 @@
     month.units.forEach(function (unitNo) {
       var unitLessons = (lessons || []).filter(function (l) { return Number(l.unit) === unitNo; });
       var unitDone = unitLessons.filter(function (l) { return doneIds.has(l.id); }).length;
-      var tile = el("div", "eg-month-unit-tile");
+      var tile = el("button", "eg-month-unit-tile");
+      tile.type = "button";
+      tile.setAttribute("aria-label", "افتح الوحدة " + unitNo + "؛ " + unitLessons.length + " درس، أنجزت " + unitDone);
       tile.appendChild(el("strong", "", "الوحدة " + unitNo));
       tile.appendChild(el("span", "", unitLessons.length + " درس"));
       tile.appendChild(el("span", "", "أنجزت " + unitDone + " من " + unitLessons.length));
+      tile.appendChild(el("span", "eg-unit-open", "افتح الوحدة ←"));
+      tile.addEventListener("click", function () {
+        var target = document.querySelector('#app [data-cu-unit="' + unitNo + '"]');
+        if (!target) {
+          var courseArea = document.querySelector("#app .cu-wrap");
+          if (courseArea) courseArea.scrollIntoView({ behavior: "smooth", block: "start" });
+          return;
+        }
+        var head = target.querySelector(".cu-uhead");
+        if (target.classList.contains("closed") && head) head.click();
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+        target.setAttribute("tabindex", "-1");
+        if (target.focus) target.focus({ preventScroll: true });
+      });
       unitsGrid.appendChild(tile);
     });
     card.appendChild(unitsGrid);
