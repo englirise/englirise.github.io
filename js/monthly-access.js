@@ -344,15 +344,26 @@
         if (!student.value) { message.textContent = "اختار الطالب الأول."; return; }
         var n = Number(month.value), d = Number(days.value);
         if (!Number.isInteger(d) || d < 1 || d > 365) { message.textContent = "مدة الاشتراك من يوم إلى 365 يوم."; return; }
+        var selected = student.options[student.selectedIndex];
+        var studentName = selected ? selected.textContent : "الطالب المحدد";
+        var confirmText = "تأكيد تفعيل / تجديد الاشتراك؟\\n\\nالطالب: " + studentName +
+          "\\nالشهر: " + monthName(n) + " (الوحدتان " + MONTHS[n - 1].units.join(" و") + ")" +
+          "\\nالمدة المضافة: " + d + " يوم\\n\\nلن يتم خصم أي مبلغ أو تعديل تقدم الطالب أو درجاته.";
+        if (!window.confirm(confirmText)) return;
         grant.disabled = true;
         message.textContent = "جارٍ تفعيل " + monthName(n) + "...";
-        var result = await sb.rpc("admin_grant_month_access", { p_user_id: student.value, p_course_id: course.id, p_month_no: n, p_days: d });
-        grant.disabled = false;
-        if (result.error) { message.textContent = "تعذر التفعيل: " + result.error.message; return; }
-        message.textContent = "تم تفعيل " + monthName(n) + " لمدة " + d + " يوم.";
-        renderAdminRecords(sb, course.id, student.value, list, message);
-        updateGrantPreview();
-        if (typeof window.__egRefreshMonthlyOverview === "function") window.__egRefreshMonthlyOverview();
+        try {
+          var result = await sb.rpc("admin_grant_month_access", { p_user_id: student.value, p_course_id: course.id, p_month_no: n, p_days: d });
+          if (result.error) { message.textContent = "تعذر التفعيل: " + result.error.message; return; }
+          message.textContent = "تم تفعيل " + monthName(n) + " لمدة " + d + " يوم.";
+          renderAdminRecords(sb, course.id, student.value, list, message);
+          updateGrantPreview();
+          if (typeof window.__egRefreshMonthlyOverview === "function") window.__egRefreshMonthlyOverview();
+        } catch (e) {
+          message.textContent = "تعذر إكمال العملية بسبب مشكلة اتصال. راجع الاشتراك قبل إعادة المحاولة.";
+        } finally {
+          grant.disabled = false;
+        }
       });
     }
     var title = panel.querySelector("h4");
