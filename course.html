@@ -209,6 +209,10 @@ a.acc-level.is-empty .acc-go{color:var(--muted);font-weight:400}
 .ls-ans{margin:0;font-size:.8rem;color:var(--muted)}
 
 .ls-lesson{display:flex;flex-direction:column;gap:12px;padding:2px 0 4px}
+/* صفحة المستوى: الدرس ياخد عرض الصفحة بدل ما يتزنق في عمود صغير على اليمين */
+.ls-uk>.ls-item{align-items:stretch}
+.ls-uk .ls-lesson{width:100%;max-width:880px;margin-inline:auto}
+.ls-uk .ls-row{width:100%;max-width:880px;margin-inline:auto}
 .ls-level{margin:0;font-size:.72rem;color:var(--muted)}
 .ls-step{display:flex;flex-direction:column;gap:8px;border-top:1px dashed var(--line);padding-top:10px}
 .ls-stept{margin:0;font-size:.84rem;font-weight:700;color:var(--accent)}
@@ -557,7 +561,7 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
   header{max-width:1400px}
   main{max-width:1400px}
   .pair-cards{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .ls-grid{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+  .ls-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   /* the price/CTA card keeps a readable width inside the wide page */
   .vp{max-width:1000px;margin-inline:auto}
   /* lesson rows fill their card instead of hugging their text */
@@ -3093,7 +3097,7 @@ function ukCards(level){
     name.textContent = arDigits(x.n) + '. ' + x.t;
     const dur = document.createElement('span'); dur.className = 'ls-meta'; dur.dir = 'ltr'; dur.textContent = x.d;
     head.append(name, dur);
-    if (UK_LESSONS[x.u]) { li.appendChild(ukLesson(x)); ul.appendChild(li); return; }
+    if (UK_LESSONS[x.u]) { li.appendChild(head); li.appendChild(ukLesson(x)); ul.appendChild(li); return; }
     const au = document.createElement('audio');
     au.className = 'ls-audio'; au.controls = true; au.preload = 'none'; au.dir = 'ltr'; au.hidden = true;
     const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'ls-play';
@@ -3157,8 +3161,12 @@ function listeningCards(levelFilter){
     chip.setAttribute('role', 'tab'); chip.setAttribute('aria-selected', 'false');
     chip.setAttribute('aria-label', s.title + ' — ' + (s.parts.length > 1 ? arDigits(s.parts.length) + ' أجزاء' : 'جزء واحد'));
     const nm = document.createElement('span'); nm.dir = 'ltr'; nm.lang = 'en'; nm.textContent = s.title;
-    const ct = document.createElement('b'); ct.textContent = arDigits(s.parts.length);
-    chip.append(nm, ct);
+    nm.style.textTransform = 'capitalize';
+    chip.append(nm);
+    if (s.parts.length > 1) {
+      const ct = document.createElement('b'); ct.textContent = arDigits(s.parts.length) + ' أجزاء';
+      chip.append(ct);
+    }
     chip.addEventListener('click', function () { lsPick(i); });
     chips.push(chip); bar.appendChild(chip);
 
@@ -3297,7 +3305,7 @@ function settlePlaceholders(){
     var t = (n.textContent || '').trim();
     if (t !== 'جارٍ التحميل...' && t !== 'جاري التحميل…' && t !== 'جارٍ التحميل…' && t !== 'جاري التحميل...') continue;
     if (n.closest('[hidden]')) continue;
-    n.textContent = 'مفيش حاجة تتعرض هنا دلوقتي.';
+    n.textContent = 'بنجهّز الدروس… استنى لحظة، ولو فضلت كده اعمل تحديث للصفحة.';
   }
 }
 setTimeout(settlePlaceholders, 15000);
@@ -3821,7 +3829,7 @@ async function showSkills(){
   /* كلام «الدروس نفسها في المسارين» مالوش معنى ومسار واحد ظاهر، فبيظهر بس
      لما يبقى فيه مسارين مفتوحين فعلًا. */
   const note = live.length > 1
-    ? h('p',{class:'id-note'},'كل مسار بمحتواه: الأمريكي فيه ٦٠ مقطع، والبريطاني فيه ٣٦ مقطع على A1 وA2 وB1. اختار مسارك وابدأ من مستواك.')
+    ? h('p',{class:'id-note'},'اختار مسارك وابدأ من مستواك.')
     : null;
   show(...skillsHead(), ...[note].filter(Boolean), h('div',{class:'trk-grid' + (tracks.length < 2 ? ' is-one' : '')}, tracks));
 }

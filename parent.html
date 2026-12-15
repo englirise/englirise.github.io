@@ -24,8 +24,10 @@ function el(tag,cls,txt,par){var e=document.createElement(tag);if(cls)e.classNam
 function card(title){var k=el("div","k",null,O);el("h2",null,title,k);return k;}
 if(!q){T.textContent="الرابط غير صحيح";return;}
 var U="https://muylazfwejossqxfxgis.supabase.co/rest/v1/rpc/",K="sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp";
+/* حد زمني لأي نداء: السيرفر لو ماردّش، الصفحة تقول حاجة بدل ما تفضل "جاري التحميل" للأبد. */
+function tf(url,opts,ms){return Promise.race([fetch(url,opts),new Promise(function(_,rej){setTimeout(function(){rej(new Error("timeout"));},ms||12000)})]);}
 try{
- var r=await fetch(U+"parent_detail",{method:"POST",headers:{"Content-Type":"application/json",apikey:K},body:JSON.stringify({p_token:q})});
+ var r=await tf(U+"parent_detail",{method:"POST",headers:{"Content-Type":"application/json",apikey:K},body:JSON.stringify({p_token:q})});
  var a=r.ok?await r.json():null;
  if(!a||!a.length){T.textContent="الرابط غير صالح أو تم إلغاؤه";return;}
 var d=a[0];
@@ -41,7 +43,7 @@ st(d.streak_days,"أيام مذاكرة متتالية");
 // تقرير الأسبوع: آخر ٧ أيام، عشان ولي الأمر يشوف الطفل عمل إيه الفترة اللي فاتت.
 var kw=card("الأسبوع اللي فات");
 try{
-  var wres=await fetch(U+"parent_week",{method:"POST",headers:{"Content-Type":"application/json",apikey:K},body:JSON.stringify({p_token:q})});
+  var wres=await tf(U+"parent_week",{method:"POST",headers:{"Content-Type":"application/json",apikey:K},body:JSON.stringify({p_token:q})});
   var wd=wres.ok?await wres.json():null;
   if(!wd||wd.from===undefined){el("div","sub","تعذر تحميل تقرير الأسبوع.",kw);}
   else{
@@ -68,7 +70,7 @@ d.units.forEach(function(u){var w=el("div","u",null,k3);var t=el("div","t",null,
  }
  var k4=card("الحضور في الحصص");
  try{
-   var ar=await fetch(U+"parent_attendance",{method:"POST",headers:{"Content-Type":"application/json",apikey:K},body:JSON.stringify({p_token:q})});
+   var ar=await tf(U+"parent_attendance",{method:"POST",headers:{"Content-Type":"application/json",apikey:K},body:JSON.stringify({p_token:q})});
    var ad=ar.ok?await ar.json():null;
    if(!ad||ad.sessions===undefined)el("div","sub","تعذر تحميل الحضور حاليًا.",k4);
    else{
@@ -79,6 +81,6 @@ d.units.forEach(function(u){var w=el("div","u",null,k3);var t=el("div","t",null,
      else ad.sessions.forEach(function(x){var row=el("div","att-row",null,k4);var info=el("div",null,null,row);el("div",null,x.title||"حصة",info);el("i","sub",new Date(x.starts_at).toLocaleDateString("ar-EG"),info);var labels={present:"حاضر",absent:"غائب",excused:"بعذر"};el("span","att-status "+x.status,labels[x.status]||"-",row);});
    }
  }catch(e){el("div","sub","تعذر تحميل الحضور حاليًا.",k4);}
- }catch(e){T.textContent="حدث خطأ";}
+ }catch(e){T.textContent="تعذر تحميل الصفحة دلوقتي";S.textContent="الرابط صحيح، بس السيرفر مش بيرد. جرّب تحديث الصفحة بعد شوية.";}
 })();
 </script></body></html>
