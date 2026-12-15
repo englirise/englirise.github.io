@@ -92,6 +92,20 @@
 
   var nav = null;
 
+  /* التاب المفتوح بيتغيّر كمان من غير تحميل صفحة جديدة: نفس الصفحة بهاش مختلف
+     (course.html#tab-rank وانت أصلًا في course.html). ساعتها المتصفح مابيعملش
+     reload، فبنحدّث التحديد بنفسنا بدل ما يفضل على التاب القديم. */
+  function syncActive() {
+    if (!nav) return;
+    var active = currentKey();
+    [].forEach.call(nav.children, function (a) {
+      var on = a.getAttribute("data-key") === active;
+      a.className = "ek-tab" + (on ? " is-on" : "");
+      if (on) a.setAttribute("aria-current", "page");
+      else a.removeAttribute("aria-current");
+    });
+  }
+
   function measure() {
     if (!nav) return;
     var h = nav.getBoundingClientRect().height || 64;
@@ -116,6 +130,7 @@
       var a = document.createElement("a");
       a.className = "ek-tab" + (t.key === active ? " is-on" : "");
       a.href = t.href;
+      a.setAttribute("data-key", t.key);
       if (t.key === active) a.setAttribute("aria-current", "page");
       a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="' + t.icon + '"/></svg>';
       var lb = document.createElement("span");
@@ -130,6 +145,8 @@
     measure();
     window.addEventListener("resize", measure);
     window.addEventListener("orientationchange", measure);
+    window.addEventListener("hashchange", syncActive);
+    window.addEventListener("pageshow", syncActive);
     setTimeout(measure, 400);
   }
 
