@@ -465,7 +465,7 @@
     return p;
   };
 
-  var wrappedFetch = function (input, init) {
+  window.fetch = function (input, init) {
     var url = typeof input === "string" ? input : (input && input.url) || "";
     var isRest = url.indexOf("/rest/v1/") !== -1;
     var isAuthUser = url.indexOf("/auth/v1/user") !== -1;
@@ -554,57 +554,5 @@
       if (oldest) cache.delete(oldest.k);
     }
     return p.then(function (r) { return r.clone(); });
-  };
-
-  /* Course page: the lesson cards are what the student came for, but ~40 other
-     cards (streaks, story, daily word, mistakes, referral, notices...) fire their
-     reads at the same moment and queue in front of them. Those reads are not
-     dropped, only held until the lesson cards are on screen (or 12s, or the
-     student opens another tab), then released one by one. Admin, auth, permission
-     and content reads are never held. Writes are never held. */
-  var CRIT_TABLE = /\/rest\/v1\/(courses|lessons|lesson_progress|exams|profiles|admins|course_access|student_month_access|app_settings|weekly_lesson_plan|lesson_files|lesson_quiz_questions|assignments|vocab_words|exam_results)\b/;
-  var CRIT_RPC = /\/rest\/v1\/rpc\/(am_i_admin|my_permissions|my_month_access|my_course_access)\b/;
-  var READ_RPC = /\/rest\/v1\/rpc\/(my_|list_|get_|public_|review_|weekly_|current_|daily_|top_|student_exam_analytics|grade_history_list|room_feed|monthly_board|audit_recent|assistant_)/;
-  var gateOpen = false, gateP = null, nextSlot = 0;
-  function onCourseLessons() {
-    if (!/\/course\.html$/.test(location.pathname)) return false;
-    var h = location.hash || "";
-    return !/^#tab-/.test(h) || h === "#tab-lessons";
-  }
-  function cardsShown() {
-    if (/[?&]grade=/.test(location.search)) return !!document.querySelector(".cu-month");
-    return !!document.querySelector(".course-list:not(.is-skeleton) a.row");
-  }
-  function openGate() { gateOpen = true; }
-  function gate() {
-    if (gateOpen) return Promise.resolve();
-    if (gateP) return gateP;
-    gateP = new Promise(function (res) {
-      var t0 = Date.now();
-      document.addEventListener("click", function (e) {
-        var b = e.target && e.target.closest ? e.target.closest(".ctab") : null;
-        if (b && b.id && b.id !== "tab-lessons") openGate();
-      }, true);
-      window.addEventListener("hashchange", function () { if (!onCourseLessons()) openGate(); });
-      var iv = setInterval(function () {
-        if (gateOpen || Date.now() - t0 > 12000 || (document.readyState !== "loading" && cardsShown() && Date.now() - t0 > 1500)) {
-          clearInterval(iv); gateOpen = true; res();
-        }
-      }, 200);
-    });
-    return gateP;
-  }
-  window.fetch = function (input, init) {
-    var url = typeof input === "string" ? input : (input && input.url) || "";
-    if (url.indexOf("/rest/v1/") === -1 || !onCourseLessons()) return wrappedFetch(input, init);
-    var isRpc = url.indexOf("/rest/v1/rpc/") !== -1;
-    var low = isRpc ? (READ_RPC.test(url) && !CRIT_RPC.test(url)) : (methodOf(init) === "GET" && !CRIT_TABLE.test(url));
-    if (!low) return wrappedFetch(input, init);
-    return gate().then(function () {
-      var now = Date.now(), at = Math.max(now, nextSlot);
-      nextSlot = at + 120;
-      if (at - now < 20) return wrappedFetch(input, init);
-      return new Promise(function (r) { setTimeout(r, at - now); }).then(function () { return wrappedFetch(input, init); });
-    });
   };
 })();
