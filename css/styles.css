@@ -1522,4 +1522,4 @@ section{padding:46px 0}
 @media (max-width:520px){.cu-mcover{max-height:106px!important}.cu-mcover img{height:106px!important}}
 
 /* 10) على الموبايل: زرار «بيانات أقل» يقعد فوق زرار الأدوات بدل ما يتغطى عليه */
-@media (max-width:900px){#ds-toggle{bottom:calc(85px + 56px)!important;z-index:75}}
+@media (max-width:900px){html body.ek-has-tabs #ds-toggle{bottom:141px!important;z-index:75}}
