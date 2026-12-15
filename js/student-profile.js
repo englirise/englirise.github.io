@@ -55,11 +55,14 @@
     box.replaceChildren(row, el("div", "pf-hr"));
   }
 
+  var lastAvailable = 0;
+
   function drawPoints(points) {
     var box = document.getElementById("pf-points");
     if (!box) return;
     box.removeAttribute("aria-busy");
     var available = Number(points && points.available) || 0;
+    lastAvailable = available;
     var h = el("h3", "", "رصيد النقاط الحالي");
     var big = el("div", "pf-big", num(available));
     big.appendChild(el("span", "", "نقطة"));
@@ -83,7 +86,7 @@
     if (rank && rank.of) big.appendChild(el("span", "", "من " + num(rank.of)));
     box.replaceChildren(h, big);
     if (!rn) {
-      var hasPoints = Number(rank && rank.points) > 0;
+      var hasPoints = Number(rank && rank.points) > 0 || lastAvailable > 0;
       box.appendChild(el("p", "pf-note", hasPoints
         ? "ترتيبك بيتحدّث كل يوم."
         : "ترتيبك بيبدأ يظهر لما تجمع نقاط."));
