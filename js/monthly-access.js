@@ -39,14 +39,14 @@
       ".eg-monthly-note{margin:4px 0 0;color:var(--muted);font-size:.85rem;line-height:1.6}",
       ".eg-monthly-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}",
       ".eg-month-card{display:flex;flex-direction:column;gap:12px;min-width:0;overflow:hidden}",
-      ".eg-month-card>.cu-unit{display:block;flex:0 0 auto;margin:0;width:100%;max-width:100%;min-width:0;position:relative}",
-      ".eg-month-content{display:flex;flex-direction:column;gap:12px;margin-top:12px;min-width:0;width:100%}",
+      ".eg-month-card .eg-month-content>.cu-unit{display:block;flex:0 0 auto;margin:0;width:100%;max-width:100%;min-width:0;position:relative}",
+      ".eg-month-content{display:flex;flex-direction:column;gap:12px;margin-top:8px;min-width:0;width:100%}",
       ".eg-month-card .cu-unit,.eg-month-card .cu-week,.eg-month-card .cu-wplan{min-width:0;max-width:100%;width:100%;box-sizing:border-box}",
       ".eg-month-card .cu-body{display:flex;flex-direction:column;gap:10px;min-width:0}",
       ".eg-month-card .cu-unit.closed .cu-body{display:none}",
       ".eg-month-card .cu-uhead{min-width:0;max-width:100%}",
       ".eg-month-content:empty{display:none}",
-      ":root[data-theme=light] .eg-month-card>.cu-unit{background:linear-gradient(180deg,#fff,#f4fafd);border-color:#cfe0ea}",
+      ":root[data-theme=light] .eg-month-card .eg-month-content>.cu-unit{background:linear-gradient(180deg,#fff,#f4fafd);border-color:#cfe0ea}",
       ".eg-month-card{background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:14px;min-width:0;box-shadow:0 8px 20px rgba(0,0,0,.08)}",
       ".eg-month-card h3{margin:0 0 4px;font-size:1rem}",
       ".eg-month-units{font-weight:700;color:var(--accent);margin:0 0 8px}",
@@ -136,45 +136,7 @@
     var card = el("article", "eg-month-card");
     card.setAttribute("data-eg-month-no", String(month.no));
     card.appendChild(el("h3", "", month.title));
-    var unitsGrid = el("div", "eg-month-units-grid");
-    month.units.forEach(function (unitNo) {
-      var unitLessons = (lessons || []).filter(function (l) { return Number(l.unit) === unitNo; });
-      var unitDone = unitLessons.filter(function (l) { return doneIds.has(l.id); }).length;
-      var tile = el("button", "eg-month-unit-tile");
-      tile.type = "button";
-      tile.setAttribute("aria-label", "افتح الوحدة " + unitNo + "؛ " + unitLessons.length + " درس، أنجزت " + unitDone + "، نسبة الإنجاز " + (unitLessons.length ? Math.round(unitDone * 100 / unitLessons.length) : 0) + "%");
-      tile.appendChild(el("strong", "", "الوحدة " + unitNo));
-      tile.appendChild(el("span", "", unitLessons.length + " درس"));
-      tile.appendChild(el("span", "", "أنجزت " + unitDone + " من " + unitLessons.length));
-      var unitPct = unitLessons.length ? Math.round(unitDone * 100 / unitLessons.length) : 0;
-      var unitBar = el("span", "eg-unit-progress");
-      unitBar.setAttribute("role", "progressbar");
-      unitBar.setAttribute("aria-label", "نسبة إنجاز الوحدة " + unitNo);
-      unitBar.setAttribute("aria-valuemin", "0");
-      unitBar.setAttribute("aria-valuemax", "100");
-      unitBar.setAttribute("aria-valuenow", String(unitPct));
-      var unitFill = el("i");
-      unitFill.style.width = unitPct + "%";
-      unitBar.appendChild(unitFill);
-      tile.appendChild(unitBar);
-      tile.appendChild(el("span", "eg-unit-percent", unitPct + "% مكتمل"));
-      tile.appendChild(el("span", "eg-unit-open", "افتح الوحدة ←"));
-      tile.addEventListener("click", function () {
-        var target = document.querySelector('#app [data-cu-unit="' + unitNo + '"]');
-        if (!target) {
-          var courseArea = document.querySelector("#app .cu-wrap");
-          if (courseArea) courseArea.scrollIntoView({ behavior: "smooth", block: "start" });
-          return;
-        }
-        var head = target.querySelector(".cu-uhead");
-        if (target.classList.contains("closed") && head) head.click();
-        target.scrollIntoView({ behavior: "smooth", block: "start" });
-        target.setAttribute("tabindex", "-1");
-        if (target.focus) target.focus({ preventScroll: true });
-      });
-      unitsGrid.appendChild(tile);
-    });
-    card.appendChild(unitsGrid);
+    // The actual course unit cards are nested below; do not render a second, duplicate set of unit tiles.
     var badge = el("span", "eg-month-state " + status.kind, status.label);
     card.appendChild(badge);
     var meta = el("div", "eg-month-meta");
