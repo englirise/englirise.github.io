@@ -2,7 +2,7 @@
 // The app shell is same-origin static files. Supabase REST and auth are never touched here, so
 // js/net-cache.js keeps owning duplicate reads and the signed-in session gate exactly as before.
 // Supabase storage media (audio, video, PDF) is the one cross-origin thing handled below.
-var CACHE = "englirise-v414";
+var CACHE = "englirise-v415";
 /* Lesson media (audio, video, PDF) lives in the private lesson-files bucket on
    Supabase storage and is served through a signed URL. That URL carries a fresh
    token every time, so a cache keyed by the URL never matched: every listen,
