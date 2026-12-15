@@ -4483,15 +4483,22 @@
     const id = phoneToEmail(form.get("phone"));
     if (!id) return say("اكتب رقم موبايل مصري صحيح (11 رقم يبدأ بـ 01).", "error");
     let signIn;
+    /* The box is slow: on a busy minute the auth call can take 20s. Show that we
+       are still working instead of failing at 12s, and only give up at 45s. */
+    const slowNotice = setTimeout(function () {
+      say("السيرفر بطيء دلوقتي… لسه بنحاول، استنى شوية.", "");
+    }, 10000);
     try {
       signIn = await withTimeout(client.auth.signInWithPassword({
         email: id.email,
         password: String(form.get("password"))
-      }), "auth_timeout", 12000);
+      }), "auth_timeout", 45000);
     } catch (e) {
+      clearTimeout(slowNotice);
       say("السيرفر مش بيرد دلوقتي. جرّب تاني بعد شوية.", "error");
       return;
     }
+    clearTimeout(slowNotice);
     const { data, error } = signIn;
     if (error) return say(arErr(error.message), "error");
     await loadProfile(data.user);
