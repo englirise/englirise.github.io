@@ -84,3 +84,132 @@
     mistakes: function (id) { return build(id, "mistakes"); }
   };
 })();
+
+/* ===== exam player: mobile polish + progress HUD (added by Instinct) =====
+   Two additions, both additive:
+   1) a small stylesheet for the exam player (tighter answer rows, a properly
+      styled cancel button, the progress bar and the fixed submit button);
+   2) a HUD that shows "سؤال ٣ من ١٥" + a progress bar above the questions and
+      keeps "تسليم الامتحان" reachable while the exam is open. It clicks the
+      real submit button, so validation and submission are unchanged. */
+(function () {
+  if (document.getElementById('exam-player-style')) return;
+  var st = document.createElement('style');
+  st.id = 'exam-player-style';
+  st.textContent = `/* exam player: mobile polish (options tighter, controls consistent) */
+@media(max-width:600px){
+  .exam-question{padding:12px 10px;margin:10px 0}
+  .exam-question legend{font-size:.95rem;line-height:1.55;padding:0 4px;margin-bottom:2px}
+  .exam-choice{padding:11px 12px;margin:5px 0;min-height:46px;align-items:center;gap:10px}
+  .exam-choice input{margin:0;width:18px;height:18px;flex:0 0 auto}
+  .exam-choice>span{flex:1 1 auto;line-height:1.45}
+  .exam-controls{display:grid;gap:8px;margin-top:14px}
+  .exam-controls .btn{width:100%}
+  .exam-controls button:not(.btn){width:100%;min-height:44px;padding:10px 14px;border-radius:12px;border:1px solid var(--edge);background:transparent;color:var(--muted);font:inherit;font-weight:600;cursor:pointer}
+  .exam-controls button:not(.btn):hover{border-color:var(--cyan);color:var(--ink)}
+}
+
+/* exam player HUD (progress + sticky submit) */
+.exam-hud{position:sticky;top:10px;z-index:6;display:grid;gap:8px;padding:10px 12px;margin:0 0 12px;border:1px solid var(--edge);border-radius:12px;background:var(--panel);box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.exam-hud-top{display:flex;justify-content:space-between;gap:10px;font-size:.85rem;color:var(--muted)}
+.exam-hud-pct{color:var(--cyan);font-weight:700}
+.exam-hud-track{height:6px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden}
+.exam-hud-track>i{display:block;height:100%;width:0;background:var(--cyan);transition:width .25s ease}
+html[data-theme="light"] .exam-hud-track{background:rgba(5,12,20,.12)}
+.exam-hud-submit{position:fixed;left:0;right:0;bottom:calc(72px + env(safe-area-inset-bottom,0px));display:none;z-index:60;padding:10px 14px;background:linear-gradient(to top,var(--bg) 62%,transparent)}
+.exam-hud-submit.on{display:block}
+.exam-hud-submit .btn{width:100%;box-shadow:0 8px 22px rgba(0,0,0,.3)}
+@media(min-width:900px){.exam-hud-submit{bottom:18px}}
+`;
+  document.head.appendChild(st);
+})();
+
+/* ===== exam player HUD: progress + always-reachable submit =====
+   Adds a small sticky bar above the questions ("سؤال ٣ من ١٥" + progress bar)
+   and a fixed submit button that stays reachable while the exam is open.
+   Additive only: it reads the form portal.js already renders and clicks the
+   real submit button, so validation and submission behave exactly as before. */
+(function () {
+  if (window.__examHud) return;
+  window.__examHud = true;
+  var player = document.getElementById('exam-player');
+  if (!player) return;
+  var stick = null, form = null, fields = [], total = 0;
+
+  function t(ar, en) { return document.documentElement.lang === 'en' ? en : ar; }
+
+  function answered() {
+    var n = 0;
+    for (var i = 0; i < fields.length; i++) if (fields[i].querySelector('input:checked')) n++;
+    return n;
+  }
+
+  function sync() {
+    if (!form) return;
+    var a = answered();
+    var count = form.querySelector('.exam-hud-count');
+    var pct = form.querySelector('.exam-hud-pct');
+    var fill = form.querySelector('.exam-hud-track > i');
+    if (count) count.textContent = t('سؤال ' + Math.min(a + 1, total) + ' من ' + total, 'Question ' + Math.min(a + 1, total) + ' of ' + total);
+    if (pct) pct.textContent = a + ' / ' + total;
+    if (fill) fill.style.width = (total ? Math.round(a / total * 100) : 0) + '%';
+    if (stick) {
+      var b = stick.querySelector('button');
+      if (b) b.setAttribute('aria-label', t('تسليم الامتحان، ' + a + ' من ' + total + ' محلول', 'Submit exam, ' + a + ' of ' + total + ' answered'));
+    }
+    onScroll();
+  }
+
+  function onScroll() {
+    if (!stick || !form) return;
+    var show = !player.hidden && player.offsetParent !== null;
+    var controls = form.querySelector('.exam-controls');
+    if (show && controls) {
+      var r = controls.getBoundingClientRect();
+      if (r.top < window.innerHeight - 16 && r.bottom > 0) show = false;
+    }
+    stick.classList.toggle('on', show);
+  }
+
+  function build(f) {
+    if (f.dataset.examHud) return;
+    f.dataset.examHud = '1';
+    form = f;
+    fields = [].slice.call(f.querySelectorAll('.exam-question'));
+    total = fields.length;
+    if (!total) return;
+    var hud = document.createElement('div');
+    hud.className = 'exam-hud';
+    hud.innerHTML = '<div class="exam-hud-top"><span class="exam-hud-count"></span><span class="exam-hud-pct"></span></div><div class="exam-hud-track"><i></i></div>';
+    f.insertBefore(hud, f.firstChild);
+    var real = f.querySelector('.exam-controls .btn');
+    stick = document.createElement('div');
+    stick.className = 'exam-hud-submit';
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn';
+    btn.textContent = real ? real.textContent : t('تسليم الامتحان', 'Submit exam');
+    btn.addEventListener('click', function () {
+      if (real) real.click();
+      else if (f.requestSubmit) f.requestSubmit();
+    });
+    stick.appendChild(btn);
+    document.body.appendChild(stick);
+    f.addEventListener('change', sync);
+    f.addEventListener('input', sync);
+    sync();
+  }
+
+  function scan() {
+    var f = player.querySelector('form.exam-form');
+    if (f) { if (f !== form) build(f); }
+    else if (stick) { stick.remove(); stick = null; form = null; fields = []; total = 0; }
+    onScroll();
+  }
+
+  if (window.MutationObserver) new MutationObserver(scan).observe(player, { childList: true, subtree: true });
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  setInterval(scan, 2000);
+  scan();
+})();
