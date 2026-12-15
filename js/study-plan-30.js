@@ -108,17 +108,23 @@
       S.uid = u.id;
       var today = new Date();
       S.planId = "30d-" + iso(today);
-      client.from("profiles").select("grade").eq("id", u.id).maybeSingle().then(function (profileRes) {
+      /* الاستعلامات دي متطابقة بالحرف مع اللي course.html بيقراه، عشان net-cache
+         يخدمها من الذاكرة بدل ما تطلع طلبات جديدة. غيّر واحد منهم وبطلوا يتشاركوا. */
+      client.from("profiles").select("full_name,grade,approved").eq("id", u.id).maybeSingle().then(function (profileRes) {
         var profile = profileRes && profileRes.data;
         S.grade = (profile && profile.grade) || null;
         if (!S.grade) { body.appendChild(el("p", "muted", "مش قادرين نحدد صفك الدراسي. راجع بيانات حسابك.")); return; }
-        client.from("courses").select("id").eq("published", true).eq("grade", S.grade).then(function (courseRes) {
+        client.from("courses").select("id,title,description,position,grade").eq("published", true).order("grade").order("position").then(function (courseRes) {
           if (courseRes && courseRes.error) { body.appendChild(el("p", "muted", "مش قادرين نحمّل كورسات صفك دلوقتي.")); return; }
-          var courseIds = ((courseRes && courseRes.data) || []).map(function (x) { return x.id; });
+          var courseIds = ((courseRes && courseRes.data) || []).filter(function (x) { return x.grade === S.grade; }).map(function (x) { return x.id; });
           if (!courseIds.length) { body.appendChild(el("p", "muted", "لسه مفيش دروس منشورة لصفك.")); return; }
+          /* كورس واحد؟ نفس استعلام صفحة الدروس بالحرف. أكتر من واحد؟ استعلام واحد بالـin. */
+          var lessonsQ = courseIds.length === 1
+            ? client.from("lessons").select("id,title,position,unit,created_at,has_video").eq("course_id", courseIds[0]).eq("published", true).order("position")
+            : client.from("lessons").select("id,title,unit,position").in("course_id", courseIds).order("position", { ascending: true }).limit(400);
           Promise.all([
-            client.from("lessons").select("id,title,unit,position").in("course_id", courseIds).order("position", { ascending: true }).limit(400),
-            client.from("lesson_progress").select("lesson_id").limit(400),
+            lessonsQ,
+            client.from("lesson_progress").select("lesson_id"),
             client.from("exams").select("title,closes_at,opens_at,published").eq("published", true).eq("grade", S.grade).limit(60)
           ]).then(function (a) {
             if (a[0] && a[0].error) { body.appendChild(el("p", "muted", "مش قادرين نحمّل دروس صفك دلوقتي.")); return; }
