@@ -24,7 +24,7 @@
   var cfgPromise = null;
   var COURSE = null, coursePromise = null;
   var accessRows = [], lessons = [], doneIds = new Set();
-  var authUser = null, isAdmin = false, loaded = false, dataReady = false;
+  var authUser = null, isAdmin = false, loaded = false, dataReady = false, accessKnown = false;
   var chosen = {};
   var decorateTimer = null, adminStarted = false, decorating = false;
 
@@ -125,24 +125,38 @@
       return withTimeout(loadCourse(), 6000);
     }).then(function (course) {
       if (!course) return null;
-      return withTimeout(Promise.all([
-        authUser ? sb.rpc("my_month_access", { p_course_id: course.id }) : Promise.resolve({ data: [] }),
-        sb.from("lessons").select("id,unit,is_free").eq("course_id", course.id).eq("published", true)
-      ]), 8000).then(function (out) {
-        if (!out) return null;
-        accessRows = (!out[0].error && out[0].data) || [];
-        lessons = (!out[1].error && out[1].data) || [];
-        var ids = lessons.map(function (l) { return l.id; });
+      var lessonsP = withTimeout(sb.from("lessons").select("id,unit,is_free").eq("course_id", course.id).eq("published", true), 8000)
+        .then(function (r) { lessons = (r && !r.error && r.data) || lessons || []; })
+        .catch(function () {});
+      var accessP = authUser ? loadAccess(sb, course.id, 3) : Promise.resolve([]);
+      return Promise.all([accessP, lessonsP]).then(function () {
+        var ids = (lessons || []).map(function (l) { return l.id; });
         if (!authUser || !ids.length) return null;
         return withTimeout(sb.from("lesson_progress").select("lesson_id").eq("user_id", authUser.id).in("lesson_id", ids), 6000)
           .then(function (p) { if (p && !p.error) (p.data || []).forEach(function (x) { doneIds.add(x.lesson_id); }); })
           .catch(function () {});
       });
-    }).catch(function () {}).then(function () { loaded = true; dataReady = true; });
+    }).catch(function () {}).then(function () { loaded = true; dataReady = true; scheduleDecorate(); });
+  }
+  /* The monthly badge is the one thing a paying student looks at: a single slow
+     or failed read must never show "مش مفعّل" to someone whose month is open.
+     A failed read is retried with a pause, and the cards redraw as soon as the
+     answer arrives instead of keeping the answer the page started with. */
+  function loadAccess(sb, courseId, tries) {
+    return withTimeout(sb.rpc("my_month_access", { p_course_id: courseId }), 9000).then(function (r) {
+      return r && !r.error ? (r.data || []) : null;
+    }).catch(function () { return null; }).then(function (rows) {
+      if (rows) { accessRows = rows; accessKnown = true; scheduleDecorate(); return rows; }
+      if (tries <= 0) return accessRows || [];
+      var wait = [1400, 3000, 5000][Math.min(3 - tries, 2)];
+      return new Promise(function (res) { window.setTimeout(res, wait); })
+        .then(function () { return loadAccess(sb, courseId, tries - 1); });
+    });
   }
   function statusFor(no) {
     if (isAdmin) return { kind: "admin", label: "وصول المدير" };
     if (!authUser) return { kind: "guest", label: "" };
+    if (!accessKnown) return { kind: "pending", label: "جارٍ التحقق…" };
     var row = null;
     (accessRows || []).forEach(function (r) { if (Number(r.month_no) === Number(no)) row = r; });
     if (!row) return { kind: "none", label: "مش مفعّل" };
@@ -171,6 +185,7 @@
       ".eg-month-badge.expired{color:#d97706;border-color:rgba(217,119,6,.4)}",
       ".eg-month-badge.scheduled{color:#2563eb;border-color:rgba(37,99,235,.4)}",
       ".eg-month-badge.none{color:var(--muted)}",
+      ".eg-month-badge.pending{color:var(--muted);border-style:dashed}",
       ".eg-month-note{font-size:.78rem;color:var(--muted);margin:2px 0 0;line-height:1.6}",
       ".eg-month-pick{display:grid;gap:8px;margin:0 0 8px}",
       ".eg-month-opt{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:rgba(9,20,31,.35);cursor:pointer;min-height:46px}",
@@ -264,6 +279,9 @@
     } else if (st.kind === "guest") {
       host.appendChild(el("p", "eg-month-note", "سجّل دخولك أو اعمل حساب عشان تشترك وتتابع تقدمك في الشهر ده."));
       host.appendChild(pricePick(m, cfg));
+    } else if (st.kind === "pending") {
+      host.appendChild(el("p", "eg-month-note", "بنتحقق من اشتراكك في الشهر ده…"));
+      host.appendChild(pricePick(m, cfg));
     } else if (st.kind === "active") {
       host.appendChild(el("p", "eg-month-note", "اشتراكك في " + cfg.title + " نشط لحد " + dateLabel(st.row.expires_at) + "."));
     } else {
@@ -283,7 +301,7 @@
       more.setAttribute("aria-expanded", String(isOpen));
     });
     actions.appendChild(more);
-    if (st.kind !== "active" && st.kind !== "admin") {
+    if (st.kind !== "active" && st.kind !== "admin" && st.kind !== "pending") {
       var review = chosen[m.no] === "review";
       var price = review ? cfg.review : cfg.normal;
       var msg = "أهلاً، عايز أشترك في " + cfg.title + " — الوحدتين " + m.units[0] + " و" + m.units[1] +
