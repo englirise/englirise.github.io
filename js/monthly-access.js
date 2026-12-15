@@ -24,11 +24,21 @@
   var cfgPromise = null;
   var COURSE = null, coursePromise = null;
   var accessRows = [], lessons = [], doneIds = new Set();
-  var authUser = null, isAdmin = false, loaded = false;
+  var authUser = null, isAdmin = false, loaded = false, dataReady = false;
   var chosen = {};
   var decorateTimer = null, adminStarted = false;
 
   function client() { return window.__sb || null; }
+  /* A slow or stuck request must never hide the cards: everything that reads
+     data gives up after a few seconds and the cards render without it. */
+  function withTimeout(promise, ms) {
+    return new Promise(function (resolve) {
+      var done = false;
+      var timer = window.setTimeout(function () { if (!done) { done = true; resolve(null); } }, ms);
+      promise.then(function (v) { if (!done) { done = true; window.clearTimeout(timer); resolve(v); } })
+        .catch(function () { if (!done) { done = true; window.clearTimeout(timer); resolve(null); } });
+    });
+  }
   function el(tag, cls, value) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -105,29 +115,30 @@
   function loadStudentData() {
     var sb = client();
     if (!sb) return Promise.resolve();
-    return sb.auth.getUser().then(function (a) {
+    return withTimeout(sb.auth.getUser(), 6000).then(function (a) {
       authUser = a && a.data && a.data.user ? a.data.user : null;
       if (!authUser) return null;
-      return sb.from("admins").select("user_id").eq("user_id", authUser.id).maybeSingle()
+      return withTimeout(sb.from("admins").select("user_id").eq("user_id", authUser.id).maybeSingle(), 6000)
         .then(function (r) { isAdmin = !!(r && !r.error && r.data); })
         .catch(function () { isAdmin = false; });
     }).catch(function () { authUser = null; }).then(function () {
-      return loadCourse();
+      return withTimeout(loadCourse(), 6000);
     }).then(function (course) {
       if (!course) return null;
-      return Promise.all([
+      return withTimeout(Promise.all([
         authUser ? sb.rpc("my_month_access", { p_course_id: course.id }) : Promise.resolve({ data: [] }),
         sb.from("lessons").select("id,unit,is_free").eq("course_id", course.id).eq("published", true)
-      ]).then(function (out) {
+      ]), 8000).then(function (out) {
+        if (!out) return null;
         accessRows = (!out[0].error && out[0].data) || [];
         lessons = (!out[1].error && out[1].data) || [];
         var ids = lessons.map(function (l) { return l.id; });
         if (!authUser || !ids.length) return null;
-        return sb.from("lesson_progress").select("lesson_id").eq("user_id", authUser.id).in("lesson_id", ids)
-          .then(function (p) { if (!p.error) (p.data || []).forEach(function (x) { doneIds.add(x.lesson_id); }); })
+        return withTimeout(sb.from("lesson_progress").select("lesson_id").eq("user_id", authUser.id).in("lesson_id", ids), 6000)
+          .then(function (p) { if (p && !p.error) (p.data || []).forEach(function (x) { doneIds.add(x.lesson_id); }); })
           .catch(function () {});
       });
-    }).catch(function () {}).then(function () { loaded = true; });
+    }).catch(function () {}).then(function () { loaded = true; dataReady = true; });
   }
   function statusFor(no) {
     if (isAdmin) return { kind: "admin", label: "وصول المدير" };
@@ -280,13 +291,12 @@
     host.appendChild(actions);
   }
   function decorate() {
-    if (!loaded) return;
     var cards = document.querySelectorAll("#app .cu-month[data-cu-month]");
     for (var i = 0; i < cards.length; i++) {
       var m = monthByNo(cards[i].getAttribute("data-cu-month"));
       if (!m) continue;
       applyContent(cards[i], m);
-      drawStatus(cards[i], m);
+      if (dataReady) drawStatus(cards[i], m);
       drawPlan(cards[i], m);
     }
   }
@@ -470,7 +480,7 @@
     var sb = client();
     if (!panel || !sb || !isAdmin) return;
     adminStarted = true;
-    var course = await loadCourse();
+    var course = await withTimeout(loadCourse(), 6000);
     if (!course) { adminStarted = false; return; }
     var section = el("section", "eg-monthly-admin");
     section.id = "eg-monthly-admin";
@@ -549,7 +559,8 @@
     addStyles();
     var sb = client();
     if (!sb) return;
-    loadConfig().then(function () {
+    withTimeout(loadConfig(), 5000).then(function () {
+      decorate();
       return loadStudentData();
     }).then(function () {
       decorate();
