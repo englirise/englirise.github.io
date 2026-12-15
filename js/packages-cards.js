@@ -1,0 +1,133 @@
+/* Englirise: «كورسات مش مشترك فيها» فوق صفحة الباقات.
+   بيقرا كورسات الصف المنشورة من القاعدة، ويحسب لكل كورس عدد الدروس والامتحانات،
+   ولو الطالب عنده تقدم في الكورس يبقى «بتذاكرها» وزراره يفتح الكورس، ولو مفيش
+   يبقى «اشترك الآن» بينزّل لقسم الأسعار اللي تحت (زي ما هو، من غير أي تغيير).
+   مفيش أي كتابة على السيرفر، ولو أي قراءة فشلت القسم مش بيظهر خالص. */
+(function () {
+  "use strict";
+  if (window.__engPackageCards) return;
+  window.__engPackageCards = true;
+  if (!/pricing\.html$/.test(location.pathname)) return;
+
+  var SUPABASE_URL = "https://muylazfwejossqxfxgis.supabase.co";
+  var SUPABASE_ANON = "sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp";
+  var CSS = [
+    ".pc-wrap{margin:0 0 26px}",
+    ".pc-h{font-size:1.15rem;font-weight:700;margin:0 0 4px}",
+    ".pc-sub{color:var(--muted,#8FA3B8);font-size:.88rem;margin:0 0 14px}",
+    ".pc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}",
+    ".pc-card{display:flex;flex-direction:column;gap:8px;background:var(--panel,#0C1826);border:1px solid var(--edge,#1B2D42);border-radius:18px;padding:16px}",
+    ".pc-card h4{margin:0;font-size:1rem}",
+    ".pc-meta{display:flex;gap:10px;flex-wrap:wrap;font-size:.8rem;color:var(--muted,#8FA3B8)}",
+    ".pc-meta b{color:var(--ink,#E8EEF5)}",
+    ".pc-chip{align-self:flex-start;font-size:.72rem;font-weight:700;border-radius:99px;padding:2px 10px;border:1px solid var(--edge,#1B2D42);color:var(--muted,#8FA3B8)}",
+    ".pc-acts{display:flex;gap:8px;margin-top:6px}",
+    ".pc-a{flex:1 1 0;text-align:center;padding:9px 12px;border-radius:12px;font-weight:700;font-size:.88rem;text-decoration:none;border:1px solid var(--accent,#F2B84B)}",
+    ".pc-a.primary{background:var(--accent,#F2B84B);color:#0A1622}",
+    ".pc-a.ghost{color:var(--accent,#F2B84B)}"
+  ].join("");
+
+  function injectCss() {
+    if (document.getElementById("pc-css")) return;
+    var s = document.createElement("style");
+    s.id = "pc-css";
+    s.textContent = CSS;
+    document.head.appendChild(s);
+  }
+
+  /* قراءة بس عبر REST مباشرة: من غير أي عميل supabase تاني على نفس مفاتيح الجلسة. */
+  function token() {
+    try {
+      var raw = localStorage.getItem("sb-muylazfwejossqxfxgis-auth-token");
+      if (!raw) return null;
+      var j = JSON.parse(raw);
+      return (j && j.access_token) || null;
+    } catch (e) { return null; }
+  }
+  function q(path, auth) {
+    var h = { apikey: SUPABASE_ANON };
+    if (auth) h.Authorization = "Bearer " + auth;
+    return fetch(SUPABASE_URL + "/rest/v1/" + path, { headers: h }).then(function (r) {
+      if (!r.ok) throw new Error("http " + r.status);
+      return r.json();
+    });
+  }
+
+  function txt(n) { try { return Number(n || 0).toLocaleString("ar-EG"); } catch (e) { return String(n || 0); } }
+
+  function el(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
+
+  async function build() {
+    var app = document.getElementById("app");
+    if (!app || app.querySelector(".pc-wrap")) return;
+    var tok = token();
+    var uid = null;
+    try { var raw = localStorage.getItem("sb-muylazfwejossqxfxgis-auth-token"); if (raw) uid = JSON.parse(raw).user.id; } catch (e) {}
+    var grade = null;
+    if (uid && tok) {
+      var pr = await q("profiles?select=grade&id=eq." + uid, tok).catch(function () { return null; });
+      grade = (pr && pr[0] && pr[0].grade) || null;
+    }
+    var cr = await q("courses?select=id,title,grade&published=eq.true&order=grade.asc,position.asc", tok).catch(function () { return null; });
+    if (!cr) return;
+    var courses = cr.filter(function (c) { return !grade || c.grade === grade; });
+    if (!courses.length) return;
+    var ids = courses.map(function (c) { return c.id; });
+    var res = await Promise.all([
+      q("lessons?select=id,course_id&published=eq.true&course_id=in.(" + ids.join(",") + ")", tok).catch(function () { return null; }),
+      q("exams?select=id,grade&published=eq.true", tok).catch(function () { return null; }),
+      (uid && tok) ? q("lesson_progress?select=lesson_id&user_id=eq." + uid, tok).catch(function () { return null; }) : Promise.resolve([])
+    ]);
+    var lessons = res[0] || [];
+    var exams = res[1] || [];
+    var done = {};
+    (res[2] || []).forEach(function (p) { done[p.lesson_id] = true; });
+    var per = {}, mine = {};
+    lessons.forEach(function (l) {
+      per[l.course_id] = (per[l.course_id] || 0) + 1;
+      if (done[l.id]) mine[l.course_id] = (mine[l.course_id] || 0) + 1;
+    });
+    var exPer = {};
+    exams.forEach(function (e) { if (!grade || e.grade === grade) exPer[e.grade] = (exPer[e.grade] || 0) + 1; });
+
+    var wrap = el("section", "pc-wrap");
+    wrap.appendChild(el("h2", "pc-h", "كورسات مش مشترك فيها"));
+    wrap.appendChild(el("p", "pc-sub", "اختار الكورس اللي محتاجه، وشوف تفاصيله أو اشترك على طول."));
+    var grid = el("div", "pc-grid");
+    courses.forEach(function (c) {
+      var card = el("div", "pc-card");
+      card.appendChild(el("h4", "", c.title));
+      var meta = el("div", "pc-meta");
+      var a = el("span", ""); var b = el("b", "", txt(per[c.id] || 0)); a.appendChild(b); a.appendChild(document.createTextNode(" درس")); meta.appendChild(a);
+      var e2 = el("span", ""); var b2 = el("b", "", txt(exPer[c.grade] || 0)); e2.appendChild(b2); e2.appendChild(document.createTextNode(" امتحان في الصف")); meta.appendChild(e2);
+      card.appendChild(meta);
+      var started = (mine[c.id] || 0) > 0;
+      card.appendChild(el("span", "pc-chip", started ? "بتذاكرها" : "مش مشترك فيها"));
+      var acts = el("div", "pc-acts");
+      var detail = el("a", "pc-a ghost", "عرض التفاصيل"); detail.href = "course.html#c-" + c.id;
+      acts.appendChild(detail);
+      var go = el("a", "pc-a primary", started ? "الدخول للكورس" : "اشترك الآن");
+      go.href = started ? "course.html#c-" + c.id : "#";
+      if (!started) {
+        go.addEventListener("click", function (ev) {
+          ev.preventDefault();
+          var target = document.querySelector(".card");
+          if (target && target.scrollIntoView) target.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      }
+      acts.appendChild(go);
+      card.appendChild(acts);
+      grid.appendChild(card);
+    });
+    wrap.appendChild(grid);
+    app.insertBefore(wrap, app.firstChild);
+  }
+
+  function boot() {
+    injectCss();
+    build().catch(function () {});
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else setTimeout(boot, 1200);
+})();
