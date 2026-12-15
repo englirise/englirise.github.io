@@ -127,7 +127,7 @@
     '.ek-rank-skel{display:flex;flex-direction:column;gap:10px;padding:6px 0 2px}',
     '.ek-rank-skel i{display:block;height:56px;border-radius:14px;background:linear-gradient(90deg,rgba(155,176,194,.10) 0%,rgba(18,200,220,.18) 50%,rgba(155,176,194,.10) 100%);background-size:200% 100%;animation:ekSkel 1.3s ease-in-out infinite}',
     '@keyframes ekSkel{0%{background-position:200% 0}100%{background-position:-200% 0}}',
-    '.ek-empty{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:32px 18px;margin:8px 0;border:1px dashed var(--edge,#16324A);border-radius:18px;background:rgba(155,176,194,.06)}',
+    '.ek-empty{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:32px 18px;margin:8px auto;max-width:520px;border:1px dashed var(--edge,#16324A);border-radius:18px;background:rgba(155,176,194,.06)}',
     '.ek-empty-ico{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:rgba(18,200,220,.14);color:var(--cyan,#12C8DC);font-size:24px;line-height:1}',
     '.ek-empty b{font-size:17px;color:var(--ink,#F2F7FB)}',
     '.ek-empty span{color:var(--muted,#9BB0C2);font-size:14px;line-height:1.75;max-width:36ch}',
@@ -197,4 +197,21 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
   else start();
+})();
+
+// Course tabs: when a section is opened from the tab strip, bring its pane into view.
+(function () {
+  document.addEventListener('click', function (e) {
+    var btn = e.target && e.target.closest ? e.target.closest('.ctab') : null;
+    if (!btn || !btn.id || btn.id.indexOf('tab-') !== 0) return;
+    setTimeout(function () {
+      var pane = document.getElementById('pane-' + btn.id.slice(4));
+      if (!pane || getComputedStyle(pane).display === 'none') return;
+      var hdr = document.querySelector('header');
+      var offset = (hdr ? hdr.getBoundingClientRect().height : 0) + 12;
+      var top = pane.getBoundingClientRect().top + window.scrollY - offset;
+      if (Math.abs(top - window.scrollY) < 40) return;
+      window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    }, 140);
+  }, true);
 })();
