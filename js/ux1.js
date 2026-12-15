@@ -309,3 +309,15 @@
   else boot();
   window.addEventListener('hashchange', function () { setTimeout(mark, 500); });
 })();
+
+// Grade lessons: the month cards were 2-up with the summary box taking one
+// cell, leaving a hole under it on desktop. Make the summary a full-width
+// strip and let the month cards flow 2-3 up depending on the width.
+(function () {
+  if (!/\/course\.html$/.test(location.pathname)) return;
+  if (document.getElementById('ek-cu-style')) return;
+  var st = document.createElement('style');
+  st.id = 'ek-cu-style';
+  st.textContent = '@media (min-width:1200px){#app .pane-dyn>.cu-wrap{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))!important}#app .pane-dyn>.cu-wrap>.cu-sum{grid-column:1/-1}}';
+  (document.head || document.documentElement).appendChild(st);
+})();
