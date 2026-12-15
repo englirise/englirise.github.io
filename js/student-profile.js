@@ -82,7 +82,12 @@
     var big = el("div", "pf-big", rn ? "#" + num(rn) : "—");
     if (rank && rank.of) big.appendChild(el("span", "", "من " + num(rank.of)));
     box.replaceChildren(h, big);
-    if (!rn) box.appendChild(el("p", "pf-note", "ترتيبك بيبدأ يظهر لما تجمع نقاط."));
+    if (!rn) {
+      var hasPoints = Number(rank && rank.points) > 0;
+      box.appendChild(el("p", "pf-note", hasPoints
+        ? "ترتيبك بيتحدّث كل يوم."
+        : "ترتيبك بيبدأ يظهر لما تجمع نقاط."));
+    }
   }
 
   function drawRankBar(rank) {
