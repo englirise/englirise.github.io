@@ -69,6 +69,11 @@
     bound = true;
     try {
       c.auth.onAuthStateChange(function (event, session) {
+        /* A phone is often shared: a different student signing in, or anyone
+           signing out, must not see the previous account's saved reads. */
+        if (/SIGNED_OUT|SIGNED_IN|USER_UPDATED|USER_DELETED|PASSWORD_RECOVERY/.test(String(event || ""))) {
+          cache.clear(); clearSaved();
+        }
         if (!(session && session.user)) return;
         window.__engNoSession = false;
         window.__engReady = true;
@@ -177,6 +182,14 @@
       store.setItem(PERSIST_PREFIX + "__index", JSON.stringify(index));
     } catch (e) {}
   }
+  function clearSaved() {
+    try {
+      var store = window.localStorage, index = [];
+      try { index = JSON.parse(store.getItem(PERSIST_PREFIX + "__index") || "[]"); } catch (e) { index = []; }
+      index.forEach(function (k) { try { store.removeItem(k); } catch (e) {} });
+      store.removeItem(PERSIST_PREFIX + "__index");
+    } catch (e) {}
+  }
   function loadRead(pk) {
     try {
       var raw = window.localStorage.getItem(pk);
@@ -188,6 +201,10 @@
     } catch (e) { return null; }
   }
   var IDENTITY_RPC = /\/rest\/v1\/rpc\/(am_i_admin|my_[a-z_]+|current_story|weekly_[a-z_]+|daily_word|review_due|top_wrong_questions)\b/;
+  /* Rows that change while the student is using the page: exam questions of a
+     running exam, results, tickets, notifications. They are read fresh every
+     time and never saved to the device. */
+  var VOLATILE_RE = /\/rest\/v1\/(exam_questions|exam_attempts|exam_attempt_questions|exam_answers|exam_results|exam_written_answers|mock_results|lesson_quiz_results|lesson_quiz_answers|review_items|live_attendance|live_sessions|notify_prefs|tickets|ticket_messages|assignment_submissions|voice_recordings)\b/;
   var IDENTITY_TTL = 300000; // identity answers stay shared for the whole session window
   /* The name lists (profiles, admins) change when someone signs up, not between
      two page loads. A saved copy younger than this is used as-is with no request
@@ -202,7 +219,7 @@
     return rebuild({ body: "[]", status: 200, statusText: "OK",
                      headers: new Headers({ "Content-Type": "application/json" }) });
   }
-  var TTL = 30000;          // a read stays shared for 30s
+  var TTL = 300000;         // a read stays shared for 5 minutes (a page load that follows another one re-reads nothing)
   var AUTH_TTL = 10000;     // the signed-in identity stays shared for 10s
   var MAX = 400;            // hard cap on cached reads
 
@@ -515,21 +532,22 @@
          requests went out where 75 would have. Writes only happen after the
          student acts, i.e. after the boot window. */
       var booting = (typeof window !== "undefined" && window.__bootPhase === true);
-      if (!(booting && url.indexOf("/rest/v1/rpc/") !== -1)) cache.clear();
+      if (!(booting && url.indexOf("/rest/v1/rpc/") !== -1)) { cache.clear(); clearSaved(); }
       return origFetch(input, init);
     }
 
     var auth = authOf(init);
     var key = normalize(url) + "|" + auth;
     var now = Date.now();
-    /* Directory reads: serve the saved copy while it is fresh enough and send
-       nothing. Every page load used to re-ask for the same name list. */
-    if (/\/rest\/v1\/(profiles|admins)\b/.test(url)) {
-      var dsaved = loadRead(persistKey(key));
-      if (dsaved && dsaved.t && now - dsaved.t < DIRECTORY_TTL) return Promise.resolve(rebuild(dsaved));
-    }
+    /* A saved copy that is still fresh is served with no request at all, for
+       every read and not only the name lists. Moving between pages used to
+       re-ask for the same rows every time; now the second page of a visit costs
+       nothing, and a write clears the saved copies below. */
+    var savedRead = VOLATILE_RE.test(url) ? null : loadRead(persistKey(key));
+    var savedTtl = /\/rest\/v1\/(profiles|admins)\b/.test(url) ? DIRECTORY_TTL : TTL;
+    if (savedRead && savedRead.t && now - savedRead.t < savedTtl) return Promise.resolve(rebuild(savedRead));
     var hit = cache.get(key);
-    var ttl = /\/rest\/v1\/(profiles|admins)\b/.test(url) ? DIRECTORY_TTL : (CONTENT_RE.test(url) ? CONTENT_TTL : TTL);
+    var ttl = VOLATILE_RE.test(url) ? 0 : (/\/rest\/v1\/(profiles|admins)\b/.test(url) ? DIRECTORY_TTL : (CONTENT_RE.test(url) ? CONTENT_TTL : TTL));
     if (hit && now - hit.t < ttl) return hit.p.then(function (r) { return r.clone(); });
 
     var started = auth ? waitForSession() : Promise.resolve();
@@ -537,7 +555,7 @@
     var p = started.then(function () {
       return queuedRead(function () { return origFetch(input, init); }, key);
     }).then(snapshot).then(function (snap) {
-      if (snap.status >= 200 && snap.status < 300) { lastGood.set(key, snap); saveRead(pk, snap); }
+      if (snap.status >= 200 && snap.status < 300) { lastGood.set(key, snap); if (!VOLATILE_RE.test(url)) saveRead(pk, snap); }
       return rebuild(snap);
     });
     /* A signed-in read answered before the session was decided is not shared:
