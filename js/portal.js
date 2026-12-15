@@ -4476,10 +4476,17 @@
     say("جارٍ تسجيل الدخول...");
     const id = phoneToEmail(form.get("phone"));
     if (!id) return say("اكتب رقم موبايل مصري صحيح (11 رقم يبدأ بـ 01).", "error");
-    const { data, error } = await client.auth.signInWithPassword({
-      email: id.email,
-      password: String(form.get("password"))
-    });
+    let signIn;
+    try {
+      signIn = await withTimeout(client.auth.signInWithPassword({
+        email: id.email,
+        password: String(form.get("password"))
+      }), "auth_timeout", 12000);
+    } catch (e) {
+      say("السيرفر مش بيرد دلوقتي. جرّب تاني بعد شوية.", "error");
+      return;
+    }
+    const { data, error } = signIn;
     if (error) return say(arErr(error.message), "error");
     await loadProfile(data.user);
   });
