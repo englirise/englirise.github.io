@@ -572,7 +572,8 @@
     return !/^#tab-/.test(h) || h === "#tab-lessons";
   }
   function cardsShown() {
-    return !!document.querySelector(".cu-month, .course-list a.row, .pane-empty");
+    if (/[?&]grade=/.test(location.search)) return !!document.querySelector(".cu-month");
+    return !!document.querySelector(".course-list:not(.is-skeleton) a.row");
   }
   function openGate() { gateOpen = true; }
   function gate() {
