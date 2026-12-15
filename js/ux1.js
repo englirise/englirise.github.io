@@ -215,3 +215,53 @@
     }, 140);
   }, true);
 })();
+
+// Course header: the one-line subtitle under the course title should describe the
+// section that is open, not always the lessons list.
+(function () {
+  var SUBS = {
+    plan: 'خطتك وهدفك الأسبوعي',
+    exams: 'امتحاناتك ونتايجها',
+    grades: 'درجاتك في كل حاجة سلّمتها',
+    assign: 'واجباتك ولفائفك',
+    ach: 'إنجازاتك ونقاطك',
+    tools: 'أدواتك على المنصة',
+    words: 'كلماتك وأخطاؤك',
+    rank: 'ترتيبك بين زمايلك',
+    groups: 'مجموعاتك',
+    extra: 'تدريب وإضافات',
+    more: 'حاجات تانية'
+  };
+  var base = null;
+  function headerSub() {
+    var bar = document.querySelector('.ctabs');
+    if (!bar || !bar.parentElement) return null;
+    var subs = bar.parentElement.querySelectorAll(':scope > .sub');
+    return subs.length ? subs[0] : null;
+  }
+  function apply(key) {
+    var el = headerSub();
+    if (!el) return;
+    if (base === null && key !== 'lessons') base = el.textContent;
+    if (key === 'lessons') { if (base !== null) el.textContent = base; return; }
+    if (SUBS[key]) el.textContent = SUBS[key];
+  }
+  function fromHash() {
+    var m = /^#tab-([a-z]+)$/.exec(location.hash || '');
+    return m ? m[1] : null;
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('.ctab') : null;
+    if (!b || !b.id || b.id.indexOf('tab-') !== 0) return;
+    var key = b.id.slice(4);
+    setTimeout(function () { apply(key); }, 160);
+  }, true);
+  window.addEventListener('hashchange', function () {
+    var k = fromHash();
+    if (k) setTimeout(function () { apply(k); }, 300);
+  });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () {
+    var k = fromHash(); if (k) setTimeout(function () { apply(k); }, 800);
+  }, { once: true });
+  else { var k0 = fromHash(); if (k0) setTimeout(function () { apply(k0); }, 800); }
+})();
