@@ -47,8 +47,14 @@
     return;
   }
 
+  /* navigator.locks: supabase-js بيقفل قفل مشترك حوالين قراءة/تحديث الجلسة، ولو
+     القفل ده اتعلق (تبويب اتقفل في نص التحديث) كل نداء بعد كده بيستنى للأبد —
+     ده اللي بيخلي sb.from().select() يعلّق أكتر من ٣٠ ثانية بينما fetch عادي
+     بيرجع في أقل من ثانية. قفل بيمرّر النداء على طول بيشيل التعليق ده. */
+  const passthroughLock = function (name, acquireTimeout, fn) { return fn(); };
+  window.__engAuthLock = passthroughLock;
   const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: window.localStorage }
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: window.localStorage, lock: passthroughLock }
   }); window.__sb = client;
   const authTabs = document.querySelector(".auth-tabs");
   // Do not flash the login form while Supabase is restoring the saved session.

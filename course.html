@@ -1758,7 +1758,9 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
 <script>
 const db = (window.__sb && typeof window.__sb.from === 'function') ? window.__sb : supabase.createClient(
   'https://muylazfwejossqxfxgis.supabase.co',
-  'sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp'
+  'sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp',
+  { auth: { persistSession: true, autoRefreshToken: true, storage: window.localStorage,
+            lock: function (name, acquireTimeout, fn) { return fn(); } } }
 );
 // Share the course Supabase client with permission and monthly-access modules.
 window.__sb = db;
