@@ -120,6 +120,41 @@
      my_looks 57k, weekly_snapshot 56k, top_wrong_questions 49k, am_i_admin 30k)
      on a 20 MB database. Each one is an HTTP request with a pooler auth and a
      set_config round trip, which is what the NANO box cannot afford. */
+
+  /* نسخة على الجهاز من آخر رد ناجح لكل قراءة. قاعدة البيانات لما تقع، الصفحة
+     بتفتح بآخر بيانات معروفة بدل سكرول لانهائي أو صفحة فاضية، وبعدين تحدّث في
+     الخلفية. المفتاح بياخد آخر ١٠ حروف من التوكن، مش التوكن نفسه. */
+  var PERSIST_PREFIX = "eng-read:";
+  var PERSIST_MAX = 120;
+  function persistKey(key) {
+    var parts = String(key).split("|");
+    var tag = (parts[1] || "").slice(-10);
+    return PERSIST_PREFIX + parts[0] + (tag ? "#" + tag : "");
+  }
+  function saveRead(pk, snap) {
+    try {
+      if (!snap || snap.status < 200 || snap.status >= 300) return;
+      if (!snap.body || snap.body.length > 300000) return;
+      var store = window.localStorage;
+      var index = [];
+      try { index = JSON.parse(store.getItem(PERSIST_PREFIX + "__index") || "[]"); } catch (e) { index = []; }
+      store.setItem(pk, JSON.stringify({ t: Date.now(), body: snap.body, status: snap.status }));
+      index = index.filter(function (k) { return k !== pk; });
+      index.push(pk);
+      while (index.length > PERSIST_MAX) { try { store.removeItem(index.shift()); } catch (e) {} }
+      store.setItem(PERSIST_PREFIX + "__index", JSON.stringify(index));
+    } catch (e) {}
+  }
+  function loadRead(pk) {
+    try {
+      var raw = window.localStorage.getItem(pk);
+      if (!raw) return null;
+      var o = JSON.parse(raw);
+      if (!o || typeof o.body !== "string") return null;
+      return { body: o.body, status: o.status || 200, statusText: "OK",
+               headers: new Headers({ "Content-Type": "application/json" }) };
+    } catch (e) { return null; }
+  }
   var IDENTITY_RPC = /\/rest\/v1\/rpc\/(am_i_admin|my_[a-z_]+|current_story|weekly_[a-z_]+|daily_word|review_due|top_wrong_questions)\b/;
   var IDENTITY_TTL = 300000; // identity answers stay shared for the whole session window
   function identityEmpty() {
@@ -135,8 +170,8 @@
      Supabase entirely while a fresh tab is fine. So reads go through a small
      queue, and a read that never answers is abandoned and retried once instead
      of leaving a card spinning forever. */
-  var MAX_CONCURRENT = 8;
-  var READ_TIMEOUT = 8000;
+  var MAX_CONCURRENT = 4;
+  var READ_TIMEOUT = 5000;
   var active = 0;
   var waiting = [];
 
@@ -193,9 +228,10 @@
     return acquire().then(function () {
       var done = false;
       function finish() { if (!done) { done = true; release(); } }
-      return timed(fn).catch(function () {
-        /* one more try: a request stuck on a dead socket usually succeeds on a
-           fresh connection. */
+      return timed(fn).catch(function (err) {
+        /* A timeout means the database is busy, not that the socket is dead:
+           trying again just doubles the wait on a box this weak. */
+        if (err && err.message === "supabase_read_timeout") throw err;
         return timed(fn);
       }).then(function (r) { finish(); return r; }, function (e) {
         finish();
@@ -337,15 +373,20 @@
     if (hit && now - hit.t < ttl) return hit.p.then(function (r) { return r.clone(); });
 
     var started = auth ? waitForSession() : Promise.resolve();
+    var pk = persistKey(key);
     var p = started.then(function () {
       return queuedRead(function () { return origFetch(input, init); }, key);
     }).then(snapshot).then(function (snap) {
-      if (snap.status >= 200 && snap.status < 300) lastGood.set(key, snap);
+      if (snap.status >= 200 && snap.status < 300) { lastGood.set(key, snap); saveRead(pk, snap); }
       return rebuild(snap);
     });
     /* A signed-in read answered before the session was decided is not shared:
        the next caller has to ask for itself. */
     if (!auth || window.__engReady) cache.set(key, { t: now, p: p });
+    /* عندنا نسخة قديمة؟ ارسمها فورًا وحدّث في الخلفية. ده اللي بيخلي الصفحة
+       تفتح على قاعدة بيانات واقعة. */
+    var stale = loadRead(pk);
+    if (stale) { p.catch(function () {}); return Promise.resolve(rebuild(stale)); }
     p.catch(function () { cache.delete(key); });
     if (cache.size > MAX) {
       var oldest = null;
