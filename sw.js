@@ -1,8 +1,8 @@
-// Englirise service worker - v400
+// Englirise service worker - v401
 // The app shell is same-origin static files only. Anything on another origin (Supabase REST,
 // auth and storage, YouTube, Google Fonts) is never touched here, so js/net-cache.js keeps
 // owning duplicate reads and the signed-in session gate exactly as before.
-var CACHE = "englirise-v400";
+var CACHE = "englirise-v401";
 /* Public lesson media (audio, PDF, images) lives on Supabase storage and is by
    far the biggest download on the site: every re-listen pulled the whole mp3
    again, and egress was at 85% of the free allowance. A copy on the device
@@ -162,7 +162,21 @@ self.addEventListener("fetch", function (e) {
     }));
     return;
   }
-  // Scripts, styles and images: serve the saved copy instantly, refresh it in the background.
+  // Scripts and styles: network first, so a publish is live on the first load
+  // instead of the load after it. The saved copy is the fallback when the network
+  // fails or takes longer than 3 seconds.
+  if (/\.(?:js|css|json|webmanifest)$/.test(url.pathname)) {
+    e.respondWith(new Promise(function (resolve) {
+      var done = false;
+      var timer = setTimeout(function () {
+        caches.match(cacheKey).then(function (hit) { if (hit && !done) { done = true; resolve(hit); } });
+      }, 3000);
+      fetch(req).then(store).then(function (res) { clearTimeout(timer); if (!done) { done = true; resolve(res); } })
+        .catch(function () { clearTimeout(timer); if (!done) { done = true; offline().then(resolve); } });
+    }));
+    return;
+  }
+  // Images: serve the saved copy instantly, refresh it in the background.
   e.respondWith(caches.match(cacheKey).then(function (hit) {
     var net = fetch(req).then(store).catch(function () { return hit || offline(); });
     if (hit) { e.waitUntil(net.catch(function () {})); return hit; }
