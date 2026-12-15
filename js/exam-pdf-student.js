@@ -112,14 +112,14 @@
 /* exam player HUD (progress + sticky submit) */
 .exam-hud{position:sticky;top:10px;z-index:6;display:grid;gap:8px;padding:10px 12px;margin:0 0 12px;border:1px solid var(--edge);border-radius:12px;background:var(--panel);box-shadow:0 6px 18px rgba(0,0,0,.18)}
 .exam-hud-top{display:flex;justify-content:space-between;gap:10px;font-size:.85rem;color:var(--muted)}
-.exam-hud-pct{color:var(--cyan);font-weight:700}
+.exam-hud-pct{color:var(--cyan);font-weight:700;direction:ltr;unicode-bidi:isolate}
 .exam-hud-track{height:6px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden}
 .exam-hud-track>i{display:block;height:100%;width:0;background:var(--cyan);transition:width .25s ease}
 html[data-theme="light"] .exam-hud-track{background:rgba(5,12,20,.12)}
 .exam-hud-submit{position:fixed;left:0;right:0;bottom:calc(72px + env(safe-area-inset-bottom,0px));display:none;z-index:60;padding:10px 14px;background:linear-gradient(to top,var(--bg) 62%,transparent)}
 .exam-hud-submit.on{display:block}
 .exam-hud-submit .btn{width:100%;box-shadow:0 8px 22px rgba(0,0,0,.3)}
-@media(min-width:900px){.exam-hud-submit{bottom:18px}}
+@media(min-width:900px){.exam-hud-submit{bottom:104px}}
 `;
   document.head.appendChild(st);
 })();
