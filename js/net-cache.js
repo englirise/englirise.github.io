@@ -423,6 +423,43 @@
     return function stop() { stopped = true; if (t) clearTimeout(t); if (mo) mo.disconnect(); };
   };
 
+  /* A signed storage URL, asked for once. The old code signed the same file
+     again on every page load and retried on failure, which turned one slow sign
+     request into a loop of them. Now: memory + sessionStorage cache until shortly
+     before the URL expires, one shared request for callers that ask at the same
+     moment, and no retry at all - a failure is remembered for the rest of the
+     session so a broken box is asked once, not fifty times. */
+  window.engSignedUrl = function (client, bucket, path, ttl, opts) {
+    ttl = ttl || 3600;
+    var key = "eng-sign:" + bucket + "/" + path;
+    var mem = window.__engSign || (window.__engSign = {});
+    var now = Date.now();
+    if (mem[key] && mem[key].t > now) return Promise.resolve(mem[key].url);
+    var failed = window.__engSignFail || (window.__engSignFail = {});
+    if (failed[key]) return Promise.resolve(null);
+    try {
+      var raw = window.sessionStorage.getItem(key);
+      if (raw) {
+        var o = JSON.parse(raw);
+        if (o && o.url && o.t > now) { mem[key] = o; return Promise.resolve(o.url); }
+      }
+    } catch (e) {}
+    var inflight = window.__engSignP || (window.__engSignP = {});
+    if (inflight[key]) return inflight[key];
+    if (!client || !client.storage) return Promise.resolve(null);
+    var p = client.storage.from(bucket).createSignedUrl(path, ttl, opts).then(function (r) {
+      delete inflight[key];
+      var url = r && r.data && r.data.signedUrl;
+      if (!url) { failed[key] = 1; return null; }
+      var rec = { url: url, t: Date.now() + Math.max(60, ttl - 120) * 1000 };
+      mem[key] = rec;
+      try { window.sessionStorage.setItem(key, JSON.stringify(rec)); } catch (e) {}
+      return url;
+    }, function () { delete inflight[key]; failed[key] = 1; return null; });
+    inflight[key] = p;
+    return p;
+  };
+
   window.fetch = function (input, init) {
     var url = typeof input === "string" ? input : (input && input.url) || "";
     var isRest = url.indexOf("/rest/v1/") !== -1;

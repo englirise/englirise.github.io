@@ -186,9 +186,13 @@
       var d = client();
       if (!d || url.indexOf("storage:") !== 0) { if (/^https?:/i.test(url)) window.open(url, "_blank", "noopener"); return; }
       var w = window.open("", "_blank");
-      d.storage.from("lesson-files").createSignedUrl(url.replace("storage:lesson-files/", ""), 300).then(function (r) {
-        if (r.error || !r.data) { if (w) w.close(); alert("الملف مش متاح دلوقتي، جرّب بعد شوية."); return; }
-        if (w) w.location = r.data.signedUrl; else location.href = r.data.signedUrl;
+      var fpath = url.replace("storage:lesson-files/", "");
+      var fask = window.engSignedUrl
+        ? window.engSignedUrl(d, "lesson-files", fpath, 300)
+        : d.storage.from("lesson-files").createSignedUrl(fpath, 300).then(function (r) { return r && r.data ? r.data.signedUrl : null; }, function () { return null; });
+      fask.then(function (surl) {
+        if (!surl) { if (w) w.close(); alert("الملف مش متاح دلوقتي، جرّب بعد شوية."); return; }
+        if (w) w.location = surl; else location.href = surl;
       });
     }
 
@@ -340,12 +344,24 @@
               vid.playsInline = true;
               vid.setAttribute("controlsList", "nodownload");
               vid.setAttribute("aria-label", "فيديو خطة الأسبوع");
+              /* Sign only when the student asks for it, and only once: signing
+                 every week's video on page load flooded the sign endpoint. */
               var vc = client();
-              if (vc) {
-                vc.storage.from("lesson-files").createSignedUrl("week-plan/" + vfile, 3600).then(function (r) {
-                  if (r && r.data && r.data.signedUrl) vid.src = r.data.signedUrl;
-                });
-              }
+              var vArmed = false;
+              var vArm = function () {
+                if (vArmed) return;
+                vArmed = true;
+                if (!vc) return;
+                var ask = window.engSignedUrl
+                  ? window.engSignedUrl(vc, "lesson-files", "week-plan/" + vfile, 3600)
+                  : vc.storage.from("lesson-files").createSignedUrl("week-plan/" + vfile, 3600).then(function (r) { return r && r.data ? r.data.signedUrl : null; }, function () { return null; });
+                ask.then(function (url) { if (url) vid.src = url; });
+              };
+              vid.addEventListener("play", vArm);
+              var vBtn = el("button", "btn", "▶ شغّل فيديو خطة الأسبوع");
+              vBtn.type = "button";
+              vBtn.addEventListener("click", function () { vBtn.remove(); vArm(); });
+              wplan.appendChild(vBtn);
               wplan.appendChild(vid);
             } else {
               wplan.appendChild(el("p", "cu-wplan-empty", "فيديو خطة الأسبوع لسه مش متاح."));

@@ -1298,38 +1298,37 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
     var note = el("p", "cu-wplan-empty", "بنجهّز الفيديو…");
     box.appendChild(vid);
     box.appendChild(note);
-    var tries = 0;
-    function retry() {
-      if (++tries > 3) {
-        vid.remove();
-        note.textContent = "الفيديو مش متاح دلوقتي — حدّث الصفحة وجرّب تاني.";
-        return;
-      }
-      window.setTimeout(attach, 1200 * tries);
+    /* مش بنوقّع الرابط غير لما الطالب يطلب الفيديو. قبل كده كنا بنوقّع كل
+       فيديوهات الأسابيع مع فتح الصفحة، ولو التوقيع رجع مهلة كنا بنعيد ٣ مرات،
+       فالسيرفر كان بياخد مئات الطلبات على صفحة واحدة. */
+    var armed = false;
+    function unavailable() {
+      note.textContent = "الفيديو مش متاح دلوقتي — جرّب تاني بعد شوية.";
     }
     function attach() {
       var c = client();
-      if (!c) { retry(); return; }
-      c.storage.from("lesson-files").createSignedUrl("week-plan/" + vfile, 3600).then(function (r) {
-        if (r && r.data && r.data.signedUrl) {
-          done = true;
-          vid.src = r.data.signedUrl;
-          note.remove();
-        } else { retry(); }
-      }, function () { retry(); });
+      if (!c) { unavailable(); return; }
+      note.textContent = "بنجهّز الفيديو…";
+      var ask = window.engSignedUrl
+        ? window.engSignedUrl(c, "lesson-files", "week-plan/" + vfile, 3600)
+        : c.storage.from("lesson-files").createSignedUrl("week-plan/" + vfile, 3600).then(function (r) { return r && r.data ? r.data.signedUrl : null; }, function () { return null; });
+      ask.then(function (url) {
+        if (!url) { unavailable(); return; }
+        vid.src = url;
+        note.remove();
+      });
     }
-    var done = false;
-    window.setTimeout(function () {
-      /* لو الطلب اتعلّق من غير ما يرجع نجاح ولا فشل، منسيبش مشغل فاضي */
-      if (done || vid.src) return;
-      done = true;
-      vid.remove();
-      note.textContent = "الفيديو مش متاح دلوقتي — حدّث الصفحة وجرّب تاني.";
-    }, 25000);
-    /* التسع بلوكات بتتفتح مع بعض؛ لو طلبنا التسع روابط في نفس اللحظة السيرفر
-       بيرجع مهلة لبعضهم، فبنفرّق الطلبات. */
-    var slot = (window.__vpSlot = (window.__vpSlot || 0) + 1);
-    window.setTimeout(attach, (slot - 1) * 700);
+    function arm() {
+      if (armed) return;
+      armed = true;
+      attach();
+    }
+    vid.addEventListener("play", arm);
+    var playBtn = el("button", "btn", "▶ شغّل فيديو خطة الأسبوع");
+    playBtn.type = "button";
+    playBtn.addEventListener("click", function () { playBtn.remove(); arm(); });
+    box.insertBefore(playBtn, vid);
+    vid.addEventListener("loadedmetadata", function () { if (playBtn.parentNode) playBtn.remove(); });
     return box;
   }
 
@@ -2102,15 +2101,18 @@ function lsPlay(file, au, btn){
      لحظة التشغيل زي ملفات الدروس بالظبط — ساعة تكفي المقطع كله. */
   if (au.dataset.ready) { au.play(); return; }
   btn.disabled = true; const was = btn.textContent; btn.textContent = '…';
-  db.storage.from('lesson-files').createSignedUrl('listening/' + file + '.mp3', 3600).then(function (r) {
+  var ask = window.engSignedUrl
+    ? window.engSignedUrl(db, 'lesson-files', 'listening/' + file + '.mp3', 3600)
+    : db.storage.from('lesson-files').createSignedUrl('listening/' + file + '.mp3', 3600).then(function (r) { return r && r.data ? r.data.signedUrl : null; }, function () { return null; });
+  ask.then(function (url) {
     btn.disabled = false;
-    if (r.error || !r.data || !r.data.signedUrl) { btn.textContent = 'المقطع مش متاح دلوقتي، جرّب تاني'; return; }
+    if (!url) { btn.textContent = 'المقطع مش متاح دلوقتي، جرّب تاني'; return; }
     au.dataset.ready = '1';
-    au.src = r.data.signedUrl;
+    au.src = url;
     btn.remove();
     au.hidden = false;
     au.play().catch(function () {});
-  }).catch(function () { btn.disabled = false; btn.textContent = was; });
+  });
 }
 /* الدرس بيتجهّز لما يقرب من الشاشة. الشكل والسلوك زي ما هما بالظبط، بس الستين
    درس ما بيتبنوش في الـDOM مرة واحدة مع فتح الصفحة. */
@@ -2194,15 +2196,18 @@ const UK_LISTEN = [
 function lsPlayUk(file, au, btn){
   if (au.dataset.ready) { au.play(); return; }
   btn.disabled = true; const was = btn.textContent; btn.textContent = '…';
-  db.storage.from('lesson-files').createSignedUrl('listening/uk/' + file + '.mp3', 3600).then(function (r) {
+  var ask = window.engSignedUrl
+    ? window.engSignedUrl(db, 'lesson-files', 'listening/uk/' + file + '.mp3', 3600)
+    : db.storage.from('lesson-files').createSignedUrl('listening/uk/' + file + '.mp3', 3600).then(function (r) { return r && r.data ? r.data.signedUrl : null; }, function () { return null; });
+  ask.then(function (url) {
     btn.disabled = false;
-    if (r.error || !r.data || !r.data.signedUrl) { btn.textContent = 'المقطع مش متاح دلوقتي، جرّب تاني'; return; }
+    if (!url) { btn.textContent = 'المقطع مش متاح دلوقتي، جرّب تاني'; return; }
     au.dataset.ready = '1';
-    au.src = r.data.signedUrl;
+    au.src = url;
     btn.remove();
     au.hidden = false;
     au.play().catch(function () {});
-  }).catch(function () { btn.disabled = false; btn.textContent = was; });
+  });
 }
 /* الستة وتلاتين مقطع بقوا مرفوعين فعلاً في lesson-files/listening/uk/،
    فمفيش شارة «صوت تجريبي» في أي درس. */
