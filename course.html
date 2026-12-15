@@ -3767,14 +3767,12 @@ async function showCourses(){
 
   // A student with one course never sees this list: hand straight over to the course,
   // replacing this history entry so the browser back button skips it.
+  /* تاب كورساتي بيعرض الكروت دايمًا، حتى لو الطالب عنده كورس واحد:
+     بنسجّل الكورس في __myCourses وبنسيب الصفحة زي ما هي بدل ما نحوله على الكورس. */
   const skipIfSingle = (list) => {
-    if (window.__offlineBoot) return false;   // من غير نت، القائمة أفضل من صفحة كورس مش هتفتح
-    if (isAdmin || !Array.isArray(list) || list.length !== 1) return false;
+    if (!Array.isArray(list) || list.length !== 1) return false;
     window.__myCourses = list;
-    const target = '#c-' + list[0].id;
-    if (location.hash === target) return false;
-    location.replace(target);
-    return true;
+    return false;
   };
   if (!isAdmin && cached && Array.isArray(cached.rows) && skipIfSingle(cached.rows)) return;
 
