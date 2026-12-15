@@ -59,6 +59,15 @@
   let profileGeneration = 0;
   let activeProfileUid = null;
   let signingOut = false;
+  function withTimeout(promise, label, milliseconds) {
+    let timer;
+    return Promise.race([
+      Promise.resolve(promise),
+      new Promise(function (_, reject) {
+        timer = window.setTimeout(function () { reject(new Error(label)); }, milliseconds);
+      })
+    ]).finally(function () { if (timer) window.clearTimeout(timer); });
+  }
   function isCurrentProfile(generation, userId) {
     return generation === profileGeneration && activeProfileUid === userId;
   }
@@ -4181,15 +4190,19 @@
     const generation = ++profileGeneration;
     activeProfileUid = user.id;
     const isStale = function () { return !isCurrentProfile(generation, user.id); };
-    const adminPromise = isAdminAccount(user);
-    let { data, error } = await client
-      .from("profiles")
-      .select("full_name, grade, approved")
-      .eq("id", user.id)
-      .single();
+    const adminPromise = withTimeout(isAdminAccount(user), "انتهت مهلة تحميل صلاحيات الحساب.", 12000);
+    let profileResult = await withTimeout(
+      client.from("profiles").select("full_name, grade, approved").eq("id", user.id).single(),
+      "انتهت مهلة تحميل الملف الشخصي.", 12000
+    );
+    let { data, error } = profileResult;
     if (error) {
       await new Promise(function (r) { setTimeout(r, 900); });
-      ({ data, error } = await client.from("profiles").select("full_name, grade, approved").eq("id", user.id).single());
+      profileResult = await withTimeout(
+        client.from("profiles").select("full_name, grade, approved").eq("id", user.id).single(),
+        "انتهت مهلة إعادة تحميل الملف الشخصي.", 12000
+      );
+      ({ data, error } = profileResult);
     }
 
     if (isStale()) return;
@@ -4203,7 +4216,7 @@
     if (user.user_metadata && (user.user_metadata.student_type || user.user_metadata.parent_phone)) {
       client.rpc("apply_signup_extras").then(function () {}, function () {});
     }
-    const perm = window.EnglirisePerm ? await window.EnglirisePerm.load(user) : null;
+    const perm = window.EnglirisePerm ? await withTimeout(window.EnglirisePerm.load(user), "انتهت مهلة تحميل صلاحيات المنصة.", 12000) : null;
     if (isStale()) return;
     setDailyReminderAccount(user.id);
     examNotificationUserId = user.id;
@@ -4367,7 +4380,7 @@
   async function refreshSession() {
     const generation = profileGeneration;
     try {
-      const { data, error } = await client.auth.getSession();
+      const { data, error } = await withTimeout(client.auth.getSession(), "انتهت مهلة استعادة جلسة الدخول.", 8000);
       if (signingOut || generation !== profileGeneration) return;
       if (error) throw error;
       if (!data.session) {
