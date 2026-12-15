@@ -1520,3 +1520,6 @@ section{padding:46px 0}
 .cu-mcover{aspect-ratio:auto!important;max-height:126px!important}
 .cu-mcover img{height:126px!important;object-fit:contain!important;object-position:center!important;background:none!important;padding:0!important}
 @media (max-width:520px){.cu-mcover{max-height:106px!important}.cu-mcover img{height:106px!important}}
+
+/* 10) على الموبايل: زرار «بيانات أقل» يقعد فوق زرار الأدوات بدل ما يتغطى عليه */
+@media (max-width:900px){#ds-toggle{bottom:calc(85px + 56px)!important;z-index:75}}
