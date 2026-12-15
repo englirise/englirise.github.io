@@ -1,20 +1,25 @@
 // Englirise service worker - v414
 // The app shell is same-origin static files. Supabase REST and auth are never touched here, so
 // js/net-cache.js keeps owning duplicate reads and the signed-in session gate exactly as before.
-// Supabase storage media (audio, video, PDF) is the one cross-origin thing handled below.
+// Public storage objects are the only cross-origin thing handled below (see MEDIA policy).
 var CACHE = "englirise-v447";
-/* Lesson media (audio, video, PDF) lives in the private lesson-files bucket on
-   Supabase storage and is served through a signed URL. That URL carries a fresh
-   token every time, so a cache keyed by the URL never matched: every listen,
-   every video play and every page reload pulled the whole file again. Those
-   files are 160 MB (96 listening mp3s + 9 weekly-plan videos) and were the
-   biggest single draw on the free egress allowance.
+/* MEDIA CACHE POLICY - public files only.
 
-   The key below is the bucket + object path, with the token ignored, so the
-   same file is downloaded once per device. A cached copy is served straight
-   away and checked in the background with a conditional request: an unchanged
-   file answers 304 and costs no bytes. */
-var MEDIA = "englirise-media-v2";
+   A file served through a signed URL is private: the token is the only proof of
+   access, and access can be taken away (an expired link, a student whose
+   course access was removed, a shared laptop in a school lab). Answering such a
+   request from a saved copy would hand the file over without the server ever
+   checking the current right to it, so signed and private storage objects are
+   never stored and never served from here: those requests go to the network
+   every time, exactly as before this cache existed.
+
+   Only objects in a PUBLIC bucket (URL path /storage/v1/object/public/...) are
+   kept, because those are readable by anyone holding the URL and carry no
+   per-student access. Anything this file is unsure about is treated as private
+   and left alone. Media on the site's own origin (GitHub Pages) is handled by
+   the app-shell branch below and is not affected. */
+var MEDIA = "englirise-media-v3";
+var MEDIA_PUBLIC = "/__media/public/";
 var MEDIA_MAX = 80;
 var MEDIA_BYTES = 90 * 1024 * 1024;
 var MEDIA_ONE = 16 * 1024 * 1024;
@@ -105,8 +110,19 @@ self.addEventListener("install", function (e) {
 
 self.addEventListener("activate", function (e) {
   e.waitUntil(
+    /* Other cache names go; the app shell and the public-media cache stay. Old
+       media caches (englirise-media-v1/v2) held private lesson files, so they
+       are deleted whole here. */
     caches.keys().then(function (keys) {
       return Promise.all(keys.filter(function (k) { return k !== CACHE && k !== MEDIA; }).map(function (k) { return caches.delete(k); }));
+    }).then(function () {
+      /* And inside the current cache, drop anything that is not a public object,
+         so a copy saved by an older version cannot survive the update. */
+      return caches.open(MEDIA).then(function (c) {
+        return c.keys().then(function (keys) {
+          return Promise.all(keys.filter(function (k) { return k.url.indexOf(MEDIA_PUBLIC) === -1; }).map(function (k) { return c.delete(k); }));
+        });
+      });
     }).then(function () { return self.clients.claim(); })
   );
 });
@@ -129,9 +145,9 @@ self.addEventListener("notificationclick", function (event) {
   );
 });
 
-/* One media file, kept by bucket + path. The player may ask for a byte range;
-   the whole file is what gets kept, so the range header is dropped and the full
-   answer is stored. Files over 16 MB are passed through uncached. */
+/* One PUBLIC media file, kept by bucket + path. The player may ask for a byte
+   range; the whole file is what gets kept, so the range header is dropped and
+   the full answer is stored. Files over 16 MB are passed through uncached. */
 function fetchMedia(c, mkey, req) {
   return fetch(req.url, { method: "GET", mode: "cors", credentials: "omit", cache: "no-store" })
     .then(function (res) {
@@ -167,10 +183,12 @@ self.addEventListener("fetch", function (e) {
   if (req.method !== "GET") return;
   var url = new URL(req.url);
   if (url.origin !== self.location.origin) {
-    /* Lesson media only: Supabase storage objects, public or signed. */
-    var media = url.pathname.match(/^\/storage\/v1\/object\/(?:sign|public)\/([^/]+)\/(.+)$/);
+    /* Public storage objects only. A signed URL (/object/sign/...) is private:
+       it is left to the network so the storage server checks the token and the
+       student's access on every single request. */
+    var media = url.pathname.match(/^\/storage\/v1\/object\/public\/([^/]+)\/(.+)$/);
     if (!media) return;
-    var key = self.location.origin + "/__media/" + media[1] + "/" + media[2];
+    var key = self.location.origin + MEDIA_PUBLIC + media[1] + "/" + media[2];
     e.respondWith(caches.open(MEDIA).then(function (c) {
       var mkey = new Request(key);
       return c.match(mkey).then(function (hit) {
