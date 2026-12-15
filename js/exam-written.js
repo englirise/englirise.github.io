@@ -243,7 +243,9 @@
   /* Signing out cleared the session but left this card on screen until a reload, so on a
      shared phone the next student could see the teacher's grading tools. Clear it as soon
      as the session disappears. */
-  setInterval(function () {
+  /* Was setInterval(..., 1200) for ever on the exam page. The session changing is
+     an auth event, and the card appearing is a DOM change, so watch those. */
+  function watchSession() {
     var current = session();
     var uid = current ? current.uid : null;
     if (uid !== lastUid) {
@@ -260,16 +262,24 @@
     if (current) return;
     var stale = document.getElementById(BLOCK_ID);
     if (stale && stale.childNodes.length) { stale.textContent = ""; state.done = false; }
-  }, 1200);
+  }
+  if (window.__sb && window.__sb.auth && window.__sb.auth.onAuthStateChange) {
+    window.__sb.auth.onAuthStateChange(function () { setTimeout(watchSession, 0); });
+  }
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) watchSession(); });
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
-  // The exams pane fills in after sign-in; try again a few times as it appears.
-  var tries = 0;
-  var timer = setInterval(function () {
-    tries++;
-    if (state.done && document.getElementById(BLOCK_ID)) { clearInterval(timer); return; }
-    if (tries > 40) { clearInterval(timer); return; }
+  // The exams pane fills in after sign-in: boot once it appears, not on a timer.
+  var bootRuns = 0;
+  function safeBoot() {
+    if (state.done && document.getElementById(BLOCK_ID)) return;
+    if (bootRuns > 10) return;
+    bootRuns++;
     boot();
-  }, 1500);
+  }
+  if (window.__sb && window.__sb.auth && window.__sb.auth.onAuthStateChange) {
+    window.__sb.auth.onAuthStateChange(function () { setTimeout(safeBoot, 0); });
+  }
+  if (window.engOnChange) window.engOnChange(safeBoot); else safeBoot();
 })();

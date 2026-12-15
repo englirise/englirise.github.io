@@ -393,10 +393,14 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
-  var tries = 0;
-  var timer = setInterval(function () {
-    tries++;
-    if (state.done || tries > 200) { clearInterval(timer); return; }
+  /* Was setInterval(boot, 1500) for up to 200 rounds (five minutes). boot() itself
+     returns at once when state.done, so a DOM change is enough to drive it. */
+  var bootRuns = 0;
+  function safeBoot() {
+    if (state.done) return;
+    if (bootRuns > 10) return;
+    bootRuns++;
     boot();
-  }, 1500);
+  }
+  if (window.engOnChange) window.engOnChange(safeBoot); else safeBoot();
 })();

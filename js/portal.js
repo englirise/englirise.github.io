@@ -4515,7 +4515,7 @@
       return true;
     }
     let signIn = null;
-    for (let attempt = 0; attempt < 3; attempt++) {
+    for (let attempt = 0; attempt < 2; attempt++) {
       try {
         signIn = await withTimeout(client.auth.signInWithPassword({
           email: id.email,
@@ -4523,14 +4523,14 @@
         }), "auth_timeout", 45000);
       } catch (e) {
         signIn = null;
-        if (attempt === 2) break;
-        say(attempt === 0 ? "السيرفر مشغول… بنحاول تاني." : "لسه بنحاول… استنى ثانية.", "");
-        await new Promise(function (r) { setTimeout(r, attempt === 0 ? 700 : 2000); });
+        if (attempt === 1) break;
+        say("السيرفر مشغول… بنحاول تاني.", "");
+        await new Promise(function (r) { setTimeout(r, 800); });
         continue;
       }
-      if (signIn && signIn.error && temporary(signIn.error) && attempt < 2) {
-        say(attempt === 0 ? "السيرفر مشغول… بنحاول تاني." : "لسه بنحاول… استنى ثانية.", "");
-        await new Promise(function (r) { setTimeout(r, attempt === 0 ? 700 : 2000); });
+      if (signIn && signIn.error && temporary(signIn.error) && attempt < 1) {
+        say("السيرفر مشغول… بنحاول تاني.", "");
+        await new Promise(function (r) { setTimeout(r, 800); });
         signIn = null;
         continue;
       }
