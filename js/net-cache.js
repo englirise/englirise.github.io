@@ -562,7 +562,7 @@
      dropped, only held until the lesson cards are on screen (or 12s, or the
      student opens another tab), then released one by one. Admin, auth, permission
      and content reads are never held. Writes are never held. */
-  var CRIT_TABLE = /\/rest\/v1\/(courses|lessons|lesson_progress|exams|profiles|admins|course_access|student_month_access|app_settings|weekly_lesson_plan)\b/;
+  var CRIT_TABLE = /\/rest\/v1\/(courses|lessons|lesson_progress|exams|profiles|admins|course_access|student_month_access|app_settings|weekly_lesson_plan|lesson_files|lesson_quiz_questions|assignments|vocab_words|exam_results)\b/;
   var CRIT_RPC = /\/rest\/v1\/rpc\/(am_i_admin|my_permissions|my_month_access|my_course_access)\b/;
   var READ_RPC = /\/rest\/v1\/rpc\/(my_|list_|get_|public_|review_|weekly_|current_|daily_|top_|student_exam_analytics|grade_history_list|room_feed|monthly_board|audit_recent|assistant_)/;
   var gateOpen = false, gateP = null, nextSlot = 0;
