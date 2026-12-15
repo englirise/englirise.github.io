@@ -1,9 +1,9 @@
 /* Englirise monthly subscriptions.
    One card per month = the two units of that month: a cover image, the month
-   name, the student's subscription state, the two subscription options with
-   their prices, and the unit lessons inside. The card content (image, title,
-   short line, both prices) is editable from the admin panel and stored in the
-   pricing_plans rows month1..month3 (body = JSON with image / normal / review).
+   name, the student's subscription state, the subscription price, and the unit
+   lessons inside. The card content (image, title, short line, price) is
+   editable from the admin panel and stored in the pricing_plans rows
+   month1..month3 (body = JSON with image / normal).
    The lesson gate stays server-side and is off until the course flag
    monthly_access_enabled is turned on. */
 (function () {
@@ -16,7 +16,7 @@
     { no: 2, slug: "month2", title: "الشهر الثاني", units: [3, 4], cover: "assets/8-cover-2.webp" },
     { no: 3, slug: "month3", title: "الشهر الثالث", units: [5, 6], cover: "assets/9-cover-3.webp" }
   ];
-  var DEFAULTS = { normal: "150 جنيه", review: "170 جنيه" };
+  var DEFAULTS = { normal: "150 جنيه" };
   var WHATSAPP = "https://wa.me/201558582141";
   var GRADE_LABEL = { grade10: "أولى ثانوي", grade11: "تانية ثانوي", grade12: "تالتة ثانوي" };
 
@@ -25,7 +25,6 @@
   var COURSE = null, coursePromise = null;
   var accessRows = [], lessons = [], doneIds = new Set();
   var authUser = null, isAdmin = false, loaded = false, dataReady = false, accessKnown = false;
-  var chosen = {};
   var decorateTimer = null, adminStarted = false, decorating = false;
 
   function client() { return window.__sb || null; }
@@ -66,8 +65,7 @@
       title: c.title || m.title,
       subtitle: c.subtitle || "",
       image: c.image || m.cover,
-      normal: c.normal || DEFAULTS.normal,
-      review: c.review || DEFAULTS.review
+      normal: c.normal || DEFAULTS.normal
     };
   }
   function parseBody(body) {
@@ -92,8 +90,7 @@
           title: row.title || "",
           subtitle: row.subtitle || body.subtitle || "",
           image: body.image || "",
-          normal: body.normal || (row.price_text || ""),
-          review: body.review || ""
+          normal: body.normal || (row.price_text || "")
         };
       });
       return CFG;
@@ -243,28 +240,14 @@
     var prog = monthProgress(m);
     if (prog.total) host.appendChild(el("span", "eg-month-note", prog.done + "/" + prog.total + " درس"));
   }
-  function pricePick(m, cfg) {
-    if (!chosen[m.no]) chosen[m.no] = "normal";
+  /* One subscription option: عادي, with its price. Nothing to choose between. */
+  function pricePick(cfg) {
     var pick = el("div", "eg-month-pick");
-    [{ key: "normal", label: "عادي", price: cfg.normal }, { key: "review", label: "مراجعة", price: cfg.review }].forEach(function (o) {
-      if (!o.price) return;
-      var lab = el("label", "eg-month-opt" + (chosen[m.no] === o.key ? " on" : ""));
-      var radio = document.createElement("input");
-      radio.type = "radio";
-      radio.name = "eg-month-" + m.no;
-      radio.value = o.key;
-      radio.checked = chosen[m.no] === o.key;
-      radio.addEventListener("change", function () {
-        chosen[m.no] = o.key;
-        var card = radio.closest(".cu-month");
-        if (card) card.removeAttribute("data-eg-sig");
-        decorate();
-      });
-      lab.appendChild(radio);
-      lab.appendChild(el("span", "", o.label));
-      lab.appendChild(el("b", "", o.price));
-      pick.appendChild(lab);
-    });
+    if (!cfg.normal) return pick;
+    var row = el("div", "eg-month-opt on");
+    row.appendChild(el("span", "", "عادي"));
+    row.appendChild(el("b", "", cfg.normal));
+    pick.appendChild(row);
     return pick;
   }
   function drawPlan(card, m) {
@@ -278,15 +261,15 @@
       host.appendChild(el("p", "eg-month-note", "حساب المدير بيفتح كل الشهور من غير اشتراك."));
     } else if (st.kind === "guest") {
       host.appendChild(el("p", "eg-month-note", "سجّل دخولك أو اعمل حساب عشان تشترك وتتابع تقدمك في الشهر ده."));
-      host.appendChild(pricePick(m, cfg));
+      host.appendChild(pricePick(cfg));
     } else if (st.kind === "pending") {
       host.appendChild(el("p", "eg-month-note", "بنتحقق من اشتراكك في الشهر ده…"));
-      host.appendChild(pricePick(m, cfg));
+      host.appendChild(pricePick(cfg));
     } else if (st.kind === "active") {
       host.appendChild(el("p", "eg-month-note", "اشتراكك في " + cfg.title + " نشط لحد " + dateLabel(st.row.expires_at) + "."));
     } else {
       if (st.kind === "expired") host.appendChild(el("p", "eg-month-note", "اشتراكك في الشهر ده انتهى — تقدر تجدده."));
-      host.appendChild(pricePick(m, cfg));
+      host.appendChild(pricePick(cfg));
     }
     var open = card.classList.contains("open");
     var actions = el("div", "cu-mactions" + (st.kind === "active" || st.kind === "admin" ? " single" : ""));
@@ -302,10 +285,9 @@
     });
     actions.appendChild(more);
     if (st.kind !== "active" && st.kind !== "admin" && st.kind !== "pending") {
-      var review = chosen[m.no] === "review";
-      var price = review ? cfg.review : cfg.normal;
+      var price = cfg.normal;
       var msg = "أهلاً، عايز أشترك في " + cfg.title + " — الوحدتين " + m.units[0] + " و" + m.units[1] +
-        (gradeName ? " (" + gradeName + ")" : "") + " — باقة " + (review ? "مراجعة" : "عادي") + (price ? " (" + price + ")" : "");
+        (gradeName ? " (" + gradeName + ")" : "") + (price ? " — السعر " + price : "");
       var join = el("a", "cu-mjoin", st.kind === "guest" ? "سجّل دخولك واشترك" : "اشترك الآن");
       join.href = st.kind === "guest" ? "login.html" : WHATSAPP + "?text=" + encodeURIComponent(msg);
       join.target = "_blank";
@@ -322,7 +304,7 @@
     var prog = monthProgress(m);
     var cfg = cfgFor(m);
     return [m.no, st.kind, st.row ? st.row.expires_at : "", prog.done, prog.total,
-      chosen[m.no] || "", cfg.title, cfg.image, cfg.normal, cfg.review,
+      cfg.title, cfg.image, cfg.normal,
       card.classList.contains("open") ? "open" : "closed"].join("|");
   }
   function decorate() {
@@ -356,13 +338,13 @@
     var row = {
       slug: slug, title: payload.title, subtitle: payload.subtitle,
       price_text: payload.normal, kind: "month",
-      body: JSON.stringify({ image: payload.image, normal: payload.normal, review: payload.review })
+      body: JSON.stringify({ image: payload.image, normal: payload.normal })
     };
     return sb.from("pricing_plans").upsert(row, { onConflict: "slug" }).then(function (r) {
       if (!r.error) return true;
       return sb.rpc("admin_set_month_card", {
         p_slug: slug, p_title: payload.title, p_subtitle: payload.subtitle,
-        p_image: payload.image, p_normal: payload.normal, p_review: payload.review
+        p_image: payload.image, p_normal: payload.normal
       }).then(function (r2) {
         if (r2.error) { msg.textContent = "مش حصل حفظ: " + (r2.error.message || r.error.message); return false; }
         var d = r2.data || {};
@@ -373,8 +355,8 @@
   }
   function cardEditor(msg) {
     var box = el("div");
-    box.appendChild(el("h6", "", "بطاقات الشهور: الصورة والنصوص والأسعار"));
-    box.appendChild(el("p", "", "الصورة اللي فوق كل بطاقة، واسم الشهر، والسطر اللي تحته، وسعر الباقة العادية وسعر المراجعة. اللي تكتبه هنا هو اللي الطالب بيشوفه."));
+    box.appendChild(el("h6", "", "بطاقات الشهور: الصورة والنصوص والسعر"));
+    box.appendChild(el("p", "", "الصورة اللي فوق كل بطاقة، واسم الشهر، والسطر اللي تحته، وسعر الباقة. اللي تكتبه هنا هو اللي الطالب بيشوفه."));
     MONTHS.forEach(function (m) {
       var cfg = cfgFor(m);
       var card = el("div", "eg-card-edit");
@@ -409,17 +391,16 @@
       var row2 = el("div", "eg-ce-row");
       row2.append(fImg.lab, fFile);
       card.appendChild(row2);
-      var fNormal = field("سعر عادي", cfg.normal);
-      var fReview = field("سعر مراجعة", cfg.review);
+      var fNormal = field("سعر الباقة", cfg.normal);
       var row3 = el("div", "eg-ce-row");
-      row3.append(fNormal.lab, fReview.lab);
+      row3.append(fNormal.lab);
       card.appendChild(row3);
       var save = el("button", "", "حفظ " + cfg.title);
       save.type = "button";
       save.addEventListener("click", function () {
         var payload = {
           title: fTitle.inp.value.trim(), subtitle: fSub.inp.value.trim(), image: fImg.inp.value.trim(),
-          normal: fNormal.inp.value.trim(), review: fReview.inp.value.trim()
+          normal: fNormal.inp.value.trim()
         };
         save.disabled = true;
         var upload = Promise.resolve(true);
@@ -439,7 +420,7 @@
           return saveMonthCard(m.slug, payload, msg).then(function (saved) {
             save.disabled = false;
             if (!saved) return;
-            CFG[m.slug] = { title: payload.title, subtitle: payload.subtitle, image: payload.image, normal: payload.normal, review: payload.review };
+            CFG[m.slug] = { title: payload.title, subtitle: payload.subtitle, image: payload.image, normal: payload.normal };
             msg.textContent = "اتحفظ: " + payload.title;
             img.src = payload.image || m.cover;
             decorate();
