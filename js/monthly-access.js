@@ -38,8 +38,13 @@
       ".eg-monthly-head h2{margin:0;font-size:1.12rem}",
       ".eg-monthly-note{margin:4px 0 0;color:var(--muted);font-size:.85rem;line-height:1.6}",
       ".eg-monthly-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}",
-      ".eg-month-card>.cu-unit{margin-top:10px;width:100%}",
-      ".eg-month-content{display:flex;flex-direction:column;gap:10px;margin-top:12px}",
+      ".eg-month-card{display:flex;flex-direction:column;gap:12px;min-width:0;overflow:hidden}",
+      ".eg-month-card>.cu-unit{display:block;flex:0 0 auto;margin:0;width:100%;max-width:100%;min-width:0;position:relative}",
+      ".eg-month-content{display:flex;flex-direction:column;gap:12px;margin-top:12px;min-width:0;width:100%}",
+      ".eg-month-card .cu-unit,.eg-month-card .cu-week,.eg-month-card .cu-wplan{min-width:0;max-width:100%;width:100%;box-sizing:border-box}",
+      ".eg-month-card .cu-body{display:flex;flex-direction:column;gap:10px;min-width:0}",
+      ".eg-month-card .cu-unit.closed .cu-body{display:none}",
+      ".eg-month-card .cu-uhead{min-width:0;max-width:100%}",
       ".eg-month-content:empty{display:none}",
       ":root[data-theme=light] .eg-month-card>.cu-unit{background:linear-gradient(180deg,#fff,#f4fafd);border-color:#cfe0ea}",
       ".eg-month-card{background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:14px;min-width:0;box-shadow:0 8px 20px rgba(0,0,0,.08)}",
@@ -213,6 +218,13 @@
       if (!(no >= 1 && no <= 6)) return;
       var monthNo = Math.ceil(no / 2);
       var target = wrap.querySelector('[data-eg-month-no="' + monthNo + '"] .eg-month-content');
+      if (target && !unit.hasAttribute("data-eg-month-arranged")) {
+        // Keep each month compact until the learner opens a unit.
+        unit.classList.add("closed");
+        var unitHead = unit.querySelector(".cu-uhead");
+        if (unitHead) unitHead.setAttribute("aria-expanded", "false");
+        unit.setAttribute("data-eg-month-arranged", "1");
+      }
       if (target && unit.parentNode !== target) target.appendChild(unit);
     });
     document.querySelectorAll("#app .cu-wrap").forEach(function (courseWrap) {
