@@ -85,8 +85,8 @@
   };
 })();
 
+
 /* ===== exam player: mobile polish + progress HUD (added by Instinct) =====
-   Two additions, both additive:
    1) a small stylesheet for the exam player (tighter answer rows, a properly
       styled cancel button, the progress bar and the fixed submit button);
    2) a HUD that shows "سؤال ٣ من ١٥" + a progress bar above the questions and
@@ -132,8 +132,7 @@ html[data-theme="light"] .exam-hud-track{background:rgba(5,12,20,.12)}
 (function () {
   if (window.__examHud) return;
   window.__examHud = true;
-  var player = document.getElementById('exam-player');
-  if (!player) return;
+  var player = null;
   var stick = null, form = null, fields = [], total = 0;
 
   function t(ar, en) { return document.documentElement.lang === 'en' ? en : ar; }
@@ -161,7 +160,7 @@ html[data-theme="light"] .exam-hud-track{background:rgba(5,12,20,.12)}
   }
 
   function onScroll() {
-    if (!stick || !form) return;
+    if (!stick || !form || !player) return;
     var show = !player.hidden && player.offsetParent !== null;
     var controls = form.querySelector('.exam-controls');
     if (show && controls) {
@@ -201,13 +200,15 @@ html[data-theme="light"] .exam-hud-track{background:rgba(5,12,20,.12)}
   }
 
   function scan() {
+    if (!player) player = document.getElementById('exam-player');
+    if (!player) return;
     var f = player.querySelector('form.exam-form');
     if (f) { if (f !== form) build(f); }
     else if (stick) { stick.remove(); stick = null; form = null; fields = []; total = 0; }
     onScroll();
   }
 
-  if (window.MutationObserver) new MutationObserver(scan).observe(player, { childList: true, subtree: true });
+  if (window.MutationObserver) new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onScroll);
   setInterval(scan, 2000);
