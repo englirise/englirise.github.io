@@ -4482,23 +4482,48 @@
     say("جارٍ تسجيل الدخول...");
     const id = phoneToEmail(form.get("phone"));
     if (!id) return say("اكتب رقم موبايل مصري صحيح (11 رقم يبدأ بـ 01).", "error");
-    let signIn;
     /* The box is slow: on a busy minute the auth call can take 20s. Show that we
-       are still working instead of failing at 12s, and only give up at 45s. */
+       are still working instead of failing at 12s, and only give up at 45s.
+       A temporary failure (gateway 5xx, socket died, the database saying it could
+       not answer) is retried twice with a pause: it is usually the box, not the
+       password. A wrong password or an unknown number is the server answering, so
+       that is never retried. */
     const slowNotice = setTimeout(function () {
       say("السيرفر بطيء دلوقتي… لسه بنحاول، استنى شوية.", "");
     }, 10000);
-    try {
-      signIn = await withTimeout(client.auth.signInWithPassword({
-        email: id.email,
-        password: String(form.get("password"))
-      }), "auth_timeout", 45000);
-    } catch (e) {
-      clearTimeout(slowNotice);
+    function temporary(e) {
+      if (!e) return false;
+      const m = String(e.message || "") + " " + String(e.status || "");
+      if (/invalid login credentials|already registered|not confirmed|password should be|rate limit/i.test(m)) return false;
+      return true;
+    }
+    let signIn = null;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        signIn = await withTimeout(client.auth.signInWithPassword({
+          email: id.email,
+          password: String(form.get("password"))
+        }), "auth_timeout", 45000);
+      } catch (e) {
+        signIn = null;
+        if (attempt === 2) break;
+        say(attempt === 0 ? "السيرفر مشغول… بنحاول تاني." : "لسه بنحاول… استنى ثانية.", "");
+        await new Promise(function (r) { setTimeout(r, attempt === 0 ? 700 : 2000); });
+        continue;
+      }
+      if (signIn && signIn.error && temporary(signIn.error) && attempt < 2) {
+        say(attempt === 0 ? "السيرفر مشغول… بنحاول تاني." : "لسه بنحاول… استنى ثانية.", "");
+        await new Promise(function (r) { setTimeout(r, attempt === 0 ? 700 : 2000); });
+        signIn = null;
+        continue;
+      }
+      break;
+    }
+    clearTimeout(slowNotice);
+    if (!signIn) {
       say("السيرفر مش بيرد دلوقتي. جرّب تاني بعد شوية.", "error");
       return;
     }
-    clearTimeout(slowNotice);
     const { data, error } = signIn;
     if (error) return say(arErr(error.message), "error");
     await loadProfile(data.user);

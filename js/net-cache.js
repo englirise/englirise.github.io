@@ -207,6 +207,19 @@
   var active = 0;
   var waiting = [];
 
+  /* A read that fails is retried twice with a growing pause (400ms then 1.2s),
+     and only for failures that look temporary: a 5xx from the gateway, 429, 408,
+     or a socket that died. A 404 or a 401 is the server answering, and retrying
+     it just adds load. After BREAKER_LIMIT temporary failures in a row the
+     breaker opens for 20s: reads are answered from the last saved copy instead
+     of hammering a box that is already down. */
+  var MAX_ATTEMPTS = 3;
+  var BACKOFF = [400, 1200];
+  var BREAKER_LIMIT = 5;
+  var BREAKER_OPEN_MS = 20000;
+  var failures = 0;
+  var breakerUntil = 0;
+
   function acquire() {
     if (active < MAX_CONCURRENT) { active++; return Promise.resolve(); }
     /* A read waiting behind eight hung requests must not wait for ever: after
@@ -256,24 +269,53 @@
              headers: new Headers({ "Content-Type": "application/json" }) };
   }
 
+  function transient(status) { return status >= 500 || status === 429 || status === 408; }
+  function pause(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function noteFail() {
+    failures++;
+    if (failures >= BREAKER_LIMIT) { breakerUntil = Date.now() + BREAKER_OPEN_MS; failures = 0; }
+  }
+  function noteOk() { failures = 0; breakerUntil = 0; }
+
   function queuedRead(fn, key) {
+    function fallback() {
+      if (key && lastGood.has(key)) {
+        try { console.warn("englirise: using the last saved copy of " + key.split("?")[0].split("/").pop()); } catch (x) {}
+        return rebuild(lastGood.get(key));
+      }
+      try { console.warn("englirise: could not reach the server for " + String((key || "").split("?")[0].split("/").pop())); } catch (x) {}
+      return rebuild(unreachable());
+    }
+    /* The breaker: the server is down or out of memory, so asking again only
+       makes it worse. Every read is answered from the last saved copy. */
+    if (Date.now() < breakerUntil) return Promise.resolve(fallback());
     return acquire().then(function () {
       var done = false;
       function finish() { if (!done) { done = true; release(); } }
-      return timed(fn).catch(function (err) {
-        /* A timeout means the database is busy, not that the socket is dead:
-           trying again just doubles the wait on a box this weak. */
-        if (err && err.message === "supabase_read_timeout") throw err;
-        return timed(fn);
-      }).then(function (r) { finish(); return r; }, function (e) {
-        finish();
-        if (key && lastGood.has(key)) {
-          try { console.warn("englirise: using the last saved copy of " + key.split("?")[0].split("/").pop()); } catch (x) {}
-          return rebuild(lastGood.get(key));
-        }
-        try { console.warn("englirise: could not reach the server for " + String((key || "").split("?")[0].split("/").pop())); } catch (x) {}
-        return rebuild(unreachable());
-      });
+      function attempt(n) {
+        return timed(fn).then(function (r) {
+          if (r && transient(r.status)) {
+            noteFail();
+            if (n + 1 < MAX_ATTEMPTS) {
+              return pause(BACKOFF[Math.min(n, BACKOFF.length - 1)]).then(function () { return attempt(n + 1); });
+            }
+            finish();
+            return fallback();
+          }
+          noteOk();
+          return r;
+        }, function (err) {
+          noteFail();
+          /* A timeout means the database is busy: one more try, not two, so a
+             slow query does not turn into three slow queries. */
+          var max = (err && err.message === "supabase_read_timeout") ? 2 : MAX_ATTEMPTS;
+          if (n + 1 < max) {
+            return pause(BACKOFF[Math.min(n, BACKOFF.length - 1)]).then(function () { return attempt(n + 1); });
+          }
+          throw err;
+        });
+      }
+      return attempt(0).then(function (r) { finish(); return r; }, function (e) { finish(); return fallback(); });
     });
   }
   var cache = new Map();    // key -> {t: timestamp, p: Promise<Response>}
