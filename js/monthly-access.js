@@ -508,7 +508,7 @@
     var course = await withTimeout(loadCourse(), 6000);
     if (!course) { adminStarted = false; return; }
     var section = el("section", "eg-monthly-admin");
-    section.id = "eg-monthly-admin";
+    section.id = "eg-monthly-admin"; section.dataset.agGroup = "billing";
     section.appendChild(el("h5", "", "الاشتراك الشهري"));
     var editorMsg = el("p", "eg-monthly-msg", "");
     editorMsg.setAttribute("aria-live", "polite");
@@ -574,7 +574,7 @@
     } else {
       section.appendChild(el("p", "eg-monthly-msg", "تعذر تحميل قائمة الطلاب: " + profiles.error.message));
     }
-    var title = panel.querySelector("h4");
+    var title = panel.lastElementChild;
     if (title && title.parentNode) title.parentNode.insertBefore(section, title.nextSibling);
     else panel.insertBefore(section, panel.firstChild);
   }
