@@ -281,7 +281,7 @@
   }
   function noteOk() { failures = 0; breakerUntil = 0; }
 
-  function queuedRead(fn, key) {
+  function queuedRead(fn, key, retried) {
     function fallback() {
       if (key && lastGood.has(key)) {
         try { console.warn("englirise: using the last saved copy of " + key.split("?")[0].split("/").pop()); } catch (x) {}
@@ -291,8 +291,17 @@
       return rebuild(unreachable());
     }
     /* The breaker: the server is down or out of memory, so asking again only
-       makes it worse. Every read is answered from the last saved copy. */
-    if (Date.now() < breakerUntil) return Promise.resolve(fallback());
+       makes it worse. A read we already have an answer for is answered from
+       that copy. A read we have never seen (a page opening during the outage)
+       waits for the breaker to close and then asks once: answering it with a
+       503 straight away left the page on a spinner for ever, because the page
+       had already given up by the time the database came back. */
+    if (Date.now() < breakerUntil) {
+      if (key && lastGood.has(key)) return Promise.resolve(fallback());
+      if (retried) return Promise.resolve(fallback());
+      var waitMs = Math.min(BREAKER_OPEN_MS, Math.max(0, breakerUntil - Date.now()) + 60);
+      return pause(waitMs).then(function () { return queuedRead(fn, key, true); });
+    }
     return acquire().then(function () {
       var done = false;
       function finish() { if (!done) { done = true; release(); } }
