@@ -62,9 +62,43 @@
     return el;
   }
 
+  /* الحالة الفاضية: بدل سطر واحد باهت، بلوك واضح بيقول للطالب يعمل إيه.
+     بيشتغل مرة واحدة على نفس المحتوى اللي renderRankPane رسمه. */
+  var EMPTY_CSS = [
+    ".rp-empty{text-align:center;padding:26px 18px;border:1px dashed var(--line);border-radius:18px;background:var(--surface)}",
+    ".rp-empty .rp-ico{font-size:2rem;line-height:1;margin:0 0 8px}",
+    ".rp-empty b{display:block;font-size:1.05rem;margin:0 0 6px}",
+    ".rp-empty p{margin:0 auto 14px;max-width:420px;color:var(--muted);font-size:.9rem;line-height:1.6}",
+    ".rp-empty .rp-cta{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:12px;background:var(--accent);color:#0A1622;font-weight:700;font-size:.9rem;text-decoration:none}"
+  ].join("");
+
+  function upgradeEmpty(dyn) {
+    if (dyn.querySelector(".rp-empty")) return;
+    var el = dyn.querySelector(".pane-empty");
+    if (!el) return;
+    var txt = el.textContent || "";
+    if (txt.indexOf("لسه") === -1 && txt.indexOf("فاضي") === -1) return;
+    if (!document.getElementById("rp-empty-css")) {
+      var st = document.createElement("style");
+      st.id = "rp-empty-css";
+      st.textContent = EMPTY_CSS;
+      document.head.appendChild(st);
+    }
+    var box = document.createElement("div");
+    box.className = "rp-empty";
+    var ico = document.createElement("div"); ico.className = "rp-ico"; ico.textContent = "🏆"; box.appendChild(ico);
+    var b = document.createElement("b"); b.textContent = "الترتيب مستنيك"; box.appendChild(b);
+    var p = document.createElement("p"); p.textContent = "أول درس تخلصه بيحط أول نقطة في رصيدك، وأول امتحان بيرفع ترتيبك. ابدأ صغير، والباقي بييجي لوحده."; box.appendChild(p);
+    var a = document.createElement("a"); a.className = "rp-cta"; a.textContent = "ابدأ أول درس";
+    a.href = location.hash && location.hash.indexOf("#c-") === 0 ? location.hash : "course.html";
+    box.appendChild(a);
+    dyn.replaceChildren(box);
+  }
+
   function transform(pane) {
     try {
       var dyn = pane.querySelector(".pane-dyn") || pane;
+      upgradeEmpty(dyn);
       if (dyn.querySelector(".rp-podium")) return;
       var list = dyn.querySelector("ol.rank-list");
       if (!list) return;
