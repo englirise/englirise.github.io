@@ -35,9 +35,19 @@
   function paint() {
     if (!pill) return;
     var en = document.documentElement.lang === "en";
-    pill.textContent = en ? (on ? "Data saver ✓" : "Data saver") : (on ? "بيانات أقل ✓" : "بيانات أقل");
+    var label = en ? (on ? "Data saver ✓" : "Data saver") : (on ? "بيانات أقل ✓" : "بيانات أقل");
+    var hint = on ? "وضع البيانات الأقل شغال: الفيديو بيشتغل لما تدوس عليه بجودة أقل، والملفات بتتحمّل مرة واحدة." : "شغّله لو باقتك صغيرة: فيديو أخف وملاحظات للتحميل.";
     pill.setAttribute("aria-pressed", on ? "true" : "false");
-    pill.title = on ? "وضع البيانات الأقل شغال: الفيديو بيشتغل لما تدوس عليه بجودة أقل، والملفات بتتحمّل مرة واحدة." : "شغّله لو باقتك صغيرة: فيديو أخف وملاحظات للتحميل.";
+    pill.title = label + " — " + hint;
+    if (pill.classList.contains("ds-ico")) {
+      pill.setAttribute("aria-label", label);
+      pill.textContent = "⤓";
+      pill.style.color = on ? "#12C8DC" : "var(--ink,#e8f4ff)";
+      pill.style.borderColor = on ? "rgba(18,200,220,.55)" : "var(--edge,#2a3a48)";
+      pill.style.background = on ? "rgba(18,200,220,.16)" : "var(--panel,#0f1b25)";
+      return;
+    }
+    pill.textContent = label;
   }
   /* The "data saver" pill and the admin "grade tools" pill share the same corner,
      so the pill steps up whenever the admin pill is on the page. */
@@ -46,11 +56,24 @@
     var hasFab = !!document.querySelector(".ag-fab");
     pill.style.bottom = "calc(env(safe-area-inset-bottom,0px) + " + (hasFab ? 78 : 16) + "px)";
   }
+  /* The toggle lives in the header next to the theme and notification buttons,
+     so it never floats over the lesson cards. Falls back to the old floating
+     pill only on a page without a header. */
+  function headerHost() {
+    var h = document.querySelector("header");
+    if (!h) return null;
+    var box = h.querySelector(":scope > div");
+    return box || h;
+  }
   function buildPill() {
     if (pill || document.getElementById("ds-toggle")) return;
-    pill = el("button", null, "position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:58;font:700 12px/1.2 system-ui,'Segoe UI',Tahoma,sans-serif;padding:9px 13px;border-radius:999px;border:1px solid var(--edge,#2a3a48);background:var(--panel,#0f1b25);color:var(--ink,#e8f4ff);box-shadow:0 6px 18px rgba(0,0,0,.32);cursor:pointer;max-width:46vw");
+    var host = headerHost();
+    pill = el("button", null, host
+      ? "position:static;display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;border:1px solid var(--edge,#2a3a48);background:var(--panel,#0f1b25);color:var(--ink,#e8f4ff);font:700 16px/1 system-ui,'Segoe UI',Tahoma,sans-serif;cursor:pointer;padding:0"
+      : "position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:58;font:700 12px/1.2 system-ui,'Segoe UI',Tahoma,sans-serif;padding:9px 13px;border-radius:999px;border:1px solid var(--edge,#2a3a48);background:var(--panel,#0f1b25);color:var(--ink,#e8f4ff);box-shadow:0 6px 18px rgba(0,0,0,.32);cursor:pointer;max-width:46vw");
     pill.type = "button";
     pill.id = "ds-toggle";
+    if (host) pill.className = "ds-ico";
     pill.addEventListener("click", function () {
       on = !on;
       try { localStorage.setItem(KEY, on ? "1" : "0"); } catch (e) {}
@@ -58,6 +81,10 @@
       if (typeof window.route === "function") { try { window.route(); } catch (e) {} }
     });
     paint();
+    if (host) {
+      host.insertBefore(pill, host.firstChild);
+      return;
+    }
     document.body.appendChild(pill);
     placePill();
     [500, 1500, 3500, 8000].forEach(function (ms) { setTimeout(placePill, ms); });
