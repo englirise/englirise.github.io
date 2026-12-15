@@ -2,7 +2,7 @@
 // The app shell is same-origin static files. Supabase REST and auth are never touched here, so
 // js/net-cache.js keeps owning duplicate reads and the signed-in session gate exactly as before.
 // Public storage objects are the only cross-origin thing handled below (see MEDIA policy).
-var CACHE = "englirise-v448";
+var CACHE = "englirise-v449";
 /* MEDIA CACHE POLICY - public files only.
 
    A file served through a signed URL is private: the token is the only proof of
@@ -46,11 +46,11 @@ function trimMedia(c) {
   });
 }
 var SHELL = [
-  "./", "./index.html", "./course.html", "./stats.html", "./free.html", "./js/free-lessons.js",
+  "./", "./index.html", "./course.html", "./profile.html", "./stats.html", "./free.html", "./js/free-lessons.js",
   "./css/styles.css", "./js/config-i18n.js", "./js/net-cache.js", "./js/permissions.js", "./js/portal.js",
   "./js/account-center.js", "./js/student-admin.js", "./js/pwa.js", "./js/signup.js", "./js/public-courses.js",
   "./js/extras.js", "./js/extras2.js", "./js/extras3.js", "./js/monthly-export.js", "./js/extras4.js",
-  "./js/extras5.js", "./js/extras6.js", "./js/ux1.js", "./js/grade-bundle.js", "./js/exam-written.js", "./js/exam-marking.js",
+  "./js/extras5.js", "./js/extras6.js", "./js/ux1.js", "./js/grade-bundle.js", "./js/student-profile.js", "./js/exam-written.js", "./js/exam-marking.js",
   "./js/lesson-prereq.js", "./js/ux2.js", "./js/admin-grades.js", "./js/admin-grade-page.js", "./js/monthly-access.js",
   "./js/admin-polish.js", "./js/lesson-studio.js", "./js/lesson-qr.js", "./js/exam-print.js",
   "./js/missed-alerts.js", "./js/live-exam-monitor.js", "./js/teacher-report.js", "./js/lesson-dictation.js",
