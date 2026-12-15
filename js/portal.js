@@ -3531,7 +3531,21 @@
     if (admin) return;
     const card = document.getElementById("assign-card");
     const body = document.getElementById("assign-body");
-    if (!card || !body) return;
+    if (!card || !body) {
+      /* On the course page this card is moved into the hub after the dashboard
+         renders, so the first run finds nothing and the student sees an empty
+         "الواجبات" tab while the assignments exist. Try again when it appears. */
+      if (!window.__asgWaiting) {
+        window.__asgWaiting = 1;
+        var retry = function () {
+          if (!document.getElementById("assign-card") || !document.getElementById("assign-body")) return;
+          if (document.querySelectorAll("#assign-card .assign-item").length) return;
+          loadStudentAssignments(admin, generation, userId);
+        };
+        if (window.engOnChange) window.engOnChange(retry); else setTimeout(retry, 800);
+      }
+      return;
+    }
     const { data: rows, error } = await client.from("assignments").select("id, title, description, due_at").order("due_at");
     if (isStale()) return;
     if (error || !rows) return;
