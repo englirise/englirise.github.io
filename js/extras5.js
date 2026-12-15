@@ -162,7 +162,9 @@ function studentUI(box,user){
  var oc=card("👥 غرفة المذاكرة");box.appendChild(oc);oc.appendChild(h("p",{text:t("غرفة لطلاب صفك بس، المدرس بيراقبها. الأسماء الأولى بس. ممنوع روابط وأرقام.")}));var ol=h("div"),oi=inp("اكتب رسالة قصيرة"),om=h("p");oi.maxLength=300;
  function loadR(){if(!document.body.contains(oc))return;db.rpc("room_feed").then(function(r){ol.textContent="";if(r.error){ol.textContent=r.error.message;return;}var d=r.data||[];if(!d.length)ol.textContent=t("مفيش رسائل لسه.");d.forEach(function(x){var p=h("p");p.appendChild(h("strong",{text:x.first_name+": "}));p.appendChild(document.createTextNode(x.body+" "));
   if(x.is_mine)p.appendChild(btn("احذف",function(){db.rpc("room_delete_mine",{p_id:x.id}).then(loadR);}));else p.appendChild(btn("بلّغ",function(){db.rpc("room_report",{p_id:x.id}).then(function(){msg(om,"تم التبليغ");});}));ol.appendChild(p);});});}
- oc.appendChild(oi);oc.appendChild(btn("إرسال",function(){var b=oi.value.trim();if(!b)return;db.rpc("room_post",{p_body:b}).then(function(r){if(r.error){msg(om,r.error.message,1);return;}oi.value="";loadR();});}));oc.appendChild(btn("تحديث",loadR));oc.appendChild(om);oc.appendChild(ol);loadR();setInterval(loadR,45000);
+ oc.appendChild(oi);oc.appendChild(btn("إرسال",function(){var b=oi.value.trim();if(!b)return;db.rpc("room_post",{p_body:b}).then(function(r){if(r.error){msg(om,r.error.message,1);return;}oi.value="";loadR();});}));oc.appendChild(btn("تحديث",loadR));oc.appendChild(om);oc.appendChild(ol);loadR();
+ /* كان بيقرأ غرفة المذاكرة كل ٤٥ ثانية للأبد. الغرفة بتتحدّث بزرار «تحديث» وبعد الإرسال، ولما الطالب يرجع للتاب. */
+ document.addEventListener("visibilitychange",function(){if(!document.hidden)loadR();});
  // 9) calendar
  var cc=card("📅 تقويمي");box.appendChild(cc);var cl=h("div");cc.appendChild(cl);var ev=[];
  var now=new Date(),lim=new Date(now.getTime()+45*864e5);
