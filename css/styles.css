@@ -1523,3 +1523,8 @@ section{padding:46px 0}
 
 /* 10) على الموبايل: زرار «بيانات أقل» يقعد فوق زرار الأدوات بدل ما يتغطى عليه */
 @media (max-width:900px){html body.ek-has-tabs #ds-toggle{bottom:141px!important;z-index:75}}
+
+/* 11) صفحة الدرس: عرض أوسع على الديسكتوب + سايدبار أوضح + خلفية للفيديو قبل التشغيل */
+body.cc-lesson main{max-width:1400px!important}
+@media (min-width:1000px){.cc-split{grid-template-columns:minmax(0,1fr) 320px!important}}
+.ds-facade{background:radial-gradient(circle at 50% 42%,rgba(18,200,220,.16),transparent 62%),linear-gradient(160deg,#0E2A3C,#08131B)!important}
