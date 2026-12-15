@@ -7,21 +7,23 @@
 <meta name="description" content="اشتراكات Englirise: كورس الشهر، باقة الشهرين، الترم كامل، العام كامل، المراجعة النهائية، وأسبوع تجربة.">
 <meta name="theme-color" content="#0e7c86">
 <link rel="preconnect" href="https://muylazfwejossqxfxgis.supabase.co" crossorigin>
+<script>try{var _th=localStorage.getItem("theme");if(_th==="light"||_th==="dark")document.documentElement.setAttribute("data-theme",_th);}catch(e){}</script>
 <style>
-  :root{--bg:#f4f8fb;--panel:#fff;--edge:#dbe6ef;--ink:#12212e;--muted:#5b7183;--cyan:#0e7c86;--soft:#e3f4f5;--gold:#b8860b}
+  :root{--bg:#050C14;--panel:#0A1622;--edge:#16324A;--ink:#F2F7FB;--muted:#9BB0C2;--cyan:#12C8DC;--soft:#0B2230;--gold:#E3A008;--bar:rgba(10,22,34,.92);--goldbg:#241c05;--goldedge:#5c4708;color-scheme:dark}
+  html[data-theme="light"]{--bg:#f4f8fb;--panel:#fff;--edge:#dbe6ef;--ink:#12212e;--muted:#5b7183;--cyan:#0e7c86;--soft:#e3f4f5;--gold:#b8860b;--bar:rgba(255,255,255,.92);--goldbg:#fdf6e3;--goldedge:#f0dfae;color-scheme:light}
   *{box-sizing:border-box}
   body{margin:0;background:radial-gradient(ellipse at 50% -12%,rgba(18,200,220,.14),transparent 46%),var(--bg);color:var(--ink);font-family:"Cairo","Tajawal",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;line-height:1.8}
   a{color:var(--cyan);text-decoration:none}
-  header.bar{background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--edge);position:sticky;top:0;z-index:5}
+  header.bar{background:var(--bar);backdrop-filter:blur(10px);border-bottom:1px solid var(--edge);position:sticky;top:0;z-index:5}
   header.bar .in{max-width:1080px;margin:0 auto;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 16px}
   .brand{font-weight:800}.brand span{color:var(--cyan)}
   .wrap{max-width:1080px;margin:0 auto;padding:18px 16px 64px}
   h1{font-size:1.7rem;margin:.2em 0 .15em}
   .lead{color:var(--muted);margin:0 0 6px;max-width:62ch}
-  .hint{display:inline-block;margin:6px 0 16px;font-size:.8rem;color:var(--muted);background:#fff;border:1px dashed var(--edge);border-radius:999px;padding:3px 12px}
+  .hint{display:inline-block;margin:6px 0 16px;font-size:.8rem;color:var(--muted);background:var(--panel);border:1px dashed var(--edge);border-radius:999px;padding:3px 12px}
   .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(268px,1fr))}
   .card{position:relative;background:var(--panel);border:1px solid var(--edge);border-radius:18px;padding:0;display:flex;flex-direction:column;overflow:hidden;transition:box-shadow .18s ease,transform .18s ease}
-  .card:hover{box-shadow:0 10px 26px rgba(14,124,134,.12);transform:translateY(-2px)}
+  .card:hover{box-shadow:0 10px 26px rgba(18,200,220,.16);transform:translateY(-2px)}
   .card.hl{border-color:var(--cyan);box-shadow:0 8px 24px rgba(14,124,134,.14)}
   .card .top{padding:14px 16px 0}
   .card h2{font-size:1.06rem;margin:0}
@@ -30,16 +32,16 @@
   .price{font-weight:800;font-size:1.7rem;color:var(--cyan);line-height:1.2}
   .cur{font-size:.86rem;font-weight:700;color:var(--cyan)}
   .per{font-size:.8rem;color:var(--muted)}
-  .sug{font-size:.68rem;font-weight:700;color:var(--gold);background:#fdf6e3;border:1px solid #f0dfae;border-radius:999px;padding:1px 8px;align-self:center}
+  .sug{font-size:.68rem;font-weight:700;color:var(--gold);background:var(--goldbg);border:1px solid var(--goldedge);border-radius:999px;padding:1px 8px;align-self:center}
   .inc{padding:8px 16px 0}
   .inc b{display:block;font-size:.8rem;color:var(--muted);margin-bottom:2px}
   .inc ul{margin:0;padding-inline-start:18px;font-size:.86rem}
   .inc li{margin-bottom:3px}
   .meta{padding:10px 16px 0;display:flex;flex-wrap:wrap;gap:6px}
   .badge{background:var(--soft);color:var(--cyan);border:1px solid var(--cyan);border-radius:999px;padding:1px 10px;font-size:.74rem;font-weight:700}
-  .badge.gold{background:#fdf6e3;border-color:#f0dfae;color:var(--gold)}
+  .badge.gold{background:var(--goldbg);border-color:var(--goldedge);color:var(--gold)}
   .cta{margin:14px 16px 16px;margin-top:auto;display:block;text-align:center;background:var(--cyan);color:#fff;border-radius:11px;padding:11px 16px;font-weight:700}
-  .cta.ghost{background:#fff;color:var(--cyan);border:1px solid var(--cyan)}
+  .cta.ghost{background:var(--panel);color:var(--cyan);border:1px solid var(--cyan)}
   .ribbon{position:absolute;top:12px;inset-inline-end:12px;background:var(--cyan);color:#fff;font-size:.7rem;font-weight:700;border-radius:999px;padding:2px 10px}
   h2.sec{font-size:1.15rem;margin:30px 0 4px}
   p.secsub{margin:0 0 12px;color:var(--muted);font-size:.88rem}
@@ -47,7 +49,7 @@
   .note{background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:14px}
   .note b{display:block;margin-bottom:4px}
   .note p{margin:0;font-size:.88rem;color:var(--muted)}
-  .adm{margin-top:26px;background:#fff;border:1px dashed var(--cyan);border-radius:14px;padding:14px}
+  .adm{margin-top:26px;background:var(--panel);border:1px dashed var(--cyan);border-radius:14px;padding:14px}
   .adm h3{margin:0 0 8px;font-size:1rem}
   .adm .row{display:grid;grid-template-columns:130px 1fr auto;gap:8px;align-items:center;margin-bottom:8px}
   .adm input{font:inherit;padding:7px 10px;border:1px solid var(--edge);border-radius:9px;width:100%}
@@ -61,11 +63,15 @@
 <body>
 <header class="bar"><div class="in">
   <a class="brand" href="index.html">Englirise <span>·</span> الأسعار</a>
-  <a href="index.html">دخول الطلاب</a>
+  <div style="display:flex;gap:10px;align-items:center">
+    <button type="button" id="theme-btn" aria-label="الوضع الفاتح أو الغامق" title="الوضع الفاتح أو الغامق" style="width:38px;height:38px;border-radius:50%;border:1px solid var(--edge);background:var(--panel);color:var(--ink);font:700 15px/1 system-ui;cursor:pointer">◐</button>
+    <a href="index.html">دخول الطلاب</a>
+  </div>
 </div></header>
 <div class="wrap" id="app"><p class="lead">جاري التحميل…</p></div>
 <footer>Englirise — <a href="index.html">دخول الطلاب</a> · <a href="faq.html">أسئلة شائعة</a></footer>
 
+<script>(function(){var b=document.getElementById("theme-btn");if(!b)return;b.addEventListener("click",function(){var cur=document.documentElement.getAttribute("data-theme")==="light"?"dark":"light";document.documentElement.setAttribute("data-theme",cur);try{localStorage.setItem("theme",cur);}catch(e){}});})();</script>
 <script src="vendor/supabase.min.js"></script>
 <script>
 (function () {
