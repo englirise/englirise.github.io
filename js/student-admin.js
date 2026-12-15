@@ -205,5 +205,18 @@
       });
     });
   }
-  setInterval(enhance, 900);
+  /* Was setInterval(enhance, 900): it polled the DOM for ever on every page. The
+     dashboard only needs enhancing when its cards appear, so watch for them. */
+  (function () {
+    var t = null;
+    function later() {
+      if (t) clearTimeout(t);
+      t = setTimeout(function () { t = null; enhance(); }, 300);
+    }
+    if (window.MutationObserver) {
+      new MutationObserver(later).observe(document.documentElement, { childList: true, subtree: true });
+    }
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) later(); });
+    window.addEventListener("load", later);
+  })();
 })();

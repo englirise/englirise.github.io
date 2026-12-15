@@ -959,5 +959,19 @@
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
-  window.setInterval(init, 800);
+  /* Was window.setInterval(init, 800): a timer that ran for ever, on every page,
+     just to notice that the admin panel had appeared. Watch the DOM instead, with
+     a debounce, and build on the change that actually makes it possible. */
+  (function () {
+    var t = null;
+    function later() {
+      if (t) clearTimeout(t);
+      t = setTimeout(function () { t = null; init(); }, 300);
+    }
+    if (window.MutationObserver) {
+      new MutationObserver(later).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden", "class", "style"] });
+    }
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) later(); });
+    window.addEventListener("load", later);
+  })();
 })();

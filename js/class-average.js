@@ -117,11 +117,28 @@
     var dyn = pane.querySelector(".pane-dyn");
     if (!dyn) return;
     var card = document.getElementById(CARD);
+    /* Already placed: painting again would rewrite the same DOM, which is what
+       the observer below would then react to. Leave it alone. */
+    if (card && card.parentNode === dyn) return;
     if (!card) card = shell();
-    if (card.parentNode !== dyn || dyn.lastElementChild !== card) dyn.appendChild(card);
+    if (dyn.lastElementChild !== card) dyn.appendChild(card);
     load(card);
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", tick);
-  setInterval(tick, 1500);
+  else tick();
+  /* Was setInterval(tick, 1500): a timer running for ever to notice a tab change.
+     A tab change is a click, so listen for that, plus the moments the pane can
+     appear (page load, coming back to the tab, a hash change). */
+  (function () {
+    var t = null;
+    function later() {
+      if (t) clearTimeout(t);
+      t = setTimeout(function () { t = null; tick(); }, 300);
+    }
+    document.addEventListener("click", later, true);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) later(); });
+    window.addEventListener("hashchange", later);
+    window.addEventListener("load", later);
+  })();
 })();
