@@ -321,3 +321,36 @@
   st.textContent = '@media (min-width:1200px){#app .pane-dyn>.cu-wrap>.cu-wrap{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))!important}#app .pane-dyn>.cu-wrap>.cu-wrap>.cu-sum{grid-column:1/-1}}';
   (document.head || document.documentElement).appendChild(st);
 })();
+
+// Lesson page: title, then the video, then the PDF card (it used to sit above
+// the title and push the video down), and the homework steps stay inside the card.
+(function () {
+  if (!/\/course\.html$/.test(location.pathname)) return;
+  if (document.getElementById('ek-lesson-style')) return;
+  var st = document.createElement('style');
+  st.id = 'ek-lesson-style';
+  st.textContent = '#app .hw-card ol.hw-steps{direction:rtl;list-style-position:outside;margin:10px 0;padding-block:0;padding-inline-start:30px;padding-inline-end:4px}#app .hw-card ol.hw-steps>li{unicode-bidi:plaintext;text-align:right;margin:0 0 8px;padding-inline-start:4px}';
+  (document.head || document.documentElement).appendChild(st);
+  var timer = null;
+  function place() {
+    if ((location.hash || '').indexOf('#l-') !== 0) return;
+    var app = document.getElementById('app');
+    var card = document.getElementById('lpdf-card');
+    if (!app || !card || card.parentNode !== app) return;
+    var tools = document.getElementById('vtools');
+    var video = app.querySelector(':scope > iframe.video');
+    var anchor = tools && tools.parentNode === app ? tools : video;
+    if (!anchor || anchor.parentNode !== app) return;
+    if (anchor.nextElementSibling === card) return;
+    anchor.insertAdjacentElement('afterend', card);
+  }
+  function later() { clearTimeout(timer); timer = setTimeout(place, 150); }
+  function boot() {
+    var app = document.getElementById('app');
+    if (app && window.MutationObserver) new MutationObserver(later).observe(app, { childList: true });
+    window.addEventListener('hashchange', function () { setTimeout(place, 400); });
+    place();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
+  else boot();
+})();
