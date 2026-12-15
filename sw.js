@@ -2,7 +2,7 @@
 // The app shell is same-origin static files. Supabase REST and auth are never touched here, so
 // js/net-cache.js keeps owning duplicate reads and the signed-in session gate exactly as before.
 // Public storage objects are the only cross-origin thing handled below (see MEDIA policy).
-var CACHE = "englirise-v449";
+var CACHE = "englirise-v450";
 /* MEDIA CACHE POLICY - public files only.
 
    A file served through a signed URL is private: the token is the only proof of
