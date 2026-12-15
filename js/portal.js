@@ -3523,7 +3523,11 @@
   }
 
   async function loadStudentAssignments(admin, generation, userId) {
-    const isStale = function () { return generation !== undefined && !isCurrentProfile(generation, userId); };
+    /* A bump of profileGeneration (the dashboard loading twice on the course page)
+       used to make this function throw its rows away, so the card stayed empty
+       while the assignments were in the database. What actually matters here is
+       that the same student is still the active profile. */
+    const isStale = function () { return !!userId && activeProfileUid !== userId; };
     if (admin) return;
     const card = document.getElementById("assign-card");
     const body = document.getElementById("assign-body");
