@@ -174,8 +174,7 @@
     return box;
   }
   function scan() {
-    var p = panel(); if (!p) return;
-    var nodes = p.querySelectorAll('p.pane-empty');
+    var nodes = document.querySelectorAll('p.pane-empty');
     for (var i = 0; i < nodes.length; i++) {
       var el = nodes[i], txt = (el.textContent || '').trim();
       var kind = /جارٍ تحميل الترتيب/.test(txt) ? 'load'
@@ -188,14 +187,13 @@
   }
   function start() {
     ensureStyle();
-    var p = panel();
-    if (!p) {
-      var tries = 0;
-      var timer = setInterval(function () { if (panel() || ++tries > 40) { clearInterval(timer); if (panel()) start(); } }, 250);
-      return;
-    }
     scan();
-    new MutationObserver(function () { scan(); }).observe(p, { childList: true, subtree: true });
+    var pending = null;
+    function schedule() {
+      if (pending) return;
+      pending = setTimeout(function () { pending = null; scan(); }, 120);
+    }
+    new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
   else start();
