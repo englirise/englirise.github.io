@@ -70,6 +70,7 @@
     var file = path.substring(path.lastIndexOf("/") + 1) || "index.html";
     var h = (location.hash || "").replace("#", "").toLowerCase();
     if (file === "pricing.html") return "plans";
+    if (file === "profile.html") return "profile";
     if (file === "course.html") {
       if (h === "tab-rank") return "rank";
       if (h === "tab-ach") return "profile";
