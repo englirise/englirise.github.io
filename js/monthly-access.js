@@ -26,7 +26,7 @@
   var accessRows = [], lessons = [], doneIds = new Set();
   var authUser = null, isAdmin = false, loaded = false, dataReady = false;
   var chosen = {};
-  var decorateTimer = null, adminStarted = false;
+  var decorateTimer = null, adminStarted = false, decorating = false;
 
   function client() { return window.__sb || null; }
   /* A slow or stuck request must never hide the cards: everything that reads
@@ -257,7 +257,7 @@
         radio.name = "eg-month-" + m.no;
         radio.value = o.key;
         radio.checked = chosen[m.no] === o.key;
-        radio.addEventListener("change", function () { chosen[m.no] = o.key; drawPlan(card, m); });
+        radio.addEventListener("change", function () { chosen[m.no] = o.key; card.removeAttribute("data-eg-sig"); drawPlan(card, m); });
         lab.appendChild(radio);
         lab.appendChild(el("span", "", o.label));
         lab.appendChild(el("b", "", o.price));
@@ -272,6 +272,7 @@
     more.setAttribute("aria-expanded", String(open));
     more.addEventListener("click", function () {
       card.classList.toggle("open");
+      card.removeAttribute("data-eg-sig");
       var isOpen = card.classList.contains("open");
       more.textContent = isOpen ? "إخفاء الدروس" : "عرض التفاصيل";
       more.setAttribute("aria-expanded", String(isOpen));
@@ -290,14 +291,34 @@
     }
     host.appendChild(actions);
   }
+  /* Decoration writes into the cards, and the observer watches the same subtree,
+     so every card keeps a signature of what it was drawn with. Nothing is
+     rewritten while the signature matches, which stops the redraw loop. */
+  function signature(card, m) {
+    var st = dataReady ? statusFor(m.no) : { kind: "pending", row: null };
+    var prog = monthProgress(m);
+    var cfg = cfgFor(m);
+    return [m.no, st.kind, st.row ? st.row.expires_at : "", prog.done, prog.total,
+      chosen[m.no] || "", cfg.title, cfg.image, cfg.normal, cfg.review,
+      card.classList.contains("open") ? "open" : "closed"].join("|");
+  }
   function decorate() {
-    var cards = document.querySelectorAll("#app .cu-month[data-cu-month]");
-    for (var i = 0; i < cards.length; i++) {
-      var m = monthByNo(cards[i].getAttribute("data-cu-month"));
-      if (!m) continue;
-      applyContent(cards[i], m);
-      if (dataReady) drawStatus(cards[i], m);
-      drawPlan(cards[i], m);
+    if (decorating) return;
+    decorating = true;
+    try {
+      var cards = document.querySelectorAll("#app .cu-month[data-cu-month]");
+      for (var i = 0; i < cards.length; i++) {
+        var m = monthByNo(cards[i].getAttribute("data-cu-month"));
+        if (!m) continue;
+        var sig = signature(cards[i], m);
+        if (cards[i].getAttribute("data-eg-sig") === sig) continue;
+        cards[i].setAttribute("data-eg-sig", sig);
+        applyContent(cards[i], m);
+        if (dataReady) drawStatus(cards[i], m);
+        drawPlan(cards[i], m);
+      }
+    } finally {
+      decorating = false;
     }
   }
   function scheduleDecorate() {
@@ -567,6 +588,7 @@
       if (isAdmin) mountAdmin();
       if (typeof MutationObserver !== "undefined") {
         new MutationObserver(function () {
+          if (decorating) return;
           scheduleDecorate();
           if (isAdmin && !adminStarted) mountAdmin();
         }).observe(document.getElementById("app") || document.body, { childList: true, subtree: true });
