@@ -1206,7 +1206,7 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
     ".cu-mcover{position:relative;aspect-ratio:16/9;max-height:260px;background:linear-gradient(135deg,#0E2A3C,#123E52);overflow:hidden}",
     ".cu-mcover img{width:100%;height:100%;object-fit:cover;display:block}",
     ".cu-mcover::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,18,28,0) 38%,rgba(6,18,28,.74));pointer-events:none}",
-    ".cu-mover{position:absolute;inset-inline:14px;bottom:10px;z-index:1;font-weight:800;font-size:1.16rem;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.55)}",
+    ".cu-mtitle{margin:12px 14px 0;font-size:1.1rem;font-weight:800;line-height:1.4}",
     ".cu-mhead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:12px 14px 0}",
     ".cu-minfo{min-width:0;display:flex;flex-direction:column;gap:3px}",
     ".cu-munits{font-size:1.02rem;font-weight:700}",
@@ -1228,9 +1228,9 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
     ".cu-mempty{margin:0;padding:4px 2px 6px;color:var(--muted);font-size:.82rem}",
     ":root[data-theme=\"light\"] .cu-month{background:linear-gradient(180deg,#FFFFFF,#F4FAFD);border-color:#CFE0EA}",
     ":root[data-theme=\"light\"] .cu-mbody .cu-unit{background:#fff}",
-    ":root[data-theme=\"light\"] .cu-mover{color:#fff}",
+    
     "@media(min-width:900px){.cu-month{max-width:960px;margin-inline:auto}}",
-    "@media(max-width:520px){.cu-mover{font-size:1.06rem}.cu-mactions button,.cu-mactions a{font-size:.85rem}.cu-mcover{max-height:none}}",
+    "@media(max-width:520px){.cu-mtitle{font-size:1.04rem}.cu-mactions button,.cu-mactions a{font-size:.85rem}.cu-mcover{max-height:none}}",
     ".cu-end{display:flex;flex-wrap:wrap;gap:8px;padding-top:2px}",
     ".cu-end-row{flex:1 1 180px;display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid rgba(94,224,245,.3);border-radius:12px;background:rgba(34,184,207,.07);color:var(--text);text-decoration:none;font-size:.86rem;min-height:44px}",
     ".cu-end-row b{font-weight:700}",
@@ -1499,8 +1499,10 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
         img.decoding = "async";
         img.src = MONTH_COVERS[mno - 1] || MONTH_COVERS[0];
         cover.appendChild(img);
-        cover.appendChild(el("span", "cu-mover", MONTH_NAMES[mno - 1] || ("الشهر " + mno)));
         m.appendChild(cover);
+        /* The month name sits on its own line under the picture: over the image it
+           landed on top of whatever the picture itself says. */
+        m.appendChild(el("h3", "cu-mtitle", MONTH_NAMES[mno - 1] || ("الشهر " + mno)));
         var head = el("div", "cu-mhead");
         var info = el("div", "cu-minfo");
         info.appendChild(el("b", "cu-munits", "الوحدتان " + u1 + " و" + u2));

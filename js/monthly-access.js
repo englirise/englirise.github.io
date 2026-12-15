@@ -211,7 +211,7 @@
     var cfg = cfgFor(m);
     var img = card.querySelector(".cu-mcover img");
     if (img && cfg.image && img.getAttribute("src") !== cfg.image) img.src = cfg.image;
-    var over = card.querySelector(".cu-mover");
+    var over = card.querySelector(".cu-mtitle");
     if (over && cfg.title) over.textContent = cfg.title;
     var sub = card.querySelector(".cu-mnames");
     if (sub && cfg.subtitle) sub.textContent = cfg.subtitle;
