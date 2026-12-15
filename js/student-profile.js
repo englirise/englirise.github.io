@@ -66,7 +66,7 @@
     var h = el("h3", "", "رصيد النقاط الحالي");
     var big = el("div", "pf-big", num(available));
     big.appendChild(el("span", "", "نقطة"));
-    box.replaceChildren(h, big);
+    box.replaceChildren(h, big, el("p", "pf-src", "متاح للاستخدام"));
     if (available > 0) {
       var a = el("a", "pf-btn", "عرض سجل النقاط");
       a.href = "#pf-ledger";
@@ -85,6 +85,7 @@
     var big = el("div", "pf-big", rn ? "#" + num(rn) : "—");
     if (rank && rank.of) big.appendChild(el("span", "", "من " + num(rank.of)));
     box.replaceChildren(h, big);
+    if (rank && rank.points != null) box.appendChild(el("p", "pf-src", "بنقاط الترتيب: " + num(rank.points)));
     if (!rn) {
       var hasPoints = Number(rank && rank.points) > 0 || lastAvailable > 0;
       box.appendChild(el("p", "pf-note", hasPoints
@@ -100,6 +101,14 @@
     var mine = Number(rank && rank.points) || 0;
     var cutoff = Number(rank && rank.cutoff) || 0;
     var top = Number(rank && rank.top) || 20;
+    var rn = rank && rank.me != null ? Number(rank.me) : null;
+    if (!rn) {
+      var msg = Number(rank && rank.need) > 0
+        ? "لسه مفيش ترتيب — محتاج " + num(rank.need) + " نقطة تدخل أفضل " + top + "."
+        : "لسه مفيش ترتيب — بيتحدّث يوميًا.";
+      box.replaceChildren(el("p", "pf-empty", msg));
+      return;
+    }
     var inTop = cutoff > 0 && mine >= cutoff;
     var pct = cutoff > 0 ? Math.max(3, Math.min(100, Math.round(mine * 100 / cutoff))) : 0;
     var bar = el("div", "pf-bar");
