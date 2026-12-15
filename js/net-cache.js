@@ -114,7 +114,13 @@
   var origFetch = window.fetch ? window.fetch.bind(window) : null;
   if (!origFetch || typeof Response !== "function") return;
 
-  var IDENTITY_RPC = /\/rest\/v1\/rpc\/(am_i_admin|my_bonus|current_story|my_permissions|weekly_challenge_board)\b/;
+  /* pg_stat_statements on the live database: these read-only rpcs are called tens
+     of thousands of times (my_skill_report 138k, my_study_group 132k,
+     current_story 79k, review_due 62k, daily_word 61k, my_mistakes 59k,
+     my_looks 57k, weekly_snapshot 56k, top_wrong_questions 49k, am_i_admin 30k)
+     on a 20 MB database. Each one is an HTTP request with a pooler auth and a
+     set_config round trip, which is what the NANO box cannot afford. */
+  var IDENTITY_RPC = /\/rest\/v1\/rpc\/(am_i_admin|my_[a-z_]+|current_story|weekly_[a-z_]+|daily_word|review_due|top_wrong_questions)\b/;
   var IDENTITY_TTL = 300000; // identity answers stay shared for the whole session window
   function identityEmpty() {
     return rebuild({ body: "[]", status: 200, statusText: "OK",
