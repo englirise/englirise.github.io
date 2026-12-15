@@ -224,7 +224,7 @@ var CONFIG = {
     "تثبيت":"Install"
   });
   Object.assign(arToEn, {
-    "الوحدات المعلّمة «مجاني» متاحة بدون كود تفعيل. الاشتراك 100 جنيه للشهر أو الشهرين أو الترم، و200 جنيه للسنة كاملة.":"Units marked “Free” are available without an activation code. A subscription is 100 EGP for a month, two months, or a term, and 200 EGP for the full year.",
+    "الوحدات المعلّمة «مجاني» متاحة بدون كود تفعيل. الاشتراك 150 جنيه للشهر (وحدتين)، و290 للشهرين، و400 للترم، و700 للسنة كاملة.":"Units marked “Free” are available without an activation code. A subscription is 150 EGP for a month (two units), 290 for two months, 400 for a term, and 700 for the full year.",
     "تفاصيل الأسعار":"See pricing"
   });
   Object.assign(arToEn, {
