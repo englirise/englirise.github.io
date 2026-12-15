@@ -136,7 +136,14 @@
 
   function acquire() {
     if (active < MAX_CONCURRENT) { active++; return Promise.resolve(); }
-    return new Promise(function (res) { waiting.push(res); });
+    /* A read waiting behind eight hung requests must not wait for ever: after
+       10s it goes out anyway. On a database that is timing out, this is what
+       keeps one slow query from freezing every other card on the page. */
+    return new Promise(function (res) {
+      var settled = false;
+      var timer = setTimeout(function () { if (settled) return; settled = true; active++; res(); }, 10000);
+      waiting.push(function () { if (settled) return; settled = true; clearTimeout(timer); res(); });
+    });
   }
   function release() {
     var next = waiting.shift();
