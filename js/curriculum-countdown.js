@@ -84,7 +84,7 @@
     var cid = courseId();
     if (!Q || (Qcid !== null && Qcid !== cid)) { Q = Promise.all([
       cid ? client.from("lessons").select("id,title").eq("course_id", cid).limit(500) : Promise.resolve({ data: [] }),
-      client.from("lesson_progress").select("lesson_id").limit(2000),
+      client.from("lesson_progress").select("lesson_id"),
       client.from("exams").select("id,title,opens_at,published").eq("published", true).limit(200)
     ]); Qcid = cid; }
     Q.then(function (a) {
