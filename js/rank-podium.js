@@ -107,7 +107,7 @@
   soloApply();
   rankApply();
   window.addEventListener("hashchange", function () { soloApply(); rankApply(); });
-  var obs = new MutationObserver(function () { rankApply(); });
+  var obs = new MutationObserver(function () { dropRankTile(); rankApply(); });
   obs.observe(document.body, { childList: true, subtree: true });
  }
  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
