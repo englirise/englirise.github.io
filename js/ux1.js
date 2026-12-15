@@ -276,3 +276,36 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
   else boot();
 })();
+
+// Course list: on desktop the grade cards become a 3-up grid instead of
+// three full-width bars. Only applies to the grade chooser (<=3 rows, each a
+// grade name), so unit lists and search results keep their normal layout.
+(function () {
+  if (!/\/course\.html$/.test(location.pathname)) return;
+  if (document.getElementById('ek-grades-style')) return;
+  var st = document.createElement('style');
+  st.id = 'ek-grades-style';
+  st.textContent = '@media (min-width:900px){.course-list.ek-grades{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.course-list.ek-grades>a.row{width:auto;min-height:128px}.course-list.ek-grades>a.row .t{font-size:19px}}';
+  (document.head || document.documentElement).appendChild(st);
+  function mark() {
+    var l = document.querySelector('.course-list');
+    if (!l) return;
+    var rows = [].filter.call(l.children, function (c) { return c.tagName === 'A'; });
+    var ok = rows.length > 0 && rows.length <= 3 && rows.every(function (r) {
+      return /\u062b\u0627\u0646\u0648\u064a/.test(r.getAttribute('data-title') || '');
+    });
+    l.classList.toggle('ek-grades', ok);
+  }
+  function boot() {
+    mark();
+    var l = document.querySelector('.course-list');
+    if (l && window.MutationObserver) {
+      var t = null;
+      new MutationObserver(function () { clearTimeout(t); t = setTimeout(mark, 120); })
+        .observe(l, { childList: true });
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
+  else boot();
+  window.addEventListener('hashchange', function () { setTimeout(mark, 500); });
+})();
