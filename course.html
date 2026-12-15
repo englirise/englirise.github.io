@@ -4977,9 +4977,29 @@ async function showUnitReview(unit){
   show(h('a',{class:'back',href:backHref},'رجوع للدروس'), node);
 }
 
+/* لينك مباشر لتاب جوه الكورس: بيستخدمه شريط التابات اللي تحت
+   (course.html#tab-rank، #tab-ach). بيفتح كورس الطالب وبيختار التاب المطلوب
+   من نفس المسار اللي «اختبار نهاية الوحدة» بيستخدمه (ctab-want)، ولو مفيش
+   كورس بيرجع لقائمة كورساتي زي العادي. */
+async function openTabDeep(key, routeToken){
+  const wanted = TABS.some(t => t[0] === key) ? key : 'lessons';
+  try { sessionStorage.setItem('ctab-want', wanted); } catch (e) {}
+  let list = Array.isArray(window.__myCourses) ? window.__myCourses : null;
+  if (!list) {
+    const r = await db.from('courses').select('id,title,description,position,grade').eq('published', true).order('grade').order('position');
+    if (routeToken !== lessonRouteToken) return;
+    list = (r.error ? [] : (r.data || [])).map(c => ({ id: c.id, title: c.title, description: c.description || '', grade: c.grade }));
+    if (!isAdmin) list = list.filter(c => c.grade === profile.grade);
+    window.__myCourses = list;
+  }
+  if (!list.length) return showCourses();
+  return showLessons(list[0].id, routeToken);
+}
+
 function route(){
   const routeToken = ++lessonRouteToken;
   const hash = location.hash.slice(1);
+  if (hash.indexOf('tab-') === 0) return openTabDeep(hash.slice(4), routeToken);
   if (hash.startsWith('c-')) return showLessons(hash.slice(2), routeToken);
   if (hash.startsWith('l-')) return showLesson(hash.slice(2), routeToken);
   if (hash.startsWith('rv-')) return showUnitReview(Number(hash.slice(3)));
@@ -5454,6 +5474,7 @@ function clearSlowBootNote(){ const n = document.getElementById('slow-boot-note'
   }, 1500);
 })();
 </script>
+<script src="js/bottom-nav.js" defer></script>
 </body>
   </html>
 
