@@ -329,7 +329,7 @@
   if (document.getElementById('ek-lesson-style')) return;
   var st = document.createElement('style');
   st.id = 'ek-lesson-style';
-  st.textContent = '#app .hw-card ol.hw-steps{direction:rtl;list-style-position:outside;margin:10px 0;padding-block:0;padding-inline-start:30px;padding-inline-end:4px}#app .hw-card ol.hw-steps>li{unicode-bidi:plaintext;text-align:right;margin:0 0 8px;padding-inline-start:4px}';
+  st.textContent = '#app .hw-card ol.hw-steps{list-style:none;counter-reset:ekhw;margin:10px 0;padding:0}#app .hw-card ol.hw-steps>li{counter-increment:ekhw;position:relative;unicode-bidi:plaintext;text-align:right;margin:0 0 10px;padding:0 34px 0 6px}#app .hw-card ol.hw-steps>li::before{content:counter(ekhw) ".";position:absolute;right:6px;top:0;direction:ltr;font-weight:700;color:var(--cyan,#12C8DC)}';
   (document.head || document.documentElement).appendChild(st);
   var timer = null;
   function place() {
