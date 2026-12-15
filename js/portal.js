@@ -47,7 +47,15 @@
     return;
   }
 
-  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); window.__sb = client;
+  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: window.localStorage }
+  }); window.__sb = client;
+  const authTabs = document.querySelector(".auth-tabs");
+  // Do not flash the login form while Supabase is restoring the saved session.
+  loginForm.hidden = true;
+  signupForm.hidden = true;
+  if (authTabs) authTabs.hidden = true;
+  say("جارٍ استعادة جلسة الدخول...");
   let profileGeneration = 0;
   let activeProfileUid = null;
   let signingOut = false;
@@ -4358,10 +4366,23 @@
 
   async function refreshSession() {
     const generation = profileGeneration;
-    const { data } = await client.auth.getSession();
-    if (signingOut || generation !== profileGeneration || !data.session) return;
-    if (isRecovery) return showRecovery();
-    await loadProfile(data.session.user);
+    try {
+      const { data, error } = await client.auth.getSession();
+      if (signingOut || generation !== profileGeneration) return;
+      if (error) throw error;
+      if (!data.session) {
+        if (authTabs) authTabs.hidden = false;
+        showTab("login");
+        return;
+      }
+      if (isRecovery) return showRecovery();
+      await loadProfile(data.session.user);
+    } catch (error) {
+      if (signingOut || generation !== profileGeneration) return;
+      if (authTabs) authTabs.hidden = false;
+      showTab("login");
+      say("تعذر استعادة جلسة الدخول الآن. جرّب تحديث الصفحة.", "error");
+    }
   }
 
   recoveryForm.addEventListener("submit", async function (event) {
