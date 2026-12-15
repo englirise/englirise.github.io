@@ -339,30 +339,34 @@ var CONFIG = {
     return anchor;
   }
 
+  /* الصفحات اللي مش الرئيسية (زي صفحة الدخول) مفيهاش #actions ولا #stats
+     ولا #note، فبنتخطاها بدل ما السكربت يقع على عنصر مش موجود. */
   var actions = document.getElementById("actions");
+  if (actions) {
+    [
+      [currentLang === "en" ? "Facebook" : "فيسبوك", CONFIG.facebook],
+      [currentLang === "en" ? "Instagram" : "إنستجرام", CONFIG.instagram],
+      [currentLang === "en" ? "YouTube" : "يوتيوب", CONFIG.youtube],
+      [currentLang === "en" ? "Telegram" : "تيليجرام", CONFIG.telegram],
+      [currentLang === "en" ? "WhatsApp" : "واتساب", CONFIG.whatsapp]
+    ].forEach(function (item) {
+      if (!item[1]) return;
+      var anchor = makeLink(item[0], item[1], "btn");
+      var span = document.createElement("span");
+      span.textContent = item[0];
+      anchor.appendChild(span);
+      actions.appendChild(anchor);
+    });
+  }
 
-  [
-    [currentLang === "en" ? "Facebook" : "فيسبوك", CONFIG.facebook],
-    [currentLang === "en" ? "Instagram" : "إنستجرام", CONFIG.instagram],
-    [currentLang === "en" ? "YouTube" : "يوتيوب", CONFIG.youtube],
-    [currentLang === "en" ? "Telegram" : "تيليجرام", CONFIG.telegram],
-    [currentLang === "en" ? "WhatsApp" : "واتساب", CONFIG.whatsapp]
-  ].forEach(function (item) {
-    if (!item[1]) return;
-    var anchor = makeLink(item[0], item[1], "btn");
-    var span = document.createElement("span");
-    span.textContent = item[0];
-    anchor.appendChild(span);
-    actions.appendChild(anchor);
-  });
-
-  if (CONFIG.whatsapp || CONFIG.telegram || CONFIG.youtube) {
-    document.getElementById("note").textContent =
+  var noteEl = document.getElementById("note");
+  if (noteEl && (CONFIG.whatsapp || CONFIG.telegram || CONFIG.youtube)) {
+    noteEl.textContent =
       "للاستفسار عن الكورسات وطريقة الاشتراك، اختار وسيلة التواصل المناسبة.";
   }
 
   var stats = document.getElementById("stats");
-  CONFIG.stats.forEach(function (item) {
+  if (stats) CONFIG.stats.forEach(function (item) {
     if (!Array.isArray(item) || item.length < 2) return;
     var wrapper = document.createElement("div");
     var value = document.createElement("b");
