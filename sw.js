@@ -135,8 +135,10 @@ self.addEventListener("notificationclick", function (event) {
 function fetchMedia(c, mkey, req) {
   return fetch(req.url, { method: "GET", mode: "cors", credentials: "omit", cache: "no-store" })
     .then(function (res) {
-      if (res && res.status === 200) storeMedia(c, mkey, res.clone());
-      return res;
+      if (!res || res.status !== 200) return res;
+      /* Saved before the answer goes back, so a second request for the same
+         file a moment later is already a cache hit. */
+      return storeMedia(c, mkey, res.clone()).then(function () { return res; });
     });
 }
 function storeMedia(c, mkey, res) {
