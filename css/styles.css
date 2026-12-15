@@ -1515,3 +1515,8 @@ section{padding:46px 0}
 
 /* 9) أهداف اللمس في قوائم الدروس */
 .cu-item,.cu-week{min-height:44px}
+
+/* 9) غلاف كارت الشهر: بانر قصير بدل صورة اللوجو الكبيرة المتكررة */
+.cu-mcover{aspect-ratio:auto!important;max-height:132px!important}
+.cu-mcover img{height:132px!important;object-fit:cover!important;object-position:center 42%!important}
+@media (max-width:520px){.cu-mcover img{height:112px!important}}
