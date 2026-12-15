@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050C14">
+<script>try{var _th=localStorage.getItem('theme');if(_th==='light'||_th==='dark')document.documentElement.setAttribute('data-theme',_th);}catch(e){}</script>
+<title>ملف الطالب | Englirise</title>
+<meta name="description" content="ملف الطالب في Englirise: نقاطك وترتيبك ودرجاتك وآخر الحصص وسجل النقاط.">
+<meta name="robots" content="noindex,follow">
+<link rel="preconnect" href="https://muylazfwejossqxfxgis.supabase.co" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap">
+<noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet"></noscript>
+<style>
+:root{
+  --bg:#050C14; --surface:#0C1826; --line:#1B2D42;
+  --text:#E8EEF5; --muted:#8FA3B8; --accent:#F2B84B;
+  --good:#3FCB8E; --bad:#F2637B;
+}
+:root[data-theme="light"]{
+  --bg:#F1F7FA; --surface:#FFFFFF; --line:#CFE0EA;
+  --text:#0B1A28; --muted:#496075; --accent:#0A93A6;
+  --good:#1E9E6A; --bad:#C23A52;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"IBM Plex Sans Arabic",Cairo,Tahoma,"Segoe UI",sans-serif;line-height:1.6}
+.pf-wrap{max-width:900px;margin:0 auto;padding:18px 16px 96px}
+.pf-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px}
+.pf-top a.back{color:var(--muted);text-decoration:none;font-size:.9rem;border:1px solid var(--line);border-radius:99px;padding:6px 14px}
+.pf-top a.back:hover{color:var(--text);border-color:var(--accent)}
+.pf-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin:0 0 14px}
+.pf-id{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.pf-av{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:1.25rem;
+  background:linear-gradient(160deg,rgba(242,184,75,.28),rgba(242,184,75,.06));border:1px solid var(--accent);color:var(--accent);flex:none}
+.pf-name{font-size:1.2rem;font-weight:700;margin:0}
+.pf-grade{display:inline-flex;align-items:center;gap:6px;margin-top:4px;font-size:.85rem;color:var(--muted);
+  border:1px solid var(--line);border-radius:99px;padding:3px 12px}
+.pf-hr{height:1px;background:var(--line);margin:14px 0 0}
+.pf-grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 14px}
+@media(max-width:520px){.pf-grid2{grid-template-columns:1fr}}
+.pf-stat{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px}
+.pf-stat h3{margin:0 0 8px;font-size:.9rem;font-weight:600;color:var(--muted);display:flex;align-items:center;gap:8px}
+.pf-big{font-size:2rem;font-weight:700;line-height:1.1}
+.pf-big span{font-size:.9rem;font-weight:500;color:var(--muted);margin-inline-start:6px}
+.pf-btn{display:inline-flex;align-items:center;justify-content:center;margin-top:12px;padding:7px 18px;border-radius:10px;
+  border:1px solid var(--accent);background:transparent;color:var(--accent);font:inherit;font-size:.88rem;font-weight:600;cursor:pointer;text-decoration:none}
+.pf-bar{position:relative;height:10px;border-radius:99px;background:var(--line);margin:14px 0 8px;overflow:hidden}
+.pf-bar i{position:absolute;inset-block:0;inset-inline-start:0;background:var(--accent);border-radius:99px;transition:width .5s ease}
+.pf-barlbl{display:flex;justify-content:space-between;font-size:.82rem;color:var(--muted)}
+.pf-note{margin:8px 0 0;font-size:.82rem;color:var(--muted)}
+h2.pf-h{font-size:1.05rem;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+h2.pf-h::before{content:"";width:4px;height:18px;border-radius:2px;background:var(--accent);display:inline-block}
+.pf-ex{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+.pf-chip{flex:1 1 120px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-align:center}
+.pf-chip b{display:block;font-size:1.35rem;line-height:1.2}
+.pf-chip span{font-size:.8rem;color:var(--muted)}
+.pf-chip.ok b{color:var(--good)}
+.pf-chip.no b{color:var(--bad)}
+.pf-chart{display:flex;align-items:flex-end;gap:8px;height:120px;padding:8px 2px 0;border-bottom:1px solid var(--line);overflow-x:auto}
+.pf-chart div{flex:1 1 0;min-width:16px;border-radius:6px 6px 0 0;background:linear-gradient(180deg,var(--accent),rgba(242,184,75,.35));position:relative}
+.pf-chart div.fail{background:linear-gradient(180deg,var(--bad),rgba(242,99,123,.35))}
+.pf-chart div i{position:absolute;top:-18px;inset-inline:0;text-align:center;font-size:.7rem;color:var(--muted);font-style:normal}
+.pf-rows{display:grid;gap:8px}
+.pf-row{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.pf-row .pf-rt{flex:1 1 auto;min-width:0}
+.pf-row .pf-rt b{display:block;font-size:.95rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pf-row .pf-rt span{font-size:.8rem;color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pf-lock{flex:none;font-size:.72rem;font-weight:600;color:var(--accent);border:1px solid var(--accent);border-radius:99px;padding:2px 10px}
+.pf-tbl{width:100%;border-collapse:collapse;font-size:.88rem}
+.pf-tbl th{text-align:start;font-weight:600;color:var(--muted);font-size:.8rem;padding:8px 6px;border-bottom:1px solid var(--line)}
+.pf-tbl td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.pf-tbl tr:last-child td{border-bottom:0}
+.pf-pts{color:var(--accent);font-weight:700;white-space:nowrap}
+.pf-empty{margin:0;color:var(--muted);font-size:.9rem;background:var(--bg);border:1px dashed var(--line);border-radius:12px;padding:14px}
+.pf-skel{height:14px;border-radius:6px;background:var(--line);opacity:.5;margin:8px 0}
+.pf-ach{margin-top:4px}
+.pf-ach a{display:inline-flex;align-items:center;gap:8px;color:var(--accent);text-decoration:none;font-size:.9rem;font-weight:600}
+@media(min-width:1200px){.pf-wrap{max-width:1040px}}
+</style>
+</head>
+<body>
+<main class="pf-wrap" id="pf">
+  <div class="pf-top">
+    <a class="back" href="course.html">رجوع لكورساتي</a>
+    <a class="back" href="course.html#tab-ach">إنجازاتي</a>
+  </div>
+
+  <section class="pf-card" id="pf-id" aria-busy="true">
+    <div class="pf-skel" style="width:40%"></div>
+    <div class="pf-skel" style="width:60%"></div>
+  </section>
+
+  <div class="pf-grid2">
+    <section class="pf-stat" id="pf-points" aria-busy="true"><h3>رصيد النقاط الحالي</h3><div class="pf-skel" style="width:50%"></div></section>
+    <section class="pf-stat" id="pf-rank" aria-busy="true"><h3>الترتيب على الصف</h3><div class="pf-skel" style="width:50%"></div></section>
+  </div>
+
+  <section class="pf-card" id="pf-rankbar" aria-busy="true"><div class="pf-skel" style="width:70%"></div></section>
+  <section class="pf-card" id="pf-exams" aria-busy="true"><h2 class="pf-h">الدرجات</h2><div class="pf-skel" style="width:60%"></div></section>
+  <section class="pf-card" id="pf-lessons" aria-busy="true"><h2 class="pf-h">آخر الحصص</h2><div class="pf-skel" style="width:60%"></div></section>
+  <section class="pf-card" id="pf-ledger" aria-busy="true"><h2 class="pf-h">النقاط</h2><div class="pf-skel" style="width:60%"></div></section>
+</main>
+<script src="vendor/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
+<script src="js/student-profile.js" defer></script>
+<script src="js/bottom-nav.js" defer></script>
+</body>
+</html>
