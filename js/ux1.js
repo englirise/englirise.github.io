@@ -11,7 +11,9 @@
     bar.id = "update-bar";
     bar.setAttribute("role", "status");
     bar.dir = en() ? "ltr" : "rtl";
-    bar.style.cssText = "position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:99999;max-width:94vw;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;background:#0A1622;color:#F2F7FB;border:1px solid #12C8DC;border-radius:14px;padding:10px 14px;box-shadow:0 8px 30px rgba(0,0,0,.45);font:600 14px/1.5 Cairo,system-ui,sans-serif";
+    var hdr = document.querySelector("header");
+    var off = hdr ? Math.round(hdr.getBoundingClientRect().bottom) + 8 : 10;
+    bar.style.cssText = "position:fixed;top:" + off + "px;left:50%;transform:translateX(-50%);z-index:99999;max-width:94vw;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;background:#0A1622;color:#F2F7FB;border:1px solid #12C8DC;border-radius:14px;padding:10px 14px;box-shadow:0 8px 30px rgba(0,0,0,.45);font:600 14px/1.5 Cairo,system-ui,sans-serif";
     var msg = document.createElement("span");
     var inExam = !!document.querySelector(".exam-form");
     msg.textContent = en() ? "A new version is ready" + (inExam ? " (your exam answers are saved)" : "") : "فيه تحديث جديد للمنصة ✨" + (inExam ? " (إجاباتك محفوظة)" : "");
@@ -108,4 +110,13 @@
   s.defer = true;
   s.setAttribute("data-exam-marking", "1");
   document.head.appendChild(s);
+})();
+
+// Small site polish: the logout button is a secondary action, not a second primary CTA.
+(function () {
+  if (document.getElementById("ek-polish-style")) return;
+  var st = document.createElement("style");
+  st.id = "ek-polish-style";
+  st.textContent = "#signout-button{background:transparent!important;color:var(--muted)!important;border:1px solid var(--edge)!important;box-shadow:none!important;font-weight:600!important}#signout-button:hover{color:var(--ink)!important;border-color:var(--cyan)!important;background:transparent!important}";
+  document.head.appendChild(st);
 })();
