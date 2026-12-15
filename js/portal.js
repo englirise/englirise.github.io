@@ -2041,6 +2041,7 @@
       description: String(values.get("description") || "").trim(),
       published: false, position: Math.floor(Date.now() / 1000), opens_at: opensAt, closes_at: closesAt,
       duration_minutes: values.get("duration_minutes") ? Number(values.get("duration_minutes")) : null,
+      ...(values.get("plan_month") ? { plan_month: Number(values.get("plan_month")) } : {}),
       shuffle_questions: form.elements.shuffle_questions.checked, shuffle_options: form.elements.shuffle_options.checked
     }).select("id").single();
     submit.disabled = false;

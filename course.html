@@ -807,6 +807,8 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
               </div>
               <label for="exam-duration">مدة الامتحان بالدقائق <span>(اختياري — لو اتحددت، الامتحان بيتسلّم تلقائيًا لما الوقت يخلص)</span></label>
               <input id="exam-duration" name="duration_minutes" type="number" min="1" max="600" step="1" placeholder="مثال: 30">
+              <label for="exam-plan-month">الشهر <span>(اختياري — سيبها تلقائي والنظام بيحددها من الدرس)</span></label>
+              <select id="exam-plan-month" name="plan_month"><option value="">تلقائي (من الدرس أو الوحدة)</option><option value="1">الشهر الأول (وحدتين 1 و2)</option><option value="2">الشهر الثاني (وحدتين 3 و4)</option><option value="3">الشهر الثالث (وحدتين 5 و6)</option></select>
               <p class="exam-muted exam-draft-note">سيُنشأ الامتحان كمسودة. انشره بعد إضافة الأسئلة ومفاتيح الإجابة.</p>
               <button class="btn" type="submit"><span>إنشاء مسودة</span></button>
             </form>
@@ -1116,6 +1118,7 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
 <script>window.ENG_GRADE_BUNDLE=true;</script>
 <script src="js/grade-bundle.js" defer></script>
 <script src="js/monthly-access.js" defer></script>
+<script src="js/exam-month-cards.js" defer></script>
 <script src="js/admin-polish.js" defer></script>
 <script src="js/curriculum-map.js" defer></script>
 <script src="js/personal-best.js" defer></script>
