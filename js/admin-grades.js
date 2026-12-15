@@ -7,7 +7,7 @@
   "use strict";
   var GRADES = [["grade10", "أولى ثانوي"], ["grade11", "تانية ثانوي"], ["grade12", "تالتة ثانوي"]];
   var NAMES = GRADES.map(function (g) { return g[1]; });
-  var TABS = [["content", "📚 المحتوى"], ["exams", "📝 الامتحانات"], ["asg", "📋 الواجبات والحصص"], ["students", "👥 الطلاب"], ["access", "🧑‍🏫 المساعدون"]];
+  var TABS = [["content", "📚 المحتوى"], ["exams", "📝 الامتحانات"], ["asg", "📋 الواجبات والحصص"], ["students", "👥 الطلاب"], ["billing", "💳 الاشتراك الشهري"], ["access", "🧑‍🏫 المساعدون"]];
   var STATIC = {
     "course-form": "content", "lesson-form": "content",
     "weekly-plan-form": "content", "weekly-admin-list": "content", "adm-list": "content"
