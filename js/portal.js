@@ -4190,7 +4190,7 @@
     const generation = ++profileGeneration;
     activeProfileUid = user.id;
     const isStale = function () { return !isCurrentProfile(generation, user.id); };
-    const adminPromise = withTimeout(isAdminAccount(user), "انتهت مهلة تحميل صلاحيات الحساب.", 12000);
+    const adminPromise = withTimeout(isAdminAccount(user), "انتهت مهلة تحميل صلاحيات الحساب.", 12000).catch(function () { return false; });
     let profileResult = await withTimeout(
       client.from("profiles").select("full_name, grade, approved").eq("id", user.id).single(),
       "انتهت مهلة تحميل الملف الشخصي.", 12000
