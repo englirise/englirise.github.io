@@ -354,3 +354,16 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
   else boot();
 })();
+
+/* تاب «الترتيب»: منصة تتويج لأول 3 فوق القايمة (js/rank-podium.js).
+   بيتحمّل في course.html بس، وبيرجع يسيب التاب زي ما هو لو حصل أي خطأ. */
+(function () {
+  if (!/course\.html$/.test(location.pathname)) return;
+  if (window.__rankPodium || document.getElementById('rank-podium-js')) return;
+  var s = document.createElement('script');
+  s.id = 'rank-podium-js';
+  s.src = 'js/rank-podium.js';
+  s.defer = true;
+  s.onerror = function () { /* الصفحة بتشتغل عادي من غير المنصة */ };
+  document.head.appendChild(s);
+})();
