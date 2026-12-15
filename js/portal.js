@@ -4383,6 +4383,20 @@
     say("اكتب كلمة المرور الجديدة.");
   }
 
+  /* امسح جلسة المتصفح بنفسنا: signOut ممكن يعلّق على قفل المتصفح، وساعتها
+     الجلسة القديمة تفضل في الستور وتعارض أي دخول جديد بحساب تاني. */
+  function clearStoredSession() {
+    try {
+      const store = window.localStorage;
+      const dead = [];
+      for (let i = 0; i < store.length; i++) {
+        const k = store.key(i);
+        if (k && k.indexOf("sb-") === 0 && k.indexOf("-auth-token") > -1) dead.push(k);
+      }
+      dead.forEach(function (k) { store.removeItem(k); });
+    } catch (e) {}
+  }
+
   /* ارسم الداشبورد من الجلسة المتخزنة على طول، قبل أي نداء شبكة. */
   function paintStoredSession(user) {
     if (!user) return;
@@ -4491,6 +4505,9 @@
     const slowNotice = setTimeout(function () {
       say("السيرفر بطيء دلوقتي… لسه بنحاول، استنى شوية.", "");
     }, 10000);
+    /* A stale session from another account makes the new sign-in fight it. */
+    const staleSession = window.engStoredSession ? window.engStoredSession() : null;
+    if (staleSession && staleSession.user && String(staleSession.user.email || "") !== id.email) clearStoredSession();
     function temporary(e) {
       if (!e) return false;
       const m = String(e.message || "") + " " + String(e.status || "");
@@ -4587,8 +4604,11 @@
     say("جارٍ تسجيل الخروج...");
     try {
       // Local scope clears this browser session immediately without signing out
-      // the same account on the user's other devices.
-      const { error } = await client.auth.signOut({ scope: "local" });
+      // the same account on the user's other devices. It can still hang on a
+      // wedged auth lock, and a sign-out that never finishes leaves the old
+      // session in storage, so the next sign-in fights it. Cap it, and clear the
+      // stored session ourselves either way.
+      const { error } = await withTimeout(client.auth.signOut({ scope: "local" }), "signout_timeout", 5000);
       if (error) {
         say("تم الخروج من هذا الجهاز، لكن تعذر تأكيد إلغاء الجلسة على الخادم. جرّب تسجيل الخروج مرة أخرى عند توفر الاتصال.", "error");
       } else {
@@ -4597,6 +4617,7 @@
     } catch (error) {
       say("تم الخروج من هذا الجهاز، لكن تعذر تأكيد إلغاء الجلسة على الخادم. جرّب تسجيل الخروج مرة أخرى عند توفر الاتصال.", "error");
     } finally {
+      clearStoredSession();
       signingOut = false;
       signoutButton.disabled = false;
     }
