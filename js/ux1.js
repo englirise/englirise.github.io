@@ -318,6 +318,6 @@
   if (document.getElementById('ek-cu-style')) return;
   var st = document.createElement('style');
   st.id = 'ek-cu-style';
-  st.textContent = '@media (min-width:1200px){#app .pane-dyn>.cu-wrap{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))!important}#app .pane-dyn>.cu-wrap>.cu-sum{grid-column:1/-1}}';
+  st.textContent = '@media (min-width:1200px){#app .pane-dyn>.cu-wrap>.cu-wrap{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))!important}#app .pane-dyn>.cu-wrap>.cu-wrap>.cu-sum{grid-column:1/-1}}';
   (document.head || document.documentElement).appendChild(st);
 })();
