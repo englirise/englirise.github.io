@@ -114,6 +114,12 @@
   var origFetch = window.fetch ? window.fetch.bind(window) : null;
   if (!origFetch || typeof Response !== "function") return;
 
+  var IDENTITY_RPC = /\/rest\/v1\/rpc\/(am_i_admin|my_bonus|current_story|my_permissions|weekly_challenge_board)\b/;
+  var IDENTITY_TTL = 300000; // identity answers stay shared for the whole session window
+  function identityEmpty() {
+    return rebuild({ body: "[]", status: 200, statusText: "OK",
+                     headers: new Headers({ "Content-Type": "application/json" }) });
+  }
   var TTL = 30000;          // a read stays shared for 30s
   var AUTH_TTL = 10000;     // the signed-in identity stays shared for 10s
   var MAX = 400;            // hard cap on cached reads
@@ -124,7 +130,7 @@
      queue, and a read that never answers is abandoned and retried once instead
      of leaving a card spinning forever. */
   var MAX_CONCURRENT = 8;
-  var READ_TIMEOUT = 20000;
+  var READ_TIMEOUT = 8000;
   var active = 0;
   var waiting = [];
 
@@ -277,6 +283,28 @@
       return ap.then(function (r) { return r.clone(); });
     }
 
+    /* Identity reads (am_i_admin, my_bonus, current_story, my_permissions,
+       weekly_challenge_board) are POST rpcs, so they never hit the GET cache.
+       The dashboard shows them being called hundreds of times an hour, and each
+       one is a database query on a box that is already out of memory. Two rules:
+       never send one without a session (that was the 401 storm), and share the
+       answer for the whole session. */
+    if (methodOf(init) !== "GET" && IDENTITY_RPC.test(url)) {
+      var hasSession = !!window.engStoredSession();
+      if (!hasSession && window.__engReady) return Promise.resolve(identityEmpty());
+      var ikey = normalize(url) + "|" + authOf(init);
+      var inow = Date.now();
+      var ihit = cache.get(ikey);
+      if (ihit && inow - ihit.t < IDENTITY_TTL) return ihit.p.then(function (r) { return r.clone(); });
+      var ip = waitForSession().then(function () {
+        if (!window.engStoredSession() && window.__engReady) return identityEmpty();
+        return queuedRead(function () { return origFetch(input, init); }, null).then(snapshot).then(rebuild);
+      });
+      cache.set(ikey, { t: inow, p: ip });
+      ip.catch(function () { cache.delete(ikey); });
+      return ip.then(function (r) { return r.clone(); });
+    }
+
     if (methodOf(init) !== "GET") {
       /* During a boot this page makes ~20 read-only rpc calls (my_permissions,
          current_story, my_bonus, weekly_challenge_board...). Each POST used to
@@ -292,7 +320,8 @@
     var key = normalize(url) + "|" + auth;
     var now = Date.now();
     var hit = cache.get(key);
-    if (hit && now - hit.t < TTL) return hit.p.then(function (r) { return r.clone(); });
+    var ttl = /\/rest\/v1\/(profiles|admins)\b/.test(url) ? IDENTITY_TTL : TTL;
+    if (hit && now - hit.t < ttl) return hit.p.then(function (r) { return r.clone(); });
 
     var started = auth ? waitForSession() : Promise.resolve();
     var p = started.then(function () {

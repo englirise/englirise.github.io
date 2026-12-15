@@ -1,8 +1,20 @@
-// Englirise service worker - v382
+// Englirise service worker - v383
 // The app shell is same-origin static files only. Anything on another origin (Supabase REST,
 // auth and storage, YouTube, Google Fonts) is never touched here, so js/net-cache.js keeps
 // owning duplicate reads and the signed-in session gate exactly as before.
-var CACHE = "englirise-v382";
+var CACHE = "englirise-v383";
+/* Public lesson media (audio, PDF, images) lives on Supabase storage and is by
+   far the biggest download on the site: every re-listen pulled the whole mp3
+   again, and egress was at 85% of the free allowance. A copy on the device
+   costs nothing and never touches the database. */
+var MEDIA = "englirise-media-v1";
+var MEDIA_MAX = 40;
+function trimMedia(c) {
+  return c.keys().then(function (keys) {
+    if (keys.length <= MEDIA_MAX) return;
+    return Promise.all(keys.slice(0, keys.length - MEDIA_MAX).map(function (k) { return c.delete(k); }));
+  });
+}
 var SHELL = [
   "./", "./index.html", "./course.html", "./stats.html", "./free.html", "./js/free-lessons.js",
   "./css/styles.css", "./js/config-i18n.js", "./js/net-cache.js", "./js/permissions.js", "./js/portal.js",
@@ -96,7 +108,28 @@ self.addEventListener("fetch", function (e) {
   var req = e.request;
   if (req.method !== "GET") return;
   var url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
+  if (url.origin !== self.location.origin) {
+    /* Only public lesson media, only whole files (no range requests). */
+    if (!/\/storage\/v1\/object\/public\//.test(url.pathname)) return;
+    if (req.headers.get("range")) return;
+    e.respondWith(caches.open(MEDIA).then(function (c) {
+      return c.match(req).then(function (hit) {
+        var net = fetch(req).then(function (res) {
+          if (res && res.status === 200) {
+            var len = Number(res.headers.get("content-length") || 0);
+            if (!len || len < 8 * 1024 * 1024) {
+              var copy = res.clone();
+              c.put(req, copy).then(function () { return trimMedia(c); }).catch(function () {});
+            }
+          }
+          return res;
+        }).catch(function () { return hit; });
+        if (hit) { e.waitUntil(net.catch(function () {})); return hit; }
+        return net;
+      });
+    }));
+    return;
+  }
   if (/\/sw\.js$/.test(url.pathname)) return;
   // Cache only the static app shell. API or user-specific responses are never stored.
   if (!/(?:^|\/)(?:[^/]+\.(?:html|css|js|json|png|webp|svg|webmanifest)|)$/.test(url.pathname)) return;

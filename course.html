@@ -5327,7 +5327,7 @@ function clearSlowBootNote(){ const n = document.getElementById('slow-boot-note'
   let boot = null;
   /* سقف للانتظار: السيرفر لو اتأخر أكتر من كده الصفحة مابتقفش عليه. بنفتحها
      بآخر بيانات محفوظة وبنكمل نجيب الحقيقي في الخلفية. */
-  const BOOT_CEILING_MS = 8000;
+  const BOOT_CEILING_MS = 5000;
   try {
     /* الصلاحيات مش مستنية البروفايل: بنطلبها في نفس اللحظة. load() بتخزّن
        نتيجتها، فالنداء اللي تحت (await window.EnglirisePerm.load) بيلاقيها
