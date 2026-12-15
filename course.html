@@ -3294,7 +3294,7 @@ function dockTools(){
     showTool(sel ? sel.dataset.tool : box.children[0].id);
   }
 }
-setInterval(dockTools, 1200);
+if (window.engOnChange) window.engOnChange(dockTools); else dockTools();
 
 /* فيه بلوكات بتكتب «جارٍ التحميل...» وبتمسحها لما البيانات توصل. لو البيانات
    مجتش خالص (خطأ شبكة، صف مش معروف، جدول فاضي) السطر بيفضل يدور للأبد.
@@ -3515,7 +3515,7 @@ function routeWidgets(){
   });
   TABS.forEach(t => { const p = PANES[t[0]]; p.note.hidden = [...p.sec.children].some(e => e !== p.note && !e.hidden && e.offsetHeight > 0); });
 }
-setInterval(routeWidgets, 1000);
+if (window.engOnChange) window.engOnChange(routeWidgets); else routeWidgets();
 let profile = null;
 let isAdmin = false;
 let lsGuest = false;

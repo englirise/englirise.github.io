@@ -309,8 +309,8 @@
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", function () { setInterval(function () { tickStudent(); tickAdmin(); }, 1500); });
+    document.addEventListener("DOMContentLoaded", function () { if (window.engOnChange) window.engOnChange(function () { tickStudent(); tickAdmin(); }); else { tickStudent(); tickAdmin(); } });
   } else {
-    setInterval(function () { tickStudent(); tickAdmin(); }, 1500);
+    if (window.engOnChange) window.engOnChange(function () { tickStudent(); tickAdmin(); }); else { tickStudent(); tickAdmin(); }
   }
 })();

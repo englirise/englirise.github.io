@@ -145,7 +145,7 @@
   function start() {
     hook();
     window.addEventListener("hashchange", function () { window.__lpdfTries = {}; gradeCard = null; setTimeout(sync, 150); });
-    setInterval(function () { hook(); sync(); }, 1500);
+    if (window.engOnChange) window.engOnChange(function () { hook(); sync(); }); else { hook(); sync(); }
     setTimeout(sync, 400);
   }
 

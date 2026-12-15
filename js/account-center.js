@@ -326,7 +326,7 @@
 
   // The course page builds its tabs after login; move the card into "المزيد" when
   // that pane appears, and keep it there across repaints.
-  setInterval(relocate, 1200);
+  if (window.engOnChange) window.engOnChange(relocate); else relocate();
 
   window.EngliriseAccount = { showForgot: showForgot, hideForgot: hideForgot, resetEnabled: RESET_ENABLED };
 

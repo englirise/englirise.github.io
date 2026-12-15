@@ -182,7 +182,7 @@
     buildPill();
     hook();
     guardYT();
-    setInterval(guardYT, 1500);
+    if (window.engOnChange) window.engOnChange(guardYT); else guardYT();
     // If the lesson was already drawn before this file loaded, draw it once more
     // so the facade applies. Only happens when the mode is on.
     if (on) {

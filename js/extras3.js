@@ -26,7 +26,7 @@ function start(){
   anchor.parentNode.insertBefore(box,anchor);studentUI(box,u);
  });
 }
-setInterval(start,2500);
+if (window.engOnChange) window.engOnChange(start); else start();
 function studentUI(box,user){
  try{db.rpc("publish_due");}catch(e){}
  // 8) profile
@@ -60,7 +60,7 @@ function studentUI(box,user){
   Promise.all([db.from("lessons").select("title").gt("created_at",since).limit(3),db.from("assignments").select("title").gt("created_at",since).limit(3)]).then(function(a){
    (a[0].data||[]).forEach(function(x){notify("درس جديد",x.title);});(a[1].data||[]).forEach(function(x){notify("واجب جديد",x.title);});
    pref.last_seen=now;db.from("notify_prefs").update({last_seen:now}).eq("user_id",user.id).then(function(){});});}
- setInterval(poll,60000);setTimeout(poll,4000);
+ if(window.engOnChange)window.engOnChange(poll,{debounce:1500});else poll();setTimeout(poll,4000);
  // 5) weekly challenge
  var wc=card("🏁 تحدي الأسبوع (طلاب صفك)");box.appendChild(wc);var wl=h("div");wc.appendChild(h("p",{text:"10 نقاط للدرس، 20 للامتحان، 5 للتحدي اليومي الصح. بيتصفّر كل أسبوع. الاسم الأول بس، وممكن تخفي اسمك من لوحة الأوائل."}));wc.appendChild(wl);
  db.rpc("weekly_challenge_board").then(function(r){if(r.error){wl.textContent=r.error.message;return;}var d=r.data||[];if(!d.length){wl.textContent="لسه محدش بدأ الأسبوع ده. كن الأول!";return;}d.forEach(function(x){var p=h("p",{text:x.rnk+". "+x.first_name+" — "+x.points+" نقطة"+(x.is_me?" (إنت)":"")});if(x.is_me)p.style.fontWeight="bold";wl.appendChild(p);});});

@@ -163,5 +163,5 @@
   } catch (e) {}
   place();
   setTimeout(place, 600);
-  setInterval(place, 2500);
+  if (window.engOnChange) window.engOnChange(place); else place();
 })();

@@ -211,7 +211,7 @@
           load();
         };
         try { new MutationObserver(kick).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
-        setInterval(kick, 4000);
+        if (window.engOnChange) window.engOnChange(kick); else kick();
       }
       return;
     }

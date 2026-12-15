@@ -212,10 +212,13 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
   else start();
   // The header can be re-rendered by the page; keep the bell in place.
-  setInterval(function () {
+  /* Was setInterval(..., 2500): it exists only to notice the header being
+     re-rendered. A DOM change is the event; watch for that instead. */
+  var putBellBack = function () {
     if (bell && !document.body.contains(bell)) {
       var tb = document.getElementById("tb");
       if (tb && tb.parentNode) { tb.parentNode.insertBefore(bell, tb); bell.style.position = "relative"; }
     }
-  }, 2500);
+  };
+  if (window.engOnChange) window.engOnChange(putBellBack); else putBellBack();
 })();

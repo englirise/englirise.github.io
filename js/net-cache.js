@@ -389,6 +389,31 @@
     }
   }
 
+  /* One place for "run this when the page changes", instead of a timer that runs
+     for ever. Debounced, and it also runs once now and once when the tab comes
+     back. Returns a stop() function so a caller that is finished can disconnect. */
+  window.engOnChange = function (fn, opts) {
+    opts = opts || {};
+    var gap = opts.debounce || 300;
+    var t = null, stopped = false;
+    function run() {
+      if (stopped) return;
+      if (t) clearTimeout(t);
+      t = setTimeout(function () { t = null; if (!stopped) fn(); }, gap);
+    }
+    var mo = null;
+    if (window.MutationObserver) {
+      mo = new MutationObserver(run);
+      try {
+        mo.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden", "class", "style"] });
+      } catch (e) {}
+    }
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) run(); });
+    window.addEventListener("load", run);
+    run();
+    return function stop() { stopped = true; if (t) clearTimeout(t); if (mo) mo.disconnect(); };
+  };
+
   window.fetch = function (input, init) {
     var url = typeof input === "string" ? input : (input && input.url) || "";
     var isRest = url.indexOf("/rest/v1/") !== -1;

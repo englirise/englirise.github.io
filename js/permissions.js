@@ -288,11 +288,10 @@
     });
     observer.observe(panel, { childList: true, subtree: true });
     /* the panel is built while hidden, so re-check while it is open */
-    if (typeof setInterval === "function") {
-      setInterval(function () {
-        if (state.role !== "admin" && state.ready && !panel.hidden) apply();
-      }, 1500);
-    }
+    /* The observer above only sees the panel; this also covers the panel being
+       opened, which is a click, and the tab coming back. No timer. */
+    var recheck = function () { if (state.role !== "admin" && state.ready && !panel.hidden) apply(); };
+    if (window.engOnChange) window.engOnChange(recheck); else recheck();
   }
 
   /* ---- load ------------------------------------------------------------- */

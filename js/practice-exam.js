@@ -280,5 +280,5 @@
   try { new MutationObserver(function () { place(); }).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
   place();
   setTimeout(place, 700);
-  setInterval(place, 2500);
+  if (window.engOnChange) window.engOnChange(place); else place();
 })();
