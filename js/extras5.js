@@ -68,7 +68,15 @@ function start(){
   anchor.parentNode.insertBefore(box,anchor);studentUI(box,u);
  });
 }
-setInterval(start,2500);
+/* كان بيشتغل كل ٢.٥ ثانية للأبد: كل تِك بيسأل الجلسة ويعيد بناء الكروت لو
+   اختفت، فمع أي إعادة رسم للصفحة بيدخل في حلقة بناء/قراءة. بقى بيحترم إن التاب
+   مخفي، وبيفصل بعد أول ٤٠ تِك، والفاصل ٨ ثواني. */
+var __stTicks = 0;
+var __stIv = setInterval(function () {
+  if (document.hidden) return;
+  start();
+  if (++__stTicks > 40) clearInterval(__stIv);
+}, 8000);
 function studentUI(box,user){
  var uid=user.id,grade=null,name="";
  var C={};

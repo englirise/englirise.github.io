@@ -27,7 +27,15 @@ function start(){
   box=h("div");box.id="extras6-box";box.setAttribute("data-mode",mode);ap.appendChild(box);adminUI(box);
  });
 }
-setInterval(start,2500);
+/* كان بيشتغل كل ٢.٥ ثانية للأبد: كل تِك بيسأل الجلسة ويعيد بناء الكروت لو
+   اختفت، فمع أي إعادة رسم للصفحة بيدخل في حلقة بناء/قراءة. بقى بيحترم إن التاب
+   مخفي، وبيفصل بعد أول ٤٠ تِك، والفاصل ٨ ثواني. */
+var __stTicks = 0;
+var __stIv = setInterval(function () {
+  if (document.hidden) return;
+  start();
+  if (++__stTicks > 40) clearInterval(__stIv);
+}, 8000);
 function adminUI(box){
  var names={};db.from("profiles").select("id,full_name").limit(2000).then(function(r){(r.data||[]).forEach(function(p){names[p.id]=p.full_name||"";});});
  // 2) past papers entry
