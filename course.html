@@ -1392,9 +1392,13 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
       var d = client();
       if (!d || url.indexOf("storage:") !== 0) { if (/^https?:/i.test(url)) window.open(url, "_blank", "noopener"); return; }
       var w = window.open("", "_blank");
-      d.storage.from("lesson-files").createSignedUrl(url.replace("storage:lesson-files/", ""), 300).then(function (r) {
-        if (r.error || !r.data) { if (w) w.close(); alert("الملف مش متاح دلوقتي، جرّب بعد شوية."); return; }
-        if (w) w.location = r.data.signedUrl; else location.href = r.data.signedUrl;
+      var fpath = url.replace("storage:lesson-files/", "");
+      var ask = window.engSignedUrl
+        ? window.engSignedUrl(d, "lesson-files", fpath, 300)
+        : d.storage.from("lesson-files").createSignedUrl(fpath, 300).then(function (r) { return r && r.data ? r.data.signedUrl : null; }, function () { return null; });
+      ask.then(function (surl) {
+        if (!surl) { if (w) w.close(); alert("الملف مش متاح دلوقتي، جرّب بعد شوية."); return; }
+        if (w) w.location = surl; else location.href = surl;
       });
     }
 
