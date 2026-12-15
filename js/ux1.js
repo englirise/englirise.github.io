@@ -367,3 +367,16 @@
   s.onerror = function () { /* الصفحة بتشتغل عادي من غير المنصة */ };
   document.head.appendChild(s);
 })();
+
+/* تاب «كورساتي»: كروت الكورسات (js/courses-cards.js) — غلاف مولّد، عدد الدروس،
+   نسبة التقدم، وبحث بيفلتر الكروت. بيحمّل نفسه في course.html بس. */
+(function () {
+  if (!/course\.html$/.test(location.pathname)) return;
+  if (window.__engCourseCards || document.getElementById('courses-cards-js')) return;
+  var s = document.createElement('script');
+  s.id = 'courses-cards-js';
+  s.src = 'js/courses-cards.js';
+  s.defer = true;
+  s.onerror = function () { /* القايمة القديمة بتشتغل عادي */ };
+  document.head.appendChild(s);
+})();
