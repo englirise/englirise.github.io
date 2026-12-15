@@ -62,8 +62,13 @@ function start(){
   var cur=box?box.getAttribute("data-mode"):"none";
   if(mode==="student")mode="student-"+lang();
   if(mode===cur)return;
+  /* الكروت ممكن تتشال من الصندوق وتتحرك في مكان تاني في الصفحة. لو لسه موجودة
+     في الصفحة، مش بنعيد بناءها ولا بنعيد قراءة الداتا. */
+  var built=document.getElementById("x5-cal");
+  if(built && built.isConnected && window.__x5builtFor===mode){ return; }
   if(box)box.remove();
   if(mode.indexOf("student")!==0)return;
+  window.__x5builtFor=mode;
   box=h("div");box.id="extras5-box";box.setAttribute("data-mode",mode);
   anchor.parentNode.insertBefore(box,anchor);studentUI(box,u);
  });
@@ -166,9 +171,19 @@ function studentUI(box,user){
  /* كان بيقرأ غرفة المذاكرة كل ٤٥ ثانية للأبد. الغرفة بتتحدّث بزرار «تحديث» وبعد الإرسال، ولما الطالب يرجع للتاب. */
  document.addEventListener("visibilitychange",function(){if(!document.hidden)loadR();});
  // 9) calendar
- var cc=card("📅 تقويمي");box.appendChild(cc);var cl=h("div");cc.appendChild(cl);var ev=[];
+ var cc=card("📅 تقويمي");cc.id="x5-cal";box.appendChild(cc);var cl=h("div");cc.appendChild(cl);var ev=[];
  var now=new Date(),lim=new Date(now.getTime()+45*864e5);
- Promise.all([db.from("weekly_lesson_plan").select("lesson_id,week_start").gte("week_start",new Date(now.getTime()-7*864e5).toISOString().slice(0,10)).order("week_start").limit(60),db.from("exams").select("title,opens_at,closes_at,published").eq("published",true).limit(60),db.from("live_sessions").select("title,starts_at").eq("published",true).gte("starts_at",now.toISOString()).limit(30),db.from("assignments").select("title,due_at").eq("published",true).gte("due_at",now.toISOString()).limit(30)]).then(function(a){
+ /* الأربع قراءات دي كانت بتتعمل من جديد مع كل إعادة بناء للكارت. بقى ليها كاش
+    خمس دقايق على مستوى الصفحة، فبتتعمل مرة واحدة في الجلسة تقريبًا. */
+ function x5CalData(){
+  var c=window.__x5cal;
+  if(c && Date.now()-c.t<300000) return Promise.resolve(c.data);
+  return Promise.all([db.from("weekly_lesson_plan").select("lesson_id,week_start").gte("week_start",new Date(now.getTime()-7*864e5).toISOString().slice(0,10)).order("week_start").limit(60),db.from("exams").select("title,opens_at,closes_at,published").eq("published",true).limit(60),db.from("live_sessions").select("title,starts_at").eq("published",true).gte("starts_at",now.toISOString()).limit(30),db.from("assignments").select("title,due_at").eq("published",true).gte("due_at",now.toISOString()).limit(30)]).then(function(a){
+   window.__x5cal={t:Date.now(), data:a};
+   return a;
+  });
+ }
+ x5CalData().then(function(a){
   var lt={};C.lessons.forEach(function(l){lt[l.id]=l.title;});
   (a[0].data||[]).forEach(function(x){ev.push({d:new Date(x.week_start+"T00:00:00"),allDay:true,tx:t("درس في الخطة: ")+(lt[x.lesson_id]||"")});});
   (a[1].data||[]).forEach(function(x){if(x.opens_at)ev.push({d:new Date(x.opens_at),tx:t("امتحان يفتح: ")+x.title});if(x.closes_at)ev.push({d:new Date(x.closes_at),tx:t("امتحان يقفل: ")+x.title});});
