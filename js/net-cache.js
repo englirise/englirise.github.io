@@ -211,7 +211,7 @@
      Supabase entirely while a fresh tab is fine. So reads go through a small
      queue, and a read that never answers is abandoned and retried once instead
      of leaving a card spinning forever. */
-  var MAX_CONCURRENT = 24;
+  var MAX_CONCURRENT = 12;
   var READ_TIMEOUT = 5000;
   var active = 0;
   var waiting = [];
