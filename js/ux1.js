@@ -15,7 +15,7 @@
     var off = hdr ? Math.round(hdr.getBoundingClientRect().bottom) + 8 : 10;
     bar.style.cssText = "position:fixed;top:" + off + "px;left:50%;transform:translateX(-50%);z-index:99999;max-width:94vw;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;background:#0A1622;color:#F2F7FB;border:1px solid #12C8DC;border-radius:14px;padding:10px 14px;box-shadow:0 8px 30px rgba(0,0,0,.45);font:600 14px/1.5 Cairo,system-ui,sans-serif";
     var msg = document.createElement("span");
-    var inExam = !!document.querySelector(".exam-form");
+    var inExam = Array.prototype.some.call(document.querySelectorAll(".exam-form"), function (f) { return f.offsetParent !== null; });
     msg.textContent = en() ? "A new version is ready" + (inExam ? " (your exam answers are saved)" : "") : "فيه تحديث جديد للمنصة ✨" + (inExam ? " (إجاباتك محفوظة)" : "");
     var go = document.createElement("button");
     go.type = "button";
@@ -119,4 +119,84 @@
   st.id = "ek-polish-style";
   st.textContent = "#signout-button{background:transparent!important;color:var(--muted)!important;border:1px solid var(--edge)!important;box-shadow:none!important;font-weight:600!important}#signout-button:hover{color:var(--ink)!important;border-color:var(--cyan)!important;background:transparent!important}";
   document.head.appendChild(st);
+})();
+
+// Rank pane: skeleton while loading, a real empty state, and a retry on failure.
+(function () {
+  var CSS = [
+    '.ek-rank-skel{display:flex;flex-direction:column;gap:10px;padding:6px 0 2px}',
+    '.ek-rank-skel i{display:block;height:56px;border-radius:14px;background:linear-gradient(90deg,rgba(155,176,194,.10) 0%,rgba(18,200,220,.18) 50%,rgba(155,176,194,.10) 100%);background-size:200% 100%;animation:ekSkel 1.3s ease-in-out infinite}',
+    '@keyframes ekSkel{0%{background-position:200% 0}100%{background-position:-200% 0}}',
+    '.ek-empty{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:32px 18px;margin:8px 0;border:1px dashed var(--edge,#16324A);border-radius:18px;background:rgba(155,176,194,.06)}',
+    '.ek-empty-ico{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:rgba(18,200,220,.14);color:var(--cyan,#12C8DC);font-size:24px;line-height:1}',
+    '.ek-empty b{font-size:17px;color:var(--ink,#F2F7FB)}',
+    '.ek-empty span{color:var(--muted,#9BB0C2);font-size:14px;line-height:1.75;max-width:36ch}',
+    '.ek-empty a,.ek-empty button{margin-top:6px;background:var(--cyan,#12C8DC);color:#04121C;border:0;text-decoration:none;font:800 14px Cairo,system-ui,sans-serif;padding:10px 20px;border-radius:12px;cursor:pointer}',
+    '@media (prefers-reduced-motion:reduce){.ek-rank-skel i{animation:none}}'
+  ].join('');
+  function ensureStyle() {
+    if (document.getElementById('ek-rank-style')) return;
+    var s = document.createElement('style'); s.id = 'ek-rank-style'; s.textContent = CSS;
+    (document.head || document.documentElement).appendChild(s);
+  }
+  function panel() { return document.getElementById('tab-rank'); }
+  function build(kind) {
+    if (kind === 'load') {
+      var sk = document.createElement('div'); sk.className = 'ek-rank-skel';
+      sk.setAttribute('aria-hidden', 'true');
+      for (var i = 0; i < 3; i++) sk.appendChild(document.createElement('i'));
+      return sk;
+    }
+    var box = document.createElement('div'); box.className = 'ek-empty';
+    var ico = document.createElement('div'); ico.className = 'ek-empty-ico';
+    ico.textContent = kind === 'empty' ? '\uD83C\uDFC6' : '\u26A0\uFE0F';
+    var t = document.createElement('b');
+    var d = document.createElement('span');
+    if (kind === 'empty') {
+      t.textContent = 'الترتيب لسه فاضي';
+      d.textContent = 'أول ما تخلص دروس وامتحانات هتظهر هنا نقاطك وترتيبك بين زمايلك.';
+    } else {
+      t.textContent = 'مش قادرين نحمّل الترتيب';
+      d.textContent = 'اتأكد إن النت شغال وجرّب تاني.';
+    }
+    box.append(ico, t, d);
+    if (kind === 'empty') {
+      var a = document.createElement('a'); a.href = '#tab-lessons'; a.textContent = 'ابدأ أول درس';
+      box.appendChild(a);
+    } else {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = 'جرّب تاني';
+      b.addEventListener('click', function () {
+        var link = document.querySelector('a[href="#tab-rank"]');
+        if (link) link.click(); else location.reload();
+      });
+      box.appendChild(b);
+    }
+    return box;
+  }
+  function scan() {
+    var p = panel(); if (!p) return;
+    var nodes = p.querySelectorAll('p.pane-empty');
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i], txt = (el.textContent || '').trim();
+      var kind = /جارٍ تحميل الترتيب/.test(txt) ? 'load'
+        : /لسه مفيش نتائج/.test(txt) ? 'empty'
+        : /تعذر تحميل الترتيب/.test(txt) ? 'error' : '';
+      if (!kind) continue;
+      el.replaceWith(build(kind));
+      return;
+    }
+  }
+  function start() {
+    ensureStyle();
+    var p = panel();
+    if (!p) {
+      var tries = 0;
+      var timer = setInterval(function () { if (panel() || ++tries > 40) { clearInterval(timer); if (panel()) start(); } }, 250);
+      return;
+    }
+    scan();
+    new MutationObserver(function () { scan(); }).observe(p, { childList: true, subtree: true });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
+  else start();
 })();
