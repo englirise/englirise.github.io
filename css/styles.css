@@ -1456,3 +1456,56 @@ footer{padding:24px 0;border-top:1px solid var(--edge);color:var(--muted);font-s
 .eg-account-export{margin-top:12px;width:100%;padding:10px 14px;border:1px solid var(--cyan);border-radius:10px;background:transparent;color:var(--cyan);font:inherit;font-weight:700;cursor:pointer}
 .eg-account-export:disabled{opacity:.45;cursor:not-allowed}
 @media(min-width:600px){.eg-account-stats{grid-template-columns:repeat(5,minmax(0,1fr))}}
+
+/* ===== 2026-12-15 polish: طبقات عايمة، إيقاع المسافات، كروت، حالات تحميل وفاضي =====
+   إضافات فقط — مش بتغيّر أي سلوك ولا أي بيانات. */
+
+/* 1) العناصر العايمة ميقعدش فوق المحتوى */
+@media (min-width:900px){
+  #pwa-tip{display:none!important}
+  #ds-toggle{bottom:auto!important;top:88px;inset-inline-start:14px;inset-inline-end:auto}
+  body.ek-has-tabs #wa-float{bottom:calc(var(--ek-tab-pad,76px) + 18px)!important}
+}
+body.ek-has-tabs footer{padding-bottom:calc(var(--ek-tab-pad,76px) + 34px)!important}
+body.ek-has-tabs .contact{padding-bottom:calc(var(--ek-tab-pad,76px) + 24px)}
+
+/* 2) عرض محتوى واحد في كل الصفحات */
+.wrap{max-width:1040px}
+#app{width:100%;max-width:1040px;margin-inline:auto;padding-inline:16px}
+
+/* 3) كروت الوحدات: شبكة متجاوبة بدل عمود واحد ضيق */
+.cu-wrap{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px;align-items:start;width:100%;max-width:none}
+@media (max-width:760px){.cu-wrap{grid-template-columns:1fr}}
+.cu-wrap>*{transition:border-color .18s ease,transform .18s ease,box-shadow .18s ease}
+.cu-wrap>*:hover{border-color:var(--cyan,#12C8DC);box-shadow:0 10px 26px rgba(0,0,0,.2)}
+
+/* 4) شريط أرقام الكورس: يلف بدل ما يتزنق */
+.cu-sum{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.cu-sum-nums{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 18px}
+
+/* 5) صفوف الكورسات تبقى كروت واضحة */
+#app .course-list .row{min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px}
+#app .course-list .row .t{font-weight:700;font-size:1.02rem}
+#app .course-list .row::after{content:"←";color:var(--muted,#9BB0C2);font-size:18px;line-height:1;flex:0 0 auto;transition:transform .18s ease,color .18s ease}
+#app .course-list .row:hover::after{color:var(--cyan,#12C8DC);transform:translateX(-3px)}
+
+/* 6) حالة التحميل: هيكل بيفضل يلمع بدل ما الصفحة تبان فاضية */
+.skel-row{position:relative;overflow:hidden;min-height:68px;display:flex;align-items:center}
+.skel-bar{display:block;height:14px;width:60%;border-radius:9px;
+  background:linear-gradient(90deg,rgba(155,176,194,.10),rgba(155,176,194,.26),rgba(155,176,194,.10));
+  background-size:220% 100%;animation:ekShimmer 1.25s linear infinite}
+.course-list.is-skeleton{min-height:220px;align-content:start}
+@keyframes ekShimmer{from{background-position:220% 0}to{background-position:-220% 0}}
+@media (prefers-reduced-motion:reduce){.skel-bar{animation:none}}
+
+/* 7) حالة الفاضي: سطر واضح في نص المساحة بدل نص باهت ملزوق */
+.empty,#app p.empty{max-width:46ch;margin:26px auto;padding:22px 20px;text-align:center;
+  border:1px dashed var(--line,#16324A);border-radius:16px;color:var(--muted,#9BB0C2);line-height:1.9}
+
+/* 8) إيقاع المسافات في الصفحات العامة */
+section{padding:46px 0}
+.hero{padding-bottom:40px}
+.hero .lead{margin-bottom:20px}
+
+/* 9) أهداف اللمس في قوائم الدروس */
+.cu-item,.cu-week{min-height:44px}
