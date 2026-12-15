@@ -1463,7 +1463,7 @@ footer{padding:24px 0;border-top:1px solid var(--edge);color:var(--muted);font-s
 /* 1) العناصر العايمة ميقعدش فوق المحتوى */
 @media (min-width:900px){
   #pwa-tip{display:none!important}
-  #ds-toggle{bottom:auto!important;top:88px;inset-inline-start:14px;inset-inline-end:auto}
+  #ds-toggle{display:none!important}
   body.ek-has-tabs #wa-float{bottom:calc(var(--ek-tab-pad,76px) + 18px)!important}
 }
 body.ek-has-tabs footer{padding-bottom:calc(var(--ek-tab-pad,76px) + 34px)!important}
