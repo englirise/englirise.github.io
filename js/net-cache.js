@@ -465,7 +465,7 @@
     return p;
   };
 
-  window.fetch = function (input, init) {
+  var wrappedFetch = function (input, init) {
     var url = typeof input === "string" ? input : (input && input.url) || "";
     var isRest = url.indexOf("/rest/v1/") !== -1;
     var isAuthUser = url.indexOf("/auth/v1/user") !== -1;
@@ -554,5 +554,56 @@
       if (oldest) cache.delete(oldest.k);
     }
     return p.then(function (r) { return r.clone(); });
+  };
+
+  /* Course page: the lesson cards are what the student came for, but ~40 other
+     cards (streaks, story, daily word, mistakes, referral, notices...) fire their
+     reads at the same moment and queue in front of them. Those reads are not
+     dropped, only held until the lesson cards are on screen (or 12s, or the
+     student opens another tab), then released one by one. Admin, auth, permission
+     and content reads are never held. Writes are never held. */
+  var LOW_NAMES = "my_study_group|my_skill_report|my_looks|my_mistakes|review_due|weekly_snapshot|current_story|daily_word|my_referral|my_parent_phone|my_exam_mistakes|my_bonus|weekly_challenge_board|my_attendance|room_feed|review_sync|monthly_board|public_pricing|assistant_submissions|audit_recent|list_assistants|streak_freezes|past_paper_sets|question_voice_replies|mistake_notebook|favorites|announcements|testimonials|notify_prefs|lesson_dictation_results|writing_submissions|study_sessions|mock_results|exam_attempts|student_profiles|voice_recordings|assistant_tasks|review_items|study_plan_tasks|assignment_submissions|course_codes|exam_written_answers";
+  var LOW_RPC = new RegExp("/rest/v1/rpc/(" + LOW_NAMES + ")\\b");
+  var LOW_TABLE = new RegExp("/rest/v1/(" + LOW_NAMES + ")\\b");
+  var gateOpen = false, gateP = null, nextSlot = 0;
+  function onCourseLessons() {
+    if (!/\/course\.html$/.test(location.pathname)) return false;
+    var h = location.hash || "";
+    return !/^#tab-/.test(h) || h === "#tab-lessons";
+  }
+  function cardsShown() {
+    return !!document.querySelector(".cu-month, .course-list a.row, .pane-empty");
+  }
+  function openGate() { gateOpen = true; }
+  function gate() {
+    if (gateOpen) return Promise.resolve();
+    if (gateP) return gateP;
+    gateP = new Promise(function (res) {
+      var t0 = Date.now();
+      document.addEventListener("click", function (e) {
+        var b = e.target && e.target.closest ? e.target.closest(".ctab") : null;
+        if (b && b.id && b.id !== "tab-lessons") openGate();
+      }, true);
+      window.addEventListener("hashchange", function () { if (!onCourseLessons()) openGate(); });
+      var iv = setInterval(function () {
+        if (gateOpen || Date.now() - t0 > 12000 || (document.readyState !== "loading" && cardsShown() && Date.now() - t0 > 1500)) {
+          clearInterval(iv); gateOpen = true; res();
+        }
+      }, 200);
+    });
+    return gateP;
+  }
+  window.fetch = function (input, init) {
+    var url = typeof input === "string" ? input : (input && input.url) || "";
+    if (url.indexOf("/rest/v1/") === -1 || !onCourseLessons()) return wrappedFetch(input, init);
+    var isRpc = url.indexOf("/rest/v1/rpc/") !== -1;
+    var low = isRpc ? LOW_RPC.test(url) : (methodOf(init) === "GET" && LOW_TABLE.test(url));
+    if (!low) return wrappedFetch(input, init);
+    return gate().then(function () {
+      var now = Date.now(), at = Math.max(now, nextSlot);
+      nextSlot = at + 120;
+      if (at - now < 20) return wrappedFetch(input, init);
+      return new Promise(function (r) { setTimeout(r, at - now); }).then(function () { return wrappedFetch(input, init); });
+    });
   };
 })();
