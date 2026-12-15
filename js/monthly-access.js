@@ -142,6 +142,7 @@
   }
   function statusFor(no) {
     if (isAdmin) return { kind: "admin", label: "وصول المدير" };
+    if (!authUser) return { kind: "guest", label: "" };
     var row = null;
     (accessRows || []).forEach(function (r) { if (Number(r.month_no) === Number(no)) row = r; });
     if (!row) return { kind: "none", label: "مش مفعّل" };
@@ -220,10 +221,36 @@
     var host = card.querySelector(".cu-mstatus");
     if (!host) return;
     var st = statusFor(m.no);
-    host.replaceChildren(el("span", "eg-month-badge " + st.kind, st.label));
+    host.replaceChildren();
+    if (st.kind === "guest") return;
+    host.appendChild(el("span", "eg-month-badge " + st.kind, st.label));
     if (st.kind === "active" && st.row) host.appendChild(el("span", "eg-month-note", "لحد " + dateLabel(st.row.expires_at)));
     var prog = monthProgress(m);
     if (prog.total) host.appendChild(el("span", "eg-month-note", prog.done + "/" + prog.total + " درس"));
+  }
+  function pricePick(m, cfg) {
+    if (!chosen[m.no]) chosen[m.no] = "normal";
+    var pick = el("div", "eg-month-pick");
+    [{ key: "normal", label: "عادي", price: cfg.normal }, { key: "review", label: "مراجعة", price: cfg.review }].forEach(function (o) {
+      if (!o.price) return;
+      var lab = el("label", "eg-month-opt" + (chosen[m.no] === o.key ? " on" : ""));
+      var radio = document.createElement("input");
+      radio.type = "radio";
+      radio.name = "eg-month-" + m.no;
+      radio.value = o.key;
+      radio.checked = chosen[m.no] === o.key;
+      radio.addEventListener("change", function () {
+        chosen[m.no] = o.key;
+        var card = radio.closest(".cu-month");
+        if (card) card.removeAttribute("data-eg-sig");
+        decorate();
+      });
+      lab.appendChild(radio);
+      lab.appendChild(el("span", "", o.label));
+      lab.appendChild(el("b", "", o.price));
+      pick.appendChild(lab);
+    });
+    return pick;
   }
   function drawPlan(card, m) {
     var host = card.querySelector(".cu-mplan");
@@ -234,27 +261,14 @@
     host.replaceChildren(el("div", "cu-mchoose", "طريقة الاشتراك"));
     if (st.kind === "admin") {
       host.appendChild(el("p", "eg-month-note", "حساب المدير بيفتح كل الشهور من غير اشتراك."));
+    } else if (st.kind === "guest") {
+      host.appendChild(el("p", "eg-month-note", "سجّل دخولك أو اعمل حساب عشان تشترك وتتابع تقدمك في الشهر ده."));
+      host.appendChild(pricePick(m, cfg));
     } else if (st.kind === "active") {
       host.appendChild(el("p", "eg-month-note", "اشتراكك في " + cfg.title + " نشط لحد " + dateLabel(st.row.expires_at) + "."));
     } else {
       if (st.kind === "expired") host.appendChild(el("p", "eg-month-note", "اشتراكك في الشهر ده انتهى — تقدر تجدده."));
-      if (!chosen[m.no]) chosen[m.no] = "normal";
-      var pick = el("div", "eg-month-pick");
-      [{ key: "normal", label: "عادي", price: cfg.normal }, { key: "review", label: "مراجعة", price: cfg.review }].forEach(function (o) {
-        if (!o.price) return;
-        var lab = el("label", "eg-month-opt" + (chosen[m.no] === o.key ? " on" : ""));
-        var radio = document.createElement("input");
-        radio.type = "radio";
-        radio.name = "eg-month-" + m.no;
-        radio.value = o.key;
-        radio.checked = chosen[m.no] === o.key;
-        radio.addEventListener("change", function () { chosen[m.no] = o.key; card.removeAttribute("data-eg-sig"); drawPlan(card, m); });
-        lab.appendChild(radio);
-        lab.appendChild(el("span", "", o.label));
-        lab.appendChild(el("b", "", o.price));
-        pick.appendChild(lab);
-      });
-      host.appendChild(pick);
+      host.appendChild(pricePick(m, cfg));
     }
     var open = card.classList.contains("open");
     var actions = el("div", "cu-mactions" + (st.kind === "active" || st.kind === "admin" ? " single" : ""));
@@ -274,8 +288,8 @@
       var price = review ? cfg.review : cfg.normal;
       var msg = "أهلاً، عايز أشترك في " + cfg.title + " — الوحدتين " + m.units[0] + " و" + m.units[1] +
         (gradeName ? " (" + gradeName + ")" : "") + " — باقة " + (review ? "مراجعة" : "عادي") + (price ? " (" + price + ")" : "");
-      var join = el("a", "cu-mjoin", "اشترك الآن");
-      join.href = WHATSAPP + "?text=" + encodeURIComponent(msg);
+      var join = el("a", "cu-mjoin", st.kind === "guest" ? "سجّل دخولك واشترك" : "اشترك الآن");
+      join.href = st.kind === "guest" ? "index.html#student-hub" : WHATSAPP + "?text=" + encodeURIComponent(msg);
       join.target = "_blank";
       join.rel = "noopener";
       actions.appendChild(join);
