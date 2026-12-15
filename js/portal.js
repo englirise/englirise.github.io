@@ -50,6 +50,7 @@
   const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); window.__sb = client;
   let profileGeneration = 0;
   let activeProfileUid = null;
+  let signingOut = false;
   function isCurrentProfile(generation, userId) {
     return generation === profileGeneration && activeProfileUid === userId;
   }
@@ -4168,6 +4169,7 @@
   });
 
   async function loadProfile(user) {
+    if (signingOut || !user || !user.id) return;
     const generation = ++profileGeneration;
     activeProfileUid = user.id;
     const isStale = function () { return !isCurrentProfile(generation, user.id); };
@@ -4357,7 +4359,7 @@
   async function refreshSession() {
     const generation = profileGeneration;
     const { data } = await client.auth.getSession();
-    if (generation !== profileGeneration || !data.session) return;
+    if (signingOut || generation !== profileGeneration || !data.session) return;
     if (isRecovery) return showRecovery();
     await loadProfile(data.session.user);
   }
@@ -4456,19 +4458,38 @@
   });
 
   signoutButton.addEventListener("click", async function () {
-    const { error } = await client.auth.signOut();
-    if (error) return say(error.message, "error");
+    if (signingOut) return;
+    // Invalidate every in-flight profile/session load before awaiting the network.
+    // Otherwise the initial getSession() can finish late and repaint the old account.
+    signingOut = true;
     profileGeneration++;
     activeProfileUid = null;
+    signoutButton.disabled = true;
     setDailyReminderAccount(null);
     if (window.__liveCdTimer) { window.clearInterval(window.__liveCdTimer); window.__liveCdTimer = null; }
     dashboard.hidden = true;
     myCourses.hidden = true; adminPanel.hidden = true;
     if (window.EnglirisePerm) window.EnglirisePerm.reset();
     weeklyPlan.hidden = true; weeklyPlanEntries = []; weeklyPlanList.textContent = "";
+    recoveryForm.hidden = true;
     document.querySelector(".auth-tabs").hidden = false;
     showTab("login");
-    say("تم تسجيل الخروج.", "success");
+    say("جارٍ تسجيل الخروج...");
+    try {
+      // Local scope clears this browser session immediately without signing out
+      // the same account on the user's other devices.
+      const { error } = await client.auth.signOut({ scope: "local" });
+      if (error) {
+        say("تم الخروج من هذا الجهاز، لكن تعذر تأكيد إلغاء الجلسة على الخادم. جرّب تسجيل الخروج مرة أخرى عند توفر الاتصال.", "error");
+      } else {
+        say("تم تسجيل الخروج.", "success");
+      }
+    } catch (error) {
+      say("تم الخروج من هذا الجهاز، لكن تعذر تأكيد إلغاء الجلسة على الخادم. جرّب تسجيل الخروج مرة أخرى عند توفر الاتصال.", "error");
+    } finally {
+      signingOut = false;
+      signoutButton.disabled = false;
+    }
   });
 
   client.auth.onAuthStateChange(function (event, session) {
