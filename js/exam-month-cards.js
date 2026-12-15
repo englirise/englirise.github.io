@@ -87,7 +87,7 @@
   }
   var timer=null;
   function schedule(){ if(timer) clearTimeout(timer); timer=setTimeout(function(){ timer=null; try{ place(); }catch(e){} }, 150); }
-  function start(){
+  function start(){ [].forEach.call(document.querySelectorAll('label[for="exam-plan-month"],#exam-plan-month'),function(n){ if(n&&n.parentNode) n.parentNode.removeChild(n); });
     loadManual().then(schedule).catch(schedule);
     var app=document.getElementById("app")||document.body;
     if (typeof MutationObserver!=="undefined") new MutationObserver(schedule).observe(app,{childList:true,subtree:true});
