@@ -71,12 +71,31 @@ function start(){
 /* كان بيشتغل كل ٢.٥ ثانية للأبد: كل تِك بيسأل الجلسة ويعيد بناء الكروت لو
    اختفت، فمع أي إعادة رسم للصفحة بيدخل في حلقة بناء/قراءة. بقى بيحترم إن التاب
    مخفي، وبيفصل بعد أول ٤٠ تِك، والفاصل ٨ ثواني. */
-var __stTicks = 0;
-var __stIv = setInterval(function () {
-  if (document.hidden) return;
-  start();
-  if (++__stTicks > 40) clearInterval(__stIv);
-}, 8000);
+/* Was setInterval(start, 8000): forty rounds of "has the dashboard appeared yet",
+   i.e. eight minutes of polling on every visit. The dashboard appearing is a DOM
+   change, so watch for it, and re-check once when the tab comes back or after a
+   sign-in. start() returns early while the dashboard is not there. */
+(function () {
+  var t = null, done = false;
+  function later() {
+    if (done) return;
+    if (t) clearTimeout(t);
+    t = setTimeout(function () {
+      t = null;
+      start();
+      var d = document.getElementById("student-dashboard");
+      if (d && !d.hidden) done = true;
+    }, 300);
+  }
+  if (window.MutationObserver) {
+    new MutationObserver(later).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
+  }
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) { done = false; later(); } });
+  window.addEventListener("load", later);
+  if (window.__sb && window.__sb.auth && window.__sb.auth.onAuthStateChange) {
+    window.__sb.auth.onAuthStateChange(function () { done = false; later(); });
+  }
+})();
 function studentUI(box,user){
  var uid=user.id,grade=null,name="";
  var C={};
