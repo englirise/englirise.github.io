@@ -300,7 +300,8 @@
     var sb = client();
     msg.textContent = "جارٍ الحفظ...";
     var row = {
-      slug: slug, title: payload.title, subtitle: payload.subtitle, kind: "month",
+      slug: slug, title: payload.title, subtitle: payload.subtitle,
+      price_text: payload.normal, kind: "month",
       body: JSON.stringify({ image: payload.image, normal: payload.normal, review: payload.review })
     };
     return sb.from("pricing_plans").upsert(row, { onConflict: "slug" }).then(function (r) {
