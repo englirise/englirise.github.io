@@ -68,7 +68,7 @@ h2.pf-h::after{display:none}
 .pf-row{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .pf-row .pf-rt{flex:1 1 auto;min-width:0}
 .pf-row .pf-rt b{display:block;font-size:.95rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pf-row .pf-rt span{font-size:.8rem;color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pf-row .pf-rt span{font-size:.8rem;color:var(--muted);display:block;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.45}
 .pf-lock{flex:none;font-size:.72rem;font-weight:600;color:var(--accent);border:1px solid var(--accent);border-radius:99px;padding:2px 10px}
 .pf-tbl{width:100%;border-collapse:collapse;font-size:.88rem}
 .pf-tbl th{text-align:start;font-weight:600;color:var(--muted);font-size:.8rem;padding:8px 6px;border-bottom:1px solid var(--line)}
@@ -77,6 +77,8 @@ h2.pf-h::after{display:none}
 .pf-pts{color:var(--accent);font-weight:700;white-space:nowrap}
 .pf-empty{margin:0;color:var(--muted);font-size:.9rem;background:var(--bg);border:1px dashed var(--line);border-radius:12px;padding:14px}
 .pf-skel{height:14px;border-radius:6px;background:var(--line);opacity:.5;margin:8px 0}
+.pf-src{margin:4px 0 0;font-size:.72rem;color:var(--muted)}
+@media(min-width:720px){#pf-id .pf-id{justify-content:center;text-align:center}#pf-id .pf-id .pf-grade{margin-inline:auto}}
 .pf-ach{margin-top:4px}
 .pf-ach a{display:inline-flex;align-items:center;gap:8px;color:var(--accent);text-decoration:none;font-size:.9rem;font-weight:600}
 @media(min-width:1200px){.pf-wrap{max-width:1040px}}
