@@ -285,7 +285,7 @@
   if (document.getElementById('ek-grades-style')) return;
   var st = document.createElement('style');
   st.id = 'ek-grades-style';
-  st.textContent = '@media (min-width:900px){.course-list.ek-grades{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.course-list.ek-grades>a.row{width:auto;min-height:128px}.course-list.ek-grades>a.row .t{font-size:19px}}';
+  st.textContent = '@media (min-width:900px){.course-list.ek-grades{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}#app .course-list.ek-grades>a.row{width:auto;min-height:104px;padding:22px 20px;border-radius:16px}#app .course-list.ek-grades>a.row .t{font-size:18px}}';
   (document.head || document.documentElement).appendChild(st);
   function mark() {
     var l = document.querySelector('.course-list');
