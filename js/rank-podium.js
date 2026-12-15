@@ -99,7 +99,7 @@
   var app = document.getElementById("app");
   if (!app) return;
   var k = sectionKey();
-  app.classList.toggle("ek-solo", !!k && k !== "lessons");
+  app.classList.toggle("ek-solo", k === "rank");
  }
  function boot() {
   injectCss();
