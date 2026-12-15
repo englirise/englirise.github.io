@@ -193,6 +193,11 @@
      two page loads. A saved copy younger than this is used as-is with no request
      at all: a directory lookup per page load becomes one per half hour. */
   var DIRECTORY_TTL = 1800000;
+  /* Content the teacher edits now and then, not per second: courses, lessons,
+     exams, questions, word lists, files. Ten minutes is fresh enough for a study
+     session and saves re-reading the same rows on every screen. */
+  var CONTENT_RE = /\/rest\/v1\/(courses|lessons|exams|exam_questions|lesson_quiz_questions|placement_questions|vocab_words|lesson_files|weekly_lesson_plan|course_groups)\b/;
+  var CONTENT_TTL = 600000;
   function identityEmpty() {
     return rebuild({ body: "[]", status: 200, statusText: "OK",
                      headers: new Headers({ "Content-Type": "application/json" }) });
@@ -524,7 +529,7 @@
       if (dsaved && dsaved.t && now - dsaved.t < DIRECTORY_TTL) return Promise.resolve(rebuild(dsaved));
     }
     var hit = cache.get(key);
-    var ttl = /\/rest\/v1\/(profiles|admins)\b/.test(url) ? DIRECTORY_TTL : TTL;
+    var ttl = /\/rest\/v1\/(profiles|admins)\b/.test(url) ? DIRECTORY_TTL : (CONTENT_RE.test(url) ? CONTENT_TTL : TTL);
     if (hit && now - hit.t < ttl) return hit.p.then(function (r) { return r.clone(); });
 
     var started = auth ? waitForSession() : Promise.resolve();
