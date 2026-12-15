@@ -41,7 +41,7 @@
     ".ek-tab:focus-visible{outline:2px solid var(--ek-accent);outline-offset:-2px}" +
     "body.ek-has-tabs{padding-bottom:var(--ek-tab-pad,76px)}" +
     "html.ek-has-tabs{scroll-padding-bottom:var(--ek-tab-pad,76px)}" +
-    "body.ek-has-tabs #wa-float,body.ek-has-tabs #route-pill,body.ek-has-tabs .ag-fab,body.ek-has-tabs #ds-toggle{bottom:calc(var(--ek-tab-pad,76px) + 10px)}" +
+    "body.ek-has-tabs #wa-float,body.ek-has-tabs #route-pill,body.ek-has-tabs .ag-fab,body.ek-has-tabs #ds-toggle{bottom:calc(var(--ek-tab-pad,76px) + 10px)!important}" +
     "body.ek-has-tabs #pwa-tip{bottom:calc(var(--ek-tab-pad,76px) + 6px)}" +
     "@media(min-width:900px){.ek-tabs{left:50%;right:auto;inset-inline:auto;transform:translateX(-50%);bottom:16px;" +
     "width:min(520px,calc(100vw - 32px));border:1px solid var(--ek-line);border-radius:18px;padding:8px;box-shadow:0 14px 34px rgba(0,0,0,.34)}"+
