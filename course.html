@@ -4744,8 +4744,8 @@ async function renderVoice(lessonId){
     sending = true; sendBtn.disabled = true; retryBtn.disabled = true; recBtn.disabled = true;
     status.textContent = 'جارٍ إرسال التسجيل للأستاذ...';
     try {
-      const sess = await db.auth.getSession();
-      const uid = sess && sess.data && sess.data.session && sess.data.session.user.id;
+      const sess = await (window.engSessionReady ? window.engSessionReady() : db.auth.getSession().then(function(r){ return r && r.data && r.data.session; }, function(){ return null; }));
+      const uid = sess && sess.user && sess.user.id;
       if (!uid) { status.textContent = 'سجّل دخولك أولًا؛ تسجيلك ما زال محفوظًا في هذه الصفحة.'; return; }
       const ext = /mp4/i.test(pendingBlob.type) ? 'm4a' : /ogg/i.test(pendingBlob.type) ? 'ogg' : 'webm';
       const path = uid + '/' + lessonId + '-' + Date.now() + '.' + ext;
@@ -5280,7 +5280,9 @@ function clearSlowBootNote(){ const n = document.getElementById('slow-boot-note'
   window.addEventListener('pointerdown', endBootPhase, { once: true, passive: true });
   window.addEventListener('keydown', endBootPhase, { once: true });
   setTimeout(endBootPhase, 90000);
-  const { data:{ session } } = await db.auth.getSession();
+  /* engSessionReady بترجع الجلسة المتخزنة فوراً بدل ما تستنى getSession،
+     وبحد زمني لو مفيش جلسة متخزنة. */
+  const session = await (window.engSessionReady ? window.engSessionReady() : db.auth.getSession().then(function(r){ return r && r.data && r.data.session; }, function(){ return null; }));
   if (!session) {
     /* مهارات اللغة والاستماع محتوى مفتوح: الزائر بيوصلهم من كارت الرئيسية،
        فبنحترم الرابط بدل ما نرميه على صفحة «اختار صفّك». */

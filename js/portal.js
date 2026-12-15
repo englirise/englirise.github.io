@@ -4377,8 +4377,32 @@
     say("اكتب كلمة المرور الجديدة.");
   }
 
+  /* ارسم الداشبورد من الجلسة المتخزنة على طول، قبل أي نداء شبكة. */
+  function paintStoredSession(user) {
+    if (!user) return;
+    if (authTabs) authTabs.hidden = true;
+    loginForm.hidden = true;
+    signupForm.hidden = true;
+    dashboard.hidden = false;
+    const name = (user.user_metadata && user.user_metadata.full_name) || userPhone(user);
+    const w = document.getElementById("student-welcome");
+    if (w) w.textContent = "أهلًا، " + name;
+    const d = document.getElementById("student-details");
+    if (d) d.textContent = "الموبايل: " + userPhone(user);
+    say("");
+  }
   async function refreshSession() {
     const generation = profileGeneration;
+    /* الجلسة المتخزنة أولاً: getSession() ممكن يعلّق (قفل المتصفح/شبكة واقفة)
+       وكان بيخلي الصفحة واقفة على «جارٍ استعادة جلسة الدخول» وما بترجعش. */
+    const stored = window.engStoredSession ? window.engStoredSession() : null;
+    const fresh = stored && (!stored.expires_at || stored.expires_at * 1000 > Date.now() + 60000) ? stored : null;
+    if (fresh) {
+      if (isRecovery) return showRecovery();
+      paintStoredSession(fresh.user);
+      try { await loadProfile(fresh.user); } catch (e) {}
+      return;
+    }
     try {
       const { data, error } = await withTimeout(client.auth.getSession(), "انتهت مهلة استعادة جلسة الدخول.", 8000);
       if (signingOut || generation !== profileGeneration) return;
@@ -4392,6 +4416,13 @@
       await loadProfile(data.session.user);
     } catch (error) {
       if (signingOut || generation !== profileGeneration) return;
+      /* فشل التحقق ما يعنيش إن مفيش جلسة: لو فيه واحدة متخزنة، افتح الصفحة
+         بيها وكمل التحقق في الخلفية بدل ما نرميه على شاشة الدخول. */
+      if (stored && stored.user) {
+        paintStoredSession(stored.user);
+        try { await loadProfile(stored.user); } catch (e) {}
+        return;
+      }
       if (authTabs) authTabs.hidden = false;
       showTab("login");
       say("تعذر استعادة جلسة الدخول الآن. جرّب تحديث الصفحة.", "error");

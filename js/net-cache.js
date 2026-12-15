@@ -17,6 +17,49 @@
      تقدمي) مش بتتحط خالص لو مفيش جلسة — بدل ما تسأل السيرفر وترجع 401.
      لو مقدرناش نتأكد (خطأ أو مهلة) بنسمح بالتحميل زي الأول، عشان طالب مسجل
      ميفقدش بلوكاته أبداً بسبب شبكة وحشة. */
+
+  /* الجلسة المتخزنة في المتصفح: بنقراها بشكل متزامن بدل ما نستنى
+     auth.getSession()، لأن النداء ده ممكن يعلّق (قفل المتصفح أو شبكة واقفة)
+     فيقفل الصفحة كلها على «جارٍ التحميل». */
+  window.engStoredSession = function () {
+    try {
+      var store = window.localStorage, base = null;
+      for (var i = 0; i < store.length; i++) {
+        var k = store.key(i);
+        if (!k || k.indexOf("sb-") !== 0 || k.indexOf("-auth-token") === -1) continue;
+        base = k.split(".0")[0];
+        break;
+      }
+      if (!base) return null;
+      var raw = store.getItem(base);
+      if (!raw) {
+        var parts = [], j = 0, piece = store.getItem(base + "." + j);
+        while (piece != null) { parts.push(piece); j++; piece = store.getItem(base + "." + j); }
+        raw = parts.length ? parts.join("") : null;
+      }
+      if (!raw) return null;
+      var s = JSON.parse(raw);
+      return s && s.user ? s : null;
+    } catch (e) { return null; }
+  };
+  window.engSessionFresh = function (s) {
+    s = s || window.engStoredSession();
+    if (!s || !s.user) return null;
+    if (s.expires_at && s.expires_at * 1000 <= Date.now() + 60000) return null;
+    return s;
+  };
+  /* وعد واحد للجلسة بحد زمني: المتخزنة الأول، وبعدها getSession كتحقق. */
+  window.engSessionReady = function () {
+    var stored = window.engStoredSession();
+    if (stored) return Promise.resolve(stored);
+    var c = window.__sb;
+    if (!c || !c.auth || !c.auth.getSession) return Promise.resolve(null);
+    return Promise.race([
+      c.auth.getSession().then(function (r) { return (r && r.data && r.data.session) || null; },
+                               function () { return null; }),
+      new Promise(function (res) { setTimeout(function () { res(window.engStoredSession()); }, 4000); })
+    ]);
+  };
   window.__engNoSession = false;
   window.__engReady = false;
   var gates = [];
@@ -56,6 +99,8 @@
         clearInterval(tick);
         try {
           bindAuth(c);
+          /* الجلسة المتخزنة بتجاوب فوراً؛ getSession بيبقى التحقق في الخلفية. */
+          if (window.engStoredSession()) { finish(true); return; }
           c.auth.getSession().then(function (r) {
             finish(!!(r && r.data && r.data.session));
           }, function () { finish(true); });
