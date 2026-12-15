@@ -10,9 +10,9 @@
 <style>
   :root{--bg:#f4f8fb;--panel:#fff;--edge:#dbe6ef;--ink:#12212e;--muted:#5b7183;--cyan:#0e7c86;--soft:#e3f4f5;--gold:#b8860b}
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Cairo","Tajawal",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;line-height:1.8}
+  body{margin:0;background:radial-gradient(ellipse at 50% -12%,rgba(18,200,220,.14),transparent 46%),var(--bg);color:var(--ink);font-family:"Cairo","Tajawal",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;line-height:1.8}
   a{color:var(--cyan);text-decoration:none}
-  header.bar{background:#fff;border-bottom:1px solid var(--edge);position:sticky;top:0;z-index:5}
+  header.bar{background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--edge);position:sticky;top:0;z-index:5}
   header.bar .in{max-width:1080px;margin:0 auto;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 16px}
   .brand{font-weight:800}.brand span{color:var(--cyan)}
   .wrap{max-width:1080px;margin:0 auto;padding:18px 16px 64px}
@@ -266,4 +266,3 @@
 <script src="js/bottom-nav.js" defer></script>
 </body>
 </html>
-
