@@ -178,7 +178,7 @@
       ".eg-month-opt input{accent-color:#22B8CF;width:18px;height:18px;margin:0}",
       ":root[data-theme=light] .eg-month-opt{background:#fff}",
       ".eg-month-prog{display:flex;align-items:center;gap:8px;font-size:.76rem;color:var(--muted);margin:6px 0 0}",
-      ".eg-month-prog .egm-bar{flex:1 1 auto;height:6px;border-radius:99px;background:var(--line);overflow:hidden}",
+      ".eg-month-prog .egm-bar{flex:1 1 auto;min-width:56px;height:6px;border-radius:99px;background:var(--line);overflow:hidden}",
       ".eg-month-prog .egm-fill{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#22B8CF,#5EE0F5)}",
       ".eg-monthly-admin{margin:14px 0;padding:15px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}",
       ".eg-monthly-admin h5{margin:0 0 6px;font-size:1rem}",
