@@ -217,10 +217,10 @@
      it just adds load. After BREAKER_LIMIT temporary failures in a row the
      breaker opens for 20s: reads are answered from the last saved copy instead
      of hammering a box that is already down. */
-  var MAX_ATTEMPTS = 3;
-  var BACKOFF = [400, 1200];
-  var BREAKER_LIMIT = 5;
-  var BREAKER_OPEN_MS = 20000;
+  var MAX_ATTEMPTS = 2;
+  var BACKOFF = [800];
+  var BREAKER_LIMIT = 3;
+  var BREAKER_OPEN_MS = 60000;
   var failures = 0;
   var breakerUntil = 0;
 
@@ -319,9 +319,9 @@
           return r;
         }, function (err) {
           noteFail();
-          /* A timeout means the database is busy: one more try, not two, so a
-             slow query does not turn into three slow queries. */
-          var max = (err && err.message === "supabase_read_timeout") ? 2 : MAX_ATTEMPTS;
+          /* A timeout means the box is loaded. Retrying it adds load and makes
+             the wait longer, so a timeout is never retried. */
+          var max = (err && err.message === "supabase_read_timeout") ? 1 : MAX_ATTEMPTS;
           if (n + 1 < max) {
             return pause(BACKOFF[Math.min(n, BACKOFF.length - 1)]).then(function () { return attempt(n + 1); });
           }
