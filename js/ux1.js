@@ -234,7 +234,10 @@
   };
   var base = null;
   function headerSub() {
-    var bar = document.querySelector('.ctabs');
+    var bars = document.querySelectorAll('.ctabs');
+    var bar = null;
+    for (var i = 0; i < bars.length; i++) { if (bars[i].offsetParent !== null) { bar = bars[i]; break; } }
+    if (!bar) bar = bars[0];
     if (!bar || !bar.parentElement) return null;
     var subs = bar.parentElement.querySelectorAll(':scope > .sub');
     return subs.length ? subs[0] : null;
@@ -255,6 +258,7 @@
     if (!b || !b.id || b.id.indexOf('tab-') !== 0) return;
     var key = b.id.slice(4);
     setTimeout(function () { apply(key); }, 160);
+    setTimeout(function () { apply(key); }, 700);
   }, true);
   window.addEventListener('hashchange', function () {
     var k = fromHash();
