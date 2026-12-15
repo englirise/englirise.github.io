@@ -9,144 +9,90 @@
    اللي عمره ما يتعرف شهره بيفضل في مكانه زي الأول. قراءة وعرض بس. */
 (function () {
   "use strict";
-  if (window.__ekExamMonths) return;
-  window.__ekExamMonths = true;
-
-  var STOP = ["the", "and", "with", "for", "part", "lesson", "unit", "grade", "secondary", "test", "exam", "quiz"];
-
-  function client() {
-    try { if (typeof db !== "undefined" && db && db.from) return db; } catch (e) {}
-    return window.__sb || null;
-  }
-  function norm(s) {
-    return String(s || "").toLowerCase()
-      .replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
-      .replace(/[^\p{L}\p{N} ]+/gu, " ").replace(/\s+/g, " ").trim();
-  }
-  function latinTokens(s) {
-    var m = String(s || "").toLowerCase().match(/[a-z][a-z0-9]{2,}/g) || [];
-    return m.filter(function (t) { return STOP.indexOf(t) < 0; });
-  }
-
-  /* الشهر اليدوي من الأدمن: عنوان الامتحان ← رقم الشهر. */
-  var MANUAL = {};
-  var manualPromise = null;
-  function loadManual() {
+  var STOP = ["the","and","with","for","part","lesson","unit","grade","secondary","test","exam","quiz"];
+  function client(){ try { if (typeof db !== "undefined" && db && db.from) return db; } catch(e){} return window.__sb || null; }
+  function norm(s){ return String(s||"").toLowerCase().replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/[^\p{L}\p{N} ]+/gu," ").replace(/\s+/g," ").trim(); }
+  function latinTokens(s){ var m=String(s||"").toLowerCase().match(/[a-z][a-z0-9]{2,}/g)||[]; return m.filter(function(t){ return STOP.indexOf(t)<0; }); }
+  var MANUAL={}, manualPromise=null;
+  function loadManual(){
     if (manualPromise) return manualPromise;
-    var c = client();
-    if (!c) return Promise.resolve(MANUAL);
-    var g = new URLSearchParams(location.search).get("grade") || "grade12";
-    manualPromise = c.from("exams").select("id,title,plan_month").eq("grade", g).eq("published", true)
-      .then(function (r) {
-        ((r && !r.error && r.data) || []).forEach(function (e) {
-          if (e && e.plan_month) MANUAL[norm(e.title)] = Number(e.plan_month);
-        });
-        return MANUAL;
-      })
-      .catch(function () { return MANUAL; })
-      .then(function (v) { manualPromise = null; return v; });
+    var c=client(); if(!c) return Promise.resolve(MANUAL);
+    var g=new URLSearchParams(location.search).get("grade")||"grade12";
+    manualPromise=c.from("exams").select("id,title,plan_month").eq("grade",g).eq("published",true)
+      .then(function(r){ ((r&&!r.error&&r.data)||[]).forEach(function(e){ if(e&&e.plan_month) MANUAL[norm(e.title)]=Number(e.plan_month); }); return MANUAL; })
+      .catch(function(){ return MANUAL; })
+      .then(function(v){ manualPromise=null; return v; });
     return manualPromise;
   }
-
-  /* الوحدة من اسم الدرس: الدروس في الصفحة جوه كروت الوحدات. */
-  function unitFromLessons(title) {
-    var et = norm(title), etoks = latinTokens(title);
-    var best = 0, bestScore = 0;
-    var cards = document.querySelectorAll(".cu-unit[data-cu-unit]");
-    for (var i = 0; i < cards.length; i++) {
-      var u = Number(cards[i].getAttribute("data-cu-unit"));
-      if (!u) continue;
-      var rows = cards[i].querySelectorAll(".cu-item");
-      for (var j = 0; j < rows.length; j++) {
-        var lt = rows[j].getAttribute("data-title") || "";
-        if (!lt) continue;
-        var score = 0;
-        var ln = norm(lt);
-        if (ln.length >= 10 && et.indexOf(ln) >= 0) score = 100;
-        else {
-          var toks = latinTokens(lt);
-          if (toks.length) {
-            var all = true;
-            for (var k = 0; k < toks.length; k++) if (etoks.indexOf(toks[k]) < 0) { all = false; break; }
-            if (all) score = toks.length;
-          }
-        }
-        if (score > bestScore) { bestScore = score; best = u; }
+  function unitFromLessons(title){
+    var et=norm(title), etoks=latinTokens(title), best=0, bestScore=0;
+    var cards=document.querySelectorAll(".cu-unit[data-cu-unit]");
+    for (var i=0;i<cards.length;i++){
+      var u=Number(cards[i].getAttribute("data-cu-unit")); if(!u) continue;
+      var rows=cards[i].querySelectorAll(".cu-item");
+      for (var j=0;j<rows.length;j++){
+        var lt=rows[j].getAttribute("data-title")||""; if(!lt) continue;
+        var score=0, ln=norm(lt);
+        if (ln.length>=10 && et.indexOf(ln)>=0) score=100;
+        else { var toks=latinTokens(lt); if(toks.length){ var all=true; for(var k=0;k<toks.length;k++){ if(etoks.indexOf(toks[k])<0){ all=false; break; } } if(all) score=toks.length; } }
+        if (score>bestScore){ bestScore=score; best=u; }
       }
     }
     return best;
   }
-
-  function monthFor(title) {
-    var mo = MANUAL[norm(title)] || 0;
-    if (mo >= 1 && mo <= 3) return mo;
-    var u = unitFromLessons(title);
-    if (u >= 1 && u <= 6) return Math.ceil(u / 2);
+  function monthFor(title){
+    var mo=MANUAL[norm(title)]||0; if(mo>=1&&mo<=3) return mo;
+    var u=unitFromLessons(title); if(u>=1&&u<=6) return Math.ceil(u/2);
     return 0;
   }
-
-  function style() {
+  function style(){
     if (document.getElementById("ek-exam-months-css")) return;
-    var s = document.createElement("style");
-    s.id = "ek-exam-months-css";
-    s.textContent = ".cu-month-exams{margin:10px 0 0;border:1px solid rgba(94,224,245,.35);border-radius:12px;padding:8px 10px;background:rgba(34,184,207,.07)}" +
-      ".cu-month-exams-h{font-weight:700;font-size:.9rem;margin:0 0 6px;color:inherit}" +
-      ".cu-month-exams .cu-items{margin:0;padding:0;list-style:none}";
+    var s=document.createElement("style"); s.id="ek-exam-months-css";
+    s.textContent=".cu-month.has-month-exams{height:auto!important;max-height:none!important;overflow:visible!important}"+
+      ".cu-month-exams{margin:10px 0 0;border:1px solid rgba(94,224,245,.35);border-radius:12px;padding:8px 10px;background:rgba(34,184,207,.07)}"+
+      ".cu-month-exams-h{font-weight:700;font-size:.9rem;margin:0 0 6px}"+
+      ".cu-month-exams .cu-items{margin:0;padding:0;list-style:none}"+
+      ".cu-month-exams .cu-item{margin:0;padding:6px 0;border-top:1px solid rgba(255,255,255,.08)}"+
+      ".cu-month-exams .cu-item:first-child{border-top:0}";
     document.head.appendChild(s);
   }
-
-  function place() {
-    var sec = document.querySelector(".cu-exams");
-    if (!sec) return;
-    var rows = sec.querySelectorAll(".cu-item");
-    if (!rows.length) return;
+  function place(){
+    var cards=document.querySelectorAll('.cu-month[data-cu-month]');
+    if (!cards.length) return 0;
+    var rows=[], sec=document.querySelector(".cu-exams");
+    if (sec) rows=rows.concat([].slice.call(sec.querySelectorAll(".cu-item")));
+    rows=rows.concat([].slice.call(document.querySelectorAll(".cu-month-exams .cu-item")));
+    if (!rows.length) return 0;
     style();
-    var moved = 0;
-    for (var i = 0; i < rows.length; i++) {
-      var row = rows[i];
-      var title = row.getAttribute("data-title") || row.textContent || "";
-      var mo = monthFor(title);
-      if (!mo) continue;
-      var card = document.querySelector('.cu-month[data-cu-month="' + mo + '"]');
-      if (!card) continue;
-      var host = card.querySelector(".cu-mbody");
-      if (!host) continue;
-      var box = host.querySelector(".cu-month-exams");
-      if (!box) {
-        box = document.createElement("div");
-        box.className = "cu-month-exams";
-        var h = document.createElement("div");
-        h.className = "cu-month-exams-h";
-        h.textContent = "📝 امتحانات الشهر";
-        box.appendChild(h);
-        var ul = document.createElement("ul");
-        ul.className = "cu-items";
-        box.appendChild(ul);
-        host.appendChild(box);
+    var moved=0;
+    rows.forEach(function(row){
+      var title=row.getAttribute("data-title")||row.textContent||"";
+      var mo=monthFor(title); if(!mo) return;
+      var card=document.querySelector('.cu-month[data-cu-month="'+mo+'"]'); if(!card) return;
+      var box=card.querySelector(":scope > .cu-month-exams");
+      if (!box){
+        box=document.createElement("div"); box.className="cu-month-exams";
+        var h=document.createElement("div"); h.className="cu-month-exams-h"; h.textContent="\uD83D\uDCDD \u0627\u0645\u062a\u062d\u0627\u0646\u0627\u062a \u0627\u0644\u0634\u0647\u0631"; box.appendChild(h);
+        var ul=document.createElement("ul"); ul.className="cu-items"; box.appendChild(ul);
+        card.appendChild(box); card.classList.add("has-month-exams");
       }
-      var list = box.querySelector(".cu-items");
-      var li = row.closest("li") || row;
-      list.appendChild(li);
+      box.querySelector(".cu-items").appendChild(row.closest("li")||row);
       moved++;
-    }
-    if (moved && !sec.querySelector(".cu-item")) sec.remove();
+    });
+    if (sec && !sec.querySelector(".cu-item")) sec.remove();
+    [].forEach.call(document.querySelectorAll(".cu-month-exams"), function(b){
+      if (!b.querySelector(".cu-item")){ var c=b.closest(".cu-month"); b.remove(); if(c && !c.querySelector(".cu-month-exams")) c.classList.remove("has-month-exams"); }
+    });
+    return moved;
   }
-
-  var timer = null;
-  function schedule() {
-    if (timer) window.clearTimeout(timer);
-    timer = window.setTimeout(function () { timer = null; try { place(); } catch (e) {} }, 200);
-  }
-
-  function start() {
+  var timer=null;
+  function schedule(){ if(timer) clearTimeout(timer); timer=setTimeout(function(){ timer=null; try{ place(); }catch(e){} }, 150); }
+  function start(){
     loadManual().then(schedule).catch(schedule);
-    var app = document.getElementById("app") || document.body;
-    if (typeof MutationObserver !== "undefined") {
-      new MutationObserver(schedule).observe(app, { childList: true, subtree: true });
-    }
-    window.addEventListener("hashchange", schedule);
+    var app=document.getElementById("app")||document.body;
+    if (typeof MutationObserver!=="undefined") new MutationObserver(schedule).observe(app,{childList:true,subtree:true});
+    window.addEventListener("hashchange",schedule);
+    [800,2000,4000,8000].forEach(function(t){ setTimeout(function(){ try{ place(); }catch(e){} }, t); });
   }
-
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, { once: true });
-  else start();
+  if (document.readyState==="loading") document.addEventListener("DOMContentLoaded",start,{once:true}); else start();
 })();
