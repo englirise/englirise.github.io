@@ -1,3 +1,4 @@
+/* marker: rank-only solo view */
 /* Englirise: تاب «الترتيب» + عرض القسم لوحده. */
 (function () {
  "use strict";
