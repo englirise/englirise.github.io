@@ -18,7 +18,7 @@
   /* الترتيب هنا هو ترتيب الـ DOM: أول عنصر بيقف على اليمين في صفحة RTL،
      فالنتيجة على الشاشة من الشمال: الترتيب، الباقات، كورساتي، ملف الطالب. */
   var TABS = [
-    { key: "profile", label: "ملف الطالب", href: "course.html#tab-ach", icon: "M12 4.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7M5 20a7 7 0 0 1 14 0" },
+    { key: "profile", label: "ملف الطالب", href: "profile.html", icon: "M12 4.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7M5 20a7 7 0 0 1 14 0" },
     { key: "courses", label: "كورساتي", href: "course.html", icon: "M5 4.5h8.5A3.5 3.5 0 0 1 17 8v12H8.5A3.5 3.5 0 0 1 5 16.5zM17 8h2v12h-2" },
     { key: "plans", label: "الباقات", href: "pricing.html", icon: "M4 8.5 8.5 4h7L20 8.5V20H4zM8.5 4v4.5h7V4M9.5 14h5" },
     { key: "rank", label: "الترتيب", href: "course.html#tab-rank", icon: "M4 20h4v-6H4zM10 20h4V7h-4zM16 20h4v-9h-4z" }
