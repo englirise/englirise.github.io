@@ -1198,6 +1198,34 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
     ".cu-tag.ok{background:rgba(52,199,89,.16);color:#4ADE80}",
     ".cu-tag.lock{background:rgba(255,95,95,.14);color:#FF8A8A}",
     ".cu-empty{margin:0;padding:8px 12px 12px;color:var(--muted);font-size:.8rem}",
+    ".cu-month{background:linear-gradient(180deg,#0C1B2A,#0A1622);border:1px solid #1B2D42;border-radius:20px;overflow:hidden;margin:0}",
+    ".cu-mcover{position:relative;aspect-ratio:16/9;background:linear-gradient(135deg,#0E2A3C,#123E52);overflow:hidden}",
+    ".cu-mcover img{width:100%;height:100%;object-fit:cover;display:block}",
+    ".cu-mcover::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,18,28,0) 38%,rgba(6,18,28,.74));pointer-events:none}",
+    ".cu-mover{position:absolute;inset-inline:14px;bottom:10px;z-index:1;font-weight:800;font-size:1.16rem;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.55)}",
+    ".cu-mhead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:12px 14px 0}",
+    ".cu-minfo{min-width:0;display:flex;flex-direction:column;gap:3px}",
+    ".cu-munits{font-size:1.02rem;font-weight:700}",
+    ".cu-mnames{font-size:.8rem;color:var(--muted);direction:ltr;text-align:start;unicode-bidi:isolate;line-height:1.55}",
+    ".cu-mstatus{flex:0 0 auto}",
+    ".cu-mplan{padding:0 14px}",
+    ".cu-mchoose{display:flex;align-items:center;gap:10px;margin:12px 0 10px;color:var(--muted);font-size:.82rem}",
+    ".cu-mchoose::before,.cu-mchoose::after{content:'';flex:1 1 auto;height:1px;background:var(--line)}",
+    ".cu-mprice{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid rgba(94,224,245,.35);border-radius:12px;padding:10px 12px;background:rgba(34,184,207,.08);margin:0 0 8px}",
+    ".cu-mprice b{font-size:1rem;color:#BFEFFA}",
+    ".cu-mprice span{font-size:.82rem;color:var(--muted)}",
+    ".cu-mactions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 14px}",
+    ".cu-mactions.single{grid-template-columns:1fr}",
+    ".cu-mactions button,.cu-mactions a{min-height:44px;display:grid;place-items:center;border-radius:12px;font:inherit;font-weight:700;font-size:.9rem;cursor:pointer;text-decoration:none;border:1px solid rgba(94,224,245,.45);background:transparent;color:#BFEFFA;padding:0 10px}",
+    ".cu-mactions .cu-mjoin{background:linear-gradient(135deg,#22B8CF,#0A93A6);border-color:transparent;color:#04141C}",
+    ".cu-mbody{display:none;padding:0 12px 14px}",
+    ".cu-month.open .cu-mbody{display:block}",
+    ".cu-mbody .cu-unit{background:rgba(9,20,31,.55);border-radius:14px}",
+    ".cu-mempty{margin:0;padding:4px 2px 6px;color:var(--muted);font-size:.82rem}",
+    ":root[data-theme=\"light\"] .cu-month{background:linear-gradient(180deg,#FFFFFF,#F4FAFD);border-color:#CFE0EA}",
+    ":root[data-theme=\"light\"] .cu-mbody .cu-unit{background:#fff}",
+    ":root[data-theme=\"light\"] .cu-mover{color:#fff}",
+    "@media(max-width:520px){.cu-mover{font-size:1.06rem}.cu-mactions button,.cu-mactions a{font-size:.85rem}}",
     ".cu-end{display:flex;flex-wrap:wrap;gap:8px;padding-top:2px}",
     ".cu-end-row{flex:1 1 180px;display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid rgba(94,224,245,.3);border-radius:12px;background:rgba(34,184,207,.07);color:var(--text);text-decoration:none;font-size:.86rem;min-height:44px}",
     ".cu-end-row b{font-weight:700}",
@@ -1447,8 +1475,46 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
       var box = el("div", "cu-wrap");
       box.appendChild(sum);
 
+      /* Two units per card: every pair of units sits inside one month card that
+         carries its own cover image, title and subscription row. */
+      var useMonths = !!opts.grade && /^grade/.test(String(opts.grade));
+      var MONTH_NAMES = ["الشهر الأول", "الشهر الثاني", "الشهر الثالث"];
+      var MONTH_COVERS = ["assets/7-cover-1.webp", "assets/8-cover-2.webp", "assets/9-cover-3.webp"];
+      var monthEls = {};
+      function monthCard(mno) {
+        if (monthEls[mno]) return monthEls[mno];
+        var m = el("article", "cu-month");
+        m.setAttribute("data-cu-month", String(mno));
+        var u1 = mno * 2 - 1, u2 = mno * 2;
+        m.setAttribute("data-eg-units", u1 + "," + u2);
+        var cover = el("div", "cu-mcover");
+        var img = document.createElement("img");
+        img.alt = "";
+        img.loading = "lazy";
+        img.decoding = "async";
+        img.src = MONTH_COVERS[mno - 1] || MONTH_COVERS[0];
+        cover.appendChild(img);
+        cover.appendChild(el("span", "cu-mover", MONTH_NAMES[mno - 1] || ("الشهر " + mno)));
+        m.appendChild(cover);
+        var head = el("div", "cu-mhead");
+        var info = el("div", "cu-minfo");
+        info.appendChild(el("b", "cu-munits", "الوحدتان " + u1 + " و" + u2));
+        var names = [units[u1 - 1], units[u2 - 1]].filter(Boolean).join(" · ");
+        if (names) info.appendChild(el("span", "cu-mnames", names));
+        head.appendChild(info);
+        head.appendChild(el("div", "cu-mstatus"));
+        m.appendChild(head);
+        m.appendChild(el("div", "cu-mplan"));
+        m.appendChild(el("div", "cu-mbody"));
+        if (ui.months && ui.months[mno]) m.classList.add("open");
+        box.appendChild(m);
+        monthEls[mno] = m;
+        return m;
+      }
+
       order.forEach(function (u, ui_) {
         var g = groups[u];
+        var host = (useMonths && u >= 1 && u <= 6) ? monthCard(Math.ceil(u / 2)).querySelector(".cu-mbody") : box;
         var name = u ? String(units[u - 1] || "") : "";
         var gDone = g.filter(function (x) { return doneSet.has(x.id); }).length;
         var gPct = g.length ? Math.round(gDone * 100 / g.length) : 0;
@@ -1609,9 +1675,15 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
         });
 
         card.appendChild(body);
-        box.appendChild(card);
+        host.appendChild(card);
         first = false;
       });
+      if (useMonths) {
+        for (var mno = 1; mno <= 3; mno++) {
+          var mbox = monthCard(mno).querySelector(".cu-mbody");
+          if (mbox && !mbox.querySelector(".cu-unit")) mbox.appendChild(el("p", "cu-mempty", "دروس الشهر هتنزل قريب."));
+        }
+      }
 
       // exams that belong to the grade but to no single unit
       var loose = state.exams.filter(function (e) { return !unitOfExam(e); });
