@@ -111,6 +111,38 @@
     }, 50);
   };
 
+  /* ~40 modules each watch the page and rebuild their card the moment it
+     disappears. The course page re-renders its container, every card is
+     "missing", every observer rebuilds and fetches, the data arrives, the
+     container re-renders again — a build/read loop that was the top source of
+     database calls. One central brake: each observer runs at most once every
+     1.5s and bursts are collapsed into a single call. The cards still appear
+     (a little later), but the loop cannot spin at full speed. */
+  (function () {
+    var Native = window.MutationObserver;
+    if (!Native || Native.__engThrottled) return;
+    function Throttled(cb) {
+      var last = 0, timer = null, pending = null, self = this;
+      var observer = new Native(function (muts) {
+        pending = muts;
+        var now = Date.now(), wait = Math.max(0, 1500 - (now - last));
+        if (timer) return;
+        timer = setTimeout(function () {
+          timer = null; last = Date.now();
+          try { cb(pending, self); } catch (e) {}
+        }, wait);
+      });
+      this._o = observer;
+      this.observe = function (t, o) { return observer.observe(t, o); };
+      this.disconnect = function () { if (timer) { clearTimeout(timer); timer = null; } return observer.disconnect(); };
+      this.takeRecords = function () { return observer.takeRecords(); };
+      return this;
+    }
+    Throttled.__engThrottled = true;
+    Throttled.prototype = Native.prototype;
+    try { window.MutationObserver = Throttled; } catch (e) {}
+  })();
+
   var origFetch = window.fetch ? window.fetch.bind(window) : null;
   if (!origFetch || typeof Response !== "function") return;
 
