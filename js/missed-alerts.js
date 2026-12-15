@@ -141,13 +141,11 @@
   }
 
   function start() {
-    var tries = 0;
-    var iv = setInterval(function () {
-      tries++;
-      if (hook()) clearInterval(iv);
-      if (tries > 240) clearInterval(iv);
-    }, 500);
-    hook();
+    /* Was a 500ms timer for up to 240 rounds. hook() returns true when it is
+       done, so stop the watcher then; otherwise it runs on DOM changes only. */
+    var stop = null;
+    var runHook = function () { if (hook() && stop) { stop(); stop = null; } };
+    if (window.engOnChange) stop = window.engOnChange(runHook, { debounce: 200 }); else runHook();
   }
 
   function watchAuth() {

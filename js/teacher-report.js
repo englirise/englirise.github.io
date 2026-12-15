@@ -295,15 +295,12 @@
     build();
   }
 
-  var tries = 0;
-  var timer = setInterval(function () {
-    tries++;
+  /* Was an 800ms timer for up to 60 rounds: it only waits for the app to draw. */
+  var stopTimer = null;
+  var tryInit = function () {
     var app = document.getElementById("app");
-    if (app && app.firstChild) {
-      init().then(function () {
-        if (card || tries > 40) clearInterval(timer);
-      }).catch(function () {});
-    }
-    if (tries > 60) clearInterval(timer);
-  }, 800);
+    if (!app || !app.firstChild) return;
+    init().then(function () { if (card && stopTimer) { stopTimer(); stopTimer = null; } }).catch(function () {});
+  };
+  if (window.engOnChange) stopTimer = window.engOnChange(tryInit); else tryInit();
 })();

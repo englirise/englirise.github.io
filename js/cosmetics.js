@@ -151,11 +151,9 @@
     return studentCard(client);
   }
   if (window.engSignedIn) window.engSignedIn(function (ok) { if (ok) mount(); }); else mount();
-  var ticks = 0;
-  var iv = setInterval(function () {
-    if (gone || document.getElementById(CARD) || ++ticks > 150) { clearInterval(iv); return; }
-    mount();
-  }, 1000);
+  /* Was a 1s timer for up to 150 rounds. */
+  var mountIfMissing = function () { if (!gone && !document.getElementById(CARD)) mount(); };
+  if (window.engOnChange) window.engOnChange(mountIfMissing); else mountIfMissing();
   try {
     new MutationObserver(function () { if (!gone && !document.getElementById(CARD)) mount(); })
       .observe(document.body, { childList: true, subtree: true });

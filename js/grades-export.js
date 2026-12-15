@@ -153,12 +153,11 @@
     build();
   }
 
-  var tries = 0;
-  var timer = setInterval(function () {
-    tries++;
-    if (document.getElementById("admin-panel")) {
-      init().then(function () { if (card || tries > 40) clearInterval(timer); }).catch(function () {});
-    }
-    if (tries > 60) clearInterval(timer);
-  }, 900);
+  /* Was a 900ms timer for up to 60 rounds: it only waits for the admin panel. */
+  var stopTimer = null;
+  var tryInit = function () {
+    if (!document.getElementById("admin-panel")) return;
+    init().then(function () { if (card && stopTimer) { stopTimer(); stopTimer = null; } }).catch(function () {});
+  };
+  if (window.engOnChange) stopTimer = window.engOnChange(tryInit); else tryInit();
 })();
