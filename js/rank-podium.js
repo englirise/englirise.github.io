@@ -1,138 +1,116 @@
-/* Englirise: تاب «الترتيب» — قايمة مرتبة بسيطة.
-   بياخد الصفوف اللي renderRankPane رسمها ويعيد تنسيقها كقايمة واحدة واضحة:
-   رقم المركز، الحرف الأول، الاسم الأول، النقاط. مفيش منصة تتويج ومفيش حد أدنى
-   لعدد الطلاب: طالب واحد يظهر، وعشرة يظهروا. ولو مفيش صفوف خالص (طالب جديد
-   عنده صفر نقاط) بنعرض صفّه هو في الآخر عشان التاب ما يبقاش فاضي.
-   مفيش أي رقم بيتحسب هنا: النقاط والمراكز كلها من grade_points_board / my_points_balance. */
+/* marker: rank-only solo view */
+/* Englirise: تاب «الترتيب» + عرض القسم لوحده. */
 (function () {
-  "use strict";
-  if (window.__rankPodium) return;
-  window.__rankPodium = true;
-
-  var SUPABASE_URL = "https://muylazfwejossqxfxgis.supabase.co";
-  var SUPABASE_ANON = "sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp";
-
-  var CSS = [
-    ".rk-wrap{margin:6px 0 14px}",
-    ".rk-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}",
-    ".rk-row{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px}",
-    ".rk-row.top{border-color:rgba(242,184,75,.55);background:linear-gradient(90deg,rgba(242,184,75,.10),rgba(12,24,38,.9))}",
-    ".rk-n{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:.85rem;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--muted)}",
-    ".rk-row.top .rk-n{background:var(--accent);border-color:var(--accent);color:#0A1622}",
-    ".rk-av{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:var(--accent);background:linear-gradient(160deg,rgba(242,184,75,.28),rgba(242,184,75,.05));border:1px solid var(--accent)}",
-    ".rk-nm{flex:1 1 auto;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
-    ".rk-pt{flex:none;font-weight:700;color:var(--text);font-size:.9rem}",
-    ".rk-pt span{color:var(--muted);font-weight:500;font-size:.78rem}",
-    ".rk-me{background:rgba(18,200,220,.10);border-color:rgba(18,200,220,.45)}",
-    ".rk-gap{margin:12px 0 0;font-size:.85rem;color:var(--muted)}",
-    ".rk-head{margin:0 0 10px;font-size:.85rem;color:var(--muted)}",
-    ".rk-empty-cta{display:inline-flex;margin-top:12px;padding:9px 18px;border-radius:12px;background:var(--accent);color:#0A1622;font-weight:700;font-size:.9rem;text-decoration:none}"
-  ].join("");
-
-  function injectCss() {
-    if (document.getElementById("rk-css")) return;
-    var s = document.createElement("style");
-    s.id = "rk-css";
-    s.textContent = CSS;
-    document.head.appendChild(s);
+ "use strict";
+ if (window.__rankList) return;
+ window.__rankList = true;
+ var CSS = [
+  ".rl-wrap{display:flex;flex-direction:column;gap:8px}",
+  ".rl-you{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--line,#16324A);border-radius:14px;background:rgba(155,176,194,.06)}",
+  ".rl-you .rl-av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:rgba(18,200,220,.14);color:var(--cyan,#12C8DC);font-weight:800}",
+  ".rl-you b{flex:1;color:var(--ink,#F2F7FB)}",
+  ".rl-you .rl-pts{color:var(--cyan,#12C8DC);font-weight:800}",
+  ".rl-note{color:var(--muted,#9BB0C2);font-size:13px;margin:6px 4px 0;text-align:center}",
+  "#app.ek-solo > .ctabs,#app.ek-solo > .back,#app.ek-solo > h1,#app.ek-solo > .sub,",
+  "#app.ek-solo > .resume-note,#app.ek-solo > .prog,#app.ek-solo > .cont-btn,",
+  "#app.ek-solo > section.card{display:none !important}",
+  "@media(max-width:700px){#app .ctabs > .ctab:last-child:nth-child(odd){grid-column:1/-1}}"
+ ].join("");
+ function injectCss() {
+  if (document.getElementById("rl-css")) return;
+  var s = document.createElement("style");
+  s.id = "rl-css";
+  s.textContent = CSS;
+  document.head.appendChild(s);
+ }
+ var minePromise = null;
+ function myPoints() {
+  if (minePromise) return minePromise;
+  var sb = window.__sb;
+  if (!sb || typeof sb.rpc !== "function") return Promise.resolve(null);
+  minePromise = sb.rpc("my_points_balance").then(function (r) {
+   if (!r || r.error || !r.data) return null;
+   var n = Number(r.data.available);
+   return isNaN(n) ? null : n;
+  }).catch(function () { return null; });
+  return minePromise;
+ }
+ function ownRow(points) {
+  var wrap = document.createElement("div");
+  wrap.className = "rl-wrap";
+  var row = document.createElement("div");
+  row.className = "rl-you";
+  var av = document.createElement("span");
+  av.className = "rl-av";
+  av.textContent = "\u0625";
+  var nm = document.createElement("b");
+  nm.textContent = "\u0625\u0646\u062a";
+  var pt = document.createElement("span");
+  pt.className = "rl-pts";
+  pt.textContent = points + " \u0646\u0642\u0637\u0629";
+  row.append(av, nm, pt);
+  var note = document.createElement("p");
+  note.className = "rl-note";
+  note.textContent = "\u0644\u0633\u0647 \u0645\u0641\u064a\u0634 \u0637\u0644\u0627\u0628 \u062a\u0627\u0646\u064a\u064a\u0646 \u0641\u064a \u0627\u0644\u062a\u0631\u062a\u064a\u0628.";
+  wrap.append(row, note);
+  return wrap;
+ }
+ function dropPlaceholders(pane) {
+  var ph = pane.querySelectorAll("p.pane-empty");
+  for (var i = 0; i < ph.length; i++) {
+   var t = (ph[i].textContent || "").trim();
+   if (!t || /^(\u0645\u0641\u064a\u0634 \u062d\u0627\u062c\u0629 \u0647\u0646\u0627 \u0644\u0633\u0647|\u0644\u0633\u0647 \u0645\u0641\u064a\u0634 \u0646\u062a\u0627\u0626\u062c|\u062c\u0627\u0631\u064d \u062a\u062d\u0645\u064a\u0644 \u0627\u0644\u062a\u0631\u062a\u064a\u0628)/.test(t)) ph[i].remove();
   }
-
-  function token() {
-    try {
-      var raw = localStorage.getItem("sb-muylazfwejossqxfxgis-auth-token");
-      return raw ? (JSON.parse(raw).access_token || null) : null;
-    } catch (e) { return null; }
+ }
+ function rankApply() {
+  var pane = document.getElementById("pane-rank");
+  if (!pane) return;
+  var dyn = pane.querySelector(".pane-dyn") || pane;
+  if (dyn.querySelector("ol.rank-list")) {
+   var big = dyn.querySelector(".ek-empty");
+   if (big) big.remove();
+   dropPlaceholders(pane);
+   return;
   }
-
-  function txt(n) { try { return Number(n || 0).toLocaleString("ar-EG"); } catch (e) { return String(n || 0); } }
-
-  function rowEl(rank, name, points, isMe) {
-    var li = document.createElement("li");
-    li.className = "rk-row" + (rank && rank <= 3 ? " top" : "") + (isMe ? " rk-me" : "");
-    var n = document.createElement("span"); n.className = "rk-n"; n.textContent = rank ? txt(rank) : "—";
-    var av = document.createElement("span"); av.className = "rk-av"; av.textContent = (String(name || "E").trim().charAt(0) || "E");
-    var nm = document.createElement("span"); nm.className = "rk-nm"; nm.textContent = name || "طالب";
-    var pt = document.createElement("span"); pt.className = "rk-pt"; pt.textContent = txt(points);
-    var unit = document.createElement("span"); unit.textContent = " نقطة"; pt.appendChild(unit);
-    li.appendChild(n); li.appendChild(av); li.appendChild(nm); li.appendChild(pt);
-    return li;
-  }
-
-  /* مفيش أي صف: بنعرض القايمة فاضية ونحط صفّ الطالب نفسه جوّاها.
-     مفيش بلوك كبير ولا شاشة فاضية — التاب بيفتح على القايمة على طول. */
-  function emptyRow(dyn) {
-    var wrap = document.createElement("div");
-    wrap.className = "rk-wrap";
-    var list = document.createElement("ol");
-    list.className = "rk-list";
-    wrap.appendChild(list);
-    dyn.replaceChildren(wrap);
-    return list;
-  }
-
-  function transform(pane) {
-    try {
-      var dyn = pane.querySelector(".pane-dyn") || pane;
-      if (dyn.querySelector(".rk-wrap")) return;
-      var list = dyn.querySelector("ol.rank-list");
-      var rows = list ? [].slice.call(list.querySelectorAll("li.rank-row")) : [];
-      if (!rows.length) {
-        var emptyEl = dyn.querySelector(".pane-empty");
-        if (!emptyEl) return;
-        var el = emptyRow(dyn);
-        paintMe(el);
-        return;
-      }
-      var out = document.createElement("div");
-      out.className = "rk-wrap";
-      var ol = document.createElement("ol");
-      ol.className = "rk-list";
-      rows.forEach(function (r) {
-        var rank = parseInt((r.querySelector(".rank-n") || {}).textContent, 10) || null;
-        var name = ((r.querySelector("strong") || {}).textContent || "").trim();
-        var ptsText = ((r.querySelector(".rank-pts") || {}).textContent || "").replace(/[^\d٠-٩]/g, "");
-        var pts = ptsText.replace(/[٠-٩]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩".indexOf(d); });
-        ol.appendChild(rowEl(rank, name, pts, false));
-      });
-      out.appendChild(ol);
-      /* سطر واحد فوق القايمة بدل الكارت الكبير: فاضلك كام نقطة. */
-      var gap = dyn.querySelector(".rank-gap");
-      if (gap) {
-        var line = document.createElement("p");
-        line.className = "rk-head";
-        var gb = gap.querySelector("b");
-        line.textContent = (gb ? gb.textContent.trim() : gap.textContent.trim());
-        out.insertBefore(line, ol);
-      }
-      dyn.replaceChildren(out);
-    } catch (e) { /* سيب التاب زي ما هو */ }
-  }
-
-  /* لو مفيش صفوف خالص، بنجيب رصيد الطالب نفسه من الدالة ونحطه في القايمة. */
-  function paintMe(list) {
-    var tok = token();
-    if (!tok) return;
-    fetch(SUPABASE_URL + "/rest/v1/rpc/my_points_balance", {
-      method: "POST",
-      headers: { apikey: SUPABASE_ANON, Authorization: "Bearer " + tok, "content-type": "application/json" },
-      body: "{}"
-    }).then(function (r) { return r.ok ? r.json() : null; }).then(function (b) {
-      var pts = b && b.available != null ? b.available : 0;
-      list.appendChild(rowEl(null, "إنت", pts, true));
-    }).catch(function () {});
-  }
-
-  function boot() {
-    injectCss();
-    var pane = document.getElementById("pane-rank");
-    if (pane) transform(pane);
-    var obs = new MutationObserver(function () {
-      var p = document.getElementById("pane-rank");
-      if (p) transform(p);
-    });
-    obs.observe(document.body, { childList: true, subtree: true });
-  }
-
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
-  else boot();
+  if (dyn.querySelector(".rl-wrap")) { dropPlaceholders(pane); return; }
+  var card = dyn.querySelector(".ek-empty");
+  var ph = pane.querySelector("p.pane-empty");
+  if (!card && !ph) return;
+  if (dyn.getAttribute("data-rl-busy") === "1") return;
+  dyn.setAttribute("data-rl-busy", "1");
+  myPoints().then(function (points) {
+   dyn.removeAttribute("data-rl-busy");
+   if (points === null) return;
+   var wrap = ownRow(points);
+   if (card && card.parentNode) card.replaceWith(wrap);
+   else if (ph && ph.parentNode) ph.replaceWith(wrap);
+   else dyn.appendChild(wrap);
+   dropPlaceholders(pane);
+  });
+ }
+ function sectionKey() {
+  var m = /^#tab-([a-z]+)$/.exec(location.hash || "");
+  return m ? m[1] : null;
+ }
+ function dropRankTile() {
+  var b = document.getElementById("tab-rank");
+  if (b && b.classList.contains("ctab") && b.parentNode) b.remove();
+ }
+ function soloApply() {
+  var app = document.getElementById("app");
+  if (!app) return;
+  var k = sectionKey();
+  app.classList.toggle("ek-solo", k === "rank");
+ }
+ function boot() {
+  injectCss();
+  dropRankTile();
+  soloApply();
+  rankApply();
+  window.addEventListener("hashchange", function () { soloApply(); rankApply(); });
+  var obs = new MutationObserver(function () { dropRankTile(); rankApply(); });
+  obs.observe(document.body, { childList: true, subtree: true });
+ }
+ if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+ else boot();
 })();
