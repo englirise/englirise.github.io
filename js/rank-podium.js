@@ -25,10 +25,7 @@
     ".rk-pt span{color:var(--muted);font-weight:500;font-size:.78rem}",
     ".rk-me{background:rgba(18,200,220,.10);border-color:rgba(18,200,220,.45)}",
     ".rk-gap{margin:12px 0 0;font-size:.85rem;color:var(--muted)}",
-    ".rk-mine{margin:14px 0 0;border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:var(--surface)}",
-    ".rk-mine-h{font-size:.78rem;color:var(--muted);margin:0 0 6px}",
-    ".rk-mine-b{font-weight:800;color:var(--accent);font-size:1rem}",
-    ".rk-mine-s{font-size:.85rem;color:var(--muted);margin-top:4px}",
+    ".rk-head{margin:0 0 10px;font-size:.85rem;color:var(--muted)}",
     ".rk-empty-cta{display:inline-flex;margin-top:12px;padding:9px 18px;border-radius:12px;background:var(--accent);color:#0A1622;font-weight:700;font-size:.9rem;text-decoration:none}"
   ].join("");
 
@@ -61,22 +58,14 @@
     return li;
   }
 
-  /* الحالة الفاضية: مفيش أي صف. بنعرض صفّ الطالب نفسه بصفر نقطة من الدالة. */
+  /* مفيش أي صف: بنعرض القايمة فاضية ونحط صفّ الطالب نفسه جوّاها.
+     مفيش بلوك كبير ولا شاشة فاضية — التاب بيفتح على القايمة على طول. */
   function emptyRow(dyn) {
     var wrap = document.createElement("div");
     wrap.className = "rk-wrap";
     var list = document.createElement("ol");
     list.className = "rk-list";
     wrap.appendChild(list);
-    var note = document.createElement("p");
-    note.className = "rk-gap";
-    note.textContent = "لسه محتاج أول نقطة تدخل الترتيب. درس واحد بيفتح الباب.";
-    wrap.appendChild(note);
-    var a = document.createElement("a");
-    a.className = "rk-empty-cta";
-    a.textContent = "ابدأ أول درس";
-    a.href = location.hash.indexOf("#c-") === 0 ? location.hash : "course.html";
-    wrap.appendChild(a);
     dyn.replaceChildren(wrap);
     return list;
   }
@@ -106,17 +95,14 @@
         ol.appendChild(rowEl(rank, name, pts, false));
       });
       out.appendChild(ol);
-      /* كارت «موقعك في السباق» زي مور انجليش: ترتيبك، رصيدك، وفاضلك كام. */
+      /* سطر واحد فوق القايمة بدل الكارت الكبير: فاضلك كام نقطة. */
       var gap = dyn.querySelector(".rank-gap");
       if (gap) {
-        var mine = document.createElement("div");
-        mine.className = "rk-mine";
-        var h = document.createElement("div"); h.className = "rk-mine-h"; h.textContent = "موقعك في السباق";
-        mine.appendChild(h);
-        var gb = gap.querySelector("b"); var gs = gap.querySelector("span");
-        if (gb) { var b1 = document.createElement("div"); b1.className = "rk-mine-b"; b1.textContent = gb.textContent.trim(); mine.appendChild(b1); }
-        if (gs) { var b2 = document.createElement("div"); b2.className = "rk-mine-s"; b2.textContent = gs.textContent.trim(); mine.appendChild(b2); }
-        out.appendChild(mine);
+        var line = document.createElement("p");
+        line.className = "rk-head";
+        var gb = gap.querySelector("b");
+        line.textContent = (gb ? gb.textContent.trim() : gap.textContent.trim());
+        out.insertBefore(line, ol);
       }
       dyn.replaceChildren(out);
     } catch (e) { /* سيب التاب زي ما هو */ }
