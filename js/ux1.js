@@ -233,6 +233,11 @@
     more: 'حاجات تانية'
   };
   var base = null;
+  function captureBase() {
+    if (base !== null) return;
+    var el = headerSub();
+    if (el) base = el.textContent;
+  }
   function headerSub() {
     var bars = document.querySelectorAll('.ctabs');
     var bar = null;
@@ -245,7 +250,7 @@
   function apply(key) {
     var el = headerSub();
     if (!el) return;
-    if (base === null && key !== 'lessons') base = el.textContent;
+    captureBase();
     if (key === 'lessons') { if (base !== null) el.textContent = base; return; }
     if (SUBS[key]) el.textContent = SUBS[key];
   }
@@ -264,8 +269,10 @@
     var k = fromHash();
     if (k) setTimeout(function () { apply(k); }, 300);
   });
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () {
-    var k = fromHash(); if (k) setTimeout(function () { apply(k); }, 800);
-  }, { once: true });
-  else { var k0 = fromHash(); if (k0) setTimeout(function () { apply(k0); }, 800); }
+  function boot() {
+    setTimeout(function () { captureBase(); var k = fromHash(); if (k) apply(k); }, 800);
+    setTimeout(captureBase, 2500);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
+  else boot();
 })();
