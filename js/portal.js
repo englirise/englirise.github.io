@@ -3538,8 +3538,6 @@
     if (admin) return;
     const card = document.getElementById("assign-card");
     const body = document.getElementById("assign-body");
-    window.__asg = window.__asg || [];
-    window.__asg.push("run card=" + !!card + " body=" + !!body + " admin=" + !!admin);
     if (!card || !body) {
       /* On the course page this card is moved into the hub after the dashboard
          renders, so the first run finds nothing and the student sees an empty
@@ -3561,7 +3559,6 @@
       return;
     }
     const { data: rows, error } = await client.from("assignments").select("id, title, description, due_at").order("due_at");
-    window.__asg.push("fetched n=" + ((rows && rows.length) || 0) + " err=" + (error ? String(error.message).slice(0, 40) : "none") + " stale=" + isStale());
     if (isStale()) return;
     if (error || !rows) return;
     card.hidden = false;
