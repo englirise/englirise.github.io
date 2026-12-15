@@ -3527,7 +3527,14 @@
        used to make this function throw its rows away, so the card stayed empty
        while the assignments were in the database. What actually matters here is
        that the same student is still the active profile. */
-    const isStale = function () { return !!userId && activeProfileUid !== userId; };
+    const isStale = function () {
+      /* activeProfileUid is still null while the dashboard boots, and that used to
+         read as "another account took over", so the rows were dropped and the
+         card stayed empty. Compare with the session actually stored instead. */
+      const st = window.engStoredSession ? window.engStoredSession() : null;
+      const uid = st && st.user && st.user.id;
+      return !!uid && !!userId && uid !== userId;
+    };
     if (admin) return;
     const card = document.getElementById("assign-card");
     const body = document.getElementById("assign-body");
