@@ -81,6 +81,10 @@
     if (!box) return;
     box.removeAttribute("aria-busy");
     var h = el("h3", "", "الترتيب على الصف");
+    if (rank && rank.points == null) {
+      box.replaceChildren(h, el("p", "pf-note", "مفيش ترتيب لحسابك."));
+      return;
+    }
     var rn = rank && rank.me != null ? Number(rank.me) : null;
     var big = el("div", "pf-big", rn ? "#" + num(rn) : "—");
     if (rank && rank.of) big.appendChild(el("span", "", "من " + num(rank.of)));
@@ -102,6 +106,10 @@
     var cutoff = Number(rank && rank.cutoff) || 0;
     var top = Number(rank && rank.top) || 20;
     var rn = rank && rank.me != null ? Number(rank.me) : null;
+    if (rank && rank.points == null) {
+      box.replaceChildren(el("p", "pf-empty", "الترتيب بيتحسب لحسابات الطلبة، مش لحساب المدرّس."));
+      return;
+    }
     if (!rn) {
       var msg = Number(rank && rank.need) > 0
         ? "لسه مفيش ترتيب — محتاج " + num(rank.need) + " نقطة تدخل أفضل " + top + "."
