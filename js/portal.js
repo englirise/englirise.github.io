@@ -3538,11 +3538,16 @@
       if (!window.__asgWaiting) {
         window.__asgWaiting = 1;
         var retry = function () {
-          if (!document.getElementById("assign-card") || !document.getElementById("assign-body")) return;
-          if (document.querySelectorAll("#assign-card .assign-item").length) return;
-          loadStudentAssignments(admin, generation, userId);
+          if (document.querySelectorAll("#assign-card .assign-item").length) return true;
+          var c2 = document.getElementById("assign-card");
+          var b2 = document.getElementById("assign-body");
+          if (c2 && b2) { loadStudentAssignments(admin, generation, userId); return true; }
+          return false;
         };
-        if (window.engOnChange) window.engOnChange(retry); else setTimeout(retry, 800);
+        try { new MutationObserver(retry).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
+        /* The dashboard cards can arrive well after the first render, so a few
+           bounded retries back up the observer. No timer that runs for ever. */
+        [1200, 3000, 6000].forEach(function (ms) { setTimeout(retry, ms); });
       }
       return;
     }
