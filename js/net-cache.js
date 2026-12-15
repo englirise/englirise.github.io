@@ -562,9 +562,9 @@
      dropped, only held until the lesson cards are on screen (or 12s, or the
      student opens another tab), then released one by one. Admin, auth, permission
      and content reads are never held. Writes are never held. */
-  var LOW_NAMES = "my_study_group|my_skill_report|my_looks|my_mistakes|review_due|weekly_snapshot|current_story|daily_word|my_referral|my_parent_phone|my_exam_mistakes|my_bonus|weekly_challenge_board|my_attendance|room_feed|review_sync|monthly_board|public_pricing|assistant_submissions|audit_recent|list_assistants|streak_freezes|past_paper_sets|question_voice_replies|mistake_notebook|favorites|announcements|testimonials|notify_prefs|lesson_dictation_results|writing_submissions|study_sessions|mock_results|exam_attempts|student_profiles|voice_recordings|assistant_tasks|review_items|study_plan_tasks|assignment_submissions|course_codes|exam_written_answers";
-  var LOW_RPC = new RegExp("/rest/v1/rpc/(" + LOW_NAMES + ")\\b");
-  var LOW_TABLE = new RegExp("/rest/v1/(" + LOW_NAMES + ")\\b");
+  var CRIT_TABLE = /\/rest\/v1\/(courses|lessons|lesson_progress|exams|profiles|admins|course_access|student_month_access|app_settings|weekly_lesson_plan)\b/;
+  var CRIT_RPC = /\/rest\/v1\/rpc\/(am_i_admin|my_permissions|my_month_access|my_course_access)\b/;
+  var READ_RPC = /\/rest\/v1\/rpc\/(my_|list_|get_|public_|review_|weekly_|current_|daily_|top_|student_exam_analytics|grade_history_list|room_feed|monthly_board|audit_recent|assistant_)/;
   var gateOpen = false, gateP = null, nextSlot = 0;
   function onCourseLessons() {
     if (!/\/course\.html$/.test(location.pathname)) return false;
@@ -598,7 +598,7 @@
     var url = typeof input === "string" ? input : (input && input.url) || "";
     if (url.indexOf("/rest/v1/") === -1 || !onCourseLessons()) return wrappedFetch(input, init);
     var isRpc = url.indexOf("/rest/v1/rpc/") !== -1;
-    var low = isRpc ? LOW_RPC.test(url) : (methodOf(init) === "GET" && LOW_TABLE.test(url));
+    var low = isRpc ? (READ_RPC.test(url) && !CRIT_RPC.test(url)) : (methodOf(init) === "GET" && !CRIT_TABLE.test(url));
     if (!low) return wrappedFetch(input, init);
     return gate().then(function () {
       var now = Date.now(), at = Math.max(now, nextSlot);
