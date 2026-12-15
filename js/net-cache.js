@@ -183,12 +183,16 @@
       if (!raw) return null;
       var o = JSON.parse(raw);
       if (!o || typeof o.body !== "string") return null;
-      return { body: o.body, status: o.status || 200, statusText: "OK",
+      return { body: o.body, status: o.status || 200, statusText: "OK", t: o.t || 0,
                headers: new Headers({ "Content-Type": "application/json" }) };
     } catch (e) { return null; }
   }
   var IDENTITY_RPC = /\/rest\/v1\/rpc\/(am_i_admin|my_[a-z_]+|current_story|weekly_[a-z_]+|daily_word|review_due|top_wrong_questions)\b/;
   var IDENTITY_TTL = 300000; // identity answers stay shared for the whole session window
+  /* The name lists (profiles, admins) change when someone signs up, not between
+     two page loads. A saved copy younger than this is used as-is with no request
+     at all: a directory lookup per page load becomes one per half hour. */
+  var DIRECTORY_TTL = 1800000;
   function identityEmpty() {
     return rebuild({ body: "[]", status: 200, statusText: "OK",
                      headers: new Headers({ "Content-Type": "application/json" }) });
@@ -442,8 +446,14 @@
     var auth = authOf(init);
     var key = normalize(url) + "|" + auth;
     var now = Date.now();
+    /* Directory reads: serve the saved copy while it is fresh enough and send
+       nothing. Every page load used to re-ask for the same name list. */
+    if (/\/rest\/v1\/(profiles|admins)\b/.test(url)) {
+      var dsaved = loadRead(persistKey(key));
+      if (dsaved && dsaved.t && now - dsaved.t < DIRECTORY_TTL) return Promise.resolve(rebuild(dsaved));
+    }
     var hit = cache.get(key);
-    var ttl = /\/rest\/v1\/(profiles|admins)\b/.test(url) ? IDENTITY_TTL : TTL;
+    var ttl = /\/rest\/v1\/(profiles|admins)\b/.test(url) ? DIRECTORY_TTL : TTL;
     if (hit && now - hit.t < ttl) return hit.p.then(function (r) { return r.clone(); });
 
     var started = auth ? waitForSession() : Promise.resolve();

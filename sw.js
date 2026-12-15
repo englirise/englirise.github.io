@@ -1,8 +1,8 @@
-// Englirise service worker - v395
+// Englirise service worker - v396
 // The app shell is same-origin static files only. Anything on another origin (Supabase REST,
 // auth and storage, YouTube, Google Fonts) is never touched here, so js/net-cache.js keeps
 // owning duplicate reads and the signed-in session gate exactly as before.
-var CACHE = "englirise-v395";
+var CACHE = "englirise-v396";
 /* Public lesson media (audio, PDF, images) lives on Supabase storage and is by
    far the biggest download on the site: every re-listen pulled the whole mp3
    again, and egress was at 85% of the free allowance. A copy on the device
