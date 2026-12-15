@@ -489,6 +489,8 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
 .vp-row b{color:#5EE0F5;font-size:1.15rem}
 .vp-row span{color:var(--muted)}
 .vp-cta{display:block;margin-top:12px;text-align:center;background:var(--accent);color:#06202B;font-weight:700;border-radius:12px;padding:13px 16px;text-decoration:none;min-height:46px}
+.msg .gate-cta{display:block;text-align:center;background:var(--accent);color:#06202B;font-weight:700;border-radius:12px;padding:13px 16px;text-decoration:none;min-height:46px;margin:0 0 10px}
+.msg .gate-cta.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
 .vp-list{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
 .vp-list li{display:flex;gap:9px;align-items:baseline;background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:9px 11px;font-size:.88rem;line-height:1.55}
 .vp-list .n{color:#5EE0F5;font-weight:700;font-size:.78rem;min-width:1.4em;text-align:center}
@@ -1988,7 +1990,7 @@ function lsLesson(file){
   pbtn.type = 'button'; pbtn.className = 'ls-play'; pbtn.disabled = true;
   pbtn.textContent = lsGuest ? '🔒 سجّل دخول عشان تسمع المقطع' : '🔒 خلّص المطابقة الأول';
   pbtn.addEventListener('click', function () {
-    if (lsGuest) { location.href = 'index.html#student-hub'; return; }
+    if (lsGuest) { location.href = 'login.html'; return; }
     if (pbtn.disabled) return;
     lsPlay(file, au, pbtn);
   });
@@ -2155,7 +2157,7 @@ function lsPlayer(series, p){
     btn.type = 'button'; btn.className = 'ls-play';
     btn.textContent = lsGuest ? '🔒 سجّل دخول عشان تسمع المقطع' : '▶ شغّل المقطع';
     btn.addEventListener('click', function () {
-      if (lsGuest) { location.href = 'index.html#student-hub'; return; }
+      if (lsGuest) { location.href = 'login.html'; return; }
       lsPlay(file, au, btn);
     });
     li.append(btn, au);
@@ -2975,7 +2977,7 @@ function ukLesson(x){
     const b0 = document.createElement('button'); b0.type = 'button'; b0.className = 'ls-play';
     b0.textContent = lsGuest ? 'سجّل دخول عشان تسمع المقطع' : 'شغّل المقطع';
     b0.addEventListener('click', function () {
-      if (lsGuest) { location.href = 'index.html#student-hub'; return; }
+      if (lsGuest) { location.href = 'login.html'; return; }
       if (L.track === 'us') lsPlay(x.u, au0, b0); else lsPlayUk(x.u, au0, b0);
     });
     pl0.append(b0, au0);
@@ -3049,7 +3051,7 @@ function ukLesson(x){
   pbtn.type = 'button'; pbtn.className = 'ls-play'; pbtn.disabled = true;
   pbtn.textContent = '🔒 خلّص التمهيد الأول';
   pbtn.addEventListener('click', function () {
-    if (lsGuest) { location.href = 'index.html#student-hub'; return; }
+    if (lsGuest) { location.href = 'login.html'; return; }
     if (pbtn.disabled) return;
     if (L.track === 'us') lsPlay(x.u, au, pbtn); else lsPlayUk(x.u, au, pbtn);
   });
@@ -3125,7 +3127,7 @@ function ukCards(level){
     const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'ls-play';
     btn.textContent = lsGuest ? '🔒 سجّل دخول عشان تسمع المقطع' : '▶ شغّل المقطع';
     btn.addEventListener('click', function () {
-      if (lsGuest) { location.href = 'index.html#student-hub'; return; }
+      if (lsGuest) { location.href = 'login.html'; return; }
       lsPlayUk(x.u, au, btn);
     });
     li.append(head, btn, au);
@@ -3426,7 +3428,7 @@ function idiomCard(r, open){
     if (lsGuest) {
       if (!meta.querySelector('.id-lock')) {
         const a = document.createElement('a');
-        a.className = 'id-lock'; a.href = 'index.html#student-hub';
+        a.className = 'id-lock'; a.href = 'login.html';
         a.textContent = '🔒 سجّل دخول عشان تشغّل المقطع';
         meta.appendChild(a);
       }
@@ -3627,7 +3629,7 @@ function visitorGate(title){
     h('h1',{}, title),
     h('div',{class:'msg'},
       h('p',{style:'margin:0 0 12px'},'الدروس والفيديوهات والامتحانات والملفات بتفتح بعد تسجيل الدخول — الحساب دقيقة واحدة.'),
-      h('a',{href:'index.html#student-hub'},'تسجيل الدخول / حساب جديد')),
+      h('a',{href:'login.html'},'تسجيل الدخول / حساب جديد')),
     h('a',{class:'row',href:'free.html',style:'margin-top:14px'}, h('span',{class:'t'},'🎁 جرّب دروس مجانية بدون تسجيل')),
     h('p',{class:'sub',style:'margin-top:12px'},'لو عندك حساب ومش فاتح معاك، كلّم أ/ كريم على واتساب.')
   );
@@ -5069,7 +5071,7 @@ function publicPrice(){
     h('div',{class:'vp-row'}, h('b',{},'150 جنيه'), h('span',{},'الشهر — وحدتين، و290 للشهرين، و400 للترم')),
     h('div',{class:'vp-row'}, h('b',{},'700 جنيه'), h('span',{},'العام كامل، بيساوي أكتر من ٧ شهور')),
     h('div',{class:'vp-row'}, h('b',{},'مجانًا'), h('span',{},'أسبوع تجربة')),
-    h('a',{class:'vp-cta',href:'index.html#student-hub'},'اعمل حسابك وابدأ'));
+    h('a',{class:'vp-cta',href:'login.html'},'اعمل حسابك وابدأ'));
 }
 /* عربي سليم: 1 مفرد، 2 مثنى، 3-10 جمع، 11-99 مفرد منصوب */
 function arNoun(n, one, two, few, many){
@@ -5254,44 +5256,26 @@ async function renderExtraPane(grade){
   mount.replaceChildren(h('h2',{class:'egq-h'},'كويز وتدريب'), h('p',{class:'egq-note'},'اختار الوحدة، وبعدها كويز ٥ دقايق أو تدريب من غير وقت.'), picker, stage);
 }
 
-function showPublic(){
-  const g = new URLSearchParams(location.search).get('grade');
-  const login = {href:'index.html#student-hub'};
-  if (!g || !GRADES[g]) {
-    return show(h('h1',{},'اختار صفّك'), h('p',{class:'sub'},'شوف وحدات المنهج لكل صف.'),
-      ...Object.keys(GRADES).map(k => h('a',{class:'row',href:'course.html?grade='+k}, h('span',{class:'t'}, GRADES[k]))),
-      h('div',{style:'margin-top:22px'}, publicPrice()));
-  }
-  const d = PUBLIC_PREVIEW[g] || { units:6, lessons:0, questions:0, files:0, perUnit:{} };
-  const cards = PAIRS.map(p => pairCard(p.label, p.cover, [], p.units.map(u => ({ num: u, name: UNIT_NAMES[g][u-1] }))));
-  cards.forEach((c, i) => {
-    const rib = c.querySelector('.pair-ribbon'); if (rib) rib.remove();
-    const cov = c.querySelector('.pair-cover'); if (cov) cov.remove();
-    const body = c.querySelector('.pair-body');
-    let shown = 0;
-    PAIRS[i].units.forEach(u => {
-      const ls = (d.lessonsByUnit && d.lessonsByUnit[u]) || [];
-      if (!ls.length) return;
-      shown += ls.length;
-      body.append(h('div',{class:'vp-unit-h'}, 'الوحدة ' + u));
-      body.append(h('p',{class:'sub'}, ls.length + ' دروس جوه الكورس. سجّل دخولك أو اعمل حساب عشان تشوف عناوين الدروس.'));
-    });
-    const soon = c.querySelector('.pair-soon');
-    if (soon) { if (shown) soon.remove(); else soon.textContent = pairSummary(d, PAIRS[i].units); }
-  });
+/* بوابة الصف: الزائر مش بيشوف أي حاجة قبل الدخول — لا أسماء وحدات، ولا أسعار،
+   ولا أرقام. الصفحة بتطلب تسجيل الدخول أو حساب جديد، وبعد الدخول الطالب
+   بيرجع على نفس الصف (login.html بتاخد ?grade= وبتودّيه على course.html). */
+function gradeGate(g){
+  const to = 'login.html?grade=' + encodeURIComponent(g);
   show(
     h('a',{class:'back',href:'index.html'},'الرئيسية'),
     h('h1',{}, GRADES[g]),
-    h('p',{class:'sub'},'اللي جوه الكورس، والسعر، قبل ما تعمل حساب.'),
-    publicPreview(g),
-    h('div',{class:'pair-cards'}, cards),
-    h('a',{class:'row',href:'free.html',style:'margin-top:18px'}, h('span',{class:'t'},'🎁 جرّب دروس مجانية بدون تسجيل')),
-    h('div',{class:'msg',style:'margin-top:24px'},
-      h('p',{style:'margin:0 0 12px'},'سجّل دخولك أو اعمل حساب عشان تفتح الدروس والامتحانات والملفات.'),
-      h('a',{href:login.href},'تسجيل الدخول / حساب جديد'))
+    h('div',{class:'msg'},
+      h('p',{style:'margin:0 0 14px'},'الكورس ده للطلاب المسجّلين. سجّل دخولك أو اعمل حساب جديد، وهتفتح على صفك على طول.'),
+      h('a',{class:'gate-cta',href:to},'تسجيل الدخول'),
+      h('a',{class:'gate-cta ghost',href:to+'&signup=1'},'حساب جديد')
+    )
   );
 }
-
+function showPublic(){
+  const g = new URLSearchParams(location.search).get('grade');
+  if (!g || !GRADES[g]) { location.replace('index.html'); return; }
+  gradeGate(g);
+}
 /* بيانات العرض اللي بنحفظها عشان الصفحة تفتح لو السيرفر وقع.
    الصف والاسم بس — مفيش isAdmin ولا approved هنا، والحاجات دي مابتتقريش
    من الكاش أبدًا: أي حد بيعدّل الـ localStorage بتاعه بيلاقي نفسه طالب عادي. */

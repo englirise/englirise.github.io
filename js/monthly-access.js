@@ -307,7 +307,7 @@
       var msg = "أهلاً، عايز أشترك في " + cfg.title + " — الوحدتين " + m.units[0] + " و" + m.units[1] +
         (gradeName ? " (" + gradeName + ")" : "") + " — باقة " + (review ? "مراجعة" : "عادي") + (price ? " (" + price + ")" : "");
       var join = el("a", "cu-mjoin", st.kind === "guest" ? "سجّل دخولك واشترك" : "اشترك الآن");
-      join.href = st.kind === "guest" ? "index.html#student-hub" : WHATSAPP + "?text=" + encodeURIComponent(msg);
+      join.href = st.kind === "guest" ? "login.html" : WHATSAPP + "?text=" + encodeURIComponent(msg);
       join.target = "_blank";
       join.rel = "noopener";
       actions.appendChild(join);
