@@ -1,18 +1,43 @@
-// Englirise service worker - v412
-// The app shell is same-origin static files only. Anything on another origin (Supabase REST,
-// auth and storage, YouTube, Google Fonts) is never touched here, so js/net-cache.js keeps
-// owning duplicate reads and the signed-in session gate exactly as before.
-var CACHE = "englirise-v412";
-/* Public lesson media (audio, PDF, images) lives on Supabase storage and is by
-   far the biggest download on the site: every re-listen pulled the whole mp3
-   again, and egress was at 85% of the free allowance. A copy on the device
-   costs nothing and never touches the database. */
-var MEDIA = "englirise-media-v1";
-var MEDIA_MAX = 40;
+// Englirise service worker - v414
+// The app shell is same-origin static files. Supabase REST and auth are never touched here, so
+// js/net-cache.js keeps owning duplicate reads and the signed-in session gate exactly as before.
+// Supabase storage media (audio, video, PDF) is the one cross-origin thing handled below.
+var CACHE = "englirise-v414";
+/* Lesson media (audio, video, PDF) lives in the private lesson-files bucket on
+   Supabase storage and is served through a signed URL. That URL carries a fresh
+   token every time, so a cache keyed by the URL never matched: every listen,
+   every video play and every page reload pulled the whole file again. Those
+   files are 160 MB (96 listening mp3s + 9 weekly-plan videos) and were the
+   biggest single draw on the free egress allowance.
+
+   The key below is the bucket + object path, with the token ignored, so the
+   same file is downloaded once per device. A cached copy is served straight
+   away and checked in the background with a conditional request: an unchanged
+   file answers 304 and costs no bytes. */
+var MEDIA = "englirise-media-v2";
+var MEDIA_MAX = 80;
+var MEDIA_BYTES = 90 * 1024 * 1024;
+var MEDIA_ONE = 16 * 1024 * 1024;
 function trimMedia(c) {
   return c.keys().then(function (keys) {
-    if (keys.length <= MEDIA_MAX) return;
-    return Promise.all(keys.slice(0, keys.length - MEDIA_MAX).map(function (k) { return c.delete(k); }));
+    if (!keys.length) return;
+    var excess = Math.max(0, keys.length - MEDIA_MAX);
+    var drop = keys.slice(0, excess);
+    return Promise.all(keys.map(function (k) {
+      return c.match(k).then(function (r) {
+        return { k: k, size: r ? Number(r.headers.get("content-length") || 0) : 0 };
+      });
+    })).then(function (rows) {
+      var total = rows.reduce(function (s, r) { return s + r.size; }, 0);
+      var i = 0;
+      while (total > MEDIA_BYTES && i < rows.length) { total -= rows[i].size; drop.push(rows[i].k); i++; }
+      var seen = {};
+      return Promise.all(drop.filter(function (k) {
+        if (seen[k.url]) return false;
+        seen[k.url] = 1;
+        return true;
+      }).map(function (k) { return c.delete(k).catch(function () {}); }));
+    });
   });
 }
 var SHELL = [
@@ -81,7 +106,7 @@ self.addEventListener("install", function (e) {
 self.addEventListener("activate", function (e) {
   e.waitUntil(
     caches.keys().then(function (keys) {
-      return Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
+      return Promise.all(keys.filter(function (k) { return k !== CACHE && k !== MEDIA; }).map(function (k) { return caches.delete(k); }));
     }).then(function () { return self.clients.claim(); })
   );
 });
@@ -104,28 +129,54 @@ self.addEventListener("notificationclick", function (event) {
   );
 });
 
+/* One media file, kept by bucket + path. The player may ask for a byte range;
+   the whole file is what gets kept, so the range header is dropped and the full
+   answer is stored. Files over 16 MB are passed through uncached. */
+function fetchMedia(c, mkey, req) {
+  return fetch(req.url, { method: "GET", mode: "cors", credentials: "omit", cache: "no-store" })
+    .then(function (res) {
+      if (res && res.status === 200) storeMedia(c, mkey, res.clone());
+      return res;
+    });
+}
+function storeMedia(c, mkey, res) {
+  var len = Number(res.headers.get("content-length") || 0);
+  if (len && len > MEDIA_ONE) return Promise.resolve();
+  if (res.type === "opaque") return Promise.resolve();
+  return c.put(mkey, res).then(function () { return trimMedia(c); }).catch(function () {});
+}
+/* A saved copy is served at once; this asks the storage server whether the file
+   changed. An unchanged file answers 304 and costs no bytes, so a replaced
+   video still reaches students the next time they open it. */
+function revalidateMedia(c, mkey, req, hit) {
+  var etag = hit.headers.get("etag");
+  if (!etag) return Promise.resolve();
+  var h = new Headers();
+  h.set("If-None-Match", etag);
+  return fetch(req.url, { method: "GET", headers: h, mode: "cors", credentials: "omit", cache: "no-store" })
+    .then(function (res) {
+      if (res && res.status === 200) return storeMedia(c, mkey, res.clone());
+      return undefined;
+    }).catch(function () {});
+}
+
 self.addEventListener("fetch", function (e) {
   var req = e.request;
   if (req.method !== "GET") return;
   var url = new URL(req.url);
   if (url.origin !== self.location.origin) {
-    /* Only public lesson media, only whole files (no range requests). */
-    if (!/\/storage\/v1\/object\/public\//.test(url.pathname)) return;
-    if (req.headers.get("range")) return;
+    /* Lesson media only: Supabase storage objects, public or signed. */
+    var media = url.pathname.match(/^\/storage\/v1\/object\/(?:sign|public)\/([^/]+)\/(.+)$/);
+    if (!media) return;
+    var key = self.location.origin + "/__media/" + media[1] + "/" + media[2];
     e.respondWith(caches.open(MEDIA).then(function (c) {
-      return c.match(req).then(function (hit) {
-        var net = fetch(req).then(function (res) {
-          if (res && res.status === 200) {
-            var len = Number(res.headers.get("content-length") || 0);
-            if (!len || len < 8 * 1024 * 1024) {
-              var copy = res.clone();
-              c.put(req, copy).then(function () { return trimMedia(c); }).catch(function () {});
-            }
-          }
-          return res;
-        }).catch(function () { return hit; });
-        if (hit) { e.waitUntil(net.catch(function () {})); return hit; }
-        return net;
+      var mkey = new Request(key);
+      return c.match(mkey).then(function (hit) {
+        if (hit) {
+          e.waitUntil(revalidateMedia(c, mkey, req, hit));
+          return hit;
+        }
+        return fetchMedia(c, mkey, req);
       });
     }));
     return;
