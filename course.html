@@ -1352,8 +1352,10 @@ function wrapCourseHero(){
 
 <script src="vendor/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
 <script>window.__openLesson=function(id){location.hash='#l-'+id;};</script>
+<script>window.__reopenCourse=function(id){try{return showLessons(id);}catch(e){}};</script>
 <script src="js/permissions.js"></script>
 <script src="js/net-cache.js"></script>
+<script src="js/consolidation.js"></script>
 <script src="js/portal.js"></script>
 <script src="js/account-center.js"></script>
 <script src="js/student-admin.js" defer></script>
@@ -4796,6 +4798,12 @@ async function showLessons(courseId, routeToken){
      no search/filter row. Everything else opens from inside a unit. */
   if (unitsV4) lessonTools.hidden = true;
   PANES.lessons.dyn.replaceChildren(accessBanner || '', gatePanel(gate, courseId, c.data.grade, () => showLessons(courseId)) || '', certificateButton(courseId, c.data.title, l.data) || '', lessonTools, pairGrid);
+  /* التثبيت: كارت بيتولّد من غلطات الطالب نفسه، فوق قايمة الدروس. */
+  try {
+    if (window.EngConsolidation && PANES.lessons.dyn) {
+      PANES.lessons.dyn.insertBefore(window.EngConsolidation.card(courseId, {}), PANES.lessons.dyn.firstChild);
+    }
+  } catch (e) {}
   /* تدريب الوحدة بقى في تاب «تدريب وإضافات»، وتاب الوحدات للوحدات بس. */
   const placePractice = () => { if (GRADES[c.data.grade] && window.EngPractice && PANES.extra && !PANES.extra.dyn.querySelector('#ux-practice')) PANES.extra.dyn.append(window.EngPractice(c.data.grade)); };
   if (window.EngPractice) placePractice(); else document.addEventListener('DOMContentLoaded', placePractice, {once:true});
