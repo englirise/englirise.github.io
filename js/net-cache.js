@@ -69,6 +69,14 @@
     bound = true;
     try {
       c.auth.onAuthStateChange(function (event, session) {
+        /* هاتف مشترك: طالب تاني بيدخل، أو خروج — لازم الكاش يتمسح. بس مسحه
+           مع كل حدث دخول كان بيمسح كاش دافي بعد ما الصفحة قرأت، فالشرط هنا
+           إن المستخدم نفسه اتغير أو خرج. تجديد التوكن مش تغيير حساب. */
+        var id = (session && session.user && session.user.id) || "";
+        if (event === "SIGNED_OUT" || (id && window.__engUid && id !== window.__engUid)) {
+          cache.clear(); clearSaved();
+        }
+        if (id) window.__engUid = id;
         if (!(session && session.user)) return;
         window.__engNoSession = false;
         window.__engReady = true;
@@ -163,14 +171,15 @@
     var tag = (parts[1] || "").slice(-10);
     return PERSIST_PREFIX + parts[0] + (tag ? "#" + tag : "");
   }
-  function saveRead(pk, snap) {
+  function saveRead(pk, snap, sel) {
     try {
       if (!snap || snap.status < 200 || snap.status >= 300) return;
       if (!snap.body || snap.body.length > 300000) return;
       var store = window.localStorage;
       var index = [];
       try { index = JSON.parse(store.getItem(PERSIST_PREFIX + "__index") || "[]"); } catch (e) { index = []; }
-      store.setItem(pk, JSON.stringify({ t: Date.now(), body: snap.body, status: snap.status }));
+      store.setItem(pk, JSON.stringify({ t: Date.now(), body: snap.body, status: snap.status,
+                                         sel: sel === undefined ? null : sel, uid: uidOf() }));
       index = index.filter(function (k) { return k !== pk; });
       index.push(pk);
       while (index.length > PERSIST_MAX) { try { store.removeItem(index.shift()); } catch (e) {} }
@@ -183,9 +192,21 @@
       if (!raw) return null;
       var o = JSON.parse(raw);
       if (!o || typeof o.body !== "string") return null;
+      /* نسخة محفوظة لحساب تاني على نفس الموبايل مش بتتقرأ. */
+      var me = uidOf();
+      if (o.uid && me && o.uid !== me) return null;
       return { body: o.body, status: o.status || 200, statusText: "OK", t: o.t || 0,
+               sel: o.sel === undefined ? null : o.sel,
                headers: new Headers({ "Content-Type": "application/json" }) };
     } catch (e) { return null; }
+  }
+  function clearSaved() {
+    try {
+      var store = window.localStorage, index = [];
+      try { index = JSON.parse(store.getItem(PERSIST_PREFIX + "__index") || "[]"); } catch (e) { index = []; }
+      index.forEach(function (k) { try { store.removeItem(k); } catch (e) {} });
+      store.removeItem(PERSIST_PREFIX + "__index");
+    } catch (e) {}
   }
   var IDENTITY_RPC = /\/rest\/v1\/rpc\/(am_i_admin|my_[a-z_]+|current_story|weekly_[a-z_]+|daily_word|review_due|top_wrong_questions)\b/;
   var IDENTITY_TTL = 300000; // identity answers stay shared for the whole session window
@@ -198,6 +219,11 @@
      session and saves re-reading the same rows on every screen. */
   var CONTENT_RE = /\/rest\/v1\/(courses|lessons|exams|exam_questions|lesson_quiz_questions|placement_questions|vocab_words|lesson_files|weekly_lesson_plan|course_groups)\b/;
   var CONTENT_TTL = 600000;
+  /* المحتوى اللي الأستاذ بيكتبه والتلميذ بيقراه زي ما هو: دروس، كورسات، بنك
+     أسئلة، خطط، ملفات، إعدادات. مفيش حاجة فيه بتتغير في ثانية، فنسخة محفوظة
+     عمرها أقل من ربع ساعة بتتقدم من غير أي طلب. أسئلة الامتحان ونتائجه مش هنا. */
+  var STABLE_RE = /\/rest\/v1\/(courses|lessons|lesson_files|exam_question_bank|placement_questions|vocab_words|weekly_lesson_plan|course_groups|past_paper_sets|past_papers|app_settings|testimonials|announcements)\b/;
+  var STABLE_TTL = 900000;
   function identityEmpty() {
     return rebuild({ body: "[]", status: 200, statusText: "OK",
                      headers: new Headers({ "Content-Type": "application/json" }) });
@@ -368,6 +394,71 @@
     return String((init && init.method) || "GET").toUpperCase();
   }
 
+  /* ---- مجموعة القراءة: رد واحد لكل (جدول + فلتر) ----
+     عشرين موديول بيسألوا عن نفس الصفوف بأعمدة مختلفة
+     (`profiles?select=full_name` جنب `profiles?select=full_name,grade`).
+     PostgREST بيعتبرهم URLs مختلفة، فكل واحد كان طلب لوحده و~900 بايت
+     هيدرز حتى لما الرد `[]`. دلوقتي المفتاح جدول+فلتر، والمجموعة فاكرة
+     الأعمدة اللي معاها: الطلب الأضيق بيتجاوب من الكاش، والأوسع بيقرأ
+     المجموعة مرة واحدة باتحاد العمودين. */
+  function groupOf(url) {
+    var cut = url.indexOf("?");
+    if (cut === -1) return { key: url, sel: null };
+    var base = url.slice(0, cut);
+    var parts = url.slice(cut + 1).split("&").filter(Boolean);
+    var sel = null, rest = [];
+    for (var i = 0; i < parts.length; i++) {
+      if (parts[i].indexOf("select=") === 0) { sel = parts[i].slice(7); continue; }
+      rest.push(parts[i]);
+    }
+    rest.sort();
+    if (sel === null) return { key: base + "?" + rest.join("&"), sel: null };
+    var decoded;
+    try { decoded = decodeURIComponent(sel); } catch (e) { decoded = sel; }
+    /* embeds/casts/aliases مش آمن دمجها، فبتاخد مفتاح URL كامل زي الأول. */
+    if (/[():]/.test(decoded)) { parts.sort(); return { key: base + "?" + parts.join("&"), sel: null }; }
+    return { key: base + "?" + rest.join("&"), sel: decoded };
+  }
+  function selSet(sel) {
+    if (sel === null || sel === undefined) return null;
+    var out = [], parts = String(sel).split(",");
+    for (var i = 0; i < parts.length; i++) { var p = parts[i].trim(); if (p) out.push(p); }
+    return out;
+  }
+  /* هل الرد اللي معانا فيه كل الأعمدة اللي الطالب بيسأل عنها؟ */
+  function covers(held, want) {
+    if (want === null || want === undefined) return held === null || held === undefined;
+    if (held === null || held === undefined) return false;
+    if (String(held) === "*" || String(want) === "*") return true;
+    var have = selSet(held), need = selSet(want);
+    if (!have || !need) return false;
+    for (var i = 0; i < need.length; i++) if (have.indexOf(need[i]) === -1) return false;
+    return true;
+  }
+  function unionSel(a, b) {
+    if (a === null || a === undefined) return b;
+    if (b === null || b === undefined) return a;
+    if (a === "*" || b === "*") return "*";
+    var out = selSet(a).slice();
+    selSet(b).forEach(function (c) { if (out.indexOf(c) === -1) out.push(c); });
+    return out.join(",");
+  }
+  function withSelect(url, sel) {
+    if (sel === null || sel === undefined) return url;
+    var cut = url.indexOf("?");
+    var base = cut === -1 ? url : url.slice(0, cut);
+    var parts = cut === -1 ? [] : url.slice(cut + 1).split("&").filter(Boolean)
+      .filter(function (p) { return p.indexOf("select=") !== 0; });
+    parts.push("select=" + encodeURIComponent(sel));
+    return base + "?" + parts.join("&");
+  }
+  function uidOf() {
+    try {
+      var s = window.engStoredSession ? window.engStoredSession() : null;
+      return (s && s.user && s.user.id) || "";
+    } catch (e) { return ""; }
+  }
+
   /* Session gate for private reads only. On a cold profile the page fires its
      private GETs (my rows, my progress, my balance) before supabase-js has
      restored the session, so the first answers come back as the signed-out
@@ -520,33 +611,39 @@
     }
 
     var auth = authOf(init);
-    var key = normalize(url) + "|" + auth;
+    var group = groupOf(url);
+    var key = group.key + "|" + auth;
+    var want = group.sel;
     var now = Date.now();
-    /* Directory reads: serve the saved copy while it is fresh enough and send
-       nothing. Every page load used to re-ask for the same name list. */
-    if (/\/rest\/v1\/(profiles|admins)\b/.test(url)) {
-      var dsaved = loadRead(persistKey(key));
-      if (dsaved && dsaved.t && now - dsaved.t < DIRECTORY_TTL) return Promise.resolve(rebuild(dsaved));
-    }
+    var pk = persistKey(key);
+    var isDir = /\/rest\/v1\/(profiles|admins)\b/.test(url);
+    var isStable = STABLE_RE.test(url);
+    var ttl = isDir ? DIRECTORY_TTL : (isStable ? STABLE_TTL : (CONTENT_RE.test(url) ? CONTENT_TTL : TTL));
+    var saved = loadRead(pk);
+    if (saved && !covers(saved.sel, want)) saved = null;
+    /* دليل الأسماء والمحتوى الثابت: نسخة محفوظة طازة = صفر طلب. */
+    if (saved && now - saved.t < ttl && (isDir || isStable)) return Promise.resolve(rebuild(saved));
     var hit = cache.get(key);
-    var ttl = /\/rest\/v1\/(profiles|admins)\b/.test(url) ? DIRECTORY_TTL : (CONTENT_RE.test(url) ? CONTENT_TTL : TTL);
-    if (hit && now - hit.t < ttl) return hit.p.then(function (r) { return r.clone(); });
+    if (hit && now - hit.t < ttl && covers(hit.sel, want)) return hit.p.then(function (r) { return r.clone(); });
 
     var started = auth ? waitForSession() : Promise.resolve();
-    var pk = persistKey(key);
+    /* لو المجموعة معاها أعمدة ناقصة، بنقرأها مرة واحدة باتحاد العمودين بدل
+       طلبين: الطالب اللي طلب الأوسع ياخد رده، واللي طلب الأضيق يتجاوب من نفس الرد. */
+    var ask = want;
+    if (want !== null && hit && hit.sel !== null && hit.sel !== undefined && !covers(hit.sel, want)) ask = unionSel(hit.sel, want);
+    var fetchUrl = (typeof input === "string" && ask !== want) ? withSelect(input, ask) : input;
     var p = started.then(function () {
-      return queuedRead(function () { return origFetch(input, init); }, key);
+      return queuedRead(function () { return origFetch(fetchUrl, init); }, key);
     }).then(snapshot).then(function (snap) {
-      if (snap.status >= 200 && snap.status < 300) { lastGood.set(key, snap); saveRead(pk, snap); }
+      if (snap.status >= 200 && snap.status < 300) { lastGood.set(key, snap); saveRead(pk, snap, ask); }
       return rebuild(snap);
     });
     /* A signed-in read answered before the session was decided is not shared:
        the next caller has to ask for itself. */
-    if (!auth || window.__engReady) cache.set(key, { t: now, p: p });
+    if (!auth || window.__engReady) cache.set(key, { t: now, p: p, sel: ask });
     /* عندنا نسخة قديمة؟ ارسمها فورًا وحدّث في الخلفية. ده اللي بيخلي الصفحة
        تفتح على قاعدة بيانات واقعة. */
-    var stale = loadRead(pk);
-    if (stale) { p.catch(function () {}); return Promise.resolve(rebuild(stale)); }
+    if (saved) { p.catch(function () {}); return Promise.resolve(rebuild(saved)); }
     p.catch(function () { cache.delete(key); });
     if (cache.size > MAX) {
       var oldest = null;
