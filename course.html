@@ -716,6 +716,95 @@ body.quiet #app>.c-hero>*:not(h1){display:none!important}
   #app .ctab{padding:8px 13px;font-size:12.5px}
   #app .cu-mtitle{font-size:1.02rem}
 }
+
+/* ===== design pass (design/course-visual-pass) =====
+   مقارنة مع مور إنجليش: ألوان عبر المتغيرات، مقاسات صحيحة، حواف 12/16/20،
+   حدود رفيعة بدل التوهج، وتباين كافي في الوضعين. */
+:root{
+  --bg:#070E17; --surface:#0E1B28; --surface-2:#12222F; --line:#22364B;
+  --text:#EDF3F9; --muted:#A6B8C9; --accent:#F2B84B; --accent-ink:#231502;
+}
+:root[data-theme="light"]{
+  --bg:#F5F8FA; --surface:#FFFFFF; --surface-2:#FBFCFD; --line:#E3EAF0;
+  --text:#0B1A28; --muted:#5A6C7C; --accent:#0A93A6; --accent-ink:#04222A;
+}
+body{background:var(--bg);color:var(--text)}
+#app{max-width:1120px;padding:24px 20px 84px}
+
+/* --- هيدر الكورس: كتلة واحدة، عنوان كبير، شريط الأرقام فوق --- */
+.c-hero{
+  display:block;padding:22px 24px;border-radius:20px;
+  border:1px solid rgba(255,255,255,.10);
+  background:linear-gradient(160deg,#0B2032 0%,#081726 58%,#0A1B29 100%);
+  box-shadow:none;
+}
+.c-hero::before{display:none}
+.c-hero::after{opacity:.45}
+.c-hero>.back{grid-row:auto;grid-column:auto;display:inline-flex;align-items:center;gap:6px;
+  margin:0 0 10px;font-size:12.5px;font-weight:700;letter-spacing:0;color:rgba(255,255,255,.66)}
+.c-hero>.back:hover{color:#fff}
+.c-hero>h1{grid-row:auto;grid-column:auto;margin:0;font-size:clamp(24px,3.1vw,32px);font-weight:700;
+  line-height:1.25;letter-spacing:-.4px;color:#fff}
+.c-hero>p.sub{grid-row:auto;grid-column:auto;margin:6px 0 0;font-size:14.5px;font-weight:400;color:rgba(255,255,255,.72)}
+.c-hero-side{grid-row:auto;grid-column:auto;max-width:none;margin-top:18px;
+  display:flex;flex-direction:column;gap:12px}
+.c-hero .stat-strip{order:-1;margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.c-hero .stat-strip .st{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);
+  border-radius:14px;padding:10px 6px;text-align:center}
+.c-hero .stat-strip .st b{display:block;color:#fff;font-size:19px;font-weight:700;line-height:1.15}
+.c-hero .stat-strip .st span{display:block;color:rgba(255,255,255,.72);font-size:11.5px;font-weight:700;margin-top:3px}
+.c-hero .cont-btn{background:linear-gradient(180deg,#F7C766,#EFB03A);border-radius:12px;
+  min-height:46px;padding:12px 16px;font-size:14px;font-weight:700;color:#231502;box-shadow:none}
+.c-hero .prog{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:12px 14px}
+.c-hero .prog-top{font-size:12px;font-weight:700;color:rgba(255,255,255,.72)}
+.c-hero .prog-top b{color:#fff;font-size:15px}
+.c-hero .prog-bar{background:rgba(255,255,255,.16);border:0;height:8px}
+.c-hero .prog-fill{background:#F2B84B}
+
+/* --- شريط التابات: مجموعة فاتحة بحد، والمفعّل مليان --- */
+#app .ctabs.tidy{padding:6px;gap:6px;border-radius:16px;background:var(--surface);
+  border:1px solid var(--line);box-shadow:none;margin:0 0 18px;width:fit-content;max-width:100%}
+#app .ctab{min-height:40px;padding:8px 16px;border-radius:11px;font-size:14px;font-weight:700;color:var(--muted)}
+#app .ctab:hover{background:var(--surface-2);color:var(--text)}
+#app .ctab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);box-shadow:none}
+@media(min-width:721px){#app .ctabs.tidy{flex-wrap:wrap;overflow:visible;mask-image:none;-webkit-mask-image:none}}
+@media(max-width:520px){#app .ctab{font-size:13.5px;padding:8px 12px;min-height:38px}}
+@media(max-width:720px){#app .ctabs.tidy{flex-wrap:wrap;overflow:visible;width:100%}
+  #app .ctab{flex:1 1 auto;justify-content:center;min-width:calc(33.33% - 6px)}}
+
+/* --- ملخص الأرقام جوه تاب الوحدات --- */
+#app .cu-sum{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;gap:14px}
+#app .cu-sum-nums{gap:18px;font-size:12.5px;font-weight:700;color:var(--muted)}
+#app .cu-sum-nums b{color:var(--text);font-size:16px;font-weight:700}
+#app .cu-sum-bar{background:var(--surface-2);border:0}
+#app .cu-sum-bar i{background:var(--accent)}
+#app .cu-sum-pct{color:var(--text);font-size:12.5px;font-weight:700}
+
+/* --- قايمة «المزيد» --- */
+#app .more-h{color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.2px}
+#app .more-row{background:var(--surface);border:1px solid var(--line);border-radius:14px;
+  color:var(--text);font-size:14.5px;font-weight:700;padding:14px 16px}
+#app .more-row:hover{background:var(--surface-2);border-color:var(--line)}
+#app .more-row::after{color:var(--muted)}
+
+/* --- كروت الشهور والوحدات --- */
+#app .cu-month{border-radius:18px;border:1px solid var(--line);background:var(--surface);box-shadow:none}
+#app .cu-month:hover{transform:none;border-color:var(--line)}
+#app .cu-mcover{max-height:120px!important;background:var(--surface-2)}
+#app .cu-mcover img{height:120px!important}
+#app .cu-mtitle{margin:14px 16px 0;font-size:17px;font-weight:700;letter-spacing:0}
+#app .cu-munits{color:var(--text);font-size:13.5px;font-weight:700}
+#app .cu-mnames{color:var(--muted);font-size:12px}
+#app .cu-mbody .cu-unit{background:var(--surface-2);border:1px solid var(--line);border-radius:14px}
+:root[data-theme="light"] #app .cu-unit{background:var(--surface);border-color:var(--line)}
+:root[data-theme="light"] #app .cu-mbody .cu-unit{background:var(--surface-2)}
+
+/* --- مسافات التابات + شريط التنقل السفلي (كان أبيض في الوضع الداكن) --- */
+#app .cpane{padding:4px 0 16px}
+body nav.ek-tabs{background:var(--surface);border-top:1px solid var(--line)}
+body nav.ek-tabs a,body nav.ek-tabs button{color:var(--muted)}
+body nav.ek-tabs a[aria-current="page"],body nav.ek-tabs .active{color:var(--accent)}
+
 </style>
 <script id="eng-course-refresh-js">
 /* ---- presentation only: groups the course header into one card ---- */
@@ -4872,6 +4961,9 @@ async function showLessons(courseId, routeToken){
           var side = hero.querySelector('.c-hero-side');
           if (side) side.appendChild(strip); else hero.appendChild(strip);
         }
+        /* «18 درس» تحت العنوان بقت مكررة مع شريط الأرقام، فبنخفيها */
+        var sub = hero.querySelector(':scope > p.sub');
+        if (sub && /^\s*\d+\s*درس/.test(sub.textContent || '')) sub.style.display = 'none';
       }
     }
   }
@@ -4879,7 +4971,8 @@ async function showLessons(courseId, routeToken){
   try {
     var mo = new MutationObserver(function () { try { tidyFirstScreen(); } catch (e) {} });
     mo.observe(document.getElementById('app') || document.body, { childList: true, subtree: false });
-    setTimeout(function () { mo.disconnect(); }, 15000);
+    /* الأرقام بتوصل بعد قراءات الداتابيز، فبنفضل نحدّث الشريط 30 ثانية */
+    setTimeout(function () { mo.disconnect(); }, 30000);
   } catch (e) {}
   let k = 'lessons';
   if (window.EngCourseUnits && window.EngCourseUnits.enabled()) {
