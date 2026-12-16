@@ -24,5 +24,15 @@
 
   var tries = 0;
   (function wait() { add(); if (++tries > 40) return; setTimeout(function () { if (!document.getElementById(ID)) wait(); }, 500); })();
-  try { new MutationObserver(function () { add(); }).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+  if (window.engOnChange) {
+    window.engOnChange(add, { debounce: 500 });
+  } else {
+    var addTimer = null;
+    try {
+      new MutationObserver(function () {
+        if (addTimer) return;
+        addTimer = setTimeout(function () { addTimer = null; add(); }, 500);
+      }).observe(document.body, { childList: true, subtree: true });
+    } catch (e) {}
+  }
 })();

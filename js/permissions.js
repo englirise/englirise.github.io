@@ -375,6 +375,7 @@
   if (!nativeFetch) return;
   window.__netDedupeInstalled = true;
   var LONG_MS = 15000, SHORT_MS = 2000;
+  var CACHE_MAX = 120, CACHE_MAX_BYTES = 4 * 1024 * 1024, cacheBytes = 0;
   var cache = Object.create(null), inflight = Object.create(null);
   var stats = window.__netDedupeStats = { requests: 0, reused: 0 };
   function isApi(url) { return url.indexOf("supabase.co/rest/v1/") !== -1; }
@@ -389,17 +390,37 @@
     var body = (rec.status === 204 || rec.status === 304) ? null : rec.body;
     return new Response(body, { status: rec.status, statusText: rec.statusText, headers: rec.headers });
   }
+  function drop(key) {
+    var old = cache[key];
+    if (old) cacheBytes -= old._engBytes || 0;
+    delete cache[key];
+  }
+  function remember(key, rec) {
+    rec._engBytes = (rec.body || "").length * 2;
+    if (rec._engBytes > CACHE_MAX_BYTES) return;
+    drop(key);
+    cache[key] = rec;
+    cacheBytes += rec._engBytes;
+    while (cacheBytes > CACHE_MAX_BYTES || Object.keys(cache).length > CACHE_MAX) {
+      var oldestKey = null, oldestAt = Infinity;
+      for (var k in cache) {
+        if (cache[k].at < oldestAt) { oldestAt = cache[k].at; oldestKey = k; }
+      }
+      if (oldestKey === null) break;
+      drop(oldestKey);
+    }
+  }
   // A write only drops the reads it can actually change: the table it wrote to,
   // or - for an RPC or storage call, where the table is unknown - everything
   // except the identity lookups, which do not change during a page's life.
   function invalidate(url) {
     var m = /\/rest\/v1\/([A-Za-z0-9_]+)/.exec(url), table = m ? m[1] : "";
     if (!table || table === "rpc") {
-      for (var k in cache) { if (!isIdentity(k)) delete cache[k]; }
+      for (var k in cache) { if (!isIdentity(k)) drop(k); }
       return;
     }
     var prefix = "/rest/v1/" + table + "?";
-    for (var k2 in cache) { if (k2.indexOf(prefix) !== -1) delete cache[k2]; }
+    for (var k2 in cache) { if (k2.indexOf(prefix) !== -1) drop(k2); }
   }
   window.fetch = function (input, init) {
     var url = "", method = "GET";
@@ -439,7 +460,7 @@
           at: Date.now(), ttl: ttlFor(url), body: body,
           status: res.status, statusText: res.statusText, headers: res.headers
         };
-        if (res.ok) cache[requestKey] = rec;
+        if (res.ok) remember(requestKey, rec);
         return rec;
       });
     });

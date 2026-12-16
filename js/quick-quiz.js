@@ -157,11 +157,19 @@
     window.EngPractice = wrapped;
   })();
 
-  // The lessons pane re-renders as the student moves around, so keep the card in place.
-  try {
-    new MutationObserver(function () { place(); }).observe(document.body, { childList: true, subtree: true });
-  } catch (e) {}
+  // The lessons pane re-renders as the student moves around. Use the shared
+  // throttled watcher when available instead of another whole-body observer.
+  if (window.engOnChange) {
+    window.engOnChange(place, { debounce: 250 });
+  } else {
+    var placeTimer = null;
+    try {
+      new MutationObserver(function () {
+        if (placeTimer) return;
+        placeTimer = setTimeout(function () { placeTimer = null; place(); }, 250);
+      }).observe(document.body, { childList: true, subtree: true });
+    } catch (e) {}
+  }
   place();
   setTimeout(place, 600);
-  if (window.engOnChange) window.engOnChange(place); else place();
 })();

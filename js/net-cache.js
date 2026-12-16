@@ -205,6 +205,7 @@
      الخلفية. المفتاح بياخد آخر ١٠ حروف من التوكن، مش التوكن نفسه. */
   var PERSIST_PREFIX = "eng-read:";
   var PERSIST_MAX = 120;
+  var PERSIST_MAX_BYTES = 8 * 1024 * 1024;
   function persistKey(key) {
     var parts = String(key).split("|");
     var tag = (parts[1] || "").slice(-10);
@@ -222,6 +223,19 @@
       index = index.filter(function (k) { return k !== pk; });
       index.push(pk);
       while (index.length > PERSIST_MAX) { try { store.removeItem(index.shift()); } catch (e) {} }
+      var total = 0;
+      index.forEach(function (k) {
+        var item = null;
+        try { item = store.getItem(k); } catch (e) {}
+        total += item ? item.length * 2 : 0;
+      });
+      while (index.length > PERSIST_MAX || total > PERSIST_MAX_BYTES) {
+        var oldestKey = index.shift();
+        var oldestItem = null;
+        try { oldestItem = store.getItem(oldestKey); } catch (e) {}
+        total -= oldestItem ? oldestItem.length * 2 : 0;
+        try { store.removeItem(oldestKey); } catch (e) {}
+      }
       store.setItem(PERSIST_PREFIX + "__index", JSON.stringify(index));
     } catch (e) {}
   }
