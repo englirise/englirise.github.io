@@ -205,7 +205,7 @@
      الخلفية. المفتاح بياخد آخر ١٠ حروف من التوكن، مش التوكن نفسه. */
   var PERSIST_PREFIX = "eng-read:";
   var PERSIST_MAX = 120;
-  var PERSIST_MAX_BYTES = 8 * 1024 * 1024;
+  var PERSIST_MAX_BYTES = 2 * 1024 * 1024;
   function persistKey(key) {
     var parts = String(key).split("|");
     var tag = (parts[1] || "").slice(-10);
@@ -218,8 +218,12 @@
       var store = window.localStorage;
       var index = [];
       try { index = JSON.parse(store.getItem(PERSIST_PREFIX + "__index") || "[]"); } catch (e) { index = []; }
-      store.setItem(pk, JSON.stringify({ t: Date.now(), body: snap.body, status: snap.status,
-                                         sel: sel === undefined ? null : sel, uid: uidOf() }));
+      var rec = JSON.stringify({ t: Date.now(), body: snap.body, status: snap.status,
+                                 sel: sel === undefined ? null : sel, uid: uidOf() });
+      /* مدخل لوحده أكبر من ميزانية الكاش كلها مش بيتحفظ من الأصل: كان بيتكتب
+         وبعدين يتشال في نفس اللحظة، وده بيحجز أكبر مساحة ممكنة على الفاضي. */
+      if (rec.length * 2 > PERSIST_MAX_BYTES) return;
+      store.setItem(pk, rec);
       index = index.filter(function (k) { return k !== pk; });
       index.push(pk);
       while (index.length > PERSIST_MAX) { try { store.removeItem(index.shift()); } catch (e) {} }
