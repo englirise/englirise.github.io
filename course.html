@@ -648,6 +648,20 @@ body.quiet #app>.c-hero>*:not(h1){display:none!important}
   border-color:transparent!important;box-shadow:none;
 }
 
+/* --- أول شاشة: شريط أرقام جوه الهيدر + الكروت الجانبية اتشالت منه --- */
+.c-hero .stat-strip{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px;
+}
+.c-hero .stat-strip .st{
+  background:rgba(8,20,32,.72);border:1px solid rgba(94,224,245,.16);border-radius:14px;
+  padding:9px 6px;text-align:center;
+}
+.c-hero .stat-strip .st b{display:block;color:#5EE0F5;font-size:17px;line-height:1.2}
+.c-hero .stat-strip .st span{display:block;color:#8FA3B8;font-size:11px;margin-top:2px}
+@media (max-width:760px){.c-hero .stat-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* الكروت اللي اتنقلت جوه التابات */
+#app>section.card{margin:0 0 14px}
+#app .cpane>section.card{margin:0 0 14px}
 /* --- summary strip --- */
 #app .cu-sum{border-radius:14px;border:1px solid rgba(94,224,245,.14);background:rgba(10,22,34,.72);padding:12px 15px}
 #app .cu-sum-nums{font-size:.84rem}
@@ -4777,6 +4791,60 @@ async function showLessons(courseId, routeToken){
     ...TABS.map(t => PANES[t[0]].sec)
   );
   try { wrapCourseHero(); } catch (e) {}
+  /* ---- أول شاشة زي مور إنجليش: أرقام + تابات، والكروت الجانبية جوه التابات ----
+     الكروت (نماذج امتحانات، مجموعات دراسة، أخطاء شائعة، مهارات، خطة اليوم) كانت
+     واقفة فوق الدرس وبتزحم أول شاشة، وكل واحد منها بيقرأ من الداتابيز قبل ما
+     الطالب يشوف دروسه. بننقلها جوه التاب اللي بتخصها. */
+  function tidyFirstScreen(){
+    var app = document.getElementById('app'); if (!app) return;
+    var panes = Array.prototype.slice.call(app.querySelectorAll(':scope > section.cpane'));
+    /* ترتيب التابات: lessons, plan, exams, grades, assign, ach, tools, words, rank, groups, extra, more */
+    var paneOf = function (i) { return panes[i] || null; };
+    var cards = Array.prototype.slice.call(app.querySelectorAll(':scope > section.card'));
+    cards.forEach(function (card) {
+      var t = (card.innerText || '');
+      var target = null;
+      if (/صفر تراكم/.test(t)) target = paneOf(1);        /* خطتي */
+      else if (/نماذج امتحانات/.test(t)) target = paneOf(2); /* الامتحانات */
+      else if (/مجموعات دراسة/.test(t)) target = paneOf(9);  /* مجموعاتي */
+      else if (/أخطاء/.test(t)) target = paneOf(6);          /* أدواتي */
+      else if (/مهارات/.test(t)) target = paneOf(7);         /* الكلمات والنصوص */
+      if (target) target.appendChild(card);
+    });
+    /* شريط الأرقام: بناخده من ملخص الشهور اللي الصفحة بتحسبه أصلًا */
+    var hero = app.querySelector(':scope > .c-hero');
+    if (hero) {
+      var sum = app.querySelector('.cu-sum-nums');
+      var nums = [];
+      if (sum) {
+        Array.prototype.forEach.call(sum.querySelectorAll('b'), function (b) {
+          var label = (b.nextSibling && b.nextSibling.textContent || '').trim().split(' ')[0];
+          nums.push([b.textContent, label]);
+        });
+      }
+      if (nums.length) {
+        var strip = hero.querySelector('.stat-strip');
+        if (!strip) { strip = document.createElement('div'); strip.className = 'stat-strip'; }
+        strip.innerHTML = '';
+        nums.slice(0, 4).forEach(function (n) {
+          var cell = document.createElement('div'); cell.className = 'st';
+          var b = document.createElement('b'); b.textContent = n[0];
+          var sp = document.createElement('span'); sp.textContent = n[1];
+          cell.appendChild(b); cell.appendChild(sp); strip.appendChild(cell);
+        });
+        if (!strip.parentNode) {
+          var side = hero.querySelector('.c-hero-side');
+          if (side) side.appendChild(strip); else hero.appendChild(strip);
+        }
+      }
+    }
+  }
+  try { tidyFirstScreen(); } catch (e) {}
+  try {
+    var mo = new MutationObserver(function () { try { tidyFirstScreen(); } catch (e) {} });
+    mo.observe(document.getElementById('app') || document.body, { childList: true, subtree: false });
+    setTimeout(function () { mo.disconnect(); }, 15000);
+  } catch (e) {}
   let k = 'lessons';
   if (window.EngCourseUnits && window.EngCourseUnits.enabled()) {
     k = 'lessons'; /* opening a grade lands on the units */
