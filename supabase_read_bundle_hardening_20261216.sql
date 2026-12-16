@@ -249,6 +249,22 @@ insert into private.read_bundle_allowlist (tbl, col) values
   ('writing_submissions','user_id')
 on conflict do nothing;
 
+
+create or replace function private.col_ok(p_tbl text, p_col text)
+returns boolean language sql stable
+set search_path = public, private, pg_temp
+as $$
+  select exists (
+    select 1 from pg_attribute at
+    join pg_class cl on cl.oid = at.attrelid
+    join pg_namespace ns on ns.oid = cl.relnamespace
+    where ns.nspname = 'public' and cl.relname = p_tbl
+      and at.attname = p_col and at.attnum > 0 and not at.attisdropped
+  );
+$$;
+revoke all on function private.col_ok(text, text) from public;
+grant execute on function private.col_ok(text, text) to anon, authenticated;
+
 create or replace function public.read_bundle(p_requests jsonb)
 returns jsonb
 language plpgsql
@@ -311,7 +327,7 @@ begin
     end if;
     if exists (
       select 1 from unnest(string_to_array(v_cols, ',')) as wanted(cname)
-      where not exists (select 1 from private.read_bundle_allowlist a where a.tbl = v_tbl and a.col = wanted.cname)
+      where not private.col_ok(v_tbl, wanted.cname)
     ) then
       raise exception 'read_bundle: column not allowed';
     end if;
@@ -329,7 +345,7 @@ begin
         if v_col is null or v_col !~ '^[a-z_][a-z0-9_]{0,40}$' then
           raise exception 'read_bundle: bad filter column';
         end if;
-        if not exists (select 1 from private.read_bundle_allowlist a where a.tbl = v_tbl and a.col = v_col) then
+        if not private.col_ok(v_tbl, v_col) then
           raise exception 'read_bundle: filter column not allowed';
         end if;
         if v_op is null or v_op not in ('eq','neq','gt','gte','lt','lte','is','like','ilike') then
@@ -371,7 +387,7 @@ begin
             raise exception 'read_bundle: bad order';
           end if;
           bits := string_to_array(piece, '.');
-          if not exists (select 1 from private.read_bundle_allowlist a where a.tbl = v_tbl and a.col = bits[1]) then
+          if not private.col_ok(v_tbl, bits[1]) then
             raise exception 'read_bundle: order column not allowed';
           end if;
           ord_sql := ord_sql || case when ord_sql = '' then '' else ', ' end
