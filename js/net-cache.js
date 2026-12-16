@@ -66,6 +66,39 @@
     }, 50);
   };
 
+  /* بعض الوحدات القديمة تبدأ قراءات الطالب مباشرة عند تحميل course.html،
+     قبل أن يخلص مسار init() من getSession(). القراءات دي لا معنى لها للزائر
+     أصلًا، وتركها تخرج بالـ anon key ينتج 401 في الـConsole. نحجز فقط الجداول
+     وRPCs الخاصة بالجلسة؛ الطلبات العامة وتسجيل الدخول والكتابات لا تمر من هنا.
+     لو مفيش جلسة نرجّع قائمة فارغة محليًا، من غير إرسال طلب غير صالح للسيرفر. */
+  var privateTableReadRe = /\/rest\/v1\/(?:exams|exam_attempts|exam_results|lesson_progress|mock_results|mistake_notebook|study_sessions|student_profiles|notify_prefs|saved_words|my_cards|parent_links)(?:\?|$)/;
+  var privateRpcReadRe = /\/rest\/v1\/rpc\/(?:my_|weekly_|daily_|current_|review_|top_)[^?]*(?:\?|$)|\/rest\/v1\/rpc\/(?:publish_due|am_i_admin)(?:\?|$)/;
+  var sessionDecision = null;
+  function getSessionDecision() {
+    if (sessionDecision) return sessionDecision;
+    sessionDecision = new Promise(function (resolve) {
+      var waited = 0;
+      var tick = setInterval(function () {
+        var c = window.__sb;
+        if (c && c.auth && c.auth.getSession) {
+          clearInterval(tick);
+          try {
+            c.auth.getSession().then(function (r) {
+              resolve(!!(r && r.data && r.data.session));
+            }, function () { resolve(true); });
+          } catch (e) { resolve(true); }
+          return;
+        }
+        waited += 25;
+        if (waited >= 4000) { clearInterval(tick); resolve(true); }
+      }, 25);
+    });
+    return sessionDecision;
+  }
+  function emptyPrivateRead() {
+    return new Response("[]", { status: 200, headers: { "Content-Type": "application/json" } });
+  }
+
   var origFetch = window.fetch ? window.fetch.bind(window) : null;
   if (!origFetch || typeof Response !== "function") return;
 
@@ -196,6 +229,18 @@
     var isRest = url.indexOf("/rest/v1/") !== -1;
     var isAuthUser = url.indexOf("/auth/v1/user") !== -1;
     if (!isRest && !isAuthUser) return origFetch(input, init);
+
+    /* قراءات الطالب فقط: لا نمنع أي GET عام ولا أي POST/كتابة. */
+    var requestMethod = String((init && init.method) || (input && input.method) || "GET").toUpperCase();
+    var privateRead = isRest && (
+      (requestMethod === "GET" && privateTableReadRe.test(url)) ||
+      (requestMethod === "POST" && privateRpcReadRe.test(url))
+    );
+    if (privateRead) {
+      return getSessionDecision().then(function (signedIn) {
+        return signedIn ? origFetch(input, init) : emptyPrivateRead();
+      });
+    }
 
     /* Identity lookups: the page has ~20 cards and each one used to ask the
        auth server who is signed in. Same token, same answer, so share it for a
