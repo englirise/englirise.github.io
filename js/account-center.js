@@ -18,6 +18,7 @@
   var RESET_ENABLED = false;
 
   var mountedFor = null;
+  var mountRequest = 0;
   var forgotShown = false;
 
   function sb() { return window.__sb || null; }
@@ -58,120 +59,15 @@
     m.className = "auth-message" + (kind ? " " + kind : "");
   }
 
-  /* ---------- 1) forgot password ---------- */
-
-  function buildForgot() {
-    var box = document.querySelector(".auth-box");
-    if (!box) return null;
-    var form = h("form", "auth-form");
-    form.id = "forgot-form";
-    form.setAttribute("novalidate", "novalidate");
-
-    var title = h("p", "", "استرجاع كلمة المرور");
-    title.style.cssText = "margin:0 0 4px;font-size:16px;font-weight:800";
-
-    var lPhone = h("label", "", "رقم الموبايل");
-    lPhone.setAttribute("for", "forgot-phone");
-    var iPhone = h("input", "");
-    iPhone.id = "forgot-phone"; iPhone.name = "phone"; iPhone.type = "tel";
-    iPhone.setAttribute("inputmode", "numeric"); iPhone.required = true;
-    iPhone.placeholder = "01xxxxxxxxx";
-
-    var lMail = h("label", "", "الإيميل المسجّل على حسابك");
-    lMail.setAttribute("for", "forgot-email");
-    var iMail = h("input", "");
-    iMail.id = "forgot-email"; iMail.name = "email"; iMail.type = "email";
-    iMail.required = true; iMail.placeholder = "example@gmail.com";
-    iMail.setAttribute("autocomplete", "email");
-
-    var hint = h("p", "exam-muted", "هنبعتلك رابط على الإيميل ده تغيّر منه كلمة المرور. لو مش فاكر الإيميل أو مش مسجّل، كلّم أ/ كريم.");
-    hint.style.fontSize = "12px"; hint.style.margin = "6px 0 0";
-
-    var submit = h("button", "btn auth-submit");
-    submit.type = "submit";
-    submit.appendChild(h("span", "", "ابعتلي رابط التغيير"));
-
-    var back = h("button", "text-action", "رجوع لتسجيل الدخول");
-    back.type = "button";
-    back.addEventListener("click", function () { hideForgot(); });
-
-    form.append(title, lPhone, iPhone, lMail, iMail, submit, back, hint);
-
-    form.addEventListener("submit", async function (event) {
-      event.preventDefault();
-      var phone = egPhone(iPhone.value);
-      var email = String(iMail.value || "").trim().toLowerCase();
-      if (!phone) return authSay("اكتب رقم موبايل مصري صحيح (11 رقم يبدأ بـ 01).", "error");
-      if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(email)) return authSay("اكتب إيميل صحيح.", "error");
-      var client = sb();
-      if (!client) return authSay("الصفحة لسه بتجهز، جرّب تاني بعد ثانية.", "error");
-
-      submit.disabled = true;
-      authSay("بنتأكد من البيانات...");
-      var check;
-      try {
-        check = await client.rpc("student_email_matches", { p_phone: phone, p_email: email });
-      } catch (e) {
-        submit.disabled = false;
-        return authSay("تعذر الاتصال بالسيرفر. جرّب تاني.", "error");
-      }
-      if (check.error) {
-        submit.disabled = false;
-        return authSay("مش عارف أتأكد من البيانات دلوقتي. جرّب تاني أو كلّم أ/ كريم.", "error");
-      }
-      if (check.data !== true) {
-        submit.disabled = false;
-        return authSay("الرقم والإيميل مش متطابقين مع حساب مسجّل. راجعهم أو كلّم أ/ كريم.", "error");
-      }
-
-      authSay("بنبعت الإيميل...");
-      var sent = await client.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
-      submit.disabled = false;
-      if (sent.error) {
-        var m = String(sent.error.message || "");
-        if (/rate limit|too many/i.test(m)) return authSay("بعتناه كتير في وقت قصير. استنى شوية وجرّب تاني.", "error");
-        return authSay("تعذر إرسال الإيميل دلوقتي. جرّب تاني أو كلّم أ/ كريم.", "error");
-      }
-      form.reset();
-      authSay("بعتنالك رابط على " + email + ". افتح الإيميل واضغط الرابط وغيّر كلمة المرور. لو ملكيتوش، بص في Spam.", "success");
-    });
-
-    return form;
-  }
-
+  /* ---------- password recovery is intentionally disabled ---------- */
+  // The platform uses phone-derived internal Auth emails. A safe reset flow
+  // needs a server-side recovery endpoint and a configured transactional mailer.
+  // Do not restore the old client-side email-match RPC flow.
   function showForgot() {
-    var box = document.querySelector(".auth-box");
-    if (!box) return;
-    if (!forgotShown) {
-      var form = buildForgot();
-      if (!form) return;
-      box.insertBefore(form, box.lastElementChild);
-      forgotShown = true;
-    }
-    var login = document.getElementById("login-form");
-    var signup = document.getElementById("signup-form");
-    var recovery = document.getElementById("recovery-form");
-    var tabs = document.querySelector(".auth-tabs");
-    var form = document.getElementById("forgot-form");
-    if (login) login.hidden = true;
-    if (signup) signup.hidden = true;
-    if (recovery) recovery.hidden = true;
-    if (tabs) { tabs.hidden = true; tabs.style.display = "none"; }
-    if (form) form.hidden = false;
-    authSay("اكتب رقم موبايلك والإيميل اللي مسجّل على الحساب.");
-    var f = document.getElementById("forgot-phone");
-    if (f) f.focus();
+    authSay("استرجاع كلمة المرور غير متاح حاليًا. تواصل مع أ/ كريم للمساعدة.", "error");
   }
 
   function hideForgot() {
-    var form = document.getElementById("forgot-form");
-    if (form) form.hidden = true;
-    var tabs = document.querySelector(".auth-tabs");
-    if (tabs) { tabs.hidden = false; tabs.style.display = ""; }
-    var login = document.getElementById("login-form");
-    if (login) login.hidden = false;
-    var signup = document.getElementById("signup-form");
-    if (signup) signup.hidden = true;
     authSay("");
   }
 
@@ -239,7 +135,9 @@
       var v = String(nameIn.value || "").trim();
       if (v.length < 3) return say("اكتب اسمك بالكامل (3 حروف على الأقل).");
       nameBtn.disabled = true;
-      var r = await client.from("profiles").update({ full_name: v }).eq("id", user.id);
+      var r;
+      try { r = await client.from("profiles").update({ full_name: v }).eq("id", user.id); }
+      catch (e) { nameBtn.disabled = false; return say("تعذر الاتصال. الاسم ما اتحفظش؛ جرّب تاني."); }
       nameBtn.disabled = false;
       if (r.error) return say("ماحفظش الاسم: " + r.error.message);
       client.auth.updateUser({ data: { full_name: v } }).catch(function () {});
@@ -258,7 +156,9 @@
       if (v === phoneOf(user)) return say("الرقم ده هو رقمك الحالي.", true);
       phoneBtn.disabled = true;
       say("بغيّر الرقم...");
-      var r = await client.rpc("change_my_phone", { p_new_phone: v });
+      var r;
+      try { r = await client.rpc("change_my_phone", { p_new_phone: v }); }
+      catch (e) { phoneBtn.disabled = false; return say("تعذر الاتصال. الرقم ما اتغيرش؛ جرّب تاني."); }
       phoneBtn.disabled = false;
       if (r.error) {
         var m = String(r.error.message || "");
@@ -281,13 +181,15 @@
       var v = String(mailIn.value || "").trim().toLowerCase();
       if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(v)) return say("اكتب إيميل صحيح.");
       mailBtn.disabled = true;
-      var r = await client.from("profiles").update({ contact_email: v }).eq("id", user.id);
+      var r;
+      try { r = await client.from("profiles").update({ contact_email: v }).eq("id", user.id); }
+      catch (e) { mailBtn.disabled = false; return say("تعذر الاتصال. الإيميل ما اتحفظش؛ جرّب تاني."); }
       mailBtn.disabled = false;
       if (r.error) return say("ماحفظش الإيميل: " + r.error.message);
       profile.contact_email = v;
       say("اتحفظ إيميلك ✓", true);
     });
-    body.appendChild(row("الإيميل (لاسترجاع كلمة المرور)", mailIn, mailBtn, "هنبعت عليه رابط تغيير كلمة المرور لو نسيتها."));
+    body.appendChild(row("الإيميل للتواصل (اختياري)", mailIn, mailBtn, "ده إيميل للتواصل معاك؛ استرجاع كلمة المرور مش متاح تلقائيًا حاليًا."));
 
     /* password */
     var curIn = field("acc-cur", "password", "", "كلمة المرور الحالية", { autocomplete: "current-password" });
@@ -302,9 +204,13 @@
       passBtn.disabled = true;
       say("بتأكد من كلمة المرور الحالية...");
       var email = (user.email || "");
-      var check = await client.auth.signInWithPassword({ email: email, password: cur });
+      var check;
+      try { check = await client.auth.signInWithPassword({ email: email, password: cur }); }
+      catch (e) { passBtn.disabled = false; return say("تعذر الاتصال أثناء التحقق. جرّب تاني."); }
       if (check.error) { passBtn.disabled = false; return say("كلمة المرور الحالية غلط."); }
-      var upd = await client.auth.updateUser({ password: next });
+      var upd;
+      try { upd = await client.auth.updateUser({ password: next }); }
+      catch (e) { passBtn.disabled = false; return say("تعذر الاتصال. كلمة المرور ما اتغيرتش؛ جرّب تاني."); }
       passBtn.disabled = false;
       if (upd.error) {
         var m = String(upd.error.message || "");
@@ -341,23 +247,55 @@
     if (!user || !user.id || mountedFor === user.id) return;
     var client = sb();
     if (!client) return;
-    mountedFor = user.id;
 
-    client.from("profiles").select("full_name, contact_email").eq("id", user.id).maybeSingle().then(function (r) {
-      var profile = (r && r.data) || {};
-      var card = buildAccount(user, profile);
+    // A direct account switch must not leave the previous student's card or
+    // unsaved field values visible while the new profile is loading.
+    var request = ++mountRequest;
+    mountedFor = user.id;
+    var oldCard = document.getElementById("account-card");
+    if (oldCard) oldCard.remove();
+
+    function placeCard(profile, loadError) {
+      if (request !== mountRequest || mountedFor !== user.id) return;
+      var card = buildAccount(user, profile || {});
+      if (loadError) {
+        var note = h("div", "");
+        note.style.cssText = "margin:10px 0 0;font-size:12px";
+        var message = h("p", "exam-muted", "تعذر تحميل بعض بيانات الحساب بسبب الاتصال. تقدر تحاول تاني من غير ما تعيد تحميل الصفحة.");
+        var retry = action("إعادة المحاولة");
+        retry.addEventListener("click", function () {
+          retry.disabled = true;
+          retry.textContent = "بيحاول...";
+          loadProfile();
+        });
+        note.append(message, retry);
+        card.insertBefore(note, card.children[1] || null);
+      }
       var pane = document.querySelector("#pane-more .pane-dyn") || document.querySelector("#pane-more");
       var dash = document.getElementById("student-dashboard");
       if (pane) {
         card.style.margin = "12px 0 0";
         pane.appendChild(card);
       } else if (dash) {
-        // The dashboard is a two-column flex row; give the card its own line.
         dash.style.flexWrap = "wrap";
         card.style.flex = "1 1 100%";
         dash.appendChild(card);
       }
-    });
+    }
+
+    function loadProfile() {
+      var thisRequest = request;
+      Promise.resolve().then(function () {
+        return client.from("profiles").select("full_name, contact_email").eq("id", user.id).maybeSingle();
+      }).then(function (r) {
+        if (thisRequest !== mountRequest || mountedFor !== user.id) return;
+        placeCard((r && r.data) || {}, !!(r && r.error));
+      }).catch(function () {
+        if (thisRequest !== mountRequest || mountedFor !== user.id) return;
+        placeCard({}, true);
+      });
+    }
+    loadProfile();
   }
 
   function boot() {
@@ -366,10 +304,16 @@
     client.auth.getSession().then(function (s) {
       var session = s && s.data && s.data.session;
       if (session && session.user) mount(session.user);
-    });
+    }).catch(function () {});
     client.auth.onAuthStateChange(function (event, session) {
-      if (session && session.user) { if (event !== "TOKEN_REFRESHED") mount(session.user); }
-      else { mountedFor = null; var c = document.getElementById("account-card"); if (c) c.remove(); }
+      if (session && session.user) {
+        if (event !== "TOKEN_REFRESHED") mount(session.user);
+      } else {
+        ++mountRequest;
+        mountedFor = null;
+        var c = document.getElementById("account-card");
+        if (c) c.remove();
+      }
     });
     return true;
   }
@@ -382,7 +326,7 @@
 
   // The course page builds its tabs after login; move the card into "المزيد" when
   // that pane appears, and keep it there across repaints.
-  setInterval(relocate, 1200);
+  if (window.engOnChange) window.engOnChange(relocate); else relocate();
 
   window.EngliriseAccount = { showForgot: showForgot, hideForgot: hideForgot, resetEnabled: RESET_ENABLED };
 

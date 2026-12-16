@@ -33,7 +33,7 @@
   var statePending = {};   // lesson ids with a state request in flight
   var ID_TAG = "#L:"; // the lesson id rides along in the ticket's first message
 
-  function db() {
+  function getDb() {
     if (window.__sb && window.__sb.from) return window.__sb;
     try { if (typeof dbc !== "undefined") return dbc; } catch (e) {}
     try { if (typeof db !== "undefined") return db; } catch (e) {}
@@ -84,33 +84,52 @@
     var box = el("div", "lpr-ask");
     var btn = el("button", "lpr-btn", "اطلب من المدرس يفتح الحصة");
     var note = el("div", "lpr-note", "");
+    var pendingTicketId = null;
+    var sending = false;
     btn.type = "button";
+
+    function sendMessage(d, ticketId) {
+      return d.from("ticket_messages").insert({
+        ticket_id: ticketId,
+        sender: "student",
+        body: "الحصة «" + (lessonTitle || "") + "» مقفولة عندي ومش عارف أعدي الكويز اللي قبلها. ممكن تفتحهالي؟\n" + ID_TAG + lessonId
+      }).then(function (r) {
+        if (r && r.error) throw r.error;
+        note.textContent = "وصل طلبك للمدرس. هتلاقي الرد في التذاكر.";
+        btn.textContent = "اتبعت ✓";
+        btn.disabled = true;
+      });
+    }
+
     btn.addEventListener("click", function () {
-      var d = db();
+      var d = getDb();
       if (!d) { note.textContent = "مش قادر أوصل للسيرفر دلوقتي. جرّب تاني بعد شوية."; return; }
+      if (sending || btn.disabled) return;
+      sending = true;
       btn.disabled = true;
       note.textContent = "بنبعت طلبك…";
-      d.from("tickets")
-        .insert({ subject: REQ_PREFIX + (lessonTitle || "حصة") })
-        .select("id")
-        .maybeSingle()
-        .then(function (r) {
-          if (r.error || !r.data) {
-            btn.disabled = false;
-            note.textContent = "الطلب مابعتش. جرّب تاني.";
-            return;
-          }
-          var tid = r.data.id;
-          d.from("ticket_messages").insert({
-            ticket_id: tid,
-            sender: "student",
-            body: "الحصة «" + (lessonTitle || "") + "» مقفولة عندي ومش عارف أعدي الكويز اللي قبلها. ممكن تفتحهالي؟\n" + ID_TAG + lessonId
-          }).then(function () {
-            note.textContent = "وصل طلبك للمدرس. هتلاقي الرد في التذاكر.";
-            btn.textContent = "اتبعت ✓";
-          });
-        });
+
+      var create = pendingTicketId
+        ? Promise.resolve({ data: { id: pendingTicketId } })
+        : d.from("tickets").insert({ subject: REQ_PREFIX + (lessonTitle || "حصة") }).select("id").maybeSingle();
+
+      create.then(function (r) {
+        if (!r || r.error || !r.data || !r.data.id) throw (r && r.error) || new Error("ticket-create-failed");
+        pendingTicketId = r.data.id;
+        return sendMessage(d, pendingTicketId);
+      }).catch(function () {
+        note.textContent = pendingTicketId
+          ? "الطلب اتفتح لكن الرسالة ما اتبعتتش. اضغط تاني لإعادة إرسالها."
+          : "الطلب مابعتش. جرّب تاني.";
+        btn.textContent = pendingTicketId ? "إعادة إرسال الرسالة" : "حاول تاني";
+        btn.disabled = false;
+      }).then(function () {
+        sending = false;
+      }, function () {
+        sending = false;
+      });
     });
+
     box.appendChild(btn);
     box.appendChild(note);
     var anchor = (after && after.parentNode === row.parentNode) ? after : row;
@@ -145,7 +164,7 @@
     if (ask && ask.classList.contains("lpr-ask")) folds.push(ask);
     folds.forEach(function (n) { n.style.display = "none"; });
     if (prevId) {
-      var dd = db();
+      var dd = getDb();
       if (dd) dd.from("lesson_quiz_results").select("score,total").eq("lesson_id", prevId).order("created_at", { ascending: false }).limit(1).then(function (q) {
         var note = el("div", "lpr-note", "");
         if (!q.error && q.data && q.data.length) {
@@ -160,7 +179,7 @@
   }
 
   function run() {
-    var d = db();
+    var d = getDb();
     if (!d) return;
     var rows = lessonRows().filter(function (r) { return lessonIdFromRow(r); });
     if (!rows.length) return;
@@ -187,12 +206,17 @@
         statePending[id] = true;
         d.rpc("my_lesson_state", { p_lesson: id }).then(function (s) {
           delete statePending[id];
-          if (s.error) return;
+          if (!s || s.error) return;
           stateCache[id] = { v: s.data === "locked" ? "locked" : "open", t: Date.now() };
           if (s.data !== "locked") return;
           lockRow(row, prev ? prev.title : null, prev ? prev.id : null);
+        }).catch(function () {
+          // A rejected request must not leave this lesson permanently marked pending.
+          delete statePending[id];
         });
       });
+    }).catch(function () {
+      // The next observer/interval pass can retry loading lesson metadata.
     });
     if (adminNow()) adminPanel(d);
   }
@@ -223,40 +247,53 @@
           rowEl.appendChild(el("span", null, t.subject.replace(REQ_PREFIX, "")));
           var b = el("button", "lpr-btn", "افتح الحصة");
           b.type = "button";
-          b.addEventListener("click", function () {
+          b.addEventListener("click", async function () {
             b.disabled = true;
-            // The student id comes from the ticket itself; RLS lets an admin read it.
-            d.from("tickets").select("user_id").eq("id", t.id).maybeSingle().then(function (q) {
-              var uid = q && q.data && q.data.user_id;
-              if (!uid) { b.disabled = false; return; }
+            try {
+              // The student id comes from the ticket itself; RLS lets an admin read it.
+              var q = await d.from("tickets").select("user_id").eq("id", t.id).maybeSingle();
+              if (!q || q.error || !q.data || !q.data.user_id) throw new Error("تعذر تحديد صاحب الطلب.");
+              var uid = q.data.user_id;
               var lessonTitle = t.subject.replace(REQ_PREFIX, "");
               // The student's first message carries the exact lesson id; fall back to the title.
-              d.from("ticket_messages").select("body").eq("ticket_id", t.id)
-                .order("created_at", { ascending: true }).limit(1).maybeSingle()
-                .then(function (m) {
-                  var body = (m && m.data && m.data.body) || "";
-                  var mm = body.match(/#L:([0-9a-f-]{8,36})/i);
-                  var pick = mm
-                    ? Promise.resolve({ data: { id: mm[1] } })
-                    : d.from("lessons").select("id").eq("title", lessonTitle).limit(1).maybeSingle();
-                  pick.then(function (L) {
-                    if (!L || !L.data) { b.disabled = false; return; }
-                    d.from("lesson_unlocks").insert({ lesson_id: L.data.id, user_id: uid, note: "من طلب الطالب" }).then(function (ins) {
-                      if (ins.error) { b.disabled = false; return; }
-                      d.from("tickets").update({ status: "solved" }).eq("id", t.id).then(function () {
-                        b.textContent = "اتفتحت ✓";
-                        rowEl.style.opacity = ".6";
-                      });
-                    });
-                  });
-                });
-            });
+              var m = await d.from("ticket_messages").select("body").eq("ticket_id", t.id)
+                .order("created_at", { ascending: true }).limit(1).maybeSingle();
+              if (m && m.error) throw m.error;
+              var body = (m && m.data && m.data.body) || "";
+              var mm = body.match(/#L:([0-9a-f-]{8,36})/i);
+              var L = mm
+                ? { data: { id: mm[1] } }
+                : await d.from("lessons").select("id").eq("title", lessonTitle).limit(1).maybeSingle();
+              if (!L || L.error || !L.data || !L.data.id) throw new Error("مش قادر أحدد الحصة المطلوبة.");
+              var ins = await d.from("lesson_unlocks").insert({ lesson_id: L.data.id, user_id: uid, note: "من طلب الطالب" });
+              if (!ins || ins.error) throw (ins && ins.error) || new Error("تعذر فتح الحصة.");
+              // Do not report full success unless the ticket was also closed successfully.
+              var upd = await d.from("tickets").update({ status: "solved" }).eq("id", t.id);
+              if (!upd || upd.error) {
+                b.textContent = "اتفتحت ✓ — تعذر إغلاق الطلب";
+                rowEl.style.opacity = ".8";
+                return;
+              }
+              b.textContent = "اتفتحت ✓";
+              rowEl.style.opacity = ".6";
+            } catch (err) {
+              b.disabled = false;
+              b.textContent = "حاول تاني";
+              var msg = err && (err.message || err);
+              var note = rowEl.querySelector(".lpr-note");
+              if (!note) { note = el("div", "lpr-note", ""); rowEl.appendChild(note); }
+              note.textContent = "تعذر تنفيذ الطلب: " + String(msg || "خطأ غير معروف");
+            }
           });
           rowEl.appendChild(b);
           p.appendChild(rowEl);
         });
         var app = document.getElementById("app") || document.body;
         app.insertBefore(p, app.firstChild);
+      }).catch(function () {
+        // A rejected request (for example, a dropped connection) must release the
+        // guard so the next run() can retry loading the teacher's open requests.
+        adminBusy = false;
       });
   }
 

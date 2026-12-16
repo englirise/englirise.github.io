@@ -10,6 +10,7 @@
   var ID = "la-card";
   var built = false;
   var data = null, loaded = false, fetching = false;
+  var activeUid = '', requestVersion = 0;
 
   function el(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
   function sb() {
@@ -74,10 +75,10 @@
   function load() {
     if (window.__engReady !== true || built) return;
     if (document.getElementById(ID)) { built = true; return; }
-    built = true;
     if (window.__engReady !== true) return;
     var client = sb(), h = host();
     if (!client || !h || document.getElementById(ID)) return;
+    built = true;
     var card = el("section", "card");
     card.id = ID;
     card.style.cssText = "display:grid;gap:8px;margin:0 0 16px";
@@ -93,10 +94,30 @@
 
     if (loaded || fetching) return;
     fetching = true;
-    client.rpc("my_attendance").then(function (r) {
-      fetching = false; loaded = true; data = (r && !r.error) ? r.data : null;
-      var c = document.getElementById(ID); if (c) draw(c);
-    }, function () {
+    var version = ++requestVersion;
+    client.auth.getSession().then(function (sessionResult) {
+      if (version !== requestVersion) return;
+      var session = sessionResult && sessionResult.data && sessionResult.data.session;
+      var uid = session && session.user && session.user.id;
+      if (!uid) {
+        activeUid = ""; fetching = false; loaded = true; data = null;
+        var signedOutCard = document.getElementById(ID);
+        if (signedOutCard) {
+          var signedOutNote = signedOutCard.querySelector(".la-note");
+          if (signedOutNote) signedOutNote.textContent = "سجّل الدخول لعرض حضورك في الحصص.";
+          var signedOutList = signedOutCard.querySelector(".la-list");
+          if (signedOutList) signedOutList.textContent = "";
+        }
+        return;
+      }
+      activeUid = uid;
+      return client.rpc("my_attendance").then(function (r) {
+        if (version !== requestVersion || activeUid !== uid) return;
+        fetching = false; loaded = true; data = (r && !r.error) ? r.data : null;
+        var c = document.getElementById(ID); if (c) draw(c);
+      });
+    }).catch(function () {
+      if (version !== requestVersion) return;
       fetching = false; loaded = true; data = null;
       var c = document.getElementById(ID);
       if (c) { var n = c.querySelector(".la-note"); if (n) n.textContent = "تعذر تحميل الحضور دلوقتي."; }
@@ -112,5 +133,22 @@
     setTimeout(function () { if (!document.getElementById(ID)) wait(); }, 500);
   })(); };
   if (window.engSignedIn) window.engSignedIn(function (ok) { if (ok) __engStart(); }); else __engStart();
+  try {
+    var authClient = sb();
+    if (authClient && authClient.auth && authClient.auth.onAuthStateChange) {
+      authClient.auth.onAuthStateChange(function (event, session) {
+        requestVersion++;
+        activeUid = session && session.user ? session.user.id : "";
+        data = null; loaded = false; fetching = false;
+        var card = document.getElementById(ID);
+        if (card) {
+          var note = card.querySelector(".la-note");
+          if (note) note.textContent = activeUid ? "بنحدّث حضورك..." : "سجّل الدخول لعرض حضورك في الحصص.";
+          var list = card.querySelector(".la-list"); if (list) list.textContent = "";
+        }
+        if (activeUid) setTimeout(function () { load(); }, 0);
+      });
+    }
+  } catch (e) {}
   try { new MutationObserver(function () { if (document.getElementById(ID)) return; clearTimeout(window.__mtd_live_attendance_card); window.__mtd_live_attendance_card = setTimeout(function () { if (!document.getElementById(ID)) load(); }, 250); }).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
 })();

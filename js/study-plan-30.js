@@ -65,35 +65,37 @@
   function generate(lessons, doneIds, today, days) {
     var remaining = lessons.filter(function (l) { return doneIds.indexOf(l.id) < 0; });
     var tasks = [];
+    var studyDays = Math.max(1, days - 3);
+    var slots = Array.from({ length: studyDays }, function () { return []; });
+    remaining.forEach(function (lesson, i) {
+      var dayIndex = Math.min(studyDays - 1, Math.floor(i * studyDays / Math.max(1, remaining.length)));
+      slots[dayIndex].push(lesson);
+    });
     for (var i = 0; i < days; i++) {
       var date = addDays(today, i);
-      var left = days - i;
       var slot = [];
-      if (left <= 3) {
-        slot.push({ kind: "exam", title: "نموذج امتحان كامل بالوقت", position: 0 });
-        slot.push({ kind: "review", title: "راجع أخطاءك في النماذج", position: 1 });
+      if (i >= studyDays) {
+        slot.push({ kind: "exam", title: "حل نموذج امتحان كامل بالوقت", position: 0 });
+        slot.push({ kind: "review", title: "راجع أخطاءك ونقاط ضعفك", position: 1 });
       } else {
-        var lesson = remaining[i % Math.max(1, remaining.length)];
-        if (lesson && i < remaining.length) {
-          slot.push({ kind: "lesson", lesson_id: lesson.id, title: lesson.title, position: 0 });
-          slot.push({ kind: "quiz", lesson_id: lesson.id, title: "كويز: " + lesson.title, position: 1 });
-        } else if (lesson) {
-          /* خلصت الدروس المتاحة: اليوم ده مراجعة مش درس جديد. */
-          slot.push({ kind: "review", lesson_id: lesson.id, title: "راجع: " + lesson.title, position: 0 });
-          slot.push({ kind: "quiz", lesson_id: lesson.id, title: "حل كويز " + lesson.title + " تاني", position: 1 });
-        }
-        if (i % 7 === 6) slot.push({ kind: "review", title: "مراجعة أخطاء الأسبوع", position: slot.length });
+        (slots[i] || []).forEach(function (lesson) {
+          slot.push({ kind: "lesson", lesson_id: lesson.id, title: "ذاكر: " + lesson.title, position: slot.length });
+          slot.push({ kind: "quiz", lesson_id: lesson.id, title: "اختبر نفسك: " + lesson.title, position: slot.length });
+        });
+        if (i % 7 === 6) slot.push({ kind: "review", title: "مراجعة أسبوعية للأخطاء", position: slot.length });
+        if (!slot.length) slot.push({ kind: "review", title: "مراجعة عامة وتثبيت الكلمات والقواعد", position: 0 });
       }
-      slot.forEach(function (t) { tasks.push({ day: iso(date), date: date, kind: t.kind, lesson_id: t.lesson_id || null, title: t.title, position: t.position, done: false }); });
+      slot.forEach(function (t) {
+        tasks.push({ day: iso(date), date: date, kind: t.kind, lesson_id: t.lesson_id || null, title: t.title, position: t.position, done: false });
+      });
     }
     return tasks;
   }
-
   function load(client, card) {
     S.client = client;
     card.textContent = "";
-    card.appendChild(el("b", "", "🗓️ خطة 30 يوم"));
-    var note = el("p", "muted", "بنقسّم اللي فاضل عليك على الأيام لحد الامتحان. كل يوم درس وكويزه، وآخر 3 أيام نماذج كاملة.");
+    card.appendChild(el("b", "", "🚀 نظام صفر تراكم — خطتك اليومية"));
+    var note = el("p", "muted", "هنوزّع الدروس المتبقية على أيامك بالتساوي، وكل درس له اختبار ومراجعة. علّم على كل مهمة بعد ما تخلصها عشان تتابع تقدمك.");
     note.style.cssText = "font-size:.85rem;margin:0";
     card.appendChild(note);
     var body = el("div");
@@ -106,34 +108,47 @@
       S.uid = u.id;
       var today = new Date();
       S.planId = "30d-" + iso(today);
-      Promise.all([
-        client.from("profiles").select("grade").eq("id", u.id).maybeSingle(),
-        client.from("lessons").select("id,title,unit,position").order("position", { ascending: true }).limit(400),
-        client.from("lesson_progress").select("lesson_id").limit(400),
-        client.from("exams").select("title,closes_at,opens_at,published").eq("published", true).limit(60)
-      ]).then(function (a) {
-        S.grade = (a[0] && a[0].data && a[0].data.grade) || null;
-        var lessons = ((a[1] && a[1].data) || []).filter(function (l) { return l.title; });
-        var doneIds = ((a[2] && a[2].data) || []).map(function (x) { return x.lesson_id; });
-        var now = Date.now();
-        var upcoming = ((a[3] && a[3].data) || []).filter(function (e) {
-          var t = e.closes_at ? Date.parse(e.closes_at) : (e.opens_at ? Date.parse(e.opens_at) : null);
-          return t && t > now;
-        }).sort(function (x, y) {
-          return (Date.parse(x.closes_at || x.opens_at) || 0) - (Date.parse(y.closes_at || y.opens_at) || 0);
+      /* الاستعلامات دي متطابقة بالحرف مع اللي course.html بيقراه، عشان net-cache
+         يخدمها من الذاكرة بدل ما تطلع طلبات جديدة. غيّر واحد منهم وبطلوا يتشاركوا. */
+      client.from("profiles").select("full_name,grade,approved").eq("id", u.id).maybeSingle().then(function (profileRes) {
+        var profile = profileRes && profileRes.data;
+        S.grade = (profile && profile.grade) || null;
+        if (!S.grade) { body.appendChild(el("p", "muted", "مش قادرين نحدد صفك الدراسي. راجع بيانات حسابك.")); return; }
+        client.from("courses").select("id,title,description,position,grade").eq("published", true).order("grade").order("position").then(function (courseRes) {
+          if (courseRes && courseRes.error) { body.appendChild(el("p", "muted", "مش قادرين نحمّل كورسات صفك دلوقتي.")); return; }
+          var courseIds = ((courseRes && courseRes.data) || []).filter(function (x) { return x.grade === S.grade; }).map(function (x) { return x.id; });
+          if (!courseIds.length) { body.appendChild(el("p", "muted", "لسه مفيش دروس منشورة لصفك.")); return; }
+          /* كورس واحد؟ نفس استعلام صفحة الدروس بالحرف. أكتر من واحد؟ استعلام واحد بالـin. */
+          var lessonsQ = courseIds.length === 1
+            ? client.from("lessons").select("id,title,position,unit,created_at,has_video").eq("course_id", courseIds[0]).eq("published", true).order("position")
+            : client.from("lessons").select("id,title,unit,position").in("course_id", courseIds).order("position", { ascending: true }).limit(400);
+          Promise.all([
+            lessonsQ,
+            client.from("lesson_progress").select("lesson_id"),
+            client.from("exams").select("title,closes_at,opens_at,published").eq("published", true).eq("grade", S.grade).limit(60)
+          ]).then(function (a) {
+            if (a[0] && a[0].error) { body.appendChild(el("p", "muted", "مش قادرين نحمّل دروس صفك دلوقتي.")); return; }
+            var lessons = ((a[0] && a[0].data) || []).filter(function (l) { return l.title; });
+            var doneIds = ((a[1] && a[1].data) || []).map(function (x) { return x.lesson_id; });
+            var now = Date.now();
+            var upcoming = ((a[2] && a[2].data) || []).filter(function (e) {
+              var t = e.closes_at ? Date.parse(e.closes_at) : (e.opens_at ? Date.parse(e.opens_at) : null);
+              return t && t > now;
+            }).sort(function (x, y) {
+              return (Date.parse(x.closes_at || x.opens_at) || 0) - (Date.parse(y.closes_at || y.opens_at) || 0);
+            });
+            S.exam = upcoming[0] || null;
+            var days = HORIZON;
+            if (S.exam) {
+              var t = Date.parse(S.exam.closes_at || S.exam.opens_at);
+              var left = Math.ceil((t - now) / 864e5);
+              days = Math.max(3, Math.min(HORIZON, left));
+            }
+            S.days = days; S.lessons = lessons; S.doneIds = doneIds;
+            loadSaved(body);
+          }, function () { body.appendChild(el("p", "muted", "مش قادرين نجهّز الخطة دلوقتي.")); });
         });
-        S.exam = upcoming[0] || null;
-        var days = HORIZON;
-        if (S.exam) {
-          var t = Date.parse(S.exam.closes_at || S.exam.opens_at);
-          var left = Math.ceil((t - now) / 864e5);
-          days = Math.max(3, Math.min(HORIZON, left));
-        }
-        S.days = days;
-        S.lessons = lessons;
-        S.doneIds = doneIds;
-        loadSaved(body);
-      }, function () { body.appendChild(el("p", "muted", "مش قادرين نجهّز الخطة دلوقتي.")); });
+      });
     }, function () { drop(card, null); });
   }
 
@@ -144,26 +159,51 @@
       if (r && r.error) { drop(document.getElementById(CARD), r.error); return; }
       var saved = (r && r.data) || [];
       S.tasks = generate(S.lessons, S.doneIds, new Date(), S.days);
-      if (saved.length) {
-        var key = {};
-        saved.forEach(function (x) { key[x.day_date + "|" + x.position] = x; });
-        S.tasks.forEach(function (t) {
-          var hit = key[t.day + "|" + t.position];
-          if (hit) { t.done = !!hit.done; t.saved = true; }
-        });
-      } else {
-        saveNew(S.tasks);
-      }
+      var key = {};
+      saved.forEach(function (x) { key[x.day_date + "|" + x.position] = x; });
+      var missing = [];
+      S.tasks.forEach(function (t) {
+        var hit = key[t.day + "|" + t.position];
+        if (hit) {
+          t.done = !!hit.done;
+          t.saved = true;
+        } else {
+          t.saved = false;
+          missing.push(t);
+        }
+      });
+      if (missing.length) saveNew(missing);
       render(body);
     }, function () { S.db = false; render(body); });
   }
 
   function saveNew(tasks) {
-    if (!S.db) return;
+    if (!S.db || !tasks.length) return;
     var rows = tasks.map(function (t) {
       return { plan_id: S.planId, day_date: t.day, position: t.position, kind: t.kind, lesson_id: t.lesson_id, title: t.title, done: false };
     });
-    S.client.from("study_plan_tasks").insert(rows).then(function () {}, function () { S.db = false; });
+    S.client.from("study_plan_tasks").insert(rows).then(function (r) {
+      if (r && r.error) {
+        S.db = false;
+        tasks.forEach(function (t) { t.saved = false; localSet(t, t.done); });
+        return;
+      }
+      tasks.forEach(function (t) {
+        t.saved = true;
+        /* A student may tick a task while its first insert is still in flight.
+           The row starts unchecked; sync the current in-memory state afterward. */
+        if (t.done) {
+          S.client.from("study_plan_tasks").update({ done: true })
+            .eq("plan_id", S.planId).eq("day_date", t.day).eq("position", t.position)
+            .then(function (u) {
+              if (u && u.error) { S.db = false; localSet(t, t.done); }
+            }, function () { S.db = false; localSet(t, t.done); });
+        }
+      });
+    }, function () {
+      S.db = false;
+      tasks.forEach(function (t) { t.saved = false; localSet(t, t.done); });
+    });
   }
 
   function localKey() { return "sp30:" + S.uid + ":" + S.planId; }
@@ -176,9 +216,10 @@
 
   function toggle(t, on) {
     t.done = on;
+    if (!S.db) localSet(t, on);
     if (S.db && t.saved !== false) {
       S.client.from("study_plan_tasks").update({ done: on }).eq("plan_id", S.planId).eq("day_date", t.day).eq("position", t.position).then(function (r) {
-        if (r && r.error && missingTable(r.error)) { S.db = false; localSet(t, on); }
+        if (r && r.error) { S.db = false; localSet(t, on); }
       }, function () { S.db = false; localSet(t, on); });
       return;
     }
@@ -194,6 +235,7 @@
   function render(body) {
     body.textContent = "";
     var todayIso = iso(new Date());
+    if (!S.db) { var local = readLocal(); S.tasks.forEach(function (t) { if (Object.prototype.hasOwnProperty.call(local, t.day + "|" + t.position)) t.done = !!local[t.day + "|" + t.position]; }); }
     var done = S.tasks.filter(function (t) { return t.done; }).length;
     var total = S.tasks.length;
 
@@ -258,7 +300,14 @@
       body.appendChild(det);
     }
 
-    var behind = S.tasks.filter(function (t) { return t.day < todayIso && !t.done; }).length;
+    var overdue = S.tasks.filter(function (t) { return t.day < todayIso && !t.done; });
+    var behind = overdue.length;
+    if (behind) {
+      var late = el("div"); late.style.cssText = "display:grid;gap:6px;border:1px solid rgba(255,170,70,.38);border-radius:11px;padding:10px;background:rgba(255,170,70,.06)";
+      late.appendChild(el("b", null, "⏰ عليك " + num(behind) + " مهمة متراكمة"));
+      late.appendChild(el("p", "muted", "ولا يهمك؛ اضغط إعادة الترتيب عشان نوزّع اللي فاضل من جديد من غير ما نمسح إنجازاتك."));
+      body.appendChild(late);
+    }
     var foot = el("div");
     foot.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;align-items:center";
     foot.appendChild(btn(behind ? "أعد ترتيب الخطة (" + num(behind) + " فايت)" : "أعد ترتيب الخطة", reshuffle));
@@ -277,7 +326,7 @@
     cb.type = "checkbox";
     cb.checked = !!t.done;
     cb.style.cssText = "width:18px;height:18px;accent-color:var(--cyan);flex:none";
-    cb.addEventListener("change", function () { toggle(t, cb.checked); });
+    cb.addEventListener("change", function () { toggle(t, cb.checked); title.style.textDecoration = cb.checked ? "line-through" : "none"; title.style.opacity = cb.checked ? ".55" : "1"; });
     row.appendChild(cb);
     var icon = t.kind === "lesson" ? "📖 " : t.kind === "quiz" ? "✍️ " : t.kind === "exam" ? "📄 " : "🔁 ";
     var title = el("span", null, icon + t.title);

@@ -47,7 +47,36 @@
     return;
   }
 
-  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); window.__sb = client;
+  /* navigator.locks: supabase-js بيقفل قفل مشترك حوالين قراءة/تحديث الجلسة، ولو
+     القفل ده اتعلق (تبويب اتقفل في نص التحديث) كل نداء بعد كده بيستنى للأبد —
+     ده اللي بيخلي sb.from().select() يعلّق أكتر من ٣٠ ثانية بينما fetch عادي
+     بيرجع في أقل من ثانية. قفل بيمرّر النداء على طول بيشيل التعليق ده. */
+  const passthroughLock = function (name, acquireTimeout, fn) { return fn(); };
+  window.__engAuthLock = passthroughLock;
+  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: window.localStorage, lock: passthroughLock }
+  }); window.__sb = client;
+  const authTabs = document.querySelector(".auth-tabs");
+  // Do not flash the login form while Supabase is restoring the saved session.
+  loginForm.hidden = true;
+  signupForm.hidden = true;
+  if (authTabs) authTabs.hidden = true;
+  say("جارٍ استعادة جلسة الدخول...");
+  let profileGeneration = 0;
+  let activeProfileUid = null;
+  let signingOut = false;
+  function withTimeout(promise, label, milliseconds) {
+    let timer;
+    return Promise.race([
+      Promise.resolve(promise),
+      new Promise(function (_, reject) {
+        timer = window.setTimeout(function () { reject(new Error(label)); }, milliseconds);
+      })
+    ]).finally(function () { if (timer) window.clearTimeout(timer); });
+  }
+  function isCurrentProfile(generation, userId) {
+    return generation === profileGeneration && activeProfileUid === userId;
+  }
 
   function youtubeId(url) {
     const m = String(url).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/);
@@ -224,25 +253,30 @@
     }, 1300);
   }
 
-  async function loadProgress() {
+  async function loadProgress(generation, userId) {
     const { data, error } = await client.from("lesson_progress").select("lesson_id, completed_at");
+    if (generation !== undefined && !isCurrentProfile(generation, userId)) return false;
     progressOK = !error;
-    progress = new Set(error ? [] : data.map(function (r) { return r.lesson_id; }));
-    lessonDates = error ? [] : data.map(function (r) { return r.completed_at; });
+    progress = new Set(error ? [] : (data || []).map(function (r) { return r.lesson_id; }));
+    lessonDates = error ? [] : (data || []).map(function (r) { return r.completed_at; });
+    return true;
   }
 
   // Study streak and badges. Uses only the student's own rows (lesson_progress.completed_at, exam_results.created_at).
   // A study day = a day (device local time) with a lesson marked done or an exam submitted. No login tracking.
-  async function loadAchievements() {
+  async function loadAchievements(generation, userId) {
+    const isStale = function () { return generation !== undefined && !isCurrentProfile(generation, userId); };
     const card = document.getElementById("ach-card");
     if (!card) return;
     const ex = await client.from("exam_results").select("score, total, created_at");
+    if (isStale()) return;
     if (!progressOK || ex.error) { card.hidden = true; return; }
     const exams = ex.data || [];
     const days = new Set();
     let challengeDays = [];
     try {
       const ch = await client.from("daily_challenge_results").select("day").eq("correct", true);
+      if (isStale()) return;
       if (!ch.error && ch.data) challengeDays = ch.data.map(function (r) { return String(r.day); });
     } catch (chError) {}
     // Frozen days (streak freeze): a day the student protected keeps the chain alive
@@ -250,12 +284,14 @@
     const frozen = new Set();
     try {
       const fz = await client.from("streak_freezes").select("day");
+      if (isStale()) return;
       if (!fz.error && fz.data) fz.data.forEach(function (r) { frozen.add(String(r.day)); });
     } catch (fzError) {}
     /* إملاء كلمات الدرس الناجح يوم مذاكرة كمان، عشان السلسلة تتحسب من نفس الأيام. */
     let dictationDates = [];
     try {
       const dd = await client.from("lesson_dictation_results").select("created_at,pct").gte("pct", 60);
+      if (isStale()) return;
       if (!dd.error && dd.data) dictationDates = dd.data.map(function (r) { return r.created_at; });
     } catch (ddError) {}
     lessonDates.concat(exams.map(function (r) { return r.created_at; })).concat(challengeDays).concat(dictationDates).forEach(function (v) {
@@ -278,6 +314,7 @@
     const lessons = lessonDates.length;
     const best = exams.reduce(function (m, r) { return r.total ? Math.max(m, r.score * 100 / r.total) : m; }, 0);
     const qz = await client.from("lesson_quiz_results").select("score, total");
+    if (isStale()) return;
     const quizRows = qz.error ? [] : (qz.data || []);
     const quizBest = quizRows.reduce(function (m, r) { return r.total ? Math.max(m, r.score * 100 / r.total) : m; }, 0);
     const badges = [
@@ -432,11 +469,13 @@
     }
     if (!open.length && visible.length) weeklyPlanList.prepend(mk("p","weekly-empty",t("ممتاز! أنهيت كل دروس الخطة حتى الآن.","Great work! You have completed all scheduled lessons so far.")));
   }
-  async function loadStudentWeeklyPlan(grade) {
+  async function loadStudentWeeklyPlan(grade, generation, userId) {
+    const isStale = function () { return generation !== undefined && !isCurrentProfile(generation, userId); };
     weeklyPlan.hidden = !grade;
     if (!grade) return;
     weeklyPlanList.textContent = ""; weeklyPlanList.appendChild(mk("p","weekly-empty",t("جارٍ تحميل الخطة...","Loading your plan...")));
     const {data,error}=await client.from("weekly_lesson_plan").select("id, grade, lesson_id, week_start, position").eq("grade",grade).order("week_start").order("position");
+    if (isStale()) return;
     if (error) { weeklyPlanEntries=[]; weeklyPlan.hidden=true; weeklyPlanList.textContent=""; return; }
     weeklyPlanEntries=(data||[]).map(function (entry) {
       const ref=lessonRefs.find(function (r) { return r.l.id===entry.lesson_id; });
@@ -447,16 +486,39 @@
     renderWeeklyPlan();
   }
 
+  let progressSavePending = false;
   doneBtn.addEventListener("click", async function () {
-    if (!current) return;
-    const had = progress.has(current);
-    const q = client.from("lesson_progress");
-    const { error } = had ? await q.delete().eq("lesson_id", current) : await q.insert({ lesson_id: current });
-    if (error) return say("تعذر حفظ التقدّم: " + error.message, "error");
-    if (had) progress.delete(current); else progress.add(current);
-    await loadProgress();
-    paint();
-    loadAchievements();
+    const lessonId = current;
+    const generation = profileGeneration;
+    const userId = activeProfileUid;
+    if (!lessonId || !userId || progressSavePending) return;
+    const had = progress.has(lessonId);
+    progressSavePending = true;
+    doneBtn.disabled = true;
+    doneBtn.setAttribute("aria-busy", "true");
+    try {
+      const q = client.from("lesson_progress");
+      const { error } = had
+        ? await q.delete().eq("lesson_id", lessonId)
+        : await q.insert({ lesson_id: lessonId });
+      if (!isCurrentProfile(generation, userId)) return;
+      if (error) {
+        say("تعذر حفظ التقدّم: " + error.message, "error");
+        return;
+      }
+      if (had) progress.delete(lessonId); else progress.add(lessonId);
+      if (!(await loadProgress(generation, userId))) return;
+      paint();
+      loadAchievements(generation, userId);
+    } catch (error) {
+      if (isCurrentProfile(generation, userId)) {
+        say("تعذر حفظ التقدّم. حاول مرة أخرى.", "error");
+      }
+    } finally {
+      progressSavePending = false;
+      doneBtn.disabled = false;
+      doneBtn.removeAttribute("aria-busy");
+    }
   });
 
   function playLesson(btn, id, lessonId) {
@@ -486,14 +548,17 @@
     player.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
-  async function loadCourses() {
+  async function loadCourses(generation, userId) {
+    const isStale = function () { return generation !== undefined && !isCurrentProfile(generation, userId); };
     const { data: courses, error } = await client
       .from("courses").select("id, title, description").eq("published", true).neq("grade", "skills").order("position");
+    if (isStale()) return;
     if (error) { myCourses.hidden = true; adminPanel.hidden = true; return; }
     const { data: lessons } = await client
       .from("lessons").select("id, course_id, title, has_video").eq("published", true).order("position");
-    await loadProgress();
-    loadAchievements();
+    if (isStale()) return;
+    if (!(await loadProgress(generation, userId))) return;
+    loadAchievements(generation, userId);
     coursesList.textContent = "";
     player.hidden = true; player.textContent = ""; doneBtn.hidden = true; current = null;
     lessonRefs = []; courseRefs = [];
@@ -594,7 +659,8 @@
   function mk(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined && text !== null) e.textContent = text; return e; }
   function admBtn(label, cls, fn) { const b = mk("button", cls, label); b.type = "button"; b.addEventListener("click", fn); return b; }
 
-  async function loadStudentExams(grade) {
+  async function loadStudentExams(grade, generation, userId) {
+    const isStale = function () { return generation !== undefined && !isCurrentProfile(generation, userId); };
     studentGrade = grade || null;
     studentExams.hidden = !studentGrade;
     examPlayer.hidden = true;
@@ -605,6 +671,7 @@
     const { data: exams, error } = await client.from("exams")
       .select("id, grade, title, description, position, opens_at, closes_at, duration_minutes, shuffle_questions, shuffle_options, bank_draw_count")
       .eq("published", true).eq("grade", studentGrade).order("position");
+    if (isStale()) return;
     examList.textContent = "";
     if (error) {
       examList.appendChild(mk("p", "exam-muted", t("تعذر تحميل الامتحانات. حاول مرة أخرى بعد قليل.", "Could not load exams. Please try again shortly.")));
@@ -613,6 +680,7 @@
     examTitleById = {};
     // Exams this student already submitted (one attempt only). If this read fails the button stays and the server still blocks a second try.
     const doneRes = await client.from("exam_results").select("exam_id, score, total");
+    if (isStale()) return;
     const doneByExam = {};
     ((doneRes && doneRes.data) || []).forEach(function (r) { doneByExam[r.exam_id] = r; });
     examOpenTimers.forEach(window.clearTimeout); examOpenTimers = [];
@@ -1529,7 +1597,9 @@
 
   async function loadBankQuestions() {
     const requestToken = ++bankLoadToken;
-    if (!examBankList) return;
+    const generation = profileGeneration, userId = activeProfileUid;
+    const isStale = function () { return requestToken !== bankLoadToken || !isCurrentProfile(generation, userId); };
+    if (!examBankList || isStale()) return;
     const exam = adminExamRecords.find(function (item) { return item.id === selectedAdminExamId; });
     examBankList.textContent = ""; adminBankQuestions = [];
     if (!exam) { examBankList.appendChild(mk("p", "exam-muted", t("اختر مسودة امتحان لعرض أسئلة الصف المناسب.", "Choose an exam draft to view questions for its grade."))); return; }
@@ -1541,7 +1611,7 @@
     if (search) query = query.ilike("question", "%" + search.replace(/[\\%_]/g, "\\$&") + "%");
     const start = adminBankPage * ADMIN_BANK_PAGE_SIZE;
     const { data, error, count } = await query.range(start, start + ADMIN_BANK_PAGE_SIZE - 1);
-    if (requestToken !== bankLoadToken) return;
+    if (isStale()) return;
     examBankList.textContent = "";
     if (error) { examBankList.appendChild(mk("p", "exam-result-load-error", t("تعذر تحميل بنك الأسئلة: ", "Could not load question bank: ") + error.message)); return; }
     adminBankQuestions = data || [];
@@ -1554,9 +1624,11 @@
       card.appendChild(mk("p", "exam-bank-answer", t("الإجابة الصحيحة: ", "Correct answer: ") + String(correct || "")));
       if (item.explanation) card.appendChild(mk("p", "exam-muted", t("الشرح: ", "Explanation: ") + item.explanation));
       const add = admBtn(t("أضف للمسودة", "Add to draft"), "exam-text-button", async function () {
+        if (isStale() || selectedAdminExamId !== exam.id) return;
         const position = currentAdminQuestions.reduce(function (max, question) { return Math.max(max, Number(question.position) || 0); }, -1) + 1;
         add.disabled = true;
         const { error: addError } = await client.rpc("admin_add_bank_question_to_exam", { p_exam_id: exam.id, p_bank_question_id: item.id, p_position: position });
+        if (isStale() || selectedAdminExamId !== exam.id) return;
         if (addError) { add.disabled = false; return admSay(t("تعذر إضافة السؤال: ", "Could not add question: ") + addError.message, "error"); }
         admSay(t("تمت إضافة نسخة من السؤال إلى المسودة.", "A copy of the question was added to the draft."), "success");
         await refreshAdminExams();
@@ -1581,6 +1653,9 @@
   examBankSearch.addEventListener("input", function () { adminBankPage = 0; window.clearTimeout(examBankSearch._timer); examBankSearch._timer = window.setTimeout(loadBankQuestions, 180); });
 
   async function refreshAdminExams() {
+    const generation = profileGeneration, userId = activeProfileUid;
+    const isStale = function () { return !isCurrentProfile(generation, userId); };
+    if (isStale()) return;
     const preferredId = examAdminSelect.value || selectedAdminExamId;
     const previouslySelectedId = selectedAdminExamId;
     examAdminList.textContent = "";
@@ -1590,6 +1665,7 @@
       client.from("exam_questions").select("id, exam_id"),
       client.from("exam_answers").select("question_id")
     ]);
+    if (isStale()) return;
     const examResult = results[0], questionResult = results[1], answerResult = results[2];
     if (examResult.error) {
       examAdminList.textContent = t("تعذر تحميل الامتحانات: ", "Could not load exams: ") + examResult.error.message;
@@ -1629,7 +1705,9 @@
     selectedAdminExamId = selected;
     const selectedExam = exams.find(function (exam) { return exam.id === selected; });
     examCsvImportButton.disabled = !selectedExam || selectedExam.published || !pendingCsvQuestions.length;
+    if (isStale()) return;
     await loadAdminExamQuestions(selected, false);
+    if (isStale()) return;
     await loadBankQuestions();
   }
 
@@ -1723,6 +1801,9 @@
   }
 
   async function refreshAdminExamResults() {
+    const generation = profileGeneration, userId = activeProfileUid;
+    const isStale = function () { return !isCurrentProfile(generation, userId); };
+    if (isStale()) return;
     const loadToken = ++adminResultLoadToken;
     const selectedExamId = examResultsFilter.value;
     currentAdminResultsForExport = [];
@@ -1740,7 +1821,7 @@
         .limit(100);
       if (selectedExamId) query = query.eq("exam_id", selectedExamId);
       const { data: results, error } = await query;
-      if (loadToken !== adminResultLoadToken) return;
+      if (loadToken !== adminResultLoadToken || isStale()) return;
       if (error) {
         examAdminResultsList.textContent = "";
         examAdminResultsList.appendChild(mk("p", "exam-muted exam-result-load-error", t("تعذر تحميل نتائج الطلاب: ", "Could not load student results: ") + error.message));
@@ -1758,7 +1839,7 @@
         profiles = profileResponse.data || [];
         profileError = profileResponse.error;
       }
-      if (loadToken !== adminResultLoadToken) return;
+      if (loadToken !== adminResultLoadToken || isStale()) return;
       const profileById = {};
       profiles.forEach(function (profile) { profileById[profile.id] = profile; });
       const examById = {};
@@ -1792,6 +1873,7 @@
           if (!window.confirm(t("هيتمسح ده النتيجة بتاعة " + studentName + " وهيقدر يحل الامتحان تاني. متأكد؟", "This deletes " + studentName + "'s result so they can take the exam again. Continue?"))) return;
           retry.disabled = true;
           const res = await client.rpc("admin_allow_exam_retry", { p_result_id: result.id });
+          if (isStale() || loadToken !== adminResultLoadToken) return;
           if (res.error) { retry.disabled = false; window.alert(t("تعذر التنفيذ: ", "Could not do it: ") + res.error.message); return; }
           refreshAdminExamResults();
         });
@@ -1803,7 +1885,7 @@
       if (profileError) examAdminResultsList.appendChild(mk("p", "exam-muted", t("تعذر تحميل بعض أسماء الطلاب؛ تظهر معرفات مختصرة بدلًا منها.", "Some student names could not be loaded; shortened IDs are shown instead.")));
       if (results.length === 100) examAdminResultsList.appendChild(mk("p", "exam-muted exam-results-limit-note", t("يعرض العرض والتصدير أحدث 100 نتيجة. استخدم التصفية لتضييق القائمة.", "The list and export include the latest 100 results. Use the filter to narrow the list.")));
     } catch (error) {
-      if (loadToken === adminResultLoadToken) {
+      if (loadToken === adminResultLoadToken && !isStale()) {
         currentAdminResultsForExport = [];
         examResultsExportButton.disabled = true;
         examAdminResultsList.textContent = "";
@@ -1817,7 +1899,11 @@
     }
   }
 
+  let adminExamQuestionsToken = 0;
   async function loadAdminExamQuestions(examId, clearForm) {
+    const generation = profileGeneration, userId = activeProfileUid;
+    const token = ++adminExamQuestionsToken;
+    const isStale = function () { return !isCurrentProfile(generation, userId) || token !== adminExamQuestionsToken || (examId || "") !== (selectedAdminExamId || ""); };
     selectedAdminExamId = examId || "";
     currentAdminQuestions = [];
     examQuestionList.textContent = "";
@@ -1840,6 +1926,7 @@
     examQuestionList.appendChild(mk("p", "exam-muted", t("جارٍ تحميل الأسئلة...", "Loading questions...")));
     const { data: questions, error } = await client.from("exam_questions")
       .select("id, position, question, options, unit, difficulty, bank_question_id, category").eq("exam_id", examId).order("position");
+    if (isStale()) return;
     examQuestionList.textContent = "";
     if (error) {
       examQuestionList.appendChild(mk("p", "exam-muted", t("تعذر تحميل أسئلة الامتحان: ", "Could not load exam questions: ") + error.message));
@@ -1853,6 +1940,7 @@
     const ids = currentAdminQuestions.map(function (question) { return question.id; });
     const { data: answers, error: answerError } = await client.from("exam_answers")
       .select("question_id, correct_index").in("question_id", ids);
+    if (isStale()) return;
     const answerMap = {};
     (answers || []).forEach(function (answer) { answerMap[answer.question_id] = answer.correct_index; });
     if (answerError) examQuestionList.appendChild(mk("p", "exam-muted", t("تعذر تحميل مفاتيح الإجابة؛ تحقق من صلاحيات الإدارة.", "Could not load answer keys; check administrator permissions.")));
@@ -1871,7 +1959,9 @@
       });
       catSel.value = question.category || "";
       catSel.addEventListener("change", async function () {
+        if (isStale()) return;
         const { error: catError } = await client.from("exam_questions").update({ category: catSel.value || null }).eq("id", question.id);
+        if (isStale()) return;
         if (catError) admSay(t("تعذر حفظ التصنيف: ", "Could not save category: ") + catError.message, "error");
       });
       card.appendChild(catSel);
@@ -1886,10 +1976,12 @@
       card.appendChild(choices);
       if (!answerError && answerMap[question.id] === undefined) card.appendChild(mk("p", "exam-missing-answer", t("لم يُحفظ مفتاح إجابة لهذا السؤال.", "No answer key is saved for this question.")));
       const remove = admBtn(t("حذف السؤال", "Delete question"), "exam-delete-question", async function () {
+        if (isStale()) return;
         if (exam && exam.published) return admSay(t("ألغِ نشر الامتحان قبل حذف أسئلته.", "Unpublish the exam before deleting its questions."), "error");
         if (!confirm(t("سيُحذف السؤال ومفتاح إجابته. هل تريد المتابعة؟", "This question and its answer key will be deleted. Continue?"))) return;
         remove.disabled = true;
         const { error: deleteError } = await client.from("exam_questions").delete().eq("id", question.id);
+        if (isStale()) return;
         if (deleteError) {
           remove.disabled = false;
           return admSay(t("تعذر حذف السؤال: ", "Could not delete question: ") + deleteError.message, "error");
@@ -1902,8 +1994,10 @@
       questionActions.appendChild(remove);
       if (!question.bank_question_id) {
         const saveBank = admBtn(t("حفظ في بنك الأسئلة", "Save to question bank"), "exam-text-button", async function () {
+          if (isStale()) return;
           saveBank.disabled = true;
           const { error: bankError } = await client.rpc("admin_save_exam_question_to_bank", { p_question_id: question.id });
+          if (isStale()) return;
           if (bankError) { saveBank.disabled = false; return admSay(t("تعذر حفظ السؤال في البنك: ", "Could not save question to bank: ") + bankError.message, "error"); }
           admSay(t("تم حفظ السؤال في بنك الأسئلة.", "Question saved to the bank."), "success");
           await refreshAdminExams();
@@ -1947,6 +2041,7 @@
       description: String(values.get("description") || "").trim(),
       published: false, position: Math.floor(Date.now() / 1000), opens_at: opensAt, closes_at: closesAt,
       duration_minutes: values.get("duration_minutes") ? Number(values.get("duration_minutes")) : null,
+      ...(values.get("plan_month") ? { plan_month: Number(values.get("plan_month")) } : {}),
       shuffle_questions: form.elements.shuffle_questions.checked, shuffle_options: form.elements.shuffle_options.checked
     }).select("id").single();
     submit.disabled = false;
@@ -2009,10 +2104,20 @@
   });
 
   async function refreshAdmin() {
+    const generation = profileGeneration, userId = activeProfileUid;
+    const isStale = function () { return !isCurrentProfile(generation, userId); };
+    const afterCurrentChange = function () { if (!isStale()) afterChange(); };
+    if (isStale()) return;
     let { data: courses, error } = await client.from("courses").select("id, grade, title, published, gate_lessons, access_days").order("grade").order("position");
-    if (error) { const r2 = await client.from("courses").select("id, grade, title, published").order("grade").order("position"); courses = r2.data; error = r2.error; }
+    if (isStale()) return;
+    if (error) {
+      const r2 = await client.from("courses").select("id, grade, title, published").order("grade").order("position");
+      if (isStale()) return;
+      courses = r2.data; error = r2.error;
+    }
     if (error) return admSay("تعذر تحميل الكورسات: " + error.message, "error");
     const { data: lessons } = await client.from("lessons").select("id, course_id, title, published, unit, is_free").order("position");
+    if (isStale()) return;
     adminCourses = courses || []; adminLessons = lessons || [];
     updateWeeklyCourseChoices();
     admSelect.textContent = "";
@@ -2026,18 +2131,20 @@
       const st = mk("span", "adm-tag", c.published ? "منشور" : "مخفي");
       const gt = c.gate_lessons ? mk("span", "adm-tag", "قفل الحصص شغال") : "";
       head.append(nm, st, gt,
-        admBtn(c.gate_lessons ? "إيقاف قفل الحصص" : "تشغيل قفل الحصص", "", async function () { const { error: ge } = await client.from("courses").update({ gate_lessons: !c.gate_lessons }).eq("id", c.id); if (ge) return admSay("تعذر التعديل. لازم يتشغل ملف supabase_session_unlock.sql الأول.", "error"); afterChange(); }),
+        admBtn(c.gate_lessons ? "إيقاف قفل الحصص" : "تشغيل قفل الحصص", "", async function () { if (isStale()) return; const { error: ge } = await client.from("courses").update({ gate_lessons: !c.gate_lessons }).eq("id", c.id); if (isStale()) return; if (ge) return admSay("تعذر التعديل. لازم يتشغل ملف supabase_session_unlock.sql الأول.", "error"); afterCurrentChange(); }),
         admBtn(c.access_days ? "مدة الاشتراك: " + c.access_days + " يوم" : "تحديد مدة اشتراك", "", async function () {
           const v = prompt("عدد الأيام بعد التفعيل (سيب فاضي أو 0 لإلغاء المدة). بتنطبق على الكورسات اللي بكود تفعيل بس.", c.access_days || "");
           if (v === null) return;
           const n = parseInt(String(v).trim(), 10);
           const days = (!n || n < 1) ? null : Math.min(n, 3650);
+          if (isStale()) return;
           const { error: ae } = await client.from("courses").update({ access_days: days }).eq("id", c.id);
+          if (isStale()) return;
           if (ae) return admSay("تعذر التعديل. لازم يتشغل ملف supabase_access_period_signup.sql الأول.", "error");
-          afterChange();
+          afterCurrentChange();
         }),
-        admBtn(c.published ? "إخفاء" : "نشر", "", async function () { await client.from("courses").update({ published: !c.published }).eq("id", c.id); afterChange(); }),
-        admBtn("حذف", "del", async function () { if (!confirm("حذف الكورس وكل دروسه؟")) return; await client.from("courses").delete().eq("id", c.id); afterChange(); }));
+        admBtn(c.published ? "إخفاء" : "نشر", "", async function () { if (isStale()) return; const { error: pe } = await client.from("courses").update({ published: !c.published }).eq("id", c.id); if (isStale()) return; if (pe) return admSay("تعذر تغيير حالة النشر: " + pe.message, "error"); afterCurrentChange(); }),
+        admBtn("حذف", "del", async function () { if (isStale() || !confirm("حذف الكورس وكل دروسه؟")) return; const { error: de } = await client.from("courses").delete().eq("id", c.id); if (isStale()) return; if (de) return admSay("تعذر حذف الكورس: " + de.message, "error"); afterCurrentChange(); }));
       box.appendChild(head);
       (lessons || []).filter(function (l) { return l.course_id === c.id; }).forEach(function (l) {
         const r = mk("div", "adm-row");
@@ -2045,15 +2152,17 @@
         [["", "بدون وحدة"], [1, "وحدة 1"], [2, "وحدة 2"], [3, "وحدة 3"], [4, "وحدة 4"], [5, "وحدة 5"], [6, "وحدة 6"]].forEach(function (u) { const o = mk("option", "", u[1]); o.value = u[0]; us.appendChild(o); });
         us.value = l.unit ? String(l.unit) : "";
         us.addEventListener("change", async function () {
+          if (isStale()) return;
           us.disabled = true;
           const { error: ue } = await client.from("lessons").update({ unit: us.value ? Number(us.value) : null }).eq("id", l.id);
+          if (isStale()) return;
           if (ue) { admSay("تعذر تعديل الوحدة: " + ue.message, "error"); us.value = l.unit ? String(l.unit) : ""; us.disabled = false; return; }
-          afterChange();
+          afterCurrentChange();
         });
         r.append(mk("span", "", "▶ " + (l.unit ? "[وحدة " + l.unit + "] " : "") + l.title), mk("span", "adm-tag", l.published ? "منشور" : "مخفي"), l.is_free ? mk("span", "adm-tag", "مجاني") : "", us,
-          admBtn(l.is_free ? "إلغاء المجاني" : "اجعله مجاني", "", async function () { const { error: fe } = await client.from("lessons").update({ is_free: !l.is_free }).eq("id", l.id); if (fe) return admSay("تعذر التعديل: " + fe.message, "error"); afterChange(); }),
-          admBtn(l.published ? "إخفاء" : "نشر", "", async function () { await client.from("lessons").update({ published: !l.published }).eq("id", l.id); afterChange(); }),
-          admBtn("حذف", "del", async function () { if (!confirm("حذف الدرس؟")) return; await client.from("lessons").delete().eq("id", l.id); afterChange(); }));
+          admBtn(l.is_free ? "إلغاء المجاني" : "اجعله مجاني", "", async function () { if (isStale()) return; const { error: fe } = await client.from("lessons").update({ is_free: !l.is_free }).eq("id", l.id); if (isStale()) return; if (fe) return admSay("تعذر التعديل: " + fe.message, "error"); afterCurrentChange(); }),
+          admBtn(l.published ? "إخفاء" : "نشر", "", async function () { if (isStale()) return; const { error: le } = await client.from("lessons").update({ published: !l.published }).eq("id", l.id); if (isStale()) return; if (le) return admSay("تعذر تغيير حالة النشر: " + le.message, "error"); afterCurrentChange(); }),
+          admBtn("حذف", "del", async function () { if (isStale() || !confirm("حذف الدرس؟")) return; const { error: ld } = await client.from("lessons").delete().eq("id", l.id); if (isStale()) return; if (ld) return admSay("تعذر حذف الدرس: " + ld.message, "error"); afterCurrentChange(); }));
         box.appendChild(r);
       });
       admList.appendChild(box);
@@ -2075,7 +2184,11 @@
   weeklyCourseSelect.addEventListener("change", updateWeeklyLessonChoices);
 
   async function refreshWeeklyAdmin() {
+    const requestGeneration = profileGeneration, requestUid = activeProfileUid;
+    const isStale = function () { return !isCurrentProfile(requestGeneration, requestUid); };
+    if (isStale()) return;
     const {data:items,error}=await client.from("weekly_lesson_plan").select("id, grade, lesson_id, week_start, position").order("week_start",{ascending:false}).order("position");
+    if (isStale()) return;
     weeklyAdminList.textContent="";
     if(error){weeklyAdminList.appendChild(mk("p","exam-muted",t("تعذر تحميل الخطة الأسبوعية. شغّل إعداد قاعدة البيانات أولًا.","Could not load the weekly plan. Apply the database setup first.")));return;}
     const byId={};adminLessons.forEach(function(l){byId[l.id]=l;});
@@ -2083,18 +2196,18 @@
       const lesson=byId[item.lesson_id];
       const row=mk("div","exam-admin-card"), line=mk("div","adm-row");
       line.append(mk("strong","",lesson?lesson.title:t("درس محذوف","Deleted lesson")),mk("span","adm-tag",GRADES[item.grade]||item.grade),mk("span","adm-tag",item.week_start));
-      line.appendChild(admBtn(t("حذف من الخطة","Remove from plan"),"del",async function(){if(!confirm(t("تحذف هذا الدرس من الخطة الأسبوعية؟","Remove this lesson from the weekly plan?")))return;const {error:delError}=await client.from("weekly_lesson_plan").delete().eq("id",item.id);if(delError)admSay(t("تعذر الحذف: ","Could not delete: ")+delError.message,"error");else{admSay(t("تم حذف الدرس من الخطة.","Lesson removed from the plan."),"success");refreshWeeklyAdmin();}}));
+      line.appendChild(admBtn(t("حذف من الخطة","Remove from plan"),"del",async function(){if(isStale()||!confirm(t("تحذف هذا الدرس من الخطة الأسبوعية؟","Remove this lesson from the weekly plan?")))return;const {error:delError}=await client.from("weekly_lesson_plan").delete().eq("id",item.id);if(isStale())return;if(delError)admSay(t("تعذر الحذف: ","Could not delete: ")+delError.message,"error");else{admSay(t("تم حذف الدرس من الخطة.","Lesson removed from the plan."),"success");refreshWeeklyAdmin();}}));
       row.appendChild(line);weeklyAdminList.appendChild(row);
     });
     if(!items||!items.length)weeklyAdminList.appendChild(mk("p","exam-muted",t("لم تضف دروسًا للخطة الأسبوعية بعد.","No lessons have been added to the weekly plan yet.")));
   }
   weeklyForm.addEventListener("submit",async function(event){
-    event.preventDefault();const values=new FormData(weeklyForm),grade=String(values.get("grade")),courseId=String(values.get("course_id")),lessonId=String(values.get("lesson_id")),weekStart=String(values.get("week_start"));
+    event.preventDefault();const generation=profileGeneration,userId=activeProfileUid,isStale=function(){return !isCurrentProfile(generation,userId);};if(isStale())return;const values=new FormData(weeklyForm),grade=String(values.get("grade")),courseId=String(values.get("course_id")),lessonId=String(values.get("lesson_id")),weekStart=String(values.get("week_start"));
     const lesson=adminLessons.find(function(l){return l.id===lessonId;});
     if(!lesson||lesson.course_id!==courseId||!lesson.published)return admSay(t("اختر درسًا منشورًا من الكورس المحدد.","Choose a published lesson from the selected course."),"error");
     admSay(t("جارٍ إضافة الدرس إلى الخطة...","Adding lesson to the plan..."));
-    const {error}=await client.from("weekly_lesson_plan").insert({grade:grade,lesson_id:lessonId,week_start:weekStart,position:Number(values.get("position")||0)});
-    if(error)return admSay(t("تعذر إضافة الدرس: ","Could not add lesson: ")+error.message,"error");
+    if(isStale())return;const {error}=await client.from("weekly_lesson_plan").insert({grade:grade,lesson_id:lessonId,week_start:weekStart,position:Number(values.get("position")||0)});
+    if(isStale())return;if(error)return admSay(t("تعذر إضافة الدرس: ","Could not add lesson: ")+error.message,"error");
     const keepGrade=grade;weeklyForm.reset();weeklyGradeSelect.value=keepGrade;updateWeeklyCourseChoices();admSay(t("تمت إضافة الدرس إلى الخطة الأسبوعية.","Lesson added to the weekly plan."),"success");refreshWeeklyAdmin();
   });
   function afterChange() { refreshAdmin(); loadCourses(); }
@@ -2127,7 +2240,8 @@
     return box;
   }
   // Most-missed questions: reads exam_attempt_answers (filled by record_exam_answers after each submit).
-  async function renderMostMissed(token, allowed, examById) {
+  async function renderMostMissed(token, allowed, examById, generation, userId) {
+    const isStale = function () { return token !== teacherDashToken || !isCurrentProfile(generation, userId); };
     teacherDashBody.appendChild(mk("h6", "", t("الأسئلة الأكتر غلطًا", "Most-missed questions")));
     let attempts, questions;
     try {
@@ -2136,11 +2250,11 @@
         dashFetchAll("exam_questions", "id, exam_id, question, position")
       ]);
     } catch (error) {
-      if (token !== teacherDashToken) return;
+      if (isStale()) return;
       teacherDashBody.appendChild(mk("p", "exam-muted", t("الميزة لسه مش متفعلة: شغّل ملف supabase_exam_attempt_answers.sql في Supabase.", "Not enabled yet: run supabase_exam_attempt_answers.sql in Supabase.")));
       return;
     }
-    if (token !== teacherDashToken) return;
+    if (isStale()) return;
     const qById = {};
     questions.forEach(function (q) { qById[q.id] = q; });
     const stat = {};
@@ -2257,6 +2371,9 @@
   async function refreshTeacherDashboard() {
     if (!teacherDashBody) return;
     const token = ++teacherDashToken;
+    const requestGeneration = profileGeneration, requestUid = activeProfileUid;
+    const isStale = function () { return token !== teacherDashToken || !isCurrentProfile(requestGeneration, requestUid); };
+    if (isStale()) return;
     teacherDashBody.textContent = "";
     teacherDashBody.setAttribute("aria-busy", "true");
     teacherDashBody.appendChild(mk("p", "exam-muted", t("جارٍ التحميل...", "Loading...")));
@@ -2272,7 +2389,7 @@
         // database the dashboard still loads, it just has nothing to renew.
         dashFetchAll("course_access", "user_id, course_id, granted_at").catch(function () { return []; })
       ]);
-      if (token !== teacherDashToken) return;
+      if (isStale()) return;
       const accessBy = {};
       accessRows.forEach(function (a) { accessBy[a.user_id + "|" + a.course_id] = a; });
       const gradeFilter = teacherDashGrade ? teacherDashGrade.value : "";
@@ -2439,13 +2556,13 @@
         card.append(details, mk("strong", "exam-admin-result-score", dashPct(e.sum / e.n)));
         teacherDashBody.appendChild(card);
       });
-      await renderMostMissed(token, allowed, examById);
+      await renderMostMissed(token, allowed, examById, requestGeneration, requestUid);
     } catch (error) {
-      if (token !== teacherDashToken) return;
+      if (isStale()) return;
       teacherDashBody.textContent = "";
       teacherDashBody.appendChild(mk("p", "exam-muted exam-result-load-error", t("تعذر تحميل لوحة المتابعة: ", "Could not load the dashboard: ") + (error && error.message ? error.message : String(error))));
     } finally {
-      if (token === teacherDashToken) teacherDashBody.setAttribute("aria-busy", "false");
+      if (!isStale()) teacherDashBody.setAttribute("aria-busy", "false");
     }
   }
   if (teacherDashRefresh) teacherDashRefresh.addEventListener("click", refreshTeacherDashboard);
@@ -2458,7 +2575,7 @@
   const wrStudent = document.getElementById("weekly-report-student");
   const wrWeek = document.getElementById("weekly-report-week");
   const wrBody = document.getElementById("weekly-report-body");
-  let wrData = null, wrUserId = "";
+  let wrData = null, wrUserId = "", wrLoadToken = 0;
   function wrWeekKey(offset) {
     const d = new Date(); d.setHours(0,0,0,0);
     d.setDate(d.getDate() - ((d.getDay()+1)%7) - offset*7);
@@ -2475,6 +2592,11 @@
   }
   async function loadWeeklyReportData() {
     if (!wrStudent) return;
+    const token = ++wrLoadToken;
+    const requestGeneration = profileGeneration, requestUid = activeProfileUid;
+    const isStale = function () { return token !== wrLoadToken || !isCurrentProfile(requestGeneration, requestUid); };
+    if (isStale()) return;
+    wrData = null;
     wrFillWeeks();
     try {
       const [profiles, lessons, progress, results, exams, plan] = await Promise.all([
@@ -2485,9 +2607,12 @@
         dashFetchAll("exams", "id, title, grade, published"),
         dashFetchAll("weekly_lesson_plan", "grade, lesson_id, week_start")
       ]);
+      if (isStale()) return;
       wrData = { profiles: profiles, lessons: lessons, progress: progress, results: results, exams: exams, plan: plan };
-      await loadParentPhones();
-      await loadReportLog();
+      await loadParentPhones(isStale);
+      if (isStale()) return;
+      await loadReportLog(isStale);
+      if (isStale()) return;
       const keep = wrStudent.value;
       wrStudent.textContent = "";
       wrStudent.appendChild(new Option("اختر الطالب", ""));
@@ -2501,19 +2626,21 @@
       renderFollowUp();
       renderAllReports();
     } catch (error) {
+      if (isStale()) return;
       wrBody.textContent = "";
       wrBody.appendChild(mk("p", "exam-muted exam-result-load-error", "تعذر تحميل بيانات التقرير: " + (error && error.message ? error.message : String(error))));
     }
   }
   // Parent phone numbers (admin only, table parent_contacts). Stored as 20XXXXXXXXXX. If the table does not exist yet, everything keeps working without numbers.
   let parentPhones = {}, parentPhonesReady = false;
-  async function loadParentPhones() {
+  async function loadParentPhones(isStale) {
     parentPhones = {}; parentPhonesReady = false;
     try {
       const rows = await dashFetchAll("parent_contacts", "student_id, parent_phone");
+      if (isStale && isStale()) return;
       rows.forEach(function (r) { parentPhones[r.student_id] = r.parent_phone; });
       parentPhonesReady = true;
-    } catch (e) { parentPhonesReady = false; }
+    } catch (e) { if (!isStale || !isStale()) parentPhonesReady = false; }
   }
   function normEgPhone(raw) {
     let d = String(raw || "").replace(/[٠-٩]/g, function (c) { return String(c.charCodeAt(0) - 1632); }).replace(/\D/g, "");
@@ -2679,12 +2806,13 @@
   const wbBuild = document.getElementById("weekly-batch-build");
   const wbBody = document.getElementById("weekly-batch-body");
   let reportLog = {};
-  async function loadReportLog() {
+  async function loadReportLog(isStale) {
     reportLog = {};
     try {
       const rows = await dashFetchAll("parent_report_log", "student_id, week_start");
+      if (isStale && isStale()) return;
       rows.forEach(function (r) { reportLog[r.student_id + "|" + String(r.week_start).slice(0, 10)] = true; });
-    } catch (e) { reportLog = {}; }
+    } catch (e) { if (!isStale || !isStale()) reportLog = {}; }
   }
   function wbRow(p, ws) {
     const key = p.id + "|" + ws;
@@ -2946,16 +3074,23 @@
     lessonSel.value = adminLessons.some(function (l) { return l.id === prev; }) ? prev : "";
   }
 
+  let lessonFilesLoadToken = 0;
   async function refreshLessonFiles() {
+    const generation = profileGeneration, userId = activeProfileUid, lessonId = lfLesson.value;
+    const token = ++lessonFilesLoadToken;
+    const isStale = function () { return !isCurrentProfile(generation, userId) || token !== lessonFilesLoadToken || lessonId !== lfLesson.value; };
     lfList.textContent = "";
-    if (!lfLesson.value) return;
-    const { data, error } = await client.from("lesson_files").select("id, title, url, position").eq("lesson_id", lfLesson.value).order("position");
+    if (!lessonId || isStale()) return;
+    const { data, error } = await client.from("lesson_files").select("id, title, url, position").eq("lesson_id", lessonId).order("position");
+    if (isStale()) return;
     if (error) { lfList.appendChild(mk("p", "exam-muted", "تعذر تحميل الملفات: " + error.message)); return; }
     (data || []).forEach(function (f) {
       const row = mk("div", "adm-row");
       row.append(mk("span", "", "📄 " + f.title), admBtn("حذف", "del", async function () {
         if (!confirm("حذف الملف؟")) return;
+        if (isStale()) return;
         const { error: de } = await client.from("lesson_files").delete().eq("id", f.id);
+        if (isStale()) return;
         if (de) return admSay("تعذر الحذف: " + de.message, "error");
         if (typeof f.url === "string" && f.url.startsWith("storage:lesson-files/")) {
           const path = f.url.slice("storage:lesson-files/".length);
@@ -3067,16 +3202,23 @@
   }
   qqAddOption.addEventListener("click", function () { qqAddOptionField(""); });
   qqAddOptionField(""); qqAddOptionField("");
+  let quizQuestionsLoadToken = 0;
   async function refreshQuizQList() {
+    const generation = profileGeneration, userId = activeProfileUid, lessonId = qqLesson.value;
+    const token = ++quizQuestionsLoadToken;
+    const isStale = function () { return !isCurrentProfile(generation, userId) || token !== quizQuestionsLoadToken || lessonId !== qqLesson.value; };
     qqList.textContent = "";
-    if (!qqLesson.value) return;
-    const { data, error } = await client.from("lesson_quiz_questions").select("id, question, options, position").eq("lesson_id", qqLesson.value).order("position");
+    if (!lessonId || isStale()) return;
+    const { data, error } = await client.from("lesson_quiz_questions").select("id, question, options, position").eq("lesson_id", lessonId).order("position");
+    if (isStale()) return;
     if (error) { qqList.appendChild(mk("p", "exam-muted", "تعذر تحميل الأسئلة: " + error.message)); return; }
     (data || []).forEach(function (q, i) {
       const row = mk("div", "adm-row");
       row.append(mk("span", "", (i + 1) + ". " + q.question), admBtn("حذف", "del", async function () {
         if (!confirm("حذف السؤال؟")) return;
+        if (isStale()) return;
         const { error: de } = await client.from("lesson_quiz_questions").delete().eq("id", q.id);
+        if (isStale()) return;
         if (de) admSay("تعذر الحذف: " + de.message, "error"); else refreshQuizQList();
       }));
       qqList.appendChild(row);
@@ -3109,16 +3251,23 @@
     refreshQuizQList();
   });
 
+  let vocabListLoadToken = 0;
   async function refreshVocabList() {
+    const generation = profileGeneration, userId = activeProfileUid, grade = vcGrade.value;
+    const token = ++vocabListLoadToken;
+    const isStale = function () { return !isCurrentProfile(generation, userId) || token !== vocabListLoadToken || grade !== vcGrade.value; };
     vcList.textContent = "";
-    if (!vcGrade.value) return;
-    const { data, error } = await client.from("vocab_words").select("id, unit, word, meaning, position").eq("grade", vcGrade.value).order("unit").order("position");
+    if (!grade || isStale()) return;
+    const { data, error } = await client.from("vocab_words").select("id, unit, word, meaning, position").eq("grade", grade).order("unit").order("position");
+    if (isStale()) return;
     if (error) { vcList.appendChild(mk("p", "exam-muted", "تعذر تحميل الكلمات: " + error.message)); return; }
     (data || []).forEach(function (w) {
       const row = mk("div", "adm-row");
       row.append(mk("span", "", (w.unit ? "[و" + w.unit + "] " : "") + w.word + " — " + w.meaning), admBtn("حذف", "del", async function () {
         if (!confirm("حذف الكلمة؟")) return;
+        if (isStale()) return;
         const { error: de } = await client.from("vocab_words").delete().eq("id", w.id);
+        if (isStale()) return;
         if (de) admSay("تعذر الحذف: " + de.message, "error"); else refreshVocabList();
       }));
       vcList.appendChild(row);
@@ -3143,16 +3292,23 @@
     refreshVocabList();
   });
 
+  let qaInboxLoadToken = 0;
   async function refreshQaInbox() {
+    const generation = profileGeneration, userId = activeProfileUid;
+    const token = ++qaInboxLoadToken;
+    const isStale = function () { return !isCurrentProfile(generation, userId) || token !== qaInboxLoadToken; };
+    if (isStale()) return;
     qaInbox.textContent = "";
     qaInbox.appendChild(mk("p", "exam-muted", "جارٍ التحميل..."));
     const { data, error } = await client.from("lesson_questions").select("id, lesson_id, user_id, question, answer, answered_at, created_at").order("created_at", { ascending: false }).limit(100);
+    if (isStale()) return;
     qaInbox.textContent = "";
     if (error) { qaInbox.appendChild(mk("p", "exam-muted", "تعذر تحميل الأسئلة: " + error.message)); return; }
     const rows = data || [];
     if (!rows.length) { qaInbox.appendChild(mk("p", "exam-muted", "مفيش أسئلة من الطلاب لسه.")); return; }
     const userIds = Array.from(new Set(rows.map(function (r) { return r.user_id; })));
     const { data: profs } = await client.from("profiles").select("id, full_name").in("id", userIds);
+    if (isStale()) return;
     const nameBy = {}; (profs || []).forEach(function (p) { nameBy[p.id] = p.full_name || "طالب"; });
     const lessonBy = {}; adminLessons.forEach(function (l) { lessonBy[l.id] = l.title; });
     rows.sort(function (a, b) { return (a.answer ? 1 : 0) - (b.answer ? 1 : 0); });
@@ -3174,7 +3330,9 @@
       actions.appendChild(admBtn(q.answer ? "حفظ الرد" : "ابعت الرد", "", async function () {
         const text = ta.value.trim();
         if (!text) return;
+        if (isStale()) return;
         const { error: ue } = await client.from("lesson_questions").update({ answer: text, answered_at: new Date().toISOString() }).eq("id", q.id);
+        if (isStale()) return;
         if (ue) admSay("تعذر حفظ الرد: " + ue.message, "error"); else { admSay("تم حفظ الرد.", "success"); refreshQaInbox(); }
       }));
       actions.appendChild(admBtn("حذف السؤال", "del", async function () {
@@ -3196,22 +3354,27 @@
   }
 
   // ================= Advanced student features (placement test, daily challenge, class board, assignments, live sessions) =================
-  async function loadPlacementCard(admin) {
-    if (admin) return;
+  async function loadPlacementCard(admin, generation, userId) {
+    const isStale = function () { return !isCurrentProfile(generation, userId); };
+    if (isStale() || admin) return;
     const card = document.getElementById("placement-card");
     const note = document.getElementById("placement-note");
     const startBtn = document.getElementById("placement-start");
     if (!card || !note || !startBtn) return;
     const { data } = await client.from("placement_results").select("score, total, recommended_grade").maybeSingle();
+    if (isStale()) return;
     card.hidden = false;
     if (data) note.textContent = "نتيجتك: " + data.score + " من " + data.total + " — المستوى المناسب ليك: " + (GRADES[data.recommended_grade] || "") + ". تقدر تعيد الاختبار أي وقت.";
-    startBtn.addEventListener("click", startPlacementTest);
+    startBtn.onclick = function () { startPlacementTest(generation, userId); };
   }
-  async function startPlacementTest() {
+  async function startPlacementTest(generation, userId) {
+    const isStale = function () { return !isCurrentProfile(generation, userId); };
+    if (isStale()) return;
     const body = document.getElementById("placement-body");
     if (!body) return;
     body.textContent = "";
     const { data: qs, error } = await client.from("placement_questions").select("id, position, question, options").order("position");
+    if (isStale()) return;
     if (error || !qs || !qs.length) { body.appendChild(mk("p", "exam-muted", "الاختبار لسه متجهزش. أ/ كريم هيضيف الأسئلة قريب.")); return; }
     const form = mk("form", "exam-form");
     qs.forEach(function (q, index) {
@@ -3234,11 +3397,12 @@
     form.append(submit, status);
     form.addEventListener("submit", async function (event) {
       event.preventDefault();
-      if (!form.reportValidity()) return;
+      if (isStale() || !form.reportValidity()) return;
       submit.disabled = true;
       const answers = {};
       qs.forEach(function (q) { answers[q.id] = Number(form.querySelector('input[name="pq-' + q.id + '"]:checked').value); });
       const { data, error } = await client.rpc("submit_placement_test", { p_answers: answers });
+      if (isStale()) return;
       if (error) { submit.disabled = false; status.textContent = "تعذر حفظ النتيجة، جرّب تاني."; return; }
       const r = Array.isArray(data) ? data[0] : data;
       form.replaceWith(mk("p", "exam-muted", "نتيجتك: " + r.score + " من " + r.total + ". أنسب مكان تبدأ منه: كورسات " + (GRADES[r.recommended_grade] || "") + ". لو حابب تغيّر صفك كلّم أ/ كريم."));
@@ -3246,7 +3410,9 @@
     body.appendChild(form);
   }
 
-  async function loadDailyChallenge(grade) {
+  async function loadDailyChallenge(grade, generation, userId) {
+    const isStale = function () { return !isCurrentProfile(generation, userId); };
+    if (isStale()) return;
     const card = document.getElementById("daily-card");
     const body = document.getElementById("daily-body");
     if (!card || !body) return;
@@ -3254,6 +3420,7 @@
     const now = new Date();
     const dayKey = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
     const { data: done } = await client.from("daily_challenge_results").select("correct").eq("day", dayKey).maybeSingle();
+    if (isStale()) return;
     card.hidden = false;
     body.textContent = "";
     if (done) {
@@ -3262,14 +3429,18 @@
     }
     const dayIndex = Math.floor(Date.now() / 86400000);
     const { data: words } = await client.from("vocab_words").select("id, word, meaning").eq("grade", grade);
+    if (isStale()) return;
     const { data: courses } = await client.from("courses").select("id").eq("grade", grade).eq("published", true);
+    if (isStale()) return;
     const courseIds = (courses || []).map(function (c) { return c.id; });
     let questions = [];
     if (courseIds.length) {
       const { data: lessons } = await client.from("lessons").select("id").eq("published", true).in("course_id", courseIds);
+      if (isStale()) return;
       const lessonIds = (lessons || []).map(function (l) { return l.id; });
       if (lessonIds.length) {
         const { data: qs } = await client.from("lesson_quiz_questions").select("id, question, options").in("lesson_id", lessonIds);
+        if (isStale()) return;
         questions = qs || [];
       }
     }
@@ -3284,6 +3455,7 @@
       wBox.appendChild(mk("p", "", "كلمة اليوم — اختار المعنى: " + w.word));
       opts.forEach(function (o) {
         const b = admBtn(o.meaning, "daily-opt", function () {
+          if (isStale()) return;
           wBox.querySelectorAll(".daily-opt").forEach(function (x) { x.disabled = true; });
           wordOk = o.id === w.id;
           this.classList.add(wordOk ? "is-correct" : "is-wrong");
@@ -3301,6 +3473,7 @@
         const b = admBtn(String(opt), "daily-opt", async function () {
           qBox.querySelectorAll(".daily-opt").forEach(function (x) { x.disabled = true; });
           const res = await client.rpc("check_daily_question", { p_question_id: q.id, p_choice: oi });
+          if (isStale()) return;
           questionOk = res.data === true;
           this.classList.add(questionOk ? "is-correct" : "is-wrong");
           maybeFinish();
@@ -3310,47 +3483,90 @@
       body.appendChild(qBox);
     }
     async function maybeFinish() {
+      if (isStale()) return;
       if (wordTask && wordOk === null) return;
       if (questions.length && questionOk === null) return;
       const allRight = wordOk !== false && questionOk !== false;
       await client.from("daily_challenge_results").upsert({ day: dayKey, correct: allRight });
+      if (isStale()) return;
       body.appendChild(mk("p", "exam-muted", allRight ? "تحدي النهاردة صح ✓ اتسجل في سلسلتك!" : "اتسجل تحدي النهاردة. راجع وحاول بكرة 💪"));
       loadAchievements();
     }
   }
 
-  async function loadClassBoard(admin) {
-    if (admin) return;
+  async function loadClassBoard(admin, generation, userId) {
+    const isStale = function () { return !isCurrentProfile(generation, userId); };
+    if (isStale() || admin) return;
     const box = document.getElementById("class-board");
     const list = document.getElementById("class-board-list");
     const opt = document.getElementById("class-board-optin");
     if (!box || !list || !opt) return;
     box.hidden = false;
     const { data: prof } = await client.from("profiles").select("show_on_class_board").single();
+    if (isStale()) return;
     opt.checked = !!(prof && prof.show_on_class_board);
     opt.onchange = async function () {
-      const { error } = await client.rpc("set_class_board_optin", { p_on: opt.checked });
-      if (error) { opt.checked = !opt.checked; return; }
-      loadClassBoard(admin);
+      if (isStale()) return;
+      const desired = opt.checked;
+      opt.disabled = true;
+      const { error } = await client.rpc("set_class_board_optin", { p_on: desired });
+      if (isStale()) return;
+      opt.disabled = false;
+      if (error) { opt.checked = !desired; return; }
+      loadClassBoard(admin, generation, userId);
     };
     const { data, error } = await client.rpc("class_leaderboard");
+    if (isStale()) return;
     list.textContent = "";
     if (error) { list.appendChild(mk("li", "exam-muted", "اللوحة مش متاحة دلوقتي.")); return; }
     if (!data || !data.length) { list.appendChild(mk("li", "exam-muted", "لسه مفيش حد مشترك. اشترك من المربع تحت وابدأ المنافسة!")); return; }
     data.forEach(function (r) { list.appendChild(mk("li", "", r.first_name + " — " + r.activity + " نشاط")); });
   }
 
-  async function loadStudentAssignments(admin) {
+  async function loadStudentAssignments(admin, generation, userId) {
+    /* A bump of profileGeneration (the dashboard loading twice on the course page)
+       used to make this function throw its rows away, so the card stayed empty
+       while the assignments were in the database. What actually matters here is
+       that the same student is still the active profile. */
+    const isStale = function () {
+      /* activeProfileUid is still null while the dashboard boots, and that used to
+         read as "another account took over", so the rows were dropped and the
+         card stayed empty. Compare with the session actually stored instead. */
+      const st = window.engStoredSession ? window.engStoredSession() : null;
+      const uid = st && st.user && st.user.id;
+      return !!uid && !!userId && uid !== userId;
+    };
     if (admin) return;
     const card = document.getElementById("assign-card");
     const body = document.getElementById("assign-body");
-    if (!card || !body) return;
+    if (!card || !body) {
+      /* On the course page this card is moved into the hub after the dashboard
+         renders, so the first run finds nothing and the student sees an empty
+         "الواجبات" tab while the assignments exist. Try again when it appears. */
+      if (!window.__asgWaiting) {
+        window.__asgWaiting = 1;
+        var retry = function () {
+          if (document.querySelectorAll("#assign-card .assign-item").length) return true;
+          var c2 = document.getElementById("assign-card");
+          var b2 = document.getElementById("assign-body");
+          if (c2 && b2) { loadStudentAssignments(admin, generation, userId); return true; }
+          return false;
+        };
+        try { new MutationObserver(retry).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
+        /* The dashboard cards can arrive well after the first render, so a few
+           bounded retries back up the observer. No timer that runs for ever. */
+        [1200, 3000, 6000].forEach(function (ms) { setTimeout(retry, ms); });
+      }
+      return;
+    }
     const { data: rows, error } = await client.from("assignments").select("id, title, description, due_at").order("due_at");
+    if (isStale()) return;
     if (error || !rows) return;
     card.hidden = false;
     body.textContent = "";
     if (!rows.length) { body.appendChild(mk("p", "exam-muted", "مفيش واجبات دلوقتي.")); return; }
     const { data: subs } = await client.from("assignment_submissions").select("assignment_id, answer_text, storage_path, score, feedback");
+    if (isStale()) return;
     const byAsg = {};
     (subs || []).forEach(function (s) { byAsg[s.assignment_id] = s; });
     rows.forEach(function (a) {
@@ -3375,6 +3591,7 @@
       const file = document.createElement("input"); file.type = "file"; file.accept = "image/*,.pdf";
       item.appendChild(file);
       const btn = admBtn(my ? "تحديث التسليم" : "تسليم الواجب", "", async function () {
+        if (isStale()) return;
         const text = ta.value.trim();
         const f = file.files && file.files[0];
         if (!text && !f && !(my && my.answer_text)) return;
@@ -3383,36 +3600,46 @@
         if (f) {
           if (f.size > 10 * 1024 * 1024) { btn.disabled = false; alert("الملف أكبر من 10 ميجا."); return; }
           const { data: u } = await client.auth.getUser();
+          if (isStale()) return;
           const uid = u && u.user ? u.user.id : "";
+          if (!uid || uid !== userId) return;
           path = uid + "/" + a.id + "-" + Date.now() + "-" + f.name.replace(/[^A-Za-z0-9._-]/g, "_");
           const up = await client.storage.from("assignment-submissions").upload(path, f);
+          if (isStale()) return;
           if (up.error) { btn.disabled = false; alert("تعذر رفع الملف: " + up.error.message); return; }
         }
+        if (isStale()) return;
         const payload = { assignment_id: a.id, answer_text: text || null };
         if (path) payload.storage_path = path;
         const { error: ue } = await client.from("assignment_submissions").upsert(payload, { onConflict: "assignment_id,user_id" });
+        if (isStale()) return;
         btn.disabled = false;
         if (ue) alert("تعذر التسليم: " + ue.message);
-        else loadStudentAssignments(admin);
+        else loadStudentAssignments(admin, generation, userId);
       });
       item.appendChild(btn);
       body.appendChild(item);
     });
   }
 
-  async function loadLiveSessions(admin) {
+  async function loadLiveSessions(admin, generation, userId) {
+    const isStale = function () { return generation !== undefined && !isCurrentProfile(generation, userId); };
     if (admin) return;
     const card = document.getElementById("live-card");
     const body = document.getElementById("live-body");
     const cd = document.getElementById("live-countdown");
     if (!card || !body || !cd) return;
+    if (window.__liveCdTimer) { window.clearInterval(window.__liveCdTimer); window.__liveCdTimer = null; }
+    cd.textContent = "";
     const { data: rows, error } = await client.from("live_sessions")
       .select("id, title, description, starts_at, duration_minutes, capacity")
       .gte("starts_at", new Date(Date.now() - 86400000).toISOString()).order("starts_at").limit(5);
+    if (isStale()) return;
     if (error || !rows || !rows.length) return;
     card.hidden = false;
     body.textContent = "";
     const { data: my } = await client.from("live_bookings").select("session_id");
+    if (isStale()) return;
     const mine = new Set((my || []).map(function (b) { return b.session_id; }));
     let nextStart = null;
     for (const s of rows) {
@@ -3421,26 +3648,33 @@
       item.appendChild(mk("p", "exam-muted", new Date(s.starts_at).toLocaleString("ar-EG") + (s.duration_minutes ? " — " + s.duration_minutes + " دقيقة" : "")));
       if (s.description) item.appendChild(mk("p", "exam-muted", s.description));
       const { data: seats } = await client.rpc("live_session_seats", { p_session_id: s.id });
+      if (isStale()) return;
       if (s.capacity) item.appendChild(mk("p", "exam-muted", "الأماكن: " + (seats === null || seats === undefined ? "?" : seats) + " / " + s.capacity));
       if (mine.has(s.id)) {
         item.appendChild(mk("p", "", "محجوز ليك ✓"));
         const { data: meetingUrl } = await client.rpc("live_session_meeting_url", { p_session_id: s.id });
+        if (isStale()) return;
         if (meetingUrl) {
           const a = mk("a", "", "رابط الحصة"); a.href = meetingUrl; a.target = "_blank"; a.rel = "noopener";
           item.appendChild(a);
         }
         item.appendChild(admBtn("إلغاء الحجز", "del", async function () {
-          await client.from("live_bookings").delete().eq("session_id", s.id);
-          loadLiveSessions(admin);
+          if (isStale()) return;
+          const { error: cancelError } = await client.from("live_bookings").delete().eq("session_id", s.id);
+          if (isStale()) return;
+          if (cancelError) alert("تعذر إلغاء الحجز: " + cancelError.message);
+          else loadLiveSessions(admin, generation, userId);
         }));
       } else if (new Date(s.starts_at).getTime() > Date.now()) {
         if (!nextStart) nextStart = s.starts_at;
         const full = s.capacity && seats !== null && seats !== undefined && seats >= s.capacity;
         const b = admBtn(full ? "كامل العدد" : "احجز مكانك", "", async function () {
+          if (isStale()) return;
           b.disabled = true;
           const { error: be } = await client.from("live_bookings").insert({ session_id: s.id });
+          if (isStale()) return;
           if (be) { b.disabled = false; alert("تعذر الحجز: " + be.message); }
-          else loadLiveSessions(admin);
+          else loadLiveSessions(admin, generation, userId);
         });
         b.disabled = !!full;
         item.appendChild(b);
@@ -3459,7 +3693,8 @@
     }
   }
 
-  async function loadStudentCourseGroups(admin) {
+  async function loadStudentCourseGroups(admin, generation, userId) {
+    const isStale = function () { return generation !== undefined && !isCurrentProfile(generation, userId); };
     if (admin) return;
     const card = document.getElementById("course-groups-card");
     const body = document.getElementById("course-groups-body");
@@ -3467,6 +3702,7 @@
     const { data: groups, error } = await client.from("course_groups")
       .select("id, course_id, group_name, schedule_text, capacity, published")
       .order("created_at", { ascending: false }).limit(100);
+    if (isStale()) return;
     if (error || !groups || !groups.length) { card.hidden = true; return; }
 
     const courseIds = Array.from(new Set(groups.map(function (g) { return g.course_id; })));
@@ -3474,6 +3710,7 @@
       client.from("course_group_bookings").select("group_id"),
       client.from("courses").select("id, title").in("id", courseIds)
     ]);
+    if (isStale()) return;
     const booked = new Set((bookingResult.data || []).map(function (b) { return b.group_id; }));
     const courseNames = {};
     (courseResult.data || []).forEach(function (c) { courseNames[c.id] = c.title; });
@@ -3485,6 +3722,7 @@
       item.appendChild(mk("strong", "", (courseNames[group.course_id] || "كورس") + " — " + group.group_name));
       item.appendChild(mk("p", "exam-muted", group.schedule_text));
       const { data: seats, error: seatError } = await client.rpc("course_group_seats", { p_group_id: group.id });
+      if (isStale()) return;
       if (seatError || seats === null || seats === undefined) {
         item.appendChild(mk("p", "exam-muted", "تعذر تحميل المقاعد المتاحة."));
       } else {
@@ -3494,9 +3732,11 @@
       if (booked.has(group.id)) {
         item.appendChild(mk("p", "", group.published ? "أنت مسجل في المجموعة ✓" : "حجزك محفوظ، لكن المجموعة أُغلقت للحجوزات الجديدة."));
         item.appendChild(admBtn("إلغاء الحجز", "del", async function () {
+          if (isStale()) return;
           const { error: cancelError } = await client.from("course_group_bookings").delete().eq("group_id", group.id);
+          if (isStale()) return;
           if (cancelError) alert("تعذر إلغاء الحجز: " + cancelError.message);
-          else loadStudentCourseGroups(admin);
+          else loadStudentCourseGroups(admin, generation, userId);
         }));
       } else if (!group.published) {
         item.appendChild(mk("p", "exam-muted", "المجموعة مغلقة."));
@@ -3504,12 +3744,14 @@
         item.appendChild(mk("p", "adm-tag warn", "اكتمل العدد"));
       } else {
         item.appendChild(admBtn("احجز مقعدك", "", async function () {
+          if (isStale()) return;
           const { error: bookError } = await client.rpc("book_course_group", { p_group_id: group.id });
+          if (isStale()) return;
           if (bookError) {
             const reason = String(bookError.message || "");
             alert(reason.includes("group_full") ? "اكتمل العدد في هذه المجموعة." : "تعذر الحجز. تأكد أن الكورس متاح لحسابك ثم حاول مرة أخرى.");
           }
-          loadStudentCourseGroups(admin);
+          loadStudentCourseGroups(admin, generation, userId);
         }));
       }
       body.appendChild(item);
@@ -3547,15 +3789,19 @@
   }
   if (pqAddOption) pqAddOption.addEventListener("click", function () { pqAddOptionField(""); });
   async function refreshPqList() {
-    if (!pqList) return;
+    const requestGeneration = profileGeneration, requestUid = activeProfileUid;
+    const isStale = function () { return !isCurrentProfile(requestGeneration, requestUid); };
+    if (!pqList || isStale()) return;
     const { data } = await client.from("placement_questions").select("id, question, position").order("position");
+    if (isStale()) return;
     pqList.textContent = "";
     if (!data || !data.length) { pqList.appendChild(mk("p", "exam-muted", "مفيش أسئلة لسه.")); return; }
     data.forEach(function (q, i) {
       const row = mk("div", "adm-row");
       row.append(mk("span", "", (i + 1) + ". " + q.question), admBtn("حذف", "del", async function () {
-        if (!confirm("حذف السؤال؟")) return;
+        if (isStale() || !confirm("حذف السؤال؟")) return;
         const { error: de } = await client.from("placement_questions").delete().eq("id", q.id);
+        if (isStale()) return;
         if (de) admSay("تعذر الحذف: " + de.message, "error"); else refreshPqList();
       }));
       pqList.appendChild(row);
@@ -3563,12 +3809,17 @@
   }
   if (pqForm) pqForm.addEventListener("submit", async function (e) {
     e.preventDefault();
+    const generation = profileGeneration, userId = activeProfileUid;
+    const isStale = function () { return !isCurrentProfile(generation, userId); };
+    if (isStale()) return;
     const options = pqOptionInputs().map(function (i) { return i.value.trim(); }).filter(Boolean);
     const correctIndex = Number(pqCorrect.value);
     if (options.length < 2 || !Number.isInteger(correctIndex) || correctIndex < 0 || correctIndex >= options.length) return admSay("أكمل اختيارين على الأقل وحدد الإجابة الصحيحة.", "error");
     const { data: existing } = await client.from("placement_questions").select("position");
+    if (isStale()) return;
     const position = (existing || []).reduce(function (m, q) { return Math.max(m, Number(q.position) || 0); }, -1) + 1;
     const { error } = await client.rpc("admin_save_placement_question", { p_position: position, p_question: pqQuestion.value.trim(), p_options: options, p_correct_index: correctIndex });
+    if (isStale()) return;
     if (error) return admSay("تعذر حفظ السؤال: " + error.message, "error");
     admSay("تمت إضافة السؤال.", "success");
     pqQuestion.value = ""; pqOptionFields.textContent = ""; pqAddOptionField(""); pqAddOptionField("");
@@ -3578,14 +3829,18 @@
 
   const voiceInbox = document.getElementById("voice-inbox");
   async function refreshVoiceInbox() {
-    if (!voiceInbox) return;
+    const requestGeneration = profileGeneration, requestUid = activeProfileUid;
+    const isStale = function () { return !isCurrentProfile(requestGeneration, requestUid); };
+    if (!voiceInbox || isStale()) return;
     voiceInbox.textContent = "";
     const { data, error } = await client.from("voice_recordings").select("id, user_id, lesson_id, storage_path, feedback, created_at").order("created_at", { ascending: false }).limit(50);
+    if (isStale()) return;
     if (error) { voiceInbox.appendChild(mk("p", "exam-muted", "تعذر التحميل: " + error.message)); return; }
     const rows = data || [];
     if (!rows.length) { voiceInbox.appendChild(mk("p", "exam-muted", "مفيش تسجيلات لسه.")); return; }
     const userIds = Array.from(new Set(rows.map(function (r) { return r.user_id; })));
     const { data: profs } = await client.from("profiles").select("id, full_name").in("id", userIds);
+    if (isStale()) return;
     const nameBy = {}; (profs || []).forEach(function (p) { nameBy[p.id] = p.full_name || "طالب"; });
     const lessonBy = {}; (adminLessons || []).forEach(function (l) { lessonBy[l.id] = l.title; });
     rows.sort(function (a, b) { return (a.feedback ? 1 : 0) - (b.feedback ? 1 : 0); });
@@ -3595,7 +3850,7 @@
       head.append(mk("strong", "", nameBy[v.user_id] || "طالب"), mk("span", "adm-tag", lessonBy[v.lesson_id] || "درس"), mk("span", "adm-tag", v.feedback ? "تم التقييم" : "مستني تقييم"));
       card.appendChild(head);
       client.storage.from("voice-recordings").createSignedUrl(v.storage_path, 3600).then(function (sr) {
-        if (!sr.error && sr.data) { const audio = document.createElement("audio"); audio.controls = true; audio.src = sr.data.signedUrl; audio.style.width = "100%"; card.appendChild(audio); }
+        if (!isStale() && !sr.error && sr.data) { const audio = document.createElement("audio"); audio.controls = true; audio.src = sr.data.signedUrl; audio.style.width = "100%"; card.appendChild(audio); }
       });
       const ta = mk("textarea", "exam-note-input"); ta.rows = 2; ta.maxLength = 2000;
       ta.placeholder = "اكتب تقييمك للطالب هنا";
@@ -3605,12 +3860,16 @@
       actions.appendChild(admBtn("حفظ التقييم", "", async function () {
         const text = ta.value.trim();
         if (!text) return;
+        if (isStale()) return;
         const { error: ue } = await client.from("voice_recordings").update({ feedback: text, feedback_at: new Date().toISOString() }).eq("id", v.id);
+        if (isStale()) return;
         if (ue) admSay("تعذر حفظ التقييم: " + ue.message, "error"); else { admSay("تم حفظ التقييم.", "success"); refreshVoiceInbox(); }
       }));
       actions.appendChild(admBtn("حذف", "del", async function () {
         if (!confirm("حذف التسجيل نهائيًا؟")) return;
+        if (isStale()) return;
         await client.from("voice_recordings").delete().eq("id", v.id);
+        if (isStale()) return;
         refreshVoiceInbox();
       }));
       card.appendChild(actions);
@@ -3625,8 +3884,11 @@
   const asgSubsSelect = document.getElementById("asg-subs-select");
   const asgSubs = document.getElementById("asg-subs");
   async function refreshAssignments() {
-    if (!asgList || !asgSubsSelect) return;
+    const requestGeneration = profileGeneration, requestUid = activeProfileUid;
+    const isStale = function () { return !isCurrentProfile(requestGeneration, requestUid); };
+    if (!asgList || !asgSubsSelect || isStale()) return;
     const { data } = await client.from("assignments").select("id, grade, title, due_at, published").order("created_at", { ascending: false });
+    if (isStale()) return;
     const rows = data || [];
     asgList.textContent = "";
     asgSubsSelect.textContent = "";
@@ -3636,14 +3898,16 @@
       const row = mk("div", "adm-row");
       row.append(
         mk("span", "", a.title + " (" + (GRADES[a.grade] || a.grade) + ")" + (a.due_at ? " — " + new Date(a.due_at).toLocaleString("ar-EG") : "")),
-        admBtn(a.published ? "إخفاء" : "نشر", "", async function () { await client.from("assignments").update({ published: !a.published }).eq("id", a.id); refreshAssignments(); }),
-        admBtn("حذف", "del", async function () { if (!confirm("حذف الواجب وكل تسليماته؟")) return; await client.from("assignments").delete().eq("id", a.id); refreshAssignments(); }));
+        admBtn(a.published ? "إخفاء" : "نشر", "", async function () { if (isStale()) return; const { error: pe } = await client.from("assignments").update({ published: !a.published }).eq("id", a.id); if (isStale()) return; if (pe) return admSay("تعذر تغيير حالة الواجب: " + pe.message, "error"); refreshAssignments(); }),
+        admBtn("حذف", "del", async function () { if (isStale() || !confirm("حذف الواجب وكل تسليماته؟")) return; const { error: de } = await client.from("assignments").delete().eq("id", a.id); if (isStale()) return; if (de) return admSay("تعذر حذف الواجب: " + de.message, "error"); refreshAssignments(); }));
       asgList.appendChild(row);
     });
     if (!rows.length) asgList.appendChild(mk("p", "exam-muted", "مفيش واجبات لسه."));
   }
   if (asgForm) asgForm.addEventListener("submit", async function (e) {
     e.preventDefault();
+    const generation = profileGeneration, userId = activeProfileUid, isStale = function () { return !isCurrentProfile(generation, userId); };
+    if (isStale()) return;
     const dueVal = document.getElementById("asg-due").value;
     const { error } = await client.from("assignments").insert({
       grade: document.getElementById("asg-grade").value,
@@ -3653,6 +3917,7 @@
       published: document.getElementById("asg-published").checked,
       position: Math.floor(Date.now() / 1000)
     });
+    if (isStale()) return;
     if (error) return admSay("تعذر إضافة الواجب: " + error.message, "error");
     admSay("تمت إضافة الواجب.", "success");
     asgForm.reset(); document.getElementById("asg-published").checked = true;
@@ -3660,16 +3925,20 @@
   });
   if (asgSubsSelect) asgSubsSelect.addEventListener("change", refreshSubs);
   async function refreshSubs() {
-    if (!asgSubs) return;
+    const requestGeneration = profileGeneration, requestUid = activeProfileUid;
+    const isStale = function () { return !isCurrentProfile(requestGeneration, requestUid); };
+    if (!asgSubs || isStale()) return;
     asgSubs.textContent = "";
     const aid = asgSubsSelect.value;
     if (!aid) return;
     const { data, error } = await client.from("assignment_submissions").select("id, user_id, answer_text, storage_path, score, feedback, submitted_at").eq("assignment_id", aid).order("submitted_at");
+    if (isStale() || aid !== asgSubsSelect.value) return;
     if (error) { asgSubs.appendChild(mk("p", "exam-muted", "تعذر التحميل: " + error.message)); return; }
     const rows = data || [];
     if (!rows.length) { asgSubs.appendChild(mk("p", "exam-muted", "مفيش تسليمات لسه.")); return; }
     const userIds = Array.from(new Set(rows.map(function (r) { return r.user_id; })));
     const { data: profs } = await client.from("profiles").select("id, full_name").in("id", userIds);
+    if (isStale() || aid !== asgSubsSelect.value) return;
     const nameBy = {}; (profs || []).forEach(function (p) { nameBy[p.id] = p.full_name || "طالب"; });
     rows.forEach(function (s) {
       const card = mk("div", "exam-admin-card");
@@ -3677,7 +3946,7 @@
       if (s.answer_text) card.appendChild(mk("p", "", s.answer_text));
       if (s.storage_path) {
         client.storage.from("assignment-submissions").createSignedUrl(s.storage_path, 3600).then(function (sr) {
-          if (!sr.error && sr.data) { const a = mk("a", "", "الملف المرفوع 📎"); a.href = sr.data.signedUrl; a.target = "_blank"; a.rel = "noopener"; card.appendChild(a); }
+          if (!isStale() && aid === asgSubsSelect.value && !sr.error && sr.data) { const a = mk("a", "", "الملف المرفوع 📎"); a.href = sr.data.signedUrl; a.target = "_blank"; a.rel = "noopener"; card.appendChild(a); }
         });
       }
       const scoreInput = document.createElement("input"); scoreInput.type = "number"; scoreInput.min = "0"; scoreInput.max = "100"; scoreInput.placeholder = "الدرجة من 100";
@@ -3688,7 +3957,9 @@
       card.appendChild(admBtn("حفظ الدرجة", "", async function () {
         const sc = scoreInput.value === "" ? null : Number(scoreInput.value);
         if (sc === null || !Number.isInteger(sc) || sc < 0 || sc > 100) return admSay("اكتب درجة صحيحة من 0 لـ 100.", "error");
+        if (isStale() || aid !== asgSubsSelect.value) return;
         const { error: ue } = await client.from("assignment_submissions").update({ score: sc, feedback: ta.value.trim() || null, graded_at: new Date().toISOString() }).eq("id", s.id);
+        if (isStale() || aid !== asgSubsSelect.value) return;
         if (ue) admSay("تعذر حفظ الدرجة: " + ue.message, "error"); else { admSay("تم حفظ الدرجة.", "success"); refreshSubs(); }
       }));
       asgSubs.appendChild(card);
@@ -3702,23 +3973,30 @@
   const courseGroupAdminList = document.getElementById("course-groups-admin-list");
   const courseGroupAdminMessage = document.getElementById("course-groups-admin-message");
   async function refreshLiveAdmin() {
-    if (!lsList) return;
+    const requestGeneration = profileGeneration, requestUid = activeProfileUid;
+    const isStale = function () { return !isCurrentProfile(requestGeneration, requestUid); };
+    if (!lsList || isStale()) return;
     const { data } = await client.from("live_sessions").select("id, grade, title, starts_at, duration_minutes, capacity, published").order("starts_at", { ascending: false }).limit(20);
+    if (isStale()) return;
     const rows = data || [];
     lsList.textContent = "";
     for (const s of rows) {
       const { data: seats } = await client.rpc("live_session_seats", { p_session_id: s.id });
+      if (isStale()) return;
       const row = mk("div", "adm-row");
       row.append(
         mk("span", "", s.title + " (" + (GRADES[s.grade] || s.grade) + ") — " + new Date(s.starts_at).toLocaleString("ar-EG") + " — محجوز: " + (seats === null || seats === undefined ? "?" : seats) + (s.capacity ? " / " + s.capacity : "")),
         admBtn("تسجيل الحضور", "", async function () { await openLiveAttendance(s, row); }),
-        admBtn(s.published ? "إخفاء" : "نشر", "", async function () { await client.from("live_sessions").update({ published: !s.published }).eq("id", s.id); refreshLiveAdmin(); }),
-        admBtn("حذف", "del", async function () { if (!confirm("حذف الحصة وكل حجوزاتها؟")) return; await client.from("live_sessions").delete().eq("id", s.id); refreshLiveAdmin(); }));
+        admBtn(s.published ? "إخفاء" : "نشر", "", async function () { if (isStale()) return; const { error: pe } = await client.from("live_sessions").update({ published: !s.published }).eq("id", s.id); if (isStale()) return; if (pe) return admSay("تعذر تغيير حالة الحصة: " + pe.message, "error"); refreshLiveAdmin(); }),
+        admBtn("حذف", "del", async function () { if (isStale() || !confirm("حذف الحصة وكل حجوزاتها؟")) return; const { error: de } = await client.from("live_sessions").delete().eq("id", s.id); if (isStale()) return; if (de) return admSay("تعذر حذف الحصة: " + de.message, "error"); refreshLiveAdmin(); }));
       lsList.appendChild(row);
     }
     if (!rows.length) lsList.appendChild(mk("p", "exam-muted", "مفيش حصص لسه."));
   }
   async function openLiveAttendance(session, row) {
+    const requestGeneration = profileGeneration, requestUid = activeProfileUid;
+    const isStale = function () { return !isCurrentProfile(requestGeneration, requestUid); };
+    if (isStale()) return;
     const existing = row.querySelector(".live-attendance-editor");
     if (existing) { existing.remove(); return; }
     const panel = mk("div", "live-attendance-editor");
@@ -3730,6 +4008,7 @@
       client.from("profiles").select("id, full_name").eq("grade", session.grade).order("full_name").limit(500),
       client.from("live_attendance").select("user_id, status").eq("session_id", session.id).limit(1000)
     ]);
+    if (isStale() || !panel.isConnected) return;
     if (studentResult.error || attendanceResult.error) {
       panel.textContent = "تعذر تحميل الحضور: " + ((studentResult.error || attendanceResult.error).message || "خطأ في الصلاحيات");
       return;
@@ -3751,10 +4030,12 @@
       select.value = statuses[student.id] || "";
       line.appendChild(select);
       const save = admBtn("حفظ", "", async function () {
+        if (isStale() || !panel.isConnected) return;
         save.disabled = true;
         let result;
         if (!select.value) result = await client.from("live_attendance").delete().eq("session_id", session.id).eq("user_id", student.id);
         else result = await client.from("live_attendance").upsert({ session_id: session.id, user_id: student.id, status: select.value, updated_at: new Date().toISOString(), recorded_by: teacherDashUserId }, { onConflict: "session_id,user_id" });
+        if (isStale() || !panel.isConnected) return;
         save.disabled = false;
         if (result.error) alert("تعذر حفظ الحضور: " + result.error.message);
         else save.textContent = "تم ✓";
@@ -3765,6 +4046,8 @@
   }
   if (lsForm) lsForm.addEventListener("submit", async function (e) {
     e.preventDefault();
+    const generation = profileGeneration, userId = activeProfileUid, isStale = function () { return !isCurrentProfile(generation, userId); };
+    if (isStale()) return;
     const startsAt = document.getElementById("ls-starts").value;
     if (!startsAt || !localInputToIso(startsAt)) return admSay("حدد ميعاد الحصة.", "error");
     const { error } = await client.from("live_sessions").insert({
@@ -3777,6 +4060,7 @@
       capacity: document.getElementById("ls-capacity").value ? Number(document.getElementById("ls-capacity").value) : null,
       published: document.getElementById("ls-published").checked
     });
+    if (isStale()) return;
     if (error) return admSay("تعذر إضافة الحصة: " + error.message, "error");
     admSay("تمت إضافة الحصة.", "success");
     lsForm.reset(); document.getElementById("ls-published").checked = true;
@@ -3784,9 +4068,12 @@
   });
 
   async function refreshCourseGroupsAdmin() {
-    if (!courseGroupAdminList) return;
+    const requestGeneration = profileGeneration, requestUid = activeProfileUid;
+    const isStale = function () { return !isCurrentProfile(requestGeneration, requestUid); };
+    if (!courseGroupAdminList || isStale()) return;
     const selectedCourse = courseGroupCourse ? courseGroupCourse.value : "";
     const { data: courses } = await client.from("courses").select("id, grade, title").order("grade").order("position");
+    if (isStale()) return;
     if (courseGroupCourse) {
       courseGroupCourse.textContent = "";
       courseGroupCourse.appendChild(new Option("اختر الكورس", ""));
@@ -3798,21 +4085,26 @@
     const { data: groups, error } = await client.from("course_groups")
       .select("id, course_id, group_name, schedule_text, capacity, published")
       .order("created_at", { ascending: false }).limit(100);
+    if (isStale()) return;
     courseGroupAdminList.textContent = "";
     if (error) { courseGroupAdminList.appendChild(mk("p", "exam-muted", "تعذر تحميل المجموعات: " + error.message)); return; }
     for (const group of groups || []) {
       const { data: seats } = await client.rpc("course_group_seats", { p_group_id: group.id });
+      if (isStale()) return;
       const row = mk("div", "adm-row");
       row.append(
         mk("span", "", (courseNames[group.course_id] || "كورس") + " — " + group.group_name + " — " + group.schedule_text + " — " + (seats === null || seats === undefined ? "?" : seats) + " / " + group.capacity),
         admBtn(group.published ? "إغلاق الحجز" : "فتح الحجز", "", async function () {
+          if (isStale()) return;
           const { error: updateError } = await client.from("course_groups").update({ published: !group.published }).eq("id", group.id);
+          if (isStale()) return;
           if (updateError && courseGroupAdminMessage) courseGroupAdminMessage.textContent = "تعذر تحديث المجموعة: " + updateError.message;
           else refreshCourseGroupsAdmin();
         }),
         admBtn("حذف المجموعة", "del", async function () {
-          if (!confirm("حذف المجموعة وكل حجوزاتها؟")) return;
+          if (isStale() || !confirm("حذف المجموعة وكل حجوزاتها؟")) return;
           const { error: deleteError } = await client.from("course_groups").delete().eq("id", group.id);
+          if (isStale()) return;
           if (deleteError && courseGroupAdminMessage) courseGroupAdminMessage.textContent = "تعذر حذف المجموعة: " + deleteError.message;
           else refreshCourseGroupsAdmin();
         })
@@ -3824,6 +4116,8 @@
 
   if (courseGroupForm) courseGroupForm.addEventListener("submit", async function (e) {
     e.preventDefault();
+    const generation = profileGeneration, userId = activeProfileUid, isStale = function () { return !isCurrentProfile(generation, userId); };
+    if (isStale()) return;
     const courseId = courseGroupCourse.value;
     const groupName = document.getElementById("course-group-name").value.trim();
     const scheduleText = document.getElementById("course-group-schedule").value.trim();
@@ -3833,9 +4127,11 @@
       if (courseGroupAdminMessage) courseGroupAdminMessage.textContent = "أكمل بيانات المجموعة وحدد سعة صحيحة.";
       return;
     }
+    if (isStale()) return;
     const { error } = await client.from("course_groups").insert({
       course_id: courseId, group_name: groupName, schedule_text: scheduleText, capacity: capacity, published: published
     });
+    if (isStale()) return;
     if (error) {
       if (courseGroupAdminMessage) courseGroupAdminMessage.textContent = "تعذر إنشاء المجموعة: " + error.message;
       return;
@@ -3858,10 +4154,13 @@
     return !!data;
   }
 
-  async function loadAdmin(user, admin, perm) {
+  async function loadAdmin(user, admin, perm, generation) {
+    const isStale = function () { return !isCurrentProfile(generation, user && user.id); };
+    if (isStale()) return;
     adminPanel.hidden = true;
     if (user && user.id) { teacherDashUserId = user.id; wrUserId = user.id; }
     if (typeof admin !== "boolean") admin = await isAdminAccount(user);
+    if (isStale()) return;
     // Assistants (per-area helpers) get the panel too; the server decides what
     // each of them can actually read or change.
     // On the homepage admin-polish.js keeps #admin-panel display:none, so an
@@ -3870,10 +4169,11 @@
     const homePage = (location.pathname === "/" || /index\.html$/.test(location.pathname));
     const assistant = !!(perm && perm.role === "assistant") && !homePage;
     if (!admin && !assistant) return;
+    if (isStale()) return;
     adminPanel.hidden = false;
     const can = function (a) { return !perm || perm.role === "admin" || (perm.areas || []).indexOf(a) >= 0; };
-    if (can("lessons")) await refreshAdmin();
-    if (can("exams")) { await refreshAdminExams(); await refreshAdminExamResults(); }
+    if (can("lessons")) { await refreshAdmin(); if (isStale()) return; }
+    if (can("exams")) { await refreshAdminExams(); if (isStale()) return; await refreshAdminExamResults(); if (isStale()) return; }
     teacherDashUserId = user.id;
     wrUserId = user.id;
     if (can("students")) refreshTeacherDashboard();
@@ -3885,6 +4185,8 @@
 
   document.getElementById("course-form").addEventListener("submit", async function (e) {
     e.preventDefault();
+    const generation = profileGeneration, userId = activeProfileUid, isStale = function () { return !isCurrentProfile(generation, userId); };
+    if (isStale()) return;
     const f = e.target, v = new FormData(f);
     admSay("جارٍ الحفظ...");
     const skillVal = String(v.get("skill") || "");
@@ -3893,12 +4195,15 @@
       grade: v.get("grade"), skill: v.get("grade") === "skills" ? skillVal : null, title: String(v.get("title")).trim(), description: String(v.get("description") || "").trim(),
       published: f.elements.published.checked, position: Math.floor(Date.now() / 1000)
     });
+    if (isStale()) return;
     if (error) return admSay("تعذر الحفظ: " + error.message, "error");
     f.reset(); f.elements.published.checked = true; admSay("تمت إضافة الكورس.", "success"); afterChange();
   });
 
   document.getElementById("lesson-form").addEventListener("submit", async function (e) {
     e.preventDefault();
+    const generation = profileGeneration, userId = activeProfileUid, isStale = function () { return !isCurrentProfile(generation, userId); };
+    if (isStale()) return;
     const f = e.target, v = new FormData(f);
     const vurl = String(v.get("youtube_url") || "").trim();
     if (vurl && !youtubeId(vurl)) return admSay("رابط يوتيوب غير صحيح.", "error");
@@ -3910,6 +4215,7 @@
       unit: v.get("unit") ? Number(v.get("unit")) : null,
       published: f.elements.published.checked, position: Math.floor(Date.now() / 1000)
     });
+    if (isStale()) return;
     if (error) return admSay("تعذر الحفظ: " + error.message, "error");
     const keep = f.elements.course_id.value, keepUnit = f.elements.unit.value;
     f.reset(); f.elements.published.checked = true; f.elements.course_id.value = keep; f.elements.unit.value = keepUnit;
@@ -3917,27 +4223,38 @@
   });
 
   async function loadProfile(user) {
-    const adminPromise = isAdminAccount(user);
-    let { data, error } = await client
-      .from("profiles")
-      .select("full_name, grade, approved")
-      .eq("id", user.id)
-      .single();
+    if (signingOut || !user || !user.id) return;
+    const generation = ++profileGeneration;
+    activeProfileUid = user.id;
+    const isStale = function () { return !isCurrentProfile(generation, user.id); };
+    const adminPromise = withTimeout(isAdminAccount(user), "انتهت مهلة تحميل صلاحيات الحساب.", 12000).catch(function () { return false; });
+    let profileResult = await withTimeout(
+      client.from("profiles").select("full_name, grade, approved").eq("id", user.id).single(),
+      "انتهت مهلة تحميل الملف الشخصي.", 12000
+    );
+    let { data, error } = profileResult;
     if (error) {
       await new Promise(function (r) { setTimeout(r, 900); });
-      ({ data, error } = await client.from("profiles").select("full_name, grade, approved").eq("id", user.id).single());
+      profileResult = await withTimeout(
+        client.from("profiles").select("full_name, grade, approved").eq("id", user.id).single(),
+        "انتهت مهلة إعادة تحميل الملف الشخصي.", 12000
+      );
+      ({ data, error } = profileResult);
     }
 
+    if (isStale()) return;
     if (error) {
       say("تم تسجيل الدخول، لكن تعذر تحميل الملف الشخصي. تأكد من تطبيق ملف إعداد قاعدة البيانات.", "error");
       return;
     }
 
     const admin = await adminPromise;
+    if (isStale()) return;
     if (user.user_metadata && (user.user_metadata.student_type || user.user_metadata.parent_phone)) {
       client.rpc("apply_signup_extras").then(function () {}, function () {});
     }
-    const perm = window.EnglirisePerm ? await window.EnglirisePerm.load(user) : null;
+    const perm = window.EnglirisePerm ? await withTimeout(window.EnglirisePerm.load(user), "انتهت مهلة تحميل صلاحيات المنصة.", 12000) : null;
+    if (isStale()) return;
     setDailyReminderAccount(user.id);
     examNotificationUserId = user.id;
     if (examNotificationToggle) {
@@ -3988,22 +4305,28 @@
       const go = document.getElementById("student-go-course"); if (go) { go.hidden = true; go.style.display = "none"; }
       return;
     }
-    await loadCourses();
-    loadStudentWeeklyPlan(data.grade);
-    loadStudentExams(data.grade);
-    loadPlacementCard(admin);
-    loadDailyChallenge(data.grade);
-    loadClassBoard(admin);
-    loadStudentAssignments(admin);
-    loadLiveSessions(admin);
-    loadStudentCourseGroups(admin);
-    loadAdmin(user, admin, perm);
-    if (admin) setupApprovalAdmin();
+    await loadCourses(generation, user.id);
+    if (isStale()) return;
+    loadStudentWeeklyPlan(data.grade, generation, user.id);
+    loadStudentExams(data.grade, generation, user.id);
+    loadPlacementCard(admin, generation, user.id);
+    loadDailyChallenge(data.grade, generation, user.id);
+    loadClassBoard(admin, generation, user.id);
+    loadStudentAssignments(admin, generation, user.id);
+    loadLiveSessions(admin, generation, user.id);
+    loadStudentCourseGroups(admin, generation, user.id);
+    loadAdmin(user, admin, perm, generation);
+    if (admin) setupApprovalAdmin(generation, user.id);
   }
 
   // Item 17: optional admin approval for new signups (default OFF). Enforced in the database.
-  async function setupApprovalAdmin() {
-    if (!adminPanel || document.getElementById("approval-card")) return;
+  let approvalSetupToken = 0;
+  async function setupApprovalAdmin(generation, userId) {
+    const isCurrent = function () { return isCurrentProfile(generation, userId); };
+    if (!adminPanel || !isCurrent()) return;
+    const setupToken = ++approvalSetupToken;
+    const previous = document.getElementById("approval-card");
+    if (previous) previous.remove();
     const card = document.createElement("div");
     card.id = "approval-card"; card.className = "msg";
     card.style.cssText = "margin:12px 0;padding:14px;border-radius:12px";
@@ -4017,26 +4340,64 @@
     const list = document.createElement("div"); list.id = "approval-pending";
     card.appendChild(h); card.appendChild(lab); card.appendChild(note); card.appendChild(list);
     adminPanel.insertBefore(card, adminPanel.firstChild);
+    const isSetupCurrent = function () {
+      return isCurrent() && setupToken === approvalSetupToken && card.isConnected;
+    };
     const cur = await client.from("app_settings").select("value").eq("key", "require_approval").maybeSingle();
-    cb.checked = !!(cur.data && (cur.data.value === true || cur.data.value === "true"));
+    if (!isSetupCurrent()) return;
+    if (cur.error) {
+      note.textContent = "تعذر تحميل إعداد الموافقة: " + cur.error.message;
+      cb.disabled = true;
+    } else {
+      cb.checked = !!(cur.data && (cur.data.value === true || cur.data.value === "true"));
+    }
     cb.addEventListener("change", async function () {
-      const r = await client.from("app_settings").upsert({ key: "require_approval", value: cb.checked, updated_at: new Date().toISOString() });
-      if (r.error) { cb.checked = !cb.checked; note.textContent = "تعذر الحفظ: " + r.error.message; }
-      else note.textContent = cb.checked ? "اشتغلت: أي حساب جديد هيستنى موافقتك." : "اتقفلت: أي حساب جديد بيدخل على طول.";
+      if (!isSetupCurrent()) return;
+      const desired = cb.checked;
+      cb.disabled = true;
+      const r = await client.from("app_settings").upsert({ key: "require_approval", value: desired, updated_at: new Date().toISOString() });
+      if (!isSetupCurrent()) return;
+      cb.disabled = false;
+      if (r.error) {
+        cb.checked = !desired;
+        note.textContent = "تعذر الحفظ: " + r.error.message;
+      } else {
+        note.textContent = desired ? "اشتغلت: أي حساب جديد هيستنى موافقتك." : "اتقفلت: أي حساب جديد بيدخل على طول.";
+      }
     });
+    let pendingLoadToken = 0;
     async function loadPending() {
+      const token = ++pendingLoadToken;
+      if (!isSetupCurrent()) return;
+      list.textContent = "جارٍ تحميل طلبات الموافقة...";
       const r = await client.from("profiles").select("id, full_name, grade, created_at").eq("approved", false).order("created_at");
+      if (!isSetupCurrent() || token !== pendingLoadToken) return;
       list.textContent = "";
-      if (r.error || !r.data || !r.data.length) return;
+      if (r.error) {
+        list.textContent = "تعذر تحميل طلبات الموافقة: " + r.error.message;
+        return;
+      }
+      if (!r.data || !r.data.length) {
+        list.textContent = "لا توجد حسابات في انتظار الموافقة.";
+        return;
+      }
       const t = document.createElement("p"); t.textContent = "في انتظار الموافقة (" + r.data.length + "):"; list.appendChild(t);
       r.data.forEach(function (row) {
         const line = document.createElement("div"); line.style.cssText = "display:flex;gap:8px;align-items:center;margin:4px 0";
         const nm = document.createElement("span"); nm.textContent = (row.full_name || "بدون اسم") + " . " + (row.grade || "");
         const b = document.createElement("button"); b.type = "button"; b.className = "ctab"; b.textContent = "قبول";
         b.addEventListener("click", async function () {
+          if (!isSetupCurrent()) return;
           b.disabled = true;
           const u = await client.from("profiles").update({ approved: true }).eq("id", row.id);
-          if (u.error) { b.disabled = false; note.textContent = "تعذر القبول: " + u.error.message; } else loadPending();
+          if (!isSetupCurrent()) return;
+          if (u.error) {
+            b.disabled = false;
+            note.textContent = "تعذر القبول: " + u.error.message;
+          } else {
+            note.textContent = "تم تفعيل الحساب.";
+            await loadPending();
+          }
         });
         line.appendChild(nm); line.appendChild(b); list.appendChild(line);
       });
@@ -4053,11 +4414,70 @@
     say("اكتب كلمة المرور الجديدة.");
   }
 
+  /* امسح جلسة المتصفح بنفسنا: signOut ممكن يعلّق على قفل المتصفح، وساعتها
+     الجلسة القديمة تفضل في الستور وتعارض أي دخول جديد بحساب تاني. */
+  function clearStoredSession() {
+    try {
+      const store = window.localStorage;
+      const dead = [];
+      for (let i = 0; i < store.length; i++) {
+        const k = store.key(i);
+        if (k && k.indexOf("sb-") === 0 && k.indexOf("-auth-token") > -1) dead.push(k);
+      }
+      dead.forEach(function (k) { store.removeItem(k); });
+    } catch (e) {}
+  }
+
+  /* ارسم الداشبورد من الجلسة المتخزنة على طول، قبل أي نداء شبكة. */
+  function paintStoredSession(user) {
+    if (!user) return;
+    if (authTabs) authTabs.hidden = true;
+    loginForm.hidden = true;
+    signupForm.hidden = true;
+    dashboard.hidden = false;
+    const name = (user.user_metadata && user.user_metadata.full_name) || userPhone(user);
+    const w = document.getElementById("student-welcome");
+    if (w) w.textContent = "أهلًا، " + name;
+    const d = document.getElementById("student-details");
+    if (d) d.textContent = "الموبايل: " + userPhone(user);
+    say("");
+  }
   async function refreshSession() {
-    const { data } = await client.auth.getSession();
-    if (!data.session) return;
-    if (isRecovery) return showRecovery();
-    await loadProfile(data.session.user);
+    const generation = profileGeneration;
+    /* الجلسة المتخزنة أولاً: getSession() ممكن يعلّق (قفل المتصفح/شبكة واقفة)
+       وكان بيخلي الصفحة واقفة على «جارٍ استعادة جلسة الدخول» وما بترجعش. */
+    const stored = window.engStoredSession ? window.engStoredSession() : null;
+    const fresh = stored && (!stored.expires_at || stored.expires_at * 1000 > Date.now() + 60000) ? stored : null;
+    if (fresh) {
+      if (isRecovery) return showRecovery();
+      paintStoredSession(fresh.user);
+      try { await loadProfile(fresh.user); } catch (e) {}
+      return;
+    }
+    try {
+      const { data, error } = await withTimeout(client.auth.getSession(), "انتهت مهلة استعادة جلسة الدخول.", 8000);
+      if (signingOut || generation !== profileGeneration) return;
+      if (error) throw error;
+      if (!data.session) {
+        if (authTabs) authTabs.hidden = false;
+        showTab("login");
+        return;
+      }
+      if (isRecovery) return showRecovery();
+      await loadProfile(data.session.user);
+    } catch (error) {
+      if (signingOut || generation !== profileGeneration) return;
+      /* فشل التحقق ما يعنيش إن مفيش جلسة: لو فيه واحدة متخزنة، افتح الصفحة
+         بيها وكمل التحقق في الخلفية بدل ما نرميه على شاشة الدخول. */
+      if (stored && stored.user) {
+        paintStoredSession(stored.user);
+        try { await loadProfile(stored.user); } catch (e) {}
+        return;
+      }
+      if (authTabs) authTabs.hidden = false;
+      showTab("login");
+      say("تعذر استعادة جلسة الدخول الآن. جرّب تحديث الصفحة.", "error");
+    }
   }
 
   recoveryForm.addEventListener("submit", async function (event) {
@@ -4107,10 +4527,52 @@
     say("جارٍ تسجيل الدخول...");
     const id = phoneToEmail(form.get("phone"));
     if (!id) return say("اكتب رقم موبايل مصري صحيح (11 رقم يبدأ بـ 01).", "error");
-    const { data, error } = await client.auth.signInWithPassword({
-      email: id.email,
-      password: String(form.get("password"))
-    });
+    /* The box is slow: on a busy minute the auth call can take 20s. Show that we
+       are still working instead of failing at 12s, and only give up at 45s.
+       A temporary failure (gateway 5xx, socket died, the database saying it could
+       not answer) is retried twice with a pause: it is usually the box, not the
+       password. A wrong password or an unknown number is the server answering, so
+       that is never retried. */
+    const slowNotice = setTimeout(function () {
+      say("السيرفر بطيء دلوقتي… لسه بنحاول، استنى شوية.", "");
+    }, 10000);
+    /* A stale session from another account makes the new sign-in fight it. */
+    const staleSession = window.engStoredSession ? window.engStoredSession() : null;
+    if (staleSession && staleSession.user && String(staleSession.user.email || "") !== id.email) clearStoredSession();
+    function temporary(e) {
+      if (!e) return false;
+      const m = String(e.message || "") + " " + String(e.status || "");
+      if (/invalid login credentials|already registered|not confirmed|password should be|rate limit/i.test(m)) return false;
+      return true;
+    }
+    let signIn = null;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        signIn = await withTimeout(client.auth.signInWithPassword({
+          email: id.email,
+          password: String(form.get("password"))
+        }), "auth_timeout", 45000);
+      } catch (e) {
+        signIn = null;
+        if (attempt === 1) break;
+        say("السيرفر مشغول… بنحاول تاني.", "");
+        await new Promise(function (r) { setTimeout(r, 800); });
+        continue;
+      }
+      if (signIn && signIn.error && temporary(signIn.error) && attempt < 1) {
+        say("السيرفر مشغول… بنحاول تاني.", "");
+        await new Promise(function (r) { setTimeout(r, 800); });
+        signIn = null;
+        continue;
+      }
+      break;
+    }
+    clearTimeout(slowNotice);
+    if (!signIn) {
+      say("السيرفر مش بيرد دلوقتي. جرّب تاني بعد شوية.", "error");
+      return;
+    }
+    const { data, error } = signIn;
     if (error) return say(arErr(error.message), "error");
     await loadProfile(data.user);
   });
@@ -4154,22 +4616,51 @@
   });
 
   signoutButton.addEventListener("click", async function () {
-    const { error } = await client.auth.signOut();
-    if (error) return say(error.message, "error");
+    if (signingOut) return;
+    // Invalidate every in-flight profile/session load before awaiting the network.
+    // Otherwise the initial getSession() can finish late and repaint the old account.
+    signingOut = true;
+    profileGeneration++;
+    activeProfileUid = null;
+    signoutButton.disabled = true;
     setDailyReminderAccount(null);
+    if (window.__liveCdTimer) { window.clearInterval(window.__liveCdTimer); window.__liveCdTimer = null; }
     dashboard.hidden = true;
     myCourses.hidden = true; adminPanel.hidden = true;
     if (window.EnglirisePerm) window.EnglirisePerm.reset();
     weeklyPlan.hidden = true; weeklyPlanEntries = []; weeklyPlanList.textContent = "";
+    recoveryForm.hidden = true;
     document.querySelector(".auth-tabs").hidden = false;
     showTab("login");
-    say("تم تسجيل الخروج.", "success");
+    say("جارٍ تسجيل الخروج...");
+    try {
+      // Local scope clears this browser session immediately without signing out
+      // the same account on the user's other devices. It can still hang on a
+      // wedged auth lock, and a sign-out that never finishes leaves the old
+      // session in storage, so the next sign-in fights it. Cap it, and clear the
+      // stored session ourselves either way.
+      const { error } = await withTimeout(client.auth.signOut({ scope: "local" }), "signout_timeout", 5000);
+      if (error) {
+        say("تم الخروج من هذا الجهاز، لكن تعذر تأكيد إلغاء الجلسة على الخادم. جرّب تسجيل الخروج مرة أخرى عند توفر الاتصال.", "error");
+      } else {
+        say("تم تسجيل الخروج.", "success");
+      }
+    } catch (error) {
+      say("تم الخروج من هذا الجهاز، لكن تعذر تأكيد إلغاء الجلسة على الخادم. جرّب تسجيل الخروج مرة أخرى عند توفر الاتصال.", "error");
+    } finally {
+      clearStoredSession();
+      signingOut = false;
+      signoutButton.disabled = false;
+    }
   });
 
   client.auth.onAuthStateChange(function (event, session) {
     if (event === "PASSWORD_RECOVERY") showRecovery();
     if (event === "SIGNED_OUT") {
+      profileGeneration++;
+      activeProfileUid = null;
       setDailyReminderAccount(null);
+      if (window.__liveCdTimer) { window.clearInterval(window.__liveCdTimer); window.__liveCdTimer = null; }
       myCourses.hidden = true; adminPanel.hidden = true;
       if (window.EnglirisePerm) window.EnglirisePerm.reset();
       weeklyPlan.hidden = true; weeklyPlanEntries = []; weeklyPlanList.textContent = "";

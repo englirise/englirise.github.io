@@ -39,12 +39,17 @@
       var all = [];
       var units = [1, 2, 3, 4, 5, 6];
       var err = false;
-      for (var i = 0; i < units.length; i++) {
-        var r = await client.rpc("practice_unit_questions", { p_grade: grade, p_unit: units[i] });
-        if (r && r.error) { err = true; break; }
-        if (r && Array.isArray(r.data)) {
-          r.data.forEach(function (m) { if (m && Array.isArray(m.options) && m.options.length) all.push(m); });
+      try {
+        for (var i = 0; i < units.length; i++) {
+          var r = await client.rpc("practice_unit_questions", { p_grade: grade, p_unit: units[i] });
+          if (r && r.error) { err = true; break; }
+          if (r && Array.isArray(r.data)) {
+            r.data.forEach(function (m) { if (m && m.id && Array.isArray(m.options) && m.options.length) all.push(m); });
+          }
         }
+      } catch (e) {
+        // A dropped connection or rejected request should not leave the start button disabled.
+        err = true;
       }
       if (err) { box.textContent = ""; box.appendChild(el("p", "best", "الكويز مش متاح دلوقتي، جرّب بعد شوية.")); go.disabled = false; return; }
       if (!all.length) { box.textContent = ""; box.appendChild(el("p", "best", "لسه مفيش أسئلة كفاية للكويز. قريبًا إن شاء الله ✨")); go.disabled = false; return; }
@@ -53,7 +58,8 @@
 
     function run(rows) {
       box.textContent = "";
-      var i = 0, right = 0, left = SECONDS, finished = false;
+      var i = 0, left = SECONDS, finished = false;
+      var answers = {};
       var clock = el("p", "best", "الوقت: " + mmss(left));
       box.appendChild(clock);
       var stage = el("div");
@@ -63,16 +69,37 @@
         clock.textContent = "الوقت: " + mmss(left > 0 ? left : 0);
         if (left <= 0 && !finished) { clearInterval(iv); done(true); }
       }, 1000);
-      function done(timedOut) {
+      async function done(timedOut) {
+        if (finished) return;
         finished = true;
+        clearInterval(iv);
         stage.textContent = "";
-        var msg;
-        if (timedOut) {
-          msg = "خلص الوقت: " + right + " صح من " + rows.length;
-        } else {
-          msg = "خلصت: " + right + " صح من " + rows.length + (right === rows.length ? " 👏" : " . شغّال كويس، كمّل");
+        stage.appendChild(el("p", "best", "بنصحح إجاباتك..."));
+        var checked;
+        try {
+          var payload = {};
+          rows.forEach(function (m) { if (answers[m.id] !== undefined) payload[m.id] = answers[m.id]; });
+          var result = await client.rpc("eg_quiz_check", { p_questions: rows.map(function (m) { return m.id; }), p_answers: payload });
+          if (result && result.error) throw result.error;
+          checked = result && result.data;
+        } catch (e) {
+          stage.textContent = "";
+          stage.appendChild(el("p", "best", "حصلت مشكلة في التصحيح. جرّب تبدأ الكويز من جديد."));
+          go.disabled = false;
+          return;
         }
-        stage.appendChild(el("p", "best", msg));
+        if (!Array.isArray(checked) || checked.length !== rows.length) {
+          stage.textContent = "";
+          stage.appendChild(el("p", "best", "التصحيح مش متاح دلوقتي. جرّب تبدأ الكويز من جديد."));
+          go.disabled = false;
+          return;
+        }
+        var byId = {};
+        checked.forEach(function (r) { byId[r.question_id] = r; });
+        var right = 0;
+        rows.forEach(function (m) { var r = byId[m.id]; if (r && r.chosen != null && r.chosen === r.correct_index) right++; });
+        stage.textContent = "";
+        stage.appendChild(el("p", "best", (timedOut ? "خلص الوقت: " : "خلصت: ") + right + " صح من " + rows.length + (right === rows.length ? " 👏" : " . كمّل تدريبك")));
         var again = el("button", "btn", "كويز تاني");
         again.type = "button";
         again.addEventListener("click", function () {
@@ -99,11 +126,9 @@
           b.addEventListener("click", function () {
             if (answered || finished) return;
             answered = true;
-            var ok = idx === m.correct_index;
-            if (ok) right++;
-            b.textContent = (ok ? "✔ " : "✖ ") + b.textContent;
-            b.style.borderColor = ok ? "#2ecc71" : "#e74c3c";
-            setTimeout(function () { i++; ask(); }, 550);
+            answers[m.id] = idx;
+            b.textContent = "✓ " + b.textContent;
+            setTimeout(function () { i++; ask(); }, 350);
           });
           stage.appendChild(b);
         });
@@ -138,5 +163,5 @@
   } catch (e) {}
   place();
   setTimeout(place, 600);
-  setInterval(place, 2500);
+  if (window.engOnChange) window.engOnChange(place); else place();
 })();

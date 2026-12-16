@@ -11,7 +11,8 @@
   "use strict";
 
   var GRADES = { grade10: "أولى ثانوي", grade11: "تانية ثانوي", grade12: "تالتة ثانوي" };
-  var byKey = null, loadedAt = 0, loading = false;
+  var byKey = null, loadedAt = 0, loading = false, loadingUid = null;
+  var activeUid = null, requestVersion = 0;
 
   function sb() { return window.__sb || null; }
 
@@ -22,25 +23,57 @@
     return e;
   }
 
-  function loadClassList(done) {
-    if (loading) return;
-    if (byKey && Date.now() - loadedAt < 60000) return done(byKey);
-    loading = true;
+  async function loadClassList(done) {
     var client = sb();
-    client.from("profiles").select("id, full_name, grade, contact_email").then(function (r) {
-      loading = false;
-      var map = {};
-      if (r && !r.error && r.data) {
-        r.data.forEach(function (p) {
+    if (!client || !client.auth || !client.auth.getSession) return;
+    var auth;
+    try { auth = await client.auth.getSession(); } catch (e) { return; }
+    var user = auth && auth.data && auth.data.session && auth.data.session.user;
+    var uid = user && user.id;
+    if (!uid) return;
+    if (activeUid !== uid) {
+      activeUid = uid;
+      requestVersion++;
+      byKey = null;
+      loadedAt = 0;
+    }
+    if (byKey && uid === activeUid && Date.now() - loadedAt < 60000) return done(byKey);
+    if (loading && loadingUid === uid) return;
+    loading = true;
+    loadingUid = uid;
+    var version = requestVersion, map = {};
+    try {
+      var offset = 0, pageSize = 1000;
+      while (true) {
+        var r = await client.from("profiles")
+          .select("id, full_name, grade, contact_email")
+          .order("id", { ascending: true })
+          .range(offset, offset + pageSize - 1);
+        if (version !== requestVersion || activeUid !== uid) return;
+        if (!r || r.error) throw (r && r.error) || new Error("Could not load student list");
+        var rows = Array.isArray(r.data) ? r.data : [];
+        rows.forEach(function (p) {
           var key = String(p.full_name || "").trim() + "|" + String(p.grade || "");
           if (map[key]) map[key].dup = true;
           else map[key] = { id: p.id, email: p.contact_email || "", dup: false };
         });
+        if (rows.length < pageSize) break;
+        offset += pageSize;
       }
+      if (version !== requestVersion || activeUid !== uid) return;
       byKey = map;
       loadedAt = Date.now();
       done(map);
-    }, function () { loading = false; });
+    } catch (e) {
+      if (version === requestVersion && activeUid === uid) {
+        try { console.warn("englirise: student list could not be fully loaded; delete actions remain unavailable.", e); } catch (ignored) {}
+      }
+    } finally {
+      if (version === requestVersion && loadingUid === uid) {
+        loading = false;
+        loadingUid = null;
+      }
+    }
   }
 
   function gradeOf(card) {
@@ -70,6 +103,7 @@
     if (!pending.length) return;
 
     loadClassList(function (map) {
+      if (!activeUid) return;
       pending.forEach(function (card) {
         if (card.dataset.deleteReady === "1") return;
         var nameEl = card.querySelector(".exam-admin-result-student");
@@ -90,6 +124,7 @@
         btn.type = "button";
         btn.style.cssText = "color:#e58b8b;border-color:rgba(229,139,139,.5)";
         var armed = false, armTimer = null;
+        var actionUid = activeUid, actionVersion = requestVersion;
 
         function disarm() {
           armed = false;
@@ -99,6 +134,11 @@
         }
 
         btn.addEventListener("click", async function () {
+          if (actionVersion !== requestVersion || actionUid !== activeUid) {
+            disarm();
+            btn.disabled = true;
+            return;
+          }
           if (!armed) {
             armed = true;
             btn.textContent = "تأكيد الحذف؟";
@@ -111,9 +151,18 @@
           btn.disabled = true;
           btn.textContent = "بينحذف...";
           noteIn(card, "");
-          var r = await client.rpc("admin_delete_student", { p_user_id: hit.id });
-          if (r.error) {
-            var m = String(r.error.message || "");
+          var r;
+          try {
+            r = await client.rpc("admin_delete_student", { p_user_id: hit.id });
+          } catch (networkError) {
+            if (actionVersion !== requestVersion || actionUid !== activeUid) return;
+            btn.disabled = false;
+            disarm();
+            return noteIn(card, "الاتصال بالسيرفر انقطع؛ مش هنعرف نأكد الحذف. حدّث القائمة وحاول تاني.", true);
+          }
+          if (actionVersion !== requestVersion || actionUid !== activeUid) return;
+          if (!r || r.error) {
+            var m = String((r && r.error && r.error.message) || "تعذر الاتصال بالسيرفر");
             btn.disabled = false;
             disarm();
             if (m.indexOf("not_allowed") !== -1) return noteIn(card, "الحذف للأدمن بس.", true);
@@ -137,5 +186,37 @@
     });
   }
 
-  setInterval(enhance, 900);
+  if (window.__sb && window.__sb.auth && window.__sb.auth.onAuthStateChange) {
+    window.__sb.auth.onAuthStateChange(function (event, session) {
+      var uid = session && session.user && session.user.id || null;
+      if (uid === activeUid) return;
+      activeUid = uid;
+      requestVersion++;
+      byKey = null;
+      loadedAt = 0;
+      loading = false;
+      loadingUid = null;
+      // Remove account-scoped contact details and actions before another
+      // signed-in account can reuse the dashboard DOM.
+      var cards = document.querySelectorAll("#teacher-dash-body .teacher-dash-student");
+      Array.prototype.forEach.call(cards, function (card) {
+        card.querySelectorAll(".acc-delete-mail, .acc-delete-btn, .acc-delete-note").forEach(function (node) { node.remove(); });
+        delete card.dataset.deleteReady;
+      });
+    });
+  }
+  /* Was setInterval(enhance, 900): it polled the DOM for ever on every page. The
+     dashboard only needs enhancing when its cards appear, so watch for them. */
+  (function () {
+    var t = null;
+    function later() {
+      if (t) clearTimeout(t);
+      t = setTimeout(function () { t = null; enhance(); }, 300);
+    }
+    if (window.MutationObserver) {
+      new MutationObserver(later).observe(document.documentElement, { childList: true, subtree: true });
+    }
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) later(); });
+    window.addEventListener("load", later);
+  })();
 })();

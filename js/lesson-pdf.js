@@ -59,10 +59,14 @@
         var label = b.textContent;
         b.disabled = true;
         b.textContent = "بنجهّز الملف...";
-        client.storage.from("lesson-files").createSignedUrl(u.replace("storage:lesson-files/", ""), 300, { download: true }).then(function (s) {
+        var path = u.replace("storage:lesson-files/", "");
+        var ask = window.engSignedUrl
+          ? window.engSignedUrl(client, "lesson-files", path, 300, { download: true })
+          : client.storage.from("lesson-files").createSignedUrl(path, 300, { download: true }).then(function (s) { return s && s.data ? s.data.signedUrl : null; }, function () { return null; });
+        ask.then(function (url) {
           b.disabled = false;
           b.textContent = label;
-          if (s && s.data && s.data.signedUrl) { window.location.href = s.data.signedUrl; }
+          if (url) { window.location.href = url; }
           else { b.textContent = "الملف مش متاح دلوقتي، جرّب تاني بعد شوية"; }
         });
       });
@@ -145,7 +149,7 @@
   function start() {
     hook();
     window.addEventListener("hashchange", function () { window.__lpdfTries = {}; gradeCard = null; setTimeout(sync, 150); });
-    setInterval(function () { hook(); sync(); }, 1500);
+    if (window.engOnChange) window.engOnChange(function () { hook(); sync(); }); else { hook(); sync(); }
     setTimeout(sync, 400);
   }
 

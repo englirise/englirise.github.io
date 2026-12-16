@@ -25,7 +25,7 @@ function start(){
   if(mode==="admin"){ap.appendChild(box);adminUI(box);}else{anchor.parentNode.insertBefore(box,anchor);studentUI(u,box);}
  });
 }
-setInterval(start,1000);
+if (window.engOnChange) window.engOnChange(start); else start();
 /* ---------- student ---------- */
 function studentUI(u,box){
  var anchor=document.getElementById("my-courses");if(!anchor||!anchor.parentNode)return;

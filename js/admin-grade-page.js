@@ -104,5 +104,5 @@
   }
   window.addEventListener("scroll", onScroll, { passive: true });
 
-  setInterval(ensure, 600);
+  if (window.engOnChange) window.engOnChange(ensure); else ensure();
 })();

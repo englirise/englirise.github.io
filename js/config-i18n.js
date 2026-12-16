@@ -212,8 +212,19 @@ var CONFIG = {
   Object.assign(arToEn, {
     "أنشئ حسابك أو سجّل دخولك لمتابعة ملفك الدراسي.":"Create an account or sign in to follow your studies."
   });
+  /* النصوص اللي كانت بتفضل عربي في الوضع الإنجليزي على الصفحة الرئيسية */
   Object.assign(arToEn, {
-    "الوحدات المعلّمة «مجاني» متاحة بدون كود تفعيل. الاشتراك 100 جنيه للشهر أو الشهرين أو الترم، و200 جنيه للسنة كاملة.":"Units marked “Free” are available without an activation code. A subscription is 100 EGP for a month, two months, or a term, and 200 EGP for the full year.",
+    "مع أستاذ كريم فراج":"With Mr. Kareem Farrag",
+    "الصف الأول الثانوي":"Grade 10","الصف الثاني الثانوي":"Grade 11","الصف الثالث الثانوي":"Grade 12",
+    "افتح المسار":"Open track",
+    "للاستفسار عن الكورسات وطريقة الاشتراك، اختار وسيلة التواصل المناسبة.":"For course and enrolment questions, pick how you would like to reach us.",
+    "سياسة الخصوصية":"Privacy policy",
+    "ازاي أثبته؟":"How do I install?",
+    "افتح الصف":"Open grade",
+    "تثبيت":"Install"
+  });
+  Object.assign(arToEn, {
+    "الوحدات المعلّمة «مجاني» متاحة بدون كود تفعيل. الاشتراك 150 جنيه للشهر (وحدتين)، و290 للشهرين، و400 للترم، و700 للسنة كاملة.":"Units marked “Free” are available without an activation code. A subscription is 150 EGP for a month (two units), 290 for two months, 400 for a term, and 700 for the full year.",
     "تفاصيل الأسعار":"See pricing"
   });
   Object.assign(arToEn, {
@@ -256,6 +267,11 @@ var CONFIG = {
     if (menu) menu.setAttribute("aria-label", toEnglish ? "Main menu" : "القائمة");
     try { localStorage.setItem("site-language", lang); } catch (e) {}
   }
+  /* بعض الأجزاء بتترسم بعد تحميل الصفحة (زرار التثبيت مثلًا)، فبنعيد الترجمة بعد ما تظهر. */
+  window.translatePage = translatePage;
+  function retranslate() { if (currentLang === "en") translatePage("en"); }
+  window.addEventListener("load", retranslate);
+  setTimeout(retranslate, 3200);
 
   var root = document.documentElement;
   var themeButton = document.getElementById("tb");
@@ -323,30 +339,34 @@ var CONFIG = {
     return anchor;
   }
 
+  /* الصفحات اللي مش الرئيسية (زي صفحة الدخول) مفيهاش #actions ولا #stats
+     ولا #note، فبنتخطاها بدل ما السكربت يقع على عنصر مش موجود. */
   var actions = document.getElementById("actions");
+  if (actions) {
+    [
+      [currentLang === "en" ? "Facebook" : "فيسبوك", CONFIG.facebook],
+      [currentLang === "en" ? "Instagram" : "إنستجرام", CONFIG.instagram],
+      [currentLang === "en" ? "YouTube" : "يوتيوب", CONFIG.youtube],
+      [currentLang === "en" ? "Telegram" : "تيليجرام", CONFIG.telegram],
+      [currentLang === "en" ? "WhatsApp" : "واتساب", CONFIG.whatsapp]
+    ].forEach(function (item) {
+      if (!item[1]) return;
+      var anchor = makeLink(item[0], item[1], "btn");
+      var span = document.createElement("span");
+      span.textContent = item[0];
+      anchor.appendChild(span);
+      actions.appendChild(anchor);
+    });
+  }
 
-  [
-    [currentLang === "en" ? "Facebook" : "فيسبوك", CONFIG.facebook],
-    [currentLang === "en" ? "Instagram" : "إنستجرام", CONFIG.instagram],
-    [currentLang === "en" ? "YouTube" : "يوتيوب", CONFIG.youtube],
-    [currentLang === "en" ? "Telegram" : "تيليجرام", CONFIG.telegram],
-    [currentLang === "en" ? "WhatsApp" : "واتساب", CONFIG.whatsapp]
-  ].forEach(function (item) {
-    if (!item[1]) return;
-    var anchor = makeLink(item[0], item[1], "btn");
-    var span = document.createElement("span");
-    span.textContent = item[0];
-    anchor.appendChild(span);
-    actions.appendChild(anchor);
-  });
-
-  if (CONFIG.whatsapp || CONFIG.telegram || CONFIG.youtube) {
-    document.getElementById("note").textContent =
+  var noteEl = document.getElementById("note");
+  if (noteEl && (CONFIG.whatsapp || CONFIG.telegram || CONFIG.youtube)) {
+    noteEl.textContent =
       "للاستفسار عن الكورسات وطريقة الاشتراك، اختار وسيلة التواصل المناسبة.";
   }
 
   var stats = document.getElementById("stats");
-  CONFIG.stats.forEach(function (item) {
+  if (stats) CONFIG.stats.forEach(function (item) {
     if (!Array.isArray(item) || item.length < 2) return;
     var wrapper = document.createElement("div");
     var value = document.createElement("b");

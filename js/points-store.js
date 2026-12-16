@@ -31,7 +31,7 @@
     return card;
   }
 
-  function paintStudent(card, bal, rewards, mine) {
+  function paintStudent(card, bal, rewards, mine, expectedUid) {
     var body = card.querySelector(".ps-body");
     if (!body) return;
     var kids = [];
@@ -57,12 +57,20 @@
       if (bal.available < r.cost) { btn.disabled = true; btn.style.opacity = ".5"; }
       if (r.stock != null && r.stock <= 0) { btn.disabled = true; btn.textContent = "خلص"; }
       var note = el("small", "");
-      btn.addEventListener("click", function () {
+      btn.addEventListener("click", async function () {
+        var client = sb();
+        var before = client && client.auth ? await client.auth.getSession() : null;
+        var beforeUser = before && before.data && before.data.session && before.data.session.user;
+        if (!beforeUser || beforeUser.id !== expectedUid) { msg(note, "الحساب اتغيّر. حدّث الصفحة قبل الاستبدال.", true); return; }
         btn.disabled = true;
         msg(note, "بنستبدل...");
-        sb().rpc("redeem_reward", { p_reward_id: r.id }).then(function (res) {
-          var d = res.data || {};
-          if (res.error) { msg(note, "حصلت مشكلة. جرّب تاني.", true); btn.disabled = false; return; }
+        try {
+          var res = await client.rpc("redeem_reward", { p_reward_id: r.id });
+          var after = await client.auth.getSession();
+          var afterUser = after && after.data && after.data.session && after.data.session.user;
+          if (!afterUser || afterUser.id !== expectedUid) return;
+          var d = res && res.data || {};
+          if (res && res.error) { msg(note, "حصلت مشكلة. جرّب تاني.", true); btn.disabled = false; return; }
           if (!d.ok) {
             if (d.error === "not_enough_points") msg(note, "نقاطك مش كفاية. محتاج " + d.needed + " ومعاك " + d.balance + ".", true);
             else if (d.error === "out_of_stock") msg(note, "الجائزة دي خلصت.", true);
@@ -72,7 +80,7 @@
           }
           msg(note, "تم. طلبك عند الأستاذ وهيوصل لك.", false);
           refresh(true);
-        }, function () { msg(note, "حصلت مشكلة. جرّب تاني.", true); btn.disabled = false; });
+        } catch (e) { msg(note, "حصلت مشكلة. جرّب تاني.", true); btn.disabled = false; }
       });
       right.appendChild(btn);
       right.appendChild(note);
@@ -99,20 +107,58 @@
     body.replaceChildren.apply(body, kids);
   }
 
-  var busy = false, lastLoad = 0;
+  var busy = false, lastLoad = 0, studentVersion = 0, activeStudentUid = null, studentAuthBound = false;
   function refresh(force) {
     var card = document.getElementById(CARD);
     if (!card) return;
+    var c = sb();
+    if (!c || !c.auth || !c.auth.getSession) return;
+    if (!studentAuthBound && c.auth.onAuthStateChange) {
+      studentAuthBound = true;
+      c.auth.onAuthStateChange(function (_event, session) {
+        var uid = session && session.user ? session.user.id : null;
+        if (uid === activeStudentUid) return;
+        activeStudentUid = uid;
+        studentVersion++;
+        busy = false;
+        lastLoad = 0;
+        var body = card.querySelector(".ps-body");
+        if (!uid) {
+          if (body) body.replaceChildren(el("p", "pane-empty", "سجّل دخولك لعرض نقاطك."));
+          return;
+        }
+        refresh(true);
+      });
+    }
     if (busy) return;
     if (!force && Date.now() - lastLoad < 30000) return;
     busy = true;
-    var c = sb();
-    Promise.all([
-      c.rpc("my_points_balance"),
-      c.from("rewards").select("id,title,description,cost,kind,stock,position").eq("active", true).order("position").order("cost"),
-      c.from("reward_redemptions").select("id,reward_id,cost,status,note,created_at").order("created_at", { ascending: false }).limit(20)
-    ]).then(function (res) {
-      busy = false; lastLoad = Date.now();
+    var version = ++studentVersion;
+    c.auth.getSession().then(async function (sessionResult) {
+      var session = sessionResult && sessionResult.data && sessionResult.data.session;
+      var uid = session && session.user && session.user.id;
+      if (!uid) { if (version === studentVersion) busy = false; return; }
+      if (version !== studentVersion) return;
+      if (activeStudentUid && activeStudentUid !== uid) {
+        activeStudentUid = uid;
+        lastLoad = 0;
+      }
+      activeStudentUid = uid;
+      var res = await Promise.all([
+        c.rpc("my_points_balance"),
+        c.from("rewards").select("id,title,description,cost,kind,stock,position").eq("active", true).order("position").order("cost"),
+        c.from("reward_redemptions").select("id,reward_id,cost,status,note,created_at").order("created_at", { ascending: false }).limit(20)
+      ]);
+      var latest = await c.auth.getSession();
+      var latestUser = latest && latest.data && latest.data.session && latest.data.session.user;
+      if (version !== studentVersion || !latestUser || latestUser.id !== uid) return;
+      busy = false;
+      lastLoad = Date.now();
+      if (res.some(function (x) { return x && x.error; })) {
+        var errBody = card.querySelector(".ps-body");
+        if (errBody) errBody.replaceChildren(el("p", "pane-empty", "مش قادرين نحمّل النقاط دلوقتي."));
+        return;
+      }
       var bal = res[0].data || {};
       var rewards = res[1].data || [];
       var mine = res[2].data || [];
@@ -121,8 +167,9 @@
       mine.forEach(function (m) { if (!m.title) m.title = titles[m.reward_id] || ""; });
       paintStudent(card, {
         available: Number(bal.available || 0), earned: Number(bal.earned || 0), spent: Number(bal.spent || 0)
-      }, rewards, mine);
-    }, function () {
+      }, rewards, mine, uid);
+    }).catch(function () {
+      if (version !== studentVersion) return;
       busy = false;
       var body = card.querySelector(".ps-body");
       if (body) body.replaceChildren(el("p", "pane-empty", "مش قادرين نحمّل النقاط دلوقتي."));
@@ -262,8 +309,8 @@
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", function () { setInterval(function () { tickStudent(); tickAdmin(); }, 1500); });
+    document.addEventListener("DOMContentLoaded", function () { if (window.engOnChange) window.engOnChange(function () { tickStudent(); tickAdmin(); }); else { tickStudent(); tickAdmin(); } });
   } else {
-    setInterval(function () { tickStudent(); tickAdmin(); }, 1500);
+    if (window.engOnChange) window.engOnChange(function () { tickStudent(); tickAdmin(); }); else { tickStudent(); tickAdmin(); }
   }
 })();

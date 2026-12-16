@@ -6,6 +6,7 @@
   "use strict";
   var sb = window.__sb;
   if (!sb) return;
+  var authorizedUid = null, authWatchBound = false, authBuildPending = false;
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -22,6 +23,35 @@
   function build() {
     var panel = document.getElementById("admin-panel");
     if (!panel || document.getElementById("bank-admin-card")) return;
+    if (sb.auth && sb.auth.onAuthStateChange && !authWatchBound) {
+      authWatchBound = true;
+      sb.auth.onAuthStateChange(function (_event, session) {
+        var uid = session && session.user ? session.user.id : null;
+        if (uid === authorizedUid) return;
+        authorizedUid = null;
+        authBuildPending = false;
+        var oldCard = document.getElementById("bank-admin-card");
+        if (oldCard) oldCard.remove();
+        if (uid) setTimeout(build, 0);
+      });
+    }
+    if (!authorizedUid) {
+      if (authBuildPending || !sb.auth || !sb.auth.getSession) return;
+      authBuildPending = true;
+      sb.auth.getSession().then(async function (r) {
+        var session = r && r.data && r.data.session;
+        var uid = session && session.user && session.user.id;
+        if (!uid) { authBuildPending = false; return; }
+        var admin = await sb.from("admins").select("user_id").eq("user_id", uid).maybeSingle();
+        var latest = await sb.auth.getSession();
+        var current = latest && latest.data && latest.data.session;
+        authBuildPending = false;
+        if (!current || !current.user || current.user.id !== uid || !admin || admin.error || !admin.data) return;
+        authorizedUid = uid;
+        build();
+      }).catch(function () { authBuildPending = false; });
+      return;
+    }
     // Students have the same node, hidden. Wait until an admin actually opens it.
     if (panel.hidden) {
       var watch = new MutationObserver(function () {
@@ -152,7 +182,15 @@
 
     examSel.addEventListener("change", fillForm);
 
-    save.addEventListener("click", function () {
+    save.addEventListener("click", async function () {
+      var authResult = await sb.auth.getSession();
+      var currentSession = authResult && authResult.data && authResult.data.session;
+      var currentUid = currentSession && currentSession.user && currentSession.user.id;
+      if (!currentUid || currentUid !== authorizedUid) return say(status, "الحساب اتغيّر أو مش عنده صلاحية الأدمن.", true);
+      var adminCheck = await sb.from("admins").select("user_id").eq("user_id", currentUid).maybeSingle();
+      var latestResult = await sb.auth.getSession();
+      var latestSession = latestResult && latestResult.data && latestResult.data.session;
+      if (!adminCheck || adminCheck.error || !adminCheck.data || !latestSession || !latestSession.user || latestSession.user.id !== currentUid) return say(status, "صلاحية الأدمن غير متاحة للحساب الحالي.", true);
       var id = examSel.value;
       if (!id) return say(status, "اختار امتحان الأول.", true);
       var count = countInp.value ? Number(countInp.value) : null;

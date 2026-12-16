@@ -13,7 +13,11 @@ function gradeCard(host){
  if(!window.EnglirisePerm)return;
  if(host.getAttribute("data-grade-card")==="1")return;
  if(!window.EnglirisePerm.role()||window.EnglirisePerm.role()==="student"){
-  window.EnglirisePerm.load().then(function(P){if(P&&P.can("homework"))gradeCard(host);});
+  /* load() resolves with its internal state, not the permissions object, so P.can
+     was never a function and this threw on every card. Re-check through the public
+     API, and only once the role is known: recursing while the role is still
+     "student" was an endless chain of promise hops. */
+  window.EnglirisePerm.load().then(function(){var r=window.EnglirisePerm.role();if(r&&r!=="student"&&window.EnglirisePerm.can("homework"))gradeCard(host);});
   return;
  }
  if(!window.EnglirisePerm.can("homework"))return;
@@ -75,7 +79,7 @@ function start(){
   if(mode==="admin"){ap.appendChild(box);adminUI(box);}else{anchor.parentNode.insertBefore(box,anchor);studentUI(box);}
  });
 }
-setInterval(start,1000);
+if (window.engOnChange) window.engOnChange(start); else start();
 function studentUI(box){
  var anchor=document.getElementById("my-courses");if(!anchor||!anchor.parentNode)return;
  // XP

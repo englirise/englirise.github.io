@@ -10,8 +10,8 @@
   if (!/course\.html$/.test(location.pathname)) return;
 
   var CARD = "pe-card";
-  var COUNT = 15;
-  var MINUTES = 20;
+  var DEFAULT_COUNT = 15;
+  var MINUTES_PER_QUESTION = 1.35;
 
   function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; }
   function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
@@ -28,7 +28,7 @@
     card.id = CARD;
     card.style.cssText = "display:grid;gap:8px;margin:0 0 16px";
     card.appendChild(el("b", "", "محاكاة الامتحان 🕯️"));
-    card.appendChild(el("span", "best", "امتحان كامل بوقت زي الحصة، بيتصحّح على جهازك، ومش بيتحسب في درجاتك."));
+    card.appendChild(el("span", "best", "اختار الوحدة وعدد الأسئلة. وقت مناسب لكل ورقة، وتصحيح فوري على جهازك من غير ما تدخل في درجاتك الرسمية."));
 
     var row = el("div");
     row.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;align-items:center";
@@ -38,46 +38,89 @@
     all.value = "all";
     sel.appendChild(all);
     for (var u = 1; u <= 6; u++) { var o = el("option", "", "الوحدة " + u); o.value = String(u); sel.appendChild(o); }
+    var countSel = el("select", "course-filter");
+    countSel.setAttribute("aria-label", "عدد الأسئلة");
+    [5, 10, 15].forEach(function (n) { var op = el("option", "", n + " أسئلة"); op.value = String(n); if (n === DEFAULT_COUNT) op.selected = true; countSel.appendChild(op); });
     var go = el("button", "btn", "ابدأ المحاكاة");
     go.type = "button";
-    row.appendChild(sel); row.appendChild(go);
+    row.appendChild(sel); row.appendChild(countSel); row.appendChild(go);
     card.appendChild(row);
 
     var box = el("div");
     card.appendChild(box);
     host.insertBefore(card, host.firstChild);
+    var activeUid = null, runVersion = 0, running = false, authWatch = null, activeTimer = null;
+
+    function readUid(c) {
+      if (!c || !c.auth || !c.auth.getSession) return Promise.resolve(null);
+      return c.auth.getSession().then(function (r) {
+        return r && r.data && r.data.session && r.data.session.user
+          ? r.data.session.user.id : null;
+      }).catch(function () { return null; });
+    }
+    function invalidateRun(message) {
+      runVersion++;
+      running = false;
+      activeUid = null;
+      if (authWatch) { clearInterval(authWatch); authWatch = null; }
+      if (activeTimer) { clearInterval(activeTimer); activeTimer = null; }
+      box.textContent = "";
+      row.style.display = "";
+      go.disabled = false;
+      if (message) box.appendChild(el("p", "best", message));
+    }
 
     go.addEventListener("click", async function () {
+      var version = ++runVersion;
       go.disabled = true;
       box.textContent = "";
       box.appendChild(el("p", "best", "بنجهّز الورقة..."));
       var c = client();
       if (!c) { box.textContent = ""; box.appendChild(el("p", "best", "المحاكاة مش متاحة دلوقتي، جرّب تحديث الصفحة.")); go.disabled = false; return; }
+      var uid = await readUid(c);
+      if (!uid || version !== runVersion) {
+        if (version === runVersion) invalidateRun("سجّل دخولك الأول عشان تبدأ المحاكاة.");
+        return;
+      }
+      activeUid = uid;
       var units = sel.value === "all" ? [1, 2, 3, 4, 5, 6] : [Number(sel.value)];
       var pool = [];
       for (var i = 0; i < units.length; i++) {
+        if (version !== runVersion || await readUid(c) !== uid) { if (version === runVersion) invalidateRun("الحساب اتغيّر؛ ابدأ المحاكاة من جديد."); return; }
         var r = await c.rpc("practice_unit_questions", { p_grade: grade, p_unit: units[i] });
-        if (r && r.error) { box.textContent = ""; box.appendChild(el("p", "best", "مش قادرين نجيب الأسئلة دلوقتي. جرّب بعد شوية.")); go.disabled = false; return; }
+        if (version !== runVersion || await readUid(c) !== uid) { if (version === runVersion) invalidateRun("الحساب اتغيّر؛ ابدأ المحاكاة من جديد."); return; }
+        if (r && r.error) { box.textContent = ""; box.appendChild(el("p", "best", "مش قادرين نجيب الأسئلة دلوقتي. جرّب بعد شوية.")); go.disabled = false; activeUid = null; return; }
         if (r && Array.isArray(r.data)) {
           r.data.forEach(function (q) {
-            if (q && Array.isArray(q.options) && q.options.length && q.correct_index != null) pool.push(q);
+            if (q && q.id && Array.isArray(q.options) && q.options.length) pool.push(q);
           });
         }
       }
+      if (version !== runVersion || await readUid(c) !== uid) { if (version === runVersion) invalidateRun("الحساب اتغيّر؛ ابدأ المحاكاة من جديد."); return; }
       if (pool.length < 5) {
         box.textContent = "";
         box.appendChild(el("p", "best", "لسه مفيش أسئلة كفاية للمحاكاة في الاختيار ده."));
         go.disabled = false;
+        activeUid = null;
         return;
       }
-      run(shuffle(pool).slice(0, COUNT));
+      var requestedCount = Number(countSel.value) || DEFAULT_COUNT;
+      var selectedRows = shuffle(pool).slice(0, Math.min(requestedCount, pool.length));
+      run(selectedRows, c, uid, version);
     });
 
-    function run(rows) {
+    function run(rows, c, uid, version) {
+      running = true;
+      if (authWatch) clearInterval(authWatch);
+      authWatch = setInterval(function () {
+        readUid(c).then(function (current) {
+          if (running && (current !== uid || version !== runVersion)) invalidateRun("تم إيقاف المحاكاة لأن الحساب اتغيّر أو تم تسجيل الخروج.");
+        });
+      }, 900);
       box.textContent = "";
       row.style.display = "none";
       var answers = new Array(rows.length).fill(null);
-      var idx = 0, left = MINUTES * 60, done = false;
+      var idx = 0, left = Math.ceil(rows.length * MINUTES_PER_QUESTION) * 60, done = false;
       var clock = el("p", "best", "");
       var stage = el("div");
       box.appendChild(clock); box.appendChild(stage);
@@ -88,6 +131,7 @@
         clock.textContent = "الوقت الباقي: " + mmss(Math.max(0, left));
         if (left <= 0) { clearInterval(timer); finish(); }
       }, 1000);
+      activeTimer = timer;
       clock.textContent = "الوقت الباقي: " + mmss(left);
 
       function ask() {
@@ -124,12 +168,60 @@
         stage.appendChild(el("p", "best", "جاوبت " + answered + " من " + rows.length));
       }
 
-      function finish() {
+      async function finish() {
         if (done) return;
+        if (version !== runVersion || await readUid(c) !== uid) {
+          done = true;
+          clearInterval(timer);
+          invalidateRun("تم إيقاف المحاكاة لأن الحساب اتغيّر أو تم تسجيل الخروج.");
+          return;
+        }
         done = true;
+        running = false;
+        if (authWatch) { clearInterval(authWatch); authWatch = null; }
         clearInterval(timer);
+        activeTimer = null;
+        var payload = {};
+        rows.forEach(function (q, i) { if (answers[i] !== null) payload[q.id] = answers[i]; });
+        var checked;
+        try {
+          var result = await c.rpc("eg_quiz_check", { p_questions: rows.map(function (q) { return q.id; }), p_answers: payload });
+          if (version !== runVersion || await readUid(c) !== uid) {
+            invalidateRun("تم إيقاف المحاكاة لأن الحساب اتغيّر أو تم تسجيل الخروج.");
+            return;
+          }
+          if (result && result.error) throw result.error;
+          checked = result && result.data;
+        } catch (e) {
+          stage.textContent = "";
+          stage.appendChild(el("p", "best", "حصلت مشكلة في التصحيح. إجاباتك لم تُسجّل؛ تقدر تحاول تاني من غير ما تحدّث الصفحة."));
+          var retryAfterError = el("button", "btn", "حاول التصحيح تاني");
+          retryAfterError.type = "button";
+          retryAfterError.addEventListener("click", function () {
+            go.disabled = false;
+            row.style.display = "";
+            box.textContent = "";
+          });
+          stage.appendChild(retryAfterError);
+          return;
+        }
+        if (!Array.isArray(checked) || checked.length !== rows.length) {
+          stage.textContent = "";
+          stage.appendChild(el("p", "best", "التصحيح مش متاح دلوقتي؛ تقدر تعيد المحاولة من هنا."));
+          var retryMalformed = el("button", "btn", "حاول تاني");
+          retryMalformed.type = "button";
+          retryMalformed.addEventListener("click", function () {
+            go.disabled = false;
+            row.style.display = "";
+            box.textContent = "";
+          });
+          stage.appendChild(retryMalformed);
+          return;
+        }
+        var byId = {};
+        checked.forEach(function (r) { byId[r.question_id] = r; });
         var right = 0;
-        rows.forEach(function (q, i) { if (answers[i] === q.correct_index) right++; });
+        rows.forEach(function (q) { var r = byId[q.id]; if (r && r.chosen != null && r.chosen === r.correct_index) right++; });
         var pct = Math.round(right * 100 / rows.length);
         stage.textContent = "";
         clock.textContent = "";
@@ -138,13 +230,15 @@
         stage.appendChild(head);
         stage.appendChild(el("p", "best", "المحاكاة مش بتتحسب في درجاتك ومش بتتسجل عند المدرس. لو عايز الدرجة الرسمية، ادخل الامتحان من تاب الامتحانات."));
         rows.forEach(function (q, i) {
-          var ok = answers[i] === q.correct_index;
+          var resultRow = byId[q.id];
+          var ok = !!(resultRow && resultRow.chosen != null && resultRow.chosen === resultRow.correct_index);
           var line = el("p", "", (ok ? "✅ " : "❌ ") + (i + 1) + ". " + q.question);
           line.dir = "auto";
           line.style.cssText = "margin:8px 0 2px;font-size:14px";
           stage.appendChild(line);
           if (!ok) {
-            var fix = el("p", "best", "الصح: " + q.options[q.correct_index] +
+            var correct = resultRow && resultRow.correct_index != null ? q.options[resultRow.correct_index] : "غير متاح";
+            var fix = el("p", "best", "الصح: " + correct +
               (answers[i] == null ? " — سيبتها فاضية" : " — إجابتك: " + q.options[answers[i]]));
             fix.dir = "auto";
             stage.appendChild(fix);
@@ -186,5 +280,5 @@
   try { new MutationObserver(function () { place(); }).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
   place();
   setTimeout(place, 700);
-  setInterval(place, 2500);
+  if (window.engOnChange) window.engOnChange(place); else place();
 })();

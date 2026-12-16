@@ -77,10 +77,7 @@
     }, function () {});
   }
 
-  var ticks = 0;
-  var iv = setInterval(function () {
-    run();
-    if (++ticks > 80) clearInterval(iv);
-  }, 1500);
-  run();
+  /* Was a 1.5s timer for up to 80 rounds; run() returns at once when the card
+     already exists, so a DOM change is enough. */
+  if (window.engOnChange) window.engOnChange(run); else run();
 })();

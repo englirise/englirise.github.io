@@ -81,12 +81,20 @@
     try {
       var s = await client.auth.getSession();
       var me = s && s.data && s.data.session ? s.data.session.user.id : "";
+      if (!me) throw new Error("انتهت جلسة الدخول. سجّل دخولك تاني.");
+      var admin = await client.from("admins").select("user_id").eq("user_id", me).maybeSingle();
+      var before = await client.auth.getSession();
+      var beforeUser = before && before.data && before.data.session && before.data.session.user;
+      if (!admin || admin.error || !admin.data || !beforeUser || beforeUser.id !== me) throw new Error("صلاحية تصدير الدرجات للأدمن فقط.");
       var grade = sel.value;
       var data = await Promise.all([
         all(client, "profiles", "id,full_name,grade"),
         all(client, "exams", "id,title,grade"),
         all(client, "exam_results", "user_id,exam_id,score,total,created_at")
       ]);
+      var after = await client.auth.getSession();
+      var afterUser = after && after.data && after.data.session && after.data.session.user;
+      if (!afterUser || afterUser.id !== me) throw new Error("الحساب اتغيّر أثناء تجهيز الملف. ابدأ التصدير من جديد.");
       var examTitle = {}, examGrade = {};
       data[1].forEach(function (e) { examTitle[e.id] = e.title; examGrade[e.id] = e.grade; });
       var students = {}, order = [];
@@ -145,12 +153,11 @@
     build();
   }
 
-  var tries = 0;
-  var timer = setInterval(function () {
-    tries++;
-    if (document.getElementById("admin-panel")) {
-      init().then(function () { if (card || tries > 40) clearInterval(timer); }).catch(function () {});
-    }
-    if (tries > 60) clearInterval(timer);
-  }, 900);
+  /* Was a 900ms timer for up to 60 rounds: it only waits for the admin panel. */
+  var stopTimer = null;
+  var tryInit = function () {
+    if (!document.getElementById("admin-panel")) return;
+    init().then(function () { if (card && stopTimer) { stopTimer(); stopTimer = null; } }).catch(function () {});
+  };
+  if (window.engOnChange) stopTimer = window.engOnChange(tryInit); else tryInit();
 })();

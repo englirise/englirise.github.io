@@ -62,13 +62,45 @@ function start(){
   var cur=box?box.getAttribute("data-mode"):"none";
   if(mode==="student")mode="student-"+lang();
   if(mode===cur)return;
+  /* الكروت ممكن تتشال من الصندوق وتتحرك في مكان تاني في الصفحة. لو لسه موجودة
+     في الصفحة، مش بنعيد بناءها ولا بنعيد قراءة الداتا. */
+  var built=document.getElementById("x5-cal");
+  if(built && built.isConnected && window.__x5builtFor===mode){ return; }
   if(box)box.remove();
   if(mode.indexOf("student")!==0)return;
+  window.__x5builtFor=mode;
   box=h("div");box.id="extras5-box";box.setAttribute("data-mode",mode);
   anchor.parentNode.insertBefore(box,anchor);studentUI(box,u);
  });
 }
-setInterval(start,1000);
+/* كان بيشتغل كل ٢.٥ ثانية للأبد: كل تِك بيسأل الجلسة ويعيد بناء الكروت لو
+   اختفت، فمع أي إعادة رسم للصفحة بيدخل في حلقة بناء/قراءة. بقى بيحترم إن التاب
+   مخفي، وبيفصل بعد أول ٤٠ تِك، والفاصل ٨ ثواني. */
+/* Was setInterval(start, 8000): forty rounds of "has the dashboard appeared yet",
+   i.e. eight minutes of polling on every visit. The dashboard appearing is a DOM
+   change, so watch for it, and re-check once when the tab comes back or after a
+   sign-in. start() returns early while the dashboard is not there. */
+(function () {
+  var t = null, done = false;
+  function later() {
+    if (done) return;
+    if (t) clearTimeout(t);
+    t = setTimeout(function () {
+      t = null;
+      start();
+      var d = document.getElementById("student-dashboard");
+      if (d && !d.hidden) done = true;
+    }, 300);
+  }
+  if (window.MutationObserver) {
+    new MutationObserver(later).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
+  }
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) { done = false; later(); } });
+  window.addEventListener("load", later);
+  if (window.__sb && window.__sb.auth && window.__sb.auth.onAuthStateChange) {
+    window.__sb.auth.onAuthStateChange(function () { done = false; later(); });
+  }
+})();
 function studentUI(box,user){
  var uid=user.id,grade=null,name="";
  var C={};
@@ -135,11 +167,23 @@ function studentUI(box,user){
  var oc=card("👥 غرفة المذاكرة");box.appendChild(oc);oc.appendChild(h("p",{text:t("غرفة لطلاب صفك بس، المدرس بيراقبها. الأسماء الأولى بس. ممنوع روابط وأرقام.")}));var ol=h("div"),oi=inp("اكتب رسالة قصيرة"),om=h("p");oi.maxLength=300;
  function loadR(){if(!document.body.contains(oc))return;db.rpc("room_feed").then(function(r){ol.textContent="";if(r.error){ol.textContent=r.error.message;return;}var d=r.data||[];if(!d.length)ol.textContent=t("مفيش رسائل لسه.");d.forEach(function(x){var p=h("p");p.appendChild(h("strong",{text:x.first_name+": "}));p.appendChild(document.createTextNode(x.body+" "));
   if(x.is_mine)p.appendChild(btn("احذف",function(){db.rpc("room_delete_mine",{p_id:x.id}).then(loadR);}));else p.appendChild(btn("بلّغ",function(){db.rpc("room_report",{p_id:x.id}).then(function(){msg(om,"تم التبليغ");});}));ol.appendChild(p);});});}
- oc.appendChild(oi);oc.appendChild(btn("إرسال",function(){var b=oi.value.trim();if(!b)return;db.rpc("room_post",{p_body:b}).then(function(r){if(r.error){msg(om,r.error.message,1);return;}oi.value="";loadR();});}));oc.appendChild(btn("تحديث",loadR));oc.appendChild(om);oc.appendChild(ol);loadR();setInterval(loadR,45000);
+ oc.appendChild(oi);oc.appendChild(btn("إرسال",function(){var b=oi.value.trim();if(!b)return;db.rpc("room_post",{p_body:b}).then(function(r){if(r.error){msg(om,r.error.message,1);return;}oi.value="";loadR();});}));oc.appendChild(btn("تحديث",loadR));oc.appendChild(om);oc.appendChild(ol);loadR();
+ /* كان بيقرأ غرفة المذاكرة كل ٤٥ ثانية للأبد. الغرفة بتتحدّث بزرار «تحديث» وبعد الإرسال، ولما الطالب يرجع للتاب. */
+ document.addEventListener("visibilitychange",function(){if(!document.hidden)loadR();});
  // 9) calendar
- var cc=card("📅 تقويمي");box.appendChild(cc);var cl=h("div");cc.appendChild(cl);var ev=[];
+ var cc=card("📅 تقويمي");cc.id="x5-cal";box.appendChild(cc);var cl=h("div");cc.appendChild(cl);var ev=[];
  var now=new Date(),lim=new Date(now.getTime()+45*864e5);
- Promise.all([db.from("weekly_lesson_plan").select("lesson_id,week_start").gte("week_start",new Date(now.getTime()-7*864e5).toISOString().slice(0,10)).order("week_start").limit(60),db.from("exams").select("title,opens_at,closes_at,published").eq("published",true).limit(60),db.from("live_sessions").select("title,starts_at").eq("published",true).gte("starts_at",now.toISOString()).limit(30),db.from("assignments").select("title,due_at").eq("published",true).gte("due_at",now.toISOString()).limit(30)]).then(function(a){
+ /* الأربع قراءات دي كانت بتتعمل من جديد مع كل إعادة بناء للكارت. بقى ليها كاش
+    خمس دقايق على مستوى الصفحة، فبتتعمل مرة واحدة في الجلسة تقريبًا. */
+ function x5CalData(){
+  var c=window.__x5cal;
+  if(c && Date.now()-c.t<300000) return Promise.resolve(c.data);
+  return Promise.all([db.from("weekly_lesson_plan").select("lesson_id,week_start").gte("week_start",new Date(now.getTime()-7*864e5).toISOString().slice(0,10)).order("week_start").limit(60),db.from("exams").select("title,opens_at,closes_at,published").eq("published",true).limit(60),db.from("live_sessions").select("title,starts_at").eq("published",true).gte("starts_at",now.toISOString()).limit(30),db.from("assignments").select("title,due_at").eq("published",true).gte("due_at",now.toISOString()).limit(30)]).then(function(a){
+   window.__x5cal={t:Date.now(), data:a};
+   return a;
+  });
+ }
+ x5CalData().then(function(a){
   var lt={};C.lessons.forEach(function(l){lt[l.id]=l.title;});
   (a[0].data||[]).forEach(function(x){ev.push({d:new Date(x.week_start+"T00:00:00"),allDay:true,tx:t("درس في الخطة: ")+(lt[x.lesson_id]||"")});});
   (a[1].data||[]).forEach(function(x){if(x.opens_at)ev.push({d:new Date(x.opens_at),tx:t("امتحان يفتح: ")+x.title});if(x.closes_at)ev.push({d:new Date(x.closes_at),tx:t("امتحان يقفل: ")+x.title});});

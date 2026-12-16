@@ -57,6 +57,7 @@
     ".cc-lock .cc-btn{min-height:38px;font-size:.9rem}",
     "/* lesson page: sidebar + prev/next */",
     "body.cc-lesson main{max-width:1040px}",
+    "@media(min-width:1000px){body.cc-lesson main{max-width:1400px}.cc-split{grid-template-columns:minmax(0,1fr) 300px}}",
     ".cc-split{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:18px;align-items:start;margin:6px 0 10px}",
     ".cc-split .video{margin:0}",
     ".cc-split .ds-facade{margin:0}",

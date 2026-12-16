@@ -1,0 +1,235 @@
+/* Englirise: صفحة «استكشف المنهج» للزائر.
+   الزائر بيشوف وحدات المنهج وأسماء الدروس والسعر من غير ما يعمل حساب، ويختار
+   الشهر اللي عايزه من البطاقات. مفيش أي قراءة من الجداول هنا: anon مالوش SELECT،
+   والأرقام والأسماء جاية من PUBLIC_PREVIEW في course.html. الفيديو والملفات
+   والامتحانات مقفولة — الاسم بس هو اللي ظاهر. */
+(function () {
+  "use strict";
+  if (window.EngExplore) return;
+
+  var MONTH_NAMES = ["الشهر الأول", "الشهر الثاني", "الشهر الثالث"];
+  var COVERS = ["assets/7-cover-1.webp", "assets/8-cover-2.webp", "assets/9-cover-3.webp"];
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = String(text);
+    return n;
+  }
+  /* عربي سليم: 1 مفرد، 2 مثنى، 3-10 جمع، 11-99 مفرد منصوب */
+  function arNoun(n, one, two, few, many) {
+    n = Math.abs(Number(n) || 0);
+    if (n === 1) return one;
+    if (n === 2) return two;
+    if (n >= 3 && n <= 10) return few;
+    return many;
+  }
+  function css() {
+    if (document.getElementById("eg-explore-css")) return;
+    var s = document.createElement("style");
+    s.id = "eg-explore-css";
+    s.textContent = [
+      ".ex-sub{color:var(--muted);margin:0 0 18px;font-size:.95rem}",
+      ".ex-vp{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 18px}",
+      ".ex-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}",
+      ".ex-stat{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 4px;text-align:center}",
+      ".ex-stat b{display:block;font-size:1.35rem;color:var(--accent);line-height:1.2}",
+      ".ex-stat span{font-size:.76rem;color:var(--muted)}",
+      ".ex-note{margin:10px 0 0;color:var(--muted);font-size:.86rem;line-height:1.6}",
+      ".ex-hint{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:.88rem;color:var(--muted);line-height:1.7}",
+      ".ex-hint b{color:var(--accent)}",
+      ".ex-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}",
+      ".ex-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;position:relative;transition:border-color .15s,box-shadow .15s}",
+      ".ex-card.sel{border-color:var(--accent);box-shadow:0 0 0 1px rgba(242,184,75,.55),0 10px 26px -14px rgba(0,0,0,.9)}",
+      ".ex-cover{position:relative;aspect-ratio:16/9;background:linear-gradient(135deg,#12395e,#0C1826);overflow:hidden}",
+      ".ex-cover img{width:100%;height:100%;object-fit:cover;display:block}",
+      ".ex-ribbon{position:absolute;top:10px;inset-inline-start:10px;background:var(--accent);color:#221a06;font-weight:700;font-size:.75rem;padding:2px 10px;border-radius:7px}",
+      ".ex-pick{position:absolute;top:10px;inset-inline-end:10px;background:rgba(5,12,20,.82);border:1px solid var(--line);color:var(--muted);font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:99px}",
+      ".ex-card.sel .ex-pick{background:var(--accent);border-color:var(--accent);color:#221a06}",
+      ".ex-body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px;flex:1}",
+      ".ex-title{margin:0;font-weight:700;font-size:1.02rem}",
+      ".ex-meta{color:var(--muted);font-size:.82rem}",
+      ".ex-names{list-style:none;margin:6px 0 2px;padding:0;display:flex;flex-direction:column;gap:4px}",
+      ".ex-names li{direction:ltr;text-align:left;unicode-bidi:isolate;display:flex;justify-content:flex-start;gap:8px;align-items:baseline;font-weight:600;font-size:.92rem;line-height:1.45}",
+      ".ex-names b{color:var(--accent);font-weight:700;min-width:1.1em}",
+      ".ex-uh{display:flex;align-items:center;gap:7px;margin:12px 0 6px;font-size:.8rem;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;line-height:1.5}",
+      ".ex-uh b{color:#5EE0F5;font-size:.72rem;letter-spacing:.5px;direction:ltr;unicode-bidi:isolate;white-space:nowrap}",
+      ".ex-list{list-style:none;margin:0;padding:0;display:grid;gap:5px}",
+      ".ex-list li{display:flex;gap:8px;align-items:baseline;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:.82rem;line-height:1.5}",
+      ".ex-list .n{color:#5EE0F5;font-weight:700;font-size:.72rem;min-width:1.3em;text-align:center}",
+      ".ex-list li>span:nth-child(2){flex:1 1 auto;text-align:start}",
+      ".ex-list .lk{margin-inline-start:auto;color:var(--muted);font-size:.7rem;white-space:nowrap}",
+      ".ex-soon{margin:0;padding:8px 10px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:.8rem;text-align:center}",
+      ".ex-cta{display:block;margin-top:12px;text-align:center;border:1px solid rgba(94,224,245,.45);background:transparent;color:#BFEFFA;font-weight:700;border-radius:12px;padding:11px 12px;text-decoration:none;font-size:.9rem;min-height:44px}",
+      ".ex-card.sel .ex-cta{background:linear-gradient(135deg,#22B8CF,#0A93A6);border-color:transparent;color:#04141C}",
+      ".ex-foot{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}",
+      ".ex-foot a{flex:1 1 220px;display:flex;align-items:center;gap:8px;padding:12px 14px;border:1px solid rgba(94,224,245,.3);border-radius:12px;background:rgba(34,184,207,.07);color:var(--text);text-decoration:none;font-size:.88rem;min-height:44px}",
+      ":root[data-theme=light] .ex-cover{background:linear-gradient(135deg,#BEE3EE,#EAF4F9)}",
+      ":root[data-theme=light] .ex-uh b,:root[data-theme=light] .ex-list .n{color:#0A93A6}",
+      ":root[data-theme=light] .ex-cta{color:#0B5A69}",
+      ":root[data-theme=light] .ex-card.sel .ex-cta{color:#04141C}",
+      "@media(max-width:760px){.ex-cards{grid-template-columns:1fr}.ex-stats{grid-template-columns:repeat(2,1fr)}}"
+    ].join("\n");
+    document.head.appendChild(s);
+  }
+
+  /* بطاقة شهر: الوحدتين، أسماء الدروس، وزرار الاشتراك. */
+  function monthCard(monthNo, opts, selected, pick) {
+    var units = opts.pairs[monthNo - 1].units;
+    var d = opts.data || {};
+    var perUnit = d.lessonsByUnit || {};
+    var card = el("article", "ex-card");
+    card.setAttribute("data-ex-month", String(monthNo));
+    if (selected) card.classList.add("sel");
+
+    var cover = el("div", "ex-cover");
+    var img = document.createElement("img");
+    img.alt = "";
+    img.loading = "lazy";
+    img.src = COVERS[monthNo - 1] || COVERS[0];
+    cover.appendChild(img);
+    cover.appendChild(el("span", "ex-ribbon", MONTH_NAMES[monthNo - 1]));
+    var chip = el("span", "ex-pick", selected ? "مختار ✓" : "اختار");
+    cover.appendChild(chip);
+    card.appendChild(cover);
+
+    var body = el("div", "ex-body");
+    body.appendChild(el("p", "ex-title", "الوحدتان " + units[0] + " و" + units[1]));
+    var count = units.reduce(function (a, u) { return a + ((perUnit[u] || []).length); }, 0);
+    body.appendChild(el("p", "ex-meta", count
+      ? count + " " + arNoun(count, "درس", "درسان", "دروس", "درسًا") + " في الشهر"
+      : "الدروس بتترفع على المنهج دلوقتي"));
+
+    var names = el("ul", "ex-names");
+    units.forEach(function (u) {
+      var nm = (opts.unitNames || [])[u - 1];
+      if (!nm) return;
+      var li = el("li");
+      li.appendChild(el("b", "", String(u)));
+      var sp = el("span", "", nm);
+      sp.lang = "en";
+      li.appendChild(sp);
+      names.appendChild(li);
+    });
+    body.appendChild(names);
+
+    units.forEach(function (u) {
+      var head = el("div", "ex-uh");
+      head.appendChild(el("b", "", "UNIT " + u));
+      var nm = (opts.unitNames || [])[u - 1] || "";
+      if (nm) head.appendChild(el("span", "", nm));
+      body.appendChild(head);
+      var titles = perUnit[u] || [];
+      if (!titles.length) {
+        body.appendChild(el("p", "ex-soon", "الدروس لسه بتترفع في الوحدة دي."));
+        return;
+      }
+      var ul = el("ul", "ex-list");
+      titles.forEach(function (t, i) {
+        var li = el("li");
+        li.appendChild(el("span", "n", String(i + 1)));
+        li.appendChild(el("span", "", t));
+        li.appendChild(el("span", "lk", "بعد الاشتراك"));
+        ul.appendChild(li);
+      });
+      body.appendChild(ul);
+    });
+
+    var cta = el("a", "ex-cta", selected
+      ? "سجّل دخولك واشترك في " + MONTH_NAMES[monthNo - 1]
+      : "اختار الشهر ده");
+    cta.href = selected ? opts.loginHref + "&month=" + monthNo : "#";
+    cta.setAttribute("data-ex-cta", String(monthNo));
+    body.appendChild(cta);
+    card.appendChild(body);
+
+    card.addEventListener("click", function (ev) {
+      var a = ev.target && ev.target.closest ? ev.target.closest("a") : null;
+      if (a) return;                       /* الزرار بيمشي في مساره لوحده */
+      pick(monthNo);
+    });
+    return card;
+  }
+
+  function render(opts) {
+    css();
+    var root = el("div", "ex-wrap");
+    root.appendChild(el("h1", "", opts.gradeName || ""));
+    root.appendChild(el("p", "ex-sub", "اللي جوه الكورس، والسعر، قبل ما تعمل حساب."));
+
+    var d = opts.data || { units: 6, lessons: 0, questions: 0, files: 0 };
+    var vp = el("div", "ex-vp");
+    var stats = el("div", "ex-stats");
+    [
+      [d.units || 6, "وحدة", "وحدتان", "وحدات", "وحدةً"],
+      [d.lessons || 0, "درس", "درسان", "دروس", "درسًا"],
+      [d.questions || 0, "سؤال", "سؤالان", "أسئلة", "سؤالًا"],
+      [d.files || 0, "ملف", "ملفان", "ملفات", "ملفًا"]
+    ].forEach(function (row) {
+      var s = el("div", "ex-stat");
+      s.appendChild(el("b", "", String(row[0])));
+      s.appendChild(el("span", "", arNoun(row[0], row[1], row[2], row[3], row[4])));
+      stats.appendChild(s);
+    });
+    vp.appendChild(stats);
+    vp.appendChild(el("p", "ex-note", d.lessons
+      ? "كل درس فيه فيديو شرح وملزمة PDF وتدريب بتصحيح فوري، والامتحانات بتتصحح فورًا."
+      : "منهج الصف ده 6 وحدات، والدروس بتترفع عليه دلوقتي. أول ما تنزل هتلاقيها هنا."));
+    if (opts.priceNode) vp.appendChild(opts.priceNode);
+    root.appendChild(vp);
+
+    var hint = el("p", "ex-hint");
+    hint.appendChild(el("b", "", "اختار الشهر"));
+    hint.appendChild(document.createTextNode(" من البطاقات، ودروس كل شهر مكتوبة تحت وحدتها. الفيديوهات والملفات بتفتح بعد الاشتراك."));
+    root.appendChild(hint);
+
+    var grid = el("div", "ex-cards");
+    root.appendChild(grid);
+
+    var selected = Number(opts.selectedMonth) || 1;
+    if (selected < 1 || selected > 3) selected = 1;
+
+    function pick(monthNo) {
+      selected = monthNo;
+      var cards = grid.querySelectorAll(".ex-card");
+      for (var i = 0; i < cards.length; i++) {
+        var on = Number(cards[i].getAttribute("data-ex-month")) === monthNo;
+        cards[i].classList.toggle("sel", on);
+        var chip = cards[i].querySelector(".ex-pick");
+        if (chip) chip.textContent = on ? "مختار ✓" : "اختار";
+        var a = cards[i].querySelector(".ex-cta");
+        if (a) {
+          a.textContent = on ? "سجّل دخولك واشترك في " + MONTH_NAMES[monthNo - 1] : "اختار الشهر ده";
+          a.href = on ? opts.loginHref + "&month=" + monthNo : "#";
+        }
+      }
+      /* الاختيار بيفضل في اللينك: صفحة الدخول بترجع الطالب على نفس الشهر. */
+      try {
+        var u = new URL(location.href);
+        u.searchParams.set("month", String(monthNo));
+        history.replaceState(null, "", u.pathname + u.search + u.hash);
+      } catch (e) {}
+      var card = grid.querySelector('.ex-card[data-ex-month="' + monthNo + '"]');
+      if (card && window.innerWidth <= 760 && card.scrollIntoView) {
+        card.scrollIntoView({ block: "start", behavior: "smooth" });
+      }
+    }
+
+    (opts.pairs || []).forEach(function (p, i) {
+      grid.appendChild(monthCard(i + 1, opts, i + 1 === selected, pick));
+    });
+
+    var foot = el("div", "ex-foot");
+    var free = el("a", "", "جرّب دروس مجانية بدون تسجيل");
+    free.href = opts.freeHref || "free.html";
+    foot.appendChild(free);
+    var login = el("a", "", "تسجيل الدخول / حساب جديد");
+    login.href = opts.loginHref || "login.html";
+    foot.appendChild(login);
+    root.appendChild(foot);
+
+    return root;
+  }
+
+  window.EngExplore = { render: render };
+})();

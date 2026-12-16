@@ -211,23 +211,24 @@
   }
 
   var busy = false;
+  var mountTries = 0;
   function mount() {
     if (busy) return;
     if (document.getElementById("vr-admin") || document.getElementById("vr-student")) return;
+    if (mountTries > 20) return;
     var client = sb();
     if (!client) return;
+    mountTries++;
     busy = true;
     Promise.resolve(isAdmin() ? teacherCard(client) : studentCard(client))
       .then(function () { busy = false; }, function () { busy = false; });
   }
   mount();
-  /* The tools panel is built after this script runs, so keep checking for a
-     couple of minutes instead of relying on one mutation. */
-  var ticks = 0;
-  var iv = setInterval(function () {
-    if (document.getElementById("vr-admin") || document.getElementById("vr-student") || ++ticks > 150) { clearInterval(iv); return; }
-    mount();
-  }, 1000);
+  /* Was setInterval(mount, 1000) for up to 150 rounds - that timer, plus the
+     observer below firing on every DOM change, is what re-read
+     question_voice_replies several times a second. The observer is the trigger;
+     mountTries stops it from asking for ever. */
+  if (window.engOnChange) window.engOnChange(mount); else mount();
 
   try {
     new MutationObserver(function () {

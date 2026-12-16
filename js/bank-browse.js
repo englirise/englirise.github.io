@@ -224,9 +224,9 @@
        from the database a moment later, so keep checking instead of guessing
        when it is ready. build() is cheap and returns at once when the card
        already exists. */
-    window.setInterval(function () {
-      if (!document.getElementById(CARD)) build();
-    }, 1500);
+    /* Was an endless 1.5s timer; build() returns at once when the card exists. */
+    var buildIfMissing = function () { if (!document.getElementById(CARD)) build(); };
+    if (window.engOnChange) window.engOnChange(buildIfMissing); else buildIfMissing();
   }
 
   if (document.readyState === "loading") {

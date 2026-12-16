@@ -25,13 +25,15 @@
     } catch (e) { return null; }
   }
 
-  function api(path, init) {
+  function api(path, init, expectedUid) {
     var s = session();
     if (!s) return Promise.resolve({ data: null, error: "signed_out" });
+    if (expectedUid && s.uid !== expectedUid) return Promise.resolve({ data: null, error: "session_changed" });
     var opts = init || {};
     var headers = { apikey: KEY, Authorization: "Bearer " + s.token };
     if (opts.body) headers["Content-Type"] = "application/json";
     if (opts.prefer) headers.Prefer = opts.prefer;
+    if (opts.range) headers.Range = opts.range;
     return fetch(URL + "/rest/v1/" + path, {
       method: opts.method || "GET",
       headers: headers,
@@ -101,6 +103,7 @@
   }
 
   var state = { loading: false, done: false, admin: false };
+  var authVersion = 0, lastUid = null;
 
   /* الصف بيتقرا من الكورس المفتوح (#c-<id>) عن طريق نفس القايمة اللي الصفحة
      حمّلتها أصلاً، فمفيش تخمين ومفيش قراية زيادة. */
@@ -121,18 +124,47 @@
     return !r.error && Array.isArray(r.data) && r.data.length > 0;
   }
 
-  async function loadAll() {
-    var qs = await api("exam_written_questions?select=id,exam_id,position,question,max_mark&order=exam_id.asc,position.asc");
+  async function apiAll(path, expectedUid) {
+    var rows = [];
+    var pageSize = 500;
+    for (var offset = 0; ; offset += pageSize) {
+      var r = await api(path, { range: offset + "-" + (offset + pageSize - 1) }, expectedUid);
+      if (r.error) return { data: null, error: r.error };
+      var page = Array.isArray(r.data) ? r.data : [];
+      rows = rows.concat(page);
+      if (page.length < pageSize) break;
+    }
+    return { data: rows, error: null };
+  }
+
+  // Split large IN filters into small requests to avoid URL-length limits.
+  async function apiAllByIds(table, select, field, ids, suffix, expectedUid) {
+    var all = [];
+    var batchSize = 100;
+    for (var i = 0; i < ids.length; i += batchSize) {
+      var batch = ids.slice(i, i + batchSize);
+      var filter = batch.map(encodeURIComponent).join(",");
+      var path = table + "?select=" + select + "&" + field + "=in.(" + filter + ")" + (suffix || "");
+      var result = await apiAll(path, expectedUid);
+      if (result.error) return result;
+      all = all.concat(result.data || []);
+    }
+    return { data: all, error: null };
+  }
+
+  async function loadAll(expectedUid) {
+    var qs = await apiAll("exam_written_questions?select=id,exam_id,position,question,max_mark&order=exam_id.asc,position.asc,id.asc", expectedUid);
     if (qs.error) return { error: qs.error };
     var questions = qs.data || [];
     if (!questions.length) return { questions: [], exams: {}, answers: {}, names: {} };
     var examIds = [];
     questions.forEach(function (q) { if (examIds.indexOf(q.exam_id) < 0) examIds.push(q.exam_id); });
-    var ex = await api("exams?select=id,title&id=in.(" + examIds.map(encodeURIComponent).join(",") + ")");
+    var ex = await apiAllByIds("exams", "id,title", "id", examIds, "", expectedUid);
+    if (ex.error) return { error: ex.error };
     var exams = {};
     (ex.data || []).forEach(function (e) { exams[e.id] = e.title; });
     var qIds = questions.map(function (q) { return q.id; });
-    var an = await api("exam_written_answers?select=id,question_id,user_id,answer_text,submitted_at,mark&question_id=in.(" + qIds.map(encodeURIComponent).join(",") + ")&order=submitted_at.asc");
+    var an = await apiAllByIds("exam_written_answers", "id,question_id,user_id,answer_text,submitted_at,mark", "question_id", qIds, "&order=submitted_at.asc,id.asc", expectedUid);
     if (an.error) return { error: an.error };
     var answers = {};
     var uids = [];
@@ -142,13 +174,14 @@
     });
     var names = {};
     if (uids.length) {
-      var pr = await api("profiles?select=id,full_name&id=in.(" + uids.map(encodeURIComponent).join(",") + ")");
+      var pr = await apiAllByIds("profiles", "id,full_name", "id", uids, "", expectedUid);
+      if (pr.error) return { error: pr.error };
       (pr.data || []).forEach(function (p) { names[p.id] = p.full_name || ""; });
     }
     return { questions: questions, exams: exams, answers: answers, names: names };
   }
 
-  function markRow(answer, question, names, host) {
+  function markRow(answer, question, names, host, isCurrent, expectedUid) {
     var row = el("div", "em-answer");
     row.style.cssText = "border-top:1px solid #f2f4f7;padding:8px 0";
     var who = names[answer.user_id] || (T("طالب", "Student") + " · " + String(answer.user_id).slice(0, 8));
@@ -173,6 +206,7 @@
     var st = el("span", "em-state", answer.mark === null || answer.mark === undefined ? T("بانتظار التصحيح", "awaiting a mark") : T("مصحّحة", "marked"));
     st.style.cssText = "font-size:12px;color:" + (answer.mark === null || answer.mark === undefined ? "#b54708" : "#067647");
     btn.addEventListener("click", async function () {
+      if (isCurrent && !isCurrent()) return;
       var v = String(inp.value).trim();
       if (v === "" || isNaN(Number(v)) || Number(v) < 0 || Number(v) > Number(question.max_mark || 10)) {
         note(row, T("اكتب درجة بين 0 و", "Enter a mark between 0 and ") + (question.max_mark || 10), true);
@@ -180,13 +214,19 @@
       }
       btn.disabled = true;
       var s = session();
+      if (!s || (expectedUid && s.uid !== expectedUid) || (isCurrent && !isCurrent())) { btn.disabled = false; return; }
       var r = await api("exam_written_answers?id=eq." + encodeURIComponent(answer.id), {
         method: "PATCH",
-        body: { mark: Number(v), marked_by: s ? s.uid : null, marked_at: new Date().toISOString() },
+        body: { mark: Number(v), marked_by: s.uid, marked_at: new Date().toISOString() },
         prefer: "return=representation"
-      });
+      }, s.uid);
+      if (isCurrent && !isCurrent()) return;
       btn.disabled = false;
       if (r.error) { note(row, r.error, true); return; }
+      if (!Array.isArray(r.data) || !r.data.length) {
+        note(row, T("لم يتم حفظ الدرجة. حدّث الصفحة وحاول مرة أخرى.", "The mark was not saved. Refresh and try again."), true);
+        return;
+      }
       answer.mark = Number(v);
       st.textContent = T("مصحّحة", "marked");
       st.style.color = "#067647";
@@ -197,7 +237,7 @@
     host.appendChild(row);
   }
 
-  function addForm(examId, examTitle, host, rerender) {
+  function addForm(examId, examTitle, host, rerender, nextPosition, isCurrent, expectedUid) {
     var c = card(T("إضافة سؤال مقالي إلى: ", "Add a written question to: ") + (examTitle || examId));
     var ta = document.createElement("textarea");
     ta.rows = 2;
@@ -212,16 +252,27 @@
     btn.type = "button";
     btn.style.cssText = "padding:6px 12px;border:0;border-radius:8px;background:#067647;color:#fff;font-size:13px;font-weight:600;cursor:pointer";
     btn.addEventListener("click", async function () {
+      if (isCurrent && !isCurrent()) return;
       var q = String(ta.value || "").trim();
       if (!q) { note(c, T("اكتب نص السؤال", "Write the question first"), true); return; }
+      var maxMark = Number(mk.value);
+      if (!isFinite(maxMark) || maxMark < 1) { note(c, T("الدرجة النهائية لازم تكون 1 أو أكتر.", "The maximum mark must be at least 1."), true); return; }
       btn.disabled = true;
+      if (isCurrent && !isCurrent()) { btn.disabled = false; return; }
+      var addSession = session();
+      if (!addSession || (expectedUid && addSession.uid !== expectedUid) || (isCurrent && !isCurrent())) { btn.disabled = false; return; }
       var r = await api("exam_written_questions", {
         method: "POST",
-        body: { exam_id: examId, question: q, max_mark: Number(mk.value) || 10, position: 1 },
+        body: { exam_id: examId, question: q, max_mark: maxMark, position: nextPosition || 1 },
         prefer: "return=representation"
-      });
+      }, addSession.uid);
+      if (isCurrent && !isCurrent()) return;
       btn.disabled = false;
       if (r.error) { note(c, r.error, true); return; }
+      if (!Array.isArray(r.data) || !r.data.length || !r.data[0].id) {
+        note(c, T("لم يتم تأكيد إضافة السؤال. حدّث الصفحة وتأكد قبل إعادة المحاولة.", "The question insertion was not confirmed. Refresh and check before retrying."), true);
+        return;
+      }
       ta.value = "";
       note(c, T("تمت إضافة السؤال", "Question added"));
       if (rerender) rerender();
@@ -237,27 +288,33 @@
     if (!s) return;
     if (!state.admin) return;
     state.loading = true;
+    var renderVersion = authVersion, renderUid = s.uid;
+    function current() {
+      var now = session();
+      return renderVersion === authVersion && !!now && now.uid === renderUid;
+    }
+    function finish() { if (renderVersion === authVersion) state.loading = false; }
     var b = mount();
     /* المكوّن بيتحط جوه تبويب الامتحانات بس. لو التبويب مش موجود، منرسمش
        حاجة ونرجع بهدوء بدل ما نرمي استثناء يوقف باقي الصفحة. */
-    if (!b) { state.loading = false; return; }
+    if (!b) { finish(); return; }
     var data = null;
     try {
-      data = await loadAll();
+      data = await loadAll(renderUid);
     } catch (e) {
-      state.loading = false;
+      finish();
       var eb = b.querySelector(".em-body");
       if (!eb) { eb = el("div", "em-body"); b.appendChild(eb); }
       note(eb, "loadAll failed: " + (e && (e.message || e)), true);
       return;
     }
-    state.loading = false;
+    if (!current()) { finish(); return; }
     window.__emDbg = { q: (data.questions || []).length, ex: Object.keys(data.exams || {}).length, ans: Object.keys(data.answers || {}).length, err: data.error || null };
     var old = b.querySelector(".em-body");
     if (old) old.parentNode.removeChild(old);
     var body = el("div", "em-body");
     b.appendChild(body);
-    if (data.error) { note(body, data.error, true); return; }
+    if (data.error) { note(body, data.error, true); finish(); return; }
     var exams = data.exams || {};
     var byExam = {};
     (data.questions || []).forEach(function (q) { (byExam[q.exam_id] = byExam[q.exam_id] || []).push(q); });
@@ -279,27 +336,51 @@
           none.style.cssText = "font-size:13px;color:#98a2b3";
           c.appendChild(none);
         }
-        list.forEach(function (a) { markRow(a, q, data.names || {}, c); });
+        list.forEach(function (a) { markRow(a, q, data.names || {}, c, current, renderUid); });
       });
       body.appendChild(c);
     });
     /* امتحانات الصف المفتوح بس. لو معرفناش الصف، بنسيبها زي ما كانت. */
     var g = await activeGrade();
+    if (!current()) { finish(); return; }
     var exQ = "exams?select=id,title&order=created_at.desc&limit=30" + (g ? "&grade=eq." + encodeURIComponent(g) : "");
-    var ex = await api(exQ);
+    var ex = await api(exQ, null, renderUid);
+    if (!current()) { finish(); return; }
+    if (ex.error) note(body, T("تعذر تحميل قائمة الامتحانات لإضافة الأسئلة: ", "Could not load exams for adding questions: ") + ex.error, true);
     (ex.data || []).forEach(function (e) {
-      if (byExam[e.id]) return;
-      addForm(e.id, e.title, body, render);
+      var existing = byExam[e.id] || [];
+      var nextPosition = existing.reduce(function (max, q) {
+        return Math.max(max, Number(q.position) || 0);
+      }, 0) + 1;
+      addForm(e.id, e.title, body, render, nextPosition, current, renderUid);
     });
     state.done = true;
+    finish();
+  }
+
+  function syncAccount() {
+    var s = session();
+    var uid = s ? s.uid : null;
+    if (uid === lastUid) return s;
+    lastUid = uid;
+    authVersion++;
+    state.loading = false;
+    state.done = false;
+    state.admin = false;
+    var old = document.getElementById(BLOCK_ID);
+    if (old) old.remove();
+    return s;
   }
 
   async function boot() {
+    var s = syncAccount();
     if (state.loading) return;
-    var s = session();
     if (!s) return;
     if (!state.admin) {
+      var checkVersion = authVersion, checkUid = s.uid;
       var ok = await checkAdmin();
+      var currentSession = session();
+      if (checkVersion !== authVersion || !currentSession || currentSession.uid !== checkUid) return;
       if (!ok) return;
       state.admin = true;
     }
@@ -307,12 +388,19 @@
     try { await render(); } catch (e) { state.loading = false; }
   }
 
+  if (window.__sb && window.__sb.auth && window.__sb.auth.onAuthStateChange) {
+    window.__sb.auth.onAuthStateChange(function () { setTimeout(boot, 0); });
+  }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
-  var tries = 0;
-  var timer = setInterval(function () {
-    tries++;
-    if (state.done || tries > 200) { clearInterval(timer); return; }
+  /* Was setInterval(boot, 1500) for up to 200 rounds (five minutes). boot() itself
+     returns at once when state.done, so a DOM change is enough to drive it. */
+  var bootRuns = 0;
+  function safeBoot() {
+    if (state.done) return;
+    if (bootRuns > 10) return;
+    bootRuns++;
     boot();
-  }, 1500);
+  }
+  if (window.engOnChange) window.engOnChange(safeBoot); else safeBoot();
 })();

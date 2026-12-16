@@ -10,10 +10,12 @@
   if (standalone) return;
   var tip = document.getElementById("pwa-tip"), msg = document.getElementById("pwa-msg");
   var btn = document.getElementById("pwa-install"), closeBtn = document.getElementById("pwa-close");
+  if (!tip || !msg || !btn || !closeBtn) return;
   var KEY = "englirise_pwa_hint_closed", deferred = null;
   function closed() { try { return localStorage.getItem(KEY) === "1"; } catch (e) { return false; } }
   function remember() { try { localStorage.setItem(KEY, "1"); } catch (e) {} }
-  closeBtn.addEventListener("click", function () { tip.classList.remove("show"); remember(); });
+  function hideTip() { tip.classList.remove("show"); }
+  closeBtn.addEventListener("click", function () { hideTip(); remember(); });
   window.addEventListener("beforeinstallprompt", function (e) {
     e.preventDefault();
     deferred = e;
@@ -24,15 +26,39 @@
   });
   btn.addEventListener("click", function () {
     if (!deferred) return;
-    deferred.prompt();
-    deferred.userChoice.then(function () { deferred = null; tip.classList.remove("show"); remember(); });
+    var promptEvent = deferred;
+    deferred = null;
+    try {
+      var choice = promptEvent.prompt();
+      if (choice && typeof choice.then === "function") {
+        choice.then(function () {
+          return promptEvent.userChoice;
+        }).then(function () {
+          hideTip();
+          remember();
+        }).catch(function () {
+          deferred = promptEvent;
+        });
+      } else {
+        Promise.resolve(promptEvent.userChoice).then(function () {
+          hideTip();
+          remember();
+        }).catch(function () {
+          deferred = promptEvent;
+        });
+      }
+    } catch (e) {
+      deferred = promptEvent;
+    }
   });
-  window.addEventListener("appinstalled", function () { tip.classList.remove("show"); remember(); });
+  window.addEventListener("appinstalled", function () { hideTip(); remember(); });
   var ua = navigator.userAgent || "";
   var isIOS = /iPhone|iPad|iPod/.test(ua) && !window.MSStream;
   var isSafari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
   if (isIOS && isSafari && !closed()) {
     msg.textContent = document.documentElement.lang === "en" ? "To install: tap Share, then Add to Home Screen" : "للتثبيت: دوس زرار المشاركة ثم «إضافة إلى الشاشة الرئيسية»";
-    setTimeout(function () { tip.classList.add("show"); }, 2500);
+    window.setTimeout(function () {
+      if (!closed()) tip.classList.add("show");
+    }, 2500);
   }
 })();

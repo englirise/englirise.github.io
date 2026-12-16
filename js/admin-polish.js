@@ -108,7 +108,6 @@
   if (onCourse) add("lpdf-script", "js/lesson-pdf.js");
   if (onCourse) add("la-card-script", "js/live-attendance-card.js");
   if (onHome) add("qt-teaser-script", "js/quiz-teaser.js");
-  if (onHome) add("ft-link-script", "js/for-teachers-link.js");
   if (onCourse) add("ab-book-script", "js/accounts-book.js");
   if (onCourse) add("cq-script", "js/correction-queue.js");
   if (onCourse) add("asb-script", "js/assistant-board.js");
@@ -122,7 +121,6 @@
   if (onCourse) add("wl2-script", "js/writing-link.js");
   if (onCourse) add("ws-script", "js/weekly-story.js");
   if (onCourse) add("rv2-script", "js/revision-link.js");
-  add("prl-script", "js/pricing-link.js");
   if (onCourse) add("stq-script", "js/short-task.js");
   if (onCourse) add("rvq-script", "js/review-queue.js");
   if (onCourse) add("dw-script", "js/daily-word.js");

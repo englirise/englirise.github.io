@@ -137,6 +137,25 @@
     ui.pickLesson = mk("select", ""); ui.pickLesson.id = "ls-pick-lesson";
     pick.appendChild(ui.pickLesson);
     pick.appendChild(mk("p", "exam-muted", "هتضيف ملفات وأسئلة على الدرس ده. تقدر تصدّر أسئلته كنص وتعدلها بره وتلزقها تاني."));
+    /* video link editor: show the lesson's current link and let the admin replace it */
+    var vidCard = mk("div", "ls-card");
+    vidCard.id = "ls-video-card";
+    vidCard.style.marginTop = "10px";
+    vidCard.appendChild(mk("b", "", "🎬 رابط فيديو الدرس"));
+    vidCard.appendChild(mk("p", "exam-muted", "الرابط اللي الطالب بيفتحه في الدرس ده. بدّله واحفظ، والتغيير يظهر للطالب على طول أول ما يفتح الدرس."));
+    ui.vid = mk("input", "");
+    ui.vid.id = "ls-video";
+    ui.vid.type = "url";
+    ui.vid.placeholder = "https://www.youtube.com/watch?v=XXXXXXXXXXX";
+    vidCard.appendChild(ui.vid);
+    ui.vidSave = mk("button", "exam-text-button", "حفظ الرابط");
+    ui.vidSave.type = "button";
+    ui.vidSave.id = "ls-video-save";
+    vidCard.appendChild(ui.vidSave);
+    ui.vidStatus = mk("p", "ls-summary", "");
+    ui.vidStatus.id = "ls-video-status";
+    vidCard.appendChild(ui.vidStatus);
+    pick.appendChild(vidCard);
     root.appendChild(pick);
 
     /* files */
@@ -315,6 +334,10 @@
       if (ui.pickLesson.value) loadExisting(ui.pickLesson.value);
       else clearExisting();
     });
+    ui.vidSave.addEventListener("click", function () { saveVideo(); });
+    ui.vid.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); saveVideo(); }
+    });
 
     ui.saveDraft.addEventListener("click", function () { save(false); });
     ui.savePublish.addEventListener("click", function () { save(true); });
@@ -443,6 +466,13 @@
     var d = db();
     if (!d) return;
     LS.lessonId = lessonId;
+    if (ui.vid) { ui.vid.value = ""; ui.vidSave.disabled = false; vidSay("جارٍ تحميل الرابط الحالي…"); }
+    d.rpc("lesson_video", { p_lesson: lessonId }).then(function (v) {
+      if (LS.lessonId !== lessonId || !ui.vid) return;
+      var cur = (!v.error && v.data) ? String(v.data) : "";
+      ui.vid.value = cur;
+      vidSay(cur ? "الرابط الحالي: " + cur : "الدرس ده مفيهوش رابط فيديو دلوقتي. الصق رابط يوتيوب واحفظ.", false, cur || null);
+    }).catch(function () {});
     ui.existingFiles.textContent = "";
     ui.existingFiles.appendChild(mk("p", "exam-muted", "جارٍ تحميل ملفات الدرس وأسئلته…"));
     d.from("lesson_files").select("id, title, url, position").eq("lesson_id", lessonId).order("position").then(function (r) {
@@ -737,6 +767,44 @@
 
   /* ---------------- saving ---------------- */
 
+  function vidSay(msg, isErr, href) {
+    if (!ui.vidStatus) return;
+    ui.vidStatus.textContent = "";
+    ui.vidStatus.className = "ls-summary" + (isErr ? " bad" : "");
+    ui.vidStatus.appendChild(document.createTextNode(msg));
+    if (href) {
+      var a = mk("a", "", " افتح الرابط");
+      a.href = href;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      ui.vidStatus.appendChild(a);
+    }
+  }
+
+  /* Replace one lesson's video link. Only writes lessons.youtube_url, the same
+     column the admin already writes when creating a lesson; RLS keeps it admin-only. */
+  function saveVideo() {
+    var d = db();
+    var id = ui.pickLesson.value;
+    if (!d) { vidSay("المنصة لسه بتفتح، جرّب تاني بعد لحظة.", true); return; }
+    if (!id) { vidSay("اختار الدرس الأول.", true); return; }
+    var yid = youtubeId(ui.vid.value);
+    if (!yid) { vidSay("الرابط ده مش رابط يوتيوب صحيح. الصق رابط زي https://www.youtube.com/watch?v=XXXXXXXXXXX أو https://youtu.be/XXXXXXXXXXX", true); return; }
+    var canon = "https://www.youtube.com/watch?v=" + yid;
+    ui.vidSave.disabled = true;
+    vidSay("جارٍ الحفظ…");
+    d.from("lessons").update({ youtube_url: canon }).eq("id", id).then(function (r) {
+      if (r.error) { ui.vidSave.disabled = false; vidSay("تعذر الحفظ: " + r.error.message, true); return null; }
+      return d.rpc("lesson_video", { p_lesson: id }).then(function (v) {
+        ui.vidSave.disabled = false;
+        var saved = (!v.error && v.data) ? String(v.data) : "";
+        if (!saved) { vidSay("اتحفظ، بس السيرفر مارجّعش الرابط للتأكيد. اعمل تحديث للصفحة وشوف.", true); return; }
+        ui.vid.value = saved;
+        vidSay("اتحفظ ✓ الرابط اللي الطالب هيشوفه دلوقتي: " + saved, false, saved);
+      });
+    }).catch(function () { ui.vidSave.disabled = false; vidSay("تعذر الحفظ، جرّب تاني.", true); });
+  }
+
   function busy(on) {
     LS.busy = on;
     ui.saveDraft.disabled = on;
@@ -891,5 +959,19 @@
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
-  window.setInterval(init, 800);
+  /* Was window.setInterval(init, 800): a timer that ran for ever, on every page,
+     just to notice that the admin panel had appeared. Watch the DOM instead, with
+     a debounce, and build on the change that actually makes it possible. */
+  (function () {
+    var t = null;
+    function later() {
+      if (t) clearTimeout(t);
+      t = setTimeout(function () { t = null; init(); }, 300);
+    }
+    if (window.MutationObserver) {
+      new MutationObserver(later).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden", "class", "style"] });
+    }
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) later(); });
+    window.addEventListener("load", later);
+  })();
 })();

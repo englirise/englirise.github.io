@@ -27,7 +27,34 @@ function start(){
   box=h("div");box.id="extras6-box";box.setAttribute("data-mode",mode);ap.appendChild(box);adminUI(box);
  });
 }
-setInterval(start,1000);
+/* كان بيشتغل كل ٢.٥ ثانية للأبد: كل تِك بيسأل الجلسة ويعيد بناء الكروت لو
+   اختفت، فمع أي إعادة رسم للصفحة بيدخل في حلقة بناء/قراءة. بقى بيحترم إن التاب
+   مخفي، وبيفصل بعد أول ٤٠ تِك، والفاصل ٨ ثواني. */
+/* Was setInterval(start, 8000): forty rounds of "has the dashboard appeared yet",
+   i.e. eight minutes of polling on every visit. The dashboard appearing is a DOM
+   change, so watch for it, and re-check once when the tab comes back or after a
+   sign-in. start() returns early while the dashboard is not there. */
+(function () {
+  var t = null, done = false;
+  function later() {
+    if (done) return;
+    if (t) clearTimeout(t);
+    t = setTimeout(function () {
+      t = null;
+      start();
+      var d = document.getElementById("student-dashboard");
+      if (d && !d.hidden) done = true;
+    }, 300);
+  }
+  if (window.MutationObserver) {
+    new MutationObserver(later).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
+  }
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) { done = false; later(); } });
+  window.addEventListener("load", later);
+  if (window.__sb && window.__sb.auth && window.__sb.auth.onAuthStateChange) {
+    window.__sb.auth.onAuthStateChange(function () { done = false; later(); });
+  }
+})();
 function adminUI(box){
  var names={};db.from("profiles").select("id,full_name").limit(2000).then(function(r){(r.data||[]).forEach(function(p){names[p.id]=p.full_name||"";});});
  // 2) past papers entry

@@ -1,18 +1,19 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><link rel="icon" href="icon-192.png" type="image/png"><title>تقدم الطالب | Englirise</title>
 <style>
-body{margin:0;font-family:system-ui,sans-serif;background:#050C14;color:#E8EEF5;display:flex;justify-content:center;padding:20px}
-.c{max-width:520px;width:100%}
-.k{background:#0C1826;border-radius:16px;padding:18px 20px;margin-bottom:14px}
-h1{font-size:1.3rem;margin:0 0 4px}h2{font-size:1rem;margin:0 0 10px;color:#22D3EE}
-.sub{color:#8FA3B8;font-size:.9rem}
-.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.s{background:#0A1420;border-radius:12px;padding:12px;text-align:center}.s b{display:block;font-size:1.5rem;color:#22D3EE}.s span{color:#8FA3B8;font-size:.8rem}
-.r{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #1d2d40;font-size:.92rem}.r:last-child{border:0}.r i{color:#8FA3B8;font-style:normal;font-size:.8rem}
-.bar{height:8px;background:#1d2d40;border-radius:6px;overflow:hidden;margin-top:6px}.bar div{height:100%;background:#22D3EE}.bar.w div{background:#F5B72E}
-.u{padding:8px 0}.u .t{display:flex;justify-content:space-between;font-size:.92rem}
-.att-row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #1d2d40;font-size:.92rem}.att-status{font-weight:700}.att-status.present{color:#4ade80}.att-status.absent{color:#f87171}.att-status.excused{color:#F5B72E}
-.note{color:#8FA3B8;font-size:.82rem;text-align:center}
+:root{color-scheme:dark;--bg:#07111e;--panel:#101f30;--panel2:#0b1928;--line:#24394f;--ink:#edf5fc;--muted:#9bb0c4;--cyan:#46d7e8;--gold:#f3bd55;--green:#55d69a;--red:#ff8585}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:radial-gradient(ellipse at 50% -15%,#173c55 0,transparent 55%),var(--bg);color:var(--ink);padding:clamp(14px,3vw,30px)}
+.c{max-width:760px;width:100%;margin:0 auto}.k{background:linear-gradient(145deg,rgba(18,39,58,.98),rgba(12,26,41,.98));border:1px solid var(--line);border-radius:20px;padding:clamp(16px,3vw,24px);margin-bottom:14px;box-shadow:0 12px 34px rgba(0,0,0,.14)}
+.c>.k:first-child{position:relative;overflow:hidden;border-color:#2d5970}.c>.k:first-child:after{content:"";position:absolute;width:180px;height:180px;border-radius:50%;background:rgba(70,215,232,.07);inset-inline-end:-55px;top:-95px}
+h1{font-size:clamp(1.25rem,4vw,1.8rem);margin:0 0 7px;font-weight:800;position:relative;z-index:1}h2{font-size:1rem;margin:0 0 15px;color:var(--cyan);font-weight:800;display:flex;align-items:center;gap:9px}h2:before{content:"";width:4px;height:19px;border-radius:5px;background:var(--gold)}
+.sub{color:var(--muted);font-size:.9rem;line-height:1.7}.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.s{background:var(--panel2);border:1px solid var(--line);border-radius:15px;padding:15px 12px;text-align:center;min-width:0}
+.s b{display:block;font-size:clamp(1.25rem,4vw,1.75rem);color:var(--cyan);font-weight:850;direction:ltr;unicode-bidi:isolate;overflow-wrap:anywhere}.s span{display:block;color:var(--muted);font-size:.8rem;margin-top:4px}
+.r{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:.92rem}.r:last-child{border:0}.r i{color:var(--muted);font-style:normal;font-size:.8rem;display:block;margin-top:3px}.r>b{white-space:nowrap;text-align:left;color:var(--ink);font-size:.9rem}
+.bar{height:9px;background:#263d52;border-radius:9px;overflow:hidden;margin-top:9px}.bar div{height:100%;background:linear-gradient(90deg,var(--cyan),#6ee7c3);border-radius:9px;transition:width .3s}.bar.w div{background:linear-gradient(90deg,var(--gold),#f28b55)}
+.u{padding:12px 0;border-bottom:1px solid var(--line)}.u:last-child{border:0}.u .t{display:flex;justify-content:space-between;gap:10px;font-size:.9rem}.u .t span:last-child{color:var(--muted);white-space:nowrap}
+.att-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);font-size:.92rem}.att-row:last-child{border:0}.att-status{font-weight:800;font-size:.8rem;padding:5px 10px;border-radius:30px;background:rgba(255,255,255,.06);white-space:nowrap}.att-status.present{color:var(--green);background:rgba(85,214,154,.1)}.att-status.absent{color:var(--red);background:rgba(255,133,133,.1)}.att-status.excused{color:var(--gold);background:rgba(243,189,85,.1)}
+.note{color:var(--muted);font-size:.78rem;text-align:center;line-height:1.7;margin:20px auto 0;max-width:560px}
+@media(min-width:600px){.g{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:360px){.r{align-items:flex-start}.r>b{font-size:.82rem}.s{padding:12px 8px}}
 </style></head>
 <body><main class="c"><div class="k"><h1 id="t">جاري التحميل...</h1><div class="sub" id="sub"></div></div><div id="o"></div><p class="note">صفحة للقراءة فقط. الرابط خاص بهذا الطالب، ومتشاركوش مع حد.</p></main>
 <script>
@@ -23,8 +24,10 @@ function el(tag,cls,txt,par){var e=document.createElement(tag);if(cls)e.classNam
 function card(title){var k=el("div","k",null,O);el("h2",null,title,k);return k;}
 if(!q){T.textContent="الرابط غير صحيح";return;}
 var U="https://muylazfwejossqxfxgis.supabase.co/rest/v1/rpc/",K="sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp";
+/* حد زمني لأي نداء: السيرفر لو ماردّش، الصفحة تقول حاجة بدل ما تفضل "جاري التحميل" للأبد. */
+function tf(url,opts,ms){return Promise.race([fetch(url,opts),new Promise(function(_,rej){setTimeout(function(){rej(new Error("timeout"));},ms||12000)})]);}
 try{
- var r=await fetch(U+"parent_detail",{method:"POST",headers:{"Content-Type":"application/json",apikey:K},body:JSON.stringify({p_token:q})});
+ var r=await tf(U+"parent_detail",{method:"POST",headers:{"Content-Type":"application/json",apikey:K},body:JSON.stringify({p_token:q})});
  var a=r.ok?await r.json():null;
  if(!a||!a.length){T.textContent="الرابط غير صالح أو تم إلغاؤه";return;}
 var d=a[0];
@@ -40,7 +43,7 @@ st(d.streak_days,"أيام مذاكرة متتالية");
 // تقرير الأسبوع: آخر ٧ أيام، عشان ولي الأمر يشوف الطفل عمل إيه الفترة اللي فاتت.
 var kw=card("الأسبوع اللي فات");
 try{
-  var wres=await fetch(U+"parent_week",{method:"POST",headers:{"Content-Type":"application/json",apikey:K},body:JSON.stringify({p_token:q})});
+  var wres=await tf(U+"parent_week",{method:"POST",headers:{"Content-Type":"application/json",apikey:K},body:JSON.stringify({p_token:q})});
   var wd=wres.ok?await wres.json():null;
   if(!wd||wd.from===undefined){el("div","sub","تعذر تحميل تقرير الأسبوع.",kw);}
   else{
@@ -67,7 +70,7 @@ d.units.forEach(function(u){var w=el("div","u",null,k3);var t=el("div","t",null,
  }
  var k4=card("الحضور في الحصص");
  try{
-   var ar=await fetch(U+"parent_attendance",{method:"POST",headers:{"Content-Type":"application/json",apikey:K},body:JSON.stringify({p_token:q})});
+   var ar=await tf(U+"parent_attendance",{method:"POST",headers:{"Content-Type":"application/json",apikey:K},body:JSON.stringify({p_token:q})});
    var ad=ar.ok?await ar.json():null;
    if(!ad||ad.sessions===undefined)el("div","sub","تعذر تحميل الحضور حاليًا.",k4);
    else{
@@ -78,6 +81,6 @@ d.units.forEach(function(u){var w=el("div","u",null,k3);var t=el("div","t",null,
      else ad.sessions.forEach(function(x){var row=el("div","att-row",null,k4);var info=el("div",null,null,row);el("div",null,x.title||"حصة",info);el("i","sub",new Date(x.starts_at).toLocaleDateString("ar-EG"),info);var labels={present:"حاضر",absent:"غائب",excused:"بعذر"};el("span","att-status "+x.status,labels[x.status]||"-",row);});
    }
  }catch(e){el("div","sub","تعذر تحميل الحضور حاليًا.",k4);}
- }catch(e){T.textContent="حدث خطأ";}
+ }catch(e){T.textContent="تعذر تحميل الصفحة دلوقتي";S.textContent="الرابط صحيح، بس السيرفر مش بيرد. جرّب تحديث الصفحة بعد شوية.";}
 })();
 </script></body></html>

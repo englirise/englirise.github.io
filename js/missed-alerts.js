@@ -8,6 +8,8 @@
   window.__maLoaded = 1;
 
   var CARD_ID = "ma-card";
+  var loadVersion = 0;
+  var activeUid = null;
   var GRADES = { grade10: "أولى ثانوي", grade11: "تانية ثانوي", grade12: "تالتة ثانوي", skills: "مهارات اللغة" };
 
   function el(tag, cls, text) {
@@ -71,6 +73,11 @@
       }
       return;
     }
+    var version = ++loadVersion;
+    var authRes = await client.auth.getSession();
+    var uid = authRes && authRes.data && authRes.data.session && authRes.data.session.user && authRes.data.session.user.id;
+    if (!uid || version !== loadVersion || !document.body.contains(card)) { card.textContent = ""; return; }
+    activeUid = uid;
     card.textContent = "";
     card.appendChild(el("p", "", "بنجهّز التنبيه…"));
     var nowIso = new Date().toISOString();
@@ -81,6 +88,9 @@
       .lt("closes_at", nowIso)
       .order("closes_at", { ascending: false })
       .limit(60);
+    var afterExams = await client.auth.getSession();
+    var afterExamsUid = afterExams && afterExams.data && afterExams.data.session && afterExams.data.session.user && afterExams.data.session.user.id;
+    if (version !== loadVersion || afterExamsUid !== uid || !document.body.contains(card)) return;
     if (examsRes.error) {
       card.textContent = "";
       card.appendChild(el("p", "", "تعذر تحميل الامتحانات: " + examsRes.error.message));
@@ -95,9 +105,12 @@
       client.from("exam_results").select("exam_id, user_id").in("exam_id", exams.map(function (e) { return e.id; }))
     ]);
     var profRes = results[0], admRes = results[1], resRes = results[2];
-    if (profRes.error || resRes.error) {
+    var afterDetails = await client.auth.getSession();
+    var afterDetailsUid = afterDetails && afterDetails.data && afterDetails.data.session && afterDetails.data.session.user && afterDetails.data.session.user.id;
+    if (version !== loadVersion || afterDetailsUid !== uid || !document.body.contains(card)) return;
+    if (profRes.error || admRes.error || resRes.error) {
       card.textContent = "";
-      card.appendChild(el("p", "", "تعذر تحميل بيانات الطلاب: " + ((profRes.error || resRes.error).message)));
+      card.appendChild(el("p", "", "تعذر تحميل بيانات الطلاب: " + ((profRes.error || admRes.error || resRes.error).message)));
       return;
     }
     var adminIds = {};
@@ -128,15 +141,35 @@
   }
 
   function start() {
-    var tries = 0;
-    var iv = setInterval(function () {
-      tries++;
-      if (hook()) clearInterval(iv);
-      if (tries > 240) clearInterval(iv);
-    }, 500);
-    hook();
+    /* Was a 500ms timer for up to 240 rounds. hook() returns true when it is
+       done, so stop the watcher then; otherwise it runs on DOM changes only. */
+    var stop = null;
+    var runHook = function () { if (hook() && stop) { stop(); stop = null; } };
+    if (window.engOnChange) stop = window.engOnChange(runHook, { debounce: 200 }); else runHook();
+  }
+
+  function watchAuth() {
+    var client = sb();
+    if (!client || !client.auth || !client.auth.onAuthStateChange) return false;
+    client.auth.onAuthStateChange(function (_event, session) {
+      var nextUid = session && session.user ? session.user.id : null;
+      if (nextUid === activeUid) return;
+      activeUid = nextUid;
+      loadVersion++;
+      var card = document.getElementById(CARD_ID);
+      if (card) {
+        card.textContent = "";
+        if (nextUid) load(card);
+      }
+    });
+    return true;
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
   else start();
+  var authTries = 0;
+  var authTimer = setInterval(function () {
+    authTries++;
+    if (watchAuth() || authTries >= 40) clearInterval(authTimer);
+  }, 500);
 })();

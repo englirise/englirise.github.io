@@ -53,3 +53,82 @@ h1{margin:0 0 10px;color:var(--ink);font-size:clamp(30px,6vw,48px);line-height:1
 @media(max-width:760px){.grade-grid{grid-template-columns:1fr;gap:13px}.grade-head{min-height:82px;padding:15px 18px}.grade-head strong{font-size:54px}.grade-body{padding:15px 18px}.unit-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 12px}.feature-list{grid-template-columns:1fr 1fr}}
 @media(max-width:480px){main{width:min(100% - 24px,980px);padding-top:14px}.public-top{margin-bottom:26px}.brand{font-size:16px}.page-hero{text-align:start}.page-hero h1{font-size:31px}.page-hero>p{margin-inline:0}.page-note{font-size:13px}.grade-grid{margin:18px 0 26px}.grade-head{min-height:72px}.grade-head strong{font-size:48px}.grade-body h2{font-size:18px}.card-actions .btn,.page-actions .btn{flex:1 1 100%;width:100%}.unit-list{font-size:12px}.faq-list summary{padding:14px 44px 14px 14px;font-size:15px}.faq-list summary::before{inset-inline-start:12px}.section-card{border-radius:18px}.contact-card{align-items:stretch}.social-actions .btn{flex:1 1 calc(50% - 8px)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+
+/* ---- Wide screens: the content column uses the monitor width. Phones and tablets unchanged. ---- */
+@media (min-width:1000px){
+  main{width:min(100% - 48px,1400px)}
+  .feature-list{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+
+/* Englirise course catalogue visual system */
+.page-hero{
+  position:relative;
+  isolation:isolate;
+  max-width:900px;
+  padding:clamp(24px,5vw,48px) clamp(16px,4vw,34px);
+  border:1px solid rgba(10,147,166,.18);
+  border-radius:28px;
+  background:
+    radial-gradient(ellipse at 8% 0,rgba(18,200,220,.16),transparent 48%),
+    linear-gradient(145deg,#fff,rgba(238,249,252,.94));
+  box-shadow:0 18px 48px rgba(10,60,90,.10);
+}
+.page-hero:after{
+  content:"";
+  position:absolute;z-index:-1;
+  width:150px;height:150px;
+  inset-inline-end:-35px;bottom:-45px;
+  border:1px solid rgba(10,147,166,.18);
+  border-radius:50%;
+  box-shadow:0 0 0 18px rgba(10,147,166,.035),0 0 0 38px rgba(10,147,166,.025);
+}
+.page-hero h1{max-width:760px;margin-inline:auto}
+.page-hero>p{line-height:2}
+.page-note{backdrop-filter:blur(12px);border-color:rgba(10,147,166,.25)}
+.grade-grid{align-items:stretch;gap:20px}
+.grade-card{
+  border-color:rgba(10,147,166,.20);
+  box-shadow:0 14px 34px rgba(10,60,90,.09);
+}
+.grade-head{
+  position:relative;
+  min-height:116px;
+  background:linear-gradient(120deg,#071c2c,#07536b 58%,#0a93a6);
+}
+.grade-head:after{
+  content:"";
+  position:absolute;inset:auto -28px -58px auto;
+  width:150px;height:150px;border:1px solid rgba(255,255,255,.16);
+  border-radius:50%;box-shadow:0 0 0 15px rgba(255,255,255,.035);
+}
+.grade-head strong{font-size:72px;opacity:.92}
+.grade-body h2{line-height:1.6}
+.unit-list{gap:8px}
+.unit-list li{
+  min-width:0;padding:7px 9px;
+  border:1px solid rgba(10,147,166,.10);
+  border-radius:10px;background:rgba(10,147,166,.035);
+  overflow-wrap:anywhere;
+}
+.unit-list li:before{content:"✓";font-size:.9rem}
+.card-actions{gap:9px}
+.card-actions .btn{flex:1 1 145px;border-radius:13px}
+.section-card{
+  border-color:rgba(10,147,166,.18);
+  background:linear-gradient(145deg,rgba(18,200,220,.045),transparent 55%),var(--panel);
+}
+.feature-list li{padding:12px;border:1px solid rgba(10,147,166,.12);border-radius:12px;background:var(--panel-2)}
+@media(max-width:760px){
+  .page-hero{border-radius:22px;padding:24px 18px}
+  .grade-grid{gap:14px}
+  .grade-head{min-height:86px}
+  .grade-body{padding:17px}
+}
+@media(max-width:480px){
+  .page-hero h1{font-size:29px}
+  .grade-card{border-radius:19px}
+  .grade-head strong{font-size:50px}
+  .unit-list li{font-size:12px;padding:7px}
+  .feature-list{grid-template-columns:1fr}
+}
