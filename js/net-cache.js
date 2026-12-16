@@ -240,7 +240,7 @@
      queue, and a read that never answers is abandoned and retried once instead
      of leaving a card spinning forever. */
   var MAX_CONCURRENT = 12;
-  var READ_TIMEOUT = 5000;
+  var READ_TIMEOUT = 15000;
   var active = 0;
   var waiting = [];
 
@@ -351,7 +351,9 @@
           noteOk();
           return r;
         }, function (err) {
-          noteFail();
+          /* مهلة معناها السيرفر بطيء مش واقف؛ فتح القاطع عليها كان بيحوّل
+             شبكة بطيئة لصفحة فاضية. الفشل الحقيقي (5xx/شبكة) بس هو اللي بيتحسب. */
+          if (!(err && err.message === "supabase_read_timeout")) noteFail();
           /* A timeout means the box is loaded. Retrying it adds load and makes
              the wait longer, so a timeout is never retried. */
           var max = (err && err.message === "supabase_read_timeout") ? 1 : MAX_ATTEMPTS;
@@ -462,7 +464,7 @@
      (٦٠ مللي) ونبعتها مرة واحدة، وكل مستدعي بياخد رده. أي حاجة مش بسيطة
      (embeds، in.(...)، count=exact، single) بتروح بطريقها العادي، ولو الدالة
      رجّعت أي خطأ كل الطلبات بترجع للطريق العادي ومش بنحاول تاني. */
-  var BUNDLE_GAP = 150, BUNDLE_MAX = 20, BUNDLE_TIMEOUT = 8000;
+  var BUNDLE_GAP = 120, BUNDLE_MAX = 10, BUNDLE_TIMEOUT = 12000, BUNDLE_ITEM_TIMEOUT = 6000;
   /* الدفعة الواحدة لازم تكون كلها بنفس الجلسة: لو أول طلب فيها كان بلا توكن،
      الفانكشن كانت بتتنفّذ كـ anon وترجع [] لكل الجداول المحمية، والرد الفاضي
      ده كان بيتخزن تحت مفتاح الطالب المسجّل. عشان كده كل جلسة ليها طابور لوحدها. */
@@ -515,11 +517,26 @@
     } catch (e) {}
     return "";
   }
-  function bundleRequest(item, url, init) {
+  /* كل عنصر في الدفعة ليه مهلة خاصة: لو الدفعة اتأخرت، العنصر بيرجع للطريق
+     العادي من غير ما يستنى باقي الدفعة، وبيمر على بوابة الاتصالات عشان
+     مايبعتش عشرين طلب مرة واحدة على شبكة بطيئة. */
+  function bundleRequest(item, url, init, key) {
     return new Promise(function (resolve) {
+      var done = false;
+      var timer = setTimeout(function () {
+        if (done) return;
+        done = true;
+        resolve(queuedRead(function () { return origFetch(url, init); }, key));
+      }, BUNDLE_ITEM_TIMEOUT);
+      function settle(p) {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        resolve(p);
+      }
       var slot = bundleAuth(init);
       var q = bundleQ[slot] || (bundleQ[slot] = []);
-      q.push({ item: item, url: url, init: init, resolve: resolve });
+      q.push({ item: item, url: url, init: init, settle: settle });
       if (q.length >= BUNDLE_MAX) return flushBundle();
       if (!bundleTimer) bundleTimer = setTimeout(flushBundle, BUNDLE_GAP);
     });
@@ -551,15 +568,18 @@
       .then(function (data) {
         batch.forEach(function (b, i) {
           var rows = data && data[String(i)];
-          if (!Array.isArray(rows)) { b.resolve(origFetch(b.url, b.init)); return; }
-          b.resolve(new Response(JSON.stringify(rows), { status: 200, statusText: "OK",
+          if (!Array.isArray(rows)) {
+            b.settle(queuedRead(function () { return origFetch(b.url, b.init); }, null));
+            return;
+          }
+          b.settle(new Response(JSON.stringify(rows), { status: 200, statusText: "OK",
             headers: new Headers({ "Content-Type": "application/json" }) }));
         });
       })
       .catch(function () {
         clearTimeout(bail);
         bundleBroken = true;
-        batch.forEach(function (b) { b.resolve(origFetch(b.url, b.init)); });
+        batch.forEach(function (b) { b.settle(queuedRead(function () { return origFetch(b.url, b.init); }, null)); });
       });
   }
 
@@ -756,7 +776,7 @@
       /* الدفعة مش بتعدّي على بوابة الـ12 اتصال: لو عدّت، كل عنصر فيها بيحجز
          مكان وهو مستني الفلاش، فالبوابة تقفل وباقي الصفحة تستنى 10 ثواني.
          الدفعة نفسها طلب واحد، فمش محتاجة البوابة أصلاً. */
-      if (batchItem) return bundleRequest(batchItem, fetchUrl, init);
+      if (batchItem) return bundleRequest(batchItem, fetchUrl, init, key);
       return queuedRead(function () { return origFetch(fetchUrl, init); }, key);
     }).then(snapshot).then(function (snap) {
       /* رد فاشل (400 عمود مش موجود، 401، 500) ميتخزنش في المجموعة: كان بيخدم
