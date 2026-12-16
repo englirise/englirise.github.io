@@ -53,6 +53,88 @@
     document.head.appendChild(s);
   }
 
+  function esc(t) {
+    return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    });
+  }
+
+  /* شهادة إتقان التثبيت: A4 أفقي، بهوية المنصة (كحلي + سيان + لوجو EK)،
+     وبتتطبع على ورق أبيض عشان تطلع كويس من أي طابعة. الرقم نفسه رقم الشهادات
+     الموجود (EG-YY-XXXXXX) وبيتحقق من verify.html. */
+  function certificateHTML(info) {
+    var name = esc(info.student_name || "طالب Englirise");
+    var title = esc(info.course_title || "الكورس");
+    var serial = esc(info.serial || "");
+    var pct = Math.max(0, Math.min(100, Number(info.pct || 0)));
+    var closed = Number(info.closed || 0);
+    var answered = Number(info.answered || 0);
+    var date = new Date(info.issued_at || Date.now()).toLocaleDateString("ar-EG-u-nu-latn", { year: "numeric", month: "long", day: "numeric" });
+    var verify = "https://englirise.github.io/verify.html?serial=" + encodeURIComponent(info.serial || "");
+    var logo = "https://englirise.github.io/icon-192.png";
+    return "<!doctype html><html lang=\"ar\" dir=\"rtl\"><head><meta charset=\"utf-8\">" +
+      "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">" +
+      "<title>شهادة إتقان التثبيت - " + title + "</title><style>" +
+      "@page{size:A4 landscape;margin:0}" +
+      "*{box-sizing:border-box}" +
+      "body{margin:0;background:#eef3f7;font-family:Tahoma,Arial,sans-serif;color:#0C1826}" +
+      ".cert{position:relative;width:29.7cm;height:21cm;background:#fff;overflow:hidden;display:flex;flex-direction:column}" +
+      ".band{background:#0C1826;color:#fff;padding:1.1cm 1.6cm;display:flex;align-items:center;justify-content:space-between;gap:1cm}" +
+      ".brand{display:flex;align-items:center;gap:.5cm}" +
+      ".brand img{width:1.5cm;height:1.5cm;border-radius:.32cm;background:#0C1826}" +
+      ".brand .wm{font-size:1.5rem;font-weight:800;letter-spacing:.5px}.brand .wm i{font-style:normal;color:#22D3EE}" +
+      ".band .kind{text-align:left}.band .kind b{display:block;font-size:1.35rem;font-weight:800}" +
+      ".band .kind span{display:block;font-size:.8rem;color:#8FD8E8;letter-spacing:2px;margin-top:.12cm}" +
+      ".cyan{height:.16cm;background:linear-gradient(90deg,#22D3EE,#0A93A6 60%,#F2B84B)}" +
+      ".body{flex:1;padding:1.2cm 2cm .4cm;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center}" +
+      ".lead{font-size:1.05rem;color:#4A6178;margin:0}" +
+      ".name{font-size:2.6rem;font-weight:800;color:#0C1826;margin:.35cm 0 .1cm}" +
+      ".rule{width:9cm;height:2px;background:#22D3EE;margin:.25cm 0 .55cm}" +
+      ".what{font-size:1.15rem;line-height:2;color:#22384d;margin:0;max-width:22cm}" +
+      ".what b{color:#0A93A6}" +
+      ".stats{display:flex;gap:.6cm;margin-top:.7cm}" +
+      ".stat{border:1.5px solid #DCE7EF;border-radius:.4cm;padding:.35cm .9cm;min-width:4.6cm}" +
+      ".stat b{display:block;font-size:1.6rem;font-weight:800;color:#0A93A6}" +
+      ".stat span{display:block;font-size:.8rem;color:#6B8299;margin-top:.06cm}" +
+      ".stat.pct b{color:#0C1826}" +
+      ".foot{margin-top:auto;padding:.5cm 1.6cm .7cm;display:flex;align-items:flex-end;justify-content:space-between;gap:1cm;font-size:.8rem;color:#5A7288}" +
+      ".foot .sign{text-align:center}.foot .sign .ln{width:5.5cm;border-top:1px solid #C7D5E0;margin-bottom:.15cm}" +
+      ".foot .sign b{display:block;color:#0C1826;font-size:.95rem}" +
+      ".foot .meta{text-align:left;direction:ltr;font-size:.72rem;color:#7A8FA3}" +
+      ".foot .sn{font-family:ui-monospace,Menlo,monospace;letter-spacing:1px;color:#0C1826;font-size:.85rem}" +
+      ".seal{position:absolute;left:50%;transform:translateX(-50%);bottom:1.1cm;width:2.6cm;height:2.6cm;border-radius:50%;border:2px solid #22D3EE;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#0A93A6;font-weight:800;font-size:.72rem;line-height:1.35;background:rgba(34,211,238,.06)}" +
+      ".seal b{font-size:1.1rem;color:#0C1826}" +
+      "@media print{body{background:#fff}}" +
+      "@media(max-width:820px){.cert{width:100%;height:auto}.band{flex-direction:column;align-items:flex-start}.stats{flex-wrap:wrap;justify-content:center}.foot{flex-direction:column;align-items:center;gap:.4cm}.seal{position:static;margin:.3cm auto 0}}" +
+      "</style></head><body><div class=\"cert\">" +
+      "<div class=\"band\"><div class=\"brand\"><img src=\"" + logo + "\" alt=\"Englirise\"><div class=\"wm\">Engli<i>rise</i></div></div>" +
+      "<div class=\"kind\"><b>شهادة إتقان التثبيت</b><span>CONSOLIDATION MASTERY</span></div></div>" +
+      "<div class=\"cyan\"></div>" +
+      "<div class=\"body\">" +
+      "<p class=\"lead\">تشهد منصة Englirise بأن الطالب</p>" +
+      "<p class=\"name\">" + name + "</p><div class=\"rule\"></div>" +
+      "<p class=\"what\">أتمّ كورس <b>التثبيت</b> في <b>" + title + "</b><br>" +
+      "وقفل <b>" + closed + "</b> من <b>" + answered + "</b> غلطة من غلطاته هو، بمراجعة متباعدة على 4 أسابيع.</p>" +
+      "<div class=\"stats\">" +
+      "<div class=\"stat pct\"><b>" + pct + "%</b><span>نسبة الإتقان</span></div>" +
+      "<div class=\"stat\"><b>" + closed + " / " + answered + "</b><span>غلطات اتقفلت</span></div>" +
+      "<div class=\"stat\"><b>" + date + "</b><span>تاريخ الإصدار</span></div>" +
+      "</div></div>" +
+      "<div class=\"foot\"><div class=\"meta\"><div>رقم الشهادة <span class=\"sn\">" + serial + "</span></div>" +
+      "<div>للتحقق: " + verify + "</div></div>" +
+      "<div class=\"sign\"><div class=\"ln\"></div><b>أ/ كريم فراج</b><span>Englirise</span></div></div>" +
+      "<div class=\"seal\"><b>EK</b>إتقان<br>التثبيت</div>" +
+      "</div></body></html>";
+  }
+
+  function openCertificate(info) {
+    var w = window.open("", "_blank");
+    if (!w) return;
+    w.document.write(certificateHTML(info));
+    w.document.close();
+    try { w.focus(); } catch (e) {}
+  }
+
   /* ---------- كارت جوه صفحة الكورس ---------- */
   function card(courseId, opts) {
     css();
@@ -262,7 +344,31 @@
         " · أسابيع مكتملة: " + (d.weeks_done || 0) + " من " + (d.weeks_needed || 4) +
         " · لسه محتاجة مراجعة: " + (d.still_open || 0)));
       if (d.mastery) {
-        card.appendChild(el("p", "cs-note", "🎓 وصلت لإتقان التثبيت: قفلت 80% أو أكتر من غلطاتك وخلّصت كل أسبوع فيه أسئلة. شهادة الإتقان بتتصدر من زر الشهادة في صفحة الكورس."));
+        card.appendChild(el("p", "cs-note", "🎓 وصلت لإتقان التثبيت: قفلت 80% أو أكتر من غلطاتك وخلّصت كل أسبوع فيه أسئلة."));
+        var certActions = el("div", "cs-actions");
+        var certBtn = el("button", "cs-btn primary", "استلم شهادة الإتقان");
+        certBtn.type = "button";
+        certBtn.addEventListener("click", function () {
+          certBtn.disabled = true;
+          certBtn.textContent = "بنصدر الشهادة…";
+          rpc("consolidation_issue_certificate", { p_course_id: courseId }).then(function (out) {
+            certBtn.disabled = false;
+            certBtn.textContent = "استلم شهادة الإتقان";
+            if (!out || out.error || !out.data || !out.data.ok) {
+              if (!card.querySelector(".cs-cert-err")) {
+                card.appendChild(el("p", "cs-note cs-cert-err", "مش قادرين نصدر الشهادة دلوقتي، جرّب تاني بعد شوية."));
+              }
+              return;
+            }
+            certBtn.textContent = "شهادتك " + out.data.serial + " 🎓";
+            openCertificate(out.data);
+          }, function () {
+            certBtn.disabled = false;
+            certBtn.textContent = "استلم شهادة الإتقان";
+          });
+        });
+        certActions.appendChild(certBtn);
+        card.appendChild(certActions);
       } else {
         card.appendChild(el("p", "cs-note", "شهادة الإتقان بتفتح لما تقفل 80% أو أكتر وتخلّص كل أسبوع فيه أسئلة."));
       }
@@ -283,5 +389,5 @@
     });
   }
 
-  window.EngConsolidation = { card: card, openWeek: openWeek, showResult: showResult };
+  window.EngConsolidation = { card: card, openWeek: openWeek, showResult: showResult, certificateHTML: certificateHTML, openCertificate: openCertificate };
 })();
