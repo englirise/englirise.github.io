@@ -19,6 +19,7 @@
   /* عربي سليم: 1 مفرد، 2 مثنى، 3-10 جمع، 11-99 مفرد منصوب */
   function arNoun(n, one, two, few, many) {
     n = Math.abs(Number(n) || 0);
+    if (n === 0) return few;
     if (n === 1) return one;
     if (n === 2) return two;
     if (n >= 3 && n <= 10) return few;
@@ -68,11 +69,26 @@
       ":root[data-theme=light] .ex-uh b,:root[data-theme=light] .ex-list .n{color:#0A93A6}",
       ":root[data-theme=light] .ex-cta{color:#0B5A69}",
       ":root[data-theme=light] .ex-card.sel .ex-cta{color:#04141C}",
+      ".ex-empty{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 18px}",
+      ".ex-empty-h{margin:0 0 6px;font-weight:700;font-size:1.02rem}",
+      ".ex-empty-p{margin:0 0 12px;color:var(--muted);font-size:.9rem;line-height:1.7}",
+      ".ex-empty .ex-cta{margin-top:0}",
       "@media(max-width:760px){.ex-cards{grid-template-columns:1fr}.ex-stats{grid-template-columns:repeat(2,1fr)}}"
     ].join("\n");
     document.head.appendChild(s);
   }
 
+  /* الزرار: الزائر بيروح يسجّل دخول، والطالب المسجّل بيروح يشترك على واتساب
+     بنفس الرسالة اللي بيبعتها من تاب الشهور — من غير ما يسيب حسابه. */
+  function ctaLabel(opts, monthNo) {
+    return (opts.signedIn ? "اشترك في " : "سجّل دخولك واشترك في ") + MONTH_NAMES[monthNo - 1];
+  }
+  function ctaHref(opts, monthNo, units) {
+    if (!opts.signedIn || !opts.joinHref) return opts.loginHref + "&month=" + monthNo;
+    var msg = "أهلاً، عايز أشترك في " + (opts.gradeName || "") + " — الشهر " + monthNo +
+      (units ? " (الوحدتين " + units[0] + " و" + units[1] + ")" : "");
+    return opts.joinHref + encodeURIComponent(msg);
+  }
   /* بطاقة شهر: الوحدتين، أسماء الدروس، وزرار الاشتراك. */
   function monthCard(monthNo, opts, selected, pick) {
     var units = opts.pairs[monthNo - 1].units;
@@ -135,10 +151,8 @@
       body.appendChild(ul);
     });
 
-    var cta = el("a", "ex-cta", selected
-      ? "سجّل دخولك واشترك في " + MONTH_NAMES[monthNo - 1]
-      : "اختار الشهر ده");
-    cta.href = selected ? opts.loginHref + "&month=" + monthNo : "#";
+    var cta = el("a", "ex-cta", selected ? ctaLabel(opts, monthNo) : "اختار الشهر ده");
+    cta.href = selected ? ctaHref(opts, monthNo, units) : "#";
     cta.setAttribute("data-ex-cta", String(monthNo));
     body.appendChild(cta);
     card.appendChild(body);
@@ -155,7 +169,7 @@
     css();
     var root = el("div", "ex-wrap");
     root.appendChild(el("h1", "", opts.gradeName || ""));
-    root.appendChild(el("p", "ex-sub", "اللي جوه الكورس، والسعر، قبل ما تعمل حساب."));
+    root.appendChild(el("p", "ex-sub", opts.signedIn ? "اللي جوه الكورس، والسعر، قبل ما تشترك." : "اللي جوه الكورس، والسعر، قبل ما تعمل حساب."));
 
     var d = opts.data || { units: 6, lessons: 0, questions: 0, files: 0 };
     var vp = el("div", "ex-vp");
@@ -172,11 +186,38 @@
       stats.appendChild(s);
     });
     vp.appendChild(stats);
-    vp.appendChild(el("p", "ex-note", d.lessons
-      ? "كل درس فيه فيديو شرح وملزمة PDF وتدريب بتصحيح فوري، والامتحانات بتتصحح فورًا."
-      : "منهج الصف ده 6 وحدات، والدروس بتترفع عليه دلوقتي. أول ما تنزل هتلاقيها هنا."));
+    /* الصف الفاضي بيشرح حالته في المربع اللي تحت، مش هنا. */
+    if (Number(d.lessons) > 0) {
+      vp.appendChild(el("p", "ex-note", "كل درس فيه فيديو شرح وملزمة PDF وتدريب بتصحيح فوري، والامتحانات بتتصحح فورًا."));
+    }
     if (opts.priceNode) vp.appendChild(opts.priceNode);
     root.appendChild(vp);
+
+    /* صف مفيهوش دروس منشورة: بنقول كده بوضوح بدل تلات بطاقات فاضية. */
+    if (!(Number(d.lessons) > 0)) {
+      var empty = el("div", "ex-empty");
+      empty.appendChild(el("p", "ex-empty-h", d.ok === false
+        ? "مش قادرين نجيب بيانات المنهج دلوقتي."
+        : "منهج " + (opts.gradeName || "") + " لسه مفيش فيه دروس منشورة."));
+      empty.appendChild(el("p", "ex-empty-p", d.ok === false
+        ? "جرّب تحديث الصفحة بعد شوية. ولو المشكلة فضلت، كلّم أ/ كريم على واتساب."
+        : "المنهج " + (Number(d.units) || 6) + " وحدات، وأول ما الدروس تنزل هتظهر هنا بأسمائها على طول."));
+      var ask = el("a", "ex-cta", opts.signedIn ? "اسأل أ/ كريم على واتساب" : "سجّل دخولك واعمل حساب");
+      ask.href = (opts.signedIn && opts.joinHref)
+        ? opts.joinHref + encodeURIComponent("أهلاً، عايز أعرف إمتى دروس " + (opts.gradeName || "") + " هتنزل")
+        : (opts.loginHref || "login.html");
+      empty.appendChild(ask);
+      root.appendChild(empty);
+      var footE = el("div", "ex-foot");
+      var freeE = el("a", "", "جرّب دروس مجانية بدون تسجيل");
+      freeE.href = opts.freeHref || "free.html";
+      footE.appendChild(freeE);
+      var loginE = el("a", "", "تسجيل الدخول / حساب جديد");
+      loginE.href = opts.loginHref || "login.html";
+      footE.appendChild(loginE);
+      root.appendChild(footE);
+      return root;
+    }
 
     var hint = el("p", "ex-hint");
     hint.appendChild(el("b", "", "اختار الشهر"));
@@ -199,8 +240,8 @@
         if (chip) chip.textContent = on ? "مختار ✓" : "اختار";
         var a = cards[i].querySelector(".ex-cta");
         if (a) {
-          a.textContent = on ? "سجّل دخولك واشترك في " + MONTH_NAMES[monthNo - 1] : "اختار الشهر ده";
-          a.href = on ? opts.loginHref + "&month=" + monthNo : "#";
+          a.textContent = on ? ctaLabel(opts, monthNo) : "اختار الشهر ده";
+          a.href = on ? ctaHref(opts, monthNo, (opts.pairs[monthNo - 1] || {}).units) : "#";
         }
       }
       /* الاختيار بيفضل في اللينك: صفحة الدخول بترجع الطالب على نفس الشهر. */
