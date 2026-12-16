@@ -1774,6 +1774,8 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
 
 </script>
 <script src="lesson-layout-v2.js" defer></script>
+<!-- صفحة «استكشف المنهج» للزائر: وحدات وأسماء دروس وسعر قبل التسجيل. -->
+<script src="js/curriculum-explore.js"></script>
 <script>
 const db = (window.__sb && typeof window.__sb.from === 'function') ? window.__sb : supabase.createClient(
   'https://muylazfwejossqxfxgis.supabase.co',
@@ -5274,9 +5276,27 @@ function gradeGate(g){
     )
   );
 }
+/* الزائر اللي جاي من «استكشف المنهج»: بيشوف وحدات المنهج وأسماء الدروس والسعر،
+   ويختار الشهر اللي عايزه من البطاقات. المحتوى نفسه (فيديو/ملفات/امتحانات) لسه
+   مقفول. لو الموديول مش محمّل لأي سبب بنرجع للبوابة القديمة. */
 function showPublic(){
-  const g = new URLSearchParams(location.search).get('grade');
+  const q = new URLSearchParams(location.search);
+  const g = q.get('grade');
   if (!g || !GRADES[g]) { location.replace('index.html'); return; }
+  if (window.EngExplore) {
+    show(window.EngExplore.render({
+      grade: g,
+      gradeName: GRADES[g],
+      pairs: PAIRS,
+      unitNames: UNIT_NAMES[g] || [],
+      data: PUBLIC_PREVIEW[g],
+      priceNode: publicPrice(),
+      selectedMonth: Number(q.get('month')) || 1,
+      loginHref: 'login.html?grade=' + encodeURIComponent(g),
+      freeHref: 'free.html'
+    }));
+    return;
+  }
   gradeGate(g);
 }
 /* بيانات العرض اللي بنحفظها عشان الصفحة تفتح لو السيرفر وقع.
