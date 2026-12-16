@@ -454,6 +454,95 @@
     parts.push("select=" + encodeURIComponent(sel));
     return base + "?" + parts.join("&");
   }
+
+  /* ---- قراءات الفتحة في طلب واحد ----
+     عشرين موديول كل واحد بيقرأ جدوله. دالة read_bundle على السيرفر بتقرأ
+     كل الجداول المطلوبة في نداء واحد (SECURITY INVOKER، يعني RLS بيطبّق زي
+     أي قراءة عادية). هنا بنجمع طلبات القراءة اللي بتحصل في نفس اللحظة
+     (٦٠ مللي) ونبعتها مرة واحدة، وكل مستدعي بياخد رده. أي حاجة مش بسيطة
+     (embeds، in.(...)، count=exact، single) بتروح بطريقها العادي، ولو الدالة
+     رجّعت أي خطأ كل الطلبات بترجع للطريق العادي ومش بنحاول تاني. */
+  var BUNDLE_GAP = 60, BUNDLE_MAX = 40;
+  var bundleQ = [], bundleTimer = null, bundleBroken = false;
+  var FILTER_OPS = { eq: 1, neq: 1, gt: 1, gte: 1, lt: 1, lte: 1, is: 1, like: 1, ilike: 1 };
+
+  function bundleable(url, init, sel) {
+    if (bundleBroken) return null;
+    if (sel === null || sel === undefined) return null;
+    if (!/^(\*|[a-z_][a-z0-9_]*(,[a-z_][a-z0-9_]*)*)$/.test(sel)) return null;
+    var m = /^https?:\/\/[^/]+\/rest\/v1\/([a-z_][a-z0-9_]{1,40})(\?|$)/.exec(url);
+    if (!m) return null;
+    var table = m[1];
+    var h = init && init.headers, acc = "";
+    try {
+      if (h && typeof h.get === "function") acc = h.get("accept") || "";
+      else if (h) for (var hk in h) if (String(hk).toLowerCase() === "accept") acc = String(h[hk]);
+    } catch (e) {}
+    if (/pgrst\.object/.test(acc)) return null;
+    var q = url.indexOf("?") === -1 ? "" : url.slice(url.indexOf("?") + 1);
+    var parts = q.split("&").filter(Boolean);
+    var filters = [], order = "", limit = null, offset = null;
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i], eqi = p.indexOf("=");
+      if (eqi === -1) return null;
+      var name, value;
+      try { name = decodeURIComponent(p.slice(0, eqi)); value = decodeURIComponent(p.slice(eqi + 1)); } catch (e) { return null; }
+      if (name === "select") continue;
+      if (name === "order") { order = value; continue; }
+      if (name === "limit") { limit = parseInt(value, 10); continue; }
+      if (name === "offset") { offset = parseInt(value, 10); continue; }
+      if (name === "count" || name === "head" || name === "on_conflict" || name === "columns") return null;
+      if (!/^[a-z_][a-z0-9_]{0,40}$/.test(name)) return null;
+      var dot = value.indexOf(".");
+      if (dot === -1) return null;
+      var op = value.slice(0, dot), val = value.slice(dot + 1);
+      if (!FILTER_OPS[op]) return null;
+      if (op === "like" || op === "ilike") val = val.replace(/\*/g, "%");
+      filters.push([name, op, val]);
+    }
+    return { t: table, c: sel, f: filters, o: order, l: limit, s: offset };
+  }
+
+  function bundleRequest(item, url, init) {
+    return new Promise(function (resolve) {
+      bundleQ.push({ item: item, url: url, init: init, resolve: resolve });
+      if (bundleQ.length >= BUNDLE_MAX) return flushBundle();
+      if (!bundleTimer) bundleTimer = setTimeout(flushBundle, BUNDLE_GAP);
+    });
+  }
+
+  function flushBundle() {
+    if (bundleTimer) { clearTimeout(bundleTimer); bundleTimer = null; }
+    var batch = bundleQ; bundleQ = [];
+    if (!batch.length) return;
+    var first = batch[0];
+    var origin = /^https?:\/\/[^/]+/.exec(first.url)[0];
+    var headers = { "Content-Type": "application/json" };
+    try {
+      var h = first.init && first.init.headers;
+      if (h && typeof h.forEach === "function") h.forEach(function (v, k) { headers[k] = v; });
+      else if (h) for (var k in h) headers[k] = h[k];
+    } catch (e) {}
+    headers["Content-Type"] = "application/json";
+    var body = JSON.stringify({ p_requests: batch.map(function (b, i) {
+      return { k: String(i), t: b.item.t, c: b.item.c, f: b.item.f, o: b.item.o, l: b.item.l, s: b.item.s };
+    }) });
+    origFetch(origin + "/rest/v1/rpc/read_bundle", { method: "POST", headers: headers, body: body })
+      .then(function (res) { if (!res.ok) throw new Error("bundle " + res.status); return res.json(); })
+      .then(function (data) {
+        batch.forEach(function (b, i) {
+          var rows = data && data[String(i)];
+          if (!Array.isArray(rows)) { b.resolve(origFetch(b.url, b.init)); return; }
+          b.resolve(new Response(JSON.stringify(rows), { status: 200, statusText: "OK",
+            headers: new Headers({ "Content-Type": "application/json" }) }));
+        });
+      })
+      .catch(function () {
+        bundleBroken = true;
+        batch.forEach(function (b) { b.resolve(origFetch(b.url, b.init)); });
+      });
+  }
+
   function uidOf() {
     try {
       var s = window.engStoredSession ? window.engStoredSession() : null;
@@ -642,8 +731,12 @@
     var ask = want;
     if (want !== null && hit && hit.sel !== null && hit.sel !== undefined && !covers(hit.sel, want)) ask = unionSel(hit.sel, want);
     var fetchUrl = (typeof input === "string" && ask !== want) ? withSelect(input, ask) : input;
+    var batchItem = (typeof input === "string") ? bundleable(fetchUrl, init, ask) : null;
     var p = started.then(function () {
-      return queuedRead(function () { return origFetch(fetchUrl, init); }, key);
+      return queuedRead(function () {
+        if (batchItem) return bundleRequest(batchItem, fetchUrl, init);
+        return origFetch(fetchUrl, init);
+      }, key);
     }).then(snapshot).then(function (snap) {
       if (snap.status >= 200 && snap.status < 300) {
         lastGood.set(key, snap);
