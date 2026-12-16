@@ -606,7 +606,15 @@
          requests went out where 75 would have. Writes only happen after the
          student acts, i.e. after the boot window. */
       var booting = (typeof window !== "undefined" && window.__bootPhase === true);
-      if (!(booting && url.indexOf("/rest/v1/rpc/") !== -1)) cache.clear();
+      if (!(booting && url.indexOf("/rest/v1/rpc/") !== -1)) {
+        /* A write to one table must not throw away the whole read cache: the
+           boot burst of ~20 upserts used to wipe it and every later card
+           re-read the same rows. Only the written table's entries go. */
+        var written = /\/rest\/v1\/([a-z_]+)/.exec(url);
+        var tname = written ? written[1] : "";
+        if (!tname || url.indexOf("/rest/v1/rpc/") !== -1) cache.clear();
+        else cache.forEach(function (v, k) { if (k.indexOf("/rest/v1/" + tname + "?") === 0) cache.delete(k); });
+      }
       return origFetch(input, init);
     }
 
@@ -638,9 +646,11 @@
       if (snap.status >= 200 && snap.status < 300) { lastGood.set(key, snap); saveRead(pk, snap, ask); }
       return rebuild(snap);
     });
-    /* A signed-in read answered before the session was decided is not shared:
-       the next caller has to ask for itself. */
-    if (!auth || window.__engReady) cache.set(key, { t: now, p: p, sel: ask });
+    /* A signed-in read answered before the session was decided used to be kept
+       out of the shared cache. The token is part of the key, so an answer can
+       only ever be handed back to the same session: keeping it collapses the
+       boot burst where twenty modules ask for the same rows at once. */
+    cache.set(key, { t: now, p: p, sel: ask });
     /* عندنا نسخة قديمة؟ ارسمها فورًا وحدّث في الخلفية. ده اللي بيخلي الصفحة
        تفتح على قاعدة بيانات واقعة. */
     if (saved) { p.catch(function () {}); return Promise.resolve(rebuild(saved)); }
