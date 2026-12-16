@@ -133,6 +133,9 @@
       grid.appendChild(card);
     });
     list.dataset.ccDone = "1";
+    /* الصفحة ممكن تكون اتغيّرت والقايمة القديمة اتشالت من الـDOM قبل ما
+       البيانات ترجع (مثلًا الطالب فتح كورس). بنسيبها بدل ما نرمي استثناء. */
+    if (!list.parentNode) return;
     list.parentNode.replaceChild(grid, list);
     var input = document.querySelector(".course-search");
     if (input && !input.dataset.ccWired) {
