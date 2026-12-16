@@ -606,6 +606,15 @@
         else if (op2 === "eq") { op = "neq"; val = v2; }
         else return null;
       }
+      if (op === "in") {
+        /* in.(a,b,c) — الدالة بتستقبلها كقايمة، مش كنص، عشان الاقتباس يبقى آمن. */
+        if (!/^\(.*\)$/.test(val)) return null;
+        var items = val.slice(1, -1).split(",").map(function (v) { return v.trim().replace(/^"|"$/g, ""); })
+          .filter(function (v) { return v !== ""; });
+        if (!items.length || items.length > 200) return null;
+        filters.push([name, "in", items]);
+        continue;
+      }
       if (!FILTER_OPS[op]) return null;
       if (op === "like" || op === "ilike") val = val.replace(/\*/g, "%");
       filters.push([name, op, val]);
@@ -643,7 +652,10 @@
       var q = bundleQ[slot] || (bundleQ[slot] = []);
       q.push({ item: item, url: url, init: init, settle: settle });
       if (q.length >= BUNDLE_MAX) return flushBundle();
-      if (!bundleTimer) bundleTimer = setTimeout(flushBundle, BUNDLE_GAP);
+      /* في فترة الفتح القراءات بتيجي متفرقة على ثانية تقريبًا؛ نافذة أوسع
+         بتلمّها في نداء واحد بدل خمسة، وده اللي بيوفر مسارات على شبكة بطيئة. */
+      var gap = (typeof window !== "undefined" && window.__bootPhase === true) ? 400 : BUNDLE_GAP;
+      if (!bundleTimer) bundleTimer = setTimeout(flushBundle, gap);
     });
   }
 
