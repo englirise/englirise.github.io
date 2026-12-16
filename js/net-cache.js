@@ -849,7 +849,7 @@
     /* قراءات الطالب فقط: لا نمنع أي GET عام ولا أي POST/كتابة. */
     var requestMethod = String((init && init.method) || (input && input.method) || "GET").toUpperCase();
     /* قراءة مش على أول شاشة: بنستنى الرسم الأول قبل ما نبعتها. */
-    if (isRest && requestMethod === "GET" && !deferOpenFlag && DEFER_RE.test(url)) {
+    if (false) {
       var g = deferGate();
       if (g) return g.then(function () { return window.fetch(input, init); });
     }
