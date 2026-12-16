@@ -462,8 +462,11 @@
      (٦٠ مللي) ونبعتها مرة واحدة، وكل مستدعي بياخد رده. أي حاجة مش بسيطة
      (embeds، in.(...)، count=exact، single) بتروح بطريقها العادي، ولو الدالة
      رجّعت أي خطأ كل الطلبات بترجع للطريق العادي ومش بنحاول تاني. */
-  var BUNDLE_GAP = 60, BUNDLE_MAX = 40;
-  var bundleQ = [], bundleTimer = null, bundleBroken = false;
+  var BUNDLE_GAP = 150, BUNDLE_MAX = 40, BUNDLE_TIMEOUT = 8000;
+  /* الدفعة الواحدة لازم تكون كلها بنفس الجلسة: لو أول طلب فيها كان بلا توكن،
+     الفانكشن كانت بتتنفّذ كـ anon وترجع [] لكل الجداول المحمية، والرد الفاضي
+     ده كان بيتخزن تحت مفتاح الطالب المسجّل. عشان كده كل جلسة ليها طابور لوحدها. */
+  var bundleQ = {}, bundleTimer = null, bundleBroken = false;
   var FILTER_OPS = { eq: 1, neq: 1, gt: 1, gte: 1, lt: 1, lte: 1, is: 1, like: 1, ilike: 1 };
 
   function bundleable(url, init, sel) {
@@ -503,17 +506,31 @@
     return { t: table, c: sel, f: filters, o: order, l: limit, s: offset };
   }
 
+  function bundleAuth(init) {
+    var h = init && init.headers;
+    try {
+      if (h && typeof h.get === "function") return h.get("authorization") || "";
+      if (Array.isArray(h)) { for (var i = 0; i < h.length; i++) if (String(h[i][0]).toLowerCase() === "authorization") return String(h[i][1]); return ""; }
+      for (var k in h) if (String(k).toLowerCase() === "authorization") return String(h[k]);
+    } catch (e) {}
+    return "";
+  }
   function bundleRequest(item, url, init) {
     return new Promise(function (resolve) {
-      bundleQ.push({ item: item, url: url, init: init, resolve: resolve });
-      if (bundleQ.length >= BUNDLE_MAX) return flushBundle();
+      var slot = bundleAuth(init);
+      var q = bundleQ[slot] || (bundleQ[slot] = []);
+      q.push({ item: item, url: url, init: init, resolve: resolve });
+      if (q.length >= BUNDLE_MAX) return flushBundle();
       if (!bundleTimer) bundleTimer = setTimeout(flushBundle, BUNDLE_GAP);
     });
   }
 
   function flushBundle() {
     if (bundleTimer) { clearTimeout(bundleTimer); bundleTimer = null; }
-    var batch = bundleQ; bundleQ = [];
+    var queues = bundleQ; bundleQ = {};
+    for (var slot in queues) if (queues.hasOwnProperty(slot)) flushOne(queues[slot]);
+  }
+  function flushOne(batch) {
     if (!batch.length) return;
     var first = batch[0];
     var origin = /^https?:\/\/[^/]+/.exec(first.url)[0];
@@ -527,8 +544,10 @@
     var body = JSON.stringify({ p_requests: batch.map(function (b, i) {
       return { k: String(i), t: b.item.t, c: b.item.c, f: b.item.f, o: b.item.o, l: b.item.l, s: b.item.s };
     }) });
-    origFetch(origin + "/rest/v1/rpc/read_bundle", { method: "POST", headers: headers, body: body })
-      .then(function (res) { if (!res.ok) throw new Error("bundle " + res.status); return res.json(); })
+    var ctrl = (typeof AbortController === "function") ? new AbortController() : null;
+    var bail = setTimeout(function () { if (ctrl) try { ctrl.abort(); } catch (e) {} }, BUNDLE_TIMEOUT);
+    origFetch(origin + "/rest/v1/rpc/read_bundle", { method: "POST", headers: headers, body: body, signal: ctrl ? ctrl.signal : undefined })
+      .then(function (res) { clearTimeout(bail); if (!res.ok) throw new Error("bundle " + res.status); return res.json(); })
       .then(function (data) {
         batch.forEach(function (b, i) {
           var rows = data && data[String(i)];
@@ -538,6 +557,7 @@
         });
       })
       .catch(function () {
+        clearTimeout(bail);
         bundleBroken = true;
         batch.forEach(function (b) { b.resolve(origFetch(b.url, b.init)); });
       });
@@ -733,11 +753,15 @@
     var fetchUrl = (typeof input === "string" && ask !== want) ? withSelect(input, ask) : input;
     var batchItem = (typeof input === "string") ? bundleable(fetchUrl, init, ask) : null;
     var p = started.then(function () {
-      return queuedRead(function () {
-        if (batchItem) return bundleRequest(batchItem, fetchUrl, init);
-        return origFetch(fetchUrl, init);
-      }, key);
+      /* الدفعة مش بتعدّي على بوابة الـ12 اتصال: لو عدّت، كل عنصر فيها بيحجز
+         مكان وهو مستني الفلاش، فالبوابة تقفل وباقي الصفحة تستنى 10 ثواني.
+         الدفعة نفسها طلب واحد، فمش محتاجة البوابة أصلاً. */
+      if (batchItem) return bundleRequest(batchItem, fetchUrl, init);
+      return queuedRead(function () { return origFetch(fetchUrl, init); }, key);
     }).then(snapshot).then(function (snap) {
+      /* رد فاشل (400 عمود مش موجود، 401، 500) ميتخزنش في المجموعة: كان بيخدم
+         طلبات تانية بنفس الجدول والفلتر بأعمدة أقل وترجع فاضية. */
+      if (!(snap.status >= 200 && snap.status < 300)) cache.delete(key);
       if (snap.status >= 200 && snap.status < 300) {
         lastGood.set(key, snap);
         /* أسئلة الامتحانات ونتايجها مش بتتحفظ على الجهاز خالص: بتتشارك داخل
