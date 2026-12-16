@@ -654,7 +654,7 @@
       if (q.length >= BUNDLE_MAX) return flushBundle();
       /* في فترة الفتح القراءات بتيجي متفرقة على ثانية تقريبًا؛ نافذة أوسع
          بتلمّها في نداء واحد بدل خمسة، وده اللي بيوفر مسارات على شبكة بطيئة. */
-      var gap = (typeof window !== "undefined" && window.__bootPhase === true) ? 400 : BUNDLE_GAP;
+      var gap = BUNDLE_GAP;
       if (!bundleTimer) bundleTimer = setTimeout(flushBundle, gap);
     });
   }
