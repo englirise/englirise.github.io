@@ -188,6 +188,7 @@
       ".eg-month-opt{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:rgba(9,20,31,.35);cursor:pointer;min-height:46px}",
       ".eg-month-opt.on{border-color:rgba(94,224,245,.65);background:rgba(34,184,207,.12)}",
       ".eg-month-opt b{margin-inline-start:auto;font-size:.95rem;color:#BFEFFA}",
+      ".eg-month-opt.solo b{margin-inline:auto;font-size:1.05rem}",
       ".eg-month-opt input{accent-color:#22B8CF;width:18px;height:18px;margin:0}",
       ":root[data-theme=light] .eg-month-opt{background:#fff}",
       
@@ -240,12 +241,12 @@
     var prog = monthProgress(m);
     if (prog.total) host.appendChild(el("span", "eg-month-note", prog.done + "/" + prog.total + " درس"));
   }
-  /* One subscription option: عادي, with its price. Nothing to choose between. */
+  /* One subscription option: just the price. No tier label next to it — a word
+     like «عادي» makes students think there is a premium plan they are missing. */
   function pricePick(cfg) {
     var pick = el("div", "eg-month-pick");
     if (!cfg.normal) return pick;
-    var row = el("div", "eg-month-opt on");
-    row.appendChild(el("span", "", "عادي"));
+    var row = el("div", "eg-month-opt on solo");
     row.appendChild(el("b", "", cfg.normal));
     pick.appendChild(row);
     return pick;
