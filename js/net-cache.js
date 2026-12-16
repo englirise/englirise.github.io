@@ -224,6 +224,8 @@
      عمرها أقل من ربع ساعة بتتقدم من غير أي طلب. أسئلة الامتحان ونتائجه مش هنا. */
   var STABLE_RE = /\/rest\/v1\/(courses|lessons|lesson_files|exam_question_bank|placement_questions|vocab_words|weekly_lesson_plan|course_groups|past_paper_sets|past_papers|app_settings|testimonials|announcements)\b/;
   var STABLE_TTL = 900000;
+  /* صفوف بتتغير والامتحان شغال: أسئلة، محاولات، إجابات، نتايج. مبتتحفظش. */
+  var VOLATILE_RE = /\/rest\/v1\/(exam_questions|exam_attempts|exam_attempt_answers|exam_answers|exam_results|exam_written_answers|mock_results|lesson_quiz_results|lesson_quiz_answers|review_items|tickets|ticket_messages|assignment_submissions)\b/;
   function identityEmpty() {
     return rebuild({ body: "[]", status: 200, statusText: "OK",
                      headers: new Headers({ "Content-Type": "application/json" }) });
@@ -643,7 +645,12 @@
     var p = started.then(function () {
       return queuedRead(function () { return origFetch(fetchUrl, init); }, key);
     }).then(snapshot).then(function (snap) {
-      if (snap.status >= 200 && snap.status < 300) { lastGood.set(key, snap); saveRead(pk, snap, ask); }
+      if (snap.status >= 200 && snap.status < 300) {
+        lastGood.set(key, snap);
+        /* أسئلة الامتحانات ونتايجها مش بتتحفظ على الجهاز خالص: بتتشارك داخل
+           الصفحة الواحدة بس، ولو الطالب قفل وفتح تاني بتتقرأ من جديد. */
+        if (!VOLATILE_RE.test(url)) saveRead(pk, snap, ask);
+      }
       return rebuild(snap);
     });
     /* A signed-in read answered before the session was decided used to be kept
