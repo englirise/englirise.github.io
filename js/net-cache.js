@@ -74,7 +74,7 @@
            إن المستخدم نفسه اتغير أو خرج. تجديد التوكن مش تغيير حساب. */
         var id = (session && session.user && session.user.id) || "";
         if (event === "SIGNED_OUT" || (id && window.__engUid && id !== window.__engUid)) {
-          cache.clear(); clearSaved();
+          cache.clear(); clearLastGood(); clearSaved();
         }
         if (id) window.__engUid = id;
         if (!(session && session.user)) return;
@@ -82,7 +82,11 @@
         window.__engReady = true;
         if (window.__engHadSession) return;
         window.__engHadSession = true;
-        gates.forEach(function (cb) { try { cb(true); } catch (e) {} });
+        gates.slice().forEach(function (cb) {
+          try { cb(true); } catch (e) {}
+          var gi = gates.indexOf(cb);
+          if (gi !== -1) gates.splice(gi, 1);
+        });
       });
     } catch (e) {}
   }
@@ -98,6 +102,8 @@
       if (!ok) return;
       if (!window.__engHadSession) { window.__engHadSession = true; return; }
       try { cb(true); } catch (e) {}
+      var gi = gates.indexOf(cb);
+      if (gi !== -1) gates.splice(gi, 1);
     }
     var waited = 0;
     var tick = setInterval(function () {
@@ -332,6 +338,41 @@
      otherwise a plain 503 the app can show as "could not load" instead of a
      broken screen. */
   var lastGood = new Map();
+  var LAST_GOOD_MAX = 80;
+  var LAST_GOOD_MAX_BYTES = 6 * 1024 * 1024;
+  var LAST_GOOD_TTL = 10 * 60 * 1000;
+  var lastGoodBytes = 0;
+
+  function clearLastGood() {
+    lastGood.clear();
+    lastGoodBytes = 0;
+  }
+
+  function rememberLastGood(key, snap) {
+    if (!snap || typeof snap.body !== "string") return;
+    var bytes = snap.body.length * 2;
+    if (bytes > LAST_GOOD_MAX_BYTES) return;
+    if (lastGood.has(key)) {
+      lastGoodBytes -= lastGood.get(key)._engBytes || 0;
+      lastGood.delete(key);
+    }
+    lastGood.set(key, {
+      body: snap.body,
+      status: snap.status,
+      statusText: snap.statusText,
+      headers: snap.headers,
+      t: Date.now(),
+      _engBytes: bytes
+    });
+    lastGoodBytes += bytes;
+    while (lastGood.size > LAST_GOOD_MAX || lastGoodBytes > LAST_GOOD_MAX_BYTES) {
+      var oldestKey = lastGood.keys().next().value;
+      if (oldestKey === undefined) break;
+      var oldest = lastGood.get(oldestKey);
+      lastGoodBytes -= oldest._engBytes || 0;
+      lastGood.delete(oldestKey);
+    }
+  }
 
   function unreachable() {
     return { body: JSON.stringify({ message: "unreachable", code: "ENGLIRISE_UNREACHABLE" }),
@@ -350,8 +391,14 @@
   function queuedRead(fn, key, retried) {
     function fallback() {
       if (key && lastGood.has(key)) {
-        try { console.warn("englirise: using the last saved copy of " + key.split("?")[0].split("/").pop()); } catch (x) {}
-        return rebuild(lastGood.get(key));
+        var saved = lastGood.get(key);
+        if (Date.now() - saved.t > LAST_GOOD_TTL) {
+          lastGoodBytes -= saved._engBytes || 0;
+          lastGood.delete(key);
+        } else {
+          try { console.warn("englirise: using the last saved copy of " + key.split("?")[0].split("/").pop()); } catch (x) {}
+          return rebuild(saved);
+        }
       }
       try { console.warn("englirise: could not reach the server for " + String((key || "").split("?")[0].split("/").pop())); } catch (x) {}
       return rebuild(unreachable());
@@ -828,7 +875,7 @@
          طلبات تانية بنفس الجدول والفلتر بأعمدة أقل وترجع فاضية. */
       if (!(snap.status >= 200 && snap.status < 300)) cache.delete(key);
       if (snap.status >= 200 && snap.status < 300) {
-        lastGood.set(key, snap);
+        rememberLastGood(key, snap);
         /* أسئلة الامتحانات ونتايجها مش بتتحفظ على الجهاز خالص: بتتشارك داخل
            الصفحة الواحدة بس، ولو الطالب قفل وفتح تاني بتتقرأ من جديد. */
         if (!VOLATILE_RE.test(url)) saveRead(pk, snap, ask);
