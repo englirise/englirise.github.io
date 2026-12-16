@@ -574,6 +574,146 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
 }
 </style>
 <link rel="stylesheet" href="lesson-layout-v2.css">
+<style id="eng-course-refresh">
+/* ===== Englirise — course page visual refresh (presentation only) =====
+   No markup, data or behaviour changes: same tabs, same month cards,
+   same lesson state. Colours, spacing, radii and type only. */
+#app{max-width:1200px;margin-inline:auto;padding:26px 20px 72px}
+
+/* --- header grouped into one hero card (wrapped by wrapCourseHero) --- */
+.c-hero{
+  position:relative;display:grid;grid-template-columns:minmax(0,1fr) 330px;
+  column-gap:28px;padding:24px 26px;margin:0 0 16px;
+  border-radius:24px;border:1px solid rgba(94,224,245,.16);
+  background:linear-gradient(135deg,#0B2032 0%,#081524 54%,#0A1B29 100%);
+  overflow:hidden;
+}
+.c-hero::before{
+  content:"";position:absolute;inset-block-start:0;inset-inline:22%;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(242,184,75,.55),rgba(94,224,245,.55),transparent);
+}
+.c-hero::after{
+  content:"";position:absolute;inset-inline-end:-140px;top:-150px;width:330px;height:330px;
+  border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(242,184,75,.13),transparent 68%);
+}
+.c-hero.noside{grid-template-columns:minmax(0,1fr)}
+.c-hero>.back{grid-column:1/-1;grid-row:1;font-size:12.5px;color:#9FB3C4;text-decoration:none;margin:0 0 10px;display:inline-block;width:fit-content}
+.c-hero>.back:hover{color:#5EE0F5}
+.c-hero>h1{grid-column:1;grid-row:2;margin:0 0 6px;font-size:34px;line-height:1.3;letter-spacing:-.9px}
+.c-hero>p.sub{grid-column:1;grid-row:3;margin:0;font-size:14px;color:#93A9BC}
+.c-hero-side{grid-column:2;grid-row:2/4;align-self:center;display:flex;flex-direction:column;gap:10px;max-width:360px}
+.c-hero .cont-btn{
+  margin:0;width:100%;
+  display:flex;align-items:center;gap:10px;
+  padding:12px 16px;border-radius:14px;font-size:13px;font-weight:700;line-height:1.55;
+  background:linear-gradient(180deg,#F7C766,#E9A930);color:#231502;
+  box-shadow:0 12px 24px -16px rgba(242,184,75,.9);
+}
+.c-hero .cont-btn>span:first-child{
+  flex:1 1 auto;min-width:0;text-align:start;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.c-hero .cont-btn>span:last-child{flex:0 0 auto;font-size:12px;opacity:.7}
+.c-hero .prog{
+  margin:0;padding:13px 15px;border-radius:16px;
+  background:rgba(8,20,32,.72);border:1px solid rgba(94,224,245,.18);
+}
+.c-hero .prog-top{font-size:12px;color:#9FB3C4}
+.c-hero .prog-top b{color:#5EE0F5;font-size:15px}
+.c-hero .prog-bar{height:8px;border-radius:99px;background:#0B2131;overflow:hidden;margin-top:8px;border:1px solid rgba(94,224,245,.10)}
+.c-hero .prog-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#0E9FB2,#5EE0F5)}
+
+/* --- quiet study mode keeps working: only the title stays visible --- */
+body.quiet #app>.c-hero{display:block!important;background:none!important;border:0!important;padding:0!important;margin:0!important;box-shadow:none!important}
+body.quiet #app>.c-hero>*:not(h1){display:none!important}
+
+/* --- tabs: one scrollable pill bar instead of a 4x3 tile grid --- */
+#app .ctabs.tidy{
+  display:flex;flex-wrap:nowrap;gap:4px;overflow-x:auto;scrollbar-width:none;
+  padding:5px;margin:0 0 16px;border-radius:999px;
+  background:rgba(10,22,34,.78);border:1px solid rgba(94,224,245,.12);
+}
+#app .ctabs.tidy::-webkit-scrollbar{display:none}
+#app .ctab{
+  flex:0 0 auto;height:auto!important;min-height:38px;
+  flex-direction:row;align-items:center;justify-content:center;
+  padding:8px 16px;border-radius:999px;border:1px solid transparent!important;
+  background:transparent;color:#9FB3C4;font-size:13px;font-weight:700;line-height:1.4;
+}
+#app .ctab::before,#app .ctab::after{content:none!important}
+#app .ctab:hover{color:#DCEAF3;background:rgba(94,224,245,.06)}
+#app .ctab[aria-selected="true"]{
+  background:linear-gradient(180deg,#19D3E8,#0EA6B9);color:#04222A;
+  border-color:transparent!important;box-shadow:none;
+}
+
+/* --- summary strip --- */
+#app .cu-sum{border-radius:14px;border:1px solid rgba(94,224,245,.14);background:rgba(10,22,34,.72);padding:12px 15px}
+#app .cu-sum-nums{font-size:.84rem}
+#app .cu-sum-nums b{color:#5EE0F5}
+
+/* --- month cards --- */
+#app .cu-month{
+  max-width:none;margin:0;border-radius:22px;
+  border:1px solid rgba(94,224,245,.13);
+  background:linear-gradient(180deg,#0C1B2A,#091420);
+  transition:border-color .18s ease,transform .18s ease;
+}
+#app .cu-month:hover{border-color:rgba(94,224,245,.26);transform:translateY(-2px)}
+#app .cu-mcover{max-height:148px!important;background:linear-gradient(135deg,#0B2A3B,#0A1A28)}
+#app .cu-mcover img{height:148px!important;object-fit:contain!important;padding:0 8px!important}
+#app .cu-mtitle{margin:14px 16px 0;font-size:1.06rem;letter-spacing:-.2px}
+#app .cu-mhead{padding:10px 16px 0}
+#app .cu-munits{color:#5EE0F5;font-size:.86rem}
+#app .cu-mnames{color:#8FA3B8;font-size:.76rem;line-height:1.6}
+#app .cu-mplan{padding:0 16px}
+#app .cu-mplan .cu-mchoose{font-size:.78rem;color:#8FA3B8;margin-top:10px;padding-top:10px;border-top:1px solid rgba(22,50,74,.9)}
+#app .cu-mactions{margin:10px 0 14px}
+#app .cu-mactions button,#app .cu-mactions a{border-radius:12px;border-color:rgba(94,224,245,.30);color:#CFE2EE;font-size:.86rem}
+#app .cu-mactions button:hover,#app .cu-mactions a:hover{background:rgba(94,224,245,.08);border-color:rgba(94,224,245,.5)}
+#app .cu-mbody{padding:0 12px 14px}
+#app .cu-mbody .cu-unit{border-radius:16px;border:1px solid rgba(22,50,74,.9);background:rgba(9,20,31,.6)}
+
+/* --- lesson rows --- */
+#app .cu-item{border-radius:12px;border:1px solid rgba(22,50,74,.9);transition:border-color .15s ease,background .15s ease}
+#app .cu-item:hover{border-color:rgba(94,224,245,.35);background:rgba(94,224,245,.05)}
+#app .cu-uhead{padding:13px 14px}
+#app .cu-unum{border-radius:12px}
+
+/* --- phones --- */
+@media (max-width:760px){
+  #app{padding:18px 14px 84px}
+  .c-hero{grid-template-columns:minmax(0,1fr);padding:20px;border-radius:20px}
+  .c-hero>h1{font-size:25px;letter-spacing:-.5px}
+  .c-hero>p.sub{font-size:13px}
+  .c-hero-side{grid-column:1;grid-row:4;margin-top:14px;max-width:none}
+  #app .ctabs.tidy{margin:0 0 14px}
+  #app .ctab{padding:8px 13px;font-size:12.5px}
+  #app .cu-mtitle{font-size:1.02rem}
+}
+</style>
+<script id="eng-course-refresh-js">
+/* ---- presentation only: groups the course header into one card ---- */
+function wrapCourseHero(){
+  var app=document.getElementById('app'); if(!app) return;
+  var back=app.querySelector(':scope > a.back');
+  var h1=app.querySelector(':scope > h1');
+  if(!back||!h1) return;
+  var hero=app.querySelector(':scope > .c-hero');
+  if(!hero){ hero=document.createElement('div'); hero.className='c-hero'; app.insertBefore(hero, back); }
+  var side=hero.querySelector('.c-hero-side');
+  if(!side){ side=document.createElement('div'); side.className='c-hero-side'; }
+  hero.appendChild(back); hero.appendChild(h1);
+  var sub=app.querySelector(':scope > p.sub'); if(sub) hero.appendChild(sub);
+  var prog=app.querySelector(':scope > div.prog');
+  var progVisible=!!(prog && prog.getClientRects().length);
+  var cta=app.querySelector(':scope > a.cont-btn');
+  if(progVisible && prog) side.appendChild(prog);
+  if(cta) side.appendChild(cta);
+  if(side.children.length) hero.appendChild(side); else hero.classList.add('noside');
+}
+</script>
 </head>
 <body>
 <header>
@@ -4636,6 +4776,7 @@ async function showLessons(courseId, routeToken){
     tabBar,
     ...TABS.map(t => PANES[t[0]].sec)
   );
+  try { wrapCourseHero(); } catch (e) {}
   let k = 'lessons';
   if (window.EngCourseUnits && window.EngCourseUnits.enabled()) {
     k = 'lessons'; /* opening a grade lands on the units */
