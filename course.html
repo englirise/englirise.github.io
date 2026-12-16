@@ -5061,22 +5061,45 @@ function route(){
   return showCourses();
 }
 
-/* ---- اللي الزائر بيشوفه قبل ما يسجّل: أرقام وأسماء دروس حقيقية من محتوى المنصة،
-   مكتوبة هنا في الصفحة نفسها. الزائر مالوش قراءة على الجداول (anon مش عنده SELECT)،
-   فمفيش أي استعلام في المسار ده. الأرقام دي بتتحدّث هنا لما المحتوى يزيد. ---- */
-const PUBLIC_PREVIEW = {
-  grade10: { units: 6, lessons: 0, questions: 0, files: 0, perUnit: {} },
-  grade11: { units: 6, lessons: 0, questions: 15, files: 0, perUnit: {} },
-  grade12: { units: 6, lessons: 18, questions: 155, files: 18,
-    perUnit: { 1: 5, 2: 5, 3: 2, 4: 4, 5: 1, 6: 1 },
-    lessonsByUnit: {"1": ["المضارع البسيط (Present Simple)", "Personal Identity | شرح الدرس 1 و2 كامل", "حل تدريبات المعاصر الدرس 1 و2 (الجزء الثاني)", "زمن المضارع التام Present Perfect (الجزء الأول)", "المضارع التام (الجزء الثاني) شرح وحل"], "2": ["شرح وحل الدرسين 1 و2 كامل", "شرح وحل الدرس الثالث Lesson 3", "Sports | شرح وقراءة الدرسين 5 و6", "Sports | شرح الدرسين 5 و6 (الجزء الثاني)", "المهارات والمحادثة والبراجراف شرح وحل"], "3": ["قاعدة Used to | شرح وحل تمارين الوحدة السابعة", "قصة الترم الثاني | الفصل الأول Chapter 1 شرح كامل"], "4": ["الحالات الشرطية (1) | الحالة الصفرية Zero Conditional", "الحالات الشرطية (2) | الحالة الأولى First Conditional", "الحالات الشرطية (3) | الحالة الثانية Second Conditional", "الحالات الشرطية (4) | الحالة الثالثة Third Conditional"], "5": ["جرامر الوحدة الثانية | شرح كامل"], "6": ["أهم كلمات المنهج كاملة | مراجعة قبل الامتحان"]} }
-};
-function publicPrice(){
+/* ---- اللي الزائر (أو الطالب اللي مش مشترك في الصف) بيشوفه قبل ما يشترك:
+   أرقام وأسماء دروس حقيقية من الداتابيز عن طريق public_curriculum. الزائر مالوش
+   قراءة على الجداول (anon مش عنده SELECT)، فالوظيفة دي هي الباب الوحيد، وبترجع
+   أسماء الدروس المنشورة وأرقام الوحدات بس — مفيش ids ولا لينكات ولا محتوى. عشان
+   الأسماء ماتبقاش قديمة، مفيش أي قائمة دروس مكتوبة هنا. ---- */
+const PREVIEW_EMPTY = { units: 0, dbUnits: 0, lessons: 0, questions: 0, files: 0, perUnit: {}, lessonsByUnit: {}, ok: false };
+const WHATSAPP_JOIN = 'https://wa.me/201558582141?text=';
+async function publicPreviewData(grade, syllabusUnits){
+  try {
+    const r = await db.rpc('public_curriculum', { p_grade: grade });
+    if (r.error) throw r.error;
+    const d = r.data || {};
+    const byUnit = {}, perUnit = {};
+    (d.units || []).forEach(function (u) {
+      const n = Number(u.u) || 0;
+      if (!n) return;
+      byUnit[String(n)] = Array.isArray(u.lessons) ? u.lessons : [];
+      perUnit[n] = byUnit[String(n)].length;
+    });
+    const dbUnits = Object.keys(byUnit).length;
+    return { units: Math.max(dbUnits, Number(syllabusUnits) || 0), dbUnits: dbUnits,
+             lessons: Number(d.lessons) || 0, questions: Number(d.questions) || 0,
+             files: Number(d.files) || 0, perUnit: perUnit, lessonsByUnit: byUnit, ok: true };
+  } catch (e) {
+    /* النداء فشل: الصفحة بتقول إننا مش قادرين نجيب المنهج دلوقتي، ومش بتعرض
+       أرقام أو أسماء قديمة ممكن تكون غلط. */
+    return Object.assign({}, PREVIEW_EMPTY, { units: Number(syllabusUnits) || 0 });
+  }
+}
+function publicPrice(signedIn){
+  /* الزائر بيعمل حساب، والطالب المسجّل بيشترك على واتساب بنفس طريقة تاب الشهور. */
+  const cta = signedIn
+    ? h('a',{class:'vp-cta',href:WHATSAPP_JOIN + encodeURIComponent('أهلاً، عايز أشترك — عايز أعرف تفاصيل الاشتراك'),target:'_blank',rel:'noopener'},'اشترك على واتساب')
+    : h('a',{class:'vp-cta',href:'login.html'},'اعمل حسابك وابدأ');
   return h('div',{class:'vp-price'},
     h('div',{class:'vp-row'}, h('b',{},'150 جنيه'), h('span',{},'الشهر — وحدتين، و290 للشهرين، و400 للترم')),
     h('div',{class:'vp-row'}, h('b',{},'700 جنيه'), h('span',{},'العام كامل، بيساوي أكتر من ٧ شهور')),
     h('div',{class:'vp-row'}, h('b',{},'مجانًا'), h('span',{},'أسبوع تجربة')),
-    h('a',{class:'vp-cta',href:'login.html'},'اعمل حسابك وابدأ'));
+    cta);
 }
 /* عربي سليم: 1 مفرد، 2 مثنى، 3-10 جمع، 11-99 مفرد منصوب */
 function arNoun(n, one, two, few, many){
@@ -5085,20 +5108,6 @@ function arNoun(n, one, two, few, many){
   if (n === 2) return two;
   if (n >= 3 && n <= 10) return few;
   return many;
-}
-function publicPreview(g){
-  const d = PUBLIC_PREVIEW[g] || { units:6, lessons:0, questions:0, files:0, perUnit:{} };
-  const note = d.lessons
-    ? 'كل درس فيه فيديو شرح وملزمة PDF وتدريب بتصحيح فوري، والامتحانات بتتصحح فورًا.'
-    : 'منهج الصف ده 6 وحدات، والدروس بتترفع عليه دلوقتي. أول ما تنزل هتلاقيها هنا.';
-  return h('div',{class:'vp'},
-    h('div',{class:'vp-stats'},
-      h('div',{class:'vp-stat'}, h('b',{}, String(d.units)), h('span',{}, arNoun(d.units,'وحدة','وحدتان','وحدات','وحدةً'))),
-      h('div',{class:'vp-stat'}, h('b',{}, String(d.lessons)), h('span',{}, arNoun(d.lessons,'درس','درسان','دروس','درسًا'))),
-      h('div',{class:'vp-stat'}, h('b',{}, String(d.questions)), h('span',{}, arNoun(d.questions,'سؤال','سؤالان','أسئلة','سؤالًا'))),
-      h('div',{class:'vp-stat'}, h('b',{}, String(d.files)), h('span',{}, arNoun(d.files,'ملف','ملفان','ملفات','ملفًا')))),
-    h('p',{class:'vp-note'}, note),
-    publicPrice());
 }
 function pairSummary(d, units){
   const parts = units.map(u => ({ u: u, n: (d.perUnit && d.perUnit[u]) || 0 })).filter(x => x.n);
@@ -5279,19 +5288,27 @@ function gradeGate(g){
 /* الزائر اللي جاي من «استكشف المنهج»: بيشوف وحدات المنهج وأسماء الدروس والسعر،
    ويختار الشهر اللي عايزه من البطاقات. المحتوى نفسه (فيديو/ملفات/امتحانات) لسه
    مقفول. لو الموديول مش محمّل لأي سبب بنرجع للبوابة القديمة. */
-function showPublic(){
+async function showPublic(opts){
+  opts = opts || {};
   const q = new URLSearchParams(location.search);
   const g = q.get('grade');
   if (!g || !GRADES[g]) { location.replace('index.html'); return; }
   if (window.EngExplore) {
+    /* الوحدات وأسماء الدروس من الداتابيز. عدد وحدات المنهج معروف من UNIT_NAMES
+       حتى لو مفيش دروس منشورة، عشان الصف الفاضي يبان «٦ وحدات ومفيش دروس منشورة»
+       مش «صفر وحدة». */
+    const names = UNIT_NAMES[g] || [];
+    const data = await publicPreviewData(g, names.length);
     show(window.EngExplore.render({
       grade: g,
       gradeName: GRADES[g],
       pairs: PAIRS,
-      unitNames: UNIT_NAMES[g] || [],
-      data: PUBLIC_PREVIEW[g],
-      priceNode: publicPrice(),
+      unitNames: names,
+      data: data,
+      priceNode: publicPrice(!!opts.signedIn),
       selectedMonth: Number(q.get('month')) || 1,
+      signedIn: !!opts.signedIn,
+      joinHref: WHATSAPP_JOIN,
       loginHref: 'login.html?grade=' + encodeURIComponent(g),
       freeHref: 'free.html'
     }));
@@ -5316,8 +5333,9 @@ function bootGate(){
   if (!isAdmin && !profile.grade) { msg('لسه ماتحددش صفّك الدراسي. كلّم أ/ كريم عشان يفعّل حسابك.'); return true; }
   const asked = new URLSearchParams(location.search).get('grade');
   if (!isAdmin && asked && GRADES[asked] && asked !== profile.grade) {
-    msg('الكورسات دي لطلاب ' + GRADES[asked] + '. حسابك مسجّل في ' + (GRADES[profile.grade] || 'صف تاني') + '.',
-      {href:'course.html', label:'افتح كورسات صفّي'});
+    /* صف تاني غير صفّه: صفحة الاستكشاف بدل بوابة «الكورسات دي لطلاب…».
+       الطالب بيشوف الوحدات وأسماء الدروس وسعر الشهر وبيشترك من غير ما يسيب حسابه. */
+    showPublic({ signedIn: true });
     return true;
   }
   return false;
