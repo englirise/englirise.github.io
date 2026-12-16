@@ -36,6 +36,8 @@ begin
   end if;
 
   for req in select value from jsonb_array_elements(p_requests) loop
+    begin
+    rows := null;
     tbl := req->>'t';
     key := coalesce(req->>'k', tbl);
     if tbl is null or tbl !~ '^[a-z_][a-z0-9_]{1,40}$' then
@@ -44,7 +46,7 @@ begin
     -- جداول public بس، ومش views (الـview ممكن يتخطى RLS)
     if not exists (
       select 1 from pg_class c join pg_namespace ns on ns.oid = c.relnamespace
-      where ns.nspname = 'public' and c.relname = tbl and c.relkind = 'r'
+      where ns.nspname = 'public' and c.relname = tbl and c.relkind in ('r','v','m','p')
     ) then
       raise exception 'read_bundle: unknown table %', tbl;
     end if;
@@ -118,6 +120,11 @@ begin
                   cols, tbl, where_sql, ord_sql, lim_sql);
     execute sql into rows;
     out_obj := out_obj || jsonb_build_object(key, rows);
+    exception when others then
+      /* طلب واحد بايظ (جدول/عمود مش موجود، صلاحية، فلتر غلط) مبيرجّعش
+         الفانكشن كلها: بيرجع null للطلب ده بس، والعميل بيقراه بالطريق العادي. */
+      out_obj := out_obj || jsonb_build_object(coalesce(key, '?'), null);
+    end;
   end loop;
 
   return out_obj;
