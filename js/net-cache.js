@@ -599,6 +599,22 @@
       var dot = value.indexOf(".");
       if (dot === -1) return null;
       var op = value.slice(0, dot), val = value.slice(dot + 1);
+      /* PostgREST بيكتبها not.is.null / not.eq.x، والدالة بتفهم is/not.null وneq. */
+      if (op === "not") {
+        var d2 = val.indexOf("."), op2 = d2 === -1 ? val : val.slice(0, d2), v2 = d2 === -1 ? "" : val.slice(d2 + 1);
+        if (op2 === "is" && v2 === "null") { op = "is"; val = "not.null"; }
+        else if (op2 === "eq") { op = "neq"; val = v2; }
+        else return null;
+      }
+      if (op === "in") {
+        /* in.(a,b,c) — الدالة بتستقبلها كقايمة، مش كنص، عشان الاقتباس يبقى آمن. */
+        if (!/^\(.*\)$/.test(val)) return null;
+        var items = val.slice(1, -1).split(",").map(function (v) { return v.trim().replace(/^"|"$/g, ""); })
+          .filter(function (v) { return v !== ""; });
+        if (!items.length || items.length > 200) return null;
+        filters.push([name, "in", items]);
+        continue;
+      }
       if (!FILTER_OPS[op]) return null;
       if (op === "like" || op === "ilike") val = val.replace(/\*/g, "%");
       filters.push([name, op, val]);
@@ -636,7 +652,10 @@
       var q = bundleQ[slot] || (bundleQ[slot] = []);
       q.push({ item: item, url: url, init: init, settle: settle });
       if (q.length >= BUNDLE_MAX) return flushBundle();
-      if (!bundleTimer) bundleTimer = setTimeout(flushBundle, BUNDLE_GAP);
+      /* في فترة الفتح القراءات بتيجي متفرقة على ثانية تقريبًا؛ نافذة أوسع
+         بتلمّها في نداء واحد بدل خمسة، وده اللي بيوفر مسارات على شبكة بطيئة. */
+      var gap = BUNDLE_GAP;
+      if (!bundleTimer) bundleTimer = setTimeout(flushBundle, gap);
     });
   }
 
@@ -785,6 +804,42 @@
     return p;
   };
 
+  /* ---- قراءات مش على أول شاشة بتستنى ----
+     الفتحة بتعمل ~٩٠ قراءة مرة واحدة: الدروس والتقدم جزء صغير منها، والباقي
+     كروت تذاكر وآراء وامتحانات سابقة وبرومبتات كتابة وقراءات تانية مش ظاهرة
+     على الشاشة الأولى. على شبكة بطيئة الباقي ده بيزاحم اللي الطالب مستنيه على
+     نفس الاتصالات، فالمحتوى بيتأخر. القراءات دي بتستنى لحد ما الصفحة ترسم
+     حاجة (أو الطالب يلمس، أو ٢٠ ثانية كسقف) وبعدها بتخرج عادي — مفيش قراءة
+     بتتلغي، ومفيش كتابة بتتأجل. */
+  var DEFER_RE = /\/rest\/v1\/(tickets|testimonials|past_papers|past_paper_sets|past_paper_attempts|writing_prompts|writing_submissions|live_sessions|canned_replies|question_voice_replies|audit_log|leaderboard_optout|daily_challenge_results|streak_freezes|vocab_words|saved_words|review_items|mock_results|mistake_notebook|study_plan_tasks|weekly_lesson_plan|my_cards)\b/;
+  var deferOpenFlag = false, deferWaiters = [];
+  function deferOpen() {
+    if (deferOpenFlag) return;
+    deferOpenFlag = true;
+    var ws = deferWaiters; deferWaiters = [];
+    for (var i = 0; i < ws.length; i++) { try { ws[i](); } catch (e) {} }
+  }
+  function deferGate() {
+    if (deferOpenFlag) return null;
+    return new Promise(function (res) { deferWaiters.push(res); });
+  }
+  (function armDefer() {
+    try {
+      document.addEventListener("pointerdown", deferOpen, { once: true, passive: true });
+      document.addEventListener("keydown", deferOpen, { once: true });
+    } catch (e) {}
+    setTimeout(deferOpen, 20000);
+    var tries = 0;
+    var tick = setInterval(function () {
+      tries++;
+      var app = document.getElementById("app");
+      var painted = false;
+      try { painted = !!app && app.innerText.length > 300; } catch (e) {}
+      if (painted) { clearInterval(tick); setTimeout(deferOpen, 600); return; }
+      if (tries > 400) clearInterval(tick);
+    }, 100);
+  })();
+
   window.fetch = function (input, init) {
     var url = typeof input === "string" ? input : (input && input.url) || "";
     var isRest = url.indexOf("/rest/v1/") !== -1;
@@ -793,6 +848,11 @@
 
     /* قراءات الطالب فقط: لا نمنع أي GET عام ولا أي POST/كتابة. */
     var requestMethod = String((init && init.method) || (input && input.method) || "GET").toUpperCase();
+    /* قراءة مش على أول شاشة: بنستنى الرسم الأول قبل ما نبعتها. */
+    if (isRest && requestMethod === "GET" && !deferOpenFlag && DEFER_RE.test(url)) {
+      var g = deferGate();
+      if (g) return g.then(function () { return window.fetch(input, init); });
+    }
     var privateRead = isRest && (
       (requestMethod === "GET" && privateTableReadRe.test(url)) ||
       (requestMethod === "POST" && privateRpcReadRe.test(url))
@@ -824,6 +884,53 @@
        one is a database query on a box that is already out of memory. Two rules:
        never send one without a session (that was the 401 storm), and share the
        answer for the whole session. */
+    /* ---- قراءات الهوية في مسار واحد ----
+       ~٢٠ نداء rpc/my_* كل واحد مسار مختلف، وكل مسار جديد بيدفع تمن اتصال
+       كامل على شبكة بطيئة. الدالة read_bundle_rpcs بتنفّذهم مرة واحدة
+       بجلسة الطالب نفسه (security invoker) وبترجّع نتيجة كل واحد بمفتاحه. */
+    var IDQ = window.__engIdq || (window.__engIdq = { q: [], timer: null, broken: false });
+    function idFlush() {
+      if (IDQ.timer) { clearTimeout(IDQ.timer); IDQ.timer = null; }
+      var batch = IDQ.q; IDQ.q = [];
+      if (!batch.length) return;
+      var first = batch[0];
+      var src = typeof first.input === "string" ? first.input : (first.input && first.input.url) || "";
+      var origin = /^https?:\/\/[^/]+/.exec(src);
+      if (!origin) { batch.forEach(function (b) { b.done(queuedRead(function () { return origFetch(b.input, b.init); }, null)); }); return; }
+      var headers = { "Content-Type": "application/json" };
+      try {
+        var h = first.init && first.init.headers;
+        if (h && typeof h.forEach === "function") h.forEach(function (v, k) { headers[k] = v; });
+        else if (h) for (var k in h) headers[k] = h[k];
+      } catch (e) {}
+      headers["Content-Type"] = "application/json";
+      var names = batch.map(function (b) { return b.name; });
+      origFetch(origin[0] + "/rest/v1/rpc/read_bundle_rpcs",
+        { method: "POST", headers: headers, body: JSON.stringify({ p_names: names }) })
+        .then(function (res) { if (!res.ok) throw new Error("rpcbundle " + res.status); return res.json(); })
+        .then(function (data) {
+          batch.forEach(function (b) {
+            if (!data || !(b.name in data)) {
+              b.done(queuedRead(function () { return origFetch(b.input, b.init); }, null));
+              return;
+            }
+            b.done(Promise.resolve(new Response(JSON.stringify(data[b.name]), { status: 200, statusText: "OK",
+              headers: new Headers({ "Content-Type": "application/json" }) })));
+          });
+        })
+        .catch(function () {
+          /* الدالة مش موجودة أو رجّعت خطأ: بنرجع للطريق العادي مرة واحدة بس. */
+          IDQ.broken = true;
+          batch.forEach(function (b) { b.done(queuedRead(function () { return origFetch(b.input, b.init); }, null)); });
+        });
+    }
+    function idQueue(name, input, init) {
+      return new Promise(function (resolve) {
+        IDQ.q.push({ name: name, input: input, init: init, done: resolve });
+        if (IDQ.q.length >= 20) return idFlush();
+        if (!IDQ.timer) IDQ.timer = setTimeout(idFlush, 200);
+      });
+    }
     if (methodOf(init) !== "GET" && IDENTITY_RPC.test(url)) {
       var hasSession = !!window.engStoredSession();
       if (!hasSession && window.__engReady) return Promise.resolve(identityEmpty());
@@ -831,8 +938,14 @@
       var inow = Date.now();
       var ihit = cache.get(ikey);
       if (ihit && inow - ihit.t < IDENTITY_TTL) return ihit.p.then(function (r) { return r.clone(); });
+      var rpcName = (/(my_[a-z_]+|am_i_admin|current_story|weekly_[a-z_]+|daily_word|review_due|top_wrong_questions)/.exec(url) || [])[0];
+      var rbody = init && init.body;
+      var noArgs = !rbody || rbody === "{}" || rbody === "null" || rbody === "";
       var ip = waitForSession().then(function () {
         if (!window.engStoredSession() && window.__engReady) return identityEmpty();
+        if (rpcName && noArgs && !IDQ.broken) {
+          return idQueue(rpcName, input, init).then(snapshot).then(rebuild);
+        }
         return queuedRead(function () { return origFetch(input, init); }, null).then(snapshot).then(rebuild);
       });
       cache.set(ikey, { t: inow, p: ip });
