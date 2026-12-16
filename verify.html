@@ -58,6 +58,7 @@ a{color:#22D3EE}
       if (d.valid === false) { show(false, "الشهادة دي رقمها صحيح لكنها ملغية. كلّم الأكاديمية لو محتاج توضيح."); return; }
       show(true, "<b>شهادة صالحة ✓</b>" +
         '<div class="row" style="margin-top:10px"><i>الطالب</i><span>' + esc(d.student_name) + "</span></div>" +
+        (d.kind_label ? '<div class="row"><i>نوع الشهادة</i><span>' + esc(d.kind_label) + "</span></div>" : "") +
         '<div class="row"><i>الكورس</i><span>' + esc(d.course_title) + "</span></div>" +
         '<div class="row"><i>تاريخ الإصدار</i><span>' + esc(fmtDate(d.issued_at)) + "</span></div>" +
         '<div class="row"><i>رقم الشهادة</i><span class="serial">' + esc(d.serial) + "</span></div>");
