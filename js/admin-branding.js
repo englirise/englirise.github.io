@@ -1,0 +1,134 @@
+/* صور الموقع — البانر وصورة المستر في الصفحة الرئيسية.
+   المستر بيختار صورة من جهازه، بنقصها على المقاس الصح، بنرفعها على
+   course-covers بنفس الاسم كل مرة (استبدال مش تراكم)، وبنسجّل رابطها في
+   جدول site_images عشان الصفحة الرئيسية تقراه. لو مفيش صورة مرفوعة، الصفحة
+   بتستخدم الصورة الأصلية اللي في الريبو زي ما هي. */
+(function () {
+  "use strict";
+  var U = window.ADM_UI;
+  if (!U) return;
+
+  var ITEMS = [
+    { key: "banner", label: "بانر الصفحة الرئيسية", w: 1200, h: 600, path: "site-banner.jpg",
+      hint: "الصورة اللي فوق في أول الصفحة. أفضل مقاس 1200×600 (2:1) — بتتقص من نصّها أوتوماتيك." },
+    { key: "teacher", label: "صورة المستر", w: 600, h: 600, path: "site-teacher.jpg",
+      hint: "الصورة الدائرية تحت البانر. أفضل مقاس مربّع 600×600 (الوش في النص)." }
+  ];
+  var MAX = 8 * 1024 * 1024;
+
+  function crop(file, W, H, cb) {
+    var url = null;
+    try { url = URL.createObjectURL(file); } catch (e) { return cb(null, e); }
+    var im = new Image();
+    im.onload = function () {
+      try {
+        var cv = document.createElement("canvas");
+        cv.width = W; cv.height = H;
+        var ctx = cv.getContext("2d");
+        var scale = Math.max(W / im.naturalWidth, H / im.naturalHeight);
+        var w = im.naturalWidth * scale, h = im.naturalHeight * scale;
+        ctx.drawImage(im, (W - w) / 2, (H - h) / 2, w, h);
+        if (url) URL.revokeObjectURL(url);
+        cv.toBlob(function (b) { b ? cb(b) : cb(null, new Error("toBlob")); }, "image/jpeg", 0.88);
+      } catch (e) {
+        if (url) URL.revokeObjectURL(url);
+        cb(null, e);
+      }
+    };
+    im.onerror = function () { if (url) URL.revokeObjectURL(url); cb(null, new Error("decode")); };
+    im.src = url;
+  }
+
+  window.ADM_SCREENS.branding = function (host) {
+    var c = window.__sb;
+    host.innerHTML = "";
+    var say = U.toastHost(host);
+    host.appendChild(U.el("p", "adm-hint", "الصور دي هي اللي بتظهر لكل زائر في الصفحة الرئيسية. اللي ترفعه بيحل محل الصورة الأصلية، ولو مسحته الصفحة بترجع للأصلية لوحدها."));
+    var list = U.el("div", "adm-list");
+    host.appendChild(list);
+
+    c.from("site_images").select("key,url").then(function (r) {
+      var rows = (r && r.data) || {};
+      var byKey = {};
+      rows.forEach(function (x) { byKey[x.key] = x.url; });
+      list.innerHTML = "";
+
+      ITEMS.forEach(function (it) {
+        var card = U.el("article", "adm-card");
+        var head = U.el("div", "adm-card-head");
+        head.appendChild(U.el("strong", null, it.label));
+        var chips = U.el("div", "adm-chips");
+        var chip = U.chip(byKey[it.key] ? "مرفوعة" : "الأصلية", byKey[it.key] ? "ok" : "off");
+        chips.appendChild(chip);
+        head.appendChild(chips);
+        card.appendChild(head);
+
+        var prev = U.el("div", "adm-cover");
+        prev.style.aspectRatio = it.w + " / " + it.h;
+        prev.style.maxWidth = (it.w >= it.h ? "520px" : "300px");
+        prev.style.width = "100%";
+        var img = document.createElement("img");
+        img.alt = "";
+        var empty = U.el("span", "adm-cover-empty", "الصورة الأصلية");
+        prev.appendChild(img);
+        prev.appendChild(empty);
+        function paint(url) {
+          if (url) { img.src = url; img.style.display = "block"; empty.style.display = "none"; }
+          else { img.removeAttribute("src"); img.style.display = "none"; empty.style.display = "block"; }
+        }
+        paint(byKey[it.key]);
+        card.appendChild(prev);
+        card.appendChild(U.el("p", "adm-hint", it.hint));
+
+        var picker = U.fileField({ accept: "image/*", label: "اختار صورة" });
+        card.appendChild(picker.wrap);
+
+        var acts = U.el("div", "adm-actions");
+        acts.appendChild(U.button("حفظ الصورة", "go", function () {
+          var f = picker.input.files && picker.input.files[0];
+          if (!f) return say("اختار صورة من جهازك الأول", 1);
+          if (f.size > MAX) return say("الصورة كبيرة — لازم أقل من 8 ميجا", 1);
+          if (f.type && f.type.indexOf("image/") !== 0) return say("ده مش ملف صورة", 1);
+          say("بنجهّز الصورة…");
+          crop(f, it.w, it.h, function (blob, err) {
+            if (err || !blob) return say("مقدرتش أقرا الصورة دي — جرّب JPG أو PNG", 1);
+            c.storage.from("course-covers").upload(it.path, blob, { contentType: "image/jpeg", upsert: true }).then(function (u) {
+              if (u.error) return say("الرفع مقدرش يكمل: " + u.error.message, 1);
+              /* الرقم اللي في الآخر بيتغير وقت الرفع بس — مش مع كل فتح صفحة */
+              var url = c.storage.from("course-covers").getPublicUrl(it.path).data.publicUrl + "?v=" + Date.now();
+              c.from("site_images").upsert({ key: it.key, url: url, updated_at: new Date().toISOString() }, { onConflict: "key" }).then(function (w) {
+                if (w.error) return say("مقدرتش أحفظ: " + w.error.message, 1);
+                byKey[it.key] = url;
+                paint(url);
+                chip.textContent = "مرفوعة";
+                chip.className = "adm-chip ok";
+                picker.reset();
+                say("اتحفظت — هتظهر في الرئيسية على طول ✓");
+              });
+            });
+          });
+        }));
+        acts.appendChild(U.button("رجّع الأصلية", "danger", function () {
+          U.confirm({
+            title: "ترجّع الصورة الأصلية؟",
+            body: "الصورة اللي رفعتها هتتشال، والصفحة هتستخدم الأصلية اللي في الريبو.",
+            yesLabel: "رجّع الأصلية",
+            onYes: function () {
+              c.from("site_images").delete().eq("key", it.key).then(function (w) {
+                if (w.error) return say("مقدرتش أشيلها: " + w.error.message, 1);
+                c.storage.from("course-covers").remove([it.path]);
+                delete byKey[it.key];
+                paint(null);
+                chip.textContent = "الأصلية";
+                chip.className = "adm-chip off";
+                say("رجعت للأصلية");
+              });
+            }
+          });
+        }));
+        card.appendChild(acts);
+        list.appendChild(card);
+      });
+    });
+  };
+})();

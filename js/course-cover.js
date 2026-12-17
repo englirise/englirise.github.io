@@ -64,5 +64,22 @@
   }
 
   load();
+
+  /* صور الموقع اللي المستر بيرفعها من اللوحة (البانر وصورته).
+     طلب واحد صغير (صفّين بالكتير) وبس في الصفحة الرئيسية. لو مفيش صورة
+     مرفوعة، الصورة الأصلية اللي في الريبو بتفضل زي ما هي. */
+  function loadSiteImages() {
+    sb.from("site_images").select("key,url").then(function (r) {
+      if (r.error || !r.data) return;
+      r.data.forEach(function (row) {
+        var el = row.key === "banner" ? document.querySelector(".hero .banner")
+               : row.key === "teacher" ? document.querySelector(".hero-photo")
+               : null;
+        if (el && row.url && el.getAttribute("src") !== row.url) el.src = row.url;
+      });
+    }, function () {});
+  }
+  loadSiteImages();
+
   if (sb.auth && sb.auth.onAuthStateChange) sb.auth.onAuthStateChange(function () { setTimeout(load, 0); });
 })();
