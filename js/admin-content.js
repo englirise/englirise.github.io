@@ -6,6 +6,12 @@
   "use strict";
   window.ADM_SCREENS = window.ADM_SCREENS || {};
 
+  function unitsFor(grade) {
+    var live = window.__unitNames && window.__unitNames[grade];
+    if (live && live.length) return live;
+    return UNITS[grade] || [];
+  }
+
   var UNITS = {
     grade10: ["Egypt's Heritage", "Hands Help, Hearts Care", "Truth Vs. Lies", "Save and Shine", "Using Technology at School", "Job Hunting"],
     grade11: ["Egypt - Africa Cooperation", "Startups & Young Entrepreneurs", "Sustainable Development Goals (SDGs)", "Natural Disasters", "Media Manipulation", "Soft Skills Vs. Hard Skills"],
@@ -97,13 +103,16 @@
     function unitBlock(u) {
       var box = el("section", "adm-card");
       var head = el("div", "adm-card-head");
-      var name = (UNITS[state.grade] || [])[u - 1] || "";
+      var name = unitsFor(state.grade)[u - 1] || "";
       head.appendChild(el("strong", null, "الوحدة " + u + (name ? " — " + name : "")));
       var rows = state.lessons.filter(function (l) { return Number(l.unit) === u; });
       var chips = el("div", "adm-chips");
       chips.appendChild(el("span", "adm-chip", rows.length + " درس"));
       head.appendChild(chips);
+      var renameRow = el("div", "adm-actions");
+      renameRow.appendChild(U.button("تعديل اسم الوحدة", "ghost", function () { renameUnit(u, name); }));
       box.appendChild(head);
+      box.appendChild(renameRow);
 
       rows.sort(function (a, b) { return (a.position || 0) - (b.position || 0); });
       if (!rows.length) box.appendChild(el("p", "adm-hint", "مفيش دروس في الوحدة دي."));
@@ -181,6 +190,35 @@
       });
     }
 
+    /* ---------- تعديل اسم الوحدة ---------- */
+    function renameUnit(u, current) {
+      var back = el("div", "adm-sheet-back");
+      var sheet = el("div", "adm-sheet");
+      sheet.appendChild(el("h3", null, "اسم الوحدة " + u + " — " + (window.ADM_UI.grade(state.grade) || state.grade)));
+      sheet.appendChild(el("p", "adm-sub", "الاسم ده هو اللي بيظهر للطالب في صفحة الكورس وفي صفحة الوحدات وفي صفحة كورسات."));
+      var input = U.input({ value: current || "", placeholder: "اسم الوحدة" });
+      sheet.appendChild(U.field("الاسم", input));
+      var acts = el("div", "adm-sheet-actions");
+      acts.appendChild(U.button("إلغاء", "ghost", function () { back.remove(); }));
+      acts.appendChild(U.button("احفظ الاسم", "go", function () {
+        var t = input.value.trim();
+        if (!t) { toast("اكتب الاسم الأول", 1); return; }
+        client().from("unit_titles").upsert({ grade: state.grade, unit: u, title: t, updated_at: new Date().toISOString() }, { onConflict: "grade,unit" }).then(function (r) {
+          if (r.error) { toast("مش قادر أحفظ: " + r.error.message, 1); return; }
+          window.__unitNames = window.__unitNames || {};
+          window.__unitNames[state.grade] = window.__unitNames[state.grade] || [];
+          window.__unitNames[state.grade][u - 1] = t;
+          back.remove();
+          toast("اسم الوحدة اتحدّث");
+          draw();
+        });
+      }));
+      sheet.appendChild(acts);
+      back.appendChild(sheet);
+      back.addEventListener("click", function (e) { if (e.target === back) back.remove(); });
+      document.body.appendChild(back);
+    }
+
     /* ---------- شيت الدرس (جديد أو تحرير) ---------- */
     function lessonForm(lesson, presetUnit) {
       var back = el("div", "adm-sheet-back");
@@ -196,7 +234,7 @@
       for (var i = 1; i <= 6; i++) {
         var o = document.createElement("option");
         o.value = String(i);
-        o.textContent = "الوحدة " + i + ((UNITS[state.grade] || [])[i - 1] ? " — " + UNITS[state.grade][i - 1] : "");
+        o.textContent = "الوحدة " + i + (unitsFor(state.grade)[i - 1] ? " — " + unitsFor(state.grade)[i - 1] : "");
         unit.appendChild(o);
       }
       var wantUnit = lesson ? (lesson.unit == null ? "" : String(lesson.unit)) : (presetUnit == null ? "" : String(presetUnit));

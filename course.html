@@ -1070,6 +1070,7 @@ function wrapCourseHero(){
 <script src="js/permissions.js"></script>
 <script src="js/net-cache.js"></script>
 <script src="js/consolidation.js"></script>
+<script src="js/unit-names.js"></script>
 <script src="js/lesson-recitation.js"></script>
 <!-- قفل الجهاز: كل حساب على جهاز واحد، والمدرس بيفكّه من اللوحة -->
 <script src="js/device-lock.js" defer></script>
@@ -4062,6 +4063,13 @@ const UNIT_NAMES = {
   grade11: ["Egypt - Africa Cooperation","Startups & Young Entrepreneurs","Sustainable Development Goals (SDGs)","Natural Disasters","Media Manipulation","Soft Skills Vs. Hard Skills"],
   grade12: ["Inside the World of Care","The Power of Machines","Protect Nature, Protect Future","Marine Life","From Muscles to Mindset","Let's Hang Out"]
 };
+function unitNamesFor(g){
+  /* أسماء الوحدات بقت تيجي من جدول unit_titles (بيعدّلها مستر كريم بنفسه)،
+     ولو الجدول لسه ما وصلش بنرجع للأسماء المكتوبة تحت. */
+  var o = window.__unitNames && window.__unitNames[g];
+  return (o && o.length) ? o : (UNIT_NAMES[g] || []);
+}
+
 
 
 /* ---- session unlock: lessons open one after another; per-course switch, off by default ---- */
@@ -4477,7 +4485,41 @@ function certificateButton(courseId, courseTitle, lessons){
 }
 
 let lessonRouteToken = 0;
+/* أسماء الوحدات بتيجي من الداتابيز بعد ما الصفحة بترسم، فلو وصلت متأخرة
+   بنعيد رسم قايمة الدروس مرة واحدة عشان الأسماء تظهر صح. */
+document.addEventListener('unitnames', function () {
+  /* الصفحة بترسم قبل ما الأسماء توصل، فبنحدّث عناوين الوحدات في مكانها
+     (بيشتغل للزائر وللطالب على السواء) من غير إعادة تحميل. */
+  var map = (window.__unitNames || {});
+  var g = null;
+  try { g = new URLSearchParams(location.search).get('grade'); } catch (e) {}
+  var names = g && map[g];
+  if (!names) return;
+  /* كروت الطالب */
+  Array.prototype.forEach.call(document.querySelectorAll('[data-cu-unit]'), function (card) {
+    var u = Number(card.getAttribute('data-cu-unit'));
+    if (!u || !names[u - 1]) return;
+    var nm = card.querySelector('.cu-uname');
+    if (nm) { nm.textContent = names[u - 1]; return; }
+    var tb = card.querySelector('.cu-utitle');
+    if (tb) {
+      var sp = document.createElement('span');
+      sp.className = 'cu-uname'; sp.lang = 'en'; sp.dir = 'ltr'; sp.textContent = names[u - 1];
+      tb.appendChild(sp);
+    }
+  });
+  /* صفحات الزائر بترسم الأسماء كنص عادي — بنستبدل القديم بالجديد في مكانه */
+  var old = UNIT_NAMES[g] || [];
+  for (var i = 0; i < old.length; i++) {
+    var was = old[i], now = names[i];
+    if (!was || !now || was === now) continue;
+    Array.prototype.forEach.call(document.querySelectorAll('span'), function (sp) {
+      if (sp.children.length === 0 && (sp.textContent || '').trim() === was) sp.textContent = now;
+    });
+  }
+});
 async function showLessons(courseId, routeToken){
+  window.__lastCourseId = courseId;
   routeToken = routeToken || lessonRouteToken;
   const isStaleRoute = () => routeToken !== lessonRouteToken;
   // Show the frame at once, fill it when the data lands.
@@ -4520,7 +4562,7 @@ async function showLessons(courseId, routeToken){
   const cards = (isSkills ? [] : PAIRS).map(p => {
     const ls = l.data.filter(x => p.units.includes(x.unit));
     ls.forEach(x => assigned.add(x.id));
-    const gn = UNIT_NAMES[c.data.grade] || [];
+    const gn = unitNamesFor(c.data.grade);
     const names = gn.length ? p.units.map(u => ({ num: u, name: gn[u-1] })) : [];
     return pairCard(p.label, p.cover, ls, names, isNew);
   });
@@ -4537,10 +4579,10 @@ async function showLessons(courseId, routeToken){
   const unitsV4 = !!(window.EngCourseUnits && window.EngCourseUnits.enabled());
   const lessonsV2 = !unitsV4 && !!(window.EngLessonsV2 && window.EngLessonsV2.enabled());
   const pairGrid = unitsV4
-    ? window.EngCourseUnits.build({ lessons: l.data, doneSet, lockMap, isNew, units: UNIT_NAMES[c.data.grade] || [], grade: c.data.grade, courseId,
+    ? window.EngCourseUnits.build({ lessons: l.data, doneSet, lockMap, isNew, units: unitNamesFor(c.data.grade), grade: c.data.grade, courseId,
         gotoTab: function (k) { const i = TABS.findIndex(function (t) { return t[0] === k; }); const b = document.querySelectorAll('.ctab')[i]; if (b) b.click(); } })
     : lessonsV2
-      ? window.EngLessonsV2.build({ lessons: l.data, doneSet, lockMap, isNew, units: UNIT_NAMES[c.data.grade] || [] })
+      ? window.EngLessonsV2.build({ lessons: l.data, doneSet, lockMap, isNew, units: unitNamesFor(c.data.grade) })
       : h('div',{class:'pair-cards'}, cards);
   function filterLessons(){
     const term = lessonSearch.value.trim().toLocaleLowerCase(), mode = lessonFilter.value;
@@ -5521,7 +5563,7 @@ async function showPublic(opts){
     /* الوحدات وأسماء الدروس من الداتابيز. عدد وحدات المنهج معروف من UNIT_NAMES
        حتى لو مفيش دروس منشورة، عشان الصف الفاضي يبان «٦ وحدات ومفيش دروس منشورة»
        مش «صفر وحدة». */
-    const names = UNIT_NAMES[g] || [];
+    const names = unitNamesFor(g);
     const data = await publicPreviewData(g, names.length);
     show(window.EngExplore.render({
       grade: g,
