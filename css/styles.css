@@ -1840,3 +1840,9 @@ body:has(#pwa-tip.show) #wa-float{
 .auth-policy{display:flex;align-items:flex-start;gap:8px;margin:12px 0 6px;font-size:13px;line-height:1.7;color:var(--muted);text-align:start}
 .auth-policy input{margin-top:4px;width:18px;height:18px;flex:0 0 auto;accent-color:var(--brand-500)}
 .auth-policy a{color:var(--brand-600);text-decoration:underline;text-underline-offset:3px}
+
+/* نموذج إجابة الواجب وفيديو الحل — بيظهروا بعد التسليم بس */
+.assign-model{margin:10px 0 0;padding:12px 14px;border:1px solid var(--edge);border-radius:12px;background:rgba(18,200,220,.06)}
+.assign-model strong{display:block;font-size:.92rem;margin:0 0 6px;color:var(--cyan)}
+.assign-model p{margin:0 0 8px;line-height:1.85;font-size:.94rem;white-space:pre-wrap}
+.assign-model-video{display:inline-block;background:var(--cyan);color:#fff;border-radius:10px;padding:8px 16px;font-size:.86rem;font-weight:700;text-decoration:none}
