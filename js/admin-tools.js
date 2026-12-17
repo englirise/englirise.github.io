@@ -976,6 +976,155 @@
     return box;
   }
 
+
+  /* ---------- الحصص اللايف ---------- */
+  function liveCard(say) {
+    var box = U.el("section", "adm-card");
+    box.appendChild(U.el("h3", null, "الحصص اللايف"));
+    box.appendChild(U.el("p", "adm-sub", "حدد ميعاد حصة لايف لكل صف مع رابط الاجتماع؛ الطلبة يحجزوا أماكنهم، وتقدر تسجل حضور كل طالب بعد الحصة."));
+
+    var grade = select([["", "الصف"]].concat(EXAM_GRADES));
+    var title = U.input({ placeholder: "عنوان الحصة (مثال: مراجعة الوحدة الأولى)" });
+    var desc = document.createElement("textarea");
+    desc.className = "adm-search"; desc.rows = 2; desc.maxLength = 2000;
+    desc.placeholder = "تفاصيل (اختياري)";
+    var starts = U.input({ type: "datetime-local" });
+    var dur = U.input({ type: "number", value: "60", min: 5, max: 600, step: 5 });
+    var url = U.input({ type: "url", placeholder: "رابط الاجتماع (Zoom / Meet) — اختياري" });
+    var cap = U.input({ type: "number", min: 1, max: 5000, placeholder: "عدد الأماكن (فاضي = مفتوح)" });
+    var pub = check("منشور للطلاب", true);
+    var addBtn = U.button("إضافة الحصة", "", function () { create(); });
+    var list = U.el("div", "adm-list");
+
+    function create() {
+      if (!grade.value) { say("اختار الصف.", true); return; }
+      if (!title.value.trim()) { say("اكتب عنوان الحصة.", true); return; }
+      if (!starts.value) { say("حدد ميعاد الحصة.", true); return; }
+      addBtn.disabled = true;
+      say("جارٍ الحفظ…");
+      window.__sb.from("live_sessions").insert({
+        grade: grade.value,
+        title: title.value.trim(),
+        description: desc.value.trim() || null,
+        starts_at: new Date(starts.value).toISOString(),
+        duration_minutes: Number(dur.value || 60),
+        meeting_url: url.value.trim() || null,
+        capacity: cap.value ? Number(cap.value) : null,
+        published: pub.input.checked
+      }).then(function (r) {
+        addBtn.disabled = false;
+        if (r.error) { say("تعذر الإضافة: " + r.error.message, true); return; }
+        title.value = ""; desc.value = ""; starts.value = ""; url.value = ""; cap.value = "";
+        say("اتضافت الحصة.", false);
+        load();
+      });
+    }
+
+    function load() {
+      list.textContent = "";
+      window.__sb.from("live_sessions").select("id,grade,title,starts_at,duration_minutes,capacity,published").order("starts_at", { ascending: false }).limit(20).then(function (r) {
+        if (r.error) { list.appendChild(U.el("p", "adm-hint bad", "مش قادر أجيب الحصص: " + r.error.message)); return; }
+        var rows = r.data || [];
+        if (!rows.length) { list.appendChild(U.el("p", "adm-hint", "مفيش حصص لسه.")); return; }
+        rows.forEach(function (s) {
+          var c = U.el("div", "adm-card");
+          var head = U.el("div", "adm-card-head");
+          head.appendChild(U.el("strong", null, s.title));
+          var chips = U.el("div", "adm-chips");
+          chips.appendChild(U.el("span", "adm-chip", U.grade(s.grade)));
+          chips.appendChild(U.el("span", "adm-chip " + (s.published ? "ok" : "off"), s.published ? "منشورة" : "مخفية"));
+          chips.appendChild(U.el("span", "adm-chip", new Date(s.starts_at).toLocaleString("ar-EG")));
+          chips.appendChild(U.el("span", "adm-chip", (s.duration_minutes || 60) + " دقيقة"));
+          head.appendChild(chips);
+          c.appendChild(head);
+          var seats = U.el("p", "adm-sub", "بجيب المحجوز…");
+          c.appendChild(seats);
+          window.__sb.rpc("live_session_seats", { p_session_id: s.id }).then(function (sr) {
+            var n = (sr && !sr.error && sr.data != null) ? sr.data : "?";
+            seats.textContent = "محجوز: " + n + (s.capacity ? " / " + s.capacity : "");
+          });
+          var acts = U.el("div", "adm-actions");
+          acts.appendChild(U.button("تسجيل الحضور", "ghost", function () { attendance(s, c); }));
+          acts.appendChild(U.button(s.published ? "إخفاء" : "نشر", "ghost", function () {
+            window.__sb.from("live_sessions").update({ published: !s.published }).eq("id", s.id).then(function (ur) {
+              if (ur.error) { say("تعذر التعديل: " + ur.error.message, true); return; }
+              load();
+            });
+          }));
+          acts.appendChild(U.button("حذف", "danger", function () {
+            U.confirm({ text: "حذف الحصة «" + s.title + "» وكل حجوزاتها؟", onYes: function () {
+              window.__sb.from("live_sessions").delete().eq("id", s.id).then(function (dr) {
+                if (dr.error) { say("تعذر الحذف: " + dr.error.message, true); return; }
+                say("اتحذفت.", false); load();
+              });
+            } });
+          }));
+          c.appendChild(acts);
+          list.appendChild(c);
+        });
+      });
+    }
+
+    function attendance(session, card) {
+      var old = card.querySelector(".adm-att");
+      if (old) { old.remove(); return; }
+      var panel = U.el("div", "adm-att");
+      panel.appendChild(U.el("p", "adm-sub", "بجيب قائمة الطلبة…"));
+      card.appendChild(panel);
+      Promise.all([
+        window.__sb.from("profiles").select("id,full_name").eq("grade", session.grade).order("full_name").limit(500),
+        window.__sb.from("live_attendance").select("user_id,status").eq("session_id", session.id).limit(1000)
+      ]).then(function (res) {
+        var pr = res[0], ar = res[1];
+        panel.textContent = "";
+        if (pr.error || ar.error) { panel.appendChild(U.el("p", "adm-hint bad", "تعذر تحميل الحضور: " + ((pr.error || ar.error).message))); return; }
+        var students = pr.data || [];
+        var st = {};
+        ((ar && ar.data) || []).forEach(function (x) { st[x.user_id] = x.status; });
+        panel.appendChild(U.el("strong", null, "حضور: " + session.title));
+        panel.appendChild(U.el("p", "adm-sub", "اختار حالة كل طالب واضغط حفظ. مفيش حاجة بتتسجل غير لما تدوس حفظ."));
+        if (!students.length) { panel.appendChild(U.el("p", "adm-sub", "مفيش طلبة مسجلين في الصف ده.")); return; }
+        students.forEach(function (student) {
+          var line = U.el("div", "adm-att-row");
+          line.appendChild(U.el("span", "adm-att-name", student.full_name || "طالب"));
+          var sel = select([["", "لم يُسجل"], ["present", "حاضر"], ["absent", "غائب"], ["excused", "بعذر"]], "adm-att-sel");
+          sel.value = st[student.id] || "";
+          line.appendChild(sel);
+          var save = U.button("حفظ", "ghost", function () {
+            save.disabled = true;
+            var op;
+            if (!sel.value) op = window.__sb.from("live_attendance").delete().eq("session_id", session.id).eq("user_id", student.id);
+            else op = window.__sb.from("live_attendance").upsert({ session_id: session.id, user_id: student.id, status: sel.value, updated_at: new Date().toISOString() }, { onConflict: "session_id,user_id" });
+            op.then(function (r2) {
+              save.disabled = false;
+              if (r2.error) { say("تعذر حفظ الحضور: " + r2.error.message, true); return; }
+              save.textContent = "تم ✓";
+            });
+          });
+          line.appendChild(save);
+          panel.appendChild(line);
+        });
+      });
+    }
+
+    box.appendChild(U.field("الصف", grade));
+    box.appendChild(U.field("عنوان الحصة", title));
+    box.appendChild(U.field("التفاصيل", desc));
+    box.appendChild(U.field("ميعاد الحصة", starts));
+    box.appendChild(U.field("المدة بالدقائق", dur));
+    box.appendChild(U.field("رابط الاجتماع", url));
+    box.appendChild(U.field("عدد الأماكن", cap));
+    box.appendChild(pub.wrap);
+    box.appendChild(addBtn);
+
+    var lh = U.el("div", "adm-card-head");
+    lh.appendChild(U.el("strong", null, "الحصص الحالية"));
+    box.appendChild(lh);
+    box.appendChild(list);
+    load();
+    return box;
+  }
+
   window.ADM_SCREENS.tools = function (host) {
     var c = window.__sb;
     host.innerHTML = "";
@@ -996,6 +1145,7 @@
       wrap.appendChild(csvCard(say));
       wrap.appendChild(bankCard(say));
       wrap.appendChild(assignmentsCard(say));
+      wrap.appendChild(liveCard(say));
       wrap.appendChild(courseCard(c, say, function () { reload(); }));
       if (!courses.length) {
         wrap.appendChild(U.el("p", "adm-hint", "مفيش كورسات لسه — أضف كورس الأول وبعدها تقدر تضيف دروس وملفات."));

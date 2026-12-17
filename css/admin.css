@@ -155,6 +155,10 @@ body.adm{
 .adm-cards{display:grid; gap:14px}
 @media (min-width:900px){ .adm-cards{grid-template-columns:1fr 1fr; align-items:start} }
 .adm-card h3{margin:0; font-size:1rem; line-height:1.5}
+.adm-att{margin-top:10px; padding-top:10px; border-top:1px solid var(--adm-edge); display:grid; gap:6px}
+.adm-att-row{display:flex; gap:8px; align-items:center; justify-content:space-between; padding:4px 0; border-bottom:1px solid var(--adm-edge)}
+.adm-att-name{flex:1; min-width:0; overflow-wrap:anywhere; font-size:.9rem}
+.adm-att-sel{max-width:130px}
 .adm-optrow{display:flex; gap:8px; align-items:center}
 .adm-optrow input{flex:1}
 .adm-optrow .adm-btn{padding-inline:14px}
