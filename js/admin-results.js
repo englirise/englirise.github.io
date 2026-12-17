@@ -193,23 +193,63 @@
       sheet.setAttribute("role", "dialog");
       sheet.appendChild(U.el("h3", null, "إجابات " + disp(r)));
       var body = U.el("div", "adm-answers");
-      var list = [];
-      if (r.answers && typeof r.answers === "object") {
-        Object.keys(r.answers).forEach(function (k) {
-          var v = r.answers[k];
-          list.push(U.el("div", "adm-answer-row", k + ": " + (typeof v === "object" ? JSON.stringify(v) : String(v))));
-        });
-      }
-      if (!list.length) body.appendChild(U.el("p", "adm-hint", "مفيش تفاصيل إجابات متسجلة للتسميع — بنسجّل الدرجة والعدد بس."));
-      else list.forEach(function (n) { body.appendChild(n); });
+      body.appendChild(U.el("p", "adm-hint", "بنجيب الإجابات…"));
       sheet.appendChild(body);
       var row = U.el("div", "adm-sheet-actions");
-      var close = U.button("اقفل", "ghost", function () { back.remove(); });
-      row.appendChild(close);
+      row.appendChild(U.button("اقفل", "ghost", function () { back.remove(); }));
       sheet.appendChild(row);
       back.appendChild(sheet);
       back.addEventListener("click", function (e) { if (e.target === back) back.remove(); });
       document.body.appendChild(back);
+
+      var answers = r.answers;
+      var list = [];
+      if (Array.isArray(answers)) answers.forEach(function (a) { if (a && a.question_id) list.push(a); });
+      else if (answers && typeof answers === "object") {
+        Object.keys(answers).forEach(function (k) { list.push({ question_id: k, position: k, selected_index: answers[k] }); });
+      }
+
+      if (!list.length) {
+        body.innerHTML = "";
+        body.appendChild(U.el("p", "adm-hint", "مفيش تفاصيل إجابات متسجلة للنتيجة دي — بنسجّل الدرجة والعدد بس."));
+        return;
+      }
+
+      var ids = list.map(function (a) { return a.question_id; }).filter(function (x) { return typeof x === "string" && x.length > 10; });
+      var qmap = {};
+      /* نص السؤال وخياراته من exam_questions، والإجابة الصحيحة من exam_answers (مفتاح الإجابة). */
+      var load = ids.length
+        ? Promise.all([
+            c.from("exam_questions").select("id,question,options").in("id", ids),
+            c.from("exam_answers").select("question_id,correct_index").in("question_id", ids)
+          ])
+        : Promise.resolve([{ data: [] }, { data: [] }]);
+      load.then(function (rs) {
+        var key = {};
+        ((rs[1] && rs[1].data) || []).forEach(function (k) { key[k.question_id] = Number(k.correct_index); });
+        ((rs[0] && rs[0].data) || []).forEach(function (q) { q.correct_index = key[q.id] === undefined ? null : key[q.id]; qmap[q.id] = q; });
+        body.innerHTML = "";
+        list.forEach(function (a, i) {
+          var q = qmap[a.question_id] || null;
+          var opts = q && Array.isArray(q.options) ? q.options : null;
+          var sel = Number(a.selected_index);
+          var right = q && q.correct_index !== null && q.correct_index !== undefined ? Number(q.correct_index) : null;
+          var ok = right !== null && sel === right;
+          var line = U.el("div", "adm-answer-row" + (right === null ? "" : (ok ? " ok" : " bad")));
+          var head = U.el("div", "adm-answer-head");
+          head.appendChild(U.el("b", null, (i + 1) + ". " + (q ? q.question : "سؤال " + a.question_id)));
+          head.appendChild(U.chip(right === null ? "—" : (ok ? "صح ✓" : "غلط ✗"), right === null ? "" : (ok ? "ok" : "off")));
+          line.appendChild(head);
+          var chosenText = opts && opts[sel] !== undefined ? (typeof opts[sel] === "string" ? opts[sel] : (opts[sel].text || JSON.stringify(opts[sel]))) : (sel === -1 ? "متحلّش" : String(a.selected_index));
+          var rightText = opts && right !== null && opts[right] !== undefined ? (typeof opts[right] === "string" ? opts[right] : (opts[right].text || JSON.stringify(opts[right]))) : null;
+          line.appendChild(U.el("p", "adm-answer-line", "إجابته: " + chosenText));
+          if (rightText && !ok) line.appendChild(U.el("p", "adm-answer-line ok", "الصح: " + rightText));
+          body.appendChild(line);
+        });
+      }, function () {
+        body.innerHTML = "";
+        body.appendChild(U.el("p", "adm-hint bad", "مش قادر أجيب تفاصيل الأسئلة."));
+      });
     }
 
     /* ---------- CSV ---------- */
