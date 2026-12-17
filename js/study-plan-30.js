@@ -182,7 +182,15 @@
     var rows = tasks.map(function (t) {
       return { plan_id: S.planId, day_date: t.day, position: t.position, kind: t.kind, lesson_id: t.lesson_id, title: t.title, done: false };
     });
-    S.client.from("study_plan_tasks").insert(rows).then(function (r) {
+    /* upsert بدل insert: الخطة بتتحسب من جديد كل مرة الصفحة تفتح، ولو الصف
+       موجود أصلاً كان السيرفر بيرجّع 409 «مكرر» — والكارت كان يعيد المحاولة
+       كل ثانية فالخطأ يتكرر في الكونسول. ignoreDuplicates بيخلي الإدخال
+       الموجود يفضل زي ما هو من غير خطأ. */
+    S.client.from("study_plan_tasks").upsert(rows, { onConflict: "user_id,plan_id,day_date,position", ignoreDuplicates: true }).then(function (r) {
+      if (r && r.error && /duplicate|23505|409/i.test(String(r.error.code || "") + " " + String(r.error.message || ""))) {
+        tasks.forEach(function (t) { t.saved = true; });
+        return;
+      }
       if (r && r.error) {
         S.db = false;
         tasks.forEach(function (t) { t.saved = false; localSet(t, t.done); });
