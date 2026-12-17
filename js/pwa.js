@@ -38,6 +38,13 @@
   function remember() { try { localStorage.setItem(KEY, String(Date.now())); } catch (e) {} }
   function hideTip() { tip.classList.remove("show"); }
   closeBtn.addEventListener("click", function () { hideTip(); remember(); });
+  /* بنقيس طول الشريط الفعلي ونحطه في متغير على الصفحة، عشان البادنج تحت
+     يبقى بطوله بالظبط (وزرار واتساب يفضل فوقه) مهما كان الخط أو المقاس. */
+  function markHeight() {
+    var h = Math.round(tip.getBoundingClientRect().height || 0);
+    if (h) document.documentElement.style.setProperty("--pwa-tip-h", h + "px");
+  }
+  window.addEventListener("resize", function () { if (tip.classList.contains("show")) markHeight(); });
   window.addEventListener("beforeinstallprompt", function (e) {
     e.preventDefault();
     deferred = e;
@@ -45,6 +52,7 @@
     msg.textContent = document.documentElement.lang === "en" ? "Install Englirise on your phone and use it like an app" : "ثبّت Englirise على موبايلك كأنه تطبيق";
     btn.hidden = false;
     tip.classList.add("show");
+    markHeight();
   });
   btn.addEventListener("click", function () {
     if (!deferred) return;
@@ -80,7 +88,7 @@
   if (isIOS && isSafari && !closed()) {
     msg.textContent = document.documentElement.lang === "en" ? "To install: tap Share, then Add to Home Screen" : "للتثبيت: دوس زرار المشاركة ثم «إضافة إلى الشاشة الرئيسية»";
     window.setTimeout(function () {
-      if (!closed()) tip.classList.add("show");
+      if (!closed()) { tip.classList.add("show"); markHeight(); }
     }, 2500);
   }
 })();
