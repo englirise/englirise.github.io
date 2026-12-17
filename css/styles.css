@@ -1827,7 +1827,7 @@ body:has(#pwa-tip.show) #wa-float{
 
 /* صورة اختيارية في قسم الكورسات (سلوت skills) — بتظهر بس لو المستر رفعها */
 .courses-image{
-  display:block;width:100%;max-width:760px;height:auto;
+  display:block;width:100%;max-width:520px;height:auto;
   margin:0 auto 22px;border-radius:18px;
   border:1px solid var(--edge);
   box-shadow:0 16px 40px rgba(0,0,0,.12);
