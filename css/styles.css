@@ -1992,3 +1992,12 @@ body:has(#pwa-tip.show) #wa-float{
 @media(min-width:700px){
   #app .done-btn{max-width:340px;margin-inline-start:auto;margin-inline-end:0}
 }
+/* عناوين مجموعات الوحدة (جرامر/كلمات/قصة/مهارات/واجب/اختبر نفسك) */
+.cu-grp-h{
+  display:flex;align-items:center;gap:10px;
+  margin:16px 0 8px;padding:0 2px;
+  font-size:.8rem;font-weight:700;letter-spacing:.2px;color:var(--cyan);
+  border:0;
+}
+.cu-grp-h::after{content:'';flex:1 1 auto;height:1px;background:var(--edge)}
+.cu-grp-h:first-child{margin-top:4px}
