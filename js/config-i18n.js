@@ -231,7 +231,10 @@ var CONFIG = {
     "Englirise Kareem Farrag. جميع الحقوق محفوظة.":"Englirise Kareem Farrag. All rights reserved.",
     "ثبّت Englirise على موبايلك كأنه تطبيق":"Install Englirise on your phone and use it like an app",
     "للتثبيت: دوس زرار المشاركة ثم «إضافة إلى الشاشة الرئيسية»":"To install: tap Share, then Add to Home Screen",
-    "تثبيت":"Install","إغلاق":"Close","مش دلوقتي":"Not now"
+    "تثبيت":"Install","إغلاق":"Close","مش دلوقتي":"Not now",
+    "→ رجوع للصفحة الرئيسية":"← Back to home",
+    "→ رجوع":"← Back",
+    "أو الدخول بحساب جوجل":"Or sign in with Google"
   });
   var enToAr = {};
   Object.keys(arToEn).forEach(function (key) { enToAr[arToEn[key]] = key; });
