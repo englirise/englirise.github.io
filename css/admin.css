@@ -90,7 +90,13 @@ body.adm{
 #admin-panel #ac-console .ac-tabs{display:none !important}      /* التنقل بقى من شِل الصفحة */
 #admin-panel #ac-console .ac-body{padding:14px; display:grid; gap:12px}
 #admin-panel #ac-console .ac-item{padding:14px; border-radius:14px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; background:var(--adm-bg) !important; color:var(--adm-ink) !important; border:1px solid var(--adm-edge) !important}
-#admin-panel #ac-console .ac-item .ac-t{flex:1 1 100%; min-width:0; font-weight:600}
+#admin-panel #ac-console .ac-item .ac-t{
+  flex:1 1 100%; min-width:0; font-weight:600;
+  display:block; overflow-wrap:anywhere; line-height:1.7;
+}
+#admin-panel #ac-console .ac-item .ac-t .ac-chip{
+  display:inline-block; margin:6px 0 0 6px; font-weight:500; vertical-align:middle;
+}
 #admin-panel #ac-console .ac-row{display:flex; flex-wrap:wrap; gap:10px; width:100%; max-width:100%}
 #admin-panel #ac-console .ac-btn{
   min-height:44px; padding:10px 14px; border-radius:12px; cursor:pointer; font:600 .9rem/1.1 inherit;
@@ -119,10 +125,11 @@ body.adm{
     position:sticky; top:0; align-self:start; display:flex;
     display:flex; flex-direction:column; flex-wrap:nowrap; gap:6px;
     padding:16px 12px; border-bottom:0; border-inline-start:1px solid var(--adm-edge);
-    height:calc(100vh - 60px); overflow:auto;
+    min-height:calc(100vh - 60px); max-height:100vh; overflow:auto;
   }
   .adm-navbtn{width:100%; text-align:start; border-radius:12px; white-space:normal}
   .adm-main{grid-column:2; padding:22px 24px 40px; max-width:100%}
-  #admin-panel #ac-console .ac-btn{flex:0 0 auto}
-  #admin-panel #ac-console .ac-item .ac-t{flex:1 1 auto}
+  #admin-panel #ac-console .ac-btn{flex:0 0 auto; min-width:66px}
+  #admin-panel #ac-console .ac-item{flex-wrap:nowrap; align-items:center; gap:8px}
+  #admin-panel #ac-console .ac-item .ac-t{flex:1 1 auto; min-width:0}
 }
