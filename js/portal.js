@@ -805,7 +805,9 @@
         statRow.appendChild(cell);
       };
       addStat(t("أعلى نتيجة", "Best score"), bestPct === null ? "—" : bestPct + "٪");
-      addStat(t("المحاولات", "Attempts"), attempt ? "1" : "0");
+      /* محاولة واحدة لكل امتحان. النتيجة أو المحاولة، أي واحدة فيهم موجودة = محاولة واحدة،
+         عشان الصف المسلَّم ما يطلعش «0 محاولات» لو صف المحاولة نفسه مش موجود. */
+      addStat(t("المحاولات", "Attempts"), (results.length || attempt) ? "1" : "0");
       addStat(t("الأسئلة", "Questions"), qCount ? String(qCount) : "—");
       addStat(t("المدة", "Duration"), exam.duration_minutes ? exam.duration_minutes + t(" دقيقة", " min") : t("مفتوح", "Open"));
       details.appendChild(statRow);
