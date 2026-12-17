@@ -2128,6 +2128,22 @@ const LS_IO = ('IntersectionObserver' in window) ? new IntersectionObserver(func
     if (f) { en.target.__lsFill = null; f(); }
   });
 }, { rootMargin: '600px 0px' }) : null;
+/* بيانات دروس الاستماع الأمريكية (179 كيلو) بتتحمّل أول مرة الطالب يفتح درس
+   استماع أمريكي، مش مع فتح الصفحة. القائمة نفسها بتيجي من LSF فبتفضل كاملة. */
+var __usLessonsP = null;
+function loadUsLessons(cb){
+  if (window.__usLessonsReady) { cb(); return; }
+  if (!__usLessonsP) {
+    __usLessonsP = new Promise(function (resolve) {
+      var s = document.createElement('script');
+      s.src = 'js/us-lessons.js';
+      s.onload = function () { window.__usLessonsReady = true; resolve(); };
+      s.onerror = function () { resolve(); };
+      document.head.appendChild(s);
+    });
+  }
+  __usLessonsP.then(cb);
+}
 function lsPlayer(series, p){
   const li = document.createElement('li'); li.className = 'ls-item';
   const file = LSF[p.id];
@@ -2138,6 +2154,12 @@ function lsPlayer(series, p){
   if (!file) return li;
   function fill(){
     if (li.dataset.built) return;
+    if (!UK_LESSONS[file] && window.US_LESSON_IDS && window.US_LESSON_IDS.indexOf(file) >= 0) {
+      li.dataset.built = '';
+      li.__lsFill = fill;
+      loadUsLessons(function () { fill(); });
+      return;
+    }
     li.dataset.built = '1';
     if (UK_LESSONS[file] && UK_LESSONS[file].track === 'us') { li.appendChild(ukLesson({ u: file, lv: UK_LESSONS[file].level, t: series.title })); return; }
     if (LSLESS[file]) { li.appendChild(lsLesson(file)); return; }
@@ -5614,7 +5636,7 @@ function clearSlowBootNote(){ const n = document.getElementById('slow-boot-note'
 </script>
 <script src="js/skill-analysis.js" defer></script>
 <script src="js/practice-exam.js" defer></script>
-<script src="js/us-lessons.js"></script>
+<script src="js/us-lessons-ids.js"></script>
 <script src="js/study-plan-30.js"></script>
 
 <script>
