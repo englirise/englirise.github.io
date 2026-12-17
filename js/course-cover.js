@@ -72,9 +72,8 @@
     sb.from("site_images").select("key,url").then(function (r) {
       if (r.error || !r.data) return;
       r.data.forEach(function (row) {
-        var el = row.key === "banner" ? document.querySelector(".hero .banner")
-               : row.key === "teacher" ? document.querySelector(".hero-photo")
-               : null;
+        /* البانر مبقاش في الصفحة، فبنسأل على صورة المستر بس */
+        var el = row.key === "teacher" ? document.querySelector(".hero-photo") : null;
         if (el && row.url && el.getAttribute("src") !== row.url) el.src = row.url;
       });
     }, function () {});
