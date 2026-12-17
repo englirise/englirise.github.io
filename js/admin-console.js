@@ -16,6 +16,7 @@
   var GRADE_NAME = { grade10: "أولى ثانوي", grade11: "تانية ثانوي", grade12: "تالتة ثانوي", skills: "مهارات" };
   var TABS = [
     ["lessons", "الدروس"],
+    ["covers", "صور الكورسات"],
     ["words", "كلمات الوحدة"],
     ["unlock", "فتح وقفل"],
     ["students", "الطلبة"],
@@ -119,7 +120,7 @@
   /* ---------- data ---------- */
   function loadCourses() {
     if (cache.courses) return Promise.resolve(cache.courses);
-    return client.from("courses").select("id,title,grade,position").order("grade").then(function (r) {
+    return client.from("courses").select("id,title,grade,position,cover_url").order("grade").then(function (r) {
       if (r.error) throw new Error(errText(r));
       cache.courses = r.data || [];
       return cache.courses;
@@ -306,6 +307,99 @@
   }
 
   /* ---------- tab: كلمات الوحدة ---------- */
+  /* ---------- صور الكورسات ---------- */
+  /* الصورة بتتقص على السيرفر-سايد في المتصفح قبل الرفع: أي صورة طويلة أو عريضة
+     بتتحول لمقاس 16:9 ثابت، فالبطاقة عمرها ما تتكسر. */
+  var COVER_W = 1200, COVER_H = 675, COVER_MAX = 8 * 1024 * 1024;
+
+  function coverCrop(file, cb) {
+    var url = null;
+    try { url = URL.createObjectURL(file); } catch (e) { return cb(null, e); }
+    var im = new Image();
+    im.onload = function () {
+      try {
+        var cv = document.createElement("canvas");
+        cv.width = COVER_W; cv.height = COVER_H;
+        var ctx = cv.getContext("2d");
+        var scale = Math.max(COVER_W / im.naturalWidth, COVER_H / im.naturalHeight);
+        var w = im.naturalWidth * scale, h = im.naturalHeight * scale;
+        ctx.drawImage(im, (COVER_W - w) / 2, (COVER_H - h) / 2, w, h);
+        if (url) URL.revokeObjectURL(url);
+        cv.toBlob(function (b) { b ? cb(b) : cb(null, new Error("toBlob")); }, "image/jpeg", 0.86);
+      } catch (e) {
+        if (url) URL.revokeObjectURL(url);
+        cb(null, e);
+      }
+    };
+    im.onerror = function () { if (url) URL.revokeObjectURL(url); cb(null, new Error("decode")); };
+    im.src = url;
+  }
+
+  function renderCovers(host) {
+    host.appendChild(note("صورة الكورس دي اللي بتظهر على البطاقة في الصفحة الرئيسية، وبتتغيّر في أي وقت."));
+    host.appendChild(note("أفضل مقاس: صورة عرضية واضحة 16:9 — زي 1200×675 بكسل. الصورة بتتقص أوتوماتيك على المقاس ده، ولو طويلة أو عريضة زيادة اللي في نصّها هو اللي هيبان. أقصى حجم للملف 8 ميجا."));
+    var status = msgHost();
+    host.appendChild(status);
+    loadCourses().then(function () {
+      GRADES.forEach(function (g) {
+        var course = (cache.courses || []).filter(function (c) { return c.grade === g[0]; })[0];
+        if (!course) return;
+        var box = el("div", "ac-item");
+        box.style.cssText = "display:block;padding:14px;margin-bottom:10px";
+        box.appendChild(el("div", "ac-t", g[1]));
+
+        var prev = el("div");
+        prev.style.cssText = "position:relative;margin:10px 0;aspect-ratio:16/9;max-width:420px;width:100%;border-radius:12px;overflow:hidden;background:#0a1620;border:1px dashed var(--edge,#2a3a48);display:flex;align-items:center;justify-content:center";
+        var img = el("img");
+        img.style.cssText = "width:100%;height:100%;object-fit:cover;display:none";
+        var empty = el("span", null, "مفيش صورة — البطاقة بشكلها الحالي");
+        empty.style.cssText = "color:var(--muted,#8aa0b2);font-size:.85rem;padding:0 12px;text-align:center";
+        prev.appendChild(img);
+        prev.appendChild(empty);
+        if (course.cover_url) { img.src = course.cover_url; img.style.display = "block"; empty.style.display = "none"; }
+        box.appendChild(prev);
+
+        var row = el("div", "ac-row");
+        var file = input({ type: "file", accept: "image/*" });
+        file.style.cssText = "flex:1 1 220px;min-width:0;padding:8px;border-radius:10px;border:1px solid var(--edge,#2a3a48);background:var(--bg,#0a1620);color:var(--ink,#e8f1f8);font:inherit;font-size:.85rem";
+        row.appendChild(file);
+        row.appendChild(btn("حفظ الصورة", "go", function () {
+          var f = file.files && file.files[0];
+          if (!f) return say(status, "اختار صورة من جهازك الأول.", 1);
+          if (f.size > COVER_MAX) return say(status, "الصورة كبيرة — لازم أقل من 8 ميجا. صغّرها وجرّب تاني.", 1);
+          if (f.type && f.type.indexOf("image/") !== 0) return say(status, "ده مش ملف صورة.", 1);
+          say(status, "بنجهّز الصورة…");
+          coverCrop(f, function (blob, err) {
+            if (err || !blob) return say(status, "مقدرتش أقرا الصورة دي — جرّب صورة تانية (JPG أو PNG).", 1);
+            var path = course.grade + ".jpg";
+            client.storage.from("course-covers").upload(path, blob, { contentType: "image/jpeg", upsert: true }).then(function (u) {
+              if (u.error) return say(status, "الرفع مقدرش يكمل: " + errText(u), 1);
+              var url = client.storage.from("course-covers").getPublicUrl(path).data.publicUrl + "?v=" + Date.now();
+              client.from("courses").update({ cover_url: url }).eq("id", course.id).then(function (w) {
+                if (w.error) return say(status, errText(w), 1);
+                course.cover_url = url;
+                img.src = url; img.style.display = "block"; empty.style.display = "none";
+                file.value = "";
+                say(status, "الصورة اتحفظت — هتظهر على بطاقة " + g[1] + " في الرئيسية.", 0);
+              });
+            });
+          });
+        }));
+        row.appendChild(btn("شيل الصورة", "warn", function () {
+          client.from("courses").update({ cover_url: null }).eq("id", course.id).then(function (w) {
+            if (w.error) return say(status, errText(w), 1);
+            course.cover_url = null;
+            img.removeAttribute("src"); img.style.display = "none"; empty.style.display = "block";
+            client.storage.from("course-covers").remove([course.grade + ".jpg"]);
+            say(status, "الصورة اتشالت — البطاقة رجعت لشكلها الحالي.", 0);
+          });
+        }));
+        box.appendChild(row);
+        host.appendChild(box);
+      });
+    }).catch(function (e) { say(status, e.message || String(e), 1); });
+  }
+
   function renderWords(host) {
     var state = { grade: "grade12", unit: 1 };
     var gradeSel = select(GRADES, state.grade);
@@ -883,6 +977,7 @@
 
   var RENDER = {
     lessons: renderLessons,
+    covers: renderCovers,
     words: renderWords,
     unlock: renderUnlock,
     students: renderStudents,

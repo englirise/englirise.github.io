@@ -757,6 +757,10 @@ body:has(#pwa-tip.show){padding-bottom:calc(env(safe-area-inset-bottom,0px) + 96
 #courses .grid{align-items:stretch;gap:18px}
 #courses .course.gcard{position:relative;display:flex;flex-direction:column;background:linear-gradient(180deg,rgba(18,200,220,.07),transparent 46%),var(--panel);border:1px solid var(--edge);border-radius:18px;overflow:hidden}
 #courses .course.gcard::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:var(--tone,var(--cyan));opacity:.95}
+#courses .gcard .gcover{position:relative;display:block;grid-column:1/-1;width:100%;flex:0 0 auto;height:0;padding-top:56.25%;overflow:hidden;background:#0b1a24}
+#courses .gcard .gcover img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;display:block}
+#courses .gcard .gcover::after{content:"";position:absolute;inset:auto 0 0;height:42%;background:linear-gradient(180deg,rgba(5,12,20,0),rgba(5,12,20,.62));pointer-events:none}
+@media(max-width:520px){#courses .gcard .gcover{padding-top:62.5%}}
 #courses .ghead{display:flex;align-items:center;gap:14px;padding:20px 20px 12px}
 #courses .gnum{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;min-width:56px;height:56px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid var(--tone,var(--cyan));color:var(--tone,var(--cyan));font:800 21px/1 Montserrat,sans-serif;letter-spacing:-.5px}
 #courses .gnum.gicon{background:rgba(242,184,75,.12);border-color:rgba(242,184,75,.55);color:#F2B84B}
