@@ -353,8 +353,8 @@
                 vArmed = true;
                 if (!vc) return;
                 var ask = window.engSignedUrl
-                  ? window.engSignedUrl(vc, "lesson-files", "week-plan/" + vfile, 3600)
-                  : vc.storage.from("lesson-files").createSignedUrl("week-plan/" + vfile, 3600).then(function (r) { return r && r.data ? r.data.signedUrl : null; }, function () { return null; });
+                  ? window.engSignedUrl(vc, "lesson-files", "week-plan/" + vfile, 604800)
+                  : vc.storage.from("lesson-files").createSignedUrl("week-plan/" + vfile, 604800).then(function (r) { return r && r.data ? r.data.signedUrl : null; }, function () { return null; });
                 ask.then(function (url) { if (url) vid.src = url; });
               };
               vid.addEventListener("play", vArm);

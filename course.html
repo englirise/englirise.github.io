@@ -1298,8 +1298,8 @@ function wrapCourseHero(){
       if (!c) { unavailable(); return; }
       note.textContent = "بنجهّز الفيديو…";
       var ask = window.engSignedUrl
-        ? window.engSignedUrl(c, "lesson-files", "week-plan/" + vfile, 3600)
-        : c.storage.from("lesson-files").createSignedUrl("week-plan/" + vfile, 3600).then(function (r) { return r && r.data ? r.data.signedUrl : null; }, function () { return null; });
+        ? window.engSignedUrl(c, "lesson-files", "week-plan/" + vfile, 604800)
+        : c.storage.from("lesson-files").createSignedUrl("week-plan/" + vfile, 604800).then(function (r) { return r && r.data ? r.data.signedUrl : null; }, function () { return null; });
       ask.then(function (url) {
         if (!url) { unavailable(); return; }
         vid.src = url;
@@ -2106,8 +2106,8 @@ function lsPlay(file, au, btn){
   if (au.dataset.ready) { au.play(); return; }
   btn.disabled = true; const was = btn.textContent; btn.textContent = '…';
   var ask = window.engSignedUrl
-    ? window.engSignedUrl(db, 'lesson-files', 'listening/' + file + '.mp3', 3600)
-    : db.storage.from('lesson-files').createSignedUrl('listening/' + file + '.mp3', 3600).then(function (r) { return r && r.data ? r.data.signedUrl : null; }, function () { return null; });
+    ? window.engSignedUrl(db, 'lesson-files', 'listening/' + file + '.mp3', 604800)
+    : db.storage.from('lesson-files').createSignedUrl('listening/' + file + '.mp3', 604800).then(function (r) { return r && r.data ? r.data.signedUrl : null; }, function () { return null; });
   ask.then(function (url) {
     btn.disabled = false;
     if (!url) { btn.textContent = 'المقطع مش متاح دلوقتي، جرّب تاني'; return; }
@@ -2223,8 +2223,8 @@ function lsPlayUk(file, au, btn){
   if (au.dataset.ready) { au.play(); return; }
   btn.disabled = true; const was = btn.textContent; btn.textContent = '…';
   var ask = window.engSignedUrl
-    ? window.engSignedUrl(db, 'lesson-files', 'listening/uk/' + file + '.mp3', 3600)
-    : db.storage.from('lesson-files').createSignedUrl('listening/uk/' + file + '.mp3', 3600).then(function (r) { return r && r.data ? r.data.signedUrl : null; }, function () { return null; });
+    ? window.engSignedUrl(db, 'lesson-files', 'listening/uk/' + file + '.mp3', 604800)
+    : db.storage.from('lesson-files').createSignedUrl('listening/uk/' + file + '.mp3', 604800).then(function (r) { return r && r.data ? r.data.signedUrl : null; }, function () { return null; });
   ask.then(function (url) {
     btn.disabled = false;
     if (!url) { btn.textContent = 'المقطع مش متاح دلوقتي، جرّب تاني'; return; }
@@ -5392,7 +5392,22 @@ async function renderExtraPane(grade){
   if (!pane || !pane.dyn) return;
   const mount = h('div',{class:'egq'});
   pane.dyn.insertBefore(mount, pane.dyn.firstChild || null);
-  mount.append(h('p',{class:'egq-note'},'بنجهّز الأسئلة…'));
+  /* أسئلة التدريبات ~٣٤ كيلو لكل فتح صفحة، والتاب ده مش مفتوح أصلًا في أول
+     شاشة. بنستنى لحد ما الطالب يفتح التاب (أو يقرب منه) وبعدها بنحمّل. */
+  const waitNote = h('p',{class:'egq-note'},'بنجهّز الأسئلة…');
+  mount.append(waitNote);
+  /* بنستنى لحد ما التاب يتفتح فعلاً (ياخد مساحة على الشاشة)، وبعدها بنحمّل.
+     لو الطالب مفتحش التاب خالص مفيش أي طلب بيتبعت. */
+  await new Promise(function (res) {
+    var tries = 0;
+    (function tick() {
+      var r = mount.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) { res(); return; }
+      if (++tries > 240) { res(); return; }
+      setTimeout(tick, 500);
+    })();
+  });
+  if (!mount.isConnected) return;
   let pool = [];
   try { pool = await egqLoad(grade); } catch (e) { mount.replaceChildren(h('p',{class:'egq-note'},'مش قادرين نحمّل الأسئلة دلوقتي. جرّب تحديث الصفحة.')); return; }
   if (!pool.length) {
