@@ -1744,3 +1744,19 @@ nav a,.bar a,.menu a,.bottom-nav a{color:inherit}
   /* بانر أقصر على الديسكتوب عشان العنوان والزرارين يبانوا في أول شاشة */
   .hero .banner,.banner{max-height:230px}
 }
+
+/* --- البانر على الديسكتوب (2026-12-17) ---
+   كان بيتقص عند 230 بكسل بـobject-fit:cover، فسطر «RAISE YOUR ENGLISH» اللي في
+   آخر الصورة كان بيتقطع نصّه. بنعرض الصورة كاملة بنسبتها الأصلية (2:1) وبعرض
+   محدود، فمفيش قص ولا فراغ على الجناب. الموبايل زي ما هو. */
+@media (min-width:701px){
+  .hero .banner,.banner{
+    max-height:none;
+    height:auto;
+    width:min(100%,900px);
+    margin-inline:auto;
+    object-fit:contain;
+    object-position:center;
+    background:var(--navy-900);
+  }
+}
