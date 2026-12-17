@@ -187,6 +187,15 @@
 
     function included() { return state.rows; }
 
+    function answerLine(label, value, extra) {
+      var p = U.el("p", "adm-answer-line" + extra);
+      p.appendChild(U.el("span", "adm-answer-lbl", label));
+      var v = U.el("span", "adm-answer-val", String(value));
+      v.setAttribute("dir", "auto");
+      p.appendChild(v);
+      return p;
+    }
+
     function showAnswers(r) {
       var back = U.el("div", "adm-sheet-back");
       var sheet = U.el("div", "adm-sheet");
@@ -237,13 +246,15 @@
           var ok = right !== null && sel === right;
           var line = U.el("div", "adm-answer-row" + (right === null ? "" : (ok ? " ok" : " bad")));
           var head = U.el("div", "adm-answer-head");
-          head.appendChild(U.el("b", null, (i + 1) + ". " + (q ? q.question : "سؤال " + a.question_id)));
+          var qtext = U.el("b", "adm-answer-q", (i + 1) + ". " + (q ? q.question : "سؤال " + a.question_id));
+          qtext.setAttribute("dir", "auto");
+          head.appendChild(qtext);
           head.appendChild(U.chip(right === null ? "—" : (ok ? "صح ✓" : "غلط ✗"), right === null ? "" : (ok ? "ok" : "off")));
           line.appendChild(head);
           var chosenText = opts && opts[sel] !== undefined ? (typeof opts[sel] === "string" ? opts[sel] : (opts[sel].text || JSON.stringify(opts[sel]))) : (sel === -1 ? "متحلّش" : String(a.selected_index));
           var rightText = opts && right !== null && opts[right] !== undefined ? (typeof opts[right] === "string" ? opts[right] : (opts[right].text || JSON.stringify(opts[right]))) : null;
-          line.appendChild(U.el("p", "adm-answer-line", "إجابته: " + chosenText));
-          if (rightText && !ok) line.appendChild(U.el("p", "adm-answer-line ok", "الصح: " + rightText));
+          line.appendChild(answerLine("إجابته:", chosenText, ""));
+          if (rightText && !ok) line.appendChild(answerLine("الصح:", rightText, " ok"));
           body.appendChild(line);
         });
       }, function () {

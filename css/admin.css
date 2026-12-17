@@ -258,3 +258,9 @@ input.adm-sr{position:absolute; width:1px; height:1px; opacity:0; pointer-events
 .adm-answer-line.ok{color:var(--adm-ok)}
 .adm-answer-row.ok{border-inline-start:3px solid var(--adm-ok); padding-inline-start:8px}
 .adm-answer-row.bad{border-inline-start:3px solid #c02f5c; padding-inline-start:8px}
+
+/* الإجابات: العربي RTL والإنجليزي LTR في نفس السطر */
+.adm-answer-q{display:block; direction:ltr; unicode-bidi:isolate; text-align:left}
+.adm-answer-line{display:flex; gap:6px; align-items:baseline; flex-wrap:wrap; direction:rtl}
+.adm-answer-lbl{white-space:nowrap}
+.adm-answer-val{display:inline-block; direction:ltr; unicode-bidi:isolate; text-align:left}
