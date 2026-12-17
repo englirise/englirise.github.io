@@ -2497,6 +2497,26 @@
     data.forEach(function (r) { list.appendChild(mk("li", "", r.first_name + " — " + r.activity + " نشاط")); });
   }
 
+  /* بلوك نموذج الإجابة + فيديو الحل. بيتبني في مكانين: وقت الرسم لو الطالب
+     مسلّم، وبعد التسليم على طول — لأن إعادة رسم الكارت ممكن تتأخر أو تتجاهل
+     لو الحالة اتغيرت، والطالب لازم يشوف النموذج في نفس اللحظة. */
+  function modelBlock(a) {
+    const hasModel = !!(a.model_answer && String(a.model_answer).trim());
+    const solUrl = safeSolutionVideo(a.solution_video_url);
+    if (!hasModel && !solUrl) return null;
+    const reveal = mk("div", "assign-model");
+    reveal.appendChild(mk("strong", "", "نموذج الإجابة"));
+    if (hasModel) reveal.appendChild(mk("p", "", String(a.model_answer)));
+    if (solUrl) {
+      const vlink = document.createElement("a");
+      vlink.className = "assign-model-video"; vlink.href = solUrl;
+      vlink.target = "_blank"; vlink.rel = "noopener noreferrer";
+      vlink.textContent = "شاهد فيديو الحل";
+      reveal.appendChild(vlink);
+    }
+    return reveal;
+  }
+
   /* فيديو الحل: https ويوتيوب بس — نفس قاعدة صفحة الدروس المجانية */
   function safeSolutionVideo(u) {
     try {
@@ -2568,21 +2588,8 @@
         if (my.score !== null && my.score !== undefined) item.appendChild(mk("b", "assign-grade", my.score + " / 100"));
         if (my.feedback) item.appendChild(mk("p", "exam-muted", "ملاحظات أ/ كريم: " + my.feedback));
         /* نموذج الإجابة وفيديو الحل: بيظهروا بعد التسليم بس */
-        const hasModel = !!(a.model_answer && String(a.model_answer).trim());
-        const solUrl = safeSolutionVideo(a.solution_video_url);
-        if (hasModel || solUrl) {
-          const reveal = mk("div", "assign-model");
-          reveal.appendChild(mk("strong", "", "نموذج الإجابة"));
-          if (hasModel) reveal.appendChild(mk("p", "", String(a.model_answer)));
-          if (solUrl) {
-            const vlink = document.createElement("a");
-            vlink.className = "assign-model-video"; vlink.href = solUrl;
-            vlink.target = "_blank"; vlink.rel = "noopener noreferrer";
-            vlink.textContent = "شاهد فيديو الحل";
-            reveal.appendChild(vlink);
-          }
-          item.appendChild(reveal);
-        }
+        const rv = modelBlock(a);
+        if (rv) item.appendChild(rv);
       }
       const ta = mk("textarea", "exam-note-input"); ta.rows = 3; ta.maxLength = 10000;
       ta.placeholder = "اكتب حلك هنا";
@@ -2615,7 +2622,13 @@
         if (isStale()) return;
         btn.disabled = false;
         if (ue) alert("تعذر التسليم: " + ue.message);
-        else loadStudentAssignments(admin, generation, userId);
+        else {
+          if (!item.querySelector(".assign-model")) {
+            const rv2 = modelBlock(a);
+            if (rv2) item.appendChild(rv2);
+          }
+          loadStudentAssignments(admin, generation, userId);
+        }
       });
       item.appendChild(btn);
       body.appendChild(item);
