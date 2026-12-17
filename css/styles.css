@@ -1756,3 +1756,10 @@ body.dark .landing-step{background:var(--navy-800); border-color:var(--navy-700)
 @media (min-width:900px){
   .banner{max-height:330px; object-fit:cover; object-position:center}
 }
+@media (min-width:900px){
+  /* كروت الصفحة الرئيسية: مسار المهارات بعرض كامل فوق، وتحت التلات صفوف في صف واحد */
+  #courses .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #courses .grid > .skills-card{grid-column:1/-1}
+  /* بانر أقصر على الديسكتوب عشان العنوان والزرارين يبانوا في أول شاشة */
+  .hero .banner,.banner{max-height:230px}
+}
