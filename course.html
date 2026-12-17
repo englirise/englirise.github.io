@@ -5241,7 +5241,8 @@ async function publicPreviewData(grade, syllabusUnits){
     const dbUnits = Object.keys(byUnit).length;
     return { units: Math.max(dbUnits, Number(syllabusUnits) || 0), dbUnits: dbUnits,
              lessons: Number(d.lessons) || 0, questions: Number(d.questions) || 0,
-             files: Number(d.files) || 0, perUnit: perUnit, lessonsByUnit: byUnit, ok: true };
+             files: Number(d.files) || 0, perUnit: perUnit, lessonsByUnit: byUnit,
+             first: d.first || null, ok: true };
   } catch (e) {
     /* النداء فشل: الصفحة بتقول إننا مش قادرين نجيب المنهج دلوقتي، ومش بتعرض
        أرقام أو أسماء قديمة ممكن تكون غلط. */
