@@ -224,3 +224,11 @@ input.adm-sr{position:absolute; width:1px; height:1px; opacity:0; pointer-events
 
 /* مشغل الصوت في التسميع */
 .adm-audio{width:100%; margin-top:2px}
+
+/* جدول النتايج */
+.adm-tablewrap{overflow-x:auto; -webkit-overflow-scrolling:touch; border:1px solid var(--adm-edge); border-radius:var(--adm-radius); background:var(--adm-panel)}
+.adm-tbl{width:100%; min-width:600px; border-collapse:collapse; font-size:.82rem}
+.adm-tbl th{background:rgba(14,143,163,.14); color:var(--adm-ink); font-weight:700; padding:10px 8px; text-align:center; white-space:nowrap}
+.adm-tbl td{padding:10px 8px; text-align:center; border-top:1px solid var(--adm-edge); color:var(--adm-ink); white-space:nowrap}
+.adm-tbl .adm-td-name{font-weight:700}
+.adm-cb{width:22px; height:22px; accent-color:var(--adm-cyan); cursor:pointer}
