@@ -1612,6 +1612,193 @@
     return box;
   }
 
+
+  /* ---------- بيانات مشتركة لتقارير الطلبة ---------- */
+  var reportCache = null;
+  function loadReportData() {
+    if (reportCache) return Promise.resolve(reportCache);
+    return Promise.all([
+      window.__sb.from("profiles").select("id,full_name,grade").limit(2000),
+      window.__sb.from("lessons").select("id,title").limit(2000),
+      window.__sb.from("lesson_progress").select("user_id,lesson_id,completed_at").limit(5000),
+      window.__sb.from("exam_results").select("user_id,exam_id,score,total,created_at").limit(5000),
+      window.__sb.from("exams").select("id,title,grade,published").limit(500),
+      window.__sb.from("weekly_lesson_plan").select("grade,lesson_id,week_start").limit(2000),
+      window.__sb.from("parent_contacts").select("student_id,parent_phone").limit(2000)
+    ]).then(function (res) {
+      var err = res.filter(function (r) { return r.error; })[0];
+      if (err) throw new Error(err.error.message);
+      reportCache = {
+        profiles: res[0].data || [], lessons: res[1].data || [], progress: res[2].data || [],
+        results: res[3].data || [], exams: res[4].data || [], plan: res[5].data || [],
+        phones: res[6].data || []
+      };
+      return reportCache;
+    });
+  }
+  function phoneOf(data, id) {
+    var row = (data.phones || []).filter(function (x) { return x.student_id === id; })[0];
+    return row && row.parent_phone ? row.parent_phone : "";
+  }
+  function waOpen(phone, text) {
+    window.open("https://wa.me/" + phone + "?text=" + encodeURIComponent(text), "_blank", "noopener");
+  }
+  function copyText(text, btn, say) {
+    try {
+      navigator.clipboard.writeText(text).then(function () {
+        btn.textContent = "تم النسخ ✓";
+        setTimeout(function () { btn.textContent = "نسخ"; }, 2000);
+      });
+    } catch (e) { say("تعذر النسخ، احدد النص وانسخه بإيدك.", true); }
+  }
+
+  /* ---------- تذكير بالامتحان ---------- */
+  function reminderCard(say) {
+    var box = U.el("section", "adm-card");
+    box.appendChild(U.el("h3", null, "تذكير بالامتحان"));
+    box.appendChild(U.el("p", "adm-sub", "تختار امتحان منشور، وتشوف طلبة صفه اللي لسه ما سلّموه، ورسالة جاهزة لكل طالب. مفيش حاجة بتتبعت لوحدها — إنت اللي تنسخ أو تفتح واتساب."));
+
+    var examSel = select([["", "اختار الامتحان"]]);
+    var out = U.el("div", "adm-list");
+    var data = null;
+
+    loadReportData().then(function (d) {
+      data = d;
+      (d.exams || []).filter(function (e) { return e.published; }).forEach(function (e) {
+        var o = document.createElement("option");
+        o.value = e.id; o.textContent = e.title + " (" + (U.grade(e.grade) || "-") + ")";
+        examSel.appendChild(o);
+      });
+    }).catch(function (err) {
+      out.appendChild(U.el("p", "adm-hint bad", "تعذر التحميل: " + err.message));
+    });
+
+    function render() {
+      out.textContent = "";
+      if (!data || !examSel.value) { out.appendChild(U.el("p", "adm-hint", "اختار الامتحان.")); return; }
+      var exam = data.exams.filter(function (e) { return e.id === examSel.value; })[0];
+      if (!exam) return;
+      var taken = {};
+      data.results.filter(function (r) { return r.exam_id === exam.id; }).forEach(function (r) { taken[r.user_id] = true; });
+      var gradeStudents = data.profiles.filter(function (p) { return p.grade === exam.grade; });
+      var todo = gradeStudents.filter(function (p) { return !taken[p.id]; })
+        .sort(function (a, b) { return String(a.full_name || "").localeCompare(String(b.full_name || ""), "ar"); });
+      out.appendChild(U.el("p", "adm-sub", "لم يسلّم: " + todo.length + " من " + gradeStudents.length + " طالب في " + (U.grade(exam.grade) || "") + ". «لم يسلّم» يعني لسه ما حلّهوش — مفيش موعد نهائي."));
+      if (!todo.length) return;
+      var tpl = document.createElement("textarea");
+      tpl.className = "adm-search"; tpl.rows = 4;
+      tpl.value = "السلام عليكم، تذكير بسيط إن الطالب/ة {name} لسه ما حلّش امتحان \"" + exam.title + "\" على منصة Englirise. ياريت يحله في أقرب وقت. شكرًا.\nمستر كريم فراج";
+      out.appendChild(U.el("span", "adm-label", "نص الرسالة ({name} بيتبدل باسم الطالب)"));
+      out.appendChild(tpl);
+      todo.forEach(function (p) {
+        var c = U.el("div", "adm-card");
+        var head = U.el("div", "adm-card-head");
+        head.appendChild(U.el("strong", null, p.full_name || "طالب"));
+        c.appendChild(head);
+        var msg = function () { return tpl.value.split("{name}").join(p.full_name || "الطالب"); };
+        var acts = U.el("div", "adm-actions");
+        var copy = U.button("نسخ", "ghost", function () { copyText(msg(), copy, say); });
+        acts.appendChild(copy);
+        var phone = phoneOf(data, p.id);
+        var wa = U.button(phone ? "واتساب لولي الأمر" : "واتساب", "ghost", function () {
+          if (!phone) { say("مفيش رقم ولي أمر مسجل للطالب ده.", true); return; }
+          waOpen(phone, msg());
+        });
+        acts.appendChild(wa);
+        c.appendChild(acts);
+        out.appendChild(c);
+      });
+    }
+
+    examSel.addEventListener("change", render);
+    box.appendChild(U.field("الامتحان", examSel));
+    box.appendChild(out);
+    return box;
+  }
+
+  /* ---------- طلاب محتاجين متابعة ---------- */
+  function followupCard(say) {
+    var box = U.el("section", "adm-card");
+    box.appendChild(U.el("h3", null, "طلاب محتاجين متابعة"));
+    box.appendChild(U.el("p", "adm-sub", "الإشارات: مفيش نشاط من 7 أيام أو أكتر، أو آخر امتحان نازل عن مستواه، أو امتحانين+ لسه ما سلّمهم. «نشاط» = ضغط زر إنهاء درس أو تسليم امتحان (المنصة ما بتسجّلش الدخول أو المشاهدة)."));
+
+    var grade = select([["", "كل الصفوف"]].concat(EXAM_GRADES));
+    var out = U.el("div", "adm-list");
+    var data = null;
+
+    loadReportData().then(function (d) { data = d; render(); })
+      .catch(function (err) { out.appendChild(U.el("p", "adm-hint bad", "تعذر التحميل: " + err.message)); });
+
+    function render() {
+      out.textContent = "";
+      if (!data) return;
+      var now = Date.now();
+      var lastBy = {}, resBy = {}, takenBy = {};
+      data.progress.forEach(function (x) { var t = Date.parse(x.completed_at); if (!isNaN(t) && t > (lastBy[x.user_id] || 0)) lastBy[x.user_id] = t; });
+      data.results.forEach(function (r) {
+        var t = Date.parse(r.created_at);
+        if (!isNaN(t) && t > (lastBy[r.user_id] || 0)) lastBy[r.user_id] = t;
+        (takenBy[r.user_id] = takenBy[r.user_id] || {})[r.exam_id] = true;
+        if (r.total > 0 && !isNaN(t)) (resBy[r.user_id] = resBy[r.user_id] || []).push({ ts: t, pct: r.score / r.total * 100 });
+      });
+      var rows = [];
+      data.profiles.forEach(function (p) {
+        if (grade.value && p.grade !== grade.value) return;
+        var flags = [], notes = [];
+        var last = lastBy[p.id] || 0;
+        var idle = last ? Math.floor((now - last) / 86400000) : null;
+        if (!last) { flags.push("idle"); notes.push("لم يبدأ أي درس أو امتحان بعد"); }
+        else if (idle >= 7) { flags.push("idle"); notes.push("آخر نشاط من " + idle + " يوم"); }
+        var rs = (resBy[p.id] || []).slice().sort(function (a, b) { return a.ts - b.ts; });
+        var drop = null;
+        if (rs.length >= 2) {
+          var prev = rs.slice(0, -1), avg = prev.reduce(function (a, r) { return a + r.pct; }, 0) / prev.length, cur = rs[rs.length - 1].pct;
+          if (avg - cur >= 15) { drop = { avg: avg, cur: cur }; flags.push("drop"); notes.push("آخر امتحان " + Math.round(cur) + "% بعد متوسط " + Math.round(avg) + "%"); }
+        }
+        var taken = takenBy[p.id] || {};
+        var missing = data.exams.filter(function (e) { return e.published && e.grade === p.grade && !taken[e.id]; });
+        if (missing.length >= 2) { flags.push("missing"); notes.push(missing.length + " امتحانات لم تُسلَّم"); }
+        if (flags.length) rows.push({ p: p, flags: flags, notes: notes, last: last, idle: idle, drop: drop, missing: missing });
+      });
+      rows.sort(function (a, b) { return b.flags.length - a.flags.length || (a.last || 0) - (b.last || 0); });
+      out.appendChild(U.el("p", "adm-sub", rows.length ? "عدد الطلبة المحتاجين متابعة: " + rows.length + " — الأكتر إشارات الأول." : "مفيش طلبة محتاجين متابعة دلوقتي."));
+      rows.forEach(function (r) {
+        var p = r.p;
+        var parts = ["السلام عليكم، بخصوص الطالب/ة " + (p.full_name || "الطالب") + " على منصة Englirise:"];
+        if (r.flags.indexOf("idle") >= 0) parts.push(r.last ? "- لم يسجّل نشاطًا على المنصة من " + r.idle + " يوم." : "- لسه ما بدأش في الدروس أو الامتحانات على المنصة.");
+        if (r.drop) parts.push("- مستواه في آخر امتحان نزل عن المعتاد (" + Math.round(r.drop.cur) + "% بعد متوسط " + Math.round(r.drop.avg) + "%).");
+        if (r.flags.indexOf("missing") >= 0) parts.push("- لسه ما سلّمش: " + r.missing.map(function (e) { return e.title; }).join("، ") + ".");
+        parts.push("ياريت نتابع معاه الفترة الجاية، وأنا موجود لأي سؤال.", "مستر كريم فراج");
+        var c = U.el("div", "adm-card");
+        var head = U.el("div", "adm-card-head");
+        head.appendChild(U.el("strong", null, p.full_name || "طالب"));
+        var chips = U.el("div", "adm-chips");
+        chips.appendChild(U.el("span", "adm-chip", U.grade(p.grade)));
+        r.notes.forEach(function (n) { chips.appendChild(U.el("span", "adm-chip off", n)); });
+        head.appendChild(chips);
+        c.appendChild(head);
+        var ta = document.createElement("textarea");
+        ta.className = "adm-search"; ta.rows = 8; ta.value = parts.join("\n");
+        c.appendChild(ta);
+        var acts = U.el("div", "adm-actions");
+        var copy = U.button("نسخ", "ghost", function () { copyText(ta.value, copy, say); });
+        acts.appendChild(copy);
+        var phone = phoneOf(data, p.id);
+        acts.appendChild(U.button(phone ? "واتساب لولي الأمر" : "واتساب", "ghost", function () {
+          if (!phone) { say("مفيش رقم ولي أمر مسجل للطالب ده.", true); return; }
+          waOpen(phone, ta.value);
+        }));
+        c.appendChild(acts);
+        out.appendChild(c);
+      });
+    }
+
+    grade.addEventListener("change", render);
+    box.appendChild(U.field("الصف", grade));
+    box.appendChild(out);
+    return box;
+  }
+
   window.ADM_SCREENS.tools = function (host) {
     var c = window.__sb;
     host.innerHTML = "";
@@ -1646,6 +1833,8 @@
         wrap.appendChild(placementCard(say));
         wrap.appendChild(qaCard(say));
         wrap.appendChild(weeklyCard(say));
+        wrap.appendChild(reminderCard(say));
+        wrap.appendChild(followupCard(say));
       });
     });
 
