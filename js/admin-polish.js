@@ -130,6 +130,7 @@
   add("nc-bell-script", "js/notify-center.js");
   add("ps-store-script", "js/points-store.js");
   if (onCourse) {
+    add("adm-console-script", "js/admin-console.js");
     add("tr-report-script", "js/teacher-report.js");
     add("gx-xlsx-script", "js/xlsx-lite.js");
     add("gx-export-script", "js/grades-export.js");
