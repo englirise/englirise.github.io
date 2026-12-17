@@ -669,7 +669,7 @@
     const loading = mk("p", "exam-muted", t("جارٍ تحميل الامتحانات...", "Loading exams..."));
     examList.appendChild(loading);
     const { data: exams, error } = await client.from("exams")
-      .select("id, grade, title, description, position, opens_at, closes_at, duration_minutes, shuffle_questions, shuffle_options, bank_draw_count")
+      .select("id, grade, title, description, position, created_at, opens_at, closes_at, duration_minutes, shuffle_questions, shuffle_options, bank_draw_count")
       .eq("published", true).eq("grade", studentGrade).order("position");
     if (isStale()) return;
     examList.textContent = "";
@@ -685,7 +685,7 @@
     if (examIds.length) {
       const bundle = await Promise.all([
         client.from("exam_results").select("exam_id, score, total, created_at, answers").in("exam_id", examIds),
-        client.from("exam_attempts").select("exam_id").in("exam_id", examIds),
+        client.from("exam_attempts").select("exam_id, started_at, expires_at").in("exam_id", examIds),
         client.rpc("exam_question_counts", { p_grade: studentGrade })
       ]);
       if (isStale()) return;
@@ -696,34 +696,107 @@
         resultsByExam[k].sort(function (a, b) { return new Date(b.created_at) - new Date(a.created_at); });
       });
       ((bundle[1] && bundle[1].data) || []).forEach(function (r) {
-        attemptsByExam[r.exam_id] = (attemptsByExam[r.exam_id] || 0) + 1;
+        attemptsByExam[r.exam_id] = r;
       });
       ((bundle[2] && bundle[2].data) || []).forEach(function (r) {
         qCountByExam[r.exam_id] = Number(r.q_count || 0);
       });
     }
     examOpenTimers.forEach(window.clearTimeout); examOpenTimers = [];
+    const tableWrap = mk("div", "exam-tablewrap");
+    const table = mk("table", "exam-table");
+    const thead = mk("thead");
+    const hr = mk("tr");
+    [t("الامتحان", "Exam"), t("تاريخ الإضافة", "Added"), t("الوقت المستغرق", "Time spent"), t("عدد الأسئلة", "Questions"), t("النتيجة", "Result"), t("الحالة", "Status")].forEach(function (h) { hr.appendChild(mk("th", "", h)); });
+    thead.appendChild(hr); table.appendChild(thead);
+    const tbody = mk("tbody"); table.appendChild(tbody); tableWrap.appendChild(table);
+    examList.appendChild(tableWrap);
     (exams || []).forEach(function (exam) {
       examTitleById[exam.id] = exam.title;
-      const card = mk("article", "exam-card");
       const results = resultsByExam[exam.id] || [];
-      const attempts = attemptsByExam[exam.id] || 0;
+      const attempt = attemptsByExam[exam.id] || null;
       const pctOf = function (r) { return r && r.total ? Math.round((r.score / r.total) * 100) : 0; };
       const bestPct = results.length ? Math.max.apply(null, results.map(pctOf)) : null;
-      const avgPct = results.length ? Math.round(results.reduce(function (sum, r) { return sum + pctOf(r); }, 0) / results.length) : null;
       const qCount = qCountByExam[exam.id] || 0;
+      const done = results[0] || null;
+      const locale = document.documentElement.lang === "en" ? "en-US" : "ar-EG";
+      const opensMs = exam.opens_at ? new Date(exam.opens_at).getTime() : 0;
+      const closesMs = exam.closes_at ? new Date(exam.closes_at).getTime() : 0;
+      const isUpcoming = opensMs > Date.now();
+      const expiresMs = attempt && attempt.expires_at ? new Date(attempt.expires_at).getTime() : 0;
+      const attemptExpired = !!(attempt && expiresMs && Date.now() > expiresMs + 30000);
+      const inProgress = !!(attempt && !done && !attemptExpired);
 
-      const head = mk("div", "exam-card-head");
-      head.appendChild(mk("h5", "", exam.title));
-      const toggle = mk("button", "exam-toggle", "▾");
+      const fmtDur = function (secs) {
+        if (secs === null || secs === undefined || isNaN(secs)) return "—";
+        const m = Math.floor(secs / 60), s2 = Math.floor(secs % 60);
+        return m + t(" د ", "m ") + (s2 < 10 ? "0" : "") + s2 + t(" ث", "s");
+      };
+      let spentSecs = null;
+      if (attempt && done) spentSecs = (new Date(done.created_at).getTime() - new Date(attempt.started_at).getTime()) / 1000;
+      else if (attempt) spentSecs = (Date.now() - new Date(attempt.started_at).getTime()) / 1000;
+      if (spentSecs !== null && spentSecs < 0) spentSecs = 0;
+
+      const tr = mk("tr", "exam-row");
+      if (inProgress) tr.classList.add("in-progress");
+
+      const nameCell = mk("td", "exam-name-cell");
+      const toggle = mk("button", "exam-name-btn", exam.title);
       toggle.type = "button";
       toggle.setAttribute("aria-expanded", "false");
-      toggle.setAttribute("aria-label", t("تفاصيل الامتحان", "Exam details"));
-      head.appendChild(toggle);
-      card.appendChild(head);
+      nameCell.appendChild(toggle);
+      const chev = mk("span", "exam-chev", "▾");
+      nameCell.appendChild(chev);
+      tr.appendChild(nameCell);
 
+      tr.appendChild(mk("td", "exam-td-date", exam.created_at ? new Date(exam.created_at).toLocaleDateString(locale) : "—"));
+      tr.appendChild(mk("td", "exam-td-time", fmtDur(spentSecs)));
+      tr.appendChild(mk("td", "exam-td-count", qCount ? String(qCount) : "—"));
+      tr.appendChild(mk("td", "exam-td-score", done ? pctOf(done) + "٪" : "—"));
+
+      const statusCell = mk("td", "exam-td-status");
+      if (done) {
+        const b = mk("button", "btn exam-act", t("شوف نتيجتك", "See result"));
+        b.type = "button";
+        b.addEventListener("click", function () { reopenExamResult(exam, done); });
+        statusCell.appendChild(b);
+      } else if (inProgress) {
+        const b = mk("button", "btn exam-act resume", t("استكمال", "Continue"));
+        b.type = "button";
+        b.addEventListener("click", function () { startExam(exam); });
+        statusCell.appendChild(b);
+      } else if (isUpcoming) {
+        const cd = mk("span", "exam-countdown-inline", "");
+        statusCell.appendChild(cd);
+        const paint = function () {
+          const left = Math.max(0, opensMs - Date.now());
+          if (!left) { cd.textContent = t("مفتوح الآن", "Open now"); window.clearInterval(ticker); return; }
+          const ts = Math.ceil(left / 1000);
+          const d = Math.floor(ts / 86400), h = Math.floor((ts % 86400) / 3600), mi = Math.floor((ts % 3600) / 60), se = ts % 60;
+          cd.textContent = t("يفتح خلال ", "opens in ") + (d ? d + t("ي ", "d ") : "") + h + ":" + String(mi).padStart(2, "0") + ":" + String(se).padStart(2, "0");
+        };
+        paint();
+        var ticker = window.setInterval(paint, 1000);
+        examOpenTimers.push(ticker);
+      } else if (attemptExpired) {
+        statusCell.appendChild(mk("span", "exam-muted", t("انتهى الوقت", "Time is up")));
+      } else if (!closesMs || closesMs > Date.now()) {
+        const b = mk("button", "btn exam-act", t("ابدأ الامتحان", "Start"));
+        b.type = "button";
+        b.addEventListener("click", function () { startExam(exam); });
+        statusCell.appendChild(b);
+      } else {
+        statusCell.appendChild(mk("span", "exam-muted", t("انتهى", "Closed")));
+      }
+      tr.appendChild(statusCell);
+      tbody.appendChild(tr);
+
+      /* صف التفاصيل: الوصف والمدة والتواريخ — بيتفتح من اسم الامتحان */
+      const drow = mk("tr", "exam-drow");
+      drow.hidden = true;
+      const dcell = mk("td", "");
+      dcell.colSpan = 6;
       const details = mk("div", "exam-details");
-      details.hidden = true;
       const statRow = mk("div", "exam-stats");
       const addStat = function (label, value) {
         const cell = mk("div", "exam-stat");
@@ -732,67 +805,24 @@
         statRow.appendChild(cell);
       };
       addStat(t("أعلى نتيجة", "Best score"), bestPct === null ? "—" : bestPct + "٪");
-      addStat(t("المحاولات", "Attempts"), String(attempts));
+      addStat(t("المحاولات", "Attempts"), attempt ? "1" : "0");
       addStat(t("الأسئلة", "Questions"), qCount ? String(qCount) : "—");
       addStat(t("المدة", "Duration"), exam.duration_minutes ? exam.duration_minutes + t(" دقيقة", " min") : t("مفتوح", "Open"));
       details.appendChild(statRow);
       if (exam.description) details.appendChild(mk("p", "", exam.description));
-      card.appendChild(details);
+      if (exam.opens_at) details.appendChild(mk("p", "exam-muted", t("يفتح: ", "Opens: ") + new Date(exam.opens_at).toLocaleString(locale)));
+      if (exam.closes_at) details.appendChild(mk("p", "exam-muted", t("متاح حتى: ", "Available until: ") + new Date(exam.closes_at).toLocaleString(locale)));
+      if (Number(exam.bank_draw_count) > 0) details.appendChild(mk("p", "exam-muted", t("امتحان من بنك الأسئلة: كل طالب بياخد أسئلة مختلفة.", "Question-bank exam: each student gets a different paper.")));
+      if (inProgress) details.appendChild(mk("p", "exam-muted", t("المحاولة مفتوحة — تقدمك ووقتك محفوظين، تقدر تكمّل من نفس المكان.", "Your attempt is open — your progress and time are saved, continue where you left off.")));
+      dcell.appendChild(details);
+      drow.appendChild(dcell);
+      tbody.appendChild(drow);
+
       toggle.addEventListener("click", function () {
-        details.hidden = !details.hidden;
-        toggle.setAttribute("aria-expanded", String(!details.hidden));
-        toggle.classList.toggle("open", !details.hidden);
+        drow.hidden = !drow.hidden;
+        toggle.setAttribute("aria-expanded", String(!drow.hidden));
+        chev.classList.toggle("open", !drow.hidden);
       });
-      const locale = document.documentElement.lang === "en" ? "en-US" : "ar-EG";
-      const opensMs = exam.opens_at ? new Date(exam.opens_at).getTime() : 0;
-      const closesMs = exam.closes_at ? new Date(exam.closes_at).getTime() : 0;
-      const isUpcoming = opensMs > Date.now();
-      if (isUpcoming) {
-        const countdown = mk("p", "exam-muted exam-countdown", "");
-        card.appendChild(countdown);
-        let ticker = null;
-        const paintCountdown = function () {
-          const left = Math.max(0, opensMs - Date.now());
-          const totalSeconds = Math.ceil(left / 1000);
-          const days = Math.floor(totalSeconds / 86400), hours = Math.floor((totalSeconds % 86400) / 3600), mins = Math.floor((totalSeconds % 3600) / 60), secs = totalSeconds % 60;
-          countdown.textContent = left ? t("يفتح خلال: ", "Opens in: ") + (days ? days + t(" يوم ", "d ") : "") + hours + ":" + String(mins).padStart(2,"0") + ":" + String(secs).padStart(2,"0") : t("الامتحان مفتوح الآن", "The exam is open now");
-          if (!left && ticker) window.clearInterval(ticker);
-        };
-        paintCountdown(); ticker = window.setInterval(paintCountdown,1000); examOpenTimers.push(ticker);
-        const onExamOpen = function(){
-          const remaining=opensMs-Date.now();
-          if(remaining>0){examOpenTimers.push(window.setTimeout(onExamOpen,Math.min(remaining+300,2147480000)));return;}
-          window.clearInterval(ticker);
-          let opted=false; try { opted=localStorage.getItem("exam-open-notifications:"+examNotificationUserId)==="on"; } catch(e) {}
-          const noticeKey="exam-open-notified:"+examNotificationUserId+":"+exam.id+":"+opensMs;
-          let sent=false; try { sent=localStorage.getItem(noticeKey)==="1"; } catch(e) {}
-          if (opted && !sent && "Notification" in window && Notification.permission==="granted") {
-            try { const notice=new Notification(t("امتحان متاح الآن: ","Exam is open: ")+exam.title,{body:t("افتح المنصة لبدء المحاولة.","Open Englirise to start your attempt."),tag:noticeKey}); notice.onclick=function(){window.focus();notice.close();}; localStorage.setItem(noticeKey,"1"); } catch(e) {}
-          }
-          loadStudentExams(studentGrade);
-        };
-        examOpenTimers.push(window.setTimeout(onExamOpen,Math.min(Math.max(0,opensMs-Date.now()+300),2147480000)));
-      }
-      if (exam.opens_at) card.appendChild(mk("p", "exam-muted exam-availability-note", t("يفتح: ", "Opens: ") + new Date(exam.opens_at).toLocaleString(locale)));
-      if (exam.closes_at) card.appendChild(mk("p", "exam-muted exam-availability-note", t("متاح حتى: ", "Available until: ") + new Date(exam.closes_at).toLocaleString(locale)));
-      if (exam.duration_minutes) {
-        card.appendChild(mk("p", "exam-muted exam-availability-note", t("المدة: ", "Duration: ") + exam.duration_minutes + t(" دقيقة — بيتسلّم تلقائيًا لما الوقت يخلص", " min, auto-submitted when time runs out")));
-      }
-      if (Number(exam.bank_draw_count) > 0) card.appendChild(mk("p", "exam-muted", t("امتحان من بنك الأسئلة: كل طالب بياخد أسئلة مختلفة.", "Question-bank exam: each student gets a different paper.")));
-      const done = results[0];
-      if (done) {
-        card.appendChild(mk("p", "exam-muted", t("سلّمت هذا الامتحان. درجتك: ", "You already submitted this exam. Score: ") + done.score + " / " + done.total));
-        const reopen = mk("button", "btn exam-reopen", t("شوف نتيجتك وراجع أخطاءك", "See your result and review"));
-        reopen.type = "button";
-        reopen.addEventListener("click", function () { reopenExamResult(exam, done); });
-        card.appendChild(reopen);
-      } else if (!isUpcoming && (!closesMs || closesMs > Date.now())) {
-        const start = mk("button", "btn", t("ابدأ الامتحان", "Start exam"));
-        start.type = "button";
-        start.addEventListener("click", function () { startExam(exam); });
-        card.appendChild(start);
-      } else if (!isUpcoming) card.appendChild(mk("p", "exam-muted", t("انتهى وقت إتاحة الامتحان.", "This exam is no longer available.")));
-      examList.appendChild(card);
     });
     if (!exams || !exams.length) examList.appendChild(mk("p", "exam-muted", t("لا توجد امتحانات منشورة لصفك حاليًا.", "There are no published exams for your grade yet.")));
     await loadExamResults();

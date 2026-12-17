@@ -1669,3 +1669,37 @@ body.cc-lesson h1,body.cc-lesson main h1{text-wrap:balance;line-height:1.35;font
 .score-answers{display:block;margin:14px auto 4px;min-height:46px;padding:10px 40px;border:0;border-radius:14px;background:#1f6fd0;color:#fff;font:inherit;font-weight:700;cursor:pointer}
 :root[data-theme="dark"] .score-answers{background:#2f86e8}
 .score-answers:hover{filter:brightness(1.06)}
+
+/* جدول امتحانات الطالب */
+.exam-tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--edge);border-radius:16px;background:var(--bg)}
+.exam-table{width:100%;min-width:660px;border-collapse:collapse;font-size:.84rem}
+.exam-table th{background:rgba(18,200,220,.10);color:var(--text);font-weight:700;padding:10px 8px;text-align:center;white-space:nowrap}
+.exam-table td{padding:10px 8px;text-align:center;border-top:1px solid var(--edge);color:var(--text);white-space:nowrap}
+.exam-table .exam-name-cell{text-align:right;white-space:normal;min-width:190px}
+.exam-name-btn{background:transparent;border:0;color:var(--text);font:inherit;font-weight:700;text-align:right;padding:6px 0;min-height:40px;cursor:pointer;line-height:1.55}
+.exam-chev{color:var(--muted);font-size:.8rem;margin-inline-start:6px;display:inline-block;transition:transform .18s}
+.exam-chev.open{transform:rotate(180deg)}
+.exam-row.in-progress{background:rgba(18,200,220,.07)}
+.exam-act{min-height:40px;padding:8px 14px;font-size:.82rem;white-space:nowrap}
+.exam-act.resume{background:#12c8dc;color:#04141a;border-color:#12c8dc}
+.exam-drow>td{padding:0 8px 12px;text-align:right;white-space:normal}
+.exam-countdown-inline{color:var(--muted);font-size:.78rem}
+:root[data-theme="light"] .exam-table th{background:rgba(18,200,220,.16)}
+
+/* موبايل: نجيب الجدول في الشاشة من غير سكرول أفقي — بنشيل عمودين ثانويين
+   (تاريخ الإضافة وعدد الأسئلة) وبنكبّر الباقي، عشان زرار ابدأ/استكمال يفضل ظاهر. */
+@media(max-width:560px){
+  .exam-table{min-width:0;font-size:.78rem;table-layout:fixed;width:100%}
+  .exam-table th:nth-child(1){width:44%}
+  .exam-table th:nth-child(5){width:18%}
+  .exam-table th:nth-child(6){width:38%}
+  .exam-table .exam-td-time,.exam-table th:nth-child(3){display:none}
+  .exam-table .exam-name-btn{font-size:.78rem}
+  .exam-table .exam-td-score{font-size:.82rem;font-weight:700}
+  .exam-table .exam-td-date,.exam-table .exam-td-count{display:none}
+  .exam-table th:nth-child(2),.exam-table th:nth-child(4){display:none}
+  .exam-table th,.exam-table td{padding:9px 6px}
+  .exam-table .exam-name-cell{min-width:0}
+  .exam-table .exam-td-time{white-space:nowrap;font-size:.78rem}
+  .exam-act{padding:8px 10px;font-size:.78rem}
+}
