@@ -51,6 +51,29 @@
     btn.addEventListener("click", start);
   }
 
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(wire, 300); });
-  else setTimeout(wire, 300);
+  /* بعد الرجوع من جوجل: الحساب لازم يكون موجود عندنا بالفعل (إيميله مسجّل في profiles).
+     لو جيميل جديد، بنسجّل خروج فورًا وبنقول له يسجّل برقمه — عشان مفيش حد يدخل من غير
+     موبايل وصف وكود تفعيل. */
+  function guard() {
+    var c = client();
+    if (!c) return;
+    c.auth.getSession().then(function (r) {
+      var s = r && r.data && r.data.session;
+      if (!s || !s.user) return;
+      var prov = (s.user.app_metadata && s.user.app_metadata.provider) || "";
+      if (prov !== "google") return;
+      var email = s.user.email || "";
+      if (!email) return;
+      c.from("profiles").select("id").ilike("contact_email", email).limit(1).then(function (p) {
+        var rows = (p && p.data) || [];
+        if (rows.length) return;
+        c.auth.signOut().then(function () {
+          note("الجيميل ده مش مربوط بحساب على المنصة. سجّل برقم موبايلك وكلمة السر، أو اعمل حساب جديد الأول.", true);
+        });
+      }, function () {});
+    });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(wire, 300); setTimeout(guard, 900); });
+  else { setTimeout(wire, 300); setTimeout(guard, 900); }
 })();
