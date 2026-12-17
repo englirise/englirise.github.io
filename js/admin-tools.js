@@ -554,6 +554,272 @@
     return box;
   }
 
+
+  /* ---------- استيراد CSV ---------- */
+  function parseCsvRows(text) {
+    var rows = [], row = [], field = "", quoted = false, closed = false;
+    text = String(text || "").replace(/^\uFEFF/, "");
+    for (var i = 0; i < text.length; i += 1) {
+      var ch = text[i];
+      if (quoted) {
+        if (ch === '"' && text[i + 1] === '"') { field += '"'; i += 1; }
+        else if (ch === '"') { quoted = false; closed = true; }
+        else field += ch;
+      } else if (closed) {
+        if (ch === ",") { row.push(field); field = ""; closed = false; }
+        else if (ch === "\n" || ch === "\r") {
+          if (ch === "\r" && text[i + 1] === "\n") i += 1;
+          row.push(field); field = ""; closed = false;
+          if (row.some(function (c) { return String(c).trim() !== ""; })) rows.push(row);
+          row = [];
+        } else throw new Error("فيه نص بعد إغلاق علامة الاقتباس في السطر " + (rows.length + 1));
+      } else if (ch === '"') {
+        if (field.length) throw new Error("علامة اقتباس في مكان غلط في السطر " + (rows.length + 1));
+        quoted = true;
+      } else if (ch === ",") { row.push(field); field = ""; }
+      else if (ch === "\n" || ch === "\r") {
+        if (ch === "\r" && text[i + 1] === "\n") i += 1;
+        row.push(field); field = "";
+        if (row.some(function (c) { return String(c).trim() !== ""; })) rows.push(row);
+        row = [];
+      } else field += ch;
+    }
+    if (quoted) throw new Error("فيه حقل مفتوح بعلامة اقتباس ومقفولش.");
+    row.push(field);
+    if (row.some(function (c) { return String(c).trim() !== ""; })) rows.push(row);
+    if (!rows.length) throw new Error("الملف فاضي.");
+    return rows;
+  }
+
+  function arabicDigits(v) {
+    return String(v).replace(/[٠-٩۰-۹]/g, function (d) {
+      var c = d.charCodeAt(0);
+      return String(c >= 1776 ? c - 1776 : c - 1632);
+    });
+  }
+
+  function questionsFromCsv(text) {
+    var rows = parseCsvRows(text);
+    var headers = rows[0].map(function (v) { return String(v).trim().toLowerCase(); });
+    var col = {};
+    headers.forEach(function (h, i) { if (col[h] === undefined) col[h] = i; });
+    if (col.question === undefined || col.correct_index === undefined) throw new Error("رأس الملف لازم يكون فيه question و correct_index.");
+    var optCols = [];
+    for (var n = 1; n <= 8; n += 1) if (col["option" + n] !== undefined) optCols.push(n);
+    if (optCols.length < 2) throw new Error("لازم عمودين اختيارات على الأقل: option1 و option2 …");
+    if (rows.length - 1 > 100) throw new Error("الحد الأقصى 100 سؤال في المرة.");
+    var out = [];
+    rows.slice(1).forEach(function (cells, idx) {
+      var line = idx + 2;
+      var get = function (k) { return col[k] === undefined ? "" : String(cells[col[k]] || "").trim(); };
+      var q = get("question");
+      var options = optCols.map(function (k) { return get("option" + k); });
+      while (options.length && !options[options.length - 1]) options.pop();
+      if (!q) throw new Error("السطر " + line + ": نص السؤال فاضي.");
+      if (options.length < 2 || options.some(function (o) { return !o; })) throw new Error("السطر " + line + ": لازم اختيارين على الأقل وكلهم مليانين.");
+      var raw = arabicDigits(get("correct_index"));
+      if (!/^[1-8]$/.test(raw)) throw new Error("السطر " + line + ": correct_index رقم الاختيار الصح ويبدأ من 1.");
+      var correct = Number(raw) - 1;
+      if (correct >= options.length) throw new Error("السطر " + line + ": رقم الإجابة أكبر من عدد الاختيارات.");
+      var unit = arabicDigits(get("unit"));
+      if (unit && unit !== "null" && !/^[1-6]$/.test(unit)) throw new Error("السطر " + line + ": الوحدة من 1 لـ 6 أو فاضية.");
+      var diff = get("difficulty").toLowerCase();
+      var map = { "سهل": "easy", "متوسط": "medium", "صعب": "hard" };
+      diff = map[diff] || diff;
+      if (diff && ["easy", "medium", "hard"].indexOf(diff) < 0) throw new Error("السطر " + line + ": الصعوبة easy أو medium أو hard.");
+      out.push({
+        question: q,
+        options: options,
+        correct_index: correct,
+        unit: unit && unit !== "null" ? unit : null,
+        difficulty: diff || null,
+        explanation: get("explanation") || null
+      });
+    });
+    return out;
+  }
+
+  function csvCard(say) {
+    var box = U.el("section", "adm-card");
+    box.appendChild(U.el("h3", null, "استيراد أسئلة من CSV"));
+    box.appendChild(U.el("p", "adm-sub", "الأعمدة: question، option1 لحد option8، correct_index (رقم الاختيار الصح من 1)، unit، difficulty (easy/medium/hard)، explanation. الحد الأقصى 100 سؤال. لو سؤال واحد فيه غلط مفيش أي سؤال هيتضاف."));
+
+    var examSel = select([["", "اختار الامتحان"]]);
+    var fileInput = document.createElement("input");
+    fileInput.type = "file";
+    fileInput.accept = ".csv,text/csv";
+    fileInput.className = "adm-search";
+    var toBank = check("ضيف نسخة من الأسئلة لبنك الأسئلة", false);
+    var preview = U.el("div", "adm-list");
+    var importBtn = U.button("استيراد الأسئلة", "", function () { doImport(); });
+    importBtn.disabled = true;
+    var parsed = null;
+
+    window.__sb.from("exams").select("id,title,published").order("position", { ascending: false }).then(function (r) {
+      (r.data || []).forEach(function (e) {
+        var o = document.createElement("option");
+        o.value = e.id;
+        o.textContent = e.title + (e.published ? " (منشور)" : " (مسودة)");
+        examSel.appendChild(o);
+      });
+    });
+
+    function showPreview(list) {
+      preview.textContent = "";
+      if (!list) { importBtn.disabled = true; return; }
+      var head = U.el("p", "adm-sub", "معاينة " + list.length + " سؤال — راجعهم قبل الاستيراد:");
+      preview.appendChild(head);
+      list.slice(0, 30).forEach(function (q, i) {
+        var c = U.el("div", "adm-card");
+        c.appendChild(U.el("strong", null, (i + 1) + ". " + q.question));
+        c.appendChild(U.el("p", "adm-sub", q.options.join(" · ") + " — الصح: " + q.options[q.correct_index]));
+        preview.appendChild(c);
+      });
+      if (list.length > 30) preview.appendChild(U.el("p", "adm-sub", "و" + (list.length - 30) + " سؤال كمان."));
+      importBtn.disabled = false;
+    }
+
+    fileInput.addEventListener("change", function () {
+      var f = fileInput.files && fileInput.files[0];
+      parsed = null;
+      if (!f) { preview.textContent = ""; importBtn.disabled = true; return; }
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          parsed = questionsFromCsv(String(reader.result || ""));
+          showPreview(parsed);
+        } catch (err) {
+          preview.textContent = "";
+          preview.appendChild(U.el("p", "adm-hint bad", "مشكلة في الملف: " + (err && err.message ? err.message : err)));
+          importBtn.disabled = true;
+        }
+      };
+      reader.readAsText(f, "utf-8");
+    });
+
+    function doImport() {
+      if (!examSel.value) { say("اختار الامتحان الأول.", true); return; }
+      if (!parsed || !parsed.length) { say("اختار ملف فيه أسئلة.", true); return; }
+      importBtn.disabled = true;
+      say("جارٍ الاستيراد…");
+      window.__sb.rpc("admin_import_exam_questions", {
+        p_exam_id: examSel.value,
+        p_questions: parsed,
+        p_save_to_bank: toBank.input.checked
+      }).then(function (r) {
+        importBtn.disabled = false;
+        if (r.error) { say("تعذر الاستيراد: " + r.error.message, true); return; }
+        var n = r.data != null ? r.data : parsed.length;
+        parsed = null;
+        fileInput.value = "";
+        preview.textContent = "";
+        say("اتضاف " + n + " سؤال.", false);
+      });
+    }
+
+    box.appendChild(U.field("الامتحان", examSel));
+    box.appendChild(U.field("ملف CSV", fileInput));
+    box.appendChild(toBank.wrap);
+    box.appendChild(importBtn);
+    box.appendChild(preview);
+    return box;
+  }
+
+  /* ---------- بنك الأسئلة ---------- */
+  function bankCard(say) {
+    var box = U.el("section", "adm-card");
+    box.appendChild(U.el("h3", null, "بنك الأسئلة"));
+    box.appendChild(U.el("p", "adm-sub", "أسئلة محفوظة لإعادة الاستخدام. الفلتر حسب الصف والوحدة والصعوبة، وتقدر تضيف أي سؤال لامتحان مسودة."));
+
+    var grade = select([["", "كل الصفوف"]].concat(EXAM_GRADES));
+    var unit = select([["", "كل الوحدات"]].concat([1, 2, 3, 4, 5, 6].map(function (n) { return [String(n), "الوحدة " + n]; })));
+    var diff = select([["", "كل المستويات"], ["easy", "سهل"], ["medium", "متوسط"], ["hard", "صعب"]]);
+    var search = U.input({ type: "search", placeholder: "بحث في نص السؤال" });
+    var target = select([["", "اختار امتحان مسودة للإضافة"]]);
+    var list = U.el("div", "adm-list");
+    var rows = [];
+
+    window.__sb.from("exams").select("id,title,published").eq("published", false).order("position", { ascending: false }).then(function (r) {
+      (r.data || []).forEach(function (e) {
+        var o = document.createElement("option");
+        o.value = e.id; o.textContent = e.title;
+        target.appendChild(o);
+      });
+    });
+
+    function load() {
+      list.textContent = "";
+      var q = window.__sb.from("exam_question_bank").select("id,grade,unit,difficulty,question,options,correct_index").order("created_at", { ascending: false }).limit(60);
+      if (grade.value) q = q.eq("grade", grade.value);
+      if (unit.value) q = q.eq("unit", Number(unit.value));
+      if (diff.value) q = q.eq("difficulty", diff.value);
+      if (search.value.trim()) q = q.ilike("question", "%" + search.value.trim() + "%");
+      q.then(function (r) {
+        if (r.error) { list.appendChild(U.el("p", "adm-hint bad", "مش قادر أجيب البنك: " + r.error.message)); return; }
+        rows = r.data || [];
+        if (!rows.length) { list.appendChild(U.el("p", "adm-hint", "مفيش أسئلة بالفلتر ده.")); return; }
+        rows.forEach(function (b, i) {
+          var c = U.el("div", "adm-card");
+          var head = U.el("div", "adm-card-head");
+          head.appendChild(U.el("strong", null, (i + 1) + ". " + b.question));
+          var chips = U.el("div", "adm-chips");
+          if (b.grade) chips.appendChild(U.el("span", "adm-chip", U.grade(b.grade)));
+          if (b.unit) chips.appendChild(U.el("span", "adm-chip", "الوحدة " + b.unit));
+          if (b.difficulty) chips.appendChild(U.el("span", "adm-chip", { easy: "سهل", medium: "متوسط", hard: "صعب" }[b.difficulty] || b.difficulty));
+          var opts = Array.isArray(b.options) ? b.options : [];
+          if (opts[b.correct_index] != null) chips.appendChild(U.el("span", "adm-chip ok", "الصح: " + opts[b.correct_index]));
+          head.appendChild(chips);
+          c.appendChild(head);
+          var acts = U.el("div", "adm-actions");
+          acts.appendChild(U.button("أضف للامتحان", "ghost", function () {
+            if (!target.value) { say("اختار امتحان مسودة الأول.", true); return; }
+            window.__sb.rpc("admin_add_bank_question_to_exam", { p_exam_id: target.value, p_bank_question_id: b.id, p_position: 0 }).then(function (ar) {
+              if (ar.error) { say("تعذر الإضافة: " + ar.error.message, true); return; }
+              say("اتضاف للامتحان.", false);
+            });
+          }));
+          c.appendChild(acts);
+          list.appendChild(c);
+        });
+      });
+    }
+
+    function exportCsv() {
+      if (!rows.length) { say("مفيش أسئلة تتصدّر.", true); return; }
+      var esc = function (v) { v = String(v == null ? "" : v); return '"' + v.replace(/"/g, '""') + '"'; };
+      var lines = ["question,option1,option2,option3,option4,option5,option6,option7,option8,correct_index,unit,difficulty,explanation"];
+      rows.forEach(function (b) {
+        var opts = Array.isArray(b.options) ? b.options.slice(0, 8) : [];
+        var cells = [b.question];
+        for (var i = 0; i < 8; i += 1) cells.push(opts[i] || "");
+        cells.push(Number(b.correct_index) + 1, b.unit || "", b.difficulty || "", b.explanation || "");
+        lines.push(cells.map(esc).join(","));
+      });
+      var blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "question-bank.csv";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+      say("اتصدّر " + rows.length + " سؤال.", false);
+    }
+
+    grade.addEventListener("change", load);
+    unit.addEventListener("change", load);
+    diff.addEventListener("change", load);
+    search.addEventListener("input", function () { clearTimeout(search._t); search._t = setTimeout(load, 400); });
+
+    box.appendChild(U.field("الصف", grade));
+    box.appendChild(U.field("الوحدة", unit));
+    box.appendChild(U.field("الصعوبة", diff));
+    box.appendChild(U.field("بحث", search));
+    box.appendChild(U.field("امتحان مسودة للإضافة", target));
+    box.appendChild(U.button("تصدير البنك CSV", "ghost", exportCsv));
+    box.appendChild(list);
+    load();
+    return box;
+  }
+
   window.ADM_SCREENS.tools = function (host) {
     var c = window.__sb;
     host.innerHTML = "";
@@ -571,6 +837,8 @@
       var courses = r.data || [];
       wrap.appendChild(examsCard(say));
       wrap.appendChild(editorCard(say));
+      wrap.appendChild(csvCard(say));
+      wrap.appendChild(bankCard(say));
       wrap.appendChild(courseCard(c, say, function () { reload(); }));
       if (!courses.length) {
         wrap.appendChild(U.el("p", "adm-hint", "مفيش كورسات لسه — أضف كورس الأول وبعدها تقدر تضيف دروس وملفات."));
