@@ -211,3 +211,13 @@ body.adm{
 .adm-cover img{width:100%; height:100%; object-fit:cover; display:none}
 .adm-cover-empty{font-size:.85rem; color:var(--adm-muted); padding:0 12px; text-align:center}
 .adm-file{width:100%; padding:8px; border-radius:10px; border:1px solid var(--adm-edge); background:var(--adm-panel); color:inherit; font:inherit; font-size:.85rem; min-height:46px}
+
+/* حقل ملف عربي مصمم بدل الشكل الافتراضي */
+.adm-filewrap{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+.adm-filewrap .adm-btn{flex:0 0 auto; padding-inline:16px}
+.adm-file-name{
+  font-size:.85rem; color:var(--adm-muted); min-width:0; overflow:hidden;
+  text-overflow:ellipsis; white-space:nowrap; max-width:100%;
+}
+.adm-file-name.has{color:var(--adm-ink)}
+input.adm-sr{position:absolute; width:1px; height:1px; opacity:0; pointer-events:none}

@@ -65,13 +65,12 @@
         paint(course.cover_url);
         card.appendChild(prev);
 
-        var file = U.input({ type: "file", className: "adm-file" });
-        file.accept = "image/*";
-        card.appendChild(file);
+        var picker = U.fileField({ accept: "image/*", label: "اختار صورة" });
+        card.appendChild(picker.wrap);
 
         var acts = U.el("div", "adm-actions");
         acts.appendChild(U.button("حفظ الصورة", "go", function () {
-          var f = file.files && file.files[0];
+          var f = picker.input.files && picker.input.files[0];
           if (!f) return say("اختار صورة من جهازك الأول", 1);
           if (f.size > MAX) return say("الصورة كبيرة — لازم أقل من 8 ميجا", 1);
           if (f.type && f.type.indexOf("image/") !== 0) return say("ده مش ملف صورة", 1);
@@ -88,7 +87,7 @@
                 paint(url);
                 chips.firstChild.textContent = "فيه صورة";
                 chips.firstChild.className = "adm-chip ok";
-                file.value = "";
+                picker.reset();
                 say("الصورة اتحفظت — هتظهر على بطاقة " + g[1] + " ✓");
               });
             });

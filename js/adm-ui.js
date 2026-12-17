@@ -70,6 +70,31 @@
     return b;
   };
 
+  /* حقل ملف بشكل عربي مصمم: زرار «اختار صورة» + اسم الملف. الإدخال الأصلي مخفي بصريًا
+     لكنه موجود (مش display:none) عشان الكيبورد والـscreen readers يشتغلوا. */
+  U.fileField = function (opts) {
+    opts = opts || {};
+    var wrap = U.el("div", "adm-filewrap");
+    var input = document.createElement("input");
+    input.type = "file";
+    input.className = "adm-sr";
+    if (opts.accept) input.accept = opts.accept;
+    var btn = U.button(opts.label || "اختار صورة", "ghost", function () { input.click(); });
+    var name = U.el("span", "adm-file-name", opts.empty || "مفيش صورة مختارة");
+    input.addEventListener("change", function () {
+      var f = input.files && input.files[0];
+      name.textContent = f ? f.name : (opts.empty || "مفيش صورة مختارة");
+      name.classList.toggle("has", !!f);
+    });
+    wrap.appendChild(input);
+    wrap.appendChild(btn);
+    wrap.appendChild(name);
+    return {
+      wrap: wrap, input: input, button: btn,
+      reset: function () { input.value = ""; name.textContent = opts.empty || "مفيش صورة مختارة"; name.classList.remove("has"); }
+    };
+  };
+
   window.ADM_UI = U;
   window.ADM_SCREENS = window.ADM_SCREENS || {};
 })();
