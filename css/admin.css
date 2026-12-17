@@ -136,3 +136,68 @@ body.adm{
   #admin-panel #ac-console .ac-item{flex-wrap:nowrap; align-items:center; gap:8px}
   #admin-panel #ac-console .ac-item .ac-t{flex:1 1 auto; min-width:0}
 }
+
+/* ---------- الشاشات المستقلة (زي شاشة الطلبة) ---------- */
+.adm-screen{display:grid; gap:12px; width:100%}
+.adm-hint{margin:0; font-size:.9rem; color:var(--adm-muted)}
+.adm-hint.bad{color:var(--adm-warn)}
+.adm-search{
+  width:100%; min-height:46px; padding:10px 14px; border-radius:12px;
+  border:1px solid var(--adm-edge); background:var(--adm-panel); color:inherit; font:inherit;
+}
+.adm-list{display:grid; gap:12px}
+.adm-card{
+  background:var(--adm-panel); border:1px solid var(--adm-edge);
+  border-radius:var(--adm-radius); padding:14px; display:grid; gap:10px;
+}
+.adm-card-head{display:grid; gap:8px}
+.adm-card-head strong{font-size:1rem; line-height:1.55; overflow-wrap:anywhere; display:block}
+.adm-chips{display:flex; flex-wrap:wrap; gap:6px}
+.adm-chip{
+  font-size:.75rem; line-height:1.6; padding:3px 10px; border-radius:999px;
+  border:1px solid var(--adm-edge); color:var(--adm-muted); white-space:nowrap;
+}
+.adm-chip.ok{color:var(--adm-ok); border-color:currentColor}
+.adm-chip.off{color:var(--adm-warn); border-color:currentColor}
+.adm-sub{margin:0; font-size:.85rem; color:var(--adm-muted); overflow-wrap:anywhere}
+.adm-actions{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+@media (min-width:640px){ .adm-actions{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))} }
+.adm-btn.ghost{background:transparent; border:1px solid var(--adm-edge); color:inherit}
+.adm-btn.danger{background:transparent; border:1px solid var(--adm-warn); color:var(--adm-warn)}
+.adm-btn:disabled{opacity:.55; cursor:default}
+.adm-scores{display:grid; gap:6px}
+.adm-score-row{font-size:.85rem; color:var(--adm-muted)}
+
+/* توست النجاح/الخطأ */
+.adm-toast{
+  position:fixed; inset-inline:0; bottom:calc(16px + env(safe-area-inset-bottom,0px));
+  margin-inline:auto; width:max-content; max-width:90vw; padding:10px 16px; border-radius:12px;
+  background:var(--adm-ink); color:var(--adm-bg); font-size:.85rem; z-index:60;
+  opacity:0; transform:translateY(12px); transition:opacity .2s, transform .2s; pointer-events:none;
+}
+.adm-toast.show{opacity:1; transform:none}
+.adm-toast.bad{background:var(--adm-warn); color:#fff}
+
+/* شيت التأكيد قبل الحذف */
+.adm-sheet-back{
+  position:fixed; inset:0; z-index:70; display:flex; align-items:flex-end; justify-content:center;
+  background:rgba(8,19,28,.55); padding:16px;
+}
+.adm-sheet{
+  background:var(--adm-panel); color:var(--adm-ink); border-radius:18px;
+  padding:18px; width:100%; max-width:440px; display:grid; gap:10px;
+}
+.adm-sheet h3{margin:0; font-size:1.05rem}
+.adm-sheet p{margin:0; font-size:.9rem; color:var(--adm-muted)}
+.adm-sheet-actions{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:4px}
+
+/* فورم الشاشات (أكواد/فتح وقفل/كلمات) */
+.adm-form-grid{display:grid; gap:10px; grid-template-columns:1fr}
+@media (min-width:640px){ .adm-form-grid{grid-template-columns:1fr 1fr} }
+.adm-field{display:grid; gap:6px}
+.adm-label{font-size:.82rem; color:var(--adm-muted)}
+.adm-field input,.adm-field select{
+  width:100%; min-height:46px; padding:10px 12px; border-radius:12px;
+  border:1px solid var(--adm-edge); background:var(--adm-panel); color:inherit; font:inherit;
+}
+.adm-code{font:700 .95rem/1.5 ui-monospace,Menlo,Consolas,monospace; letter-spacing:.5px; overflow-wrap:anywhere}

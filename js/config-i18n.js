@@ -11,7 +11,7 @@ var CONFIG = {
 
   var currentLang = "ar";
   var arToEn = {
-    "الرئيسية":"Home","ليه Englirise؟":"Why Englirise?","بوابة الطالب":"Student Portal",
+    "الرئيسية":"Home","لوحة التحكم":"Dashboard","ليه Englirise؟":"Why Englirise?","بوابة الطالب":"Student Portal",
     "الكورسات":"Courses","إزاي تشترك":"How to Join","أسئلة شائعة":"FAQ","تواصل معانا":"Contact",
     "Raise Your English":"Raise Your English",
     "اتعلّم الإنجليزي بطريقة أوضح وأسهل، من خلال شرح مبسّط وتدريبات ومراجعات للمرحلة الثانوية.":"Learn English with clear explanations, focused practice, and revision for secondary-school students.",
