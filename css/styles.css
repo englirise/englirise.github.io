@@ -1569,7 +1569,9 @@ body.cc-lesson h1,body.cc-lesson main h1{text-wrap:balance;line-height:1.35;font
   body::before, body::after, .hero::before, .hero::after { display: none !important; }
   .hero { background: none !important; padding-bottom: 18px !important; }
   .hero h1 { letter-spacing: 0 !important; color: #111 !important; text-shadow: none !important; }
-  .hero-photo, .hero .banner, nav, .public-top, .bottom-nav, .ek-tabs, [class*="bottom-nav"], [class*="fab"], .wa-fab, [class*="whatsapp"], #wa-fab, .wa-float { display: none !important; }
+  .hero-photo, .hero .banner, nav, .public-top, .bottom-nav, .ek-tabs, [class*="bottom-nav"], [class*="fab"], .wa-fab, [class*="whatsapp"], #wa-fab, .wa-float, #wa-float, [id*="wa-"], [class*="float"] { display: none !important; }
+  /* أي عنصر ثابت على الشاشة (زرار عائم) ملوش لازمة في ورقة مطبوعة */
+  [style*="position:fixed"], [style*="position: fixed"], [style*="position:sticky"], [style*="position: sticky"] { display: none !important; }
   a { color: #0a6b78 !important; text-decoration: none !important; }
   section, article, .card, .gcard, .course, .grade-card, table, tr { break-inside: avoid; page-break-inside: avoid; }
   section, article, .card, .gcard, .course, .grade-card { background: #fff !important; border: 1px solid #c9d3da !important; }
