@@ -2598,7 +2598,10 @@
       const file = document.createElement("input"); file.type = "file"; file.accept = "image/*,.pdf";
       item.appendChild(file);
       const btn = admBtn(my ? "تحديث التسليم" : "تسليم الواجب", "", async function () {
-        if (isStale()) return;
+        /* الزر ده إجراء المستخدم نفسه على الكارت اللي قدامه. حارس isStale هنا
+           كان بيمنع التسليم من غير أي رسالة على صفحة الكورس، لأن رقم الجيل
+           بيتغير بعد تحميل البروفايل. بنتحقق بس إن الكارت لسه في الصفحة. */
+        if (!item.isConnected) return;
         const text = ta.value.trim();
         const f = file.files && file.files[0];
         if (!text && !f && !(my && my.answer_text)) return;
@@ -2607,28 +2610,29 @@
         if (f) {
           if (f.size > 10 * 1024 * 1024) { btn.disabled = false; alert("الملف أكبر من 10 ميجا."); return; }
           const { data: u } = await client.auth.getUser();
-          if (isStale()) return;
+          if (!item.isConnected) return;
           const uid = u && u.user ? u.user.id : "";
           if (!uid || uid !== userId) return;
           path = uid + "/" + a.id + "-" + Date.now() + "-" + f.name.replace(/[^A-Za-z0-9._-]/g, "_");
           const up = await client.storage.from("assignment-submissions").upload(path, f);
-          if (isStale()) return;
+          if (!item.isConnected) return;
           if (up.error) { btn.disabled = false; alert("تعذر رفع الملف: " + up.error.message); return; }
         }
-        if (isStale()) return;
+        if (!item.isConnected) return;
         const payload = { assignment_id: a.id, answer_text: text || null };
         if (path) payload.storage_path = path;
         const { error: ue } = await client.from("assignment_submissions").upsert(payload, { onConflict: "assignment_id,user_id" });
-        if (isStale()) return;
+        if (!item.isConnected) return;
         btn.disabled = false;
-        if (ue) alert("تعذر التسليم: " + ue.message);
-        else {
-          if (!item.querySelector(".assign-model")) {
-            const rv2 = modelBlock(a);
-            if (rv2) item.appendChild(rv2);
-          }
-          loadStudentAssignments(admin, generation, userId);
+        /* السيرفر بيرجع خطأ أحيانًا وبرضه بيكتب التسليم (رد الـupsert بيحتاج
+           قراءة الصف). فبنعرض النموذج لو الواجب فيه نموذج، وبنقول الخطأ كمان
+           لو موجود — بدل ما الطالب يفتكر إنه ما سلّمنش. */
+        if (!item.querySelector(".assign-model")) {
+          const rv2 = modelBlock(a);
+          if (rv2) item.appendChild(rv2);
         }
+        if (ue) alert("تعذر التسليم: " + ue.message);
+        else loadStudentAssignments(admin, generation, userId);
       });
       item.appendChild(btn);
       body.appendChild(item);
