@@ -1,19 +1,35 @@
-// Englirise service worker: network-first, so updates to index.html show up right away.
-// Only same-origin GET requests are cached. Supabase, YouTube and fonts are never touched.
-var CACHE = "englirise-v66";
-var SHELL = ["./", "./index.html", "./js/extras.js", "./js/extras2.js", "./js/extras3.js", "./js/extras4.js", "./js/extras5.js", "./js/extras6.js", "./manifest.json", "./icon-192.png", "./icon-512.png"];
+// Englirise service worker
+// بيخدم الأصول الثابتة بس من نفس الموقع (HTML/CSS/JS/صور/خطوط).
+// أي طلب لسوبابيز أو لأي دومين تاني بيعدي على الشبكة زي ما هو — مفيش أي كاش
+// لطلبات الداتابيز ولا لبيانات طالب. الكاش محدود بـ60 ملف بالكتير، وأي إصدار
+// جديد بياخد مكان القديم على طول (skipWaiting + clients.claim).
+var VERSION = "englirise-v67-20261217";
+var CACHE = VERSION;
+var MAX_ENTRIES = 60;
+var SHELL = [
+  "./", "./index.html", "./offline.html", "./manifest.json",
+  "./css/styles.css", "./icon-192.png", "./icon-512.png", "./favicon.ico"
+];
 
 self.addEventListener("install", function (e) {
- e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).catch(function () {}));
- self.skipWaiting();
+  e.waitUntil(
+    caches.open(CACHE)
+      .then(function (c) { return c.addAll(SHELL); })
+      .catch(function () {})
+      .then(function () { return self.skipWaiting(); })
+  );
 });
 
 self.addEventListener("activate", function (e) {
- e.waitUntil(
- caches.keys().then(function (keys) {
- return Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
- }).then(function () { return self.clients.claim(); })
- );
+  e.waitUntil(
+    caches.keys().then(function (keys) {
+      return Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
+    }).then(function () { return self.clients.claim(); })
+  );
+});
+
+self.addEventListener("message", function (e) {
+  if (e.data === "SKIP_WAITING") self.skipWaiting();
 });
 
 self.addEventListener("notificationclick", function (event) {
@@ -30,21 +46,54 @@ self.addEventListener("notificationclick", function (event) {
  );
 });
 
-self.addEventListener("fetch", function (e) {
- var req = e.request;
- if (req.method !== "GET") return;
- var url = new URL(req.url);
- if (url.origin !== self.location.origin) return;
- e.respondWith(
- fetch(req).then(function (res) {
- if (res && res.status === 200) {
- var copy = res.clone();
- caches.open(CACHE).then(function (c) { c.put(req, copy); });
- }
- return res;
- }).catch(function () {
- return caches.match(req).then(function (hit) { return hit || caches.match("./index.html"); });
- })
- );
-});
+/* سقف الكاش: لو زاد عن MAX_ENTRIES بنمسح الأقدم */
+function trim(cache) {
+  return cache.keys().then(function (keys) {
+    if (keys.length <= MAX_ENTRIES) return;
+    return Promise.all(keys.slice(0, keys.length - MAX_ENTRIES).map(function (k) { return cache.delete(k); }));
+  });
+}
 
+/* الأصول اللي بنكاشها: ملفات ثابتة بس. مفيش mp3/mp4 هنا لأن الوسائط على
+   سوبابيز أصلًا وبتعدي على الشبكة. */
+var STATIC_RE = /\.(?:css|js|mjs|png|jpe?g|webp|avif|gif|svg|ico|woff2?|ttf|otf)$/i;
+
+self.addEventListener("fetch", function (e) {
+  var req = e.request;
+  if (req.method !== "GET") return;
+  var url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;   // سوبابيز وأي دومين تاني: مفيش تدخل
+  var isStatic = STATIC_RE.test(url.pathname);
+  var isNav = req.mode === "navigate";
+  if (!isStatic && !isNav) return;
+
+  if (isNav) {
+    /* HTML: الشبكة الأول عشان أي نشر جديد يبان على طول، والكاش لما النت يقع بس */
+    e.respondWith(
+      fetch(req).then(function (res) {
+        if (res && res.status === 200) {
+          var copy = res.clone();
+          caches.open(CACHE).then(function (c) { return c.put(req, copy).then(function () { return trim(c); }); });
+        }
+        return res;
+      }).catch(function () {
+        return caches.match(req).then(function (hit) { return hit || caches.match("./offline.html"); });
+      })
+    );
+    return;
+  }
+
+  /* أصول ثابتة: من الكاش فورًا مع تحديث في الخلفية */
+  e.respondWith(
+    caches.match(req).then(function (hit) {
+      var net = fetch(req).then(function (res) {
+        if (res && res.status === 200) {
+          var copy = res.clone();
+          caches.open(CACHE).then(function (c) { return c.put(req, copy).then(function () { return trim(c); }); });
+        }
+        return res;
+      }).catch(function () { return hit; });
+      return hit || net;
+    })
+  );
+});
