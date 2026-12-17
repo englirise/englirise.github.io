@@ -1397,6 +1397,7 @@ function wrapCourseHero(){
 <script src="js/permissions.js"></script>
 <script src="js/net-cache.js"></script>
 <script src="js/consolidation.js"></script>
+<script src="js/lesson-recitation.js"></script>
 <script src="js/portal.js"></script>
 <script src="js/account-center.js"></script>
 <script src="js/student-admin.js" defer></script>
@@ -1425,7 +1426,7 @@ function wrapCourseHero(){
 <script src="js/unit-reviews.js"></script>
 <script src="js/lesson-homework.js"></script>
 <script src="js/exam-pdf-student.js" defer></script>
-<script src="js/lesson-dictation.js" defer></script>
+<!-- الإملاء القديم اتشال: بقى جزء من خطوة التسميع (js/lesson-recitation.js) -->
 <script>
 /* Englirise: course page v4 — units, weeks, four sections, unit review and a unit-end exam.
 
@@ -5279,8 +5280,8 @@ async function showLessonLocked(d, isStaleRoute){
     h('h1',{}, d.title),
     h('div',{class:'gate'}, h('h3',{},'الدرس ده لسه مقفول 🔒'),
       h('p',{}, prev
-        ? 'الحصة دي بتفتح بعد ما تنجح في كويز الحصة اللي قبلها: «' + prev.title + '».'
-        : 'الحصة دي بتفتح بعد ما تنجح في كويز الحصة اللي قبلها.'),
+        ? 'الحصة دي بتفتح بعد ما تخلص الحصة اللي قبلها: «' + prev.title + '» — كويزها وتسميع كلماتها.'
+        : 'الحصة دي بتفتح بعد ما تخلص الحصة اللي قبلها: كويزها وتسميع كلماتها.'),
       btn, note)
   );
 }
@@ -5364,13 +5365,13 @@ async function showLesson(id, routeToken){
   };
   /* سطر تحميل جوه الخطوة بدل كارت فاضي وهي بتجيب الأسئلة. */
   const quizMount = h('div',{}, h('p',{class:'ls-empty ls-loading'},'بنجهّز أسئلة الدرس…'));
-  const voiceMount = h('div',{}, h('p',{class:'ls-empty ls-loading'},'بنجهّز تدريب التسميع…'));
+  const recitMount = h('div',{}, h('p',{class:'ls-empty ls-loading'},'بنجهّز كلمات التسميع…'));
   const toolsMount = h('div',{class:'ls-tools-grid'});
   const favMount = h('div',{id:'fav-mount'});
   const quizStep = h('section',{class:'ls-step',id:'ls-quiz'},
     stepHead('٣','تمرين على الدرس','جاوب وشوف نتيجتك على طول'), quizMount);
   const voiceStep = h('section',{class:'ls-step',id:'ls-voice'},
-    stepHead('٤','التسميع','سجّل صوتك واسمعه قبل ما تبعته'), voiceMount);
+    stepHead('٤','التسميع','كلمات الوحدة · النجاح من ٦٠٪'), recitMount);
   show(
     h('div',{class:'ls-hero'},
       h('a',{class:'back',href:'#c-'+d.course_id},'رجوع للدروس'),
@@ -5404,9 +5405,12 @@ async function showLesson(id, routeToken){
   /* سكريبتات تانية (ملزمة PDF، إملاء، أدوات) بتحقن كروتها في أول #app، فبتتكدس
      فوق الدرس. بنلمّها هنا وبنحطها في مكانها جوه البلوك: الملزمة في خطوة الملزمة،
      الإملاء في خطوة التسميع، والباقي جوه «أدوات الدرس» المقفولة. */
-  const ADOPT_IN = { 'lpdf-card':'ls-sheet', 'ld-card':'ls-voice' };
+  const ADOPT_IN = { 'lpdf-card':'ls-sheet' };
   const ADOPT_TOOLS = ['pb-card','sg-card','pp-card','mb-card','cx-card','sa-card','sp30-card'];
   const adoptCards = () => {
+    /* الإملاء القديم بقى هو نفسه خطوة التسميع الجديدة، فبنشيل كرته القديم. */
+    const oldDict = document.getElementById('ld-card');
+    if (oldDict && oldDict.parentNode) oldDict.parentNode.removeChild(oldDict);
     Object.keys(ADOPT_IN).forEach(id => {
       const c = document.getElementById(id), t = document.getElementById(ADOPT_IN[id]);
       if (c && t && !t.contains(c)) t.appendChild(c);
@@ -5454,7 +5458,15 @@ async function showLesson(id, routeToken){
   renderTools(d, !!vid);
   Promise.resolve(renderQuiz(d.id, quizMount)).then(() => dropIfEmpty(quizMount, quizStep, 'ls-quiz')).catch(() => {});
   renderQA(d.id, toolsMount);
-  Promise.resolve(renderVoice(d.id, voiceMount)).then(() => dropIfEmpty(voiceMount, voiceStep, 'ls-voice')).catch(() => {});
+  renderVoice(d.id, toolsMount);
+  /* التسميع: مهمة كلمات بوقت ودرجة. لو الوحدة مفيهاش كلمات كفاية الخطوة بتتشال. */
+  if (window.EngRecitation) {
+    Promise.resolve(window.EngRecitation.mount(recitMount, d.id))
+      .then((ok) => { if (!ok) dropIfEmpty(recitMount, voiceStep, 'ls-voice'); })
+      .catch(() => {});
+  } else {
+    dropIfEmpty(recitMount, voiceStep, 'ls-voice');
+  }
 }
 
 /* A student with a single course has nothing to choose on the كورساتي list, so that
