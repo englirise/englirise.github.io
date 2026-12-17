@@ -240,3 +240,13 @@ input.adm-sr{position:absolute; width:1px; height:1px; opacity:0; pointer-events
 
 /* الرسائل */
 .adm-textarea{min-height:110px; padding:12px 14px; resize:vertical; line-height:1.7; font:inherit; width:100%; border-radius:12px; border:1px solid var(--adm-edge); background:var(--adm-panel); color:inherit}
+
+/* بلاطات الأرقام */
+.adm-tiles{display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px}
+.adm-tile{background:var(--adm-panel); border:1px solid var(--adm-edge); border-radius:var(--adm-radius); padding:14px; display:grid; gap:4px; text-align:center}
+.adm-tile b{font:800 1.6rem/1.2 Montserrat,system-ui,sans-serif; color:var(--adm-cyan)}
+.adm-tile span{font-size:.8rem; color:var(--adm-muted)}
+.adm-tile.c-green b{color:var(--adm-ok)}
+.adm-tile.c-amber b{color:#b9781a}
+.adm-tile.c-pink b{color:#c02f5c}
+.adm-tile.c-teal b{color:#0e7f86}
