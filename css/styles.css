@@ -1842,3 +1842,153 @@ body:has(#pwa-tip.show) #wa-float{
   color:var(--brand-600);font-size:13.5px;font-weight:600;text-decoration:none;
 }
 .back-home:hover{border-color:var(--cyan);color:var(--cyan)}
+
+/* ===== صقل صفحات الكورس والوحدة والدرس (2026-12-17) =====
+   نفس ذوق الرئيسية: مسافات أوسع، حدود هادية، عناوين واضحة، وزرار واحد
+   بارز في كل بلوك. مفيش ألوان جديدة — نفس الكحلي والسماوي. */
+
+.cu-wrap .cu-week{
+  border:1px solid var(--edge);border-radius:22px;overflow:hidden;
+  background:linear-gradient(180deg,rgba(18,200,220,.05),rgba(0,0,0,0) 42%),var(--panel);
+  box-shadow:0 14px 40px rgba(0,0,0,.22);
+  margin-bottom:18px;
+}
+.cu-wrap .cu-sec{border-bottom:1px solid var(--edge)}
+.cu-wrap .cu-sec:last-child{border-bottom:0}
+.cu-wrap .cu-sec>summary{
+  padding:15px 16px;gap:11px;font-size:.95rem;font-weight:700;letter-spacing:.1px;
+}
+.cu-wrap .cu-sec-ico{
+  width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;
+  border-radius:10px;background:rgba(18,200,220,.13);font-size:.95rem;flex:0 0 auto;
+}
+.cu-wrap .cu-sec>summary::after{color:var(--cyan);font-size:.75rem;font-weight:600;opacity:.9}
+.cu-wrap .cu-sec-count{
+  background:rgba(18,200,220,.12);color:var(--cyan);border-radius:999px;
+  padding:1px 9px;font-size:.74rem;font-weight:700;min-width:22px;text-align:center;
+}
+.cu-wrap .cu-items{padding:4px 10px 12px;display:grid;gap:6px}
+
+.cu-wrap .cu-item{
+  display:flex;align-items:center;gap:10px;
+  padding:12px 13px;border:1px solid var(--edge);border-radius:14px;
+  background:rgba(9,20,31,.55);text-decoration:none;color:var(--text);
+  transition:border-color .16s ease,transform .16s ease,background .16s ease;
+}
+.cu-wrap .cu-item:hover{border-color:var(--cyan);transform:translateY(-1px);background:rgba(18,200,220,.07)}
+.cu-wrap .cu-item.locked{opacity:.6}
+.cu-wrap .cu-n{
+  width:26px;height:26px;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
+  border-radius:9px;background:rgba(18,200,220,.14);color:var(--cyan);
+  font-size:.8rem;font-weight:700;
+}
+.cu-wrap .cu-kind{
+  font-size:.68rem;font-weight:700;letter-spacing:.2px;
+  padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.07);color:var(--muted);
+  flex:0 0 auto;
+}
+.cu-wrap .cu-t{flex:1 1 auto;min-width:0;font-size:.95rem;font-weight:600;line-height:1.5}
+.cu-wrap .cu-t small{display:block;margin-top:3px;font-size:.76rem;font-weight:500;color:var(--muted)}
+.cu-wrap .cu-go{
+  color:var(--cyan);font-size:.8rem;font-weight:700;white-space:nowrap;flex:0 0 auto;
+}
+.cu-wrap .cu-go::after{content:" ‹";font-weight:400}
+.cu-wrap .cu-ico{font-size:.95rem;flex:0 0 auto}
+.cu-wrap .cu-tag{font-size:.68rem;font-weight:700;padding:2px 8px;border-radius:999px;flex:0 0 auto}
+.cu-wrap .cu-tag.new{background:rgba(18,200,220,.16);color:var(--cyan)}
+.cu-wrap .cu-tag.ok{background:rgba(46,204,113,.16);color:#5ee39a}
+.cu-wrap .cu-tag.lock{background:rgba(255,255,255,.08);color:var(--muted)}
+
+@media(max-width:600px){
+  .cu-wrap .cu-week{border-radius:18px;margin-bottom:14px}
+  .cu-wrap .cu-sec>summary{padding:13px 13px}
+  .cu-wrap .cu-items{padding:2px 8px 10px;gap:6px}
+  .cu-wrap .cu-item{padding:11px 11px;gap:8px}
+  .cu-wrap .cu-t{font-size:.9rem}
+  /* سطر الدرس على الموبايل: الشارة والنوع والنقطة فوق، والعنوان سطر لوحده */
+  #app .cu-wrap .cu-item{flex-wrap:wrap;row-gap:7px}
+  #app .cu-wrap .cu-item .cu-ico{display:none}
+  #app .cu-wrap .cu-item .cu-n{order:1}
+  #app .cu-wrap .cu-item .cu-kind{order:2}
+  #app .cu-wrap .cu-item .cu-tag{order:3;margin-inline-start:auto}
+  #app .cu-wrap .cu-item .cu-go{order:4;font-size:.78rem}
+  #app .cu-wrap .cu-item .cu-t{order:5;flex:1 1 100%;min-width:0;font-size:.92rem;line-height:1.55}
+}
+
+/* ===== كروت الشهور: زرار واحد أساسي وسطر سعر هادي (2026-12-17) ===== */
+.cu-wrap .cu-month{
+  border:1px solid var(--edge);border-radius:22px;overflow:hidden;
+  background:var(--panel);box-shadow:0 16px 44px rgba(0,0,0,.24);
+  transition:transform .18s ease,border-color .18s ease;
+  margin-bottom:18px;
+}
+.cu-wrap .cu-month:hover{transform:translateY(-2px);border-color:rgba(18,200,220,.5)}
+#app .cu-wrap .cu-month .cu-mcover{
+  position:relative;display:block;height:190px!important;max-height:none!important;
+  padding-top:0!important;border-radius:0;overflow:hidden;background:#0B2230;
+}
+#app .cu-wrap .cu-month .cu-mcover img{
+  position:absolute;inset:0;display:block;
+  width:100%!important;height:100%!important;max-height:none!important;
+  object-fit:cover;object-position:center;
+}
+@media(max-width:600px){
+  #app .cu-wrap .cu-month .cu-mcover{height:165px!important}
+}
+.cu-wrap .cu-mplan{padding:16px 16px 18px}
+.cu-wrap .cu-month h3,.cu-wrap .cu-month h4{font-size:1.12rem;margin:0 0 4px;letter-spacing:-.2px}
+
+/* سطر السعر: رقم واضح من غير إطار ولا خلفية */
+#app .cu-wrap .eg-month-pick{margin:2px 0 0}
+#app .cu-wrap .eg-month-opt,
+#app .cu-wrap .eg-month-opt.on{
+  border:0;background:none;padding:0;min-height:0;
+  display:block;text-align:center;cursor:default;
+}
+#app .cu-wrap .eg-month-opt b,
+#app .cu-wrap .eg-month-opt.solo b{
+  margin:0;font-size:1.22rem;font-weight:800;color:var(--ink);
+  letter-spacing:-.2px;font-variant-numeric:tabular-nums;
+}
+
+/* زرار واحد أساسي، والتفاصيل لينك هادي تحته */
+#app .cu-wrap .cu-month .cu-mactions{
+  display:flex;flex-direction:column-reverse;gap:4px;margin:14px 0 0;
+}
+#app .cu-wrap .cu-month .cu-mactions .cu-mjoin{
+  display:block;text-align:center;text-decoration:none;
+  background:linear-gradient(135deg,var(--brand-500),var(--brand-600));
+  color:#04222B;border:0;border-radius:14px;padding:13px 16px;
+  font-size:.96rem;font-weight:800;
+  box-shadow:0 12px 28px rgba(18,200,220,.26);
+}
+#app .cu-wrap .cu-month .cu-mactions .cu-mjoin:hover{filter:brightness(1.06)}
+#app .cu-wrap .cu-month .cu-mactions>button{
+  background:none;border:0;box-shadow:none;color:var(--muted);
+  font-size:.86rem;font-weight:600;padding:9px 8px 2px;
+  text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;
+}
+#app .cu-wrap .cu-month .cu-mactions>button:hover{color:var(--cyan);background:none;border:0}
+
+@media(max-width:600px){
+  .cu-wrap .cu-month{border-radius:18px;margin-bottom:14px}
+  .cu-wrap .cu-mplan{padding:14px 13px 15px}
+}
+
+/* ===== صفحة الدرس: مسافات أوسع وكروت أهدى (2026-12-17) ===== */
+#app .ls-step,#app .ls-card{border-radius:18px}
+#app .ls-step{margin-bottom:16px}
+#app .ls-title,#app .ls-h1{letter-spacing:-.3px;line-height:1.35}
+#app .ls-steps{gap:8px;flex-wrap:wrap}
+#app .ls-steps>*{border-radius:999px}
+#app .ls-tools{gap:8px;flex-wrap:wrap}
+#app .ls-tools>*{border-radius:12px;min-height:40px}
+@media(max-width:600px){
+  #app .ls-step{border-radius:16px;margin-bottom:13px}
+  #app .ls-tools>*{font-size:.84rem}
+}
+
+/* زرار «خلصت الدرس» ما ياخدش العرض كله على الديسكتوب */
+@media(min-width:700px){
+  #app .done-btn{max-width:340px;margin-inline-start:auto;margin-inline-end:0}
+}
