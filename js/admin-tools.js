@@ -833,6 +833,10 @@
     desc.className = "adm-search"; desc.rows = 3; desc.maxLength = 4000;
     desc.placeholder = "تفاصيل الواجب (اختياري)";
     var due = U.input({ type: "datetime-local" });
+    var model = document.createElement("textarea");
+    model.className = "adm-search"; model.rows = 3; model.maxLength = 4000;
+    model.placeholder = "نموذج الإجابة (الطالب بيشوفه بعد التسليم بس)";
+    var solVid = U.input({ type: "url", placeholder: "رابط فيديو الحل (يوتيوب) — اختياري" });
     var pub = check("منشور للطلاب", true);
     var addBtn = U.button("إضافة الواجب", "", function () { create(); });
 
@@ -851,11 +855,13 @@
         description: desc.value.trim() || null,
         due_at: due.value ? new Date(due.value).toISOString() : null,
         published: pub.input.checked,
+        model_answer: model.value.trim() || null,
+        solution_video_url: solVid.value.trim() || null,
         position: Math.floor(Date.now() / 1000)
       }).then(function (r) {
         addBtn.disabled = false;
         if (r.error) { say("تعذر الإضافة: " + r.error.message, true); return; }
-        title.value = ""; desc.value = ""; due.value = ""; pub.input.checked = true;
+        title.value = ""; desc.value = ""; due.value = ""; model.value = ""; solVid.value = ""; pub.input.checked = true;
         say("اتضاف الواجب.", false);
         load();
       });
@@ -863,7 +869,7 @@
 
     function load() {
       list.textContent = "";
-      window.__sb.from("assignments").select("id,grade,title,due_at,published").order("created_at", { ascending: false }).then(function (r) {
+      window.__sb.from("assignments").select("id,grade,title,due_at,published,model_answer,solution_video_url").order("created_at", { ascending: false }).then(function (r) {
         if (r.error) { list.appendChild(U.el("p", "adm-hint bad", "مش قادر أجيب الواجبات: " + r.error.message)); return; }
         var rows = r.data || [];
         subsSel.textContent = "";
@@ -901,6 +907,27 @@
             } });
           }));
           c.appendChild(acts);
+          /* نموذج الإجابة وفيديو الحل لكل واجب: الطالب مابيشوفهمش غير بعد التسليم */
+          var mA = document.createElement("textarea");
+          mA.className = "adm-search"; mA.rows = 3; mA.maxLength = 4000;
+          mA.placeholder = "نموذج الإجابة — الطالب بيشوفه بعد التسليم بس";
+          mA.value = a.model_answer || "";
+          var vU = U.input({ type: "url", placeholder: "رابط فيديو الحل (يوتيوب) — اختياري" });
+          vU.value = a.solution_video_url || "";
+          c.appendChild(mA);
+          c.appendChild(vU);
+          var solActs = U.el("div", "adm-actions");
+          solActs.appendChild(U.el("span", "adm-chip " + ((a.model_answer || a.solution_video_url) ? "ok" : "off"), (a.model_answer || a.solution_video_url) ? "فيه نموذج حل" : "مفيش نموذج حل"));
+          solActs.appendChild(U.button("حفظ نموذج الحل", "", function () {
+            window.__sb.from("assignments").update({
+              model_answer: mA.value.trim() || null,
+              solution_video_url: vU.value.trim() || null
+            }).eq("id", a.id).then(function (ur) {
+              if (ur.error) { say("تعذر الحفظ: " + ur.error.message, true); return; }
+              say("اتحفظ نموذج الحل.", false); load();
+            });
+          }));
+          c.appendChild(solActs);
           list.appendChild(c);
         });
       });

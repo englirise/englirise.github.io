@@ -1836,3 +1836,9 @@ body:has(#pwa-tip.show) #wa-float{
 @media(max-width:600px){
   .courses-image{max-height:170px;border-radius:14px;margin-bottom:14px}
 }
+
+/* نموذج إجابة الواجب وفيديو الحل — بيظهروا بعد التسليم بس */
+.assign-model{margin:10px 0 0;padding:12px 14px;border:1px solid var(--edge);border-radius:12px;background:rgba(18,200,220,.06)}
+.assign-model strong{display:block;font-size:.92rem;margin:0 0 6px;color:var(--cyan)}
+.assign-model p{margin:0 0 8px;line-height:1.85;font-size:.94rem;white-space:pre-wrap}
+.assign-model-video{display:inline-block;background:var(--cyan);color:#fff;border-radius:10px;padding:8px 16px;font-size:.86rem;font-weight:700;text-decoration:none}
