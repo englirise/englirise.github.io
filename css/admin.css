@@ -221,3 +221,6 @@ body.adm{
 }
 .adm-file-name.has{color:var(--adm-ink)}
 input.adm-sr{position:absolute; width:1px; height:1px; opacity:0; pointer-events:none}
+
+/* مشغل الصوت في التسميع */
+.adm-audio{width:100%; margin-top:2px}
