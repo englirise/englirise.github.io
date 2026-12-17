@@ -64,14 +64,18 @@
       if (prov !== "google") return;
       var email = s.user.email || "";
       if (!email) return;
-      c.from("profiles").select("id").ilike("contact_email", email).limit(1).then(function (p) {
-        var rows = (p && p.data) || [];
-        if (rows.length) return;
-        c.auth.signOut().then(function () {
-          note("الجيميل ده مش مربوط بحساب على المنصة. سجّل برقم موبايلك وكلمة السر، أو اعمل حساب جديد الأول.", true);
-        });
-      }, function () {});
-    });
+      /* الأدمن (صاحب المنصة) مسموح له دائمًا، مش محتاج إيميل مسجّل */
+      c.from("admins").select("user_id").eq("user_id", s.user.id).maybeSingle().then(function (a) {
+        if (a && a.data) return;
+        return c.from("profiles").select("id").ilike("contact_email", email).limit(1).then(function (p) {
+          var rows = (p && p.data) || [];
+          if (rows.length) return;
+          c.auth.signOut().then(function () {
+            note("الجيميل ده مش مربوط بحساب على المنصة. سجّل برقم موبايلك وكلمة السر، أو اعمل حساب جديد الأول.", true);
+          });
+        }, function () {});
+      });
+    }, function () {});
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(wire, 300); setTimeout(guard, 900); });
