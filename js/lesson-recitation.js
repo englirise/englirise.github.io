@@ -101,7 +101,9 @@
       ".rc-confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none}",
       ".rc-confetti i{position:absolute;top:-12px;width:8px;height:12px;border-radius:2px;opacity:.9;animation:rc-fall linear forwards}",
       "@keyframes rc-fall{to{transform:translateY(320px) rotate(540deg);opacity:0}}",
-      "@media(prefers-reduced-motion:reduce){.rc-confetti{display:none}}"
+      "@media(prefers-reduced-motion:reduce){.rc-confetti{display:none}}",
+      /* زرار «اسأل عن الدرس» العايم بيغطي شرايح الكلمات في شاشة اختيار المدرس */
+      "body.rc-setup-open #ls-ask-fab{display:none!important}"
     ].join("\n");
     document.head.appendChild(s);
   }
@@ -156,6 +158,7 @@
   /* ---------- mount ---------- */
   function mount(container, lessonId) {
     css();
+    document.body.classList.remove("rc-setup-open");
     var c = client();
     if (!c || !lessonId || !container) return Promise.resolve(false);
 
@@ -476,6 +479,7 @@
 
   function renderSetup(container, lesson, course, chosen) {
     var c = client();
+    document.body.classList.add("rc-setup-open");
     var picked = chosen.map(function (w) { return { word: w.word, meaning: w.meaning || "" }; });
     container.replaceChildren();
     var wrap = el("div", "rc-wrap");

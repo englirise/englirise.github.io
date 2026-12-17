@@ -123,6 +123,7 @@
     var id = lessonId();
     if (!fab) {
       fab = el("button", "", "💬 اسأل عن الدرس");
+      fab.id = "ls-ask-fab";
       fab.type = "button";
       fab.style.cssText = "position:fixed;inset-inline-start:14px;bottom:84px;z-index:60;display:none;background:#0C1B2A;" +
         "color:#5EE0F5;border:1px solid rgba(94,224,245,.45);border-radius:999px;padding:10px 15px;font:inherit;" +
