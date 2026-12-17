@@ -386,6 +386,174 @@
     return box;
   }
 
+
+  /* ---------- محرر الأسئلة ---------- */
+  var DIFF = [["", "بدون تحديد"], ["easy", "سهل"], ["medium", "متوسط"], ["hard", "صعب"]];
+  var UNITS = [["", "بدون تحديد وحدة"]].concat([1, 2, 3, 4, 5, 6].map(function (n) { return [String(n), "الوحدة " + n]; }));
+
+  function editorCard(say) {
+    var box = U.el("section", "adm-card");
+    box.appendChild(U.el("h3", null, "محرر الأسئلة"));
+    box.appendChild(U.el("p", "adm-sub", "اختار المسودة، ضيف السؤال واختياراته وحدد الإجابة الصحيحة. الإجابة الصحيحة ما بتظهرش للطالب. لازم تلغي نشر الامتحان قبل ما تعدّل أسئلته."));
+
+    var examSel = select([["", "اختار الامتحان"]]);
+    var qText = document.createElement("textarea");
+    qText.className = "adm-search";
+    qText.rows = 3;
+    qText.maxLength = 1200;
+    qText.placeholder = "نص السؤال";
+    var optsWrap = U.el("div", "adm-list");
+    var addOpt = U.button("+ إضافة اختيار", "ghost", function () { if (optsWrap.children.length < 8) addOption(); });
+    var correct = select([["", "اختار الإجابة الصحيحة"]]);
+    var expl = document.createElement("textarea");
+    expl.className = "adm-search";
+    expl.rows = 2;
+    expl.maxLength = 1000;
+    expl.placeholder = "شرح قصير للإجابة الصحيحة (اختياري)";
+    var unit = select(UNITS);
+    var diff = select(DIFF);
+    var toBank = check("احفظ السؤال في بنك الأسئلة لاستخدامه لاحقًا", false);
+    var saveBtn = U.button("حفظ السؤال", "", function () { save(); });
+    var list = U.el("div", "adm-list");
+
+    function addOption(value) {
+      var row = U.el("div", "adm-optrow");
+      var inp = U.input({ placeholder: "الاختيار " + (optsWrap.children.length + 1) });
+      if (value != null) inp.value = value;
+      inp.addEventListener("input", syncCorrect);
+      var del = U.button("×", "ghost", function () {
+        if (optsWrap.children.length <= 2) { say("لازم اختيارين على الأقل.", true); return; }
+        row.remove(); syncCorrect();
+      });
+      row.appendChild(inp);
+      row.appendChild(del);
+      optsWrap.appendChild(row);
+      syncCorrect();
+    }
+
+    function optionValues() {
+      return [].map.call(optsWrap.querySelectorAll("input"), function (i) { return i.value.trim(); });
+    }
+
+    function syncCorrect() {
+      var prev = correct.value;
+      var vals = optionValues();
+      correct.textContent = "";
+      var first = document.createElement("option");
+      first.value = ""; first.textContent = "اختار الإجابة الصحيحة";
+      correct.appendChild(first);
+      vals.forEach(function (v, i) {
+        var o = document.createElement("option");
+        o.value = String(i);
+        o.textContent = (i + 1) + ". " + (v || "(فاضي)");
+        correct.appendChild(o);
+      });
+      correct.value = String(prev) && Number(prev) < vals.length ? prev : "";
+    }
+
+    function loadExams() {
+      window.__sb.from("exams").select("id,title,grade,published").order("position", { ascending: false }).then(function (r) {
+        if (r.error) { say("مش قادر أجيب الامتحانات: " + r.error.message, true); return; }
+        var prev = examSel.value;
+        examSel.textContent = "";
+        var first = document.createElement("option");
+        first.value = ""; first.textContent = "اختار الامتحان";
+        examSel.appendChild(first);
+        (r.data || []).forEach(function (e) {
+          var o = document.createElement("option");
+          o.value = e.id;
+          o.textContent = e.title + (e.published ? " (منشور)" : " (مسودة)");
+          examSel.appendChild(o);
+        });
+        if (prev) examSel.value = prev;
+      });
+    }
+
+    function loadQuestions() {
+      list.textContent = "";
+      if (!examSel.value) return;
+      window.__sb.from("exam_questions").select("id,position,question,options,unit,difficulty").eq("exam_id", examSel.value).order("position").then(function (r) {
+        if (r.error) { list.appendChild(U.el("p", "adm-hint bad", "مش قادر أجيب الأسئلة: " + r.error.message)); return; }
+        var rows = r.data || [];
+        if (!rows.length) { list.appendChild(U.el("p", "adm-hint", "مفيش أسئلة في الامتحان ده لسه.")); return; }
+        var ids = rows.map(function (x) { return x.id; });
+        window.__sb.from("exam_answers").select("question_id,correct_index").in("question_id", ids).then(function (ar) {
+          var keys = {};
+          ((ar && ar.data) || []).forEach(function (k) { keys[k.question_id] = k.correct_index; });
+          rows.forEach(function (q, i) {
+            var c = U.el("div", "adm-card");
+            var head = U.el("div", "adm-card-head");
+            head.appendChild(U.el("strong", null, (i + 1) + ". " + q.question));
+            var chips = U.el("div", "adm-chips");
+            if (q.unit) chips.appendChild(U.el("span", "adm-chip", "الوحدة " + q.unit));
+            if (q.difficulty) chips.appendChild(U.el("span", "adm-chip", { easy: "سهل", medium: "متوسط", hard: "صعب" }[q.difficulty] || q.difficulty));
+            var k = keys[q.id];
+            var opts = Array.isArray(q.options) ? q.options : [];
+            if (k != null && opts[k] != null) chips.appendChild(U.el("span", "adm-chip ok", "الصح: " + opts[k]));
+            head.appendChild(chips);
+            c.appendChild(head);
+            list.appendChild(c);
+          });
+        });
+      });
+    }
+
+    function save() {
+      if (!examSel.value) { say("اختار الامتحان الأول.", true); return; }
+      var chosen = examSel.options[examSel.selectedIndex];
+      if (chosen && chosen.textContent.indexOf("(منشور)") >= 0) { say("الامتحان ده منشور — الغي نشره الأول قبل إضافة أسئلة.", true); return; }
+      var text = qText.value.trim();
+      if (!text) { say("اكتب نص السؤال.", true); return; }
+      var vals = optionValues();
+      if (vals.length < 2 || vals.length > 8 || vals.some(function (v) { return !v; })) { say("اكتب اختيارين على الأقل، وكلهم مليانين.", true); return; }
+      if (correct.value === "") { say("حدد الإجابة الصحيحة.", true); return; }
+      saveBtn.disabled = true;
+      say("جارٍ الحفظ…");
+      window.__sb.rpc("admin_save_exam_question_v2", {
+        p_exam_id: examSel.value,
+        p_position: list.querySelectorAll(".adm-card").length,
+        p_question: text,
+        p_options: vals,
+        p_correct_index: Number(correct.value),
+        p_unit: unit.value ? Number(unit.value) : null,
+        p_difficulty: diff.value || null,
+        p_explanation: expl.value.trim() || null,
+        p_save_to_bank: toBank.input.checked
+      }).then(function (r) {
+        saveBtn.disabled = false;
+        if (r.error) { say("تعذر الحفظ: " + r.error.message, true); return; }
+        qText.value = ""; expl.value = ""; correct.value = ""; unit.value = ""; diff.value = "";
+        optsWrap.textContent = "";
+        addOption(); addOption();
+        say("اتحفظ السؤال ومفتاح إجابته.", false);
+        loadQuestions();
+      });
+    }
+
+    examSel.addEventListener("change", loadQuestions);
+
+    box.appendChild(U.field("الامتحان", examSel));
+    box.appendChild(U.field("نص السؤال", qText));
+    box.appendChild(U.el("span", "adm-label", "الاختيارات (من 2 لـ 8)"));
+    box.appendChild(optsWrap);
+    box.appendChild(addOpt);
+    box.appendChild(U.field("الإجابة الصحيحة", correct));
+    box.appendChild(U.field("الشرح", expl));
+    box.appendChild(U.field("الوحدة", unit));
+    box.appendChild(U.field("الصعوبة", diff));
+    box.appendChild(toBank.wrap);
+    box.appendChild(saveBtn);
+
+    var listHead = U.el("div", "adm-card-head");
+    listHead.appendChild(U.el("strong", null, "أسئلة الامتحان"));
+    box.appendChild(listHead);
+    box.appendChild(list);
+
+    addOption(); addOption();
+    loadExams();
+    return box;
+  }
+
   window.ADM_SCREENS.tools = function (host) {
     var c = window.__sb;
     host.innerHTML = "";
@@ -402,6 +570,7 @@
       }
       var courses = r.data || [];
       wrap.appendChild(examsCard(say));
+      wrap.appendChild(editorCard(say));
       wrap.appendChild(courseCard(c, say, function () { reload(); }));
       if (!courses.length) {
         wrap.appendChild(U.el("p", "adm-hint", "مفيش كورسات لسه — أضف كورس الأول وبعدها تقدر تضيف دروس وملفات."));
