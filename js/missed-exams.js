@@ -8,10 +8,10 @@
   if (document.getElementById("me-card")) return;
 
   var GRADES = { grade10: "أولى ثانوي", grade11: "تانية ثانوي", grade12: "تالتة ثانوي" };
-  var TEST_ACCOUNT_IDS = ["14f18e73-5898-4de4-ba18-f5fa3e8140e1"];
+  /* حساب تجريبي مخفي: من الدالة العامة isTestAccount لو موجودة. مفيش معرّف في الكود. */
   function isTest(id) {
     try { if (typeof isTestAccount === "function") return !!isTestAccount(id); } catch (e) {}
-    return TEST_ACCOUNT_IDS.indexOf(id) >= 0;
+    return false;
   }
   function sb() {
     if (window.__sb && window.__sb.from) return window.__sb;
