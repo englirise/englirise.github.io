@@ -72,10 +72,29 @@
     sb.from("site_images").select("key,url").then(function (r) {
       if (r.error || !r.data) return;
       r.data.forEach(function (row) {
-        var el = row.key === "banner" ? document.querySelector(".hero .banner")
-               : row.key === "teacher" ? document.querySelector(".hero-photo")
-               : null;
-        if (el && row.url && el.getAttribute("src") !== row.url) el.src = row.url;
+        if (!row.url) return;
+        if (row.key === "teacher") {
+          var hero = document.querySelector(".hero-photo");
+          if (hero && hero.getAttribute("src") !== row.url) hero.src = row.url;
+        } else if (row.key === "skills") {
+          /* صورة قسم الكورسات: بتتعمل هنا بس لو مرفوعة، فلو مش مرفوعة
+             القسم بيفضل زي ما هو من غير أي فراغ */
+          var sec = document.querySelector("#courses .wrap");
+          if (!sec) return;
+          var img = document.getElementById("courses-image");
+          if (!img) {
+            img = document.createElement("img");
+            img.id = "courses-image";
+            img.className = "courses-image";
+            img.loading = "lazy";
+            img.decoding = "async";
+            img.alt = "مهارات اللغة في Englirise";
+            var intro = sec.querySelector(".courses-intro");
+            if (intro && intro.nextSibling) sec.insertBefore(img, intro.nextSibling);
+            else sec.insertBefore(img, sec.firstChild);
+          }
+          if (img.getAttribute("src") !== row.url) img.src = row.url;
+        }
       });
     }, function () {});
   }
