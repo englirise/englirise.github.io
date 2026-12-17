@@ -22,18 +22,49 @@
     if (menuBtn) menuBtn.setAttribute("aria-expanded", "false");
   }
 
-  function show(screen) {
-    var c = inner();
-    if (!c) return;
-    var btn = c.querySelector('.ac-tab[data-tab="' + screen + '"]');
-    if (!btn) return;
-    current = screen;
-    btn.click();
+  function markNav(screen) {
     Array.prototype.forEach.call(nav.querySelectorAll(".adm-navbtn"), function (b) {
       var on = b.getAttribute("data-screen") === screen;
       b.classList.toggle("on", on);
       if (on && cur) cur.textContent = b.textContent;
     });
+  }
+
+  function show(screen) {
+    var host = document.getElementById("adm-screen");
+    var standalone = window.ADM_SCREENS && window.ADM_SCREENS[screen];
+    if (standalone && host) {
+      var c = inner();
+      if (c) c.style.display = "none";
+      panel.hidden = true;
+      host.hidden = false;
+      current = screen;
+      markNav(screen);
+      if (host.getAttribute("data-screen") !== screen) {
+        host.setAttribute("data-screen", screen);
+        host.innerHTML = "";
+        try { standalone(host); } catch (err) {
+          host.innerHTML = "";
+          var p = document.createElement("p");
+          p.className = "adm-hint bad";
+          p.textContent = "حصل خطأ في الشاشة: " + (err && err.message ? err.message : err);
+          host.appendChild(p);
+        }
+      }
+      closeMenu();
+      try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) { window.scrollTo(0, 0); }
+      return;
+    }
+    var cc = inner();
+    if (!cc) return;
+    var btn = cc.querySelector('.ac-tab[data-tab="' + screen + '"]');
+    if (!btn) return;
+    if (host) host.hidden = true;
+    panel.hidden = false;
+    cc.style.display = "";
+    current = screen;
+    btn.click();
+    markNav(screen);
     closeMenu();
     try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) { window.scrollTo(0, 0); }
   }
