@@ -781,8 +781,12 @@
     if (mem[key] && mem[key].t > now) return Promise.resolve(mem[key].url);
     var failed = window.__engSignFail || (window.__engSignFail = {});
     if (failed[key]) return Promise.resolve(null);
+    /* رابط طويل الأجل (صوت/فيديو، ٧ أيام) بيتخزن في localStorage عشان يفضل
+       نفسه بين الجلسات والتابات — الرابط المتغير كل مرة معناه تنزيل الملف من
+       الأول كل مرة. الروابط القصيرة (pdf) تفضل في sessionStorage زي ما هي. */
+    var signStore = (ttl >= 86400) ? window.localStorage : window.sessionStorage;
     try {
-      var raw = window.sessionStorage.getItem(key);
+      var raw = signStore.getItem(key);
       if (raw) {
         var o = JSON.parse(raw);
         if (o && o.url && o.t > now) { mem[key] = o; return Promise.resolve(o.url); }
@@ -797,7 +801,7 @@
       if (!url) { failed[key] = 1; return null; }
       var rec = { url: url, t: Date.now() + Math.max(60, ttl - 120) * 1000 };
       mem[key] = rec;
-      try { window.sessionStorage.setItem(key, JSON.stringify(rec)); } catch (e) {}
+      try { signStore.setItem(key, JSON.stringify(rec)); } catch (e) {}
       return url;
     }, function () { delete inflight[key]; failed[key] = 1; return null; });
     inflight[key] = p;

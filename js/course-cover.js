@@ -31,17 +31,35 @@
     if (img.getAttribute("src") !== url) img.src = url;
   }
 
+  function paint(rows) {
+    var by = {};
+    (rows || []).forEach(function (c) {
+      if (c.cover_url && !by[c.grade]) by[c.grade] = c.cover_url;
+    });
+    Array.prototype.forEach.call(CARDS, function (card) {
+      var g = gradeOf(card);
+      if (g) apply(card, by[g] || "");
+    });
+  }
+
+  /* الأغلفة بتيجي من دالة public_course_covers(): الصف والرابط بس، للكورسات
+     المنشورة. لازم كده لأن سياسة القراءة على جدول courses للطالب المسجل بترجّع
+     صف صفه بس، فكانت صور الصفوف التانية بتفضل فاضية للطالب المسجل. */
   function load() {
+    if (sb.rpc) {
+      sb.rpc("public_course_covers").then(function (r) {
+        if (!r.error && r.data && r.data.length) { paint(r.data); return; }
+        fromTable();
+      }, function () { fromTable(); });
+      return;
+    }
+    fromTable();
+  }
+
+  function fromTable() {
     sb.from("courses").select("grade,cover_url,published").eq("published", true).then(function (r) {
       if (r.error) return;
-      var by = {};
-      (r.data || []).forEach(function (c) {
-        if (c.cover_url && !by[c.grade]) by[c.grade] = c.cover_url;
-      });
-      Array.prototype.forEach.call(CARDS, function (card) {
-        var g = gradeOf(card);
-        if (g) apply(card, by[g] || "");
-      });
+      paint(r.data);
     }, function () {});
   }
 

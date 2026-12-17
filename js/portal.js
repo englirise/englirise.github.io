@@ -2410,7 +2410,10 @@
       if (isStale()) return;
       const lessonIds = (lessons || []).map(function (l) { return l.id; });
       if (lessonIds.length) {
-        const { data: qs } = await client.from("lesson_quiz_questions").select("id, question, options").in("lesson_id", lessonIds);
+        /* التحدي محتاج سؤال واحد في اليوم، وكان بيجيب كل أسئلة كل الدروس
+           (~٣٤ كيلو لكل فتح صفحة). عشرين سؤال بترتيب ثابت كفاية، والنهار كله
+           بيشوف نفس السؤال. */
+        const { data: qs } = await client.from("lesson_quiz_questions").select("id, question, options").in("lesson_id", lessonIds).order("id").limit(20);
         if (isStale()) return;
         questions = qs || [];
       }
