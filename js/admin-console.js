@@ -101,8 +101,19 @@
     try { return new Date(ts).toLocaleDateString("ar-EG", { day: "numeric", month: "short" }); }
     catch (e) { return String(ts).slice(0, 10); }
   }
+  /* رسائل قاعدة البيانات بتيجي إنجليزي خام، واللوحة دي بيتستخدمها مدرس مش مبرمج.
+     بنترجم الحالات المعروفة وبنرجّع جملة عربي عامة لأي حاجة تانية (الخام بيتسجل في الكونسول). */
   function errText(r) {
-    return (r && r.error && (r.error.message || r.error.details)) || "حصلت مشكلة، جرّب تاني";
+    var m = (r && r.error && (r.error.message || r.error.details)) || "";
+    if (r && r.error) { try { console.error(r.error); } catch (e) {} }
+    if (/month_no_check|check constraint .*month_no/i.test(m)) return "الشهر ده مش متاح في الكورس.";
+    if (/student_month_access_dates_check|expires_at > starts_at/i.test(m)) return "تاريخ النهاية لازم يكون بعد البداية.";
+    if (/duplicate key|already exists|unique constraint/i.test(m)) return "الفتح ده موجود بالفعل.";
+    if (/violates foreign key/i.test(m)) return "الطالب أو الكورس مش موجود.";
+    if (/permission denied|row-level security/i.test(m)) return "مش مسموح بالعملية دي.";
+    if (/null value in column/i.test(m)) return "في خانة مطلوبة فاضية.";
+    if (/invalid input syntax|out of range/i.test(m)) return "القيمة اللي اتكتبت مش صح.";
+    return "حصلت مشكلة، جرّب تاني.";
   }
 
   /* ---------- data ---------- */
@@ -124,11 +135,45 @@
   }
   function loadProfiles(force) {
     if (cache.profiles && !force) return Promise.resolve(cache.profiles);
-    return client.from("profiles").select("id,full_name,grade,approved,created_at").order("created_at", { ascending: false }).limit(2000).then(function (r) {
+    return client.from("profiles").select("id,full_name,grade,approved,created_at,contact_email").order("created_at", { ascending: false }).limit(2000).then(function (r) {
       if (r.error) throw new Error(errText(r));
       cache.profiles = r.data || [];
       return cache.profiles;
     });
+  }
+
+  /* ---------- تحرير نص الدرس ---------- */
+  /* نص الدرس الطويل (الشرح المكتوب) بيتحفظ في lessons.content، والصفحة بتقسمه
+     فقرات عند كل سطر فاضي. المحرر بيوري ده للمدرس وبيحفظ زي ما هو. */
+  function toggleBodyEditor(lesson, row, status) {
+    var open = row.nextSibling && row.nextSibling.classList && row.nextSibling.classList.contains("ac-body-edit");
+    if (open) { row.nextSibling.remove(); return; }
+    var box = el("div", "ac-body-edit");
+    box.style.cssText = "display:grid;gap:8px;padding:10px 12px;border:1px solid var(--edge,#22323f);border-radius:12px;background:var(--bg,#0a1620);margin:-4px 0 8px";
+    var hint = note("ده الشرح المكتوب اللي الطالب بيقراه في خطوة «ملزمة». سيب سطر فاضي بين كل فقرة والتانية.");
+    var ta = el("textarea");
+    ta.style.cssText = "width:100%;box-sizing:border-box;min-height:180px;padding:10px 12px;border-radius:10px;border:1px solid var(--edge,#2a3a48);background:var(--panel,#0f1b25);color:var(--ink,#e8f1f8);font:inherit;font-size:.92rem;line-height:1.9;resize:vertical";
+    ta.value = "بنجيب الشرح…";
+    ta.disabled = true;
+    var save = btn("حفظ الشرح", "go", function () {
+      save.disabled = true;
+      client.from("lessons").update({ content: ta.value }).eq("id", lesson.id).then(function (r) {
+        save.disabled = false;
+        if (r.error) return say(status, errText(r), 1);
+        say(status, "الشرح اتحفظ — الطالب هيشوفه على طول.", 0);
+      });
+    });
+    save.disabled = true;
+    box.appendChild(hint);
+    box.appendChild(ta);
+    box.appendChild(save);
+    row.parentNode.insertBefore(box, row.nextSibling);
+    client.from("lessons").select("content").eq("id", lesson.id).maybeSingle().then(function (r) {
+      ta.disabled = false;
+      save.disabled = false;
+      ta.value = (r && r.data && r.data.content) || "";
+      if (!ta.value) ta.placeholder = "لسه مفيش شرح مكتوب للدرس ده. اكتب هنا.";
+    }, function () { ta.disabled = false; ta.value = ""; });
   }
 
   /* ---------- حذف درس ---------- */
@@ -210,6 +255,7 @@
             draw();
           });
         }));
+        row.appendChild(btn("تحرير الشرح", "", function () { toggleBodyEditor(l, row, status); }));
         /* الحذف آخر خيار وبعد تأكيد بيقول بالظبط إيه اللي هيمشي معاه. */
         row.appendChild(btn("حذف", "danger", function () { askDelete(l, status, draw); }));
         list.appendChild(row);
@@ -355,6 +401,7 @@
           var row = el("div", "ac-item");
           var t = el("div", "ac-t", (p.full_name || "بدون اسم") + " — " + (GRADE_NAME[p.grade] || p.grade || "بدون صف"));
           if (!p.approved) t.appendChild(el("span", "ac-chip off", "مش متفعل"));
+          if (p.contact_email) t.appendChild(el("span", "ac-chip", p.contact_email));
           row.appendChild(t);
           row.appendChild(btn("اختاره", "go", function () { chosen = p; drawWork(); }));
           results.appendChild(row);
@@ -365,7 +412,7 @@
     function drawWork() {
       work.innerHTML = "";
       if (!chosen) return;
-      work.appendChild(el("p", "ac-note", "الطالب: " + (chosen.full_name || chosen.id)));
+      work.appendChild(el("p", "ac-note", "الطالب: " + (chosen.full_name || chosen.id) + (chosen.contact_email ? " — " + chosen.contact_email : "")));
       Promise.all([loadCourses(), loadLessons()]).then(function () {
         var lessonSel = select([["", "اختار الدرس"]].concat(cache.lessons.map(function (l) {
           return [l.id, l.title + (l.unit ? " (وحدة " + l.unit + ")" : "")];
@@ -396,16 +443,88 @@
           });
         }));
         work.appendChild(allRow);
+
+        /* فتح شهر لطالب: بيكتب في student_month_access بنفس طريقة باقي المنصة */
+        var monthSel = select([[1, "الشهر 1"], [2, "الشهر 2"], [3, "الشهر 3"]], 1);
+        var daysIn = input({ type: "number", min: "1", max: "365", value: "30", placeholder: "عدد الأيام" });
+        var monthRow = el("div", "ac-row");
+        monthRow.appendChild(monthSel);
+        monthRow.appendChild(daysIn);
+        monthRow.appendChild(btn("افتح الشهر", "", function () {
+          if (!courseSel.value) return say(status, "اختار الكورس الأول", 1);
+          var days = Math.max(1, Math.min(365, Number(daysIn.value) || 30));
+          var monthNo = Number(monthSel.value);
+          if (!monthNo) return say(status, "اختار الشهر الأول", 1);
+          client.from("student_month_access").insert({
+            user_id: chosen.id,
+            course_id: courseSel.value,
+            month_no: monthNo,
+            starts_at: new Date().toISOString(),
+            expires_at: new Date(Date.now() + days * 864e5).toISOString(),
+            granted_by: me
+          }).then(function (r) {
+            if (r.error) {
+              if (/duplicate|unique/i.test(r.error.message || "")) {
+                return client.from("student_month_access")
+                  .update({ expires_at: new Date(Date.now() + days * 864e5).toISOString(), updated_at: new Date().toISOString() })
+                  .eq("user_id", chosen.id).eq("course_id", courseSel.value).eq("month_no", monthNo)
+                  .then(function (x) {
+                    if (x.error) return say(status, errText(x), 1);
+                    say(status, "الشهر " + monthNo + " اتفتح للطالب لمدة " + days + " يوم.", 0);
+                    listUnlocks();
+                  });
+              }
+              return say(status, errText(r), 1);
+            }
+            say(status, "الشهر " + monthNo + " اتفتح للطالب لمدة " + days + " يوم.", 0);
+            listUnlocks();
+          });
+        }));
+        work.appendChild(monthRow);
+
         var ul = el("div", "ac-list");
         work.appendChild(el("p", "ac-note", "الفتوحات الحالية للطالب:"));
         work.appendChild(ul);
 
+        /* الفتوحات الحالية: الكورس كله، والشهور، والدروس المفردة — كلها في قايمة واحدة
+           عشان المدرس يشوف اللي فتحه ويلغيه من نفس المكان. */
+        function courseLabel(id) {
+          var c = (cache.courses || []).filter(function (x) { return x.id === id; })[0];
+          return c ? (GRADE_NAME[c.grade] || c.grade) + " — " + c.title : id;
+        }
         function listUnlocks() {
           ul.innerHTML = "";
-          client.from("lesson_unlocks").select("id,lesson_id,note,granted_at").eq("user_id", chosen.id).order("granted_at", { ascending: false }).then(function (r) {
-            if (r.error) return say(status, errText(r), 1);
-            var rows = r.data || [];
-            if (!rows.length) { ul.appendChild(note("مفيش فتوحات خاصة.")); return; }
+          Promise.all([
+            client.from("lesson_unlocks").select("id,lesson_id,note,granted_at").eq("user_id", chosen.id).order("granted_at", { ascending: false }),
+            client.from("course_access").select("course_id,granted_at").eq("user_id", chosen.id),
+            client.from("student_month_access").select("course_id,month_no,expires_at").eq("user_id", chosen.id).order("month_no")
+          ]).then(function (rs) {
+            var bad = rs.filter(function (r) { return r.error; })[0];
+            if (bad) return say(status, errText(bad), 1);
+            var rows = rs[0].data || [], courses = rs[1].data || [], months = rs[2].data || [];
+            if (!rows.length && !courses.length && !months.length) { ul.appendChild(note("مفيش فتوحات خاصة.")); return; }
+            courses.forEach(function (c) {
+              var row = el("div", "ac-item");
+              row.appendChild(el("div", "ac-t", "الكورس كله: " + courseLabel(c.course_id)));
+              row.appendChild(btn("إلغاء الفتح", "warn", function () {
+                client.from("course_access").delete().eq("user_id", chosen.id).eq("course_id", c.course_id).then(function (x) {
+                  if (x.error) return say(status, errText(x), 1);
+                  say(status, "الفتح اتلغى"); row.remove(); listUnlocks();
+                });
+              }));
+              ul.appendChild(row);
+            });
+            months.forEach(function (m) {
+              var row = el("div", "ac-item");
+              row.appendChild(el("div", "ac-t", "الشهر " + m.month_no + " — " + courseLabel(m.course_id) + " — لحد " + shortDate(m.expires_at)));
+              row.appendChild(btn("إلغاء الفتح", "warn", function () {
+                client.from("student_month_access").delete().eq("user_id", chosen.id).eq("course_id", m.course_id).eq("month_no", m.month_no).then(function (x) {
+                  if (x.error) return say(status, errText(x), 1);
+                  say(status, "الفتح اتلغى"); row.remove(); listUnlocks();
+                });
+              }));
+              ul.appendChild(row);
+            });
             rows.forEach(function (u) {
               var lesson = (cache.lessons || []).filter(function (l) { return l.id === u.lesson_id; })[0];
               var row = el("div", "ac-item");
@@ -414,7 +533,7 @@
               row.appendChild(btn("إلغاء الفتح", "warn", function () {
                 client.from("lesson_unlocks").delete().eq("id", u.id).then(function (x) {
                   if (x.error) return say(status, errText(x), 1);
-                  say(status, "الفتح اتلغى"); listUnlocks();
+                  say(status, "الفتح اتلغى"); row.remove(); listUnlocks();
                 });
               }));
               ul.appendChild(row);
