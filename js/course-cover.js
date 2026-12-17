@@ -77,23 +77,10 @@
           var hero = document.querySelector(".hero-photo");
           if (hero && hero.getAttribute("src") !== row.url) hero.src = row.url;
         } else if (row.key === "skills") {
-          /* صورة قسم الكورسات: بتتعمل هنا بس لو مرفوعة، فلو مش مرفوعة
-             القسم بيفضل زي ما هو من غير أي فراغ */
-          var sec = document.querySelector("#courses .wrap");
-          if (!sec) return;
-          var img = document.getElementById("courses-image");
-          if (!img) {
-            img = document.createElement("img");
-            img.id = "courses-image";
-            img.className = "courses-image";
-            img.loading = "lazy";
-            img.decoding = "async";
-            img.alt = "مهارات اللغة في Englirise";
-            var intro = sec.querySelector(".courses-intro");
-            if (intro && intro.nextSibling) sec.insertBefore(img, intro.nextSibling);
-            else sec.insertBefore(img, sec.firstChild);
-          }
-          if (img.getAttribute("src") !== row.url) img.src = row.url;
+          /* صورة المهارات بقت غلاف كارت «مهارات اللغة» نفسه — زي أغلفة كروت
+             الصفوف بالظبط. لو مفيش صورة مرفوعة، الكارت بيفضل زي ما هو. */
+          var sc = document.querySelector("#courses .skills-card");
+          if (sc) apply(sc, row.url);
         }
       });
     }, function () {});
