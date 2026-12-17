@@ -1734,25 +1734,6 @@ nav a,.bar a,.menu a,.bottom-nav a{color:inherit}
 .hero h1{font-size:clamp(1.5rem, 5vw, 2.4rem); line-height:1.35; margin:6px 0 10px}
 .hero-actions{display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:14px}
 .hero-actions .btn.ghost{background:transparent; border:1px solid currentColor; color:inherit}
-#how,#features,#faq{padding:34px 0}
-#how .courses-kicker,#features .courses-kicker,#faq .courses-kicker{display:block; margin-bottom:4px}
-.landing-steps{display:grid; gap:12px; margin-top:14px}
-@media (min-width:820px){ .landing-steps{grid-template-columns:repeat(3,1fr)} }
-.landing-step{background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:16px}
-.landing-step h3{margin:8px 0 6px; font-size:1rem}
-.landing-step p{margin:0; font-size:.92rem; color:var(--muted); line-height:1.7}
-.landing-num{display:inline-grid; place-items:center; width:30px; height:30px; border-radius:50%; background:var(--brand-500); color:#04141a; font-weight:700}
-.landing-features{display:grid; gap:12px; margin-top:14px}
-@media (min-width:820px){ .landing-features{grid-template-columns:repeat(2,1fr)} }
-.landing-feature{background:#fff; border:1px solid var(--line); border-radius:16px; padding:16px}
-.landing-feature h3{margin:0 0 6px; font-size:1rem}
-.landing-feature p{margin:0; font-size:.92rem; color:var(--muted); line-height:1.7}
-.landing-faq{margin-top:12px; display:grid; gap:8px}
-.landing-faq details{background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px 14px}
-.landing-faq summary{cursor:pointer; font-weight:600}
-.landing-faq p{margin:8px 0 0; font-size:.92rem; color:var(--muted); line-height:1.7}
-body.dark .landing-feature,body.dark .landing-faq details{background:var(--navy-800); border-color:var(--navy-700)}
-body.dark .landing-step{background:var(--navy-800); border-color:var(--navy-700)}
 @media (min-width:900px){
   .banner{max-height:330px; object-fit:cover; object-position:center}
 }
@@ -1762,4 +1743,20 @@ body.dark .landing-step{background:var(--navy-800); border-color:var(--navy-700)
   #courses .grid > .skills-card{grid-column:1/-1}
   /* بانر أقصر على الديسكتوب عشان العنوان والزرارين يبانوا في أول شاشة */
   .hero .banner,.banner{max-height:230px}
+}
+
+/* --- البانر على الديسكتوب (2026-12-17) ---
+   كان بيتقص عند 230 بكسل بـobject-fit:cover، فسطر «RAISE YOUR ENGLISH» اللي في
+   آخر الصورة كان بيتقطع نصّه. بنعرض الصورة كاملة بنسبتها الأصلية (2:1) وبعرض
+   محدود، فمفيش قص ولا فراغ على الجناب. الموبايل زي ما هو. */
+@media (min-width:701px){
+  .hero .banner,.banner{
+    max-height:none;
+    height:auto;
+    width:min(100%,900px);
+    margin-inline:auto;
+    object-fit:contain;
+    object-position:center;
+    background:var(--navy-900);
+  }
 }
