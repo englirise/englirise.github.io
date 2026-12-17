@@ -1269,6 +1269,118 @@
     return box;
   }
 
+
+  /* ---------- اختبار تحديد المستوى ---------- */
+  function placementCard(say) {
+    var box = U.el("section", "adm-card");
+    box.appendChild(U.el("h3", null, "اختبار تحديد المستوى"));
+    box.appendChild(U.el("p", "adm-sub", "أسئلة اختيار من متعدد بيحلها الطالب عشان نحدد أنسب مستوى يبدأ منه. الإجابة الصحيحة ما بتظهرش للطالب."));
+
+    var qText = document.createElement("textarea");
+    qText.className = "adm-search"; qText.rows = 2; qText.maxLength = 1200;
+    qText.placeholder = "نص السؤال";
+    var optsWrap = U.el("div", "adm-list");
+    var addOpt = U.button("+ إضافة اختيار", "ghost", function () { if (optsWrap.children.length < 8) addOption(); });
+    var correct = select([["", "اختار الإجابة الصحيحة"]]);
+    var addBtn = U.button("إضافة السؤال", "", function () { save(); });
+    var list = U.el("div", "adm-list");
+
+    function addOption(value) {
+      var row = U.el("div", "adm-optrow");
+      var inp = U.input({ placeholder: "الاختيار " + (optsWrap.children.length + 1) });
+      if (value != null) inp.value = value;
+      inp.addEventListener("input", sync);
+      var del = U.button("×", "ghost", function () {
+        if (optsWrap.children.length <= 2) { say("لازم اختيارين على الأقل.", true); return; }
+        row.remove(); sync();
+      });
+      row.appendChild(inp); row.appendChild(del);
+      optsWrap.appendChild(row); sync();
+    }
+
+    function vals() { return [].map.call(optsWrap.querySelectorAll("input"), function (i) { return i.value.trim(); }); }
+
+    function sync() {
+      var prev = correct.value, v = vals();
+      correct.textContent = "";
+      var f = document.createElement("option");
+      f.value = ""; f.textContent = "اختار الإجابة الصحيحة";
+      correct.appendChild(f);
+      v.forEach(function (x, i) {
+        var o = document.createElement("option");
+        o.value = String(i); o.textContent = (i + 1) + ". " + (x || "(فاضي)");
+        correct.appendChild(o);
+      });
+      correct.value = prev !== "" && Number(prev) < v.length ? prev : "";
+    }
+
+    function load() {
+      list.textContent = "";
+      window.__sb.from("placement_questions").select("id,question,options,position").order("position").then(function (r) {
+        if (r.error) { list.appendChild(U.el("p", "adm-hint bad", "مش قادر أجيب الأسئلة: " + r.error.message)); return; }
+        var rows = r.data || [];
+        if (!rows.length) { list.appendChild(U.el("p", "adm-hint", "مفيش أسئلة لسه.")); return; }
+        rows.forEach(function (q, i) {
+          var c = U.el("div", "adm-card");
+          var head = U.el("div", "adm-card-head");
+          head.appendChild(U.el("strong", null, (i + 1) + ". " + q.question));
+          var opts = Array.isArray(q.options) ? q.options : [];
+          if (opts.length) head.appendChild(U.el("p", "adm-sub", opts.join(" · ")));
+          c.appendChild(head);
+          var acts = U.el("div", "adm-actions");
+          acts.appendChild(U.button("حذف", "danger", function () {
+            U.confirm({ text: "حذف السؤال؟", onYes: function () {
+              window.__sb.from("placement_questions").delete().eq("id", q.id).then(function (dr) {
+                if (dr.error) { say("تعذر الحذف: " + dr.error.message, true); return; }
+                say("اتحذف.", false); load();
+              });
+            } });
+          }));
+          c.appendChild(acts);
+          list.appendChild(c);
+        });
+      });
+    }
+
+    function save() {
+      var text = qText.value.trim();
+      if (!text) { say("اكتب نص السؤال.", true); return; }
+      var v = vals();
+      if (v.length < 2 || v.some(function (x) { return !x; })) { say("اكتب اختيارين على الأقل وكلهم مليانين.", true); return; }
+      if (correct.value === "") { say("حدد الإجابة الصحيحة.", true); return; }
+      addBtn.disabled = true;
+      say("جارٍ الحفظ…");
+      window.__sb.from("placement_questions").select("position").then(function (pr) {
+        var pos = ((pr && pr.data) || []).reduce(function (m, q) { return Math.max(m, Number(q.position) || 0); }, -1) + 1;
+        window.__sb.rpc("admin_save_placement_question", {
+          p_position: pos, p_question: text, p_options: v, p_correct_index: Number(correct.value)
+        }).then(function (r) {
+          addBtn.disabled = false;
+          if (r.error) { say("تعذر الحفظ: " + r.error.message, true); return; }
+          qText.value = ""; correct.value = "";
+          optsWrap.textContent = ""; addOption(); addOption();
+          say("اتضاف السؤال.", false);
+          load();
+        });
+      });
+    }
+
+    box.appendChild(U.field("نص السؤال", qText));
+    box.appendChild(U.el("span", "adm-label", "الاختيارات (من 2 لـ 8)"));
+    box.appendChild(optsWrap);
+    box.appendChild(addOpt);
+    box.appendChild(U.field("الإجابة الصحيحة", correct));
+    box.appendChild(addBtn);
+    var lh = U.el("div", "adm-card-head");
+    lh.appendChild(U.el("strong", null, "أسئلة تحديد المستوى"));
+    box.appendChild(lh);
+    box.appendChild(list);
+
+    addOption(); addOption();
+    load();
+    return box;
+  }
+
   window.ADM_SCREENS.tools = function (host) {
     var c = window.__sb;
     host.innerHTML = "";
@@ -1300,6 +1412,7 @@
         if (lr.error) { wrap.appendChild(U.el("p", "adm-hint bad", "مش قادر أجيب الدروس: " + lr.error.message)); return; }
         wrap.appendChild(filesCard(courses, lr.data || [], say));
         wrap.appendChild(quizCard(courses, lr.data || [], say));
+        wrap.appendChild(placementCard(say));
       });
     });
 
