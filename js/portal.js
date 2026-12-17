@@ -1,4 +1,8 @@
 (function () {
+  /* عناصر اللوحة القديمة اتشالت من الصفحة؛ أي إشارة ليها بترجع عنصر وهمي مش في الصفحة
+     عشان كود اللوحة القديمة يفضل يشتغل من غير أخطاء، من غير ما يأثر على صفحة الطالب. */
+  function ghostEl() { return document.createElement("form"); }
+
   "use strict";
 
   // Add your Supabase Project URL and anon/publishable key here.
@@ -594,53 +598,53 @@
     myCourses.hidden = false;
   }
 
-  const adminPanel = document.getElementById("admin-panel");
-  const admMsg = document.getElementById("adm-msg");
-  const admList = document.getElementById("adm-list");
-  const admSelect = document.getElementById("adm-course-select");
+  const adminPanel = (document.getElementById("admin-panel") || ghostEl());
+  const admMsg = (document.getElementById("adm-msg") || ghostEl());
+  const admList = (document.getElementById("adm-list") || ghostEl());
+  const admSelect = (document.getElementById("adm-course-select") || ghostEl());
   const GRADES = { grade10: "أولى ثانوي", grade11: "تانية ثانوي", grade12: "تالتة ثانوي" };
-  (function(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+((6-d.getDay()+7)%7));const field=document.getElementById("weekly-date");if(field)field.value=localDateKey(d);})();
-  const examAdminList = document.getElementById("exam-admin-list");
-  const examAdminSelect = document.getElementById("adm-exam-select");
-  const examAdminResultsList = document.getElementById("exam-admin-results-list");
-  const examResultsFilter = document.getElementById("exam-results-filter");
-  const examResultsExportButton = document.getElementById("exam-results-export");
-  const examResultsRefreshButton = document.getElementById("exam-results-refresh");
-  const examResultsSummary = document.getElementById("exam-results-summary");
-  const examResultsSummaryGrid = document.getElementById("exam-results-summary-grid");
+  (function(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+((6-d.getDay()+7)%7));const field=(document.getElementById("weekly-date") || ghostEl());if(field)field.value=localDateKey(d);})();
+  const examAdminList = (document.getElementById("exam-admin-list") || ghostEl());
+  const examAdminSelect = (document.getElementById("adm-exam-select") || ghostEl());
+  const examAdminResultsList = (document.getElementById("exam-admin-results-list") || ghostEl());
+  const examResultsFilter = (document.getElementById("exam-results-filter") || ghostEl());
+  const examResultsExportButton = (document.getElementById("exam-results-export") || ghostEl());
+  const examResultsRefreshButton = (document.getElementById("exam-results-refresh") || ghostEl());
+  const examResultsSummary = (document.getElementById("exam-results-summary") || ghostEl());
+  const examResultsSummaryGrid = (document.getElementById("exam-results-summary-grid") || ghostEl());
   const studentExams = document.getElementById("student-exams");
   const examList = document.getElementById("exam-list");
   const examPlayer = document.getElementById("exam-player");
   const examResults = document.getElementById("exam-results");
   const examResultsList = document.getElementById("exam-results-list");
-  const examRefreshButton = document.getElementById("exam-refresh");
+  const examRefreshButton = (document.getElementById("exam-refresh") || ghostEl());
   const examNotificationToggle = document.getElementById("exam-notification-toggle");
   const examNotificationNote = document.getElementById("exam-notification-note");
-  const examBankExportButton = document.getElementById("exam-bank-export");
+  const examBankExportButton = (document.getElementById("exam-bank-export") || ghostEl());
   const examInsights = document.getElementById("student-exam-insights");
   let examNotificationUserId = null;
   let examOpenTimers = [];
-  const examQuestionForm = document.getElementById("exam-question-form");
-  const examOptionFields = document.getElementById("exam-option-fields");
-  const examCorrectIndex = document.getElementById("exam-correct-index");
-  const examAddOptionButton = document.getElementById("exam-add-option");
-  const examQuestionList = document.getElementById("exam-question-list");
-  const examEditorNote = document.getElementById("exam-editor-note");
-  const examCsvFile = document.getElementById("exam-csv-file");
-  const examCsvPreview = document.getElementById("exam-csv-preview");
-  const examCsvImportButton = document.getElementById("exam-csv-import");
-  const examCsvSaveToBank = document.getElementById("exam-csv-save-to-bank");
-  const examBankList = document.getElementById("exam-bank-list");
-  const examBankUnit = document.getElementById("exam-bank-unit");
-  const examBankDifficulty = document.getElementById("exam-bank-difficulty");
-  const examBankSearch = document.getElementById("exam-bank-search");
+  const examQuestionForm = (document.getElementById("exam-question-form") || ghostEl());
+  const examOptionFields = (document.getElementById("exam-option-fields") || ghostEl());
+  const examCorrectIndex = (document.getElementById("exam-correct-index") || ghostEl());
+  const examAddOptionButton = (document.getElementById("exam-add-option") || ghostEl());
+  const examQuestionList = (document.getElementById("exam-question-list") || ghostEl());
+  const examEditorNote = (document.getElementById("exam-editor-note") || ghostEl());
+  const examCsvFile = (document.getElementById("exam-csv-file") || ghostEl());
+  const examCsvPreview = (document.getElementById("exam-csv-preview") || ghostEl());
+  const examCsvImportButton = (document.getElementById("exam-csv-import") || ghostEl());
+  const examCsvSaveToBank = (document.getElementById("exam-csv-save-to-bank") || ghostEl());
+  const examBankList = (document.getElementById("exam-bank-list") || ghostEl());
+  const examBankUnit = (document.getElementById("exam-bank-unit") || ghostEl());
+  const examBankDifficulty = (document.getElementById("exam-bank-difficulty") || ghostEl());
+  const examBankSearch = (document.getElementById("exam-bank-search") || ghostEl());
   const examPreviewDialog = document.getElementById("exam-preview-dialog");
   const examPreviewBody = document.getElementById("exam-preview-body");
-  const weeklyForm = document.getElementById("weekly-plan-form");
-  const weeklyGradeSelect = document.getElementById("weekly-grade");
-  const weeklyCourseSelect = document.getElementById("weekly-course");
-  const weeklyLessonSelect = document.getElementById("weekly-lesson");
-  const weeklyAdminList = document.getElementById("weekly-admin-list");
+  const weeklyForm = (document.getElementById("weekly-plan-form") || ghostEl());
+  const weeklyGradeSelect = (document.getElementById("weekly-grade") || ghostEl());
+  const weeklyCourseSelect = (document.getElementById("weekly-course") || ghostEl());
+  const weeklyLessonSelect = (document.getElementById("weekly-lesson") || ghostEl());
+  const weeklyAdminList = (document.getElementById("weekly-admin-list") || ghostEl());
   let adminCourses = [], adminLessons = [];
   let adminExamRecords = [], currentAdminQuestions = [], selectedAdminExamId = "";
   let adminResultLoadToken = 0;
@@ -2133,7 +2137,7 @@
 
   /* الحماية دي بتخلي بوابة الطالب تشتغل حتى لو ماركب لوحة الأدمن مش موجود في الصفحة
      (بنستخدمها لما ننقل اللوحة لـ admin.html). */
-  var examFormEl = document.getElementById("exam-form");
+  var examFormEl = (document.getElementById("exam-form") || ghostEl());
   if (examFormEl) examFormEl.addEventListener("submit", async function (event) {
     event.preventDefault();
     const form = event.target, values = new FormData(form);
@@ -2191,7 +2195,7 @@
       p_unit: values.get("unit") ? Number(values.get("unit")) : null,
       p_difficulty: values.get("difficulty") || null,
       p_explanation: String(values.get("explanation") || "").trim() || null,
-      p_save_to_bank: document.getElementById("exam-save-to-bank").checked
+      p_save_to_bank: (document.getElementById("exam-save-to-bank") || ghostEl()).checked
     });
     if (error) {
       submit.disabled = false;
@@ -2321,9 +2325,9 @@
   function afterChange() { refreshAdmin(); loadCourses(); }
 
   // Teacher dashboard (admin only). Read-only: uses the same tables the admin already can read.
-  const teacherDashBody = document.getElementById("teacher-dash-body");
-  const teacherDashGrade = document.getElementById("teacher-dash-grade");
-  const teacherDashRefresh = document.getElementById("teacher-dash-refresh");
+  const teacherDashBody = (document.getElementById("teacher-dash-body") || ghostEl());
+  const teacherDashGrade = (document.getElementById("teacher-dash-grade") || ghostEl());
+  const teacherDashRefresh = (document.getElementById("teacher-dash-refresh") || ghostEl());
   let teacherDashToken = 0, teacherDashUserId = "";
   // Accounts that exist only for the teacher's own testing. They are not students: they never
   // appear in the teacher dashboard, the weekly report or the CSV exports. Add an id here to
@@ -2410,7 +2414,7 @@
     window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
   }
   async function exportStudentsCsv(kind) {
-    const status = document.getElementById("teacher-dash-export-status");
+    const status = (document.getElementById("teacher-dash-export-status") || ghostEl());
     const buttons = document.querySelectorAll("[data-dash-export]");
     buttons.forEach(function (b) { b.disabled = true; });
     if (status) status.textContent = t("جارٍ تجهيز الملف...", "Preparing the file...");
@@ -2680,9 +2684,9 @@
 
   // Weekly report per student (admin only). Read-only; builds a message Kareem copies or sends himself via WhatsApp.
   // "Lessons finished" = the student pressed the finish button. Real lesson views are not tracked.
-  const wrStudent = document.getElementById("weekly-report-student");
-  const wrWeek = document.getElementById("weekly-report-week");
-  const wrBody = document.getElementById("weekly-report-body");
+  const wrStudent = (document.getElementById("weekly-report-student") || ghostEl());
+  const wrWeek = (document.getElementById("weekly-report-week") || ghostEl());
+  const wrBody = (document.getElementById("weekly-report-body") || ghostEl());
   let wrData = null, wrUserId = "", wrLoadToken = 0;
   function wrWeekKey(offset) {
     const d = new Date(); d.setHours(0,0,0,0);
@@ -2976,8 +2980,8 @@
   if (wbGrade) wbGrade.addEventListener("change", renderWeeklyBatch);
   // Exam reminder (admin only). Lists students of the exam's grade with no submitted result; builds a message per student.
   // Nothing is sent by the site. wa.me has no number: Kareem picks the contact. "Not submitted" is not "missed" (no deadlines).
-  const erExam = document.getElementById("exam-reminder-exam");
-  const erBody = document.getElementById("exam-reminder-body");
+  const erExam = (document.getElementById("exam-reminder-exam") || ghostEl());
+  const erBody = (document.getElementById("exam-reminder-body") || ghostEl());
   function fillExamReminder() {
     if (!erExam || !wrData) return;
     const keep = erExam.value;
@@ -3023,8 +3027,8 @@
   }
   // Students needing follow-up (admin only). Read-only, uses data already loaded for the weekly report. Sends nothing.
   // Signals: no lesson "finish" press or exam submit for 7+ days (real logins/views are not tracked), latest exam clearly below earlier ones, 2+ published exams of the grade not submitted.
-  const fuBody = document.getElementById("follow-up-body");
-  const fuGrade = document.getElementById("follow-up-grade");
+  const fuBody = (document.getElementById("follow-up-body") || ghostEl());
+  const fuGrade = (document.getElementById("follow-up-grade") || ghostEl());
   function renderFollowUp() {
     if (!fuBody || !wrData) return;
     fuBody.textContent = "";
@@ -3088,9 +3092,9 @@
     });
   }
   // All-students weekly reports (admin only). Same report as the per-student view, for every student at once. Read-only; Kareem sends each message himself. Sends nothing.
-  const arWeek = document.getElementById("all-reports-week");
-  const arGrade = document.getElementById("all-reports-grade");
-  const arBody = document.getElementById("all-reports-body");
+  const arWeek = (document.getElementById("all-reports-week") || ghostEl());
+  const arGrade = (document.getElementById("all-reports-grade") || ghostEl());
+  const arBody = (document.getElementById("all-reports-body") || ghostEl());
   function arFillWeeks() {
     if (!arWeek || arWeek.options.length) return;
     for (let i = 0; i < 8; i++) {
@@ -3149,23 +3153,23 @@
   if (wrWeek) wrWeek.addEventListener("change", renderWeeklyReport);
 
   // Lesson engagement admin: files, quizzes, vocab, Q&A inbox
-  const lfForm = document.getElementById("lesson-file-form");
-  const lfCourse = document.getElementById("lf-course");
-  const lfLesson = document.getElementById("lf-lesson");
-  const lfList = document.getElementById("lf-list");
-  const qqForm = document.getElementById("quizq-form");
-  const qqCourse = document.getElementById("qq-course");
-  const qqLesson = document.getElementById("qq-lesson");
-  const qqQuestion = document.getElementById("qq-question");
-  const qqOptionFields = document.getElementById("qq-option-fields");
-  const qqAddOption = document.getElementById("qq-add-option");
-  const qqCorrect = document.getElementById("qq-correct");
-  const qqList = document.getElementById("qq-list");
-  const vcForm = document.getElementById("vocab-form");
-  const vcGrade = document.getElementById("vc-grade");
-  const vcList = document.getElementById("vc-list");
-  const qaInbox = document.getElementById("qa-inbox");
-  const qaRefresh = document.getElementById("qa-refresh");
+  const lfForm = (document.getElementById("lesson-file-form") || ghostEl());
+  const lfCourse = (document.getElementById("lf-course") || ghostEl());
+  const lfLesson = (document.getElementById("lf-lesson") || ghostEl());
+  const lfList = (document.getElementById("lf-list") || ghostEl());
+  const qqForm = (document.getElementById("quizq-form") || ghostEl());
+  const qqCourse = (document.getElementById("qq-course") || ghostEl());
+  const qqLesson = (document.getElementById("qq-lesson") || ghostEl());
+  const qqQuestion = (document.getElementById("qq-question") || ghostEl());
+  const qqOptionFields = (document.getElementById("qq-option-fields") || ghostEl());
+  const qqAddOption = (document.getElementById("qq-add-option") || ghostEl());
+  const qqCorrect = (document.getElementById("qq-correct") || ghostEl());
+  const qqList = (document.getElementById("qq-list") || ghostEl());
+  const vcForm = (document.getElementById("vocab-form") || ghostEl());
+  const vcGrade = (document.getElementById("vc-grade") || ghostEl());
+  const vcList = (document.getElementById("vc-list") || ghostEl());
+  const qaInbox = (document.getElementById("qa-inbox") || ghostEl());
+  const qaRefresh = (document.getElementById("qa-refresh") || ghostEl());
 
   function fillCourseSelect(sel, keep) {
     const prev = keep ? sel.value : "";
@@ -3212,8 +3216,8 @@
     if (!data || !data.length) lfList.appendChild(mk("p", "exam-muted", "مفيش ملفات للدرس ده لسه."));
   }
   // One-screen upload: drop or choose a file, preview it, then save.
-  const lfFileInput = document.getElementById("lf-file");
-  const lfTitleInput = document.getElementById("lf-title");
+  const lfFileInput = (document.getElementById("lf-file") || ghostEl());
+  const lfTitleInput = (document.getElementById("lf-title") || ghostEl());
   let lfPreviewUrl = "";
   const lfDrop = mk("div", "adm-row");
   lfDrop.style.cssText = "border:2px dashed #38bdf8;border-radius:12px;padding:14px;text-align:center;cursor:pointer;flex-direction:column;gap:8px";
@@ -3221,7 +3225,7 @@
   const lfDropText = mk("span", "", "اسحب الملف هنا أو دوس عشان تختاره (PDF أو ورد أو بوربوينت أو صورة، لحد 20 ميجا)");
   const lfPreview = mk("div", ""); lfPreview.style.cssText = "width:100%;text-align:center";
   lfDrop.append(lfDropText, lfPreview);
-  lfFileInput.parentNode.insertBefore(lfDrop, lfFileInput);
+  if (lfFileInput.parentNode) lfFileInput.parentNode.insertBefore(lfDrop, lfFileInput);
   lfFileInput.style.display = "none";
   function lfSize(n) { return n >= 1048576 ? (n / 1048576).toFixed(1) + " ميجا" : Math.max(1, Math.round(n / 1024)) + " كيلو"; }
   function lfShowPreview() {
@@ -3258,8 +3262,8 @@
   lfForm.addEventListener("submit", async function (e) {
     e.preventDefault();
     if (!lfLesson.value) return admSay("اختر الكورس والدرس الأول.", "error");
-    let fileUrl = document.getElementById("lf-url").value.trim();
-    const fileInput = document.getElementById("lf-file");
+    let fileUrl = (document.getElementById("lf-url") || ghostEl()).value.trim();
+    const fileInput = (document.getElementById("lf-file") || ghostEl());
     const picked = fileInput && fileInput.files && fileInput.files[0];
     let uploadedPath = "";
     if (picked) {
@@ -3274,16 +3278,16 @@
     if (!fileUrl) return admSay("اكتب رابط أو اختر ملف.", "error");
     const { error } = await client.from("lesson_files").insert({
       lesson_id: lfLesson.value,
-      title: document.getElementById("lf-title").value.trim(),
+      title: (document.getElementById("lf-title") || ghostEl()).value.trim(),
       url: fileUrl,
-      position: Number(document.getElementById("lf-position").value || 0)
+      position: Number((document.getElementById("lf-position") || ghostEl()).value || 0)
     });
     if (error) {
       if (uploadedPath) await client.storage.from("lesson-files").remove([uploadedPath]);
       return admSay("تعذر إضافة الملف: " + error.message, "error");
     }
     admSay("تمت إضافة الملف.", "success");
-    document.getElementById("lf-title").value = ""; document.getElementById("lf-url").value = ""; if (fileInput) fileInput.value = ""; lfShowPreview();
+    (document.getElementById("lf-title") || ghostEl()).value = ""; (document.getElementById("lf-url") || ghostEl()).value = ""; if (fileInput) fileInput.value = ""; lfShowPreview();
     refreshLessonFiles();
   });
 
@@ -3386,17 +3390,17 @@
   vcForm.addEventListener("submit", async function (e) {
     e.preventDefault();
     if (!vcGrade.value) return admSay("اختر الصف الأول.", "error");
-    const unitVal = document.getElementById("vc-unit").value;
+    const unitVal = (document.getElementById("vc-unit") || ghostEl()).value;
     const { error } = await client.from("vocab_words").insert({
       grade: vcGrade.value,
       unit: unitVal ? Number(unitVal) : null,
-      word: document.getElementById("vc-word").value.trim(),
-      meaning: document.getElementById("vc-meaning").value.trim(),
-      example: document.getElementById("vc-example").value.trim() || null
+      word: (document.getElementById("vc-word") || ghostEl()).value.trim(),
+      meaning: (document.getElementById("vc-meaning") || ghostEl()).value.trim(),
+      example: (document.getElementById("vc-example") || ghostEl()).value.trim() || null
     });
     if (error) return admSay("تعذر إضافة الكلمة: " + error.message, "error");
     admSay("تمت إضافة الكلمة.", "success");
-    document.getElementById("vc-word").value = ""; document.getElementById("vc-meaning").value = ""; document.getElementById("vc-example").value = "";
+    (document.getElementById("vc-word") || ghostEl()).value = ""; (document.getElementById("vc-meaning") || ghostEl()).value = ""; (document.getElementById("vc-example") || ghostEl()).value = "";
     refreshVocabList();
   });
 
@@ -3867,12 +3871,12 @@
   }
 
   // ================= Advanced admin managers (placement questions, voice inbox, assignments, live sessions) =================
-  const pqForm = document.getElementById("pq-form");
-  const pqQuestion = document.getElementById("pq-question");
-  const pqOptionFields = document.getElementById("pq-option-fields");
-  const pqAddOption = document.getElementById("pq-add-option");
-  const pqCorrect = document.getElementById("pq-correct");
-  const pqList = document.getElementById("pq-list");
+  const pqForm = (document.getElementById("pq-form") || ghostEl());
+  const pqQuestion = (document.getElementById("pq-question") || ghostEl());
+  const pqOptionFields = (document.getElementById("pq-option-fields") || ghostEl());
+  const pqAddOption = (document.getElementById("pq-add-option") || ghostEl());
+  const pqCorrect = (document.getElementById("pq-correct") || ghostEl());
+  const pqList = (document.getElementById("pq-list") || ghostEl());
   function pqOptionInputs() { return pqOptionFields ? Array.from(pqOptionFields.querySelectorAll("input[type='text']")) : []; }
   function pqRefreshCorrect() {
     if (!pqCorrect) return;
@@ -3935,7 +3939,7 @@
   });
   if (pqOptionFields) { pqAddOptionField(""); pqAddOptionField(""); }
 
-  const voiceInbox = document.getElementById("voice-inbox");
+  const voiceInbox = (document.getElementById("voice-inbox") || ghostEl());
   async function refreshVoiceInbox() {
     const requestGeneration = profileGeneration, requestUid = activeProfileUid;
     const isStale = function () { return !isCurrentProfile(requestGeneration, requestUid); };
@@ -3984,13 +3988,13 @@
       voiceInbox.appendChild(card);
     });
   }
-  const voiceRefreshBtn = document.getElementById("voice-refresh");
+  const voiceRefreshBtn = (document.getElementById("voice-refresh") || ghostEl());
   if (voiceRefreshBtn) voiceRefreshBtn.addEventListener("click", refreshVoiceInbox);
 
-  const asgForm = document.getElementById("asg-form");
-  const asgList = document.getElementById("asg-list");
-  const asgSubsSelect = document.getElementById("asg-subs-select");
-  const asgSubs = document.getElementById("asg-subs");
+  const asgForm = (document.getElementById("asg-form") || ghostEl());
+  const asgList = (document.getElementById("asg-list") || ghostEl());
+  const asgSubsSelect = (document.getElementById("asg-subs-select") || ghostEl());
+  const asgSubs = (document.getElementById("asg-subs") || ghostEl());
   async function refreshAssignments() {
     const requestGeneration = profileGeneration, requestUid = activeProfileUid;
     const isStale = function () { return !isCurrentProfile(requestGeneration, requestUid); };
@@ -4016,19 +4020,19 @@
     e.preventDefault();
     const generation = profileGeneration, userId = activeProfileUid, isStale = function () { return !isCurrentProfile(generation, userId); };
     if (isStale()) return;
-    const dueVal = document.getElementById("asg-due").value;
+    const dueVal = (document.getElementById("asg-due") || ghostEl()).value;
     const { error } = await client.from("assignments").insert({
-      grade: document.getElementById("asg-grade").value,
-      title: document.getElementById("asg-title").value.trim(),
-      description: document.getElementById("asg-desc").value.trim() || null,
+      grade: (document.getElementById("asg-grade") || ghostEl()).value,
+      title: (document.getElementById("asg-title") || ghostEl()).value.trim(),
+      description: (document.getElementById("asg-desc") || ghostEl()).value.trim() || null,
       due_at: dueVal ? localInputToIso(dueVal) : null,
-      published: document.getElementById("asg-published").checked,
+      published: (document.getElementById("asg-published") || ghostEl()).checked,
       position: Math.floor(Date.now() / 1000)
     });
     if (isStale()) return;
     if (error) return admSay("تعذر إضافة الواجب: " + error.message, "error");
     admSay("تمت إضافة الواجب.", "success");
-    asgForm.reset(); document.getElementById("asg-published").checked = true;
+    asgForm.reset(); (document.getElementById("asg-published") || ghostEl()).checked = true;
     refreshAssignments();
   });
   if (asgSubsSelect) asgSubsSelect.addEventListener("change", refreshSubs);
@@ -4074,12 +4078,12 @@
     });
   }
 
-  const lsForm = document.getElementById("ls-form");
-  const lsList = document.getElementById("ls-list");
-  const courseGroupForm = document.getElementById("course-group-form");
-  const courseGroupCourse = document.getElementById("course-group-course");
-  const courseGroupAdminList = document.getElementById("course-groups-admin-list");
-  const courseGroupAdminMessage = document.getElementById("course-groups-admin-message");
+  const lsForm = (document.getElementById("ls-form") || ghostEl());
+  const lsList = (document.getElementById("ls-list") || ghostEl());
+  const courseGroupForm = (document.getElementById("course-group-form") || ghostEl());
+  const courseGroupCourse = (document.getElementById("course-group-course") || ghostEl());
+  const courseGroupAdminList = (document.getElementById("course-groups-admin-list") || ghostEl());
+  const courseGroupAdminMessage = (document.getElementById("course-groups-admin-message") || ghostEl());
   async function refreshLiveAdmin() {
     const requestGeneration = profileGeneration, requestUid = activeProfileUid;
     const isStale = function () { return !isCurrentProfile(requestGeneration, requestUid); };
@@ -4156,22 +4160,22 @@
     e.preventDefault();
     const generation = profileGeneration, userId = activeProfileUid, isStale = function () { return !isCurrentProfile(generation, userId); };
     if (isStale()) return;
-    const startsAt = document.getElementById("ls-starts").value;
+    const startsAt = (document.getElementById("ls-starts") || ghostEl()).value;
     if (!startsAt || !localInputToIso(startsAt)) return admSay("حدد ميعاد الحصة.", "error");
     const { error } = await client.from("live_sessions").insert({
-      grade: document.getElementById("ls-grade").value,
-      title: document.getElementById("ls-title-input").value.trim(),
-      description: document.getElementById("ls-desc").value.trim() || null,
+      grade: (document.getElementById("ls-grade") || ghostEl()).value,
+      title: (document.getElementById("ls-title-input") || ghostEl()).value.trim(),
+      description: (document.getElementById("ls-desc") || ghostEl()).value.trim() || null,
       starts_at: localInputToIso(startsAt),
-      duration_minutes: Number(document.getElementById("ls-duration").value || 60),
-      meeting_url: document.getElementById("ls-url").value.trim() || null,
-      capacity: document.getElementById("ls-capacity").value ? Number(document.getElementById("ls-capacity").value) : null,
-      published: document.getElementById("ls-published").checked
+      duration_minutes: Number((document.getElementById("ls-duration") || ghostEl()).value || 60),
+      meeting_url: (document.getElementById("ls-url") || ghostEl()).value.trim() || null,
+      capacity: (document.getElementById("ls-capacity") || ghostEl()).value ? Number((document.getElementById("ls-capacity") || ghostEl()).value) : null,
+      published: (document.getElementById("ls-published") || ghostEl()).checked
     });
     if (isStale()) return;
     if (error) return admSay("تعذر إضافة الحصة: " + error.message, "error");
     admSay("تمت إضافة الحصة.", "success");
-    lsForm.reset(); document.getElementById("ls-published").checked = true;
+    lsForm.reset(); (document.getElementById("ls-published") || ghostEl()).checked = true;
     refreshLiveAdmin();
   });
 
@@ -4227,10 +4231,10 @@
     const generation = profileGeneration, userId = activeProfileUid, isStale = function () { return !isCurrentProfile(generation, userId); };
     if (isStale()) return;
     const courseId = courseGroupCourse.value;
-    const groupName = document.getElementById("course-group-name").value.trim();
-    const scheduleText = document.getElementById("course-group-schedule").value.trim();
-    const capacity = Number(document.getElementById("course-group-capacity").value);
-    const published = document.getElementById("course-group-published").checked;
+    const groupName = (document.getElementById("course-group-name") || ghostEl()).value.trim();
+    const scheduleText = (document.getElementById("course-group-schedule") || ghostEl()).value.trim();
+    const capacity = Number((document.getElementById("course-group-capacity") || ghostEl()).value);
+    const published = (document.getElementById("course-group-published") || ghostEl()).checked;
     if (!courseId || !groupName || !scheduleText || !Number.isInteger(capacity) || capacity < 1 || capacity > 5000) {
       if (courseGroupAdminMessage) courseGroupAdminMessage.textContent = "أكمل بيانات المجموعة وحدد سعة صحيحة.";
       return;
@@ -4245,7 +4249,7 @@
       return;
     }
     courseGroupForm.reset();
-    document.getElementById("course-group-published").checked = true;
+    (document.getElementById("course-group-published") || ghostEl()).checked = true;
     if (courseGroupAdminMessage) courseGroupAdminMessage.textContent = "تم إنشاء المجموعة.";
     refreshCourseGroupsAdmin();
   });
@@ -4278,6 +4282,9 @@
     const assistant = !!(perm && perm.role === "assistant") && !homePage;
     if (!admin && !assistant) return;
     if (isStale()) return;
+    // اللوحة القديمة اتشالت من الصفحة، وأدواتها بقت في admin.html.
+    // بنوري للمدرّس رابط يوديه على اللوحة بدل ما الصفحة تبقى فاضية بالنسبة له.
+    if (!document.getElementById("admin-panel")) { showAdminPanelLink(); return; }
     adminPanel.hidden = false;
     const can = function (a) { return !perm || perm.role === "admin" || (perm.areas || []).indexOf(a) >= 0; };
     if (can("lessons")) { await refreshAdmin(); if (isStale()) return; }
@@ -4291,7 +4298,28 @@
     if (window.EnglirisePerm) window.EnglirisePerm.apply();
   }
 
-  var courseFormEl = document.getElementById("course-form");
+
+  /* رابط لوحة التحكم للمدرّس على صفحات الطالب (بعد ما اللوحة القديمة اتشالت). */
+  function showAdminPanelLink() {
+    if (document.getElementById("admin-panel-link")) return;
+    var host = myCourses || document.querySelector("main") || document.body;
+    var box = document.createElement("div");
+    box.id = "admin-panel-link";
+    box.style.cssText = "margin:14px 0;padding:14px;border:1px solid var(--line,#dce3ea);border-radius:14px;background:var(--surface,#f6f9fb);text-align:center";
+    var p = document.createElement("p");
+    p.style.cssText = "margin:0 0 10px;font-size:.95rem";
+    p.textContent = "أدوات المدرّس بقت في لوحة التحكم — من هنا.";
+    var a = document.createElement("a");
+    a.className = "btn";
+    a.href = "admin.html";
+    a.textContent = "افتح لوحة التحكم";
+    box.appendChild(p); box.appendChild(a);
+    // بعد قائمة الكورسات، مش جواها (عشان شبكة الكروت تفضل زي ما هي)
+    if (host === document.body) host.appendChild(box);
+    else host.parentNode.insertBefore(box, host.nextSibling);
+  }
+
+  var courseFormEl = (document.getElementById("course-form") || ghostEl());
   if (courseFormEl) courseFormEl.addEventListener("submit", async function (e) {
     e.preventDefault();
     const generation = profileGeneration, userId = activeProfileUid, isStale = function () { return !isCurrentProfile(generation, userId); };
@@ -4309,7 +4337,7 @@
     f.reset(); f.elements.published.checked = true; admSay("تمت إضافة الكورس.", "success"); afterChange();
   });
 
-  var lessonFormEl = document.getElementById("lesson-form");
+  var lessonFormEl = (document.getElementById("lesson-form") || ghostEl());
   if (lessonFormEl) lessonFormEl.addEventListener("submit", async function (e) {
     e.preventDefault();
     const generation = profileGeneration, userId = activeProfileUid, isStale = function () { return !isCurrentProfile(generation, userId); };
