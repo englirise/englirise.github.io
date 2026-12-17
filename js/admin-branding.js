@@ -92,7 +92,9 @@
           say("بنجهّز الصورة…");
           crop(f, it.w, it.h, function (blob, err) {
             if (err || !blob) return say("مقدرتش أقرا الصورة دي — جرّب JPG أو PNG", 1);
-            c.storage.from("course-covers").upload(it.path, blob, { contentType: "image/jpeg", upsert: true }).then(function (u) {
+            /* كاش سنة للصورة: الرابط بياخد ?v= جديد مع كل رفعة، فالمتصفح
+               بيحتفظ بالصورة ومش بيرجع يطلبها من سوبابيز غير لو الصورة اتغيرت. */
+            c.storage.from("course-covers").upload(it.path, blob, { contentType: "image/jpeg", upsert: true, cacheControl: "31536000" }).then(function (u) {
               if (u.error) return say("الرفع مقدرش يكمل: " + u.error.message, 1);
               /* الرقم اللي في الآخر بيتغير وقت الرفع بس — مش مع كل فتح صفحة */
               var url = c.storage.from("course-covers").getPublicUrl(it.path).data.publicUrl + "?v=" + Date.now();
