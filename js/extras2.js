@@ -89,7 +89,7 @@ function studentUI(box){
   var lv=Math.floor(Math.sqrt(xp/50))+1,nxt=50*lv*lv;
   xc.appendChild(h("p",{text:"المستوى "+lv+" — "+xp+" نقطة خبرة (المستوى التالي عند "+nxt+")"}));
   var b=h("div");b.style.cssText="background:#1d2d40;border-radius:8px;height:12px";var f=h("div");var prev=50*(lv-1)*(lv-1);f.style.cssText="background:#F5B72E;height:12px;border-radius:8px;width:"+Math.min(100,Math.round((xp-prev)*100/(nxt-prev)))+"%";b.appendChild(f);xc.appendChild(b);
-  xc.appendChild(h("p",{text:"10 نقاط خبرة للدرس، 20 للامتحان + حتى 30 حسب الدرجة، 5 لإملاء الدرس اللي تنجح فيه، ونقطة لكل 5 دقائق مذاكرة، وبونص مهمة الصف. نقاط الخبرة دي للمستوى بس؛ نقاط الاستبدال في بطاقة «استبدل نقاطك» تحت."}));});
+  xc.appendChild(h("p",{text:"10 نقاط خبرة للدرس، 20 للامتحان + حتى 30 حسب الدرجة، 5 لإملاء الدرس اللي تنجح فيه، ونقطة لكل 5 دقائق مذاكرة بتتسجل لوحدها وانت فاتح الدرس (مفيش حاجة تدوس عليها)، وبونص مهمة الصف. نقاط الخبرة دي للمستوى بس؛ نقاط الاستبدال في بطاقة «استبدل نقاطك» تحت."}));});
  // vocab tools
  var vc=card("🔊 مفردات: نطق وألعاب");box.appendChild(vc);var out=h("div");vc.appendChild(out);
  var words=null;

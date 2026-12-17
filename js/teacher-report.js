@@ -63,7 +63,7 @@
     var head = el("div", null, "display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between");
     var t = el("div", null, "");
     t.appendChild(el("b", "تقرير المتابعة", "font-size:1.05rem"));
-    t.appendChild(el("p", "مين مش بيدخل، ومين متعثر في أنهي درس.", "margin:4px 0 0;font-size:.85rem;color:var(--muted,#8fb2c4)"));
+    t.appendChild(el("p", "مين مش بيدخل، ومين متعثر في أنهي درس. «آخر نشاط» = إكمال درس أو تسليم امتحان أو وقت مذاكرة بيتسجل لوحده وانت فاتح الدرس.", "margin:4px 0 0;font-size:.85rem;color:var(--muted,#8fb2c4)"));
     head.appendChild(t);
     btn = el("button", "اعرض التقرير", "font:700 .9rem/1.2 system-ui,Tahoma,sans-serif;padding:10px 16px;border-radius:10px;border:1px solid #12C8DC;background:#0B2230;color:#12C8DC;cursor:pointer");
     btn.type = "button";
