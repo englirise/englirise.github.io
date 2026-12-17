@@ -153,7 +153,7 @@
   }
 
   async function loadAll(expectedUid) {
-    var qs = await apiAll("exam_written_questions?select=id,exam_id,position,question,max_mark&order=exam_id.asc,position.asc,id.asc", expectedUid);
+    var qs = await apiAll("exam_written_questions?select=id,exam_id,position,question,max_mark,keywords&order=exam_id.asc,position.asc,id.asc", expectedUid);
     if (qs.error) return { error: qs.error };
     var questions = qs.data || [];
     if (!questions.length) return { questions: [], exams: {}, answers: {}, names: {} };
@@ -164,7 +164,7 @@
     var exams = {};
     (ex.data || []).forEach(function (e) { exams[e.id] = e.title; });
     var qIds = questions.map(function (q) { return q.id; });
-    var an = await apiAllByIds("exam_written_answers", "id,question_id,user_id,answer_text,submitted_at,mark", "question_id", qIds, "&order=submitted_at.asc,id.asc", expectedUid);
+    var an = await apiAllByIds("exam_written_answers", "id,question_id,user_id,answer_text,submitted_at,mark,matched_keywords,auto_mark,mark_source", "question_id", qIds, "&order=submitted_at.asc,id.asc", expectedUid);
     if (an.error) return { error: an.error };
     var answers = {};
     var uids = [];
@@ -181,6 +181,59 @@
     return { questions: questions, exams: exams, answers: answers, names: names };
   }
 
+  /* نفس منطق الطالب بالظبط: مقارنة كلمة بكلمة، مش حساسة لحالة الحروف. */
+  function kwNormalize(text) {
+    return String(text || "")
+      .toLowerCase()
+      .replace(/[\u064B-\u0652\u0640]/g, "")
+      .replace(/[^\p{L}\p{N}\s'-]+/gu, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+  function kwList(keywords) {
+    if (!Array.isArray(keywords)) return [];
+    return keywords.map(function (k) { return String(k || "").trim(); }).filter(Boolean);
+  }
+  /* الكلمة العربية بتيجي ملزوقة فيها الواو أو "ال": «والتلوث» هي «التلوث».
+     عشان كده بنقارن كلمة بكلمة بعد ما نشيل السوابق، ومش بنقارن نص جوه نص. */
+  function kwTokens(text) {
+    return kwNormalize(text).split(" ").filter(Boolean);
+  }
+  function kwStripAr(token) {
+    var t = String(token || "");
+    t = t.replace(/^(و|ف)/, "");
+    t = t.replace(/^(ال|بال|كال|فال|وال|لل)/, "");
+    return t;
+  }
+  function kwSame(a, b) {
+    if (a === b) return true;
+    return kwStripAr(a) === kwStripAr(b);
+  }
+  function matchKeywords(text, keywords) {
+    var tokens = kwTokens(text);
+    var matched = [], missing = [];
+    kwList(keywords).forEach(function (k) {
+      var needle = kwTokens(k);
+      if (!needle.length) return;
+      var found = false;
+      for (var i = 0; i + needle.length <= tokens.length && !found; i++) {
+        var ok = true;
+        for (var j = 0; j < needle.length; j++) {
+          if (!kwSame(tokens[i + j], needle[j])) { ok = false; break; }
+        }
+        found = ok;
+      }
+      (found ? matched : missing).push(k);
+    });
+    return { matched: matched, missing: missing };
+  }
+  function suggestedMark(matchedCount, total, maxMark) {
+    if (!total) return null;
+    var max = Number(maxMark) || 0;
+    if (max <= 0) return null;
+    return Math.round((matchedCount / total) * max);
+  }
+
   function markRow(answer, question, names, host, isCurrent, expectedUid) {
     var row = el("div", "em-answer");
     row.style.cssText = "border-top:1px solid #f2f4f7;padding:8px 0";
@@ -191,6 +244,28 @@
     var txt = el("div", "em-text", answer.answer_text || "");
     txt.style.cssText = "white-space:pre-wrap;font-size:14px;margin:4px 0 6px;color:#344054";
     row.appendChild(txt);
+
+    /* الكلمات المفتاحية: اللي الطالب استخدمه وده اللي ناقص، مع درجة مقترحة
+       المدرس يقدر يعتمدها بضغطة أو يكتب درجة تانية بنفسه. */
+    var qKw = kwList(question.keywords);
+    var kwRow = el("div", "em-kw");
+    kwRow.style.cssText = "display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px";
+    var autoMark = null;
+    if (qKw.length) {
+      var res = matchKeywords(answer.answer_text, qKw);
+      autoMark = suggestedMark(res.matched.length, qKw.length, question.max_mark);
+      var count = el("span", "", T("الكلمات: " + res.matched.length + "/" + qKw.length, "Key words: " + res.matched.length + "/" + qKw.length));
+      count.style.cssText = "font-size:12px;font-weight:600;color:#344054";
+      kwRow.appendChild(count);
+      qKw.forEach(function (k) {
+        var used = res.matched.indexOf(k) >= 0;
+        var chip = el("span", "", (used ? "✓ " : "✗ ") + k);
+        chip.style.cssText = "padding:1px 8px;border-radius:999px;font-size:12px;" +
+          (used ? "background:#d1fadf;color:#05603a;border:1px solid #a6f4c5" : "background:#f2f4f7;color:#667085;border:1px solid #e4e7ec");
+        kwRow.appendChild(chip);
+      });
+      row.appendChild(kwRow);
+    }
     var line = el("div", "em-mark-line");
     line.style.cssText = "display:flex;gap:8px;align-items:center;flex-wrap:wrap";
     var inp = document.createElement("input");
@@ -217,7 +292,8 @@
       if (!s || (expectedUid && s.uid !== expectedUid) || (isCurrent && !isCurrent())) { btn.disabled = false; return; }
       var r = await api("exam_written_answers?id=eq." + encodeURIComponent(answer.id), {
         method: "PATCH",
-        body: { mark: Number(v), marked_by: s.uid, marked_at: new Date().toISOString() },
+        body: { mark: Number(v), marked_by: s.uid, marked_at: new Date().toISOString(),
+          mark_source: (autoMark !== null && Number(v) === Number(autoMark)) ? "auto" : "manual" },
         prefer: "return=representation"
       }, s.uid);
       if (isCurrent && !isCurrent()) return;
@@ -230,9 +306,25 @@
       answer.mark = Number(v);
       st.textContent = T("مصحّحة", "marked");
       st.style.color = "#067647";
-      note(row, T("تم اعتماد الدرجة", "Mark saved"));
+      note(row, T("تم اعتماد الدرجة", "Mark saved") +
+        (autoMark !== null && Number(v) === Number(autoMark) ? T(" (زي المقترح)", " (as suggested)") : ""));
     });
-    line.appendChild(inp); line.appendChild(of); line.appendChild(btn); line.appendChild(st);
+    line.appendChild(inp); line.appendChild(of);
+    if (autoMark !== null) {
+      var sugBtn = el("button", "em-suggest", T("استخدم المقترح (" + autoMark + ")", "Use suggested (" + autoMark + ")"));
+      sugBtn.type = "button";
+      /* اللوحة بتجبر كل الأزرار إن خطها أبيض، فالخلفية لازم تكون غامقة. */
+      sugBtn.style.cssText = "padding:5px 10px;border:0;border-radius:8px;background:#175cd3;color:#fff;font-size:12px;font-weight:600;cursor:pointer";
+      sugBtn.addEventListener("click", function () {
+        inp.value = String(autoMark);
+        inp.focus();
+      });
+      line.appendChild(sugBtn);
+      var hint = el("span", "", T("مقترح من الكلمات", "suggested"));
+      hint.style.cssText = "font-size:12px;color:#667085";
+      line.appendChild(hint);
+    }
+    line.appendChild(btn); line.appendChild(st);
     row.appendChild(line);
     host.appendChild(row);
   }
@@ -248,6 +340,10 @@
     var mk = document.createElement("input");
     mk.type = "number"; mk.min = "1"; mk.value = "10";
     mk.style.cssText = "width:76px;padding:5px 7px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;color:#101828;background:#fff";
+    var kw = document.createElement("input");
+    kw.type = "text";
+    kw.placeholder = T("الكلمات المفتاحية بينهم فاصلة (اختياري)", "Key words, comma separated (optional)");
+    kw.style.cssText = "flex:1 1 220px;min-width:180px;padding:5px 7px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;color:#101828;background:#fff";
     var btn = el("button", "em-add", T("إضافة السؤال", "Add question"));
     btn.type = "button";
     btn.style.cssText = "padding:6px 12px;border:0;border-radius:8px;background:#067647;color:#fff;font-size:13px;font-weight:600;cursor:pointer";
@@ -263,7 +359,7 @@
       if (!addSession || (expectedUid && addSession.uid !== expectedUid) || (isCurrent && !isCurrent())) { btn.disabled = false; return; }
       var r = await api("exam_written_questions", {
         method: "POST",
-        body: { exam_id: examId, question: q, max_mark: maxMark, position: nextPosition || 1 },
+        body: { exam_id: examId, question: q, max_mark: maxMark, position: nextPosition || 1, keywords: kw.value.split(/[,\u060C]/).map(function (x) { return x.trim(); }).filter(Boolean) },
         prefer: "return=representation"
       }, addSession.uid);
       if (isCurrent && !isCurrent()) return;
@@ -277,7 +373,7 @@
       note(c, T("تمت إضافة السؤال", "Question added"));
       if (rerender) rerender();
     });
-    line.appendChild(mk); line.appendChild(btn);
+    line.appendChild(mk); line.appendChild(kw); line.appendChild(btn);
     c.appendChild(ta); c.appendChild(line);
     host.appendChild(c);
   }
@@ -330,6 +426,44 @@
         var qh = el("div", "em-q", q.question);
         qh.style.cssText = "font-weight:600;font-size:14px;margin:6px 0 2px";
         c.appendChild(qh);
+        /* كلمات السؤال ظاهرة جنبه، وبتتعدّل من هنا لو السؤال قديم. */
+        var kwLine = el("div", "em-qkw");
+        kwLine.style.cssText = "display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 4px";
+        var kwNow = kwList(q.keywords);
+        var kwSpan = el("span", "", kwNow.length ? kwNow.join(" · ") : T("مفيش كلمات مفتاحية", "no key words"));
+        kwSpan.style.cssText = "font-size:12px;color:#667085";
+        var kwEdit = el("button", "", T("تعديل الكلمات", "edit key words"));
+        kwEdit.type = "button";
+        kwEdit.style.cssText = "padding:2px 8px;border:1px solid #d0d5dd;border-radius:8px;background:#fff;color:#175cd3;font-size:12px;cursor:pointer";
+        kwEdit.addEventListener("click", function () {
+          var box = document.createElement("input");
+          box.type = "text";
+          box.value = kwNow.join(", ");
+          box.style.cssText = "flex:1 1 200px;padding:4px 7px;border:1px solid #d0d5dd;border-radius:8px;font-size:13px;color:#101828;background:#fff";
+          var saveKw = el("button", "", T("حفظ", "save"));
+          saveKw.type = "button";
+          saveKw.style.cssText = "padding:4px 10px;border:0;border-radius:8px;background:#175cd3;color:#fff;font-size:12px;font-weight:600;cursor:pointer";
+          saveKw.addEventListener("click", async function () {
+            if (current && !current()) return;
+            var ss = session();
+            if (!ss) return;
+            saveKw.disabled = true;
+            var arr = box.value.split(/[,\u060C]/).map(function (x) { return x.trim(); }).filter(Boolean);
+            var r = await api("exam_written_questions?id=eq." + encodeURIComponent(q.id), {
+              method: "PATCH", body: { keywords: arr }, prefer: "return=representation"
+            }, ss.uid);
+            saveKw.disabled = false;
+            if (r.error) { note(c, r.error, true); return; }
+            q.keywords = arr;
+            kwNow = arr;
+            kwSpan.textContent = arr.length ? arr.join(" · ") : T("مفيش كلمات مفتاحية", "no key words");
+            box.remove(); saveKw.remove();
+            note(c, T("تم حفظ الكلمات — الدرجات المقترحة بتتحسب من جديد لما الصفحة تتحدّث.", "Key words saved — suggested marks refresh when the page reloads."));
+          });
+          kwLine.appendChild(box); kwLine.appendChild(saveKw);
+        });
+        kwLine.appendChild(kwSpan); kwLine.appendChild(kwEdit);
+        c.appendChild(kwLine);
         var list = (data.answers || {})[q.id] || [];
         if (!list.length) {
           var none = el("div", "em-none", T("لا إجابات بعد", "No answers yet"));

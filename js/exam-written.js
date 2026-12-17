@@ -71,6 +71,60 @@
     return n;
   }
 
+  /* كلمات مفتاحية: بنقارن كلمة بكلمة مش substring، عشان "art" ما تتحسبش
+     جوه "article". المقارنة مش حساسة لحالة الحروف، وبتشيل علامات الترقيم. */
+  function kwNormalize(text) {
+    return String(text || "")
+      .toLowerCase()
+      .replace(/[\u064B-\u0652\u0640]/g, "")
+      .replace(/[^\p{L}\p{N}\s'-]+/gu, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+  function kwList(keywords) {
+    if (!Array.isArray(keywords)) return [];
+    return keywords.map(function (k) { return String(k || "").trim(); }).filter(Boolean);
+  }
+  /* الكلمة العربية بتيجي ملزوقة فيها الواو أو "ال": «والتلوث» هي «التلوث».
+     عشان كده بنقارن كلمة بكلمة بعد ما نشيل السوابق، ومش بنقارن نص جوه نص. */
+  function kwTokens(text) {
+    return kwNormalize(text).split(" ").filter(Boolean);
+  }
+  function kwStripAr(token) {
+    var t = String(token || "");
+    t = t.replace(/^(و|ف)/, "");
+    t = t.replace(/^(ال|بال|كال|فال|وال|لل)/, "");
+    return t;
+  }
+  function kwSame(a, b) {
+    if (a === b) return true;
+    return kwStripAr(a) === kwStripAr(b);
+  }
+  function matchKeywords(text, keywords) {
+    var tokens = kwTokens(text);
+    var matched = [], missing = [];
+    kwList(keywords).forEach(function (k) {
+      var needle = kwTokens(k);
+      if (!needle.length) return;
+      var found = false;
+      for (var i = 0; i + needle.length <= tokens.length && !found; i++) {
+        var ok = true;
+        for (var j = 0; j < needle.length; j++) {
+          if (!kwSame(tokens[i + j], needle[j])) { ok = false; break; }
+        }
+        found = ok;
+      }
+      (found ? matched : missing).push(k);
+    });
+    return { matched: matched, missing: missing };
+  }
+  function suggestedMark(matchedCount, total, maxMark) {
+    if (!total) return null;
+    var max = Number(maxMark) || 0;
+    if (max <= 0) return null;
+    return Math.round((matchedCount / total) * max);
+  }
+
   function block() {
     var b = document.getElementById(BLOCK_ID);
     if (b) return b;
@@ -112,9 +166,9 @@
         if (requestId !== state.requestId || !current || current.uid !== renderUid) return null;
         if (!ctx || !ctx.exams.length) { host.textContent = ""; state.loading = false; state.done = true; return null; }
         var ids = ctx.exams.map(function (e) { return e.id; }).join(",");
-        return apiAll("exam_written_questions?select=id,exam_id,position,question,max_mark&exam_id=in.(" + ids + ")&order=position.asc,id.asc", 500)
+        return apiAll("exam_written_questions?select=id,exam_id,position,question,max_mark,keywords&exam_id=in.(" + ids + ")&order=position.asc,id.asc", 500)
           .then(function (questions) {
-            return apiAll("exam_written_answers?select=question_id,answer_text,mark,submitted_at&user_id=eq." + encodeURIComponent(s.uid) + "&order=question_id.asc", 500)
+            return apiAll("exam_written_answers?select=question_id,answer_text,mark,submitted_at,matched_keywords,auto_mark&user_id=eq." + encodeURIComponent(s.uid) + "&order=question_id.asc", 500)
               .then(function (answers) { return { exams: ctx.exams, questions: questions, answers: answers }; });
           });
       })
@@ -181,7 +235,43 @@
         } else if (closed) {
           note.textContent = T("الامتحان اتقفل.", "This exam is closed.");
         }
-        wrap.append(label, ta, note);
+        /* صندوق الكلمات المفتاحية: بيتحدّث وانت بتكتب، وبيوضّح الدرجة المقترحة.
+           الدرجة دي مش نهائية — المدرس هو اللي يعتمدها أو يعدّلها. */
+        var kwBox = el("div", "exam-kw");
+        kwBox.style.cssText = "margin:6px 0 0;font-size:13px;display:block";
+        var qKeywords = kwList(q.keywords);
+        function paintKw() {
+          kwBox.textContent = "";
+          if (!qKeywords.length) return;
+          var res = matchKeywords(ta.value, qKeywords);
+          var line = el("div", "", T("الكلمات المفتاحية: ", "Key words: ") + res.matched.length + " / " + qKeywords.length);
+          line.style.cssText = "font-weight:600;margin-bottom:4px";
+          kwBox.appendChild(line);
+          var chips = el("div", "");
+          chips.style.cssText = "display:flex;flex-wrap:wrap;gap:6px";
+          qKeywords.forEach(function (k) {
+            var used = res.matched.indexOf(k) >= 0;
+            var chip = el("span", "", (used ? "✓ " : "") + k);
+            chip.style.cssText = "padding:2px 9px;border-radius:999px;font-size:12px;" +
+              (used ? "background:#d1fadf;color:#05603a;border:1px solid #a6f4c5" : "background:#f2f4f7;color:#667085;border:1px solid #e4e7ec");
+            chips.appendChild(chip);
+          });
+          kwBox.appendChild(chips);
+          var sug = suggestedMark(res.matched.length, qKeywords.length, q.max_mark);
+          if (sug !== null && !closed) {
+            var sline = el("div", "", T("الدرجة المقترحة: " + sug + " من " + q.max_mark + " — المدرس هو اللي يعتمدها.",
+              "Suggested mark: " + sug + " of " + q.max_mark + " — the teacher confirms it."));
+            sline.style.cssText = "margin-top:6px;color:#667085";
+            kwBox.appendChild(sline);
+          }
+        }
+        paintKw();
+        var kwTimer = null;
+        ta.addEventListener("input", function () {
+          if (kwTimer) clearTimeout(kwTimer);
+          kwTimer = setTimeout(paintKw, 220);
+        });
+        wrap.append(label, ta, kwBox, note);
         form.appendChild(wrap);
       });
       var status = el("p", "auth-message", "");
@@ -196,10 +286,20 @@
             return;
           }
           var rows = [];
+          var kwByQ = {};
+          qs.forEach(function (q) { kwByQ[q.id] = q; });
           for (var id in boxes) {
             var text = String(boxes[id].value || "").trim();
             if (!text) continue;
-            rows.push({ question_id: id, exam_id: exam.id, user_id: currentSession.uid, answer_text: text, submitted_at: new Date().toISOString() });
+            var qq = kwByQ[id] || {};
+            var kws = kwList(qq.keywords);
+            var mm = matchKeywords(text, kws);
+            rows.push({
+              question_id: id, exam_id: exam.id, user_id: currentSession.uid,
+              answer_text: text, submitted_at: new Date().toISOString(),
+              matched_keywords: mm.matched,
+              auto_mark: suggestedMark(mm.matched.length, kws.length, qq.max_mark)
+            });
           }
           if (!rows.length) { status.textContent = T("اكتب إجابتك الأول.", "Write your answer first."); return; }
           save.disabled = true;
