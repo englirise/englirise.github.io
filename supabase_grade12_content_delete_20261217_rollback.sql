@@ -14,4 +14,6 @@ begin;
 \copy public.assignments from 'supabase/backups/grade12-20261217/assignments.csv' csv header
 -- تقدم الطلاب ومهام خطتهم: بيرجعوا لو لسه مش موجودين
 \copy public.lesson_progress from 'supabase/backups/grade12-20261217/lesson_progress.csv' csv header
+-- مهام خطة الطالب الـ818 (بعد الدروس عشان رابط الدرس)
+\copy public.study_plan_tasks from 'supabase/backups/grade12-20261217/study_plan_tasks.csv' csv header
 commit;
