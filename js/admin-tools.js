@@ -990,6 +990,8 @@
     box.appendChild(U.field("عنوان الواجب", title));
     box.appendChild(U.field("التفاصيل", desc));
     box.appendChild(U.field("موعد التسليم (اختياري)", due));
+    box.appendChild(U.field("نموذج الإجابة (الطالب بيشوفه بعد التسليم بس)", model));
+    box.appendChild(U.field("رابط فيديو الحل (يوتيوب — اختياري)", solVid));
     box.appendChild(pub.wrap);
     box.appendChild(addBtn);
 
