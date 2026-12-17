@@ -2847,6 +2847,9 @@
     }
 
     const admin = await adminPromise;
+    /* بنعلن حالة الأدمن لكل السكربتات التانية عشان اللي بيخص الأدمن بس
+       (زي admin-console.js) ميتحمّلش على جهاز الطالب أصلاً. */
+    window.__engIsAdmin = !!admin;
     if (isStale()) return;
     if (user.user_metadata && (user.user_metadata.student_type || user.user_metadata.parent_phone)) {
       client.rpc("apply_signup_extras").then(function () {}, function () {});

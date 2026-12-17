@@ -129,7 +129,10 @@
   if (onCourse) add("dgl-script", "js/diagnostic-link.js");
   add("nc-bell-script", "js/notify-center.js");
   add("ps-store-script", "js/points-store.js");
-  if (onCourse) {
+  /* أدوات المدرّس: مش بتتحمّل غير لو الحساب أدمن. portal.js بيعلن الحالة في
+     window.__engIsAdmin؛ لو ماعلنهاش (زائر أو لسه) مانحمّلش حاجة — دي شاشات
+     إدارية وملهاش لازمة على جهاز الطالب. */
+  function loadAdminModules() {
     add("adm-console-script", "js/admin-console.js");
     add("tr-report-script", "js/teacher-report.js");
     add("gx-xlsx-script", "js/xlsx-lite.js");
@@ -138,6 +141,14 @@
     add("sn-notes-script", "js/student-notes.js");
     add("qq-quiz-script", "js/quick-quiz.js");
     add("pe-sim-script", "js/practice-exam.js");
+  }
+  if (onCourse) {
+    (function waitAdmin(tries) {
+      if (window.__engIsAdmin === true) return loadAdminModules();
+      if (window.__engIsAdmin === false) return;
+      if (tries <= 0) return;
+      setTimeout(function () { waitAdmin(tries - 1); }, 250);
+    })(24);
     add("me-missed-script", "js/missed-exams.js");
     add("lem-script", "js/live-exam-monitor.js");
     add("ca-class-script", "js/class-average.js");
