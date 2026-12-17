@@ -1381,6 +1381,81 @@
     return box;
   }
 
+
+  /* ---------- أسئلة الطلاب على الدروس ---------- */
+  function qaCard(say) {
+    var box = U.el("section", "adm-card");
+    box.appendChild(U.el("h3", null, "أسئلة الطلاب على الدروس"));
+    box.appendChild(U.el("p", "adm-sub", "الأسئلة اللي الطلبة بعتوها من صفحة كل درس. ردك بيظهر للطالب صاحب السؤال بس، والأسئلة اللي مستنية رد بتظهر الأول."));
+
+    var list = U.el("div", "adm-list");
+    var refresh = U.button("تحديث", "ghost", function () { load(); });
+    box.appendChild(refresh);
+    box.appendChild(list);
+
+    function load() {
+      list.textContent = "";
+      list.appendChild(U.el("p", "adm-hint", "بجيب الأسئلة…"));
+      window.__sb.from("lesson_questions").select("id,lesson_id,user_id,question,answer,answered_at,created_at").order("created_at", { ascending: false }).limit(100).then(function (r) {
+        if (r.error) { list.textContent = ""; list.appendChild(U.el("p", "adm-hint bad", "تعذر تحميل الأسئلة: " + r.error.message)); return; }
+        var rows = r.data || [];
+        list.textContent = "";
+        if (!rows.length) { list.appendChild(U.el("p", "adm-hint", "مفيش أسئلة من الطلاب لسه.")); return; }
+        var uids = rows.map(function (x) { return x.user_id; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
+        var lids = rows.map(function (x) { return x.lesson_id; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
+        Promise.all([
+          window.__sb.from("profiles").select("id,full_name").in("id", uids),
+          window.__sb.from("lessons").select("id,title").in("id", lids)
+        ]).then(function (res) {
+          var names = {}, titles = {};
+          ((res[0] && res[0].data) || []).forEach(function (p) { names[p.id] = p.full_name || "طالب"; });
+          ((res[1] && res[1].data) || []).forEach(function (l) { titles[l.id] = l.title; });
+          rows.sort(function (a, b) { return (a.answer ? 1 : 0) - (b.answer ? 1 : 0); });
+          rows.forEach(function (q) {
+            var c = U.el("div", "adm-card");
+            var head = U.el("div", "adm-card-head");
+            head.appendChild(U.el("strong", null, names[q.user_id] || "طالب"));
+            var chips = U.el("div", "adm-chips");
+            chips.appendChild(U.el("span", "adm-chip", titles[q.lesson_id] || "درس"));
+            chips.appendChild(U.el("span", "adm-chip " + (q.answer ? "ok" : "off"), q.answer ? "تم الرد" : "مستني رد"));
+            head.appendChild(chips);
+            c.appendChild(head);
+            c.appendChild(U.el("p", "adm-sub", q.question));
+            if (q.answer) c.appendChild(U.el("p", "adm-sub", "ردك: " + q.answer));
+            var ta = document.createElement("textarea");
+            ta.className = "adm-search"; ta.rows = 2; ta.maxLength = 2000;
+            ta.placeholder = q.answer ? "عدّل الرد" : "اكتب الرد هنا";
+            if (q.answer) ta.value = q.answer;
+            c.appendChild(ta);
+            var acts = U.el("div", "adm-actions");
+            acts.appendChild(U.button(q.answer ? "حفظ الرد" : "ابعت الرد", "", function () {
+              var text = ta.value.trim();
+              if (!text) { say("اكتب الرد الأول.", true); return; }
+              window.__sb.from("lesson_questions").update({ answer: text, answered_at: new Date().toISOString() }).eq("id", q.id).then(function (ur) {
+                if (ur.error) { say("تعذر حفظ الرد: " + ur.error.message, true); return; }
+                say("اتحفظ الرد.", false);
+                load();
+              });
+            }));
+            acts.appendChild(U.button("حذف السؤال", "danger", function () {
+              U.confirm({ text: "حذف السؤال نهائيًا؟", onYes: function () {
+                window.__sb.from("lesson_questions").delete().eq("id", q.id).then(function (dr) {
+                  if (dr.error) { say("تعذر الحذف: " + dr.error.message, true); return; }
+                  say("اتحذف.", false); load();
+                });
+              } });
+            }));
+            c.appendChild(acts);
+            list.appendChild(c);
+          });
+        });
+      });
+    }
+
+    load();
+    return box;
+  }
+
   window.ADM_SCREENS.tools = function (host) {
     var c = window.__sb;
     host.innerHTML = "";
@@ -1413,6 +1488,7 @@
         wrap.appendChild(filesCard(courses, lr.data || [], say));
         wrap.appendChild(quizCard(courses, lr.data || [], say));
         wrap.appendChild(placementCard(say));
+        wrap.appendChild(qaCard(say));
       });
     });
 
