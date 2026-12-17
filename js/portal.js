@@ -2131,7 +2131,10 @@
   });
   resetExamQuestionForm();
 
-  document.getElementById("exam-form").addEventListener("submit", async function (event) {
+  /* الحماية دي بتخلي بوابة الطالب تشتغل حتى لو ماركب لوحة الأدمن مش موجود في الصفحة
+     (بنستخدمها لما ننقل اللوحة لـ admin.html). */
+  var examFormEl = document.getElementById("exam-form");
+  if (examFormEl) examFormEl.addEventListener("submit", async function (event) {
     event.preventDefault();
     const form = event.target, values = new FormData(form);
     const opensAt = localInputToIso(String(values.get("opens_at") || ""));
@@ -4288,7 +4291,8 @@
     if (window.EnglirisePerm) window.EnglirisePerm.apply();
   }
 
-  document.getElementById("course-form").addEventListener("submit", async function (e) {
+  var courseFormEl = document.getElementById("course-form");
+  if (courseFormEl) courseFormEl.addEventListener("submit", async function (e) {
     e.preventDefault();
     const generation = profileGeneration, userId = activeProfileUid, isStale = function () { return !isCurrentProfile(generation, userId); };
     if (isStale()) return;
@@ -4305,7 +4309,8 @@
     f.reset(); f.elements.published.checked = true; admSay("تمت إضافة الكورس.", "success"); afterChange();
   });
 
-  document.getElementById("lesson-form").addEventListener("submit", async function (e) {
+  var lessonFormEl = document.getElementById("lesson-form");
+  if (lessonFormEl) lessonFormEl.addEventListener("submit", async function (e) {
     e.preventDefault();
     const generation = profileGeneration, userId = activeProfileUid, isStale = function () { return !isCurrentProfile(generation, userId); };
     if (isStale()) return;
