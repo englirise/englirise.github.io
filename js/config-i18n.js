@@ -259,7 +259,24 @@ var CONFIG = {
     "— الاسترداد خلال 5 أيام قبل فتح الدروس، وحساب واحد على جهاز واحد.":"— Refund within 5 days before lessons are opened, one account per device.",
     "رجوع":"Back",
     "كلمة المرور الجديدة":"New password",
-    "حفظ كلمة المرور":"Save password"
+    "حفظ كلمة المرور":"Save password",
+    /* نصوص الطالب بعد الدخول */
+    "يوم متتالي مذاكرة":"day study streak",
+    "اختبار تحديد المستوى 🎯":"Level test 🎯",
+    "جاوب على شوية أسئلة سريعة ونعرف أنسب مستوى تبدأ منه.":"Answer a few quick questions and we will find the best level for you to start from.",
+    "ابدأ الاختبار":"Start the test",
+    "تحدي النهاردة ⚡":"Today's challenge ⚡",
+    "جارٍ التحميل...":"Loading...",
+    "لوحة شرف الصف 🏆":"Class honor board 🏆",
+    "ظهّر اسمي في لوحة الشرف":"Show my name on the honor board",
+    "الواجبات 📝":"Homework 📝",
+    "الحصص اللايف 📡":"Live sessions 📡",
+    "كمّل من هنا":"Continue from here",
+    "درسك الجاي:":"Your next lesson:",
+    "افتح الدرس":"Open the lesson",
+    "أوائل الأسبوع":"This week's top students",
+    "أعلى 5 في صفك آخر 7 أيام (الاسم الأول والنسبة فقط).":"Top 5 in your class over the last 7 days (first name and percentage only).",
+    "لا تُظهر اسمي في اللوحة":"Do not show my name on the board"
   });
   var enToAr = {};
   Object.keys(arToEn).forEach(function (key) { enToAr[arToEn[key]] = key; });
