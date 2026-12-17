@@ -1659,7 +1659,7 @@
     const link = document.createElement("a"); link.href = url; link.download = "englirise-questions-template.csv"; link.click();
     window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
   }
-  document.getElementById("exam-csv-template").addEventListener("click", offerCsvTemplate);
+  document.getElementById("exam-csv-template")?.addEventListener("click", offerCsvTemplate);
   examCsvFile.addEventListener("change", async function () {
     const readToken = ++csvReadToken;
     pendingCsvQuestions = []; examCsvImportButton.disabled = true; examCsvPreview.textContent = "";
@@ -1752,7 +1752,7 @@
       examBankList.appendChild(pager);
     }
   }
-  document.getElementById("exam-bank-refresh").addEventListener("click", loadBankQuestions);
+  document.getElementById("exam-bank-refresh")?.addEventListener("click", loadBankQuestions);
   if (examBankExportButton) examBankExportButton.addEventListener("click", exportQuestionBankCsv);
   [examBankUnit, examBankDifficulty].forEach(function (select) { select.addEventListener("change", function () { adminBankPage = 0; loadBankQuestions(); }); });
   examBankSearch.addEventListener("input", function () { adminBankPage = 0; window.clearTimeout(examBankSearch._timer); examBankSearch._timer = window.setTimeout(loadBankQuestions, 180); });
@@ -4721,7 +4721,7 @@
     }
   });
 
-  document.getElementById("forgot-password").addEventListener("click", function () {
+  document.getElementById("forgot-password")?.addEventListener("click", function () {
     say("لو نسيت كلمة المرور، كلّم الأستاذ على تليجرام أو واتساب وهيغيّرها لك.", "success");
   });
 
