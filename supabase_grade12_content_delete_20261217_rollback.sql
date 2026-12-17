@@ -1,4 +1,9 @@
 -- رجوع مسح محتوى تالتة ثانوي — بيرجّع الصفوف من النسخة الاحتياطية
+--
+-- ملفات البيانات (12 ملف CSV) مش في الريبو لأنه عام وفيها معرّفات مستخدمين.
+-- مكانها: Google Drive ← Englirise Backups ← grade12-content-20261217
+-- https://drive.google.com/drive/folders/1zHKG2IsxZl1x_8h-DmtTQ3fizhQvtpUH
+-- قبل التشغيل: نزّل الملفات دي في نفس المسار اللي تحت (supabase/backups/grade12-20261217/).
 -- الاستخدام: psql "$DATABASE_URL" -f supabase_grade12_content_delete_20261217_rollback.sql
 -- ملاحظة: لو المحتوى اترفع تاني بعد المسح، هيتعارض على المفاتيح الأساسية.
 \set ON_ERROR_STOP on
