@@ -72,6 +72,9 @@
           <input id="login-password" name="password" type="password" autocomplete="current-password" minlength="8" required placeholder="8 أحرف على الأقل">
           <button class="btn auth-submit" type="submit"><span>دخول</span></button>
           <button class="text-action" id="forgot-password" type="button">نسيت كلمة المرور؟</button>
+          <div class="auth-or"><span>أو</span></div>
+          <button class="btn btn-outline auth-google" id="google-signin" type="button"><span>الدخول بحساب جوجل</span></button>
+          <p class="auth-google-note" id="google-note"></p>
         </form>
         <form id="signup-form" class="auth-form" hidden>
           <div class="prog" aria-hidden="true"><i id="prog-bar"></i></div><p class="step-note" id="step-note">الخطوة 1 من 2</p><div id="su1"><label for="signup-name">الاسم بالكامل</label>
@@ -553,6 +556,7 @@
 <script src="js/config-i18n.js"></script>
 <script src="js/net-cache.js"></script>
 
+<script src="js/google-auth.js" defer></script>
 <script src="vendor/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
 <script src="js/permissions.js"></script>
 <script src="js/portal.js"></script>
