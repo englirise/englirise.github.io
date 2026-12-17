@@ -6,10 +6,10 @@
  window.__rankList = true;
  var CSS = [
   ".rl-wrap{display:flex;flex-direction:column;gap:8px}",
-  ".rl-you{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--line,#16324A);border-radius:14px;background:rgba(155,176,194,.06)}",
-  ".rl-you .rl-av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:rgba(18,200,220,.14);color:var(--cyan,#12C8DC);font-weight:800}",
+  ".rl-you{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--line,var(--navy-700));border-radius:14px;background:rgba(155,176,194,.06)}",
+  ".rl-you .rl-av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:rgba(18,200,220,.14);color:var(--cyan,var(--brand-500));font-weight:800}",
   ".rl-you b{flex:1;color:var(--ink,#F2F7FB)}",
-  ".rl-you .rl-pts{color:var(--cyan,#12C8DC);font-weight:800}",
+  ".rl-you .rl-pts{color:var(--cyan,var(--brand-500));font-weight:800}",
   ".rl-note{color:var(--muted,#9BB0C2);font-size:13px;margin:6px 4px 0;text-align:center}",
   "#app.ek-solo > .ctabs,#app.ek-solo > .back,#app.ek-solo > h1,#app.ek-solo > .sub,",
   "#app.ek-solo > .resume-note,#app.ek-solo > .prog,#app.ek-solo > .cont-btn,",

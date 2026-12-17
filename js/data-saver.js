@@ -42,8 +42,8 @@
     if (pill.classList.contains("ds-ico")) {
       pill.setAttribute("aria-label", label);
       pill.textContent = "⤓";
-      pill.style.color = on ? "#12C8DC" : "var(--ink,#e8f4ff)";
-      pill.style.borderColor = on ? "rgba(18,200,220,.55)" : "var(--edge,#2a3a48)";
+      pill.style.color = on ? "var(--brand-500)" : "var(--ink,#e8f4ff)";
+      pill.style.borderColor = on ? "rgba(18,200,220,.55)" : "var(--edge,var(--navy-700))";
       pill.style.background = on ? "rgba(18,200,220,.16)" : "var(--panel,#0f1b25)";
       return;
     }
@@ -69,8 +69,8 @@
     if (pill || document.getElementById("ds-toggle")) return;
     var host = headerHost();
     pill = el("button", null, host
-      ? "position:static;display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;border:1px solid var(--edge,#2a3a48);background:var(--panel,#0f1b25);color:var(--ink,#e8f4ff);font:700 16px/1 system-ui,'Segoe UI',Tahoma,sans-serif;cursor:pointer;padding:0"
-      : "position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:58;font:700 12px/1.2 system-ui,'Segoe UI',Tahoma,sans-serif;padding:9px 13px;border-radius:999px;border:1px solid var(--edge,#2a3a48);background:var(--panel,#0f1b25);color:var(--ink,#e8f4ff);box-shadow:0 6px 18px rgba(0,0,0,.32);cursor:pointer;max-width:46vw");
+      ? "position:static;display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;border:1px solid var(--edge,var(--navy-700));background:var(--panel,#0f1b25);color:var(--ink,#e8f4ff);font:700 16px/1 system-ui,'Segoe UI',Tahoma,sans-serif;cursor:pointer;padding:0"
+      : "position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:58;font:700 12px/1.2 system-ui,'Segoe UI',Tahoma,sans-serif;padding:9px 13px;border-radius:999px;border:1px solid var(--edge,var(--navy-700));background:var(--panel,#0f1b25);color:var(--ink,#e8f4ff);box-shadow:0 6px 18px rgba(0,0,0,.32);cursor:pointer;max-width:46vw");
     pill.type = "button";
     pill.id = "ds-toggle";
     if (host) pill.className = "ds-ico";
@@ -98,7 +98,7 @@
     var wrap = el("div", null, "position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#0b1a24;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;box-sizing:border-box;text-align:center");
     wrap.className = "ds-facade";
     var title = el("p", "الفيديو مش هيتحمّل غير لما تدوس.", "margin:0;font-size:.9rem;color:#cfe8f5;line-height:1.5");
-    var btn = el("button", "▶ شغّل الفيديو (جودة أقل)", "font:700 .95rem/1.2 system-ui,'Segoe UI',Tahoma,sans-serif;padding:12px 20px;border-radius:999px;border:1px solid #12C8DC;background:#0B2230;color:#12C8DC;cursor:pointer");
+    var btn = el("button", "▶ شغّل الفيديو (جودة أقل)", "font:700 .95rem/1.2 system-ui,'Segoe UI',Tahoma,sans-serif;padding:12px 20px;border-radius:999px;border:1px solid var(--brand-500);background:#0B2230;color:var(--brand-500);cursor:pointer");
     btn.type = "button";
     var note = el("p", "بيوفر بيانات مقارنة بالتشغيل التلقائي.", "margin:0;font-size:.75rem;color:#8fb2c4");
     btn.addEventListener("click", function () {
@@ -134,7 +134,7 @@
       var pdfs = files.filter(function (f) { return /\.pdf($|\?)/i.test(String(f.url || "")) || /\.pdf$/i.test(String(f.title || "")); });
       if (!pdfs.length) { box.remove(); return; }
       pdfs.forEach(function (f) {
-        var b = el("button", "⬇ " + (f.title || "ملف PDF"), "font:600 .9rem/1.2 system-ui,'Segoe UI',Tahoma,sans-serif;padding:10px 14px;border-radius:10px;border:1px solid var(--edge,#2a3a48);background:var(--panel,#0f1b25);color:var(--ink,#e8f4ff);cursor:pointer");
+        var b = el("button", "⬇ " + (f.title || "ملف PDF"), "font:600 .9rem/1.2 system-ui,'Segoe UI',Tahoma,sans-serif;padding:10px 14px;border-radius:10px;border:1px solid var(--edge,var(--navy-700));background:var(--panel,#0f1b25);color:var(--ink,#e8f4ff);cursor:pointer");
         b.type = "button";
         b.addEventListener("click", function () {
           var u = String(f.url || "");

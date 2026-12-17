@@ -31,7 +31,7 @@
     try { return new Date(iso).toLocaleDateString("ar-EG", { day: "numeric", month: "long" }); } catch (e) { return ""; }
   }
   function statusOf(t) {
-    if (t.done_at) return { text: "خلص ✅", color: "var(--cyan,#12C8DC)" };
+    if (t.done_at) return { text: "خلص ✅", color: "var(--cyan,var(--brand-500))" };
     if (t.due_at && new Date(t.due_at).getTime() < Date.now()) return { text: "متأخر ⏰", color: "#e58b8b" };
     return { text: "جاري", color: "var(--muted,#9BB0C2)" };
   }
@@ -45,7 +45,7 @@
       var form = el("div");
       form.style.cssText = "display:grid;gap:6px;padding-bottom:8px";
       var who = el("select");
-      who.style.cssText = "width:100%;padding:8px;border-radius:8px;background:transparent;color:inherit;border:1px solid var(--edge,#16324A)";
+      who.style.cssText = "width:100%;padding:8px;border-radius:8px;background:transparent;color:inherit;border:1px solid var(--edge,var(--navy-700))";
       who.appendChild(el("option", "", "اختار مساعد"));
       assistants.forEach(function (a) {
         var o = el("option", "", a.full_name || a.user_id.slice(0, 6));
@@ -54,7 +54,7 @@
       });
       var what = el("input");
       what.placeholder = "المطلوب منه إيه؟";
-      what.style.cssText = "width:100%;padding:8px;border-radius:8px;background:transparent;color:inherit;border:1px solid var(--edge,#16324A);font:inherit";
+      what.style.cssText = "width:100%;padding:8px;border-radius:8px;background:transparent;color:inherit;border:1px solid var(--edge,var(--navy-700));font:inherit";
       var scope = el("input");
       scope.placeholder = "وحدة أو طالب (اختياري)";
       scope.style.cssText = what.style.cssText;
@@ -99,7 +99,7 @@
     tasks.slice(0, 20).forEach(function (t) {
       var st = statusOf(t);
       var row = el("div");
-      row.style.cssText = "display:grid;gap:2px;padding-top:8px;border-top:1px solid var(--edge,#16324A)";
+      row.style.cssText = "display:grid;gap:2px;padding-top:8px;border-top:1px solid var(--edge,var(--navy-700))";
       var l1 = el("div");
       l1.style.cssText = "display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:.9rem";
       l1.appendChild(el("b", "", t.title));
@@ -119,7 +119,7 @@
       if (!t.done_at) {
         var b = el("button", "", "تم ✓");
         b.type = "button";
-        b.style.cssText = "justify-self:start;font:inherit;font-size:.82rem;padding:5px 12px;border-radius:999px;border:1px solid var(--edge,#16324A);background:transparent;color:inherit;cursor:pointer";
+        b.style.cssText = "justify-self:start;font:inherit;font-size:.82rem;padding:5px 12px;border-radius:999px;border:1px solid var(--edge,var(--navy-700));background:transparent;color:inherit;cursor:pointer";
         b.addEventListener("click", function () {
           b.disabled = true;
           sb().from("assistant_tasks").update({ done_at: new Date().toISOString() }).eq("id", t.id).then(function (r) {

@@ -145,7 +145,7 @@
           line.type = "button";
           line.style.cssText = "display:flex;gap:10px;align-items:flex-start;text-align:start;width:100%;background:transparent;border:0;border-radius:8px;padding:7px 8px;font:inherit;color:inherit;cursor:pointer";
           var t = el("span", null, fmt(s.t));
-          t.style.cssText = "color:var(--cyan,#0e7c86);font-variant-numeric:tabular-nums;font-size:.82rem;min-width:44px;padding-top:2px";
+          t.style.cssText = "color:var(--cyan,var(--brand-600));font-variant-numeric:tabular-nums;font-size:.82rem;min-width:44px;padding-top:2px";
           var txt = el("span", null, s.text);
           txt.style.flex = "1";
           if (q) {
@@ -153,7 +153,7 @@
             if (i >= 0) {
               txt.textContent = s.text.slice(0, i);
               var mark = el("mark", null, s.text.slice(i, i + q.length));
-              mark.style.background = "rgba(245,183,46,.35)";
+              mark.style.background = "rgba(18,200,220,.35)";
               txt.appendChild(mark);
               txt.appendChild(document.createTextNode(s.text.slice(i + q.length)));
             }

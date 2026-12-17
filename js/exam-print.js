@@ -70,7 +70,7 @@
     var css = "@page{size:A4;margin:16mm 14mm}" +
       "body{margin:0;font-family:Tahoma,Arial,sans-serif;color:#111;background:#fff;direction:rtl}" +
       ".hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #111;padding-bottom:6px}" +
-      ".brand{font-size:1.3rem;font-weight:700}.brand span{color:#b8860b}" +
+      ".brand{font-size:1.3rem;font-weight:700}.brand span{color:var(--brand-600)}" +
       ".meta{font-size:.82rem;color:#333}" +
       "h1{font-size:1.35rem;margin:14px 0 4px}" +
       ".desc{font-size:.88rem;color:#333;margin:0 0 10px}" +
@@ -133,7 +133,7 @@
     var btn = el("button", "", "🖨️ طباعة ورقة الامتحان");
     btn.type = "button";
     btn.id = BTN_ID;
-    btn.style.cssText = "padding:9px 16px;border-radius:10px;border:1px solid var(--accent,#F2B84B);background:none;color:inherit;font:inherit;font-weight:700;cursor:pointer";
+    btn.style.cssText = "padding:9px 16px;border-radius:10px;border:1px solid var(--accent,var(--brand-500));background:none;color:inherit;font:inherit;font-weight:700;cursor:pointer";
     btn.addEventListener("click", printExam);
     var label = el("label", "");
     label.style.cssText = "display:inline-flex;align-items:center;gap:6px;font-size:.9rem;opacity:.85;cursor:pointer";

@@ -60,12 +60,12 @@
       if (!w || !w.word) { card.style.display = "none"; return; }
       var s = streak();
       var big = el("div", "", w.word);
-      big.style.cssText = "font-size:1.5rem;font-weight:800;color:var(--cyan,#0e7c86)";
+      big.style.cssText = "font-size:1.5rem;font-weight:800;color:var(--cyan,var(--brand-600))";
       body.appendChild(big);
       var out = el("div");
       out.style.cssText = "display:grid;gap:4px";
       var reveal = el("button", null, "إيه معناها؟");
-      reveal.style.cssText = "justify-self:start;font:inherit;font-weight:700;border-radius:10px;padding:8px 15px;cursor:pointer;border:1px solid var(--cyan,#0e7c86);background:#fff;color:var(--cyan,#0e7c86)";
+      reveal.style.cssText = "justify-self:start;font:inherit;font-weight:700;border-radius:10px;padding:8px 15px;cursor:pointer;border:1px solid var(--cyan,var(--brand-600));background:#fff;color:var(--cyan,var(--brand-600))";
       reveal.onclick = function () {
         out.textContent = "";
         out.appendChild(el("b", "", w.meaning));

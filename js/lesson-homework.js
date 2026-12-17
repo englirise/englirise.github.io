@@ -300,11 +300,11 @@
   ];
 
   var CSS = [
-    ".hw-card{margin-top:16px;background:linear-gradient(180deg,#0C1B2A,#0A1622);border:1px solid #1B2D42;border-radius:16px;padding:14px}",
+    ".hw-card{margin-top:16px;background:linear-gradient(180deg,#0C1B2A,var(--navy-900));border:1px solid #1B2D42;border-radius:16px;padding:14px}",
     ".hw-card h2{margin:0 0 4px;font-size:1rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap}",
     ".hw-card>h2::after{display:none}",
     ".hw-chip{font-size:.72rem;border:1px solid rgba(94,224,245,.3);border-radius:99px;padding:1px 9px;color:#9FC4D6;font-weight:400}",
-    ".hw-name{font-size:.82rem;color:#5EE0F5;direction:ltr;text-align:start;unicode-bidi:isolate;margin:0 0 8px}",
+    ".hw-name{font-size:.82rem;color:var(--brand-300);direction:ltr;text-align:start;unicode-bidi:isolate;margin:0 0 8px}",
     ".hw-task{margin:0 0 10px;font-size:.88rem;line-height:1.85}",
     ".hw-steps{margin:0;padding-inline-start:22px;font-size:.85rem;line-height:1.9;list-style:decimal outside;counter-reset:hw}",
     ".hw-steps li{display:list-item;list-style:decimal outside}",
@@ -319,9 +319,9 @@
     ".hw-done input{width:18px;height:18px}",
     ".hw-note{font-size:.76rem;color:var(--muted);margin:8px 0 0;line-height:1.7}",
     ":root[data-theme=\"light\"] .hw-card{background:#fff;border-color:#CFE0EA}",
-    ":root[data-theme=\"light\"] .hw-name{color:#0A93A6}",
+    ":root[data-theme=\"light\"] .hw-name{color:var(--brand-600)}",
     ":root[data-theme=\"light\"] .hw-key div{color:#4C6B7A;border-top-color:#E1ECF3}",
-    ":root[data-theme=\"light\"] .hw-chip{color:#0A93A6;border-color:rgba(10,147,166,.35)}"
+    ":root[data-theme=\"light\"] .hw-chip{color:var(--brand-600);border-color:rgba(10,147,166,.35)}"
   ].join("\n");
 
   function style() {

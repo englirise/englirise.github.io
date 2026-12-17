@@ -36,7 +36,7 @@ function studentUI(box,user){
  try{db.rpc("my_parent_phone").then(function(r){if(r&&!r.error&&r.data){pp.textContent="📞 رقم ولي الأمر: "+r.data;}else{pp.remove();}});}catch(e){pp.remove();}
  var av="🙂",goal="";var avRow=h("div");var gi=inp("هدفي (مثلاً: أجيب 90% في الامتحان)");gi.maxLength=200;var pm=h("p");var bd=h("div");
  ["🙂","😎","🤓","🦁","🚀","⭐","🔥","📚","🏆","🦅"].forEach(function(e){var b=btn(e,function(){av=e;paint();});b.setAttribute("data-av",e);avRow.appendChild(b);});
- function paint(){[].slice.call(avRow.children).forEach(function(b){b.style.outline=b.getAttribute("data-av")===av?"2px solid #F5B72E":"";});}
+ function paint(){[].slice.call(avRow.children).forEach(function(b){b.style.outline=b.getAttribute("data-av")===av?"2px solid var(--brand-500)":"";});}
  pc.appendChild(avRow);pc.appendChild(gi);
  pc.appendChild(btn("حفظ",function(){db.from("student_profiles").upsert({user_id:user.id,avatar:av,goal:gi.value.trim()||null,updated_at:new Date().toISOString()}).then(function(r){r.error?msg(pm,r.error.message,1):msg(pm,"تم الحفظ");});}));pc.appendChild(pm);pc.appendChild(h("h4",{text:"شاراتي"}));pc.appendChild(bd);
  Promise.all([db.from("student_profiles").select("avatar,goal").eq("user_id",user.id).maybeSingle(),db.from("profiles").select("full_name").eq("id",user.id).maybeSingle(),db.from("lesson_progress").select("lesson_id"),db.from("exam_results").select("score,total"),db.from("study_sessions").select("minutes")]).then(function(a){
@@ -46,7 +46,7 @@ function studentUI(box,user){
   var xp=L*10+E.length*20+E.reduce(function(s,e){return s+(e.total?Math.round(e.score*30/e.total):0);},0)+S.reduce(function(s,x){return s+Math.floor(x.minutes/5);},0);
   var mins=S.reduce(function(s,x){return s+x.minutes;},0);
   var all=[["📖 أول درس",L>=1],["📘 10 دروس",L>=10],["📚 25 درس",L>=25],["📝 أول امتحان",E.length>=1],["🎯 5 امتحانات",E.length>=5],["⏱ ساعة مذاكرة",mins>=60],["⭐ 100 نقطة",xp>=100],["🏆 500 نقطة",xp>=500]];
-  all.forEach(function(b){var s=h("span",{text:b[0]});s.style.cssText="display:inline-block;margin:3px;padding:4px 10px;border-radius:14px;background:"+(b[1]?"#F5B72E":"#1d2d40")+";color:"+(b[1]?"#111":"#8aa")+";opacity:"+(b[1]?1:.6);bd.appendChild(s);});
+  all.forEach(function(b){var s=h("span",{text:b[0]});s.style.cssText="display:inline-block;margin:3px;padding:4px 10px;border-radius:14px;background:"+(b[1]?"var(--brand-500)":"var(--navy-800)")+";color:"+(b[1]?"#111":"#8aa")+";opacity:"+(b[1]?1:.6);bd.appendChild(s);});
  });
  // 1) notifications
  var nc=card("🔔 تنبيهات الدروس والواجبات");box.appendChild(nc);var nm=h("p");var nb=h("div");nc.appendChild(h("p",{text:"فعّلها لو عايز تنبيه لما ينزل درس أو واجب جديد (بتشتغل وإنت فاتح الموقع). إنت اللي بتقرر وتقدر توقفها."}));nc.appendChild(nb);nc.appendChild(nm);
@@ -66,7 +66,7 @@ function studentUI(box,user){
  db.rpc("weekly_challenge_board").then(function(r){if(r.error){wl.textContent=r.error.message;return;}var d=r.data||[];if(!d.length){wl.textContent="لسه محدش بدأ الأسبوع ده. كن الأول!";return;}d.forEach(function(x){var p=h("p",{text:x.rnk+". "+x.first_name+" — "+x.points+" نقطة"+(x.is_me?" (إنت)":"")});if(x.is_me)p.style.fontWeight="bold";wl.appendChild(p);});});
  // 6) mistakes to lessons
  var mc=card("🧭 غلطاتي في الامتحانات: راجع الدرس");box.appendChild(mc);var ml=h("div");mc.appendChild(ml);
- db.rpc("my_exam_mistakes").then(function(r){if(r.error){ml.textContent=r.error.message;return;}var d=r.data||[];if(!d.length){ml.textContent="مفيش غلطات متسجلة لسه.";return;}d.slice(0,12).forEach(function(x){var p=h("p");p.appendChild(h("span",{text:"❌ "+x.question+" "}));if(x.lesson_id){var a=h("a",{href:"course.html#l-"+x.lesson_id,text:"راجع: "+x.lesson_title});a.style.color="#F5B72E";p.appendChild(a);}else p.appendChild(h("small",{text:"(مفيش درس مراجعة مربوط)"}));ml.appendChild(p);});});
+ db.rpc("my_exam_mistakes").then(function(r){if(r.error){ml.textContent=r.error.message;return;}var d=r.data||[];if(!d.length){ml.textContent="مفيش غلطات متسجلة لسه.";return;}d.slice(0,12).forEach(function(x){var p=h("p");p.appendChild(h("span",{text:"❌ "+x.question+" "}));if(x.lesson_id){var a=h("a",{href:"course.html#l-"+x.lesson_id,text:"راجع: "+x.lesson_title});a.style.color="var(--brand-500)";p.appendChild(a);}else p.appendChild(h("small",{text:"(مفيش درس مراجعة مربوط)"}));ml.appendChild(p);});});
  // 4) picture cards
  var vc=card("🖼️ بطاقات مفردات بالصور");box.appendChild(vc);var va=h("div");vc.appendChild(va);
  db.from("vocab_words").select("word,meaning,emoji,image_url").or("emoji.not.is.null,image_url.not.is.null").limit(60).then(function(r){var w=shuffle(r.data||[]);if(!w.length){va.textContent="مفيش بطاقات بصور لسه. المدرس هيضيفها.";return;}w.slice(0,12).forEach(function(x){var c=h("div");c.style.cssText="display:inline-block;width:140px;margin:6px;padding:10px;border-radius:12px;background:#12202f;text-align:center;cursor:pointer;vertical-align:top";var pic;if(safeUrl(x.image_url)){pic=h("img",{src:x.image_url,alt:"",loading:"lazy"});pic.style.cssText="max-width:100%;height:80px;object-fit:contain";}else{pic=h("div",{text:x.emoji||"🔤"});pic.style.fontSize="3rem";}

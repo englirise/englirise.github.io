@@ -52,7 +52,7 @@
       line.style.cssText = "display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--edge,#22323f)";
       var name = el("span", "", (r.l.unit ? ("و" + r.l.unit + " · ") : "") + (r.l.title || "درس"));
       var tag = el("b", "", "ناقص: " + r.gaps.join(" + "));
-      tag.style.cssText = "white-space:nowrap;color:" + (r.gaps.length > 1 ? "#e74c3c" : "#f1c40f");
+      tag.style.cssText = "white-space:nowrap;color:" + (r.gaps.length > 1 ? "#e74c3c" : "var(--brand-500)");
       line.appendChild(name); line.appendChild(tag);
       wrap.appendChild(line);
     });

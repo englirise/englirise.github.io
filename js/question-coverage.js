@@ -44,7 +44,7 @@
       var name = el("span", "", (r.l.unit ? ("و" + r.l.unit + " · ") : "") + (r.l.title || "درس"));
       name.style.cssText = "opacity:" + (r.n ? ".95" : "1") + ";font-weight:" + (r.n ? "400" : "700");
       var num = el("b", "", r.n + " سؤال");
-      num.style.cssText = "white-space:nowrap;color:" + (r.n === 0 ? "#e74c3c" : (r.n < 3 ? "#f1c40f" : "#2ecc71"));
+      num.style.cssText = "white-space:nowrap;color:" + (r.n === 0 ? "#e74c3c" : (r.n < 3 ? "var(--brand-500)" : "#2ecc71"));
       line.appendChild(name); line.appendChild(num);
       wrap.appendChild(line);
     });

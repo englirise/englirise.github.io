@@ -61,12 +61,12 @@
       ".rc-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}",
       ".rc-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:var(--surface-2);font-size:.82rem;color:var(--muted)}",
       ".rc-chip b{color:var(--text)}",
-      ".rc-chip.timer b{font-variant-numeric:tabular-nums;color:#22D3EE}",
-      ".rc-chip.kind{border-color:rgba(34,211,238,.4);color:#22D3EE;font-weight:700}",
+      ".rc-chip.timer b{font-variant-numeric:tabular-nums;color:var(--brand-300)}",
+      ".rc-chip.kind{border-color:rgba(34,211,238,.4);color:var(--brand-300);font-weight:700}",
       ".rc-lead{margin:0;color:var(--muted);font-size:.9rem;line-height:1.8}",
       ".rc-best{margin:0;color:var(--muted);font-size:.85rem}",
       ".rc-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);font:inherit;font-weight:700;font-size:.92rem;cursor:pointer}",
-      ".rc-btn.primary{background:linear-gradient(135deg,#22D3EE,#0A93A6);border-color:transparent;color:#04141C}",
+      ".rc-btn.primary{background:linear-gradient(135deg,var(--brand-300),var(--brand-600));border-color:transparent;color:#04141C}",
       ".rc-btn.ghost{background:transparent}",
       ".rc-btn:disabled{opacity:.55;cursor:default}",
       ".rc-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}",
@@ -80,14 +80,14 @@
       ".rc-prompt.en{direction:ltr}",
       ".rc-opts{display:grid;gap:8px;width:100%;max-width:460px}",
       ".rc-opt{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:.95rem;cursor:pointer;text-align:start}",
-      ".rc-opt:hover{border-color:#22D3EE}",
-      ".rc-opt.on{border-color:#22D3EE;background:rgba(34,211,238,.10)}",
+      ".rc-opt:hover{border-color:var(--brand-300)}",
+      ".rc-opt.on{border-color:var(--brand-300);background:rgba(34,211,238,.10)}",
       ".rc-opt .rc-k{width:24px;height:24px;border-radius:50%;border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-size:.75rem;color:var(--muted);flex:0 0 auto}",
       ".rc-opt.en span.rc-t{direction:ltr}",
       ".rc-input{width:100%;max-width:360px;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:1rem;text-align:center;direction:ltr}",
-      ".rc-input:focus{outline:2px solid #22D3EE;outline-offset:1px}",
+      ".rc-input:focus{outline:2px solid var(--brand-300);outline-offset:1px}",
       ".rc-hint{margin:0;color:var(--muted);font-size:.85rem;min-height:1.2em}",
-      ".rc-score{font-size:2.2rem;font-weight:800;color:#22D3EE;margin:0;text-align:center}",
+      ".rc-score{font-size:2.2rem;font-weight:800;color:var(--brand-300);margin:0;text-align:center}",
       ".rc-done-title{margin:0;text-align:center;font-size:1.15rem}",
       ".rc-ans{display:grid;gap:8px;margin:0;padding:0;list-style:none}",
       ".rc-ans li{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);font-size:.9rem}",
@@ -114,7 +114,7 @@
 
   function confetti(host) {
     var box = el("div", "rc-confetti");
-    var colors = ["#22D3EE", "#0A93A6", "#F2B84B", "#2fbf71", "#e05b5b"];
+    var colors = ["var(--brand-300)", "var(--brand-600)", "var(--brand-500)", "#2fbf71", "#e05b5b"];
     for (var i = 0; i < 26; i++) {
       var p = document.createElement("i");
       p.style.left = Math.round(Math.random() * 100) + "%";
@@ -418,7 +418,7 @@
           (a.ok ? "✓" : (a.given || "—")) + "</td></tr>";
       }).join("");
       w.document.write("<!doctype html><html lang='ar' dir='rtl'><head><meta charset='utf-8'><title>إجابة التسميع</title><style>" +
-        "@page{size:A4;margin:14mm}body{font-family:Tahoma,Arial,sans-serif;color:#0C1826}" +
+        "@page{size:A4;margin:14mm}body{font-family:Tahoma,Arial,sans-serif;color:var(--navy-900)}" +
         "h1{font-size:18px;margin:0 0 4px}.m{color:#5A7288;font-size:12px;margin:0 0 14px}" +
         "table{width:100%;border-collapse:collapse;font-size:13px}th,td{border-bottom:1px solid #DCE7EF;padding:7px 8px;text-align:right}" +
         "td.ok{color:#1d7a4a}td.bad{color:#a33131}" +

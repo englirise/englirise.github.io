@@ -13,7 +13,7 @@
   var CSS = "@page{size:A4;margin:16mm 14mm}" +
     "body{margin:0;font-family:Tahoma,Arial,sans-serif;color:#111;background:#fff;direction:rtl}" +
     ".hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #111;padding-bottom:6px}" +
-    ".brand{font-size:1.3rem;font-weight:700}.brand span{color:#b8860b}.meta{font-size:.82rem;color:#333}" +
+    ".brand{font-size:1.3rem;font-weight:700}.brand span{color:var(--brand-600)}.meta{font-size:.82rem;color:#333}" +
     "h1{font-size:1.3rem;margin:14px 0 4px}.score{font-size:.95rem;margin:0 0 14px;border-bottom:1px dashed #999;padding-bottom:10px}" +
     ".q{margin:0 0 14px;break-inside:avoid;border-bottom:1px solid #eee;padding-bottom:10px}" +
     ".qtext{font-size:.95rem;font-weight:600;margin-bottom:5px;direction:ltr;unicode-bidi:plaintext;text-align:left}" +

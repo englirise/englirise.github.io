@@ -74,7 +74,7 @@
       return;
     }
 
-    card = el("section", null, "margin:18px 0 0;padding:14px;border:1px solid var(--edge,#2a3a48);border-radius:14px;background:var(--panel,#0f1b25)");
+    card = el("section", null, "margin:18px 0 0;padding:14px;border:1px solid var(--edge,var(--navy-700));border-radius:14px;background:var(--panel,#0f1b25)");
     card.id = "sn-card";
 
     var head = el("div", null, "display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between");
@@ -85,17 +85,17 @@
     card.appendChild(head);
 
     var bar = el("div", null, "display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0");
-    studentSel = el("select", null, "flex:1 1 240px;padding:8px 10px;border-radius:8px;border:1px solid var(--edge,#2a3a48);background:var(--bg,#08131b);color:var(--ink,#e8f4ff);font:inherit;font-size:.85rem");
+    studentSel = el("select", null, "flex:1 1 240px;padding:8px 10px;border-radius:8px;border:1px solid var(--edge,var(--navy-700));background:var(--bg,#08131b);color:var(--ink,#e8f4ff);font:inherit;font-size:.85rem");
     studentSel.appendChild(new Option("اختار الطالب", ""));
     bar.appendChild(studentSel);
     card.appendChild(bar);
 
-    body = el("textarea", null, "width:100%;min-height:78px;margin:10px 0 0;padding:10px;border-radius:10px;border:1px solid var(--edge,#2a3a48);background:var(--bg,#08131b);color:var(--ink,#e8f4ff);font:inherit;font-size:.9rem;line-height:1.6");
+    body = el("textarea", null, "width:100%;min-height:78px;margin:10px 0 0;padding:10px;border-radius:10px;border:1px solid var(--edge,var(--navy-700));background:var(--bg,#08131b);color:var(--ink,#e8f4ff);font:inherit;font-size:.9rem;line-height:1.6");
     body.maxLength = 2000;
     body.placeholder = "مثلاً: بيتأخر في الواجب، محتاج مراجعة على زمن المضارع البسيط، اتكلمت معاه يوم …";
     card.appendChild(body);
 
-    saveBtn = el("button", "احفظ الملاحظة", "margin:10px 0 0;font:700 .9rem/1.2 system-ui,Tahoma,sans-serif;padding:10px 16px;border-radius:10px;border:1px solid #12C8DC;background:#0B2230;color:#12C8DC;cursor:pointer");
+    saveBtn = el("button", "احفظ الملاحظة", "margin:10px 0 0;font:700 .9rem/1.2 system-ui,Tahoma,sans-serif;padding:10px 16px;border-radius:10px;border:1px solid var(--brand-500);background:#0B2230;color:var(--brand-500);cursor:pointer");
     saveBtn.type = "button";
     card.appendChild(saveBtn);
 
@@ -163,7 +163,7 @@
     try { session = await client.auth.getSession(); } catch (e) {}
     var me = session && session.data && session.data.session && session.data.session.user && session.data.session.user.id;
     rows.forEach(function (n) {
-      var row = el("div", null, "padding:10px;border:1px solid var(--edge,#2a3a48);border-radius:10px;margin:0 0 8px");
+      var row = el("div", null, "padding:10px;border:1px solid var(--edge,var(--navy-700));border-radius:10px;margin:0 0 8px");
       row.appendChild(el("p", n.body, "margin:0;font-size:.9rem;line-height:1.7;white-space:pre-wrap"));
       var foot = el("div", null, "display:flex;align-items:center;gap:10px;margin:8px 0 0");
       foot.appendChild(el("span", when(n.created_at), "font-size:.75rem;color:var(--muted,#8fb2c4)"));

@@ -28,8 +28,8 @@
   }
   function btn(label, plain) {
     var b = el("button", null, label);
-    b.style.cssText = "font:inherit;font-weight:700;border-radius:9px;padding:6px 12px;cursor:pointer;border:1px solid var(--cyan,#0e7c86);" +
-      (plain ? "background:#fff;color:var(--cyan,#0e7c86)" : "background:var(--cyan,#0e7c86);color:#fff");
+    b.style.cssText = "font:inherit;font-weight:700;border-radius:9px;padding:6px 12px;cursor:pointer;border:1px solid var(--cyan,var(--brand-600));" +
+      (plain ? "background:#fff;color:var(--cyan,var(--brand-600))" : "background:var(--cyan,var(--brand-600));color:#fff");
     return b;
   }
   function audio(url) {

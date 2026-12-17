@@ -61,7 +61,7 @@
       st.style.cssText = "margin:6px 0 0;font-size:.88rem;font-weight:700";
       body.appendChild(st);
       var print = el("button", null, "طباعة");
-      print.style.cssText = "justify-self:start;margin-top:6px;font:inherit;font-weight:700;border-radius:10px;padding:7px 14px;cursor:pointer;border:1px solid var(--cyan,#0e7c86);background:#fff;color:var(--cyan,#0e7c86)";
+      print.style.cssText = "justify-self:start;margin-top:6px;font:inherit;font-weight:700;border-radius:10px;padding:7px 14px;cursor:pointer;border:1px solid var(--cyan,var(--brand-600));background:#fff;color:var(--cyan,var(--brand-600))";
       print.onclick = function () { window.print(); };
       body.appendChild(print);
     });

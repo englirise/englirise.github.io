@@ -87,16 +87,16 @@
     var st = document.createElement("style");
     st.id = "lem-style";
     st.textContent =
-      '#lem-card{border:1px solid var(--edge,#2a3a48);border-radius:14px;padding:12px;' +
+      '#lem-card{border:1px solid var(--edge,var(--navy-700));border-radius:14px;padding:12px;' +
       'background:var(--panel,#0f1b25);margin:0 0 14px;display:grid;gap:8px}' +
       '.lem-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}' +
       '.lem-title{display:flex;align-items:center;gap:8px;font-size:.98rem;font-weight:700}' +
       '.lem-dot{width:9px;height:9px;border-radius:50%;background:#e5484d;animation:lem-pulse 1.8s infinite}' +
       '@keyframes lem-pulse{0%{box-shadow:0 0 0 0 rgba(229,72,77,.55)}70%{box-shadow:0 0 0 9px rgba(229,72,77,0)}100%{box-shadow:0 0 0 0 rgba(229,72,77,0)}}' +
-      '.lem-count{font-size:.78rem;padding:3px 10px;border-radius:99px;border:1px solid #12C8DC;color:#12C8DC;white-space:nowrap}' +
+      '.lem-count{font-size:.78rem;padding:3px 10px;border-radius:99px;border:1px solid var(--brand-500);color:var(--brand-500);white-space:nowrap}' +
       '.lem-sub{margin:0;font-size:.8rem;opacity:.75;line-height:1.6}' +
       '.lem-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:2px 0 0}' +
-      '.lem-sel,.lem-ref{padding:7px 10px;border-radius:9px;border:1px solid var(--edge,#2a3a48);' +
+      '.lem-sel,.lem-ref{padding:7px 10px;border-radius:9px;border:1px solid var(--edge,var(--navy-700));' +
       'background:var(--bg,#08131b);color:var(--ink,#e8f4ff);font:inherit;font-size:.82rem;cursor:pointer}' +
       '.lem-body{display:grid}' +
       '.lem-row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;' +
@@ -105,7 +105,7 @@
       '.lem-meta{font-size:.78rem;opacity:.72;margin-top:2px;line-height:1.5}' +
       '.lem-side{display:flex;flex-direction:column;align-items:flex-end;gap:3px}' +
       '.lem-badge{font-size:.7rem;padding:2px 8px;border-radius:99px;border:1px solid rgba(18,200,220,.55);' +
-      'color:#12C8DC;white-space:nowrap}' +
+      'color:var(--brand-500);white-space:nowrap}' +
       '.lem-left{font-size:.86rem;font-variant-numeric:tabular-nums;color:#9fe8f0;white-space:nowrap}' +
       '.lem-left.warn{color:#ffc857}.lem-left.hot{color:#ff6b6b}' +
       '.lem-start{font-size:.72rem;opacity:.6;white-space:nowrap}' +

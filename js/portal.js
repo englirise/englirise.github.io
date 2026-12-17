@@ -234,7 +234,7 @@
     if (!weeklyConfettiLayer || !window.matchMedia || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     if (weeklyConfettiTimer) window.clearTimeout(weeklyConfettiTimer);
     weeklyConfettiLayer.textContent = "";
-    const palette = ["#12C8DC", "#35C995", "#E58B8B", "#FFD166"];
+    const palette = ["var(--brand-500)", "#35C995", "#E58B8B", "#FFD166"];
     const pieces = [[-54,-22,-200],[-43,-36,160],[-30,-15,250],[-15,-41,-130],[-2,-26,190],[12,-38,220],[28,-18,-170],[45,-31,140],[57,-10,280],[-47,16,180],[-26,22,-240],[-8,10,160],[14,20,-140],[33,14,260],[50,5,-150],[2,-48,120]];
     pieces.forEach(function (vector, index) {
       const piece = document.createElement("span");

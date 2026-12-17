@@ -51,7 +51,7 @@
     c.appendChild(el("b", "ملزمة الدرس 📄", "font-size:1.02rem"));
     c.appendChild(el("p", "نزّل الملزمة قبل الحصة. الملف PDF وبيفتح على أي جهاز.", "margin:0;font-size:.86rem;opacity:.9"));
     pdfs.forEach(function (f) {
-      var b = el("button", "⬇ " + ((f && f.title) || "ملزمة الدرس (PDF)"), "font:700 .95rem/1.2 system-ui,'Segoe UI',Tahoma,sans-serif;padding:12px 16px;border-radius:12px;border:1px solid var(--edge,#2a3a48);background:var(--accent,#1f8f7a);color:#fff;cursor:pointer;justify-self:start");
+      var b = el("button", "⬇ " + ((f && f.title) || "ملزمة الدرس (PDF)"), "font:700 .95rem/1.2 system-ui,'Segoe UI',Tahoma,sans-serif;padding:12px 16px;border-radius:12px;border:1px solid var(--edge,var(--navy-700));background:var(--accent,#1f8f7a);color:#fff;cursor:pointer;justify-self:start");
       b.type = "button";
       b.addEventListener("click", function () {
         var u = String((f && f.url) || "");
@@ -99,7 +99,7 @@
         c.appendChild(el("p", mismatch
           ? "الدروس والمذكرات بتظهر لصفّك بس. لو صفّك اتغيّر، كلّم مستر كريم يعدّله على حسابك، وبعدها هتلاقي الدرس والمذكرة هنا."
           : "لسه مفيش صف متسجّل على حسابك، عشان كده الدروس والمذكرات مش ظاهرة. كلّم مستر كريم يحدّد صفّك على حسابك، وبعدها هتلاقي الدرس والمذكرة هنا.", "margin:0;font-size:.86rem;opacity:.92"));
-        var b = el("button", "بياناتي وإعدادات الحساب", "font:700 .9rem/1.2 system-ui,'Segoe UI',Tahoma,sans-serif;padding:10px 14px;border-radius:12px;border:1px solid var(--edge,#2a3a48);background:transparent;color:inherit;cursor:pointer;justify-self:start");
+        var b = el("button", "بياناتي وإعدادات الحساب", "font:700 .9rem/1.2 system-ui,'Segoe UI',Tahoma,sans-serif;padding:10px 14px;border-radius:12px;border:1px solid var(--edge,var(--navy-700));background:transparent;color:inherit;cursor:pointer;justify-self:start");
         b.type = "button";
         b.addEventListener("click", function () {
           var acc = document.getElementById("account-card");

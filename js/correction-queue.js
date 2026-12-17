@@ -87,7 +87,7 @@
     items.slice(0, 15).forEach(function (it) {
       var r = it.row;
       var row = el("div");
-      row.style.cssText = "display:grid;gap:2px;padding-top:8px;border-top:1px solid var(--edge,#16324A)";
+      row.style.cssText = "display:grid;gap:2px;padding-top:8px;border-top:1px solid var(--edge,var(--navy-700))";
       var line1 = el("div");
       line1.style.cssText = "display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:.9rem";
       line1.appendChild(el("b", "", it.kind.icon + " " + it.kind.label));
@@ -105,11 +105,11 @@
 
     if (phrases.length) {
       var ph = el("div");
-      ph.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--edge,#16324A)";
+      ph.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--edge,var(--navy-700))";
       phrases.slice(0, 6).forEach(function (p) {
         var b = el("button", "", p.title || String(p.body || "").slice(0, 24));
         b.type = "button";
-        b.style.cssText = "font:inherit;font-size:.82rem;padding:6px 10px;border-radius:999px;border:1px solid var(--edge,#16324A);background:transparent;color:inherit;cursor:pointer";
+        b.style.cssText = "font:inherit;font-size:.82rem;padding:6px 10px;border-radius:999px;border:1px solid var(--edge,var(--navy-700));background:transparent;color:inherit;cursor:pointer";
         b.addEventListener("click", function () {
           var txt = p.body || "";
           try { navigator.clipboard.writeText(txt); } catch (e) {}

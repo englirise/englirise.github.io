@@ -61,7 +61,7 @@
     } catch (e) {}
   }
   function btn(label, css) {
-    var b = el("button", label, "font:700 .92rem/1.2 system-ui,'Segoe UI',Tahoma,sans-serif;padding:10px 14px;border-radius:10px;border:1px solid var(--edge,#2a3a48);background:var(--accent,#1f8f7a);color:#fff;cursor:pointer" + (css || ""));
+    var b = el("button", label, "font:700 .92rem/1.2 system-ui,'Segoe UI',Tahoma,sans-serif;padding:10px 14px;border-radius:10px;border:1px solid var(--edge,var(--navy-700));background:var(--accent,#1f8f7a);color:#fff;cursor:pointer" + (css || ""));
     b.type = "button";
     return b;
   }
@@ -135,7 +135,7 @@
     var play = btn("🔊 اسمع الكلمة");
     var hintBtn = btn("👀 شوف المعنى", ";background:transparent;color:inherit");
     var hint = el("p", "", "margin:0;font-size:.88rem;opacity:.85");
-    var field = el("input", null, "font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--edge,#2a3a48);background:var(--bg,#08131b);color:var(--ink,#e8f4ff);max-width:320px");
+    var field = el("input", null, "font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--edge,var(--navy-700));background:var(--bg,#08131b);color:var(--ink,#e8f4ff);max-width:320px");
     field.type = "text";
     field.dir = "ltr";
     field.autocomplete = "off";

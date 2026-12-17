@@ -104,7 +104,7 @@
           ((p && p.data) || []).forEach(function (x) { names[x.id] = x.full_name; });
           qs.forEach(function (q) {
             var row = el("div");
-            row.style.cssText = "display:grid;gap:4px;padding-top:8px;border-top:1px solid var(--edge,#16324A)";
+            row.style.cssText = "display:grid;gap:4px;padding-top:8px;border-top:1px solid var(--edge,var(--navy-700))";
             var who = el("div", "", (names[q.user_id] || "طالب") + " · " + ago(q.created_at));
             who.style.cssText = "font-size:.84rem;opacity:.8";
             row.appendChild(who);
@@ -113,7 +113,7 @@
             row.appendChild(qp);
             var btn = el("button", "", done[q.id] ? "اتسجل ✓ (سجّل تاني)" : "🎙️ سجّل رد");
             btn.type = "button";
-            btn.style.cssText = "justify-self:start;font:inherit;font-size:.82rem;padding:6px 12px;border-radius:999px;border:1px solid var(--edge,#16324A);background:transparent;color:inherit;cursor:pointer";
+            btn.style.cssText = "justify-self:start;font:inherit;font-size:.82rem;padding:6px 12px;border-radius:999px;border:1px solid var(--edge,var(--navy-700));background:transparent;color:inherit;cursor:pointer";
             var status = el("span", "");
             status.style.cssText = "font-size:.8rem;opacity:.85";
             btn.addEventListener("click", function () {
@@ -175,13 +175,13 @@
             card.appendChild(el("b", "", "ردود صوتية على أسئلتك 🎙️"));
             rows.forEach(function (row) {
               var wrap = el("div");
-              wrap.style.cssText = "display:grid;gap:4px;padding-top:8px;border-top:1px solid var(--edge,#16324A)";
+              wrap.style.cssText = "display:grid;gap:4px;padding-top:8px;border-top:1px solid var(--edge,var(--navy-700))";
               var q = el("p", "", String(qmap[row.question_id] || "سؤالك").slice(0, 120));
               q.style.cssText = "margin:0;font-size:.9rem";
               wrap.appendChild(q);
               var play = el("button", "", "▶ اسمع الرد" + (row.duration_seconds ? " (" + row.duration_seconds + " ث)" : ""));
               play.type = "button";
-              play.style.cssText = "justify-self:start;font:inherit;font-size:.82rem;padding:6px 12px;border-radius:999px;border:1px solid var(--edge,#16324A);background:transparent;color:inherit;cursor:pointer";
+              play.style.cssText = "justify-self:start;font:inherit;font-size:.82rem;padding:6px 12px;border-radius:999px;border:1px solid var(--edge,var(--navy-700));background:transparent;color:inherit;cursor:pointer";
               var audio = el("audio");
               audio.controls = true;
               audio.style.display = "none";

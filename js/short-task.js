@@ -23,7 +23,7 @@
   }
   function btn(label, style) {
     var b = el("button", null, label);
-    b.style.cssText = "font:inherit;font-weight:700;border-radius:10px;padding:9px 16px;cursor:pointer;border:1px solid var(--cyan,#0e7c86);" + (style || "background:var(--cyan,#0e7c86);color:#fff");
+    b.style.cssText = "font:inherit;font-weight:700;border-radius:10px;padding:9px 16px;cursor:pointer;border:1px solid var(--cyan,var(--brand-600));" + (style || "background:var(--cyan,var(--brand-600));color:#fff");
     return b;
   }
   function mmss(s) { var m = Math.floor(s / 60), r = s % 60; return m + ":" + (r < 10 ? "0" : "") + r; }
@@ -103,9 +103,9 @@
         body.textContent = "";
         step.textContent = "كلمة " + (wi + 1) + " من " + ws.length;
         var big = el("div", "", w.word);
-        big.style.cssText = "font-size:1.5rem;font-weight:800;color:var(--cyan,#0e7c86)";
+        big.style.cssText = "font-size:1.5rem;font-weight:800;color:var(--cyan,var(--brand-600))";
         body.appendChild(big);
-        var reveal = btn("إيه معناها؟", "background:#fff;color:var(--cyan,#0e7c86)");
+        var reveal = btn("إيه معناها؟", "background:#fff;color:var(--cyan,var(--brand-600))");
         var out = el("div");
         out.style.cssText = "display:grid;gap:4px";
         reveal.onclick = function () {

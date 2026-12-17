@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#050C14">
+<meta name="theme-color" content="var(--navy-900)">
 <script>try{var _th=localStorage.getItem('theme');if(_th==='light'||_th==='dark')document.documentElement.setAttribute('data-theme',_th);}catch(e){}</script>
 <title>ملف الطالب | Englirise</title>
 <meta name="description" content="ملف الطالب في Englirise: نقاطك وترتيبك ودرجاتك وآخر الحصص وسجل النقاط.">
@@ -16,13 +16,13 @@
 <noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet"></noscript>
 <style>
 :root{
-  --bg:#050C14; --surface:#0C1826; --line:#1B2D42;
-  --text:#E8EEF5; --muted:#8FA3B8; --accent:#F2B84B;
+  --bg:var(--navy-900); --surface:var(--navy-900); --line:#1B2D42;
+  --text:#E8EEF5; --muted:#8FA3B8; --accent:var(--brand-500);
   --good:#3FCB8E; --bad:#F2637B;
 }
 :root[data-theme="light"]{
   --bg:#F1F7FA; --surface:#FFFFFF; --line:#CFE0EA;
-  --text:#0B1A28; --muted:#496075; --accent:#0A93A6;
+  --text:#0B1A28; --muted:#496075; --accent:var(--brand-600);
   --good:#1E9E6A; --bad:#C23A52;
 }
 *{box-sizing:border-box}
@@ -34,7 +34,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:"IBM Plex Sans 
 .pf-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin:0 0 14px}
 .pf-id{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .pf-av{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:1.25rem;
-  background:linear-gradient(160deg,rgba(242,184,75,.28),rgba(242,184,75,.06));border:1px solid var(--accent);color:var(--accent);flex:none}
+  background:linear-gradient(160deg,rgba(18,200,220,.28),rgba(18,200,220,.06));border:1px solid var(--accent);color:var(--accent);flex:none}
 .pf-name{font-size:1.2rem;font-weight:700;margin:0}
 .pf-grade{display:inline-flex;align-items:center;gap:6px;margin-top:4px;font-size:.85rem;color:var(--muted);
   border:1px solid var(--line);border-radius:99px;padding:3px 12px}
@@ -61,7 +61,7 @@ h2.pf-h::after{display:none}
 .pf-chip.ok b{color:var(--good)}
 .pf-chip.no b{color:var(--bad)}
 .pf-chart{display:flex;align-items:flex-end;gap:8px;height:120px;padding:8px 2px 0;border-bottom:1px solid var(--line);overflow-x:auto}
-.pf-chart div{flex:1 1 0;min-width:16px;border-radius:6px 6px 0 0;background:linear-gradient(180deg,var(--accent),rgba(242,184,75,.35));position:relative}
+.pf-chart div{flex:1 1 0;min-width:16px;border-radius:6px 6px 0 0;background:linear-gradient(180deg,var(--accent),rgba(18,200,220,.35));position:relative}
 .pf-chart div.fail{background:linear-gradient(180deg,var(--bad),rgba(242,99,123,.35))}
 .pf-chart div i{position:absolute;top:-18px;inset-inline:0;text-align:center;font-size:.7rem;color:var(--muted);font-style:normal}
 .pf-rows{display:grid;gap:8px}

@@ -48,7 +48,7 @@
     var msg = mk("p", "lq-msg", "");
     msg.style.cssText = "opacity:.75;font-size:.85rem;margin:0 0 10px;min-height:1.2em";
     var dl = mk("a", "lq-dl", "تحميل الصورة PNG");
-    dl.style.cssText = "display:inline-block;padding:8px 14px;border-radius:10px;background:var(--accent,#F2B84B);color:#221a06;font-weight:700;text-decoration:none;margin-inline-end:8px";
+    dl.style.cssText = "display:inline-block;padding:8px 14px;border-radius:10px;background:var(--accent,var(--brand-500));color:#04121C;font-weight:700;text-decoration:none;margin-inline-end:8px";
     var printBtn = mk("button", "", "طباعة");
     printBtn.type = "button";
     printBtn.className = "lq-print";
@@ -135,7 +135,7 @@
     var btn = mk("button", "", "QR للدرس");
     btn.type = "button";
     btn.id = "lq-btn";
-    btn.style.cssText = "margin-inline-start:8px;padding:8px 14px;border-radius:10px;border:1px solid var(--accent,#F2B84B);background:none;color:inherit;font:inherit;cursor:pointer";
+    btn.style.cssText = "margin-inline-start:8px;padding:8px 14px;border-radius:10px;border:1px solid var(--accent,var(--brand-500));background:none;color:inherit;font:inherit;cursor:pointer";
     btn.addEventListener("click", function () {
       var id = pick.value;
       var panel = ensurePanel(pick.parentElement || pick);

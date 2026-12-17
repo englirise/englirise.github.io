@@ -36,7 +36,7 @@
   }
   function bar(done, target) {
     var wrap = el("div");
-    wrap.style.cssText = "height:10px;border-radius:999px;background:var(--edge,#16324A);overflow:hidden";
+    wrap.style.cssText = "height:10px;border-radius:999px;background:var(--edge,var(--navy-700));overflow:hidden";
     var fill = el("div");
     var pct = target > 0 ? Math.min(100, Math.round(done * 100 / target)) : 0;
     fill.style.cssText = "height:100%;width:" + pct + "%;background:var(--cyan,#2AD3C9)";
@@ -165,7 +165,7 @@
     var msg = el("span"); msg.style.cssText = "font-size:.82rem;opacity:.9";
     var save = el("button", "", "ابدأ المهمة");
     save.type = "button";
-    save.style.cssText = "justify-self:start;font:inherit;padding:8px 14px;border-radius:999px;border:1px solid var(--edge,#16324A);background:transparent;color:inherit;cursor:pointer";
+    save.style.cssText = "justify-self:start;font:inherit;padding:8px 14px;border-radius:999px;border:1px solid var(--edge,var(--navy-700));background:transparent;color:inherit;cursor:pointer";
     form.insertBefore(sel, target);
     form.appendChild(save); form.appendChild(msg);
     card.appendChild(form);
@@ -186,7 +186,7 @@
         now.appendChild(bar(m.done_count, m.target_count));
         var b = el("button", "", "إيقاف المهمة");
         b.type = "button";
-        b.style.cssText = "justify-self:start;font:inherit;font-size:.8rem;padding:5px 12px;border-radius:999px;border:1px solid var(--edge,#16324A);background:transparent;color:inherit;cursor:pointer";
+        b.style.cssText = "justify-self:start;font:inherit;font-size:.8rem;padding:5px 12px;border-radius:999px;border:1px solid var(--edge,var(--navy-700));background:transparent;color:inherit;cursor:pointer";
         b.addEventListener("click", function () {
           b.disabled = true;
           client.from("class_missions").update({ active: false }).eq("id", m.mission_id).then(function (x) {

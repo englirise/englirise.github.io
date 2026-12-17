@@ -1,5 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Montserrat:wght@600;700&display=swap');
-:root{color-scheme:light;--bg:#F1F7FA;--panel:#FFFFFF;--panel-2:#F7FBFD;--ink:#0B1A28;--muted:#496075;--cyan:#0A93A6;--edge:#CFE0EA;--gold:#E3A008}
+:root{color-scheme:light;--bg:#F1F7FA;--panel:#FFFFFF;--panel-2:#F7FBFD;--ink:#0B1A28;--muted:#496075;--cyan:var(--brand-600);--edge:#CFE0EA;--gold:var(--brand-600)}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;background:var(--bg)}
 body{margin:0;background:radial-gradient(ellipse at 50% -10%,rgba(18,200,220,.13),transparent 42%),var(--bg);color:var(--ink);font:16px/1.8 Cairo,Tahoma,sans-serif}
@@ -17,7 +17,7 @@ h1{margin:0 0 10px;color:var(--ink);font-size:clamp(30px,6vw,48px);line-height:1
 .grade-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:24px 0 34px}
 .grade-card{position:relative;display:flex;flex-direction:column;min-width:0;overflow:hidden;border:1px solid var(--edge);border-radius:22px;background:linear-gradient(155deg,rgba(18,200,220,.065),transparent 45%),var(--panel);box-shadow:0 12px 30px rgba(10,60,90,.10);transition:transform .2s,border-color .2s,box-shadow .2s}
 .grade-card:hover{transform:translateY(-4px);border-color:rgba(18,200,220,.6);box-shadow:0 18px 40px rgba(10,60,90,.16)}
-.grade-head{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:102px;padding:20px 22px;background:linear-gradient(115deg,#0b4966,#078ca7 62%,#12c8dc)}
+.grade-head{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:102px;padding:20px 22px;background:linear-gradient(115deg,#0b4966,#078ca7 62%,var(--brand-500))}
 .grade-head strong{font:800 66px/.9 Montserrat,sans-serif;color:rgba(255,255,255,.94)}
 .grade-head span{max-width:140px;color:#fff;font-size:15px;font-weight:800}
 .grade-body{display:flex;flex:1;flex-direction:column;padding:18px 20px 20px}
@@ -94,7 +94,7 @@ h1{margin:0 0 10px;color:var(--ink);font-size:clamp(30px,6vw,48px);line-height:1
 .grade-head{
   position:relative;
   min-height:116px;
-  background:linear-gradient(120deg,#071c2c,#07536b 58%,#0a93a6);
+  background:linear-gradient(120deg,#071c2c,#07536b 58%,var(--brand-600));
 }
 .grade-head:after{
   content:"";

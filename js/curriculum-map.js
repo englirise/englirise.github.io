@@ -56,14 +56,14 @@
       var n = ls.length;
       var d = ls.filter(function (l) { return done[l.id]; }).length;
       var pct = n ? Math.round(d / n * 100) : 0;
-      var row = box("padding:10px;border:1px solid var(--edge,#2a3a48);border-radius:10px;cursor:pointer");
+      var row = box("padding:10px;border:1px solid var(--edge,var(--navy-700));border-radius:10px;cursor:pointer");
       var head = box("display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:.9rem");
       head.appendChild(el("b", "", u ? "الوحدة " + u : "دروس أخرى"));
       var state = pct === 100 ? "مكتملة ✓" : (d ? "شغال" : "لسه");
       head.appendChild(el("span", "", d + "/" + n + " · " + state));
       row.appendChild(head);
       var barOuter = box("margin-top:6px;height:8px;border-radius:99px;background:var(--bg,#08131b);overflow:hidden");
-      var barIn = box("height:100%;width:" + pct + "%;background:" + (pct === 100 ? "#2ecc71" : "#12C8DC"));
+      var barIn = box("height:100%;width:" + pct + "%;background:" + (pct === 100 ? "#2ecc71" : "var(--brand-500)"));
       barOuter.appendChild(barIn);
       row.appendChild(barOuter);
       var detail = box("display:none;margin-top:8px;gap:6px;font-size:.85rem");

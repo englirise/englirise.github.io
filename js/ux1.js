@@ -13,14 +13,14 @@
     bar.dir = en() ? "ltr" : "rtl";
     var hdr = document.querySelector("header");
     var off = hdr ? Math.round(hdr.getBoundingClientRect().bottom) + 8 : 10;
-    bar.style.cssText = "position:fixed;top:" + off + "px;left:50%;transform:translateX(-50%);z-index:99999;max-width:94vw;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;background:#0A1622;color:#F2F7FB;border:1px solid #12C8DC;border-radius:14px;padding:10px 14px;box-shadow:0 8px 30px rgba(0,0,0,.45);font:600 14px/1.5 Cairo,system-ui,sans-serif";
+    bar.style.cssText = "position:fixed;top:" + off + "px;left:50%;transform:translateX(-50%);z-index:99999;max-width:94vw;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;background:var(--navy-900);color:#F2F7FB;border:1px solid var(--brand-500);border-radius:14px;padding:10px 14px;box-shadow:0 8px 30px rgba(0,0,0,.45);font:600 14px/1.5 Cairo,system-ui,sans-serif";
     var msg = document.createElement("span");
     var inExam = Array.prototype.some.call(document.querySelectorAll(".exam-form"), function (f) { return f.offsetParent !== null; });
     msg.textContent = en() ? "A new version is ready" + (inExam ? " (your exam answers are saved)" : "") : "فيه تحديث جديد للمنصة ✨" + (inExam ? " (إجاباتك محفوظة)" : "");
     var go = document.createElement("button");
     go.type = "button";
     go.textContent = en() ? "Update now" : "حدّث دلوقتي";
-    go.style.cssText = "background:#12C8DC;color:#04121C;border:0;border-radius:10px;padding:7px 14px;font:700 14px Cairo,system-ui,sans-serif;cursor:pointer";
+    go.style.cssText = "background:var(--brand-500);color:#04121C;border:0;border-radius:10px;padding:7px 14px;font:700 14px Cairo,system-ui,sans-serif;cursor:pointer";
     go.addEventListener("click", function () { location.reload(); });
     var later = document.createElement("button");
     later.type = "button";
@@ -46,7 +46,7 @@
     var b = document.createElement("button");
     b.type = "button"; b.id = "pwa-howto";
     b.textContent = "ازاي أثبته؟";
-    b.style.cssText = "background:transparent;color:#12C8DC;border:0;text-decoration:underline;font:600 13px Cairo,system-ui,sans-serif;cursor:pointer;padding:4px 8px";
+    b.style.cssText = "background:transparent;color:var(--brand-500);border:0;text-decoration:underline;font:600 13px Cairo,system-ui,sans-serif;cursor:pointer;padding:4px 8px";
     b.addEventListener("click", function () {
       if (document.getElementById("pwa-guide")) return;
       var d = document.createElement("div");
@@ -54,7 +54,7 @@
       d.id = "pwa-guide"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-label", "طريقة تثبيت المنصة"); d.tabIndex = -1; d.dir = "rtl";
       d.style.cssText = "position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px";
       var c = document.createElement("div");
-      c.style.cssText = "background:#0B1A28;color:#EAF4FA;border:1px solid #12C8DC;border-radius:16px;max-width:420px;width:100%;padding:18px;font:500 15px/1.8 Cairo,system-ui,sans-serif";
+      c.style.cssText = "background:#0B1A28;color:#EAF4FA;border:1px solid var(--brand-500);border-radius:16px;max-width:420px;width:100%;padding:18px;font:500 15px/1.8 Cairo,system-ui,sans-serif";
       var steps = [
         ["📱 أندرويد (Chrome)", "دوس على النقط التلاتة ⋮ فوق، وبعدين «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»."],
         ["🍎 آيفون (Safari بس)", "افتح الموقع من Safari، دوس على زرار المشاركة ⬆، وبعدين «إضافة إلى الشاشة الرئيسية»."],
@@ -67,7 +67,7 @@
       });
       var x = document.createElement("button");
       x.type = "button"; x.textContent = "تمام";
-      x.style.cssText = "margin-top:14px;background:#12C8DC;color:#04121C;border:0;border-radius:10px;padding:8px 18px;font:700 14px Cairo,system-ui,sans-serif;cursor:pointer";
+      x.style.cssText = "margin-top:14px;background:var(--brand-500);color:#04121C;border:0;border-radius:10px;padding:8px 18px;font:700 14px Cairo,system-ui,sans-serif;cursor:pointer";
       function closeGuide() {
         d.remove();
         if (returnFocus && typeof returnFocus.focus === "function") returnFocus.focus();
@@ -127,11 +127,11 @@
     '.ek-rank-skel{display:flex;flex-direction:column;gap:10px;padding:6px 0 2px}',
     '.ek-rank-skel i{display:block;height:56px;border-radius:14px;background:linear-gradient(90deg,rgba(155,176,194,.10) 0%,rgba(18,200,220,.18) 50%,rgba(155,176,194,.10) 100%);background-size:200% 100%;animation:ekSkel 1.3s ease-in-out infinite}',
     '@keyframes ekSkel{0%{background-position:200% 0}100%{background-position:-200% 0}}',
-    '.ek-empty{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:32px 18px;margin:8px auto;max-width:520px;border:1px dashed var(--edge,#16324A);border-radius:18px;background:rgba(155,176,194,.06)}',
-    '.ek-empty-ico{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:rgba(18,200,220,.14);color:var(--cyan,#12C8DC);font-size:24px;line-height:1}',
+    '.ek-empty{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:32px 18px;margin:8px auto;max-width:520px;border:1px dashed var(--edge,var(--navy-700));border-radius:18px;background:rgba(155,176,194,.06)}',
+    '.ek-empty-ico{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:rgba(18,200,220,.14);color:var(--cyan,var(--brand-500));font-size:24px;line-height:1}',
     '.ek-empty b{font-size:17px;color:var(--ink,#F2F7FB)}',
     '.ek-empty span{color:var(--muted,#9BB0C2);font-size:14px;line-height:1.75;max-width:36ch}',
-    '.ek-empty a,.ek-empty button{margin-top:6px;background:var(--cyan,#12C8DC);color:#04121C;border:0;text-decoration:none;font:800 14px Cairo,system-ui,sans-serif;padding:10px 20px;border-radius:12px;cursor:pointer}',
+    '.ek-empty a,.ek-empty button{margin-top:6px;background:var(--cyan,var(--brand-500));color:#04121C;border:0;text-decoration:none;font:800 14px Cairo,system-ui,sans-serif;padding:10px 20px;border-radius:12px;cursor:pointer}',
     '@media (prefers-reduced-motion:reduce){.ek-rank-skel i{animation:none}}'
   ].join('');
   function ensureStyle() {
@@ -329,7 +329,7 @@
   if (document.getElementById('ek-lesson-style')) return;
   var st = document.createElement('style');
   st.id = 'ek-lesson-style';
-  st.textContent = '#app .hw-card ol.hw-steps{list-style:none!important;counter-reset:ekhw;margin:10px 0;padding:0}#app .hw-card ol.hw-steps>li{list-style:none!important}#app .hw-card ol.hw-steps>li::marker{content:""}#app .hw-card ol.hw-steps>li{counter-increment:ekhw;position:relative;unicode-bidi:plaintext;text-align:right;margin:0 0 10px;padding:0 34px 0 6px}#app .hw-card ol.hw-steps>li::before{content:counter(ekhw) ".";position:absolute;right:6px;top:0;direction:ltr;font-weight:700;color:var(--cyan,#12C8DC)}';
+  st.textContent = '#app .hw-card ol.hw-steps{list-style:none!important;counter-reset:ekhw;margin:10px 0;padding:0}#app .hw-card ol.hw-steps>li{list-style:none!important}#app .hw-card ol.hw-steps>li::marker{content:""}#app .hw-card ol.hw-steps>li{counter-increment:ekhw;position:relative;unicode-bidi:plaintext;text-align:right;margin:0 0 10px;padding:0 34px 0 6px}#app .hw-card ol.hw-steps>li::before{content:counter(ekhw) ".";position:absolute;right:6px;top:0;direction:ltr;font-weight:700;color:var(--cyan,var(--brand-500))}';
   (document.head || document.documentElement).appendChild(st);
   var timer = null;
   function place() {

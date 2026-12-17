@@ -25,12 +25,12 @@
   ];
 
   var CSS =
-    ".ek-tabs{--ek-accent:#12C8DC;--ek-bg:rgba(10,22,34,.97);--ek-line:#16324A;--ek-ink:#F2F7FB;--ek-muted:#9BB0C2;" +
+    ".ek-tabs{--ek-accent:var(--brand-500);--ek-bg:rgba(10,22,34,.97);--ek-line:var(--navy-700);--ek-ink:#F2F7FB;--ek-muted:#9BB0C2;" +
     "position:fixed;inset-inline:0;bottom:0;z-index:80;display:flex;align-items:stretch;gap:2px;" +
     "padding:6px max(6px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));" +
     "background:var(--ek-bg);border-top:1px solid var(--ek-line);box-shadow:0 -8px 24px rgba(0,0,0,.28);" +
     "font-family:Cairo,Tahoma,\"Segoe UI\",sans-serif;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}" +
-    ".ek-tabs[data-tone=light]{--ek-accent:#0A93A6;--ek-bg:rgba(255,255,255,.98);--ek-line:#C6DAE7;--ek-ink:#0B1A28;--ek-muted:#5B7183;box-shadow:0 -8px 24px rgba(11,26,40,.14)}" +
+    ".ek-tabs[data-tone=light]{--ek-accent:var(--brand-600);--ek-bg:rgba(255,255,255,.98);--ek-line:#C6DAE7;--ek-ink:#0B1A28;--ek-muted:#5B7183;box-shadow:0 -8px 24px rgba(11,26,40,.14)}" +
     ".ek-tab{position:relative;flex:1 1 0;min-width:0;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;" +
     "gap:3px;padding:6px 2px;border-radius:12px;color:var(--ek-muted);text-decoration:none;font-size:11.5px;line-height:1.2;font-weight:600;" +
     "-webkit-tap-highlight-color:transparent;transition:color .15s ease,background .15s ease}" +

@@ -23,7 +23,7 @@
     card.appendChild(p);
     var a = el("a", "btn", "افتح النماذج");
     a.href = "writing.html";
-    a.style.cssText = "justify-self:start;display:inline-block;background:var(--cyan,#0e7c86);color:#fff;border-radius:10px;padding:9px 18px;font-weight:700;text-decoration:none";
+    a.style.cssText = "justify-self:start;display:inline-block;background:var(--cyan,var(--brand-600));color:#fff;border-radius:10px;padding:9px 18px;font-weight:700;text-decoration:none";
     card.appendChild(a);
     app.insertBefore(card, app.firstChild);
     return true;

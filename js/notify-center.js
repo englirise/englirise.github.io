@@ -46,7 +46,7 @@
 
   function buildBell() {
     if (bell || document.getElementById("nc-bell")) return;
-    bell = el("button", null, "position:relative;display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;border:1px solid var(--edge,#2a3a48);background:var(--panel,#0f1b25);color:var(--ink,#e8f4ff);cursor:pointer;font-size:17px;line-height:1;padding:0");
+    bell = el("button", null, "position:relative;display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;border:1px solid var(--edge,var(--navy-700));background:var(--panel,#0f1b25);color:var(--ink,#e8f4ff);cursor:pointer;font-size:17px;line-height:1;padding:0");
     bell.type = "button";
     bell.id = "nc-bell";
     bell.setAttribute("aria-label", "التنبيهات");
@@ -66,7 +66,7 @@
 
   function buildPanel() {
     if (panel) return panel;
-    panel = el("div", null, "position:fixed;z-index:120;top:calc(env(safe-area-inset-top,0px) + 58px);inset-inline-end:10px;width:min(360px,calc(100vw - 20px));max-height:70vh;overflow:auto;background:var(--panel,#0f1b25);color:var(--ink,#e8f4ff);border:1px solid var(--edge,#2a3a48);border-radius:14px;box-shadow:0 18px 40px rgba(0,0,0,.45);padding:12px;box-sizing:border-box");
+    panel = el("div", null, "position:fixed;z-index:120;top:calc(env(safe-area-inset-top,0px) + 58px);inset-inline-end:10px;width:min(360px,calc(100vw - 20px));max-height:70vh;overflow:auto;background:var(--panel,#0f1b25);color:var(--ink,#e8f4ff);border:1px solid var(--edge,var(--navy-700));border-radius:14px;box-shadow:0 18px 40px rgba(0,0,0,.45);padding:12px;box-sizing:border-box");
     panel.id = "nc-panel";
     panel.hidden = true;
     document.body.appendChild(panel);
@@ -94,7 +94,7 @@
       return;
     }
     items.slice(0, 12).forEach(function (it) {
-      var row = el("a", null, "display:block;text-decoration:none;color:inherit;padding:10px;border-radius:10px;margin:0 0 6px;background:rgba(18,200,220,.08);border:1px solid var(--edge,#2a3a48)");
+      var row = el("a", null, "display:block;text-decoration:none;color:inherit;padding:10px;border-radius:10px;margin:0 0 6px;background:rgba(18,200,220,.08);border:1px solid var(--edge,var(--navy-700))");
       row.href = "#";
       var kind = el("span", it.kind === "exam" ? "امتحان جديد" : "درس جديد", "display:inline-block;font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:999px;background:" + (it.kind === "exam" ? "#3b2f6b" : "#123a3f") + ";color:" + (it.kind === "exam" ? "#c9b8ff" : "#7ff0ff"));
       row.appendChild(kind);
@@ -128,7 +128,7 @@
       if (!t) return;
       var card = t.closest("div,li,article") || t;
       try { card.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) { card.scrollIntoView(); }
-      card.style.outline = "2px solid #12C8DC";
+      card.style.outline = "2px solid var(--brand-500)";
       setTimeout(function () { card.style.outline = ""; }, 2600);
     }, 450);
   }

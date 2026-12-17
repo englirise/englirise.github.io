@@ -93,7 +93,7 @@
           var chip = el("button", "", x.label + (x.chosen ? " ✓" : ""));
           chip.type = "button";
           var base = "font:inherit;font-size:.8rem;padding:6px 12px;border-radius:999px;cursor:pointer;background:transparent;color:inherit;border:1px solid ";
-          chip.style.cssText = base + (x.chosen ? "var(--cyan,#2AD3C9)" : "var(--edge,#16324A)") + ";opacity:" + (x.unlocked ? "1" : ".45");
+          chip.style.cssText = base + (x.chosen ? "var(--cyan,#2AD3C9)" : "var(--edge,var(--navy-700))") + ";opacity:" + (x.unlocked ? "1" : ".45");
           if (!x.unlocked) {
             chip.title = "يفتح عند المستوى " + x.level;
             chip.addEventListener("click", function () {

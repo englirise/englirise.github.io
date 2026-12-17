@@ -56,14 +56,14 @@
 
     Object.keys(perGrade).sort().forEach(function (g) {
       var d = el("div");
-      d.style.cssText = "display:flex;justify-content:space-between;gap:10px;font-size:.9rem;padding-top:6px;border-top:1px solid var(--edge,#16324A)";
+      d.style.cssText = "display:flex;justify-content:space-between;gap:10px;font-size:.9rem;padding-top:6px;border-top:1px solid var(--edge,var(--navy-700))";
       d.appendChild(el("span", "", g));
       d.appendChild(el("b", "", perGrade[g].used + " مفعّل من " + perGrade[g].made));
       body.appendChild(d);
     });
 
     var money = el("div");
-    money.style.cssText = "display:flex;justify-content:space-between;gap:10px;font-size:.9rem;padding-top:8px;border-top:1px solid var(--edge,#16324A)";
+    money.style.cssText = "display:flex;justify-content:space-between;gap:10px;font-size:.9rem;padding-top:8px;border-top:1px solid var(--edge,var(--navy-700))";
     money.appendChild(el("span", "", "الدخل"));
     money.appendChild(el("b", "", "—"));
     body.appendChild(money);

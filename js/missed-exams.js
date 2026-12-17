@@ -48,7 +48,7 @@
     if (card || document.getElementById("me-card")) return;
     var panel = document.getElementById("admin-panel");
     if (!panel) return;
-    card = el("section", null, "margin:18px 0 0;padding:14px;border:1px solid var(--edge,#2a3a48);border-radius:14px;background:var(--panel,#0f1b25)");
+    card = el("section", null, "margin:18px 0 0;padding:14px;border:1px solid var(--edge,var(--navy-700));border-radius:14px;background:var(--panel,#0f1b25)");
     card.id = "me-card";
     var head = el("div", null, "display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between");
     var t = el("div", null, "");
@@ -56,12 +56,12 @@
     t.appendChild(el("p", "الامتحانات اللي قفلت والطالب ماسلّمش فيها. قراءة بس، ومش بيتبعت لحد.", "margin:4px 0 0;font-size:.85rem;color:var(--muted,#8fb2c4)"));
     head.appendChild(t);
     var bar = el("div", null, "display:flex;gap:8px;flex-wrap:wrap");
-    sel = el("select", null, "padding:9px 10px;border-radius:8px;border:1px solid var(--edge,#2a3a48);background:var(--bg,#08131b);color:var(--ink,#e8f4ff);font:inherit;font-size:.85rem");
+    sel = el("select", null, "padding:9px 10px;border-radius:8px;border:1px solid var(--edge,var(--navy-700));background:var(--bg,#08131b);color:var(--ink,#e8f4ff);font:inherit;font-size:.85rem");
     sel.appendChild(new Option("كل الصفوف", ""));
     Object.keys(GRADES).forEach(function (g) { sel.appendChild(new Option(GRADES[g], g)); });
     var q = new URLSearchParams(location.search).get("grade");
     if (q && GRADES[q]) sel.value = q;
-    btn = el("button", "🔄 اعرض تاني", "font:700 .9rem/1.2 system-ui,Tahoma,sans-serif;padding:10px 16px;border-radius:10px;border:1px solid #12C8DC;background:#0B2230;color:#12C8DC;cursor:pointer");
+    btn = el("button", "🔄 اعرض تاني", "font:700 .9rem/1.2 system-ui,Tahoma,sans-serif;padding:10px 16px;border-radius:10px;border:1px solid var(--brand-500);background:#0B2230;color:var(--brand-500);cursor:pointer");
     btn.type = "button";
     bar.append(sel, btn);
     head.appendChild(bar);
@@ -93,7 +93,7 @@
     shown.forEach(function (r) { (byExam[r.exam] = byExam[r.exam] || []).push(r); });
     status.textContent = shown.length + " حالة في " + Object.keys(byExam).length + " امتحان.";
     Object.keys(byExam).forEach(function (examTitle) {
-      var box = el("div", null, "margin:10px 0 0;padding:10px;border:1px solid var(--edge,#2a3a48);border-radius:10px");
+      var box = el("div", null, "margin:10px 0 0;padding:10px;border:1px solid var(--edge,var(--navy-700));border-radius:10px");
       box.appendChild(el("b", examTitle, "font-size:.95rem"));
       var list = el("div", null, "margin-top:6px;display:grid;gap:6px");
       byExam[examTitle].forEach(function (r) {

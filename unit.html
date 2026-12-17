@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>وحدات الكورس | Englirise</title>
 <meta name="description" content="صفحة عامة لكل وحدة في كورسات Englirise: اسم الوحدة، بتتعلم إيه، وأمثلة أسئلة قبل ما تسجل.">
-<meta name="theme-color" content="#0e7c86">
+<meta name="theme-color" content="var(--brand-600)">
 <link rel="preconnect" href="https://muylazfwejossqxfxgis.supabase.co" crossorigin>
 <link rel="stylesheet" href="css/site.css" onerror="this.remove()">
 <style>
   :root{
     --bg:#f4f8fb; --panel:#ffffff; --edge:#dbe6ef; --ink:#12212e; --muted:#5b7183;
-    --cyan:#0e7c86; --cyan-soft:#e3f4f5;
+    --cyan:var(--brand-600); --cyan-soft:#e3f4f5;
   }
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);
@@ -234,7 +234,7 @@
     adm.rpc("am_i_admin").then(function (r) {
       if (!(r && !r.error && r.data === true)) return;
       var box = el("div", "card");
-      box.style.cssText = "margin-top:14px;border:1px dashed var(--cyan,#0e7c86);background:#fff";
+      box.style.cssText = "margin-top:14px;border:1px dashed var(--cyan,var(--brand-600));background:#fff";
       box.appendChild(el("b", null, "تعديل الصفحة (الإدارة)"));
       var t = document.createElement("input");
       t.value = d.title || "";

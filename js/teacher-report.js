@@ -57,7 +57,7 @@
        is hidden markup on course.html, so a card mounted there never showed. */
     var host = document.getElementById("app");
     if (!host || !host.firstChild) return;
-    card = el("section", null, "margin:18px 0 0;padding:14px;border:1px solid var(--edge,#2a3a48);border-radius:14px;background:var(--panel,#0f1b25)");
+    card = el("section", null, "margin:18px 0 0;padding:14px;border:1px solid var(--edge,var(--navy-700));border-radius:14px;background:var(--panel,#0f1b25)");
     card.id = "tr-card";
     card.setAttribute("data-ag-group", "students");
     var head = el("div", null, "display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between");
@@ -65,18 +65,18 @@
     t.appendChild(el("b", "تقرير المتابعة", "font-size:1.05rem"));
     t.appendChild(el("p", "مين مش بيدخل، ومين متعثر في أنهي درس. «آخر نشاط» = إكمال درس أو تسليم امتحان أو وقت مذاكرة بيتسجل لوحده وانت فاتح الدرس.", "margin:4px 0 0;font-size:.85rem;color:var(--muted,#8fb2c4)"));
     head.appendChild(t);
-    btn = el("button", "اعرض التقرير", "font:700 .9rem/1.2 system-ui,Tahoma,sans-serif;padding:10px 16px;border-radius:10px;border:1px solid #12C8DC;background:#0B2230;color:#12C8DC;cursor:pointer");
+    btn = el("button", "اعرض التقرير", "font:700 .9rem/1.2 system-ui,Tahoma,sans-serif;padding:10px 16px;border-radius:10px;border:1px solid var(--brand-500);background:#0B2230;color:var(--brand-500);cursor:pointer");
     btn.type = "button";
     head.appendChild(btn);
     card.appendChild(head);
 
     var bar = el("div", null, "display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0");
-    gradeSel = el("select", null, "padding:8px 10px;border-radius:8px;border:1px solid var(--edge,#2a3a48);background:var(--bg,#08131b);color:var(--ink,#e8f4ff);font:inherit;font-size:.85rem");
+    gradeSel = el("select", null, "padding:8px 10px;border-radius:8px;border:1px solid var(--edge,var(--navy-700));background:var(--bg,#08131b);color:var(--ink,#e8f4ff);font:inherit;font-size:.85rem");
     gradeSel.appendChild(new Option("كل الصفوف", ""));
     Object.keys(GRADES).forEach(function (g) { gradeSel.appendChild(new Option(GRADES[g], g)); });
     var q = new URLSearchParams(location.search).get("grade");
     if (q && GRADES[q]) gradeSel.value = q;
-    idleSel = el("select", null, "padding:8px 10px;border-radius:8px;border:1px solid var(--edge,#2a3a48);background:var(--bg,#08131b);color:var(--ink,#e8f4ff);font:inherit;font-size:.85rem");
+    idleSel = el("select", null, "padding:8px 10px;border-radius:8px;border:1px solid var(--edge,var(--navy-700));background:var(--bg,#08131b);color:var(--ink,#e8f4ff);font:inherit;font-size:.85rem");
     [["3", "متغيّب 3 أيام أو أكتر"], ["7", "متغيّب 7 أيام أو أكتر"], ["14", "متغيّب 14 يوم أو أكتر"], ["30", "متغيّب 30 يوم أو أكتر"]].forEach(function (o) { idleSel.appendChild(new Option(o[1], o[0])); });
     idleSel.value = "7";
     bar.append(gradeSel, idleSel);
@@ -99,7 +99,7 @@
     var wrap = el("div", null, "overflow:auto;margin:0 0 16px");
     var tb = el("table", null, "width:100%;border-collapse:collapse;font-size:.85rem");
     var tr = el("tr", null, "");
-    headers.forEach(function (h) { var th = el("th", h, "text-align:start;padding:8px 6px;border-bottom:1px solid var(--edge,#2a3a48);white-space:nowrap;color:var(--muted,#8fb2c4);font-weight:700"); tr.appendChild(th); });
+    headers.forEach(function (h) { var th = el("th", h, "text-align:start;padding:8px 6px;border-bottom:1px solid var(--edge,var(--navy-700));white-space:nowrap;color:var(--muted,#8fb2c4);font-weight:700"); tr.appendChild(th); });
     var thead = el("thead"); thead.appendChild(tr); tb.appendChild(thead);
     var tbody = el("tbody");
     rows.forEach(function (cells) {

@@ -6,7 +6,7 @@
 }
 @media (prefers-color-scheme: dark){
   :root{ --adm-bg:#08131c; --adm-panel:#0f1e29; --adm-ink:#e8f1f8; --adm-muted:#8aa0b2;
-         --adm-edge:#1d3242; --adm-cyan:#12c8dc; --adm-cyan-ink:#04141a; --adm-warn:#f0b0a8; --adm-ok:#7fe3c4; }
+         --adm-edge:#1d3242; --adm-cyan:var(--brand-500); --adm-cyan-ink:#04141a; --adm-warn:#f0b0a8; --adm-ok:#7fe3c4; }
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
@@ -247,6 +247,14 @@ input.adm-sr{position:absolute; width:1px; height:1px; opacity:0; pointer-events
 .adm-tile b{font:800 1.6rem/1.2 Montserrat,system-ui,sans-serif; color:var(--adm-cyan)}
 .adm-tile span{font-size:.8rem; color:var(--adm-muted)}
 .adm-tile.c-green b{color:var(--adm-ok)}
-.adm-tile.c-amber b{color:#b9781a}
+.adm-tile.c-amber b{color:var(--brand-600)}
 .adm-tile.c-pink b{color:#c02f5c}
 .adm-tile.c-teal b{color:#0e7f86}
+
+/* تفاصيل الإجابات */
+.adm-answer-head{display:flex; align-items:flex-start; justify-content:space-between; gap:8px; margin-bottom:4px}
+.adm-answer-head b{font-size:.85rem; line-height:1.6; overflow-wrap:anywhere}
+.adm-answer-line{margin:2px 0; font-size:.8rem; color:var(--adm-muted); overflow-wrap:anywhere}
+.adm-answer-line.ok{color:var(--adm-ok)}
+.adm-answer-row.ok{border-inline-start:3px solid var(--adm-ok); padding-inline-start:8px}
+.adm-answer-row.bad{border-inline-start:3px solid #c02f5c; padding-inline-start:8px}

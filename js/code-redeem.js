@@ -24,7 +24,7 @@
     "#rc-code h3{margin:0;font-size:1rem}" +
     "#rc-code p{margin:0;font-size:.84rem;color:var(--muted,#8aa0b2);line-height:1.7}" +
     "#rc-code .rc-row{display:flex;gap:8px;flex-wrap:wrap}" +
-    "#rc-code input{flex:1 1 200px;min-width:0;padding:11px 12px;border-radius:12px;border:1px solid var(--edge,#2a3a48);background:var(--bg,#0a1620);color:var(--ink,#e8f1f8);font:inherit;font-size:.95rem;letter-spacing:1px;text-transform:uppercase}" +
+    "#rc-code input{flex:1 1 200px;min-width:0;padding:11px 12px;border-radius:12px;border:1px solid var(--edge,var(--navy-700));background:var(--bg,#0a1620);color:var(--ink,#e8f1f8);font:inherit;font-size:.95rem;letter-spacing:1px;text-transform:uppercase}" +
     "#rc-code button{padding:11px 16px;border-radius:12px;border:1px solid var(--accent,#1f8f7a);background:var(--accent,#1f8f7a);color:#fff;font:700 .9rem/1.2 system-ui,'Segoe UI',Tahoma,sans-serif;cursor:pointer}" +
     "#rc-code button:disabled{opacity:.6;cursor:default}" +
     "#rc-code .rc-msg{font-size:.86rem;min-height:1.2em;margin:0}" +

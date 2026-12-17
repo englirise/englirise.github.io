@@ -32,13 +32,13 @@
     "#ac-console .ac-head b{font-size:1.05rem}" +
     "#ac-console .ac-head span{font-size:.8rem;color:var(--muted,#8aa0b2)}" +
     "#ac-console .ac-tabs{display:flex;gap:6px;padding:10px 12px;overflow-x:auto;border-bottom:1px solid var(--edge,#22323f);-webkit-overflow-scrolling:touch}" +
-    "#ac-console .ac-tab{flex:0 0 auto;padding:9px 14px;border-radius:999px;border:1px solid var(--edge,#2a3a48);background:transparent;color:var(--ink,#e8f1f8);font:600 .86rem/1.1 system-ui,'Segoe UI',Tahoma,sans-serif;cursor:pointer}" +
-    "#ac-console .ac-tab.on{background:var(--cyan,#12c8dc);border-color:var(--cyan,#12c8dc);color:#04141a}" +
+    "#ac-console .ac-tab{flex:0 0 auto;padding:9px 14px;border-radius:999px;border:1px solid var(--edge,var(--navy-700));background:transparent;color:var(--ink,#e8f1f8);font:600 .86rem/1.1 system-ui,'Segoe UI',Tahoma,sans-serif;cursor:pointer}" +
+    "#ac-console .ac-tab.on{background:var(--cyan,var(--brand-500));border-color:var(--cyan,var(--brand-500));color:#04141a}" +
     "#ac-console .ac-body{padding:14px 16px 18px;display:grid;gap:12px}" +
     "#ac-console .ac-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}" +
-    "#ac-console input,#ac-console select,#ac-console textarea{padding:10px 12px;border-radius:11px;border:1px solid var(--edge,#2a3a48);background:var(--bg,#0a1620);color:var(--ink,#e8f1f8);font:inherit;font-size:.9rem;min-width:0}" +
+    "#ac-console input,#ac-console select,#ac-console textarea{padding:10px 12px;border-radius:11px;border:1px solid var(--edge,var(--navy-700));background:var(--bg,#0a1620);color:var(--ink,#e8f1f8);font:inherit;font-size:.9rem;min-width:0}" +
     "#ac-console textarea{width:100%;box-sizing:border-box;min-height:84px;resize:vertical}" +
-    "#ac-console .ac-btn{padding:10px 14px;border-radius:11px;border:1px solid var(--edge,#2a3a48);background:transparent;color:var(--ink,#e8f1f8);font:700 .86rem/1.1 system-ui,'Segoe UI',Tahoma,sans-serif;cursor:pointer;white-space:nowrap}" +
+    "#ac-console .ac-btn{padding:10px 14px;border-radius:11px;border:1px solid var(--edge,var(--navy-700));background:transparent;color:var(--ink,#e8f1f8);font:700 .86rem/1.1 system-ui,'Segoe UI',Tahoma,sans-serif;cursor:pointer;white-space:nowrap}" +
     "#ac-console .ac-btn.go{background:var(--accent,#1f8f7a);border-color:var(--accent,#1f8f7a);color:#fff}" +
     "#ac-console .ac-btn.warn{color:#f0b0a8;border-color:#5b3038}" +
     "#ac-console .ac-btn.danger{color:#f08c8c;border-color:#6b2f2f;background:rgba(240,140,140,.06)}" +
@@ -46,7 +46,7 @@
     "#ac-console .ac-list{display:grid;gap:8px}" +
     "#ac-console .ac-item{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--edge,#22323f);border-radius:12px;background:var(--bg,#0a1620)}" +
     "#ac-console .ac-item .ac-t{flex:1 1 200px;font-size:.92rem}" +
-    "#ac-console .ac-chip{font-size:.72rem;padding:3px 8px;border-radius:999px;border:1px solid var(--edge,#2a3a48);color:var(--muted,#8aa0b2)}" +
+    "#ac-console .ac-chip{font-size:.72rem;padding:3px 8px;border-radius:999px;border:1px solid var(--edge,var(--navy-700));color:var(--muted,#8aa0b2)}" +
     "#ac-console .ac-chip.ok{color:#7fe3c4;border-color:#1f6b58}" +
     "#ac-console .ac-chip.off{color:#f0b0a8;border-color:#5b3038}" +
     "#ac-console .ac-note{font-size:.82rem;color:var(--muted,#8aa0b2);margin:0}" +
@@ -155,7 +155,7 @@
     box.style.cssText = "display:grid;gap:8px;padding:10px 12px;border:1px solid var(--edge,#22323f);border-radius:12px;background:var(--bg,#0a1620);margin:-4px 0 8px";
     var hint = note("ده الشرح المكتوب اللي الطالب بيقراه في خطوة «ملزمة». سيب سطر فاضي بين كل فقرة والتانية.");
     var ta = el("textarea");
-    ta.style.cssText = "width:100%;box-sizing:border-box;min-height:180px;padding:10px 12px;border-radius:10px;border:1px solid var(--edge,#2a3a48);background:var(--panel,#0f1b25);color:var(--ink,#e8f1f8);font:inherit;font-size:.92rem;line-height:1.9;resize:vertical";
+    ta.style.cssText = "width:100%;box-sizing:border-box;min-height:180px;padding:10px 12px;border-radius:10px;border:1px solid var(--edge,var(--navy-700));background:var(--panel,#0f1b25);color:var(--ink,#e8f1f8);font:inherit;font-size:.92rem;line-height:1.9;resize:vertical";
     ta.value = "بنجيب الشرح…";
     ta.disabled = true;
     var save = btn("حفظ الشرح", "go", function () {
@@ -398,7 +398,7 @@
         box.appendChild(el("div", "ac-t", g[1]));
 
         var prev = el("div");
-        prev.style.cssText = "position:relative;margin:10px 0;aspect-ratio:16/9;max-width:420px;width:100%;border-radius:12px;overflow:hidden;background:#0a1620;border:1px dashed var(--edge,#2a3a48);display:flex;align-items:center;justify-content:center";
+        prev.style.cssText = "position:relative;margin:10px 0;aspect-ratio:16/9;max-width:420px;width:100%;border-radius:12px;overflow:hidden;background:#0a1620;border:1px dashed var(--edge,var(--navy-700));display:flex;align-items:center;justify-content:center";
         var img = el("img");
         img.style.cssText = "width:100%;height:100%;object-fit:cover;display:none";
         var empty = el("span", null, "مفيش صورة — البطاقة بشكلها الحالي");
@@ -410,7 +410,7 @@
 
         var row = el("div", "ac-row");
         var file = input({ type: "file", accept: "image/*" });
-        file.style.cssText = "flex:1 1 220px;min-width:0;padding:8px;border-radius:10px;border:1px solid var(--edge,#2a3a48);background:var(--bg,#0a1620);color:var(--ink,#e8f1f8);font:inherit;font-size:.85rem";
+        file.style.cssText = "flex:1 1 220px;min-width:0;padding:8px;border-radius:10px;border:1px solid var(--edge,var(--navy-700));background:var(--bg,#0a1620);color:var(--ink,#e8f1f8);font:inherit;font-size:.85rem";
         row.appendChild(file);
         row.appendChild(btn("حفظ الصورة", "go", function () {
           var f = file.files && file.files[0];
