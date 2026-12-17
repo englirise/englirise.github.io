@@ -1724,6 +1724,7 @@ body.cc-lesson h1,body.cc-lesson main h1{text-wrap:balance;line-height:1.35;font
 /* لينكات الموقع: لون البراند بدون خط، والخط يرجع بس للينكات جوه نص */
 a{color:var(--brand-500)}
 a:hover{color:var(--brand-300)}
-p a,p a:hover,li a,li a:hover,.lead a,.hero-note a,.sub a,.adm-sub a,.exam-muted a{text-decoration:underline}
+a{text-decoration:none}
+a:hover{text-decoration:underline}
 a.btn,a.btn:hover,.btn{text-decoration:none}
 nav a,.bar a,.menu a,.bottom-nav a{color:inherit}
