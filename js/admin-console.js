@@ -8,7 +8,8 @@
    فمفيش أي دور جديد ولا خطوة إعداد. الطالب بيستخدم redeem_payment_code بس. */
 (function () {
   "use strict";
-  if (!/course\.html$/.test(location.pathname)) return;
+  /* بيشتغل في صفحة الكورس وفي صفحة لوحة التحكم المستقلة (admin.html) */
+  if (!/(course|admin)\.html$/.test(location.pathname)) return;
   if (window.__acConsoleLoaded) return;
   window.__acConsoleLoaded = 1;
 
@@ -17,6 +18,7 @@
   var TABS = [
     ["lessons", "الدروس"],
     ["covers", "صور الكورسات"],
+    ["voice", "التسميع الصوتي"],
     ["words", "كلمات الوحدة"],
     ["unlock", "فتح وقفل"],
     ["students", "الطلبة"],
@@ -307,6 +309,51 @@
   }
 
   /* ---------- tab: كلمات الوحدة ---------- */
+  /* ---------- التسميع الصوتي ---------- */
+  /* تسجيلات الطلبة في التسميع. الملفات في bucket خاص، فبنطلب رابط مؤقت (ساعة)
+     لكل تسجيل وقت السماع — مفيش روابط دائمة. */
+  function renderVoice(host) {
+    var status = msgHost();
+    var list = el("div", "ac-list");
+    host.appendChild(note("تسجيلات الطلبة في التسميع، الأحدث الأول. دوس «اسمع» عشان تسمع التسجيل."));
+    host.appendChild(status);
+    host.appendChild(list);
+    var audio = el("audio");
+    audio.controls = true;
+    audio.style.cssText = "width:100%;margin:8px 0 14px;display:none";
+    host.insertBefore(audio, list);
+
+    Promise.all([
+      client.from("recitation_recordings").select("id,user_id,lesson_id,storage_path,created_at").order("created_at", { ascending: false }).limit(100),
+      loadProfiles(),
+      loadLessons()
+    ]).then(function (rs) {
+      var bad = rs.filter(function (r) { return r && r.error; })[0];
+      if (bad) return say(status, errText(bad), 1);
+      var rows = (rs[0] && rs[0].data) || [];
+      if (!rows.length) { list.appendChild(note("مفيش تسجيلات لسه.")); return; }
+      var names = {}, lessons = {};
+      (cache.profiles || []).forEach(function (p) { names[p.id] = p.full_name || "طالب"; });
+      (cache.lessons || []).forEach(function (l) { lessons[l.id] = l.title || ""; });
+      rows.forEach(function (r) {
+        var row = el("div", "ac-item");
+        var t = el("div", "ac-t", (names[r.user_id] || "طالب") + " — " + (lessons[r.lesson_id] || "درس") + " · " + shortDate(r.created_at));
+        row.appendChild(t);
+        row.appendChild(btn("اسمع", "go", function () {
+          say(status, "بنجهّز التسجيل…");
+          client.storage.from("voice-recordings").createSignedUrl(r.storage_path, 3600).then(function (u) {
+            if (u.error) return say(status, "مقدرتش أجيب التسجيل: " + errText(u), 1);
+            audio.src = u.data.signedUrl;
+            audio.style.display = "block";
+            audio.play().catch(function () {});
+            say(status, "شغّال — استخدم زرار التشغيل تحت لو مفيش صوت.", 0);
+          });
+        }));
+        list.appendChild(row);
+      });
+    }).catch(function (e) { say(status, e.message || String(e), 1); });
+  }
+
   /* ---------- صور الكورسات ---------- */
   /* الصورة بتتقص على السيرفر-سايد في المتصفح قبل الرفع: أي صورة طويلة أو عريضة
      بتتحول لمقاس 16:9 ثابت، فالبطاقة عمرها ما تتكسر. */
@@ -978,6 +1025,7 @@
   var RENDER = {
     lessons: renderLessons,
     covers: renderCovers,
+    voice: renderVoice,
     words: renderWords,
     unlock: renderUnlock,
     students: renderStudents,

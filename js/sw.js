@@ -22,7 +22,27 @@ self.addEventListener("activate", function (e) {
   );
 });
 
+self.addEventListener("push", function (event) {
+  var data = {};
+  try { data = event.data ? event.data.json() : {}; } catch (e) { data = { body: (event.data && event.data.text && event.data.text()) || "" }; }
+  var title = data.title || "Englirise";
+  var body = data.body || "فيه جديد على المنصة";
+  event.waitUntil(self.registration.showNotification(title, {
+    body: body,
+    icon: "icon-192.png",
+    badge: "icon-192.png",
+    dir: "rtl",
+    lang: "ar",
+    tag: data.tag || "englirise",
+    data: { url: data.url || "index.html" }
+  }));
+});
+
 self.addEventListener("notificationclick", function (event) {
+  try {
+    var u = event.notification && event.notification.data && event.notification.data.url;
+    if (u) { event.notification.close(); event.waitUntil(clients.openWindow(u)); return; }
+  } catch (e) {}
   event.notification.close();
   var target = event.notification.data && event.notification.data.url
     ? new URL(event.notification.data.url, self.registration.scope).href

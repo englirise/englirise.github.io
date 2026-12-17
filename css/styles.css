@@ -1577,3 +1577,62 @@ body.cc-lesson h1,body.cc-lesson main h1{text-wrap:balance;line-height:1.35;font
   section, article, .card, .gcard, .course, .grade-card { background: #fff !important; border: 1px solid #c9d3da !important; }
   img { max-width: 100% !important; }
 }
+
+/* ---- لوحة التحكم على الموبايل ----
+   كانت بتاخد نص الشاشة وحواليها بورد متقطع والتابات والأزرار متزحمة،
+   وشريط التنقل السفلي بيدخل عليها. هنا بنخليها بعرض الشاشة كامل ومرتبة. */
+@media (max-width: 640px) {
+  #admin-panel.admin-panel {
+    width: 100vw;
+    max-width: 100vw;
+    margin-inline: calc(50% - 50vw);
+    border: 0;
+    border-radius: 0;
+    padding: 10px 10px calc(96px + env(safe-area-inset-bottom, 0px));
+    background: transparent;
+  }
+  #admin-panel > h4 { padding-inline: 6px; }
+  #admin-panel #ac-console {
+    margin: 0;
+    border-radius: 14px;
+    border-inline: 0;
+  }
+  #admin-panel #ac-console .ac-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    overflow: visible;
+    overflow-x: hidden;
+    gap: 6px;
+    padding: 10px;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  #admin-panel #ac-console .ac-tab {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    padding: 8px 10px;
+    font-size: .8rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #admin-panel #ac-console .ac-body,
+  #admin-panel #ac-console .ac-row,
+  #admin-panel #ac-console .ac-item {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    flex-wrap: wrap;
+  }
+  #admin-panel #ac-console .ac-row > * { max-width: 100%; min-width: 0; }
+  #admin-panel #ac-console .ac-item { padding: 12px 10px; }
+  #admin-panel #ac-console .ac-item .ac-t { width: 100%; }
+  #admin-panel #ac-console .ac-item .ac-btn {
+    flex: 1 1 calc(50% - 6px);
+    min-height: 40px;
+    padding: 8px 10px;
+  }
+  #admin-panel #ac-console .ac-body { padding: 10px; }
+}
