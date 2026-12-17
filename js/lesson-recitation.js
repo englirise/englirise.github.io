@@ -225,6 +225,30 @@
             recPlay.style.display = "";
             recBtn.textContent = "🎙 سجّل تاني";
             note.textContent = "سجّلت. اسمع نفسك وقارن بالنطق الصح.";
+            /* بنرفع التسجيل للسيرفر عشان المدرس يسمعه من لوحته (bucket خاص:
+               كل طالب في فولدره، والأدمن بس اللي بيقرا الكل). */
+            try {
+              var sb = c || window.__sb;
+              if (sb && sb.storage && blob.size) {
+                note.textContent = "بنرفع تسجيلك…";
+                sb.auth.getUser().then(function (u) {
+                  var uid = u && u.data && u.data.user && u.data.user.id;
+                  if (!uid) { note.textContent = "سجّلت. اسمع نفسك وقارن بالنطق الصح."; return; }
+                  var path = uid + "/" + (lessonId || "lesson") + "/" + Date.now() + ".webm";
+                  sb.storage.from("voice-recordings").upload(path, blob, { contentType: "audio/webm", upsert: false }).then(function (up) {
+                    if (up && up.error) { note.textContent = "سجّلت محليًا، بس الرفع مقدرش يكمل."; return; }
+                    sb.from("recitation_recordings").insert({
+                      user_id: uid, lesson_id: lessonId || null, word: null,
+                      storage_path: path, seconds: null
+                    }).then(function () {
+                      note.textContent = "اترفع ✓ المدرس يقدر يسمعك. اسمع نفسك كمان.";
+                    }, function () {
+                      note.textContent = "اترفع، بس السجل مقدرش يتكتب.";
+                    });
+                  }, function () { note.textContent = "سجّلت محليًا، بس الرفع مقدرش يكمل."; });
+                }, function () { note.textContent = "سجّلت. اسمع نفسك وقارن بالنطق الصح."; });
+              }
+            } catch (e) {}
           };
           rec.start();
           recBtn.textContent = "⏹ وقّف التسجيل";
