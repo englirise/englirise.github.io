@@ -1615,25 +1615,38 @@
 
   /* ---------- بيانات مشتركة لتقارير الطلبة ---------- */
   var reportCache = null;
+  var reportSelfId = "";
   function loadReportData() {
     if (reportCache) return Promise.resolve(reportCache);
-    return Promise.all([
+    var ready = reportSelfId ? Promise.resolve() : window.__sb.auth.getSession().then(function (r) {
+      var u = r && r.data && r.data.session && r.data.session.user;
+      if (u && u.id) reportSelfId = u.id;
+    }).catch(function () {});
+    return ready.then(function () { return Promise.all([
       window.__sb.from("profiles").select("id,full_name,grade").limit(2000),
       window.__sb.from("lessons").select("id,title").limit(2000),
       window.__sb.from("lesson_progress").select("user_id,lesson_id,completed_at").limit(5000),
       window.__sb.from("exam_results").select("user_id,exam_id,score,total,created_at").limit(5000),
       window.__sb.from("exams").select("id,title,grade,published").limit(500),
       window.__sb.from("weekly_lesson_plan").select("grade,lesson_id,week_start").limit(2000),
-      window.__sb.from("parent_contacts").select("student_id,parent_phone").limit(2000)
+      window.__sb.from("parent_contacts").select("student_id,parent_phone").limit(2000),
+      window.__sb.from("admins").select("user_id").limit(200)
     ]).then(function (res) {
       var err = res.filter(function (r) { return r.error; })[0];
       if (err) throw new Error(err.error.message);
+      var adminIds = {};
+      ((res[7] && res[7].data) || []).forEach(function (a) { adminIds[a.user_id] = true; });
+      adminIds[reportSelfId] = true; // المدرّس نفسه مش طالب
       reportCache = {
-        profiles: res[0].data || [], lessons: res[1].data || [], progress: res[2].data || [],
+        profiles: (res[0].data || []).filter(function (p) {
+          // الطلبة بس: اللي ليهم صف، ومش حساب مدرّس
+          return !adminIds[p.id] && ["grade10", "grade11", "grade12"].indexOf(p.grade) >= 0;
+        }), lessons: res[1].data || [], progress: res[2].data || [],
         results: res[3].data || [], exams: res[4].data || [], plan: res[5].data || [],
         phones: res[6].data || []
       };
       return reportCache;
+    });
     });
   }
   function phoneOf(data, id) {
@@ -1799,6 +1812,153 @@
     return box;
   }
 
+
+  /* ---------- تقارير كل الطلاب مرة واحدة ---------- */
+  function allReportsCard(say) {
+    var box = U.el("section", "adm-card");
+    box.appendChild(U.el("h3", null, "تقارير كل الطلاب مرة واحدة"));
+    box.appendChild(U.el("p", "adm-sub", "نفس التقرير الأسبوعي لكل طالب في الصف في صفحة واحدة. مفيش حاجة بتتبعت لوحدها — بتنسخ رسالة كل ولي أمر أو تفتح واتساب."));
+
+    var grade = select([["", "كل الصفوف"]].concat(EXAM_GRADES));
+    var week = select([]);
+    for (var i = 0; i < 8; i += 1) week.appendChild(new Option(weekKey(i) + (i === 0 ? " (الأسبوع الحالي)" : ""), weekKey(i)));
+    var out = U.el("div", "adm-list");
+    var data = null;
+
+    loadReportData().then(function (d) { data = d; render(); })
+      .catch(function (err) { out.appendChild(U.el("p", "adm-hint bad", "تعذر التحميل: " + err.message)); });
+
+    function render() {
+      out.textContent = "";
+      if (!data) return;
+      var ws = week.value;
+      var startMs = new Date(ws + "T00:00:00").getTime(), endMs = startMs + 7 * 86400000;
+      var inWeek = function (iso) { var t = Date.parse(iso); return !isNaN(t) && t >= startMs && t < endMs; };
+      var examTitle = {};
+      data.exams.forEach(function (e) { examTitle[e.id] = e.title; });
+      var students = data.profiles.filter(function (p) { return !grade.value || p.grade === grade.value; })
+        .sort(function (a, b) { return String(a.full_name || "").localeCompare(String(b.full_name || ""), "ar"); });
+      if (!students.length) { out.appendChild(U.el("p", "adm-hint", "مفيش طلبة في الصف ده.")); return; }
+      out.appendChild(U.el("p", "adm-sub", students.length + " طالب — الأسبوع " + ws));
+      students.forEach(function (prof) {
+        var done = {}, doneWeek = 0;
+        data.progress.forEach(function (p) { if (p.user_id !== prof.id) return; done[p.lesson_id] = true; if (inWeek(p.completed_at)) doneWeek += 1; });
+        var planDue = data.plan.filter(function (x) { return x.grade === prof.grade && x.week_start <= ws; });
+        var planWeek = planDue.filter(function (x) { return x.week_start === ws; });
+        var planDone = planWeek.filter(function (x) { return done[x.lesson_id]; });
+        var late = planDue.filter(function (x) { return x.week_start < ws && !done[x.lesson_id]; }).length;
+        var mine = data.results.filter(function (r) { return r.user_id === prof.id; });
+        var taken = {}, weekRes = [];
+        mine.forEach(function (r) { taken[r.exam_id] = true; if (inWeek(r.created_at)) weekRes.push(r); });
+        var notTaken = data.exams.filter(function (e) { return e.published && e.grade === prof.grade && !taken[e.id]; });
+        var L = [];
+        L.push("السلام عليكم، تقرير الأسبوع للطالب/ة: " + (prof.full_name || "الطالب"));
+        L.push("الأسبوع: " + ws);
+        L.push("");
+        if (planWeek.length) L.push("✅ دروس خطة الأسبوع: خلّص " + planDone.length + " من " + planWeek.length);
+        else L.push("✅ دروس اتعلّم عليها \"خلّصت\" هذا الأسبوع: " + doneWeek);
+        if (late) L.push("⏳ دروس متأخرة من أسابيع سابقة: " + late);
+        if (weekRes.length) weekRes.forEach(function (r) { L.push("📝 " + (examTitle[r.exam_id] || "امتحان") + ": " + r.score + "/" + r.total); });
+        else L.push("📝 لم يسلّم امتحانات هذا الأسبوع");
+        if (notTaken.length) L.push("⚠️ امتحانات لم تُسلَّم بعد: " + notTaken.map(function (e) { return e.title; }).join("، "));
+        L.push("");
+        L.push("مستر كريم فراج - Englirise");
+
+        var c = U.el("div", "adm-card");
+        var head = U.el("div", "adm-card-head");
+        head.appendChild(U.el("strong", null, prof.full_name || "طالب"));
+        var chips = U.el("div", "adm-chips");
+        chips.appendChild(U.el("span", "adm-chip", planWeek.length ? "الخطة: " + planDone.length + "/" + planWeek.length : "مفيش خطة"));
+        if (late) chips.appendChild(U.el("span", "adm-chip off", "متأخر: " + late));
+        chips.appendChild(U.el("span", "adm-chip", "امتحانات: " + weekRes.length));
+        if (notTaken.length) chips.appendChild(U.el("span", "adm-chip off", "لم يُسلَّم: " + notTaken.length));
+        head.appendChild(chips);
+        c.appendChild(head);
+        var ta = document.createElement("textarea");
+        ta.className = "adm-search"; ta.rows = 8; ta.value = L.join("\n");
+        c.appendChild(ta);
+        var acts = U.el("div", "adm-actions");
+        var copy = U.button("نسخ", "ghost", function () { copyText(ta.value, copy, say); });
+        acts.appendChild(copy);
+        var phone = phoneOf(data, prof.id);
+        acts.appendChild(U.button(phone ? "واتساب لولي الأمر" : "واتساب", "ghost", function () {
+          if (!phone) { say("مفيش رقم ولي أمر مسجل للطالب ده.", true); return; }
+          waOpen(phone, ta.value);
+        }));
+        c.appendChild(acts);
+        out.appendChild(c);
+      });
+    }
+
+    grade.addEventListener("change", render);
+    week.addEventListener("change", render);
+    box.appendChild(U.field("الصف", grade));
+    box.appendChild(U.field("الأسبوع", week));
+    box.appendChild(out);
+    return box;
+  }
+
+  /* ---------- لوحة متابعة الطلاب ---------- */
+  function dashboardCard(say) {
+    var box = U.el("section", "adm-card");
+    box.appendChild(U.el("h3", null, "لوحة متابعة الطلاب"));
+    box.appendChild(U.el("p", "adm-sub", "صورة سريعة لكل طالب: عدد الدروس اللي خلّصها، متوسط درجاته، آخر نشاط، وعدد الامتحانات اللي لسه ما سلّمهاش."));
+
+    var grade = select([["", "كل الصفوف"]].concat(EXAM_GRADES));
+    var out = U.el("div", "adm-list");
+    var data = null;
+
+    loadReportData().then(function (d) { data = d; render(); })
+      .catch(function (err) { out.appendChild(U.el("p", "adm-hint bad", "تعذر التحميل: " + err.message)); });
+
+    function render() {
+      out.textContent = "";
+      if (!data) return;
+      var now = Date.now();
+      var doneCount = {}, lastBy = {}, pctBy = {}, takenBy = {};
+      data.progress.forEach(function (x) {
+        doneCount[x.user_id] = (doneCount[x.user_id] || 0) + 1;
+        var t = Date.parse(x.completed_at);
+        if (!isNaN(t) && t > (lastBy[x.user_id] || 0)) lastBy[x.user_id] = t;
+      });
+      data.results.forEach(function (r) {
+        var t = Date.parse(r.created_at);
+        if (!isNaN(t) && t > (lastBy[r.user_id] || 0)) lastBy[r.user_id] = t;
+        (takenBy[r.user_id] = takenBy[r.user_id] || {})[r.exam_id] = true;
+        if (r.total > 0) (pctBy[r.user_id] = pctBy[r.user_id] || []).push(r.score / r.total * 100);
+      });
+      var students = data.profiles.filter(function (p) { return !grade.value || p.grade === grade.value; })
+        .sort(function (a, b) { return String(a.full_name || "").localeCompare(String(b.full_name || ""), "ar"); });
+      if (!students.length) { out.appendChild(U.el("p", "adm-hint", "مفيش طلبة في الصف ده.")); return; }
+      out.appendChild(U.el("p", "adm-sub", students.length + " طالب"));
+      students.forEach(function (p) {
+        var pcts = pctBy[p.id] || [];
+        var avg = pcts.length ? Math.round(pcts.reduce(function (a, b) { return a + b; }, 0) / pcts.length) : null;
+        var last = lastBy[p.id] || 0;
+        var idle = last ? Math.floor((now - last) / 86400000) : null;
+        var taken = takenBy[p.id] || {};
+        var missing = data.exams.filter(function (e) { return e.published && e.grade === p.grade && !taken[e.id]; }).length;
+        var c = U.el("div", "adm-card");
+        var head = U.el("div", "adm-card-head");
+        head.appendChild(U.el("strong", null, p.full_name || "طالب"));
+        var chips = U.el("div", "adm-chips");
+        chips.appendChild(U.el("span", "adm-chip", U.grade(p.grade)));
+        chips.appendChild(U.el("span", "adm-chip", "دروس خلّصها: " + (doneCount[p.id] || 0)));
+        chips.appendChild(U.el("span", "adm-chip", avg === null ? "مفيش درجات" : "متوسط: " + avg + "%"));
+        chips.appendChild(U.el("span", "adm-chip " + (idle === null || idle >= 7 ? "off" : ""), idle === null ? "ما بدأش" : (idle === 0 ? "نشط النهارده" : "آخر نشاط من " + idle + " يوم")));
+        if (missing) chips.appendChild(U.el("span", "adm-chip off", "لم يُسلَّم: " + missing));
+        head.appendChild(chips);
+        c.appendChild(head);
+        out.appendChild(c);
+      });
+    }
+
+    grade.addEventListener("change", render);
+    box.appendChild(U.field("الصف", grade));
+    box.appendChild(out);
+    return box;
+  }
+
   window.ADM_SCREENS.tools = function (host) {
     var c = window.__sb;
     host.innerHTML = "";
@@ -1835,6 +1995,8 @@
         wrap.appendChild(weeklyCard(say));
         wrap.appendChild(reminderCard(say));
         wrap.appendChild(followupCard(say));
+        wrap.appendChild(allReportsCard(say));
+        wrap.appendChild(dashboardCard(say));
       });
     });
 
