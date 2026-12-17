@@ -1305,6 +1305,8 @@
       pdfRow.appendChild(b);
     });
     examPlayer.appendChild(pdfRow);
+    /* نموذجين إجابة للأسئلة المقالية جنب ورق الاختيار من متعدد. */
+    try { if (window.__examEssayModel) window.__examEssayModel.mount(pdfRow, exam.id); } catch (e) {}
     await showExamReview(examPlayer, exam, result);
     examPlayer.appendChild(admBtn(t("رجوع للامتحانات", "Back to exams"), "", function () {
       examPlayer.hidden = true;
