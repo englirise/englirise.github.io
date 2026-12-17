@@ -8,12 +8,34 @@
   }
   var standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
   if (standalone) return;
-  var tip = document.getElementById("pwa-tip"), msg = document.getElementById("pwa-msg");
-  var btn = document.getElementById("pwa-install"), closeBtn = document.getElementById("pwa-close");
-  if (!tip || !msg || !btn || !closeBtn) return;
-  var KEY = "englirise_pwa_hint_closed", deferred = null;
-  function closed() { try { return localStorage.getItem(KEY) === "1"; } catch (e) { return false; } }
-  function remember() { try { localStorage.setItem(KEY, "1"); } catch (e) {} }
+  /* الشريط بيتعمل من الكود لو مش موجود في الصفحة. الصفحة الرئيسية (اللي
+     الطالب بيوصل عليها) مكانش فيها الماركب، فالكود كان بيخرج من هنا وماكانش
+     بيسجّل أي حاجة — يعني زرار التثبيت عمره ما ظهر. */
+  var tip = document.getElementById("pwa-tip");
+  if (!tip) {
+    tip = document.createElement("div");
+    tip.id = "pwa-tip";
+    tip.setAttribute("role", "region");
+    tip.setAttribute("aria-label", "تثبيت التطبيق");
+    tip.setAttribute("aria-live", "polite");
+    tip.setAttribute("dir", "rtl");
+    tip.innerHTML = '<span id="pwa-msg"></span><button type="button" id="pwa-install" hidden>تثبيت</button><button type="button" id="pwa-close" aria-label="إغلاق">\u2715</button>';
+    document.body.appendChild(tip);
+  }
+  var msg = document.getElementById("pwa-msg"), btn = document.getElementById("pwa-install"), closeBtn = document.getElementById("pwa-close");
+  if (!msg || !btn || !closeBtn) return;
+  /* القفل بيخلص بعد أسبوعين — عشان لو الطالب قفل الشريط ثم شال التطبيق
+     ونسي، يرجع يشوفه تاني بدل ما يختفي للأبد. */
+  var KEY = "englirise_pwa_hint_closed", TTL = 14 * 24 * 60 * 60 * 1000, deferred = null;
+  function closed() {
+    try {
+      var v = localStorage.getItem(KEY);
+      if (!v) return false;
+      if (v === "1") return true;
+      return (Date.now() - Number(v)) < TTL;
+    } catch (e) { return false; }
+  }
+  function remember() { try { localStorage.setItem(KEY, String(Date.now())); } catch (e) {} }
   function hideTip() { tip.classList.remove("show"); }
   closeBtn.addEventListener("click", function () { hideTip(); remember(); });
   window.addEventListener("beforeinstallprompt", function (e) {
