@@ -137,6 +137,69 @@
     }
     directCard.style.display = "";
   }
+  /* الطالب بيرد على رسالة مباشرة: بنفتح تذكرة عادية فيها ردّه + الرسالة
+     الأصلية، فالسؤال يظهر للمدرس في «أسئلة الطلبة» بنفس نظام التذاكر. */
+  function replyForm(row, msg, acts) {
+    if (row.querySelector(".eg-dm-reply")) return;
+    acts.style.display = "none";
+    var box = el("div", "eg-dm-reply");
+    box.style.cssText = "margin-top:8px;display:grid;gap:8px";
+    var ta = document.createElement("textarea");
+    ta.rows = 3;
+    ta.placeholder = "اكتب ردك لمستر كريم…";
+    ta.style.cssText = "width:100%;box-sizing:border-box;border-radius:12px;padding:10px 12px;font:inherit;" +
+      "font-size:.88rem;background:#08161F;color:#F2F7FB;border:1px solid var(--edge);resize:vertical";
+    var send = el("button", "", "ابعت الرد");
+    send.type = "button";
+    send.style.cssText = "background:linear-gradient(135deg,#12C8DC,#0A93A6);color:#04222B;border:0;" +
+      "border-radius:12px;padding:10px;font:inherit;font-size:.85rem;font-weight:800;cursor:pointer";
+    var status = el("p", "", "");
+    status.style.cssText = "margin:0;font-size:.75rem;color:var(--muted)";
+    box.appendChild(ta); box.appendChild(send); box.appendChild(status);
+    row.appendChild(box);
+    ta.focus();
+
+    send.addEventListener("click", function () {
+      var text = String(ta.value || "").trim();
+      if (!text) { status.textContent = "اكتب ردك الأول."; return; }
+      if (!session()) { status.textContent = "سجّل دخولك الأول."; return; }
+      send.disabled = true;
+      status.textContent = "بنبعت…";
+      var original = String(msg.body || "").replace(/\s+/g, " ").trim();
+      if (original.length > 300) original = original.slice(0, 300) + "…";
+      var subject = "رد على رسالة مستر كريم — " +
+        new Date(msg.created_at).toLocaleDateString("ar-EG", { day: "numeric", month: "short" });
+      api("tickets", {
+        method: "POST", body: { subject: subject.slice(0, 120) }, prefer: "return=representation"
+      }).then(function (r) {
+        if (r.error || !Array.isArray(r.data) || !r.data.length) {
+          send.disabled = false;
+          status.textContent = "مش قادر أبعت دلوقتي، جرّب تاني.";
+          return;
+        }
+        var tid = r.data[0].id;
+        var body = text + "\n\n— ردًّا على رسالتك: «" + original + "»";
+        api("ticket_messages", {
+          method: "POST", body: { ticket_id: tid, sender: "student", body: body }
+        }).then(function (m) {
+          send.disabled = false;
+          if (m.error) { status.textContent = "التذكرة اتفتحت بس الرد ما اتبعتش، جرّب تاني."; return; }
+          api("student_messages?id=eq." + encodeURIComponent(msg.id), {
+            method: "PATCH", body: { read_at: new Date().toISOString() }
+          }).then(function () { if (window.__egRefreshTicketBadges) window.__egRefreshTicketBadges(); });
+          box.textContent = "";
+          var ok = el("p", "", "وصل لمستر كريم ✓ — هتلاقي ردّه في «تذاكر الدعم» تحت.");
+          ok.style.cssText = "margin:0;font-size:.8rem;color:#5EE0F5;font-weight:700";
+          box.appendChild(ok);
+          row.style.background = "";
+          row.style.borderColor = "var(--edge)";
+          var bd = directCard.querySelector(".eg-dm-badge");
+          if (bd) bd.style.display = "none";
+        });
+      });
+    });
+  }
+
   function buildDirectCard() {
     var host = null;
     var card = ticketCard();
@@ -178,7 +241,15 @@
         b.style.cssText = "margin:0;font-size:.9rem;line-height:1.75;white-space:pre-wrap";
         var t = el("div", "", new Date(m.created_at).toLocaleString("ar-EG", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }));
         t.style.cssText = "font-size:.7rem;color:var(--muted);margin-top:4px";
-        row.appendChild(b); row.appendChild(t);
+        var acts = el("div", "");
+        acts.style.cssText = "display:flex;justify-content:flex-start;margin-top:6px";
+        var rb = el("button", "", "رد على الرسالة");
+        rb.type = "button";
+        rb.style.cssText = "background:none;border:1px solid rgba(94,224,245,.45);color:#5EE0F5;" +
+          "border-radius:999px;padding:6px 12px;font:inherit;font-size:.76rem;font-weight:700;cursor:pointer";
+        rb.addEventListener("click", function () { replyForm(row, m, acts); });
+        acts.appendChild(rb);
+        row.appendChild(b); row.appendChild(t); row.appendChild(acts);
         list.appendChild(row);
       });
       /* مش بنعلّمها مقروءة غير لما الطالب يضغط على الكارت، عشان الشارة تفضل
@@ -252,12 +323,9 @@
     messagesRefresh();
   }
 
-  /* ---------- «الرسائل» المباشرة: رقم المدرس ---------- */
-  var markingMessages = false;
-  function messagesScreenOpen() {
-    var host = document.getElementById("adm-screen");
-    return !!(host && (host.textContent || "").indexOf("الرسالة بتظهر في حساب الطالب") >= 0);
-  }
+  /* ---------- «الرسائل» المباشرة: رقم المدرس ----------
+     الرقم بيعد الرسايل اللي الطلبة لسه مقروهاش (read_at = null)، مش اللي
+     المدرس شافها — دي الحاجة اللي بتهمه فعلاً. */
   function paintMessagesNav(n) {
     var btn = document.querySelector('#adm-nav .adm-navbtn[data-screen="messages"]');
     if (!btn) return;
@@ -265,15 +333,8 @@
     else btn.removeAttribute("data-eg-unread");
   }
   function messagesRefresh() {
-    api("student_messages?select=id&admin_read_at=is.null&limit=200").then(function (r) {
-      var n = (!r.error && r.data) ? r.data.length : 0;
-      paintMessagesNav(n);
-      /* أول ما المدرس يفتح «الرسائل» بنعلّم الكل مقروء، فالرقم بيصفّر. */
-      if (!n || markingMessages || !messagesScreenOpen()) return;
-      markingMessages = true;
-      api("student_messages?admin_read_at=is.null", {
-        method: "PATCH", body: { admin_read_at: new Date().toISOString() }, prefer: "return=minimal"
-      }).then(function () { markingMessages = false; paintMessagesNav(0); });
+    api("student_messages?select=id&read_at=is.null&limit=500").then(function (r) {
+      paintMessagesNav((!r.error && r.data) ? r.data.length : 0);
     });
   }
   function paintAdminCard(n) {
