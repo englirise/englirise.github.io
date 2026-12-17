@@ -1639,3 +1639,33 @@ body.cc-lesson h1,body.cc-lesson main h1{text-wrap:balance;line-height:1.35;font
   }
   #admin-panel #ac-console .ac-body { padding: 10px; }
 }
+
+/* كارت الامتحان للطالب: عنوان + سهم تفاصيل + أرقام الطالب */
+.exam-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.exam-card-head h5{margin:0;flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.exam-toggle{flex:0 0 40px;width:40px;height:40px;border-radius:50%;border:1px solid var(--edge);background:transparent;color:var(--ink);font-size:16px;line-height:1;cursor:pointer;transition:transform .18s,background .18s,border-color .18s}
+.exam-toggle.open{transform:rotate(180deg);background:rgba(18,200,220,.12);border-color:var(--cyan)}
+.exam-details{margin-top:10px}
+.exam-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
+.exam-stat{background:var(--surface);border:1px solid var(--edge);border-radius:12px;padding:8px 10px;text-align:center}
+.exam-stat b{display:block;font:700 1rem/1.3 Montserrat,system-ui,sans-serif;color:var(--cyan)}
+.exam-stat small{color:var(--muted);font-size:.72rem}
+
+/* شرايط نتيجة الامتحان: خمس أرقام بألوان متمايزة تشتغل في الفاتح والغامق */
+.score-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0 6px}
+.score-chip{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;font-weight:700;font-size:.86rem;line-height:1.5;color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.score-chip b{font:800 1rem/1 Montserrat,system-ui,sans-serif}
+.score-chip span{opacity:.95}
+.score-chip.c-blue{background:#1f6fd0}
+.score-chip.c-green{background:#12855f}
+.score-chip.c-amber{background:#b9781a}
+.score-chip.c-teal{background:#0e7f86}
+.score-chip.c-pink{background:#c02f5c}
+:root[data-theme="dark"] .score-chip.c-blue{background:#2f86e8}
+:root[data-theme="dark"] .score-chip.c-green{background:#17a273}
+:root[data-theme="dark"] .score-chip.c-amber{background:#d59423}
+:root[data-theme="dark"] .score-chip.c-teal{background:#12a3ab}
+:root[data-theme="dark"] .score-chip.c-pink{background:#e0457a}
+.score-answers{display:block;margin:14px auto 4px;min-height:46px;padding:10px 40px;border:0;border-radius:14px;background:#1f6fd0;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+:root[data-theme="dark"] .score-answers{background:#2f86e8}
+.score-answers:hover{filter:brightness(1.06)}

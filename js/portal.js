@@ -678,17 +678,71 @@
       return;
     }
     examTitleById = {};
-    // Exams this student already submitted (one attempt only). If this read fails the button stays and the server still blocks a second try.
-    const doneRes = await client.from("exam_results").select("exam_id, score, total");
-    if (isStale()) return;
-    const doneByExam = {};
-    ((doneRes && doneRes.data) || []).forEach(function (r) { doneByExam[r.exam_id] = r; });
+    // نتايج الطالب ومحاولاته وعدد أسئلة كل امتحان. كلها قراءات للطالب نفسه؛
+    // ولو أي واحدة فشلت الشاشة بتكمل من غير الأرقام بدل ما توقف.
+    const examIds = (exams || []).map(function (e) { return e.id; });
+    const resultsByExam = {}, attemptsByExam = {}, qCountByExam = {};
+    if (examIds.length) {
+      const bundle = await Promise.all([
+        client.from("exam_results").select("exam_id, score, total, created_at, answers").in("exam_id", examIds),
+        client.from("exam_attempts").select("exam_id").in("exam_id", examIds),
+        client.rpc("exam_question_counts", { p_grade: studentGrade })
+      ]);
+      if (isStale()) return;
+      ((bundle[0] && bundle[0].data) || []).forEach(function (r) {
+        (resultsByExam[r.exam_id] = resultsByExam[r.exam_id] || []).push(r);
+      });
+      Object.keys(resultsByExam).forEach(function (k) {
+        resultsByExam[k].sort(function (a, b) { return new Date(b.created_at) - new Date(a.created_at); });
+      });
+      ((bundle[1] && bundle[1].data) || []).forEach(function (r) {
+        attemptsByExam[r.exam_id] = (attemptsByExam[r.exam_id] || 0) + 1;
+      });
+      ((bundle[2] && bundle[2].data) || []).forEach(function (r) {
+        qCountByExam[r.exam_id] = Number(r.q_count || 0);
+      });
+    }
     examOpenTimers.forEach(window.clearTimeout); examOpenTimers = [];
     (exams || []).forEach(function (exam) {
       examTitleById[exam.id] = exam.title;
       const card = mk("article", "exam-card");
-      card.appendChild(mk("h5", "", exam.title));
-      if (exam.description) card.appendChild(mk("p", "", exam.description));
+      const results = resultsByExam[exam.id] || [];
+      const attempts = attemptsByExam[exam.id] || 0;
+      const pctOf = function (r) { return r && r.total ? Math.round((r.score / r.total) * 100) : 0; };
+      const bestPct = results.length ? Math.max.apply(null, results.map(pctOf)) : null;
+      const avgPct = results.length ? Math.round(results.reduce(function (sum, r) { return sum + pctOf(r); }, 0) / results.length) : null;
+      const qCount = qCountByExam[exam.id] || 0;
+
+      const head = mk("div", "exam-card-head");
+      head.appendChild(mk("h5", "", exam.title));
+      const toggle = mk("button", "exam-toggle", "▾");
+      toggle.type = "button";
+      toggle.setAttribute("aria-expanded", "false");
+      toggle.setAttribute("aria-label", t("تفاصيل الامتحان", "Exam details"));
+      head.appendChild(toggle);
+      card.appendChild(head);
+
+      const details = mk("div", "exam-details");
+      details.hidden = true;
+      const statRow = mk("div", "exam-stats");
+      const addStat = function (label, value) {
+        const cell = mk("div", "exam-stat");
+        cell.appendChild(mk("b", "", value));
+        cell.appendChild(mk("small", "", label));
+        statRow.appendChild(cell);
+      };
+      addStat(t("أعلى نتيجة", "Best score"), bestPct === null ? "—" : bestPct + "٪");
+      addStat(t("المحاولات", "Attempts"), String(attempts));
+      addStat(t("الأسئلة", "Questions"), qCount ? String(qCount) : "—");
+      addStat(t("المدة", "Duration"), exam.duration_minutes ? exam.duration_minutes + t(" دقيقة", " min") : t("مفتوح", "Open"));
+      details.appendChild(statRow);
+      if (exam.description) details.appendChild(mk("p", "", exam.description));
+      card.appendChild(details);
+      toggle.addEventListener("click", function () {
+        details.hidden = !details.hidden;
+        toggle.setAttribute("aria-expanded", String(!details.hidden));
+        toggle.classList.toggle("open", !details.hidden);
+      });
       const locale = document.documentElement.lang === "en" ? "en-US" : "ar-EG";
       const opensMs = exam.opens_at ? new Date(exam.opens_at).getTime() : 0;
       const closesMs = exam.closes_at ? new Date(exam.closes_at).getTime() : 0;
@@ -725,7 +779,7 @@
         card.appendChild(mk("p", "exam-muted exam-availability-note", t("المدة: ", "Duration: ") + exam.duration_minutes + t(" دقيقة — بيتسلّم تلقائيًا لما الوقت يخلص", " min, auto-submitted when time runs out")));
       }
       if (Number(exam.bank_draw_count) > 0) card.appendChild(mk("p", "exam-muted", t("امتحان من بنك الأسئلة: كل طالب بياخد أسئلة مختلفة.", "Question-bank exam: each student gets a different paper.")));
-      const done = doneByExam[exam.id];
+      const done = results[0];
       if (done) {
         card.appendChild(mk("p", "exam-muted", t("سلّمت هذا الامتحان. درجتك: ", "You already submitted this exam. Score: ") + done.score + " / " + done.total));
         const reopen = mk("button", "btn exam-reopen", t("شوف نتيجتك وراجع أخطاءك", "See your result and review"));
@@ -996,6 +1050,7 @@
     if (!rows || !rows.length) return;
     const cats = { grammar: t("قواعد", "Grammar"), reading: t("قراءة", "Reading"), vocab: t("مفردات", "Vocabulary"), general: t("عام", "General") };
     const box = mk("div", "exam-review");
+    box.id = "exam-review-anchor";
     box.appendChild(mk("h5", "", t("تحليل مستواك حسب الجزء", "Your analysis by category")));
     rows.forEach(function (r) {
       if (!r.total) return;
@@ -1036,14 +1091,31 @@
     card.appendChild(ring);
     card.appendChild(mk("div", "score-emoji", chosen[0]));
     card.appendChild(mk("h4", "score-title", t(chosen[1], chosen[2])));
-    const stats = mk("div", "score-stats");
-    [[score, t("صح", "Correct")], [Math.max(total - score, 0), t("غلط", "Wrong")], [total, t("الإجمالي", "Total")]].forEach(function (x) {
-      const b = mk("div", "score-stat");
-      b.appendChild(mk("b", "", String(x[0])));
-      b.appendChild(mk("small", "", x[1]));
-      stats.appendChild(b);
+    /* خمس شرايط بالأرقام الأساسية: الكل، النسبة، المحلولة، الصحيحة، الخاطئة.
+       الخاطئة = الكل - الصحيحة (مش رقم مخزّن، فمستحيل يتناقض). */
+    const answered = result.answers && typeof result.answers === "object" ? Object.keys(result.answers).length : total;
+    const wrong = Math.max(total - score, 0);
+    const chips = mk("div", "score-chips");
+    [
+      ["c-blue", t("عدد الأسئلة", "Questions"), String(total)],
+      ["c-green", t("النتيجة", "Result"), pct + "%"],
+      ["c-amber", t("عدد الأسئلة المحلولة", "Answered"), String(answered)],
+      ["c-teal", t("عدد الأسئلة الصحيحة", "Correct"), String(score)],
+      ["c-pink", t("عدد الأسئلة الخاطئة", "Wrong"), String(wrong)]
+    ].forEach(function (x) {
+      const chip = mk("div", "score-chip " + x[0]);
+      chip.appendChild(mk("b", "", x[2]));
+      chip.appendChild(mk("span", "", x[1]));
+      chips.appendChild(chip);
     });
-    card.appendChild(stats);
+    card.appendChild(chips);
+    const answersBtn = mk("button", "score-answers", t("الإجابات", "Answers"));
+    answersBtn.type = "button";
+    answersBtn.addEventListener("click", function () {
+      const anchor = document.getElementById("exam-review-anchor");
+      if (anchor) { try { anchor.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) { anchor.scrollIntoView(); } }
+    });
+    card.appendChild(answersBtn);
     const share = mk("button", "score-share", t("شارك نتيجتك", "Share your result"));
     share.type = "button";
     share.addEventListener("click", async function () {
@@ -1102,6 +1174,7 @@
     } catch (reviewError) {}
     if (rows === null) return;
     const box = mk("div", "exam-review");
+    box.id = "exam-review-anchor";
     if (!rows.length) {
       if (Number(result.score) === Number(result.total)) box.appendChild(mk("p", "exam-muted", t("ممتاز! كل إجاباتك صحيحة.", "Great! All your answers are correct.")));
       return output.appendChild(box), undefined;

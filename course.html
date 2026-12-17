@@ -1505,6 +1505,16 @@ function wrapCourseHero(){
     ".cu-item .cu-go{flex:0 0 auto;font-size:.76rem;color:#9FC4D6;white-space:nowrap}",
     ".cu-item.locked{opacity:.65}",
     ".cu-item .cu-tag{flex:0 0 auto;font-size:.68rem;border-radius:99px;padding:1px 7px}",
+    ".cu-item .cu-kind{flex:0 0 auto;font-size:.66rem;font-weight:700;border-radius:99px;padding:2px 9px;line-height:1.5;white-space:nowrap}",
+    ".cu-kind.k-explain{background:rgba(31,111,208,.18);color:#7FB4F5}",
+    ".cu-kind.k-notes{background:rgba(244,184,77,.18);color:#F4B84D}",
+    ".cu-kind.k-exam{background:rgba(224,69,122,.18);color:#F08CAC}",
+    ".cu-kind.k-task{background:rgba(52,199,89,.16);color:#4ADE80}",
+    ".cu-item .cu-ico{flex:0 0 auto;font-size:.9rem;opacity:.9}",
+    ":root[data-theme=\"light\"] .cu-kind.k-explain{background:rgba(31,111,208,.12);color:#17539B}",
+    ":root[data-theme=\"light\"] .cu-kind.k-notes{background:rgba(180,120,20,.14);color:#8A5A00}",
+    ":root[data-theme=\"light\"] .cu-kind.k-exam{background:rgba(192,47,92,.12);color:#A32247}",
+    ":root[data-theme=\"light\"] .cu-kind.k-task{background:rgba(20,120,60,.12);color:#0F6B38}",
     ".cu-tag.new{background:rgba(244,184,77,.18);color:#F4B84D}",
     ".cu-tag.ok{background:rgba(52,199,89,.16);color:#4ADE80}",
     ".cu-tag.lock{background:rgba(255,95,95,.14);color:#FF8A8A}",
@@ -1717,12 +1727,14 @@ function wrapCourseHero(){
       a.dataset.new = String(!!o.isNew);
       if (o.locked && o.lockText) a.title = o.lockText;
       if (o.num != null) a.appendChild(el("span", "cu-n", String(o.num)));
+      if (o.kind) a.appendChild(el("span", "cu-kind " + o.kind.cls, o.kind.label));
       var t = el("span", "cu-t", o.title || "");
       if (o.sub) t.appendChild(el("small", "", o.sub));
       a.appendChild(t);
       if (o.isNew) a.appendChild(el("span", "cu-tag new", "جديد"));
       if (o.done) a.appendChild(el("span", "cu-tag ok", "✓"));
       else if (o.locked) a.appendChild(el("span", "cu-tag lock", "🔒"));
+      if (o.ico) a.appendChild(el("span", "cu-ico", o.ico));
       if (o.go) a.appendChild(el("span", "cu-go", o.go));
       if (o.onClick) a.addEventListener("click", o.onClick);
       return a;
@@ -1902,6 +1914,8 @@ function wrapCourseHero(){
             var locked = lockMap.has(x.id);
             return itemRow({
               href: "#l-" + x.id, num: i + 1, title: x.title, locked: locked,
+              kind: { cls: "k-explain", label: "شرح" },
+              ico: x.has_video === false ? "📄" : "🎬",
               lockText: locked && lockMap.get(x.id) ? lockMap.get(x.id).text : "",
               done: doneSet.has(x.id), isNew: isNew(x),
               sub: (x.has_video === false ? "شرح مكتوب" : "فيديو") + (state.files[x.id] ? " · " + state.files[x.id].length + " ملف" : ""),
@@ -1915,13 +1929,13 @@ function wrapCourseHero(){
             if (a.unit && Number(a.unit) !== u) return;
             if (a.week && Number(a.week) !== wi + 1) return;
             if (!a.unit) return;
-            hw.push(itemRow({ title: a.title, sub: a.due_at ? "التسليم: " + new Date(a.due_at).toLocaleDateString("ar-EG") : "", go: "افتح", onClick: function (ev) { ev.preventDefault(); gotoTab("assign"); } }));
+            hw.push(itemRow({ title: a.title, sub: a.due_at ? "التسليم: " + new Date(a.due_at).toLocaleDateString("ar-EG") : "", kind: { cls: "k-task", label: "واجب" }, ico: "📝", go: "افتح", onClick: function (ev) { ev.preventDefault(); gotoTab("assign"); } }));
           });
           wk.appendChild(section("u" + u + "w" + wi + "-hw", "📝", "حل الواجب", hw));
 
           // 3) الامتحانات والإجابات
           var ex = wl.filter(function (x) { return state.quizzes[x.id]; }).map(function (x) {
-            return itemRow({ href: "#l-" + x.id, title: "تدريب على «" + x.title + "»", sub: "أسئلة على الدرس بتصحيح فوري", go: "ابدأ" });
+            return itemRow({ href: "#l-" + x.id, title: "تدريب على «" + x.title + "»", sub: "أسئلة على الدرس بتصحيح فوري", kind: { cls: "k-exam", label: "امتحان" }, ico: "📊", go: "ابدأ" });
           });
           wk.appendChild(section("u" + u + "w" + wi + "-ex", "📊", "الامتحانات والإجابات", ex));
 
@@ -1929,7 +1943,7 @@ function wrapCourseHero(){
           var fl = [];
           wl.forEach(function (x) {
             (state.files[x.id] || []).forEach(function (f) {
-              fl.push(itemRow({ title: f.title || "ملف", sub: "من «" + x.title + "»", go: "فتح الملف", onClick: function (ev) { openFile(ev, f); } }));
+              fl.push(itemRow({ title: f.title || "ملف", sub: "من «" + x.title + "»", kind: { cls: "k-notes", label: "ملخص" }, ico: "📄", go: "فتح الملف", onClick: function (ev) { openFile(ev, f); } }));
             });
           });
           wk.appendChild(section("u" + u + "w" + wi + "-fl", "📄", "الملفات والمذكرات", fl));
