@@ -265,6 +265,127 @@
     return box;
   }
 
+
+  /* ---------- مركز الامتحانات: إنشاء + قائمة ---------- */
+  var EXAM_GRADES = [["grade10", "أولى ثانوي"], ["grade11", "تانية ثانوي"], ["grade12", "تالتة ثانوي"]];
+  var MONTHS = [["", "تلقائي (من الدرس أو الوحدة)"], ["1", "الشهر الأول (وحدتين 1 و2)"], ["2", "الشهر الثاني (وحدتين 3 و4)"], ["3", "الشهر الثالث (وحدتين 5 و6)"]];
+
+  function examsCard(say) {
+    var box = U.el("section", "adm-card");
+    box.appendChild(U.el("h3", null, "مركز الامتحانات"));
+    box.appendChild(U.el("p", "adm-sub", "الامتحان بيتعمل مسودة الأول. أضف الأسئلة ومفتاح الإجابة بعد كده، وبعدها انشره للطلاب."));
+
+    var grade = select([["", "اختر الصف"]].concat(EXAM_GRADES));
+    var title = U.input({ placeholder: "مثال: اختبار الوحدة الأولى" });
+    var desc = document.createElement("textarea");
+    desc.className = "adm-search";
+    desc.rows = 3;
+    desc.maxLength = 600;
+    desc.placeholder = "موضوعات الامتحان أو تعليمات للطلاب (اختياري)";
+    var opens = U.input({ type: "datetime-local" });
+    var closes = U.input({ type: "datetime-local" });
+    var duration = U.input({ type: "number", placeholder: "مثال: 30", min: 1, max: 600, step: 1 });
+    var month = select(MONTHS);
+    var shufQ = check("خلط ترتيب الأسئلة لكل طالب", true);
+    var shufO = check("خلط ترتيب الاختيارات لكل طالب", true);
+    var createBtn = U.button("إنشاء مسودة", "", function () { create(); });
+
+    box.appendChild(U.field("الصف الدراسي", grade));
+    box.appendChild(U.field("عنوان الامتحان", title));
+    box.appendChild(U.field("وصف مختصر", desc));
+    box.appendChild(U.field("يفتح للطلاب (اختياري)", opens));
+    box.appendChild(U.field("يغلق أمام الطلاب (اختياري)", closes));
+    box.appendChild(U.field("مدة الامتحان بالدقائق (اختياري)", duration));
+    box.appendChild(U.field("الشهر", month));
+    box.appendChild(shufQ.wrap);
+    box.appendChild(shufO.wrap);
+    box.appendChild(createBtn);
+
+    var listHead = U.el("div", "adm-card-head");
+    listHead.appendChild(U.el("strong", null, "امتحاناتك"));
+    box.appendChild(listHead);
+    var list = U.el("div", "adm-list");
+    box.appendChild(list);
+
+    function create() {
+      if (!grade.value) { say("اختار الصف.", true); return; }
+      if (!title.value.trim()) { say("اكتب عنوان الامتحان.", true); return; }
+      var opensIso = opens.value ? new Date(opens.value).toISOString() : null;
+      var closesIso = closes.value ? new Date(closes.value).toISOString() : null;
+      if (opensIso && closesIso && new Date(closesIso) <= new Date(opensIso)) { say("موعد الإغلاق لازم يكون بعد موعد الفتح.", true); return; }
+      var row = {
+        grade: grade.value,
+        title: title.value.trim(),
+        description: desc.value.trim(),
+        published: false,
+        position: Math.floor(Date.now() / 1000),
+        opens_at: opensIso,
+        closes_at: closesIso,
+        duration_minutes: duration.value ? Number(duration.value) : null,
+        shuffle_questions: shufQ.input.checked,
+        shuffle_options: shufO.input.checked
+      };
+      if (month.value) row.plan_month = Number(month.value);
+      createBtn.disabled = true;
+      say("جارٍ الإنشاء…");
+      window.__sb.from("exams").insert(row).select("id").single().then(function (r) {
+        createBtn.disabled = false;
+        if (r.error) { say("تعذر إنشاء الامتحان: " + r.error.message, true); return; }
+        title.value = ""; desc.value = ""; opens.value = ""; closes.value = ""; duration.value = ""; month.value = "";
+        say("اتعملت المسودة. ضيف الأسئلة بعد كده من محرر الأسئلة.", false);
+        load();
+      });
+    }
+
+    function load() {
+      list.textContent = "";
+      window.__sb.from("exams").select("id,grade,title,published,opens_at,closes_at,duration_minutes,position").order("position", { ascending: false }).then(function (r) {
+        if (r.error) { list.appendChild(U.el("p", "adm-hint bad", "مش قادر أجيب الامتحانات: " + r.error.message)); return; }
+        var rows = r.data || [];
+        if (!rows.length) { list.appendChild(U.el("p", "adm-hint", "مفيش امتحانات لسه.")); return; }
+        window.__sb.from("exam_questions").select("exam_id").then(function (cr) {
+          var counts = {};
+          ((cr && cr.data) || []).forEach(function (x) { counts[x.exam_id] = (counts[x.exam_id] || 0) + 1; });
+          rows.forEach(function (e) {
+            var card = U.el("div", "adm-card");
+            var head = U.el("div", "adm-card-head");
+            head.appendChild(U.el("strong", null, e.title));
+            var chips = U.el("div", "adm-chips");
+            chips.appendChild(U.el("span", "adm-chip", U.grade(e.grade)));
+            chips.appendChild(U.el("span", "adm-chip " + (e.published ? "ok" : "off"), e.published ? "منشور" : "مسودة"));
+            chips.appendChild(U.el("span", "adm-chip", (counts[e.id] || 0) + " سؤال"));
+            if (e.duration_minutes) chips.appendChild(U.el("span", "adm-chip", e.duration_minutes + " دقيقة"));
+            head.appendChild(chips);
+            card.appendChild(head);
+            var acts = U.el("div", "adm-actions");
+            acts.appendChild(U.button(e.published ? "إلغاء النشر" : "نشر", "ghost", function () {
+              if (!e.published && !(counts[e.id] > 0)) { say("ضيف سؤال واحد على الأقل قبل النشر.", true); return; }
+              window.__sb.from("exams").update({ published: !e.published }).eq("id", e.id).then(function (ur) {
+                if (ur.error) { say("تعذر التعديل: " + ur.error.message, true); return; }
+                say(e.published ? "الامتحان اتخفي من الطلبة." : "الامتحان اتنشر.", false);
+                load();
+              });
+            }));
+            acts.appendChild(U.button("حذف", "danger", function () {
+              U.confirm({ text: "حذف الامتحان «" + e.title + "» وكل أسئلته؟", onYes: function () {
+                window.__sb.from("exams").delete().eq("id", e.id).then(function (dr) {
+                  if (dr.error) { say("تعذر الحذف: " + dr.error.message, true); return; }
+                  say("اتحذف.", false);
+                  load();
+                });
+              } });
+            }));
+            card.appendChild(acts);
+            list.appendChild(card);
+          });
+        });
+      });
+    }
+
+    load();
+    return box;
+  }
+
   window.ADM_SCREENS.tools = function (host) {
     var c = window.__sb;
     host.innerHTML = "";
@@ -280,6 +401,7 @@
         return;
       }
       var courses = r.data || [];
+      wrap.appendChild(examsCard(say));
       wrap.appendChild(courseCard(c, say, function () { reload(); }));
       if (!courses.length) {
         wrap.appendChild(U.el("p", "adm-hint", "مفيش كورسات لسه — أضف كورس الأول وبعدها تقدر تضيف دروس وملفات."));
