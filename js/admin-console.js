@@ -38,6 +38,7 @@
     "#ac-console .ac-btn{padding:10px 14px;border-radius:11px;border:1px solid var(--edge,#2a3a48);background:transparent;color:var(--ink,#e8f1f8);font:700 .86rem/1.1 system-ui,'Segoe UI',Tahoma,sans-serif;cursor:pointer;white-space:nowrap}" +
     "#ac-console .ac-btn.go{background:var(--accent,#1f8f7a);border-color:var(--accent,#1f8f7a);color:#fff}" +
     "#ac-console .ac-btn.warn{color:#f0b0a8;border-color:#5b3038}" +
+    "#ac-console .ac-btn.danger{color:#f08c8c;border-color:#6b2f2f;background:rgba(240,140,140,.06)}" +
     "#ac-console .ac-btn:disabled{opacity:.5;cursor:default}" +
     "#ac-console .ac-list{display:grid;gap:8px}" +
     "#ac-console .ac-item{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--edge,#22323f);border-radius:12px;background:var(--bg,#0a1620)}" +
@@ -130,6 +131,46 @@
     });
   }
 
+  /* ---------- حذف درس ---------- */
+  /* العدّاد والحذف الاتنين من السيرفر (admin_lesson_delete_info / admin_delete_lesson)
+     لأن المدرس مش بيقرا جداول الطلبة من المتصفح، فحسابها في الصفحة كان بيقول
+     "مفيش نشاط" وهو فيه. الدالة بتحذف الدرس بس، والباقي بيمشي بالـcascade. */
+  function askDelete(lesson, status, redraw) {
+    say(status, "بنجهّز تفاصيل الحذف…");
+    client.rpc("admin_lesson_delete_info", { p_lesson: lesson.id }).then(function (r) {
+      if (r.error) return say(status, "مقدرتش أجيب تفاصيل الدرس: " + errText(r), 1);
+      var d = r.data || {};
+      if (!d.ok) return say(status, "مش قادر أحذف الدرس ده (" + (d.reason || "سبب غير معروف") + ")", 1);
+      var parts = [];
+      if (d.files) parts.push(d.files + " ملف/ملزمة");
+      if (d.quiz) parts.push("كويز الدرس (" + d.quiz + " سؤال)");
+      if (d.progress) parts.push(d.progress + " سجل تقدّم للطلبة");
+      if (d.quiz_results) parts.push(d.quiz_results + " محاولة كويز");
+      if (d.dictation) parts.push(d.dictation + " محاولة تسميع");
+      if (d.ratings) parts.push(d.ratings + " تقييم");
+      if (d.unlocks) parts.push(d.unlocks + " فتح خاص لطالب");
+      if (d.notes) parts.push(d.notes + " ملاحظة");
+      var msg = "هتحذف الدرس «" + (d.title || lesson.title) + "» نهائي.\n\n";
+      msg += parts.length ? ("هيمشي معاه: " + parts.join("، ") + ".\n") : "الدرس مفيهوش ملفات ولا كويز ولا سجل طلبة.\n";
+      if (d.progress || d.quiz_results || d.dictation) {
+        msg += "\n⚠️ فيه نشاط طلبة على الدرس ده: " + d.progress + " طالب فتحوه، " +
+               (d.quiz_results + d.dictation) + " محاولة كويز/تسميع. السجل ده هيتشال ومش هيرجع.\n";
+      }
+      msg += "\nحسابات الطلبة نفسها مش بتتأثر.\nالحذف مفيش رجوع فيه — لو مش متأكد، استخدم «إخفاء» بدل الحذف.";
+      if (!window.confirm(msg)) { say(status, "الحذف اتلغى. لو عايز تخفيه استخدم «إخفاء».", 0); return; }
+      if (!window.confirm("تأكيد أخير: احذف «" + (d.title || lesson.title) + "» نهائي؟")) { say(status, "الحذف اتلغى.", 0); return; }
+      client.rpc("admin_delete_lesson", { p_lesson: lesson.id }).then(function (x) {
+        if (x.error) return say(status, "ماحصلش حذف: " + errText(x), 1);
+        var res = x.data || {};
+        if (!res.ok) return say(status, "ماحصلش حذف (" + (res.reason || "سبب غير معروف") + ")", 1);
+        cache.lessons = (cache.lessons || []).filter(function (y) { return y.id !== lesson.id; });
+        say(status, "الدرس «" + (res.title || lesson.title) + "» اتحذف" +
+          (res.student_progress_rows ? "، ومعاه " + res.student_progress_rows + " سجل تقدّم" : "") + ".", 0);
+        redraw();
+      });
+    });
+  }
+
   /* ---------- tab: الدروس ---------- */
   function renderLessons(host) {
     var state = { course: null };
@@ -169,6 +210,8 @@
             draw();
           });
         }));
+        /* الحذف آخر خيار وبعد تأكيد بيقول بالظبط إيه اللي هيمشي معاه. */
+        row.appendChild(btn("حذف", "danger", function () { askDelete(l, status, draw); }));
         list.appendChild(row);
       });
     }
