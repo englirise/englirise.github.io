@@ -2863,6 +2863,7 @@
     const { error } = await client.from("lessons").insert({
       course_id: v.get("course_id"), title: String(v.get("title")).trim(), youtube_url: vurl,
       description: String(v.get("description") || "").trim() || null, is_free: f.elements.is_free.checked,
+      grp: (f.elements.grp && f.elements.grp.value) || null,
       unit: v.get("unit") ? Number(v.get("unit")) : null,
       published: f.elements.published.checked, position: Math.floor(Date.now() / 1000)
     });

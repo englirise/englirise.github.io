@@ -370,16 +370,35 @@
           }
 
           // 1) شرح المحاضرة
-          wk.appendChild(section("u" + u + "w" + wi + "-lec", "🎬", "شرح المحاضرة", wl.map(function (x, i) {
+          /* دروس الوحدة بتتجمّع في مجموعات (جرامر/كلمات/قصة/مهارات/واجب/اختبر نفسك)
+             وبتترتب بنفس ترتيب المجموعات ده. الدرس اللي ملهوش مجموعة بيفضل زي
+             ما هو في الآخر. مفيش أي طلب زيادة: الليبل جاي مع صف الدرس. */
+          var GRP_ORDER = ["grammar", "words", "story", "skills", "homework", "quiz"];
+          var GRP_NAME = { grammar: "جرامر", words: "كلمات", story: "قصة", skills: "مهارات", homework: "واجب", quiz: "اختبر نفسك" };
+          function grpRank(x) {
+            var k = x.grp ? GRP_ORDER.indexOf(x.grp) : -1;
+            return k < 0 ? GRP_ORDER.length : k;
+          }
+          var lecRows = wl.map(function (x, i) { return { x: x, i: i }; })
+            .sort(function (a, b) { return (grpRank(a.x) - grpRank(b.x)) || (a.i - b.i); });
+          var lecNodes = [], lastGrp = null;
+          lecRows.forEach(function (o) {
+            var x = o.x;
+            var g = (x.grp && GRP_NAME[x.grp]) ? x.grp : "";
+            if (g !== lastGrp) {
+              if (g) lecNodes.push(el("div", "cu-grp-h", GRP_NAME[g]));
+              lastGrp = g;
+            }
             var locked = lockMap.has(x.id);
-            return itemRow({
-              href: "#l-" + x.id, num: i + 1, title: x.title, locked: locked,
+            lecNodes.push(itemRow({
+              href: "#l-" + x.id, num: o.i + 1, title: x.title, locked: locked,
               lockText: locked && lockMap.get(x.id) ? lockMap.get(x.id).text : "",
               done: doneSet.has(x.id), isNew: isNew(x),
               sub: (x.has_video === false ? "شرح مكتوب" : "فيديو") + (state.files[x.id] ? " · " + state.files[x.id].length + " ملف" : ""),
               go: locked ? "" : "شاهد"
-            });
-          })));
+            }));
+          });
+          wk.appendChild(section("u" + u + "w" + wi + "-lec", "🎬", "شرح المحاضرة", lecNodes));
 
           // 2) حل الواجب
           var hw = [];
