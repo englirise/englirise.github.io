@@ -2130,21 +2130,46 @@ function lsLesson(file){
 }
 function lsPlay(file, au, btn){
   /* الملفات محفوظة في نفس مخزن ملفات الدروس (bucket مقفول)، فالرابط بيتوقّع
-     لحظة التشغيل زي ملفات الدروس بالظبط — ساعة تكفي المقطع كله. */
-  if (au.dataset.ready) { au.play(); return; }
-  btn.disabled = true; const was = btn.textContent; btn.textContent = '…';
-  var ask = window.engSignedUrl
-    ? window.engSignedUrl(db, 'lesson-files', 'listening/' + file + '.mp3', 604800)
-    : db.storage.from('lesson-files').createSignedUrl('listening/' + file + '.mp3', 604800).then(function (r) { return r && r.data ? r.data.signedUrl : null; }, function () { return null; });
-  ask.then(function (url) {
-    btn.disabled = false;
-    if (!url) { btn.textContent = 'المقطع مش متاح دلوقتي، جرّب تاني'; return; }
+     لحظة التشغيل زي ملفات الدروس بالظبط — ساعة تكفي المقطع كله.
+     الرابط ساعات بيتأخر في الرد (المقطع نفسه 56 كيلو) فبنستنى 8 ثواني ونجرّب
+     تاني، ولو الرابط مات بعد التشغيل بنجيب واحد جديد مرة واحدة. */
+  if (au.dataset.ready && au.src) { au.play().catch(function () {}); return; }
+  const was = btn.textContent;
+  function signOnce() {
+    const ask = window.engSignedUrl
+      ? window.engSignedUrl(db, 'lesson-files', 'listening/' + file + '.mp3', 604800)
+      : db.storage.from('lesson-files').createSignedUrl('listening/' + file + '.mp3', 604800).then(function (r) { return r && r.data ? r.data.signedUrl : null; }, function () { return null; });
+    const guard = new Promise(function (res) { setTimeout(function () { res(null); }, 8000); });
+    return Promise.race([Promise.resolve(ask).then(function (u) { return u || null; }, function () { return null; }), guard]);
+  }
+  function attach(url) {
+    au.preload = 'metadata';
     au.dataset.ready = '1';
     au.src = url;
-    btn.remove();
+    if (btn.parentNode) btn.remove();
     au.hidden = false;
     au.play().catch(function () {});
-  });
+    au.addEventListener('error', function () {
+      if (au.dataset.retried) { return; }
+      au.dataset.retried = '1';
+      delete au.dataset.ready;
+      signOnce().then(function (u2) { if (u2) { attach(u2); } });
+    }, { once: true });
+  }
+  function attempt(n) {
+    btn.disabled = true; btn.textContent = n ? '…' : 'بنحضّر المقطع…';
+    signOnce().then(function (url) {
+      btn.disabled = false;
+      if (!url) {
+        if (n < 1) { attempt(n + 1); return; }
+        btn.textContent = 'المقطع مش متاح دلوقتي، جرّب تاني';
+        return;
+      }
+      btn.textContent = was;
+      attach(url);
+    });
+  }
+  attempt(0);
 }
 /* الدرس بيتجهّز لما يقرب من الشاشة. الشكل والسلوك زي ما هما بالظبط، بس الستين
    درس ما بيتبنوش في الـDOM مرة واحدة مع فتح الصفحة. */

@@ -234,7 +234,32 @@ var CONFIG = {
     "تثبيت":"Install","إغلاق":"Close","مش دلوقتي":"Not now",
     "→ رجوع للصفحة الرئيسية":"← Back to home",
     "→ رجوع":"← Back",
-    "أو الدخول بحساب جوجل":"Or sign in with Google"
+    "أو الدخول بحساب جوجل":"Or sign in with Google",
+    /* الصفحة الرئيسية */
+    "الأسعار":"Pricing",
+    "منصة إنجليزي للمرحلة الثانوية":"An English platform for secondary school",
+    "إنجليزي الثانوي: شرح، تدريبات، وامتحانات بتتصحح فورًا":"Secondary English: lessons, practice, and exams marked instantly",
+    "دروس بالفيديو، مذكرات وملفات لكل درس، واجبات، وامتحانات على كل وحدة — ومتابعة لتقدمك ودرجاتك خطوة بخطوة، من أولى لتالتة ثانوي مع أستاذ كريم فراج.":"Video lessons, a PDF and files for every lesson, homework, and a unit exam — with your progress and grades tracked step by step, from first to third secondary with Mr. Kareem Farrag.",
+    "اعمل حساب وابدأ":"Create an account and start",
+    "دخول الطالب":"Student sign-in",
+    "اختار مسارك وابدأ التطور":"Choose your path and start improving",
+    "اختار الصف أو مسار المهارات، وابدأ رحلتك في الإنجليزي خطوة بخطوة.":"Pick your grade or the language-skills track, and start your English journey step by step.",
+    "Englirise Kareem Farrag. جميع الحقوق محفوظة. ·":"Englirise Kareem Farrag. All rights reserved. ·",
+    "سياسة الاشتراك":"Subscription policy",
+    /* صفحة الدخول والتسجيل */
+    "أو":"or",
+    "الدخول بحساب جوجل":"Sign in with Google",
+    "الخطوة 1 من 2":"Step 1 of 2",
+    "بتذاكر إزاي؟ (اختياري)":"How do you study? (optional)",
+    "مش مهم":"Not important",
+    "بحضر في السنتر":"I attend in person",
+    "أونلاين":"Online",
+    "رقم ولي الأمر (اختياري)":"Parent phone (optional)",
+    "أوافق على":"I agree to",
+    "— الاسترداد خلال 5 أيام قبل فتح الدروس، وحساب واحد على جهاز واحد.":"— Refund within 5 days before lessons are opened, one account per device.",
+    "رجوع":"Back",
+    "كلمة المرور الجديدة":"New password",
+    "حفظ كلمة المرور":"Save password"
   });
   var enToAr = {};
   Object.keys(arToEn).forEach(function (key) { enToAr[arToEn[key]] = key; });
