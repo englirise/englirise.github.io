@@ -94,6 +94,9 @@ body.adm{
   flex:1 1 100%; min-width:0; font-weight:600;
   display:block; overflow-wrap:anywhere; line-height:1.7;
 }
+#admin-panel #ac-console .ac-title{display:block; width:100%; font-weight:700; line-height:1.7; overflow-wrap:anywhere}
+#admin-panel #ac-console .ac-chips{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; width:100%}
+#admin-panel #ac-console .ac-chips .ac-chip{margin:0}
 #admin-panel #ac-console .ac-item .ac-t .ac-chip{
   display:inline-block; margin:6px 0 0 6px; font-weight:500; vertical-align:middle;
 }

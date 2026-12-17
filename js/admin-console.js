@@ -239,10 +239,12 @@
       rows.forEach(function (l, i) {
         var row = el("div", "ac-item");
         var t = el("div", "ac-t");
-        t.appendChild(document.createTextNode(l.title));
-        if (l.unit) t.appendChild(el("span", "ac-chip", "وحدة " + l.unit));
-        t.appendChild(el("span", "ac-chip " + (l.published ? "ok" : "off"), l.published ? "ظاهر" : "مخفي"));
-        if (l.requires_quiz_pass) t.appendChild(el("span", "ac-chip", "مقفول بالكويز"));
+        t.appendChild(el("div", "ac-title", l.title));      /* العنوان سطر لوحده */
+        var chips = el("div", "ac-chips");                  /* والشارات سطر تحته */
+        if (l.unit) chips.appendChild(el("span", "ac-chip", "وحدة " + l.unit));
+        chips.appendChild(el("span", "ac-chip " + (l.published ? "ok" : "off"), l.published ? "ظاهر" : "مخفي"));
+        if (l.requires_quiz_pass) chips.appendChild(el("span", "ac-chip", "مقفول بالكويز"));
+        t.appendChild(chips);
         row.appendChild(t);
         var up = btn("↑", "", function () { move(l, -1); });
         var down = btn("↓", "", function () { move(l, 1); });
@@ -706,9 +708,12 @@
         if (!rows.length) { list.appendChild(note("مفيش نتايج.")); return; }
         rows.forEach(function (p) {
           var row = el("div", "ac-item");
-          var t = el("div", "ac-t", (p.full_name || "بدون اسم") + " — " + (GRADE_NAME[p.grade] || p.grade || "بدون صف"));
-          t.appendChild(el("span", "ac-chip " + (p.approved ? "ok" : "off"), p.approved ? "متفعل" : "بانتظار التفعيل"));
-          t.appendChild(el("span", "ac-chip", shortDate(p.created_at)));
+          var t = el("div", "ac-t");
+          t.appendChild(el("div", "ac-title", (p.full_name || "بدون اسم") + " — " + (GRADE_NAME[p.grade] || p.grade || "بدون صف")));
+          var chips = el("div", "ac-chips");
+          chips.appendChild(el("span", "ac-chip " + (p.approved ? "ok" : "off"), p.approved ? "متفعل" : "بانتظار التفعيل"));
+          chips.appendChild(el("span", "ac-chip", shortDate(p.created_at)));
+          t.appendChild(chips);
           row.appendChild(t);
           if (!p.approved) {
             row.appendChild(btn("تفعيل", "go", function () {
