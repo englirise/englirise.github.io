@@ -122,7 +122,8 @@
 
   var NOTES = [
     { title: "خصم الأخوات", body: "لو أخوك أو أختك مشترك معاك، اطلب خصم الأخوات وقت الاشتراك وإحنا نحسبهولك." },
-    { title: "طريقة الدفع", body: "الدفع فودافون كاش أو تحويل، والتفعيل بيتم من الإدارة بعد التأكيد." }
+    { title: "طريقة الدفع", body: "الدفع فودافون كاش أو تحويل، والتفعيل بيتم من الإدارة بعد التأكيد." },
+    { title: "سياسة الاشتراك", body: "الاسترداد خلال 5 أيام قبل فتح الدروس، وحساب واحد على جهاز واحد، وتغيير الكورس خلال 48 ساعة من التفعيل." }
   ];
 
   var app = document.getElementById("app");
@@ -214,6 +215,10 @@
       d.appendChild(el("p", null, n.body));
       nb.appendChild(d);
     });
+    var pol = document.createElement("p");
+    pol.className = "sub";
+    pol.innerHTML = 'الشروط كاملة في <a href="policy.html" style="color:inherit;text-decoration:underline">سياسة الاشتراك</a>.';
+    nb.appendChild(pol);
     app.appendChild(nb);
 
     if (isAdmin) app.appendChild(adminBox());

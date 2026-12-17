@@ -16,8 +16,11 @@
 <meta name="apple-mobile-web-app-title" content="Englirise">
 <style>
   :root {
-    --ink: var(--navy-900); --muted: #52667A; --line: #E2EAF2; --bg: #F6F9FC;
-    --brand: var(--navy-900); --cyan: #0E9CB8;
+    /* الصفحة دي مابتحمّلش styles.css، فالمتغيرات لازم تبقى معرّفة هنا —
+       قبل كده --navy-900 مكانش موجود فالهيدر كان بيطلع أبيض واللوجو مختفي. */
+    --navy-900: #0B1B2B; --brand-300: #7BE9F2;
+    --ink: #0B1B2B; --muted: #52667A; --line: #E2EAF2; --bg: #F6F9FC;
+    --brand: #0B1B2B; --cyan: #0E9CB8;
   }
   * { box-sizing: border-box; }
   body {
@@ -184,7 +187,7 @@
   </div>
 </main>
 
-<footer>© <span id="year">2026</span> Englirise Kareem Farrag. جميع الحقوق محفوظة.</footer>
+<footer>© <span id="year">2026</span> Englirise Kareem Farrag. جميع الحقوق محفوظة. · <a href="policy.html" style="color:inherit;text-decoration:underline">سياسة الاشتراك</a></footer>
 <script>
   document.getElementById("year").textContent = new Date().getFullYear();
 </script>
