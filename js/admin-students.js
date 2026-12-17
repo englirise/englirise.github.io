@@ -54,6 +54,10 @@
       var q = (search.value || "").trim().toLowerCase();
       list.innerHTML = "";
       list.appendChild(el("p", "adm-hint", "بنجيب الطلبة…"));
+      var devices = {};
+      c.from("student_devices").select("user_id,label,created_at,last_seen_at").limit(1000).then(function (dr) {
+        ((dr && dr.data) || []).forEach(function (d) { devices[d.user_id] = d; });
+      });
       c.from("profiles").select("id,full_name,grade,approved,contact_email,created_at").order("created_at", { ascending: false }).limit(500).then(function (r) {
         list.innerHTML = "";
         if (r.error) { list.appendChild(el("p", "adm-hint bad", "مش قادر أجيب الطلبة: " + r.error.message)); return; }
@@ -87,6 +91,24 @@
             });
             acts.appendChild(on);
           }
+          /* قفل الجهاز: بنوضّح الجهاز المربوط ونعطي المدرس زرار فك الربط. */
+          var dev = devices[p.id];
+          if (dev) {
+            chips.appendChild(el("span", "adm-chip ok", "جهاز: " + (dev.label || "مربوط")));
+            var reset = el("button", "adm-btn ghost", "إعادة تعيين الجهاز");
+            reset.type = "button";
+            reset.addEventListener("click", function () {
+              reset.disabled = true;
+              c.rpc("admin_reset_device", { p_user_id: p.id }).then(function (x) {
+                reset.disabled = false;
+                if (x.error) return say("مقدرتش أفتح الجهاز: " + x.error.message, 1);
+                say("الجهاز اتفك — الطالب يدخل من أي جهاز دلوقتي ✓");
+                draw();
+              });
+            });
+            acts.appendChild(reset);
+          }
+
           var scores = el("button", "adm-btn ghost", "درجات التسميع");
           scores.type = "button";
           var scoreBox = el("div", "adm-scores");
