@@ -19,7 +19,9 @@
     ".qtext{font-size:.95rem;font-weight:600;margin-bottom:5px;direction:ltr;unicode-bidi:plaintext;text-align:left}" +
     ".opts{display:grid;grid-template-columns:1fr 1fr;gap:3px 16px;font-size:.9rem;direction:ltr;text-align:left}" +
     ".mine{font-size:.9rem;margin:6px 0 2px;color:#8a1c1c}.right{font-size:.9rem;margin:2px 0;color:#0b6b33;font-weight:700}" +
-    ".why{font-size:.85rem;margin:4px 0 0;color:#333}.empty{font-size:.95rem;color:#333;margin-top:12px}";
+    ".why{font-size:.85rem;margin:4px 0 0;color:#333}.empty{font-size:.95rem;color:#333;margin-top:12px}" +
+    /* على الشاشة مفيش هوامش @page، فبنحط حافة بسيطة عشان الكلام ميبقاش لازق في الطرف */
+    "@media screen{body{padding:18px 14px}}";
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function client() { return (window.__sb && window.__sb.from) ? window.__sb : null; }
   function opt(opts, i) { return (i == null || !opts || opts[i] == null) ? "" : ((L[i] || (i + 1)) + ") " + esc(opts[i])); }
@@ -82,6 +84,67 @@
   window.__examPrint = {
     answerKey: function (id) { return build(id, "key"); },
     mistakes: function (id) { return build(id, "mistakes"); }
+  };
+
+  /* ---------- الأسئلة المقالية: نموذجين إجابة ----------
+     صفحة نتيجة الامتحان بتعرض زرارين «نموذج إجابة مقالي ١» و«٢». كل واحد بيفتح
+     ورقة فيها الأسئلة المقالية، إجابة الطالب ودرجته لو موجودة، والنموذج المطلوب.
+     البيانات كلها من جداول الطالب مسموح له يقراها (ewq_read + إجاباته هو). */
+  function essayWhichLabel(which) { return which === 2 ? "النموذج الثاني" : "النموذج الأول"; }
+
+  function buildEssay(examId, which) {
+    var c = client();
+    if (!c || !examId) return Promise.resolve();
+    var w = which === 2 ? 2 : 1;
+    return Promise.all([
+      c.from("exams").select("id,title,grade").eq("id", examId).maybeSingle(),
+      c.from("exam_written_questions").select("id,position,question,max_mark,model_answer_1,model_answer_2").eq("exam_id", examId).order("position"),
+      c.from("exam_written_answers").select("question_id,answer_text,mark").eq("exam_id", examId).order("question_id")
+    ]).then(function (r) {
+      var exam = r[0].data, qs = r[1].data || [], mine = r[2].data || [];
+      var byQ = {};
+      mine.forEach(function (a) { byQ[a.question_id] = a; });
+      if (!exam || !qs.length) {
+        return openWin(shell(exam || { title: "Englirise", grade: "" },
+          '<p class="empty">مفيش أسئلة مقالية في الامتحان ده.</p>'));
+      }
+      var rows = qs.map(function (q, i) {
+        var model = String((w === 2 ? q.model_answer_2 : q.model_answer_1) || "").trim();
+        var a = byQ[q.id];
+        var mineLine = a && a.answer_text
+          ? '<p class="mine">إجابتك: ' + esc(a.answer_text) + "</p>" +
+            (a.mark != null ? '<p class="why">درجتك: ' + esc(a.mark) + " من " + esc(q.max_mark) + "</p>" : "")
+          : '<p class="why">مفيش إجابة مسجّلة للسؤال ده.</p>';
+        var modelBlock = model
+          ? '<p class="right">' + essayWhichLabel(w) + ":</p>" +
+            '<p class="why" style="white-space:pre-wrap">' + esc(model) + "</p>"
+          : '<p class="why">مستر كريم لسه مكتبش ' + essayWhichLabel(w) + " للسؤال ده.</p>";
+        return '<div class="q"><div class="qtext">' + (i + 1) + ". " + esc(q.question) + "</div>" +
+          '<p class="why">الدرجة: ' + esc(q.max_mark) + "</p>" + mineLine + modelBlock + "</div>";
+      }).join("");
+      openWin(shell(exam, '<p class="score">الأسئلة المقالية — ' + essayWhichLabel(w) + "</p>" + rows));
+    });
+  }
+
+  /* بيتنادى من صفحة النتيجة: بيضيف الزرارين لو الامتحان فيه أسئلة مقالية. */
+  window.__examEssayModel = {
+    mount: function (host, examId) {
+      var c = client();
+      if (!c || !host || !examId) return;
+      c.from("exam_written_questions").select("id").eq("exam_id", examId).limit(1).then(function (r) {
+        if (r && r.error) return;
+        if (!Array.isArray(r.data) || !r.data.length) return;
+        if (host.querySelector(".exam-essay-model")) return;
+        [1, 2].forEach(function (w) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "btn exam-essay-model";
+          b.textContent = (w === 1 ? "📄 نموذج إجابة مقالي ١" : "📄 نموذج إجابة مقالي ٢");
+          b.addEventListener("click", function () { buildEssay(examId, w); });
+          host.appendChild(b);
+        });
+      });
+    }
   };
 })();
 

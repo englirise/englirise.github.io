@@ -344,6 +344,14 @@
     kw.type = "text";
     kw.placeholder = T("الكلمات المفتاحية بينهم فاصلة (اختياري)", "Key words, comma separated (optional)");
     kw.style.cssText = "flex:1 1 220px;min-width:180px;padding:5px 7px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;color:#101828;background:#fff";
+    var ma1 = document.createElement("textarea");
+    ma1.rows = 3;
+    ma1.placeholder = T("نموذج الإجابة الأول (اختياري) — الطالب بيشوفه في صفحة النتيجة", "First model answer (optional) — the student sees it on the result page");
+    ma1.style.cssText = "width:100%;box-sizing:border-box;padding:6px 8px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;color:#101828;background:#fff;margin-top:6px";
+    var ma2 = document.createElement("textarea");
+    ma2.rows = 3;
+    ma2.placeholder = T("نموذج الإجابة الثاني (اختياري)", "Second model answer (optional)");
+    ma2.style.cssText = ma1.style.cssText;
     var btn = el("button", "em-add", T("إضافة السؤال", "Add question"));
     btn.type = "button";
     btn.style.cssText = "padding:6px 12px;border:0;border-radius:8px;background:#067647;color:#fff;font-size:13px;font-weight:600;cursor:pointer";
@@ -359,7 +367,12 @@
       if (!addSession || (expectedUid && addSession.uid !== expectedUid) || (isCurrent && !isCurrent())) { btn.disabled = false; return; }
       var r = await api("exam_written_questions", {
         method: "POST",
-        body: { exam_id: examId, question: q, max_mark: maxMark, position: nextPosition || 1, keywords: kw.value.split(/[,\u060C]/).map(function (x) { return x.trim(); }).filter(Boolean) },
+        body: {
+          exam_id: examId, question: q, max_mark: maxMark, position: nextPosition || 1,
+          keywords: kw.value.split(/[,\u060C]/).map(function (x) { return x.trim(); }).filter(Boolean),
+          model_answer_1: String(ma1.value || "").trim() || null,
+          model_answer_2: String(ma2.value || "").trim() || null
+        },
         prefer: "return=representation"
       }, addSession.uid);
       if (isCurrent && !isCurrent()) return;
@@ -369,12 +382,13 @@
         note(c, T("لم يتم تأكيد إضافة السؤال. حدّث الصفحة وتأكد قبل إعادة المحاولة.", "The question insertion was not confirmed. Refresh and check before retrying."), true);
         return;
       }
-      ta.value = "";
+      ta.value = ""; ma1.value = ""; ma2.value = "";
       note(c, T("تمت إضافة السؤال", "Question added"));
       if (rerender) rerender();
     });
     line.appendChild(mk); line.appendChild(kw); line.appendChild(btn);
     c.appendChild(ta); c.appendChild(line);
+    c.appendChild(ma1); c.appendChild(ma2);
     host.appendChild(c);
   }
 
@@ -464,6 +478,55 @@
         });
         kwLine.appendChild(kwSpan); kwLine.appendChild(kwEdit);
         c.appendChild(kwLine);
+
+        /* النموذجين: المدرس بيكتبهم من هنا، والطالب بيفتحهم من صفحة النتيجة. */
+        var maLine = el("div", "em-qma");
+        maLine.style.cssText = "display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 4px";
+        var hasModel = !!((q.model_answer_1 || "").trim() || (q.model_answer_2 || "").trim());
+        var maSpan = el("span", "", hasModel ? T("فيه نماذج إجابة", "model answers set") : T("مفيش نماذج إجابة", "no model answers"));
+        maSpan.style.cssText = "font-size:12px;color:#667085";
+        var maEdit = el("button", "", T("تعديل النموذجين", "edit model answers"));
+        maEdit.type = "button";
+        maEdit.style.cssText = "padding:2px 8px;border:1px solid #d0d5dd;border-radius:8px;background:#fff;color:#175cd3;font-size:12px;cursor:pointer";
+        maEdit.addEventListener("click", function () {
+          if (maLine.querySelector("textarea")) return;
+          var t1 = document.createElement("textarea");
+          t1.rows = 3; t1.value = q.model_answer_1 || "";
+          t1.placeholder = T("نموذج الإجابة الأول", "First model answer");
+          t1.style.cssText = "flex:1 1 100%;box-sizing:border-box;padding:6px 8px;border:1px solid #d0d5dd;border-radius:8px;font-size:13px;color:#101828;background:#fff";
+          var t2 = document.createElement("textarea");
+          t2.rows = 3; t2.value = q.model_answer_2 || "";
+          t2.placeholder = T("نموذج الإجابة الثاني", "Second model answer");
+          t2.style.cssText = t1.style.cssText;
+          var saveMa = el("button", "", T("حفظ النماذج", "save model answers"));
+          saveMa.type = "button";
+          saveMa.style.cssText = "padding:4px 10px;border:0;border-radius:8px;background:#175cd3;color:#fff;font-size:12px;font-weight:600;cursor:pointer";
+          saveMa.addEventListener("click", async function () {
+            if (current && !current()) return;
+            var ss2 = session();
+            if (!ss2) return;
+            saveMa.disabled = true;
+            var r = await api("exam_written_questions?id=eq." + encodeURIComponent(q.id), {
+              method: "PATCH",
+              body: {
+                model_answer_1: String(t1.value || "").trim() || null,
+                model_answer_2: String(t2.value || "").trim() || null
+              },
+              prefer: "return=representation"
+            }, ss2.uid);
+            saveMa.disabled = false;
+            if (r.error) { note(c, r.error, true); return; }
+            q.model_answer_1 = String(t1.value || "").trim() || null;
+            q.model_answer_2 = String(t2.value || "").trim() || null;
+            hasModel = !!((q.model_answer_1 || "") || (q.model_answer_2 || ""));
+            maSpan.textContent = hasModel ? T("فيه نماذج إجابة", "model answers set") : T("مفيش نماذج إجابة", "no model answers");
+            t1.remove(); t2.remove(); saveMa.remove();
+            note(c, T("تم حفظ النموذجين — الطالب بيشوفهم في صفحة النتيجة.", "Model answers saved — the student sees them on the result page."));
+          });
+          maLine.appendChild(t1); maLine.appendChild(t2); maLine.appendChild(saveMa);
+        });
+        maLine.appendChild(maSpan); maLine.appendChild(maEdit);
+        c.appendChild(maLine);
         var list = (data.answers || {})[q.id] || [];
         if (!list.length) {
           var none = el("div", "em-none", T("لا إجابات بعد", "No answers yet"));

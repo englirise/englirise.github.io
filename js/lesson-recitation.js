@@ -101,7 +101,9 @@
       ".rc-confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none}",
       ".rc-confetti i{position:absolute;top:-12px;width:8px;height:12px;border-radius:2px;opacity:.9;animation:rc-fall linear forwards}",
       "@keyframes rc-fall{to{transform:translateY(320px) rotate(540deg);opacity:0}}",
-      "@media(prefers-reduced-motion:reduce){.rc-confetti{display:none}}"
+      "@media(prefers-reduced-motion:reduce){.rc-confetti{display:none}}",
+      /* زرار «اسأل عن الدرس» العايم بيغطي شرايح الكلمات في شاشة اختيار المدرس */
+      "body.rc-setup-open #ls-ask-fab{display:none!important}"
     ].join("\n");
     document.head.appendChild(s);
   }
@@ -156,6 +158,7 @@
   /* ---------- mount ---------- */
   function mount(container, lessonId) {
     css();
+    document.body.classList.remove("rc-setup-open");
     var c = client();
     if (!c || !lessonId || !container) return Promise.resolve(false);
 
@@ -169,7 +172,7 @@
       container.replaceChildren();
       var wrap = el("div", "rc-wrap");
       wrap.appendChild(el("p", "rc-lead",
-        "التسميع: " + st.list.length + " سؤال من كلمات الوحدة — معنى الكلمة، الكلمة من المعنى، وتسميع صوتي. النجاح من " + PASS + "%."));
+        "التسميع: " + st.list.length + " سؤال من كلمات الدرس — معنى الكلمة، الكلمة من المعنى، وتسميع صوتي. النجاح من " + PASS + "%."));
       if (st.best) wrap.appendChild(el("p", "rc-best", "أفضل نتيجة ليك: " + st.best.correct + " من " + st.best.total + " (" + st.best.pct + "%)."));
       var acts = el("div", "rc-actions");
       var go = btn(st.best ? "سمّع تاني" : "ابدأ التسميع", "primary");
@@ -359,8 +362,9 @@
       c2.auth.getUser().then(function (u) {
         var uid = u && u.data && u.data.user ? u.data.user.id : null;
         if (!uid) return;
+        /* pct عمود محسوب في الداتابيز — إدخاله في الـ insert بيرجّع خطأ */
         c2.from("lesson_dictation_results").insert({
-          user_id: uid, lesson_id: lessonId, correct: st.correct, total: total, pct: pct
+          user_id: uid, lesson_id: lessonId, correct: st.correct, total: total
         }).then(function () {}, function () {});
       }, function () {});
     }
@@ -439,19 +443,174 @@
         var course = cr && !cr.error ? cr.data : null;
         if (!course || !course.grade) { container.replaceChildren(); return false; }
         return Promise.all([
-          c.from("vocab_words").select("id,word,meaning,example").eq("grade", course.grade).eq("unit", lesson.unit).limit(80),
+          c.from("lesson_recitation_words").select("word,meaning,position").eq("lesson_id", lessonId).order("position"),
           c.from("lesson_dictation_results").select("correct,total,pct").eq("lesson_id", lessonId).order("pct", { ascending: false }).limit(1)
         ]).then(function (r) {
-          st.words = ((r[0] && !r[0].error && r[0].data) || []).filter(function (w) { return w && w.word; });
+          /* الكلمات بقت باختيار المدرس. لو مختارش كلمات للدرس ده، الطالب مبيشوفش
+             خطوة التسميع خالص — والمدرس بيشوف شاشة الاختيار مكانها. */
+          var chosen = ((r[0] && !r[0].error && r[0].data) || []).filter(function (w) { return w && w.word; });
           st.best = (r[1] && !r[1].error && r[1].data && r[1].data[0]) || null;
-          if (st.words.length < MIN_WORDS) { container.replaceChildren(); return false; }
-          st.list = buildQuestions(st.words);
-          if (!st.list.length) { container.replaceChildren(); return false; }
-          idle();
-          return true;
+          if (chosen.length >= MIN_WORDS) {
+            st.words = chosen;
+            st.list = buildQuestions(chosen);
+            if (st.list.length) { idle(); return true; }
+          }
+          return teacherSetup(container, lesson, course, chosen);
         });
       });
     }, function () { container.replaceChildren(); return false; });
+  }
+
+  /* ---------- اختيار كلمات التسميع (المدرس) ---------- */
+  function teacherSetup(container, lesson, course, chosen) {
+    var c = client();
+    container.replaceChildren();
+    if (!c) return Promise.resolve(false);
+    return c.auth.getUser().then(function (u) {
+      var uid = u && u.data && u.data.user ? u.data.user.id : null;
+      if (!uid) return false;
+      return c.from("admins").select("user_id").eq("user_id", uid).limit(1).then(function (ar) {
+        var isAdmin = !!(ar && !ar.error && ar.data && ar.data.length);
+        if (!isAdmin) return false;
+        return renderSetup(container, lesson, course, chosen);
+      });
+    }).catch(function () { container.replaceChildren(); return false; });
+  }
+
+  function renderSetup(container, lesson, course, chosen) {
+    var c = client();
+    document.body.classList.add("rc-setup-open");
+    var picked = chosen.map(function (w) { return { word: w.word, meaning: w.meaning || "" }; });
+    container.replaceChildren();
+    var wrap = el("div", "rc-wrap");
+
+    wrap.appendChild(el("p", "rc-lead", "كلمات التسميع للدرس ده — اختار من كلمات الوحدة أو اكتب كلمة بنفسك. الطالب بيشوف التسميع بس لو فيه 5 كلمات على الأقل."));
+    wrap.appendChild(el("p", "rc-best", "الدرس: " + (lesson.title || "")));
+
+    var chips = el("div", "");
+    chips.style.cssText = "display:flex;flex-wrap:wrap;gap:8px";
+    var pool = el("div", "");
+    pool.style.cssText = "display:flex;flex-wrap:wrap;gap:8px";
+    var status = el("p", "rc-best", "");
+
+    function has(w) { return picked.some(function (p) { return p.word.toLowerCase() === String(w).toLowerCase(); }); }
+    function paintPool() {
+      pool.textContent = "";
+      if (!pool.dataset.loaded) { pool.appendChild(el("span", "rc-best", "بنجيب كلمات الوحدة…")); return; }
+      var words = (pool._words || []);
+      if (!words.length) { pool.appendChild(el("span", "rc-best", "مفيش كلمات في بنك الوحدة — اكتب الكلمات بنفسك تحت.")); return; }
+      words.forEach(function (w) {
+        var on = has(w.word);
+        var b = el("button", "rc-btn" + (on ? " primary" : " ghost"), (on ? "✓ " : "+ ") + w.word);
+        b.type = "button";
+        b.style.cssText = "padding:7px 12px;font-size:.82rem";
+        b.addEventListener("click", function () {
+          if (has(w.word)) picked = picked.filter(function (p) { return p.word.toLowerCase() !== w.word.toLowerCase(); });
+          else picked.push({ word: w.word, meaning: w.meaning || "" });
+          paintPool(); paintPicked();
+        });
+        pool.appendChild(b);
+      });
+    }
+    function paintPicked() {
+      chips.textContent = "";
+      if (countLine) countLine.textContent = "الكلمات المختارة (" + picked.length + "):";
+      if (!picked.length) { chips.appendChild(el("span", "rc-best", "لسه مختارتش كلمات.")); return; }
+      picked.forEach(function (p, i) {
+        var chip = el("span", "rc-chip", (i + 1) + ". " + p.word + (p.meaning ? " — " + p.meaning : ""));
+        chip.style.cursor = "pointer";
+        chip.title = "اضغط عشان تشيلها";
+        chip.addEventListener("click", function () {
+          picked = picked.filter(function (x) { return x !== p; });
+          paintPool(); paintPicked();
+        });
+        chips.appendChild(chip);
+      });
+    }
+
+    wrap.appendChild(el("p", "rc-lead", "الكلمات المختارة (0):"));
+    var countLine = wrap.lastChild;
+    wrap.appendChild(chips);
+
+    wrap.appendChild(el("p", "rc-lead", "من بنك كلمات الوحدة:"));
+    wrap.appendChild(pool);
+
+    var row = el("div", "");
+    row.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px";
+    var wIn = document.createElement("input");
+    wIn.type = "text"; wIn.dir = "ltr"; wIn.placeholder = "word";
+    wIn.style.cssText = "flex:1 1 120px;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);font:inherit";
+    var mIn = document.createElement("input");
+    mIn.type = "text"; mIn.placeholder = "المعنى بالعربي";
+    mIn.style.cssText = wIn.style.cssText;
+    var addBtn = el("button", "rc-btn", "أضف كلمة");
+    addBtn.type = "button";
+    addBtn.addEventListener("click", function () {
+      var w = String(wIn.value || "").trim(), m = String(mIn.value || "").trim();
+      if (!w) return;
+      if (!has(w)) picked.push({ word: w, meaning: m });
+      wIn.value = ""; mIn.value = "";
+      paintPool(); paintPicked();
+    });
+    row.appendChild(wIn); row.appendChild(mIn); row.appendChild(addBtn);
+    wrap.appendChild(row);
+
+    var acts = el("div", "rc-actions");
+    acts.style.marginTop = "10px";
+    var save = el("button", "rc-btn primary", "احفظ كلمات التسميع");
+    save.type = "button";
+    save.addEventListener("click", function () {
+      if (picked.length < MIN_WORDS) { status.textContent = "لازم " + MIN_WORDS + " كلمات على الأقل عشان التسميع يشتغل للطالب."; return; }
+      save.disabled = true;
+      status.textContent = "بنحفظ…";
+      c.from("lesson_recitation_words").delete().eq("lesson_id", lesson.id).then(function () {
+        var rows = picked.map(function (p, i) { return { lesson_id: lesson.id, word: p.word, meaning: p.meaning || null, position: i }; });
+        return c.from("lesson_recitation_words").insert(rows);
+      }).then(function (r) {
+        save.disabled = false;
+        if (r && r.error) { status.textContent = "مش قادر أحفظ: " + r.error.message; return; }
+        status.textContent = "اتحفظت ✓ — الطالب هيشوف التسميع بالكلمات دي.";
+        loadAttempts();
+      });
+    });
+    acts.appendChild(save);
+    wrap.appendChild(acts);
+    wrap.appendChild(status);
+
+    /* مين سمّع ومين لسه — للمدرس */
+    var attemptsBox = el("div", "");
+    attemptsBox.style.cssText = "display:grid;gap:6px;margin-top:12px";
+    wrap.appendChild(attemptsBox);
+
+    function loadAttempts() {
+      attemptsBox.textContent = "";
+      attemptsBox.appendChild(el("p", "rc-lead", "نتايج التسميع على الدرس ده:"));
+      c.from("lesson_dictation_results").select("user_id,correct,total,pct,created_at").eq("lesson_id", lesson.id).order("created_at", { ascending: false }).limit(100).then(function (r) {
+        var rows = (r && !r.error && r.data) || [];
+        if (!rows.length) { attemptsBox.appendChild(el("p", "rc-best", "محدش سمّع الدرس ده لسه.")); return; }
+        var ids = rows.map(function (x) { return x.user_id; });
+        c.from("profiles").select("id,full_name").in("id", ids).then(function (pr) {
+          var names = {};
+          ((pr && !pr.error && pr.data) || []).forEach(function (x) { names[x.id] = x.full_name; });
+          rows.forEach(function (x) {
+            attemptsBox.appendChild(el("p", "rc-best",
+              (names[x.user_id] || "طالب") + " — " + x.correct + "/" + x.total + " (" + x.pct + "%) — " +
+              new Date(x.created_at).toLocaleString("ar-EG", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })));
+          });
+        });
+      });
+    }
+
+    container.appendChild(wrap);
+    paintPicked(); countLine.textContent = "الكلمات المختارة (" + picked.length + "):";
+    loadAttempts();
+    /* بنك كلمات الوحدة */
+    return c.from("vocab_words").select("word,meaning").eq("grade", course.grade).eq("unit", lesson.unit).limit(80).then(function (vr) {
+      pool._words = ((vr && !vr.error && vr.data) || []).filter(function (w) { return w && w.word; });
+      pool.dataset.loaded = "1";
+      paintPool();
+      return true;
+    });
   }
 
   window.EngRecitation = { mount: mount };
