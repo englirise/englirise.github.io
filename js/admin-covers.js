@@ -4,7 +4,9 @@
   var U = window.ADM_UI;
   if (!U) return;
   var W = 1200, H = 675, MAX = 8 * 1024 * 1024;
-  var GRADES = [["grade10", "أولى ثانوي"], ["grade11", "تانية ثانوي"], ["grade12", "تالتة ثانوي"]];
+  /* مهارات اللغة كورس في نفس الجدول (grade = skills)، فغلافه بيتظبط من هنا
+     زي أي كورس تاني — مصدر واحد للصور، مش شاشة تانية. */
+  var GRADES = [["grade10", "أولى ثانوي"], ["grade11", "تانية ثانوي"], ["grade12", "تالتة ثانوي"], ["skills", "مهارات اللغة"]];
 
   function crop(file, cb) {
     var url = null;

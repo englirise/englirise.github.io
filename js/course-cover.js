@@ -76,11 +76,6 @@
         if (row.key === "teacher") {
           var hero = document.querySelector(".hero-photo");
           if (hero && hero.getAttribute("src") !== row.url) hero.src = row.url;
-        } else if (row.key === "skills") {
-          /* صورة المهارات بقت غلاف كارت «مهارات اللغة» نفسه — زي أغلفة كروت
-             الصفوف بالظبط. لو مفيش صورة مرفوعة، الكارت بيفضل زي ما هو. */
-          var sc = document.querySelector("#courses .skills-card");
-          if (sc) apply(sc, row.url);
         }
       });
     }, function () {});
