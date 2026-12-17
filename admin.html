@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>لوحة التحكم | Englirise</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://muylazfwejossqxfxgis.supabase.co" crossorigin>
+<link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="adm">
+
+<header class="adm-top">
+  <a class="adm-brand" href="index.html">
+    <span class="adm-logo">EK</span>
+    <span>لوحة التحكم</span>
+  </a>
+  <button class="adm-menubtn" id="adm-menu-btn" type="button" aria-expanded="false">
+    <span id="adm-cur">الدروس</span><span class="adm-caret" aria-hidden="true">▾</span>
+  </button>
+  <div class="adm-user">
+    <span id="adm-user-name">…</span>
+    <button class="adm-out" id="adm-signout" type="button">خروج</button>
+  </div>
+</header>
+
+<nav class="adm-nav" id="adm-nav" aria-label="أقسام اللوحة">
+  <button class="adm-navbtn" data-screen="lessons" type="button">الدروس</button>
+  <button class="adm-navbtn" data-screen="students" type="button">الطلبة</button>
+  <button class="adm-navbtn" data-screen="codes" type="button">أكواد فودافون</button>
+  <button class="adm-navbtn" data-screen="covers" type="button">صور الكورسات</button>
+  <button class="adm-navbtn" data-screen="voice" type="button">التسميع الصوتي</button>
+  <button class="adm-navbtn" data-screen="messages" type="button">الرسائل</button>
+  <button class="adm-navbtn" data-screen="numbers" type="button">الأرقام</button>
+  <button class="adm-navbtn" data-screen="words" type="button">كلمات الوحدة</button>
+  <button class="adm-navbtn" data-screen="unlock" type="button">فتح وقفل</button>
+</nav>
+
+<main class="adm-main" id="adm-main">
+  <div id="admin-panel" hidden></div>
+  <div class="adm-gate" id="adm-gate">
+    <h1>لوحة التحكم</h1>
+    <p id="adm-gate-msg">بنتأكد من صلاحيتك…</p>
+    <a class="adm-btn" href="login.html">تسجيل الدخول</a>
+  </div>
+</main>
+
+<script src="vendor/supabase.min.js"></script>
+<script src="js/sb-public.js"></script>
+<script src="js/admin-console.js" defer></script>
+<script src="js/admin-app.js" defer></script>
+</body>
+</html>

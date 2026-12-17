@@ -8,7 +8,8 @@
    فمفيش أي دور جديد ولا خطوة إعداد. الطالب بيستخدم redeem_payment_code بس. */
 (function () {
   "use strict";
-  if (!/course\.html$/.test(location.pathname)) return;
+  /* بيشتغل في صفحة الكورس وفي صفحة لوحة التحكم المستقلة (admin.html) */
+  if (!/(course|admin)\.html$/.test(location.pathname)) return;
   if (window.__acConsoleLoaded) return;
   window.__acConsoleLoaded = 1;
 

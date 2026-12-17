@@ -1,0 +1,128 @@
+/* لوحة التحكم — صفحة مستقلة. موبايل أولًا: شاشة واحدة في المرة، أزرار كبيرة، مفيش حاجة مقطوعة. */
+:root{
+  --adm-bg:#f4f8fb; --adm-panel:#ffffff; --adm-ink:#10202b; --adm-muted:#5b7183;
+  --adm-edge:#d7e3ec; --adm-cyan:#0e8fa3; --adm-cyan-ink:#ffffff; --adm-warn:#b4451f;
+  --adm-ok:#0f7a5a; --adm-radius:16px; --adm-gap:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --adm-bg:#08131c; --adm-panel:#0f1e29; --adm-ink:#e8f1f8; --adm-muted:#8aa0b2;
+         --adm-edge:#1d3242; --adm-cyan:#12c8dc; --adm-cyan-ink:#04141a; --adm-warn:#f0b0a8; --adm-ok:#7fe3c4; }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body.adm{
+  background:var(--adm-bg); color:var(--adm-ink);
+  font-family:Cairo,"Segoe UI",Tahoma,system-ui,sans-serif;
+  line-height:1.7; font-size:16px;
+  padding-bottom:calc(24px + env(safe-area-inset-bottom,0px));
+}
+
+/* ---------- الهيدر ---------- */
+.adm-top{
+  position:sticky; top:0; z-index:30;
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding:12px 14px; background:var(--adm-panel);
+  border-bottom:1px solid var(--adm-edge);
+  padding-top:calc(12px + env(safe-area-inset-top,0px));
+}
+.adm-brand{display:flex; align-items:center; gap:10px; color:inherit; text-decoration:none; font-weight:700; white-space:nowrap; min-width:0}
+.adm-brand span:last-child{font-size:.95rem}
+@media (max-width: 560px){ .adm-brand span:last-child{display:none} #adm-user-name{max-width:26vw} }
+.adm-logo{
+  display:inline-flex; align-items:center; justify-content:center;
+  width:34px; height:34px; border-radius:10px;
+  background:var(--adm-cyan); color:var(--adm-cyan-ink); font:800 14px/1 Montserrat,system-ui,sans-serif;
+}
+.adm-user{display:flex; align-items:center; gap:8px; font-size:.78rem; color:var(--adm-muted); min-width:0}
+#adm-user-name{max-width:34vw; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.adm-out{
+  min-height:36px; padding:6px 12px; border-radius:10px; cursor:pointer;
+  border:1px solid var(--adm-edge); background:transparent; color:inherit; font:inherit; font-size:.82rem;
+}
+
+/* ---------- التنقل: موبايل = شريط تابات بيلف ---------- */
+.adm-menubtn{
+  display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:8px 14px;
+  border-radius:12px; border:1px solid var(--adm-edge); background:var(--adm-panel);
+  color:var(--adm-ink); font:700 .9rem/1 inherit; cursor:pointer; white-space:nowrap;
+}
+.adm-caret{font-size:.7rem; opacity:.7}
+.adm-nav{
+  position:fixed; top:0; right:0; left:0; z-index:40;
+  display:none; flex-direction:column; gap:6px;
+  padding:calc(14px + env(safe-area-inset-top,0px)) 12px 14px;
+  background:var(--adm-panel); border-bottom:1px solid var(--adm-edge);
+  max-height:80vh; overflow:auto; box-shadow:0 18px 40px rgba(0,0,0,.18);
+}
+.adm-nav.open{display:flex}
+.adm-nav::before{
+  content:"الأقسام"; font-weight:700; font-size:.9rem; color:var(--adm-muted); padding:0 4px 6px;
+}
+.adm-navbtn{
+  flex:0 1 auto; min-width:0; max-width:100%;
+  min-height:44px; padding:10px 14px; border-radius:999px; cursor:pointer;
+  border:1px solid var(--adm-edge); background:var(--adm-panel); color:var(--adm-ink);
+  font:600 .9rem/1.1 inherit; white-space:nowrap;
+  overflow:hidden; text-overflow:ellipsis;
+}
+.adm-navbtn.on{ background:var(--adm-cyan); border-color:var(--adm-cyan); color:var(--adm-cyan-ink) }
+
+/* ---------- المحتوى ---------- */
+.adm-main{padding:14px 12px 30px; max-width:1100px; margin:0 auto}
+.adm-gate{
+  margin:18px auto; max-width:520px; text-align:center;
+  background:var(--adm-panel); border:1px solid var(--adm-edge); border-radius:var(--adm-radius);
+  padding:22px 18px;
+}
+.adm-gate h1{font-size:1.2rem; margin:0 0 8px}
+.adm-gate p{color:var(--adm-muted); margin:0 0 14px}
+.adm-btn{
+  display:inline-flex; align-items:center; justify-content:center; min-height:46px; padding:10px 18px;
+  border-radius:12px; background:var(--adm-cyan); color:var(--adm-cyan-ink); text-decoration:none; font-weight:700;
+}
+
+/* ---------- إعادة تنسيق لوحة التحكم القديمة جوه الشِل الجديد ---------- */
+#admin-panel{display:block; width:100%; max-width:100%; border:0 !important; border-radius:0 !important; padding:0 !important; background:transparent !important}
+#admin-panel > h4{display:none}
+#admin-panel #ac-console{border:1px solid var(--adm-edge); border-radius:var(--adm-radius); overflow:hidden; background:var(--adm-panel)}
+#admin-panel #ac-console .ac-head{padding:14px 16px}
+#admin-panel #ac-console .ac-head span{display:none}
+#admin-panel #ac-console .ac-tabs{display:none !important}      /* التنقل بقى من شِل الصفحة */
+#admin-panel #ac-console .ac-body{padding:14px; display:grid; gap:12px}
+#admin-panel #ac-console .ac-item{padding:14px; border-radius:14px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; background:var(--adm-bg) !important; color:var(--adm-ink) !important; border:1px solid var(--adm-edge) !important}
+#admin-panel #ac-console .ac-item .ac-t{flex:1 1 100%; min-width:0; font-weight:600}
+#admin-panel #ac-console .ac-row{display:flex; flex-wrap:wrap; gap:10px; width:100%; max-width:100%}
+#admin-panel #ac-console .ac-btn{
+  min-height:44px; padding:10px 14px; border-radius:12px; cursor:pointer; font:600 .9rem/1.1 inherit;
+  border:1px solid var(--adm-edge); background:var(--adm-panel); color:var(--adm-ink);
+  flex:1 1 calc(50% - 5px); min-width:0;
+}
+#admin-panel #ac-console .ac-btn.go{background:var(--adm-cyan); border-color:var(--adm-cyan); color:var(--adm-cyan-ink)}
+#admin-panel #ac-console .ac-btn.danger,#admin-panel #ac-console .ac-btn.warn{color:var(--adm-warn); border-color:currentColor}
+#admin-panel #ac-console input,#admin-panel #ac-console select,#admin-panel #ac-console textarea{
+  min-height:44px; padding:10px 12px; border-radius:12px; width:100%; max-width:100%;
+  border:1px solid var(--adm-edge); background:var(--adm-bg); color:var(--adm-ink); font:inherit; font-size:.95rem;
+}
+#admin-panel #ac-console textarea{min-height:160px}
+#admin-panel #ac-console .ac-msg{font-size:.9rem; min-height:1.2em; margin:0}
+#admin-panel #ac-console .ac-msg.bad{color:var(--adm-warn)}
+#admin-panel #ac-console .ac-msg.good{color:var(--adm-ok)}
+#admin-panel #ac-console .ac-note{font-size:.85rem; color:var(--adm-muted); margin:0}
+#admin-panel #ac-console .ac-list{display:grid; gap:10px}
+
+/* ---------- ديسكتوب: سايدبار ---------- */
+@media (min-width: 900px){
+  body.adm{display:grid; grid-template-columns:260px minmax(0,1fr); grid-template-rows:auto 1fr; gap:0}
+  .adm-top{grid-column:1/-1}
+  .adm-menubtn{display:none}
+  .adm-nav{
+    position:sticky; top:0; align-self:start; display:flex;
+    display:flex; flex-direction:column; flex-wrap:nowrap; gap:6px;
+    padding:16px 12px; border-bottom:0; border-inline-start:1px solid var(--adm-edge);
+    height:calc(100vh - 60px); overflow:auto;
+  }
+  .adm-navbtn{width:100%; text-align:start; border-radius:12px; white-space:normal}
+  .adm-main{grid-column:2; padding:22px 24px 40px; max-width:100%}
+  #admin-panel #ac-console .ac-btn{flex:0 0 auto}
+  #admin-panel #ac-console .ac-item .ac-t{flex:1 1 auto}
+}
