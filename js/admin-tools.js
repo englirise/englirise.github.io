@@ -820,6 +820,162 @@
     return box;
   }
 
+
+  /* ---------- الواجبات ---------- */
+  function assignmentsCard(say) {
+    var box = U.el("section", "adm-card");
+    box.appendChild(U.el("h3", null, "الواجبات"));
+    box.appendChild(U.el("p", "adm-sub", "واجب بموعد تسليم؛ الطالب يكتب حله أو يرفع ملف، وإنت تصححه وتديله درجة من 100."));
+
+    var grade = select([["", "الصف"]].concat(EXAM_GRADES));
+    var title = U.input({ placeholder: "عنوان الواجب" });
+    var desc = document.createElement("textarea");
+    desc.className = "adm-search"; desc.rows = 3; desc.maxLength = 4000;
+    desc.placeholder = "تفاصيل الواجب (اختياري)";
+    var due = U.input({ type: "datetime-local" });
+    var pub = check("منشور للطلاب", true);
+    var addBtn = U.button("إضافة الواجب", "", function () { create(); });
+
+    var list = U.el("div", "adm-list");
+    var subsSel = select([["", "عرض تسليمات واجب…"]]);
+    var subs = U.el("div", "adm-list");
+
+    function create() {
+      if (!grade.value) { say("اختار الصف.", true); return; }
+      if (!title.value.trim()) { say("اكتب عنوان الواجب.", true); return; }
+      addBtn.disabled = true;
+      say("جارٍ الحفظ…");
+      window.__sb.from("assignments").insert({
+        grade: grade.value,
+        title: title.value.trim(),
+        description: desc.value.trim() || null,
+        due_at: due.value ? new Date(due.value).toISOString() : null,
+        published: pub.input.checked,
+        position: Math.floor(Date.now() / 1000)
+      }).then(function (r) {
+        addBtn.disabled = false;
+        if (r.error) { say("تعذر الإضافة: " + r.error.message, true); return; }
+        title.value = ""; desc.value = ""; due.value = ""; pub.input.checked = true;
+        say("اتضاف الواجب.", false);
+        load();
+      });
+    }
+
+    function load() {
+      list.textContent = "";
+      window.__sb.from("assignments").select("id,grade,title,due_at,published").order("created_at", { ascending: false }).then(function (r) {
+        if (r.error) { list.appendChild(U.el("p", "adm-hint bad", "مش قادر أجيب الواجبات: " + r.error.message)); return; }
+        var rows = r.data || [];
+        subsSel.textContent = "";
+        var first = document.createElement("option");
+        first.value = ""; first.textContent = "عرض تسليمات واجب…";
+        subsSel.appendChild(first);
+        if (!rows.length) { list.appendChild(U.el("p", "adm-hint", "مفيش واجبات لسه.")); return; }
+        rows.forEach(function (a) {
+          var o = document.createElement("option");
+          o.value = a.id; o.textContent = (U.grade(a.grade) || "") + " — " + a.title;
+          subsSel.appendChild(o);
+
+          var c = U.el("div", "adm-card");
+          var head = U.el("div", "adm-card-head");
+          head.appendChild(U.el("strong", null, a.title));
+          var chips = U.el("div", "adm-chips");
+          chips.appendChild(U.el("span", "adm-chip", U.grade(a.grade)));
+          chips.appendChild(U.el("span", "adm-chip " + (a.published ? "ok" : "off"), a.published ? "منشور" : "مخفي"));
+          if (a.due_at) chips.appendChild(U.el("span", "adm-chip", "التسليم: " + new Date(a.due_at).toLocaleString("ar-EG")));
+          head.appendChild(chips);
+          c.appendChild(head);
+          var acts = U.el("div", "adm-actions");
+          acts.appendChild(U.button(a.published ? "إخفاء" : "نشر", "ghost", function () {
+            window.__sb.from("assignments").update({ published: !a.published }).eq("id", a.id).then(function (ur) {
+              if (ur.error) { say("تعذر التعديل: " + ur.error.message, true); return; }
+              load();
+            });
+          }));
+          acts.appendChild(U.button("حذف", "danger", function () {
+            U.confirm({ text: "حذف الواجب «" + a.title + "» وكل تسليماته؟", onYes: function () {
+              window.__sb.from("assignments").delete().eq("id", a.id).then(function (dr) {
+                if (dr.error) { say("تعذر الحذف: " + dr.error.message, true); return; }
+                say("اتحذف.", false); load(); subs.textContent = "";
+              });
+            } });
+          }));
+          c.appendChild(acts);
+          list.appendChild(c);
+        });
+      });
+    }
+
+    function loadSubs() {
+      subs.textContent = "";
+      var aid = subsSel.value;
+      if (!aid) return;
+      window.__sb.from("assignment_submissions").select("id,user_id,answer_text,storage_path,score,feedback,submitted_at").eq("assignment_id", aid).order("submitted_at").then(function (r) {
+        if (r.error) { subs.appendChild(U.el("p", "adm-hint bad", "تعذر التحميل: " + r.error.message)); return; }
+        var rows = r.data || [];
+        if (aid !== subsSel.value) return;
+        if (!rows.length) { subs.appendChild(U.el("p", "adm-hint", "مفيش تسليمات لسه.")); return; }
+        var ids = rows.map(function (x) { return x.user_id; });
+        window.__sb.from("profiles").select("id,full_name").in("id", ids).then(function (pr) {
+          var names = {};
+          ((pr && pr.data) || []).forEach(function (x) { names[x.id] = x.full_name || "طالب"; });
+          rows.forEach(function (s) {
+            var c = U.el("div", "adm-card");
+            var head = U.el("div", "adm-card-head");
+            head.appendChild(U.el("strong", null, names[s.user_id] || "طالب"));
+            if (s.submitted_at) head.appendChild(U.el("p", "adm-sub", new Date(s.submitted_at).toLocaleString("ar-EG")));
+            c.appendChild(head);
+            if (s.answer_text) c.appendChild(U.el("p", "adm-sub", s.answer_text));
+            if (s.storage_path) {
+              window.__sb.storage.from("assignment-submissions").createSignedUrl(s.storage_path, 3600).then(function (sr) {
+                if (sr.error || !sr.data) return;
+                var a = document.createElement("a");
+                a.href = sr.data.signedUrl; a.target = "_blank"; a.rel = "noopener";
+                a.className = "adm-btn ghost";
+                a.textContent = "افتح الملف المرفوع";
+                c.appendChild(a);
+              });
+            }
+            var score = U.input({ type: "number", placeholder: "الدرجة من 100", min: 0, max: 100 });
+            if (s.score != null) score.value = s.score;
+            var fb = document.createElement("textarea");
+            fb.className = "adm-search"; fb.rows = 2; fb.placeholder = "ملاحظات للطالب";
+            if (s.feedback) fb.value = s.feedback;
+            c.appendChild(U.field("الدرجة", score));
+            c.appendChild(U.field("ملاحظات", fb));
+            c.appendChild(U.button("حفظ الدرجة", "", function () {
+              var sc = score.value === "" ? null : Number(score.value);
+              if (sc === null || !Number.isInteger(sc) || sc < 0 || sc > 100) { say("اكتب درجة صحيحة من 0 لـ 100.", true); return; }
+              window.__sb.from("assignment_submissions").update({ score: sc, feedback: fb.value.trim() || null, graded_at: new Date().toISOString() }).eq("id", s.id).then(function (ur) {
+                if (ur.error) { say("تعذر الحفظ: " + ur.error.message, true); return; }
+                say("اتحفظت الدرجة.", false);
+              });
+            }));
+            subs.appendChild(c);
+          });
+        });
+      });
+    }
+
+    subsSel.addEventListener("change", loadSubs);
+
+    box.appendChild(U.field("الصف", grade));
+    box.appendChild(U.field("عنوان الواجب", title));
+    box.appendChild(U.field("التفاصيل", desc));
+    box.appendChild(U.field("موعد التسليم (اختياري)", due));
+    box.appendChild(pub.wrap);
+    box.appendChild(addBtn);
+
+    var lh = U.el("div", "adm-card-head");
+    lh.appendChild(U.el("strong", null, "الواجبات الحالية"));
+    box.appendChild(lh);
+    box.appendChild(list);
+    box.appendChild(U.field("تسليمات واجب", subsSel));
+    box.appendChild(subs);
+    load();
+    return box;
+  }
+
   window.ADM_SCREENS.tools = function (host) {
     var c = window.__sb;
     host.innerHTML = "";
@@ -839,6 +995,7 @@
       wrap.appendChild(editorCard(say));
       wrap.appendChild(csvCard(say));
       wrap.appendChild(bankCard(say));
+      wrap.appendChild(assignmentsCard(say));
       wrap.appendChild(courseCard(c, say, function () { reload(); }));
       if (!courses.length) {
         wrap.appendChild(U.el("p", "adm-hint", "مفيش كورسات لسه — أضف كورس الأول وبعدها تقدر تضيف دروس وملفات."));
