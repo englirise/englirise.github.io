@@ -53,7 +53,7 @@
 
     var formActs = U.el("div", "adm-actions");
     formActs.appendChild(U.button("اعرض النتائج", "go", load));
-    formActs.appendChild(U.button("تصدير CSV", "ghost", exportCsv));
+    formActs.appendChild(U.button("تحميل ملف إكسل", "ghost", exportCsv));
     form.appendChild(formActs);
     host.appendChild(form);
 
@@ -108,7 +108,7 @@
     /* ---------- التحميل ---------- */
     function load() {
       var cfg = SOURCES[srcSel.value];
-      var cols = ["user_id", cfg.score, cfg.total, "created_at"].concat(cfg.item === "exam" ? ["exam_id"] : ["lesson_id"]);
+      var cols = ["user_id", cfg.score, cfg.total, "created_at"].concat(cfg.item === "exam" ? ["exam_id", "answers"] : ["lesson_id"]);
       if (cfg.pct) cols.push(cfg.pct);
       var q = c.from(cfg.table).select(cols.join(",")).order("created_at", { ascending: false }).limit(500);
       if (fromInput.value) q = q.gte("created_at", new Date(fromInput.value + "T00:00:00").toISOString());
@@ -138,6 +138,8 @@
               total: Number(x[cfg.total] || 0),
               pct: pctOf(x, cfg),
               date: x.created_at,
+              answered: x.answers && typeof x.answers === "object" ? Object.keys(x.answers).length : Number(x[cfg.total] || 0),
+              answers: x.answers || null,
               item: items[x[cfg.item === "exam" ? "exam_id" : "lesson_id"]] || ""
             };
           }).sort(function (a, b) { return b.score - a.score || b.pct - a.pct; });
@@ -162,19 +164,21 @@
       var tbl = U.el("table", "adm-tbl");
       var thead = U.el("thead");
       var hr = U.el("tr");
-      ["#", "الطالب", "الدرجة", "النسبة", "صح", "أسئلة", "التاريخ"].forEach(function (h) { hr.appendChild(U.el("th", null, h)); });
+      ["الطالب", "عدد الأسئلة", "الدرجة", "النتيجة", "المحلولة", "الصحيحة", "الإجابات"].forEach(function (h) { hr.appendChild(U.el("th", null, h)); });
       thead.appendChild(hr);
       tbl.appendChild(thead);
       var tb = U.el("tbody");
       rows.forEach(function (r, i) {
         var tr = U.el("tr");
-        tr.appendChild(U.el("td", null, String(i + 1)));
         tr.appendChild(U.el("td", "adm-td-name", disp(r)));
-        tr.appendChild(U.el("td", null, r.score + "/" + r.total));
-        tr.appendChild(U.el("td", null, r.pct + "٪"));
-        tr.appendChild(U.el("td", null, String(r.score)));
         tr.appendChild(U.el("td", null, String(r.total)));
-        tr.appendChild(U.el("td", null, U.shortDate(r.date)));
+        tr.appendChild(U.el("td", null, r.score + " من " + r.total));
+        tr.appendChild(U.el("td", null, r.pct + "٪"));
+        tr.appendChild(U.el("td", null, String(r.answered)));
+        tr.appendChild(U.el("td", null, String(r.score)));
+        var tdA = U.el("td");
+        tdA.appendChild(U.button("عرض الإجابات", "ghost adm-mini", function () { showAnswers(r); }));
+        tr.appendChild(tdA);
         tb.appendChild(tr);
       });
       tbl.appendChild(tb);
@@ -183,17 +187,42 @@
 
     function included() { return state.rows; }
 
+    function showAnswers(r) {
+      var back = U.el("div", "adm-sheet-back");
+      var sheet = U.el("div", "adm-sheet");
+      sheet.setAttribute("role", "dialog");
+      sheet.appendChild(U.el("h3", null, "إجابات " + disp(r)));
+      var body = U.el("div", "adm-answers");
+      var list = [];
+      if (r.answers && typeof r.answers === "object") {
+        Object.keys(r.answers).forEach(function (k) {
+          var v = r.answers[k];
+          list.push(U.el("div", "adm-answer-row", k + ": " + (typeof v === "object" ? JSON.stringify(v) : String(v))));
+        });
+      }
+      if (!list.length) body.appendChild(U.el("p", "adm-hint", "مفيش تفاصيل إجابات متسجلة للتسميع — بنسجّل الدرجة والعدد بس."));
+      else list.forEach(function (n) { body.appendChild(n); });
+      sheet.appendChild(body);
+      var row = U.el("div", "adm-sheet-actions");
+      var close = U.button("اقفل", "ghost", function () { back.remove(); });
+      row.appendChild(close);
+      sheet.appendChild(row);
+      back.appendChild(sheet);
+      back.addEventListener("click", function (e) { if (e.target === back) back.remove(); });
+      document.body.appendChild(back);
+    }
+
     /* ---------- CSV ---------- */
     function exportCsv() {
       var rows = included();
       if (!rows.length) return say("مفيش نتايج تتصدّر", 1);
-      var lines = [["#", "الطالب", "الدرجة", "النسبة", "صح", "أسئلة", "التاريخ", "الدرس/الامتحان"].join(",")];
+      var lines = [["الطالب", "عدد الأسئلة", "الدرجة", "النتيجة %", "الأسئلة المحلولة", "الصحيحة", "التاريخ", "الدرس/الامتحان"].join(",")];
       rows.forEach(function (r, i) {
-        lines.push([i + 1, '"' + disp(r) + '"', r.score + "/" + r.total, r.pct + "%", r.score, r.total, new Date(r.date).toLocaleDateString("ar-EG"), '"' + (r.item || "") + '"'].join(","));
+        lines.push(['"' + disp(r) + '"', r.total, '"' + r.score + " من " + r.total + '"', r.pct + "%", r.answered, r.score, new Date(r.date).toLocaleDateString("ar-EG"), '"' + (r.item || "") + '"'].join(","));
       });
       var blob = new Blob(["\ufeff" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
       save(blob, "englirise-results-" + isoDay(new Date()) + ".csv");
-      say("ملف CSV نزل ✓");
+      say("ملف إكسل نزل ✓ — بيفتح في Excel");
     }
 
     function save(blob, name) {

@@ -232,3 +232,8 @@ input.adm-sr{position:absolute; width:1px; height:1px; opacity:0; pointer-events
 .adm-tbl td{padding:10px 8px; text-align:center; border-top:1px solid var(--adm-edge); color:var(--adm-ink); white-space:nowrap}
 .adm-tbl .adm-td-name{font-weight:700}
 .adm-cb{width:22px; height:22px; accent-color:var(--adm-cyan); cursor:pointer}
+
+/* زرار صغير جوه الجدول + شيت الإجابات */
+.adm-mini{min-height:40px; padding:6px 12px; font-size:.8rem; font-weight:700}
+.adm-answers{max-height:52vh; overflow:auto; display:grid; gap:6px; padding:4px 0}
+.adm-answer-row{font-size:.85rem; color:var(--adm-muted); border-bottom:1px solid var(--adm-edge); padding-bottom:4px; overflow-wrap:anywhere}
