@@ -2627,12 +2627,19 @@
         /* السيرفر بيرجع خطأ أحيانًا وبرضه بيكتب التسليم (رد الـupsert بيحتاج
            قراءة الصف). فبنعرض النموذج لو الواجب فيه نموذج، وبنقول الخطأ كمان
            لو موجود — بدل ما الطالب يفتكر إنه ما سلّمنش. */
+        if (!ue && !item.querySelector(".assign-ok")) {
+          item.appendChild(mk("p", "", "سلّمت ✓"));
+          const okMark = item.querySelector("p:last-child");
+          if (okMark) okMark.className = "assign-ok";
+          btn.textContent = "تحديث التسليم";
+        }
         if (!item.querySelector(".assign-model")) {
           const rv2 = modelBlock(a);
           if (rv2) item.appendChild(rv2);
         }
+        /* مش بنعيد رسم الكارت هنا: إعادة الرسم بتقرا التسليمات من السيرفر
+           وبتشيل البلوك اللي لسه ضايفينه لو القراءة سبقت الكتابة. */
         if (ue) alert("تعذر التسليم: " + ue.message);
-        else loadStudentAssignments(admin, generation, userId);
       });
       item.appendChild(btn);
       body.appendChild(item);
