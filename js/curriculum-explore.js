@@ -73,7 +73,12 @@
       ".ex-empty-h{margin:0 0 6px;font-weight:700;font-size:1.02rem}",
       ".ex-empty-p{margin:0 0 12px;color:var(--muted);font-size:.9rem;line-height:1.7}",
       ".ex-empty .ex-cta{margin-top:0}",
-      "@media(max-width:760px){.ex-cards{grid-template-columns:1fr}.ex-stats{grid-template-columns:repeat(2,1fr)}}"
+      "@media(max-width:760px){.ex-cards{grid-template-columns:1fr}.ex-stats{grid-template-columns:repeat(2,1fr)}}",
+      ".ex-free{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}",
+      ".ex-free-tag{background:rgba(18,200,220,.14);color:var(--accent);font-size:.78rem;font-weight:700;padding:3px 10px;border-radius:999px}",
+      ".ex-free b{font-size:.95rem;flex:1 1 100%;order:-1;margin:0 0 2px}",
+      ".ex-free-sub{color:var(--muted);font-size:.82rem;flex:1 1 60%}",
+      ".ex-free-btn{background:var(--accent);color:#fff;border-radius:10px;padding:8px 16px;font-size:.86rem;font-weight:700;text-decoration:none;white-space:nowrap}"
     ].join("\n");
     document.head.appendChild(s);
   }
@@ -165,6 +170,16 @@
     return card;
   }
 
+  /* لينك يوتيوب بس، https بس — نفس القاعدة اللي في صفحة الدروس المجانية */
+  function safeVideo(u) {
+    try {
+      var x = new URL(String(u || "").trim());
+      if (x.protocol !== "https:") return "";
+      if (!/^(www\.|m\.)?(youtube\.com|youtu\.be|youtube-nocookie\.com)$/i.test(x.hostname)) return "";
+      return x.href;
+    } catch (e) { return ""; }
+  }
+
   function render(opts) {
     css();
     var root = el("div", "ex-wrap");
@@ -189,6 +204,20 @@
     /* الصف الفاضي بيشرح حالته في المربع اللي تحت، مش هنا. */
     if (Number(d.lessons) > 0) {
       vp.appendChild(el("p", "ex-note", "كل درس فيه فيديو شرح وملزمة PDF وتدريب بتصحيح فوري، والامتحانات بتتصحح فورًا."));
+    }
+    /* أول درس مجاني في الكورس: مفتوح لأي زائر من غير حساب، والباقي مقفول. */
+    var firstVideo = d.first ? safeVideo(d.first.video) : "";
+    if (firstVideo && d.first.title) {
+      var fc = el("div", "ex-free");
+      fc.appendChild(el("b", "", d.first.title));
+      fc.appendChild(el("span", "ex-free-tag", "مجاني"));
+      fc.appendChild(el("span", "ex-free-sub", "أول درس في الكورس — بتشوفه من غير حساب، وباقي الدروس بعد الاشتراك."));
+      var fa = el("a", "ex-free-btn", "شاهد الدرس");
+      fa.href = firstVideo;
+      fa.target = "_blank";
+      fa.rel = "noopener noreferrer";
+      fc.appendChild(fa);
+      vp.appendChild(fc);
     }
     if (opts.priceNode) vp.appendChild(opts.priceNode);
     root.appendChild(vp);
