@@ -203,7 +203,15 @@
         o.value = c.id;
         courseSel.appendChild(o);
       });
-      if (cache.courses.length) { state.course = cache.courses[0].id; courseSel.value = state.course; draw(); }
+      if (cache.courses.length) {
+        /* نبدأ بالكورس اللي فيه دروس فعلًا، مش أول كورس في القايمة (ممكن يكون فاضي). */
+        var withLessons = cache.courses.filter(function (c) {
+          return (cache.lessons || []).some(function (l) { return l.course_id === c.id; });
+        })[0];
+        state.course = (withLessons || cache.courses[0]).id;
+        courseSel.value = state.course;
+        draw();
+      }
       courseSel.addEventListener("change", function () { state.course = courseSel.value; draw(); });
     }).catch(function (e) { say(status, e.message || String(e), 1); });
   }

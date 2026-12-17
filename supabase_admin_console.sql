@@ -95,3 +95,7 @@ end;
 $function$;
 revoke all on function public.redeem_payment_code(text) from public;
 grant execute on function public.redeem_payment_code(text) to authenticated;
+
+-- PostgREST بيشتغل بدور authenticated، والجداول الجديدة محتاجة grant صريح.
+grant select, insert, update, delete on public.payment_codes to authenticated;
+grant select, insert, update, delete on public.student_messages to authenticated;
