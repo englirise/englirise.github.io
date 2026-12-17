@@ -377,7 +377,10 @@
           if (!lessonSel.value) return say(status, "اختار الدرس الأول", 1);
           client.from("lesson_unlocks").insert({ lesson_id: lessonSel.value, user_id: chosen.id, granted_by: me, note: (why.value || "").trim() || null }).then(function (r) {
             if (r.error) return say(status, errText(r), 1);
-            say(status, "الدرس اتفتح للطالب"); listUnlocks();
+            say(status, "الدرس اتفتح للطالب");
+            listUnlocks();
+            /* تأكيد تاني بعد لحظة: أحيانًا القراءة بترجع قبل ما الصف يتشاف */
+            setTimeout(listUnlocks, 700);
           });
         }));
         work.appendChild(openRow);
