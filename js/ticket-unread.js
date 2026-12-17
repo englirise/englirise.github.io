@@ -249,6 +249,32 @@
       paintAdminCard(n);
       messagesBanner(n);
     });
+    messagesRefresh();
+  }
+
+  /* ---------- «الرسائل» المباشرة: رقم المدرس ---------- */
+  var markingMessages = false;
+  function messagesScreenOpen() {
+    var host = document.getElementById("adm-screen");
+    return !!(host && (host.textContent || "").indexOf("الرسالة بتظهر في حساب الطالب") >= 0);
+  }
+  function paintMessagesNav(n) {
+    var btn = document.querySelector('#adm-nav .adm-navbtn[data-screen="messages"]');
+    if (!btn) return;
+    if (n) btn.setAttribute("data-eg-unread", String(n));
+    else btn.removeAttribute("data-eg-unread");
+  }
+  function messagesRefresh() {
+    api("student_messages?select=id&admin_read_at=is.null&limit=200").then(function (r) {
+      var n = (!r.error && r.data) ? r.data.length : 0;
+      paintMessagesNav(n);
+      /* أول ما المدرس يفتح «الرسائل» بنعلّم الكل مقروء، فالرقم بيصفّر. */
+      if (!n || markingMessages || !messagesScreenOpen()) return;
+      markingMessages = true;
+      api("student_messages?admin_read_at=is.null", {
+        method: "PATCH", body: { admin_read_at: new Date().toISOString() }, prefer: "return=minimal"
+      }).then(function () { markingMessages = false; paintMessagesNav(0); });
+    });
   }
   function paintAdminCard(n) {
     var all = document.querySelectorAll("h2,h3,h4,b,strong");
