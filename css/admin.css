@@ -137,6 +137,8 @@ body.adm{
   #admin-panel #ac-console .ac-item .ac-t{flex:1 1 auto; min-width:0}
 }
 
+[hidden]{display:none !important}
+
 /* ---------- الشاشات المستقلة (زي شاشة الطلبة) ---------- */
 .adm-screen{display:grid; gap:12px; width:100%}
 .adm-hint{margin:0; font-size:.9rem; color:var(--adm-muted)}
@@ -150,6 +152,11 @@ body.adm{
   background:var(--adm-panel); border:1px solid var(--adm-edge);
   border-radius:var(--adm-radius); padding:14px; display:grid; gap:10px;
 }
+.adm-cards{display:grid; gap:14px}
+@media (min-width:900px){ .adm-cards{grid-template-columns:1fr 1fr; align-items:start} }
+.adm-card h3{margin:0; font-size:1rem; line-height:1.5}
+.adm-check{display:flex; gap:8px; align-items:center; font-size:.9rem; color:inherit}
+.adm-check input{width:18px; height:18px; accent-color:var(--adm-ok)}
 .adm-card-head{display:grid; gap:8px}
 .adm-card-head strong{font-size:1rem; line-height:1.55; overflow-wrap:anywhere; display:block}
 .adm-chips{display:flex; flex-wrap:wrap; gap:6px}
