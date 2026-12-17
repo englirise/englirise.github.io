@@ -101,8 +101,19 @@
     try { return new Date(ts).toLocaleDateString("ar-EG", { day: "numeric", month: "short" }); }
     catch (e) { return String(ts).slice(0, 10); }
   }
+  /* رسائل قاعدة البيانات بتيجي إنجليزي خام، واللوحة دي بيتستخدمها مدرس مش مبرمج.
+     بنترجم الحالات المعروفة وبنرجّع جملة عربي عامة لأي حاجة تانية (الخام بيتسجل في الكونسول). */
   function errText(r) {
-    return (r && r.error && (r.error.message || r.error.details)) || "حصلت مشكلة، جرّب تاني";
+    var m = (r && r.error && (r.error.message || r.error.details)) || "";
+    if (r && r.error) { try { console.error(r.error); } catch (e) {} }
+    if (/month_no_check|check constraint .*month_no/i.test(m)) return "الشهر ده مش متاح في الكورس.";
+    if (/student_month_access_dates_check|expires_at > starts_at/i.test(m)) return "تاريخ النهاية لازم يكون بعد البداية.";
+    if (/duplicate key|already exists|unique constraint/i.test(m)) return "الفتح ده موجود بالفعل.";
+    if (/violates foreign key/i.test(m)) return "الطالب أو الكورس مش موجود.";
+    if (/permission denied|row-level security/i.test(m)) return "مش مسموح بالعملية دي.";
+    if (/null value in column/i.test(m)) return "في خانة مطلوبة فاضية.";
+    if (/invalid input syntax|out of range/i.test(m)) return "القيمة اللي اتكتبت مش صح.";
+    return "حصلت مشكلة، جرّب تاني.";
   }
 
   /* ---------- data ---------- */
@@ -443,6 +454,7 @@
           if (!courseSel.value) return say(status, "اختار الكورس الأول", 1);
           var days = Math.max(1, Math.min(365, Number(daysIn.value) || 30));
           var monthNo = Number(monthSel.value);
+          if (!monthNo) return say(status, "اختار الشهر الأول", 1);
           client.from("student_month_access").insert({
             user_id: chosen.id,
             course_id: courseSel.value,
