@@ -6,7 +6,11 @@
   if (!/course\.html$/.test(location.pathname)) return;
 
   var GRADES = { grade10: "أولى ثانوي", grade11: "تانية ثانوي", grade12: "تالتة ثانوي" };
-  var TEST_ACCOUNT_IDS = ["14f18e73-5898-4de4-ba18-f5fa3e8140e1"];
+  /* حساب الديمو المخفي: من الدالة العامة isTestAccount لو موجودة. مفيش معرّف في الكود. */
+  function isTest(id) {
+    try { if (typeof isTestAccount === "function") return !!isTestAccount(id); } catch (e) {}
+    return false;
+  }
 
   function sb() {
     if (window.__sb && window.__sb.from) return window.__sb;
@@ -132,7 +136,7 @@
     var afterUser = after && after.data && after.data.session && after.data.session.user;
     if (version !== requestVersion || !afterUser || afterUser.id !== uid) return;
     if (r.error) return say("تعذر تحميل الطلبة: " + r.error.message, true);
-    var rows = (r.data || []).filter(function (p) { return TEST_ACCOUNT_IDS.indexOf(p.id) < 0; });
+    var rows = (r.data || []).filter(function (p) { return !isTest(p.id); });
     rows.forEach(function (p) {
       var grade = GRADES[p.grade] || p.grade || "";
       studentSel.appendChild(new Option((p.full_name || "طالب") + (grade ? " — " + grade : ""), p.id));

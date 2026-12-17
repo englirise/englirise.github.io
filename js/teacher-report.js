@@ -24,12 +24,11 @@
   }
   function days(ts) { return Math.floor((Date.now() - ts) / 86400000); }
   function pct(a, b) { return b > 0 ? Math.round(a / b * 100) : 0; }
-  // Same hidden-account list as the teacher dashboard in js/portal.js (TEST_ACCOUNT_IDS).
-  // Keep the two lists in step when a new test account is added.
-  var TEST_ACCOUNT_IDS = ["14f18e73-5898-4de4-ba18-f5fa3e8140e1"];
+  // Hidden test account comes from the shared isTestAccount() helper; no id is
+  // written in the code any more.
   function isTest(id) {
     try { if (typeof isTestAccount === "function") return !!isTestAccount(id); } catch (e) {}
-    return TEST_ACCOUNT_IDS.indexOf(id) >= 0;
+    return false;
   }
   var GRADES = { grade10: "أولى ثانوي", grade11: "تانية ثانوي", grade12: "تالتة ثانوي" };
 

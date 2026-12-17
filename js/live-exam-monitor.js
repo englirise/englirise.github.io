@@ -16,8 +16,11 @@
   /* امتحان من غير مؤقت: بنعتبر الطالب «فاتح دلوقتي» لو بدأ في آخر 3 ساعات بس،
      عشان محاولة قديمة متروكة ما تفضلش ظاهرة كأنها شغالة. */
   var UNTIMED_WINDOW_MS = 3 * 3600 * 1000;
-  /* نفس حساب الديمو المخفي في js/portal.js (TEST_ACCOUNT_IDS). خليهم متطابقين. */
-  var TEST_ACCOUNT_IDS = ["14f18e73-5898-4de4-ba18-f5fa3e8140e1"];
+  /* حساب الديمو المخفي بقى من الدالة العامة isTestAccount لو موجودة. */
+  function isTest(id) {
+    try { if (typeof isTestAccount === "function") return !!isTestAccount(id); } catch (e) {}
+    return false;
+  }
   var GRADES = { grade10: "أولى ثانوي", grade11: "تانية ثانوي", grade12: "تالتة ثانوي", skills: "مهارات اللغة" };
 
   var rows = [];
@@ -282,7 +285,7 @@
       /* نسيب المحاولات اللي فعلاً شغالة: منشور + ما سلّمش + وقته ما خلصش. */
       var live = [];
       attempts.forEach(function (a) {
-        if (TEST_ACCOUNT_IDS.indexOf(a.user_id) >= 0) return;
+        if (isTest(a.user_id)) return;
         var ex = examById[a.exam_id];
         if (!ex || !ex.published) return;
         var started = Date.parse(a.started_at) || 0;
