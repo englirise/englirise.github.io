@@ -578,6 +578,28 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
 .ls-hero .back{display:inline-block;margin:0 0 6px}
 .ls-hero-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .ls-hero-top h1{margin:2px 0 0;font-size:1.55rem;line-height:1.4}
+.ls-timer{margin:10px 0 0;padding:8px 12px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.ls-timer.stuck{position:fixed;top:0;left:0;right:0;margin:0;border-radius:0;border-width:0 0 1px;z-index:30;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.ls-timer-spacer{height:0}
+.ls-timer-in{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.85rem}
+.ls-timer-lbl{font-weight:700;white-space:nowrap}
+.ls-timer-clock{font-variant-numeric:tabular-nums;font-size:1.05rem;min-width:3.2em;text-align:center;letter-spacing:.5px}
+.ls-timer-btn{padding:7px 12px;border-radius:99px;border:1px solid var(--accent);background:var(--accent);color:#06202b;font:inherit;font-weight:800;font-size:.82rem;cursor:pointer;white-space:nowrap}
+.ls-timer-btn.on{background:transparent;color:var(--ink)}
+.ls-timer-week{color:var(--muted);font-size:.78rem;flex:1 1 150px;min-width:0}
+.ls-timer-goal{width:9.5em;padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:.8rem}
+.ls-timer-goalbtn{padding:6px 10px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:.78rem;cursor:pointer}
+@media(max-width:520px){
+  .ls-timer{padding:7px 10px}
+  .ls-timer-in{gap:6px}
+  .ls-timer-week{flex:1 1 100%;order:5;font-size:.74rem}
+  .ls-timer-goal,.ls-timer-goalbtn{display:none}
+  .ls-timer.open .ls-timer-goal,.ls-timer.open .ls-timer-goalbtn{display:inline-block;margin-top:6px}
+  .ls-timer-goal{flex:1 1 auto;width:auto}
+  .ls-timer-goalbtn{order:6}
+}
+.ls-timer-more{display:none;padding:6px 10px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:.8rem;cursor:pointer}
+@media(max-width:520px){.ls-timer-more{display:inline-block}}
 .ls-chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 0}
 .ls-chip{display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.85rem;font-weight:600;cursor:pointer}
 .ls-chip b{width:22px;height:22px;border-radius:50%;background:rgba(34,211,238,.16);color:#22D3EE;display:inline-flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:800}
@@ -4624,12 +4646,14 @@ async function renderFavorite(lessonId, mount){
   mount.append(btn);
 }
 async function renderStudyTimer(target){
-  const sec = h('section',{class:'qa'}, h('h2',{},'وقت المذاكرة'));
-  const clock = h('p',{class:'best',role:'timer'},'00:00');
-  const start = h('button',{class:'done-btn',type:'button'},'ابدأ المذاكرة');
-  const week = h('p',{class:'best'});
-  const goalIn = h('input',{type:'number',min:'10',max:'5000',placeholder:'هدفك الأسبوعي بالدقائق'});
-  const goalBtn = h('button',{class:'done-btn',type:'button'},'احفظ الهدف');
+  /* شريط رفيع تحت عنوان الدرس وملزوق فوق طول ما هو بيمذاكر: الوقت + زرار البدء +
+     حصيلة الأسبوع وهدفها. مش جوه «أدوات الدرس» المقفولة عشان يبقى قدامه دايماً. */
+  const sec = h('div',{class:'ls-timer-in'});
+  const clock = h('b',{class:'ls-timer-clock',role:'timer'},'00:00');
+  const start = h('button',{class:'ls-timer-btn',type:'button'},'ابدأ المذاكرة');
+  const week = h('span',{class:'ls-timer-week'});
+  const goalIn = h('input',{class:'ls-timer-goal',type:'number',min:'10',max:'5000',placeholder:'الهدف (دقايق)','aria-label':'هدفك الأسبوعي بالدقائق'});
+  const goalBtn = h('button',{class:'ls-timer-goalbtn',type:'button'},'احفظ الهدف');
   let t0 = null, tick = null;
   async function paintWeek(){
     const since = new Date(Date.now() - 7*86400000).toISOString();
@@ -4644,11 +4668,11 @@ async function renderStudyTimer(target){
   }
   start.addEventListener('click', async () => {
     if (t0 === null) {
-      t0 = Date.now(); start.textContent = 'خلصت المذاكرة';
+      t0 = Date.now(); start.textContent = 'خلصت المذاكرة'; start.classList.add('on');
       tick = setInterval(() => { const sec = Math.floor((Date.now()-t0)/1000); clock.textContent = String(Math.floor(sec/60)).padStart(2,'0') + ':' + String(sec%60).padStart(2,'0'); }, 1000);
     } else {
       clearInterval(tick); const mins = Math.min(600, Math.max(1, Math.round((Date.now()-t0)/60000))); t0 = null;
-      start.textContent = 'ابدأ المذاكرة'; clock.textContent = '00:00'; start.disabled = true;
+      start.textContent = 'ابدأ المذاكرة'; start.classList.remove('on'); clock.textContent = '00:00'; start.disabled = true;
       const u = (await db.auth.getUser()).data.user;
       await db.from('study_sessions').insert({ user_id: u.id, minutes: mins });
       start.disabled = false; paintWeek();
@@ -4661,7 +4685,14 @@ async function renderStudyTimer(target){
     await db.from('weekly_goals').upsert({ user_id: u.id, target_minutes: v, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
     paintWeek();
   });
-  sec.append(clock, start, week, goalIn, goalBtn);
+  const more = h('button',{class:'ls-timer-more',type:'button','aria-label':'الهدف الأسبوعي'},'الهدف');
+  more.addEventListener('click', () => {
+    const bar = document.getElementById('ls-timer');
+    if (!bar) return;
+    bar.classList.toggle('open');
+    setTimeout(() => window.dispatchEvent(new Event('ls-timer-toggle')), 60);
+  });
+  sec.append(h('span',{class:'ls-timer-lbl'},'⏱ وقت المذاكرة'), clock, start, more, week, goalIn, goalBtn);
   (target || app).append(sec);
   paintWeek();
 }
@@ -5367,6 +5398,7 @@ async function showLesson(id, routeToken){
   const quizMount = h('div',{}, h('p',{class:'ls-empty ls-loading'},'بنجهّز أسئلة الدرس…'));
   const recitMount = h('div',{}, h('p',{class:'ls-empty ls-loading'},'بنجهّز كلمات التسميع…'));
   const toolsMount = h('div',{class:'ls-tools-grid'});
+  const timerMount = h('div',{class:'ls-timer',id:'ls-timer'});
   const favMount = h('div',{id:'fav-mount'});
   const quizStep = h('section',{class:'ls-step',id:'ls-quiz'},
     stepHead('٣','تمرين على الدرس','جاوب وشوف نتيجتك على طول'), quizMount);
@@ -5376,6 +5408,8 @@ async function showLesson(id, routeToken){
     h('div',{class:'ls-hero'},
       h('a',{class:'back',href:'#c-'+d.course_id},'رجوع للدروس'),
       h('div',{class:'ls-hero-top'}, h('h1',{}, d.title), doneOK ? btn : ''),
+      timerMount,
+      h('div',{class:'ls-timer-spacer',id:'ls-timer-spacer'}),
       h('nav',{class:'ls-chips','aria-label':'محتويات الدرس'},
         chip('١','فيديو','ls-video'), chip('٢','ملزمة','ls-sheet'),
         chip('٣','تمرين','ls-quiz'), chip('٤','تسميع','ls-voice'))),
@@ -5396,10 +5430,10 @@ async function showLesson(id, routeToken){
     h('section',{class:'ls-rate',id:'ls-rate',hidden: doneSet.has(d.id) ? null : ''},
       stepHead('✓','رأيك في الدرس','دقيقة من وقتك تساعدنا نحسّن الدرس'),
       favMount),
-    /* الباقي (ملاحظات، ملخص، أسئلة، وقت المذاكرة) في قسم مقفول — موجود لو احتاجه
-       ومش مزحوم في وش الصفحة. */
+    /* الباقي (ملاحظات، ملخص، أسئلة) في قسم مقفول — موجود لو احتاجه ومش مزحوم
+       في وش الصفحة. وقت المذاكرة بقى شريط فوق تحت العنوان. */
     h('details',{class:'ls-step ls-more',id:'ls-more'},
-      h('summary',{}, 'أدوات الدرس: ملاحظاتي، ملخص، أسئلة، وقت المذاكرة'),
+      h('summary',{}, 'أدوات الدرس: ملاحظاتي، ملخص، أسئلة'),
       h('div',{class:'ls-more-body'}, toolsMount))
   );
   /* سكريبتات تانية (ملزمة PDF، إملاء، أدوات) بتحقن كروتها في أول #app، فبتتكدس
@@ -5453,7 +5487,29 @@ async function showLesson(id, routeToken){
   renderRating(d.id, favMount);
   renderSummary(d.id, toolsMount);
   renderNotes(d.id, toolsMount);
-  renderStudyTimer(toolsMount);
+  renderStudyTimer(timerMount);
+  /* الشريط ملزوق فوق، فبنحجز مساحته في الصفحة عشان ما يغطّيش العنوان على أي عرض. */
+  let timerNatTop = null;
+  const fitTimer = () => {
+    const bar = document.getElementById('ls-timer'), sp = document.getElementById('ls-timer-spacer');
+    if (!bar || !sp) return;
+    if (!bar.classList.contains('stuck')) {
+      timerNatTop = bar.getBoundingClientRect().top + window.scrollY;
+      sp.style.height = '0px';
+    }
+    if (timerNatTop !== null && window.scrollY > timerNatTop) {
+      bar.classList.add('stuck');
+      sp.style.height = (bar.offsetHeight || 0) + 'px';
+    } else {
+      bar.classList.remove('stuck');
+      sp.style.height = '0px';
+    }
+  };
+  fitTimer(); setTimeout(fitTimer, 250); setTimeout(fitTimer, 900);
+  window.addEventListener('resize', fitTimer);
+  window.addEventListener('scroll', fitTimer, {passive: true});
+  /* لو الطالب فتح «الهدف» على الموبايل الشريط بيطول، فالمساحة المحجوزة بتتظبط معاه. */
+  window.addEventListener('ls-timer-toggle', fitTimer);
   if (vid) attachResume(vidFrame, d.id);
   renderTools(d, !!vid);
   Promise.resolve(renderQuiz(d.id, quizMount)).then(() => dropIfEmpty(quizMount, quizStep, 'ls-quiz')).catch(() => {});
