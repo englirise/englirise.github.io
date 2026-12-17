@@ -1598,18 +1598,35 @@ body.cc-lesson h1,body.cc-lesson main h1{text-wrap:balance;line-height:1.35;font
     border-inline: 0;
   }
   #admin-panel #ac-console .ac-tabs {
+    display: flex;
     flex-wrap: wrap;
     overflow: visible;
+    overflow-x: hidden;
     gap: 6px;
     padding: 10px;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
   }
   #admin-panel #ac-console .ac-tab {
-    flex: 1 1 auto;
+    flex: 0 1 auto;
     min-width: 0;
-    padding: 8px 11px;
-    font-size: .82rem;
+    max-width: 100%;
+    padding: 8px 10px;
+    font-size: .8rem;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
+  #admin-panel #ac-console .ac-body,
+  #admin-panel #ac-console .ac-row,
+  #admin-panel #ac-console .ac-item {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    flex-wrap: wrap;
+  }
+  #admin-panel #ac-console .ac-row > * { max-width: 100%; min-width: 0; }
   #admin-panel #ac-console .ac-item { padding: 12px 10px; }
   #admin-panel #ac-console .ac-item .ac-t { width: 100%; }
   #admin-panel #ac-console .ac-item .ac-btn {
