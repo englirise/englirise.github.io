@@ -3181,6 +3181,10 @@
     await loadProfile(data.user);
   });
 
+  /* نسخة سياسة الاشتراك اللي الطالب بيوافق عليها في التسجيل.
+     لو النص اتغير جوهريًا، غيّر التاريخ ده عشان تعرف مين وافق على أنهي نسخة. */
+  const POLICY_VERSION = "2026-12-17";
+
   signupForm.addEventListener("submit", async function (event) {
     event.preventDefault();
     const form = new FormData(signupForm);
@@ -3202,12 +3206,17 @@
       email: id.email,
       password: password,
       options: {
-        data: { full_name: fullName, grade: grade, phone: id.phone, student_type: (stype === "center" || stype === "online") ? stype : undefined, parent_phone: parentId ? parentId.phone : undefined }
+        data: { full_name: fullName, grade: grade, phone: id.phone, student_type: (stype === "center" || stype === "online") ? stype : undefined, parent_phone: parentId ? parentId.phone : undefined, policy_version: POLICY_VERSION }
       }
     });
     if (error) return say(arErr(error.message), "error");
     if (data.session) {
       say("تم إنشاء الحساب. جاري تجهيز ملفك...", "success");
+      /* الموافقة بتتسجل على البروفايل (الدالة على السيرفر بتكتبها من الميتاداتا،
+         والسطر ده بيأكدها لو الطالب عنده جلسة على طول). */
+      try {
+        await client.from("profiles").update({ policy_version: POLICY_VERSION, policy_accepted_at: new Date().toISOString() }).eq("id", data.user.id);
+      } catch (e) {}
       await loadProfile(data.user);
     } else {
       showTab("login");

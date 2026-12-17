@@ -31,6 +31,7 @@
     if (!el || !el.setCustomValidity || !el.validity) return;
     var v = el.validity, m = "";
     for (var k in MSG) { if (v[k]) { m = MSG[k]; break; } }
+    if (v.valueMissing && el.type === "checkbox") m = "لازم توافق على سياسة الاشتراك قبل ما تعمل حساب.";
     el.setCustomValidity(m);
   }, true);
   function clear(e) {
