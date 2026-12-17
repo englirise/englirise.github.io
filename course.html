@@ -572,6 +572,47 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
   /* the week-plan video grows instead of sitting small in the corner */
   .cu-wplan video{max-width:min(100%,860px);margin-inline:auto}
 }
+
+/* ---- صفحة الدرس: كل حاجة تخص الدرس في بلوك واحد (فيديو ← ملزمة ← تمرين ← تسميع ← أدوات) ---- */
+.ls-hero{margin:0 0 16px}
+.ls-hero .back{display:inline-block;margin:0 0 6px}
+.ls-hero-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ls-hero-top h1{margin:2px 0 0;font-size:1.55rem;line-height:1.4}
+.ls-chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 0}
+.ls-chip{display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.85rem;font-weight:600;cursor:pointer}
+.ls-chip b{width:22px;height:22px;border-radius:50%;background:rgba(34,211,238,.16);color:#22D3EE;display:inline-flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:800}
+.ls-chip:hover,.ls-chip:focus-visible{border-color:#22D3EE;outline:none}
+.ls-step{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px 18px 16px;margin:0 0 14px}
+.ls-step-h{display:flex;align-items:center;gap:10px;margin:0 0 14px}
+.ls-num{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#22D3EE,#0A93A6);color:#04141C;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;font-size:.95rem}
+.ls-step-h h2{margin:0;font-size:1.08rem;line-height:1.4}
+.ls-sub{margin-inline-start:auto;color:var(--muted);font-size:.82rem;text-align:left}
+.ls-step .quiz,.ls-step .voice{background:transparent;border:0;border-radius:0;padding:0;margin:0}
+.ls-step .quiz h2,.ls-step .voice h2{display:none}
+.ls-step .qa{background:var(--surface-2);border-color:var(--line);margin:0}
+.ls-step .files{margin:0 0 12px}
+.ls-step .video{margin:0 0 12px}
+.ls-step .body{margin:0}
+.ls-empty{margin:0;color:var(--muted);font-size:.9rem;line-height:1.7}
+.ls-tools-grid{display:grid;gap:12px}
+.ls-tools-grid #fav-mount{display:flex;gap:8px;flex-wrap:wrap}
+@media(min-width:920px){.ls-tools-grid{grid-template-columns:1fr 1fr}.ls-tools-grid .qa.wide{grid-column:1 / -1}}
+.ls-rate[hidden]{display:none}
+.ls-rate .done-btn{width:auto;max-width:fit-content;background:transparent;border:1px solid var(--line);color:var(--text);font-weight:600}
+.ls-rate{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin:0 0 14px}
+details.ls-more{padding:0;overflow:hidden}
+details.ls-more>summary{cursor:pointer;padding:15px 18px;font-weight:700;font-size:.98rem;display:flex;align-items:center;gap:10px;list-style:none}
+details.ls-more>summary::-webkit-details-marker{display:none}
+details.ls-more>summary::before{content:'▸';color:#22D3EE;font-size:1rem;line-height:1}
+details.ls-more[open]>summary::before{content:'▾'}
+details.ls-more>summary .ls-sub{margin-inline-start:auto}
+details.ls-more .ls-more-body{padding:0 18px 16px}
+@media(max-width:620px){
+  .ls-step{padding:14px 14px 12px;border-radius:16px}
+  .ls-hero-top h1{font-size:1.3rem}
+  .ls-step-h h2{font-size:1rem}
+  .ls-sub{display:none}
+}
 </style>
 <link rel="stylesheet" href="lesson-layout-v2.css">
 <style id="eng-course-refresh">
@@ -4476,7 +4517,7 @@ async function runSmartReview(words, box){
   step();
 }
 
-async function renderQuiz(lessonId){
+async function renderQuiz(lessonId, target){
   const qr = await db.from('lesson_quiz_questions').select('id,question,options,position').eq('lesson_id', lessonId).order('position');
   const questions = (!qr.error && qr.data) || [];
   if (!questions.length) return;
@@ -4521,15 +4562,15 @@ async function renderQuiz(lessonId){
   });
   form.append(submit, out);
   sec.append(form);
-  app.append(sec);
+  (target || app).append(sec);
 }
 
-async function renderSummary(lessonId){
+async function renderSummary(lessonId, target){
   const r = await db.from('video_summaries').select('body').eq('lesson_id', lessonId).maybeSingle();
   if (r.error || !r.data || !r.data.body) return;
-  app.append(h('section',{class:'qa'}, h('h2',{},'ملخص الدرس'), h('p',{class:'sumtext'}, r.data.body)));
+  (target || app).append(h('section',{class:'qa'}, h('h2',{},'ملخص الدرس'), h('p',{class:'sumtext'}, r.data.body)));
 }
-async function renderNotes(lessonId){
+async function renderNotes(lessonId, target){
   const sec = h('section',{class:'qa'}, h('h2',{},'ملاحظاتي الخاصة'));
   const ta = h('textarea',{maxlength:'4000',placeholder:'اكتب ملاحظاتك على الدرس، محدش غيرك يشوفها'});
   const save = h('button',{class:'done-btn',type:'button'},'احفظ الملاحظة');
@@ -4549,7 +4590,7 @@ async function renderNotes(lessonId){
     note.textContent = e ? 'ماتحفظتش، جرّب تاني.' : 'اتحفظت ✓';
   });
   sec.append(ta, save, note);
-  app.append(sec);
+  (target || app).append(sec);
 }
 async function renderRating(lessonId, mount){
   const wrap = h('div',{class:'qa'});
@@ -4581,7 +4622,7 @@ async function renderFavorite(lessonId, mount){
   });
   mount.append(btn);
 }
-async function renderStudyTimer(){
+async function renderStudyTimer(target){
   const sec = h('section',{class:'qa'}, h('h2',{},'وقت المذاكرة'));
   const clock = h('p',{class:'best',role:'timer'},'00:00');
   const start = h('button',{class:'done-btn',type:'button'},'ابدأ المذاكرة');
@@ -4620,11 +4661,11 @@ async function renderStudyTimer(){
     paintWeek();
   });
   sec.append(clock, start, week, goalIn, goalBtn);
-  app.append(sec);
+  (target || app).append(sec);
   paintWeek();
 }
 
-async function renderQA(lessonId){
+async function renderQA(lessonId, target){
   const sec = h('section',{class:'qa'}, h('h2',{},'أسئلة على الدرس'));
   const list = h('div',{class:'qa-list'});
   const ta = h('textarea',{maxlength:'1200',placeholder:'اكتب سؤالك هنا وهرد عليك…'});
@@ -4652,7 +4693,7 @@ async function renderQA(lessonId){
     loadList();
   });
   sec.append(ta, send, note, list);
-  app.append(sec);
+  (target || app).append(sec);
   loadList();
 }
 
@@ -5040,7 +5081,7 @@ function attachResume(frame, lessonId){
     }});
   }).catch(function(){});
 }
-async function renderVoice(lessonId){
+async function renderVoice(lessonId, target){
   if (!navigator.mediaDevices || !window.MediaRecorder) return;
   if (window.__engliriseVoiceCleanup) window.__engliriseVoiceCleanup();
   const sec = h('section',{class:'voice'}, h('h2',{},'تدريب محادثة 🎙'));
@@ -5170,7 +5211,7 @@ async function renderVoice(lessonId){
     });
   }
   sec.append(promptCard, privacy, actions, previewAudio, status, list);
-  app.append(sec);
+  (target || app).append(sec);
   loadList();
 }
 
@@ -5299,31 +5340,121 @@ async function showLesson(id, routeToken){
     if (error) { btn.textContent = 'ماتحفظش، جرّب تاني'; return; }
     if (had) doneSet.delete(d.id); else { doneSet.add(d.id); try { localStorage.removeItem('ytpos-' + d.id); } catch (e) {} }
     paint();
+    /* خلّص الدرس؟ يبقى وقته يقيّمه. لسه؟ الكارت يرجع يستخبى. */
+    const rateCard = document.getElementById('ls-rate');
+    if (rateCard) {
+      rateCard.hidden = !doneSet.has(d.id);
+      if (!rateCard.hidden) rateCard.scrollIntoView({behavior:'smooth', block:'center'});
+    }
   });
   const vidFrame = vid ? h('iframe',{class:'video',src:'https://www.youtube-nocookie.com/embed/'+vid+'?rel=0&enablejsapi=1',title:d.title,loading:'lazy',allowfullscreen:'',allow:'accelerometer; encrypted-media; picture-in-picture'}) : '';
+  /* الدرس كله في بلوك واحد: فيديو ← ملزمة ← تمرين ← تسميع ← ملاحظات.
+     كل خطوة كارت برقمها، والشرايط فوق بتوديك عليها من غير ما تسيب الدرس. */
+  const stepHead = (num, title, sub) => h('div',{class:'ls-step-h'},
+    h('span',{class:'ls-num'}, num),
+    h('h2',{}, title),
+    sub ? h('span',{class:'ls-sub'}, sub) : '');
+  const chip = (num, label, target) => {
+    const b = h('button',{class:'ls-chip',type:'button','data-t':target}, h('b',{}, num), label);
+    b.addEventListener('click', () => {
+      const t = document.getElementById(target);
+      if (t) t.scrollIntoView({behavior:'smooth', block:'start'});
+    });
+    return b;
+  };
+  /* سطر تحميل جوه الخطوة بدل كارت فاضي وهي بتجيب الأسئلة. */
+  const quizMount = h('div',{}, h('p',{class:'ls-empty ls-loading'},'بنجهّز أسئلة الدرس…'));
+  const voiceMount = h('div',{}, h('p',{class:'ls-empty ls-loading'},'بنجهّز تدريب التسميع…'));
+  const toolsMount = h('div',{class:'ls-tools-grid'});
+  const favMount = h('div',{id:'fav-mount'});
+  const quizStep = h('section',{class:'ls-step',id:'ls-quiz'},
+    stepHead('٣','تمرين على الدرس','جاوب وشوف نتيجتك على طول'), quizMount);
+  const voiceStep = h('section',{class:'ls-step',id:'ls-voice'},
+    stepHead('٤','التسميع','سجّل صوتك واسمعه قبل ما تبعته'), voiceMount);
   show(
-    h('a',{class:'back',href:'#c-'+d.course_id},'رجوع للدروس'),
-    h('h1',{}, d.title),
-    vidFrame,
-    vid ? h('p',{class:'resume-note',id:'resume-note',hidden:''},'كمّلنا الفيديو من آخر مكان وقفت عنده ⏯') : '',
-    h('div',{id:'vtools',class:'vtools'}),
-    paras.length ? h('div',{class:'body'}, paras) : '',
-    files.length ? h('div',{class:'files'}, h('h2',{},'الملفات'),
-      files.map(fileLink)) : '',
-    doneOK ? btn : '',
-    (window.EngLessonHW ? window.EngLessonHW.build(d) : null),
-    h('div',{id:'fav-mount'})
+    h('div',{class:'ls-hero'},
+      h('a',{class:'back',href:'#c-'+d.course_id},'رجوع للدروس'),
+      h('div',{class:'ls-hero-top'}, h('h1',{}, d.title), doneOK ? btn : ''),
+      h('nav',{class:'ls-chips','aria-label':'محتويات الدرس'},
+        chip('١','فيديو','ls-video'), chip('٢','ملزمة','ls-sheet'),
+        chip('٣','تمرين','ls-quiz'), chip('٤','تسميع','ls-voice'))),
+    h('section',{class:'ls-step',id:'ls-video'},
+      stepHead('١','فيديو الدرس', vid ? '' : 'مفيش فيديو للدرس ده'),
+      vidFrame,
+      vid ? h('p',{class:'resume-note',id:'resume-note',hidden:''},'كمّلنا الفيديو من آخر مكان وقفت عنده ⏯') : '',
+      h('div',{id:'vtools',class:'vtools'})),
+    h('section',{class:'ls-step',id:'ls-sheet'},
+      stepHead('٢','ملزمة الدرس', files.length ? (files.length === 1 ? 'ملف واحد' : files.length + ' ملفات') : ''),
+      files.length ? h('div',{class:'files'}, files.map(fileLink)) : '',
+      paras.length ? h('div',{class:'body'}, paras) : '',
+      (!files.length && !paras.length) ? h('p',{class:'ls-empty'},'مفيش ملزمة مرفوعة للدرس ده لسه.') : '',
+      (window.EngLessonHW ? window.EngLessonHW.build(d) : null)),
+    quizStep,
+    voiceStep,
+    /* التقييم مش مركون تحت مع كل حاجة: بيظهر لما الطالب يخلّص الدرس بس. */
+    h('section',{class:'ls-rate',id:'ls-rate',hidden: doneSet.has(d.id) ? null : ''},
+      stepHead('✓','رأيك في الدرس','دقيقة من وقتك تساعدنا نحسّن الدرس'),
+      favMount),
+    /* الباقي (ملاحظات، ملخص، أسئلة، وقت المذاكرة) في قسم مقفول — موجود لو احتاجه
+       ومش مزحوم في وش الصفحة. */
+    h('details',{class:'ls-step ls-more',id:'ls-more'},
+      h('summary',{}, 'أدوات الدرس: ملاحظاتي، ملخص، أسئلة، وقت المذاكرة'),
+      h('div',{class:'ls-more-body'}, toolsMount))
   );
-  renderFavorite(d.id, document.getElementById('fav-mount'));
-  renderRating(d.id, document.getElementById('fav-mount'));
-  renderSummary(d.id);
-  renderNotes(d.id);
-  renderStudyTimer();
+  /* سكريبتات تانية (ملزمة PDF، إملاء، أدوات) بتحقن كروتها في أول #app، فبتتكدس
+     فوق الدرس. بنلمّها هنا وبنحطها في مكانها جوه البلوك: الملزمة في خطوة الملزمة،
+     الإملاء في خطوة التسميع، والباقي جوه «أدوات الدرس» المقفولة. */
+  const ADOPT_IN = { 'lpdf-card':'ls-sheet', 'ld-card':'ls-voice' };
+  const ADOPT_TOOLS = ['pb-card','sg-card','pp-card','mb-card','cx-card','sa-card','sp30-card'];
+  const adoptCards = () => {
+    Object.keys(ADOPT_IN).forEach(id => {
+      const c = document.getElementById(id), t = document.getElementById(ADOPT_IN[id]);
+      if (c && t && !t.contains(c)) t.appendChild(c);
+    });
+    /* كارت الملزمة بيعرض نفس ملفات الـ PDF، فبنشيل اللينكات المكررة بتاعتنا. */
+    if (document.getElementById('lpdf-card')) {
+      const filesBox = document.querySelector('#ls-sheet .files');
+      if (filesBox) {
+        Array.prototype.slice.call(filesBox.querySelectorAll('a.file')).forEach(a => {
+          const t = (a.getAttribute('href') || '') + ' ' + (a.textContent || '');
+          if (/\.pdf(\?|$)|PDF/i.test(t)) a.remove();
+        });
+        if (!filesBox.querySelector('a.file')) filesBox.remove();
+      }
+    }
+    const tools = document.querySelector('#ls-more .ls-more-body');
+    if (tools) ADOPT_TOOLS.forEach(id => {
+      const c = document.getElementById(id);
+      if (c && !tools.contains(c)) tools.appendChild(c);
+    });
+  };
+  if (window.__lsAdoptObs) { try { window.__lsAdoptObs.disconnect(); } catch (e) {} }
+  adoptCards();
+  try {
+    window.__lsAdoptObs = new MutationObserver(adoptCards);
+    window.__lsAdoptObs.observe(app, { childList: true });
+  } catch (e) {}
+
+  /* الخطوة اللي ملهاش محتوى (درس مفيهوش تمرين أو المتصفح مش بيسجّل) بتتشال
+     هي وشرطها، عشان الصفحة تفضل بلوك واحد من غير كروت فاضية. */
+  const dropIfEmpty = (mount, step, chipTarget) => {
+    const load = mount.querySelector('.ls-loading');
+    if (load) load.remove();
+    if (mount.children.length) return;
+    if (step && step.parentNode) step.remove();
+    const c = document.querySelector('.ls-chip[data-t="' + chipTarget + '"]');
+    if (c) c.remove();
+  };
+  renderFavorite(d.id, favMount);
+  renderRating(d.id, favMount);
+  renderSummary(d.id, toolsMount);
+  renderNotes(d.id, toolsMount);
+  renderStudyTimer(toolsMount);
   if (vid) attachResume(vidFrame, d.id);
   renderTools(d, !!vid);
-  renderQuiz(d.id);
-  renderQA(d.id);
-  renderVoice(d.id);
+  Promise.resolve(renderQuiz(d.id, quizMount)).then(() => dropIfEmpty(quizMount, quizStep, 'ls-quiz')).catch(() => {});
+  renderQA(d.id, toolsMount);
+  Promise.resolve(renderVoice(d.id, voiceMount)).then(() => dropIfEmpty(voiceMount, voiceStep, 'ls-voice')).catch(() => {});
 }
 
 /* A student with a single course has nothing to choose on the كورساتي list, so that
