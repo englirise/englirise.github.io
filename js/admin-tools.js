@@ -837,6 +837,7 @@
     model.className = "adm-search"; model.rows = 3; model.maxLength = 4000;
     model.placeholder = "نموذج الإجابة (الطالب بيشوفه بعد التسليم بس)";
     var solVid = U.input({ type: "url", placeholder: "رابط فيديو الحل (يوتيوب) — اختياري" });
+    var grp = select([["", "المجموعة (اختياري)"], ["grammar", "جرامر"], ["words", "كلمات"], ["story", "قصة"], ["skills", "مهارات"], ["homework", "واجب"], ["quiz", "اختبر نفسك"]]);
     var pub = check("منشور للطلاب", true);
     var addBtn = U.button("إضافة الواجب", "", function () { create(); });
 
@@ -857,6 +858,7 @@
         published: pub.input.checked,
         model_answer: model.value.trim() || null,
         solution_video_url: solVid.value.trim() || null,
+        grp: grp.value || null,
         position: Math.floor(Date.now() / 1000)
       }).then(function (r) {
         addBtn.disabled = false;
@@ -992,6 +994,7 @@
     box.appendChild(U.field("موعد التسليم (اختياري)", due));
     box.appendChild(U.field("نموذج الإجابة (الطالب بيشوفه بعد التسليم بس)", model));
     box.appendChild(U.field("رابط فيديو الحل (يوتيوب — اختياري)", solVid));
+    box.appendChild(U.field("المجموعة (تظهر الواجبات متجمعة تحتها)", grp));
     box.appendChild(pub.wrap);
     box.appendChild(addBtn);
 
