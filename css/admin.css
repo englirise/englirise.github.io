@@ -190,3 +190,14 @@ body.adm{
 .adm-sheet h3{margin:0; font-size:1.05rem}
 .adm-sheet p{margin:0; font-size:.9rem; color:var(--adm-muted)}
 .adm-sheet-actions{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:4px}
+
+/* فورم الشاشات (أكواد/فتح وقفل/كلمات) */
+.adm-form-grid{display:grid; gap:10px; grid-template-columns:1fr}
+@media (min-width:640px){ .adm-form-grid{grid-template-columns:1fr 1fr} }
+.adm-field{display:grid; gap:6px}
+.adm-label{font-size:.82rem; color:var(--adm-muted)}
+.adm-field input,.adm-field select{
+  width:100%; min-height:46px; padding:10px 12px; border-radius:12px;
+  border:1px solid var(--adm-edge); background:var(--adm-panel); color:inherit; font:inherit;
+}
+.adm-code{font:700 .95rem/1.5 ui-monospace,Menlo,Consolas,monospace; letter-spacing:.5px; overflow-wrap:anywhere}
