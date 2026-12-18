@@ -5161,7 +5161,7 @@ async function showLesson(id, routeToken){
       files.length ? h('div',{class:'files'}, files.map(fileLink)) : '',
       paras.length ? h('div',{class:'body'}, paras) : '',
       (!files.length && !paras.length) ? h('p',{class:'ls-empty'},'مفيش ملزمة مرفوعة للدرس ده لسه.') : '',
-      (window.EngLessonHW ? window.EngLessonHW.build(d) : null)),
+      (window.EngLessonHW ? window.EngLessonHW.build(d) : '') || ''),
     quizStep,
     voiceStep,
     /* التقييم مش مركون تحت مع كل حاجة: بيظهر لما الطالب يخلّص الدرس بس. */
