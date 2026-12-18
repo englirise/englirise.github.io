@@ -120,6 +120,13 @@
       return en ? "To install on iPhone: tap Share (the square with an arrow), then \u201cAdd to Home Screen\u201d."
                 : "للتثبيت على الآيفون: دوس زرار المشاركة (المربع اللي فيه سهم) ثم «إضافة إلى الشاشة الرئيسية».";
     }
+    /* Brave مبيدعمش beforeinstallprompt في أغلب المواقع، وطريق التثبيت عنده
+       مختلف: القائمة ← Save and share ← Install page as app. */
+    var isBrave = !!(navigator.brave && navigator.brave.isBrave);
+    if (isBrave) {
+      return en ? "To install in Brave: open the menu (\u22ee), choose \u201cSave and share\u201d, then \u201cInstall page as app\u201d."
+                : "للتثبيت في Brave: افتح القائمة (⋮) واختار «Save and share» (حفظ ومشاركة) ثم «Install page as app» (تثبيت الصفحة كتطبيق).";
+    }
     if (isAndroid) {
       return en ? "To install on Android: open the browser menu (\u22ee) and choose \u201cInstall app\u201d or \u201cAdd to Home screen\u201d."
                 : "للتثبيت على أندرويد: افتح قائمة المتصفح (⋮) واختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».";
