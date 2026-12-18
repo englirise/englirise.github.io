@@ -215,6 +215,25 @@
         card.appendChild(el("p", "muted", "الإجابات وشرحها جوه الكورس بعد ما تسجّل."));
       }
 
+      /* أسماء دروس الوحدة للزائر — كريم عايزها ظاهرة قبل ما حد يسجّل.
+         بنجيبها من نفس الوظيفة العامة اللي صفحة الكورس بتستخدمها. */
+      var lessonsBox = el("div", "unit-lessons");
+      sb.rpc("public_curriculum", { p_grade: grade }).then(function (r2) {
+        var rows = (r2 && r2.data && r2.data.units) || [];
+        var row = rows.filter(function (x) { return Number(x.u) === Number(d.unit); })[0];
+        var titles = (row && row.lessons) || [];
+        if (!titles.length) return;
+        lessonsBox.appendChild(el("h2", null, "دروس الوحدة"));
+        var ul2 = el("ul", "learn");
+        titles.forEach(function (t, i) {
+          var li2 = el("li", null, t);
+          li2.dir = "auto";
+          ul2.appendChild(li2);
+        });
+        lessonsBox.appendChild(ul2);
+      }, function () {});
+      card.appendChild(lessonsBox);
+
       adminEdit(card, d);
 
       var cta = el("div", "cta");

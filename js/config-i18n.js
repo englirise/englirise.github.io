@@ -17,6 +17,7 @@ var CONFIG = {
     "اتعلّم الإنجليزي بطريقة أوضح وأسهل، من خلال شرح مبسّط وتدريبات ومراجعات للمرحلة الثانوية.":"Learn English with clear explanations, focused practice, and revision for secondary-school students.",
     "اختار صفك وشوف الكورسات":"Choose your grade and explore courses",
     "الوحدات المعلّمة «مجاني» متاحة بدون كود تفعيل. لو ظهر لك كورس مقفول،":"Units marked “Free” are available without an activation code. If a course is locked,",
+    "الوحدات المعلّمة «مجاني» متاحة بدون كود تفعيل. الاشتراك 150 جنيه للشهر (وحدتين)، و290 للشهرين، و400 للترم، و700 للسنة كاملة.":"Units marked “Free” are available without an activation code. Subscription: 150 EGP per month (two units), 290 for two months, 400 for the term, 700 for the full year.",,
     "اسألنا على واتساب":"Ask us on WhatsApp",
     "اتعلّم إنجليزي مع":"Learn English with","طالب":"Students","مشاهدة":"Views","مشترك":"Subscribers","كورساتي":"My Courses","رقم الموبايل":"Mobile number","اشترك دلوقتي":"Join Now","استكشف المنصة":"Explore the Platform",
     "ليه Englirise؟":"Why Englirise?","ركّز على الفهم والتطبيق، مش الحفظ وبس.":"Focus on understanding and practice, not memorization alone.",
@@ -318,6 +319,18 @@ var CONFIG = {
   function retranslate() { if (currentLang === "en") translatePage("en"); }
   window.addEventListener("load", retranslate);
   setTimeout(retranslate, 3200);
+  /* أجزاء كتير بتترسم بعد الترجمة (القائمة، الكروت، أزرار تحت الصفحة)، فكانت
+     تفضل عربي وسط صفحة إنجليزي. بنراقب الصفحة ونترجم أي جزء جديد بيظهر. */
+  (function () {
+    if (!window.MutationObserver) return;
+    var queued = false;
+    var obs = new MutationObserver(function () {
+      if (currentLang !== "en" || queued) return;
+      queued = true;
+      setTimeout(function () { queued = false; if (currentLang === "en") translatePage("en"); }, 150);
+    });
+    try { obs.observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+  })();
 
   var root = document.documentElement;
   var themeButton = document.getElementById("tb");
