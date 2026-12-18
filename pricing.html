@@ -75,6 +75,7 @@
 <footer>Englirise — <a href="login.html">دخول الطلاب</a> · <a href="faq.html">أسئلة شائعة</a></footer>
 
 <script>(function(){var b=document.getElementById("theme-btn");if(!b)return;b.addEventListener("click",function(){var cur=document.documentElement.getAttribute("data-theme")==="light"?"dark":"light";document.documentElement.setAttribute("data-theme",cur);try{localStorage.setItem("theme",cur);}catch(e){}});})();</script>
+<script src="js/site-text.js"></script>
 <script src="vendor/supabase.min.js"></script>
 <script>
 (function () {
@@ -120,10 +121,12 @@
       inc: ["أسبوع كامل تجرب فيه الموقع", "دروس مختارة من كل وحدة", "امتحانات بتصحيح فوري", "من غير أي التزام"], free: true }
   ];
 
+  /* النصوص دي بتتقرا من «نصوص الموقع» في لوحة التحكم، والقيم اللي تحت هي الأصلية. */
+  var T = function (k) { return (window.engText ? window.engText(k) : ""); };
   var NOTES = [
-    { title: "خصم الأخوات", body: "لو أخوك أو أختك مشترك معاك، اطلب خصم الأخوات وقت الاشتراك وإحنا نحسبهولك." },
-    { title: "طريقة الدفع", body: "الدفع فودافون كاش أو تحويل، والتفعيل بيتم من الإدارة بعد التأكيد." },
-    { title: "سياسة الاشتراك", body: "الاسترداد خلال 5 أيام قبل فتح الدروس، وحساب واحد على جهاز واحد، وتغيير الكورس خلال 48 ساعة من التفعيل." }
+    { title: T("pricing.note1.title"), body: T("pricing.note1.body") },
+    { title: T("pricing.note2.title"), body: T("pricing.note2.body") },
+    { title: T("pricing.note3.title"), body: T("pricing.note3.body") }
   ];
 
   var app = document.getElementById("app");
@@ -188,22 +191,32 @@
     return c;
   }
 
+  document.addEventListener("eng-text-ready", function () {
+    NOTES = [
+      { title: T("pricing.note1.title"), body: T("pricing.note1.body") },
+      { title: T("pricing.note2.title"), body: T("pricing.note2.body") },
+      { title: T("pricing.note3.title"), body: T("pricing.note3.body") }
+    ];
+    if (document.getElementById("app")) render();
+  });
+
   function render() {
     app.textContent = "";
-    app.appendChild(el("h1", null, "الأسعار"));
-    app.appendChild(el("p", "lead", "كل اشتراك بيفتح لك الدروس والامتحانات والمتابعة على حسابك. اختار الشهر، الشهرين، الترم، أو السنة كاملة."));
+    var T = window.engText || function (k) { return k; };
+    app.appendChild(el("h1", null, T("pricing.title")));
+    app.appendChild(el("p", "lead", T("pricing.lead")));
 
     var g1 = el("div", "grid");
     COURSES.forEach(function (o) { g1.appendChild(card(o)); });
     app.appendChild(g1);
 
-    app.appendChild(el("h2", "sec", "الباقات"));
-    app.appendChild(el("p", "secsub", "أكتر من شهر مع بعض في باقة واحدة."));
+    app.appendChild(el("h2", "sec", T("pricing.bundles.title")));
+    app.appendChild(el("p", "secsub", T("pricing.bundles.sub")));
     var g2 = el("div", "grid");
     BUNDLES.forEach(function (o) { g2.appendChild(card(o)); });
     app.appendChild(g2);
 
-    app.appendChild(el("h2", "sec", "باقات تانية"));
+    app.appendChild(el("h2", "sec", T("pricing.extras.title")));
     var g3 = el("div", "grid");
     EXTRAS.forEach(function (o) { g3.appendChild(card(o)); });
     app.appendChild(g3);

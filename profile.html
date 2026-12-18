@@ -113,8 +113,8 @@ h2.pf-h::after{display:none}
   </section>
 
   <section class="pf-card" id="pf-push" data-state="loading">
-    <h2 class="pf-h">الإشعارات <span class="pf-chip" id="pf-push-chip" style="display:none"></span></h2>
-    <p class="pf-note" style="margin-top:0">إشعار «درس النهاردة»: كل يوم بيوصلك إشعار واحد على موبايلك فيه درس النهاردة من كورسك. محتاج تسمح بالإشعارات من المتصفح مرة واحدة بس.</p>
+    <h2 class="pf-h"><span data-txt="profile.push.title">الإشعارات</span> <span class="pf-chip" id="pf-push-chip" style="display:none"></span></h2>
+    <p class="pf-note" style="margin-top:0" data-txt="profile.push.intro">إشعار «درس النهاردة»: كل يوم بيوصلك إشعار واحد على موبايلك فيه درس النهاردة من كورسك. محتاج تسمح بالإشعارات من المتصفح مرة واحدة بس.</p>
     <button class="pf-btn" id="pf-push-toggle" type="button" disabled>بنحمّل…</button>
     <p class="pf-note" id="pf-push-note"></p>
   </section>
@@ -125,15 +125,16 @@ h2.pf-h::after{display:none}
   </div>
 
   <section class="pf-card" id="pf-rankbar" aria-busy="true"><div class="pf-skel" style="width:70%"></div></section>
-  <section class="pf-card" id="pf-exams" aria-busy="true"><h2 class="pf-h">الدرجات</h2><div class="pf-skel" style="width:60%"></div></section>
-  <section class="pf-card" id="pf-lessons" aria-busy="true"><h2 class="pf-h">آخر الحصص</h2><div class="pf-skel" style="width:60%"></div></section>
-  <section class="pf-card" id="pf-ledger" aria-busy="true"><h2 class="pf-h">النقاط</h2><div class="pf-skel" style="width:60%"></div></section>
+  <section class="pf-card" id="pf-exams" aria-busy="true"><h2 class="pf-h" data-txt="profile.exams">الدرجات</h2><div class="pf-skel" style="width:60%"></div></section>
+  <section class="pf-card" id="pf-lessons" aria-busy="true"><h2 class="pf-h" data-txt="profile.lessons">آخر الحصص</h2><div class="pf-skel" style="width:60%"></div></section>
+  <section class="pf-card" id="pf-ledger" aria-busy="true"><h2 class="pf-h" data-txt="profile.points">النقاط</h2><div class="pf-skel" style="width:60%"></div></section>
 </main>
 <script src="vendor/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
 <script src="js/student-profile.js" defer></script>
 <script src="js/code-redeem.js" defer></script>
 <script src="js/bottom-nav.js" defer></script>
 <script src="js/pwa.js" defer></script>
+<script src="js/site-text.js" defer></script>
 <script src="js/push-settings.js" defer></script>
 </body>
 </html>
