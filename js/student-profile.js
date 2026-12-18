@@ -86,6 +86,11 @@
       return;
     }
     var rn = rank && rank.me != null ? Number(rank.me) : null;
+    /* ترتيب «#١ من ١» مش معنى — بنعرض حالة فاضية لحد ما يبقى في طلبة فعلاً */
+    if (rn && Number(rank.of) <= 1) {
+      box.replaceChildren(h, el("p", "pf-note", "لسه مفيش ترتيب — أول ما يبقى في طلبة تانيين بيحلّوا، ترتيبك هيظهر هنا."));
+      return;
+    }
     var big = el("div", "pf-big", rn ? "#" + num(rn) : "—");
     if (rank && rank.of) big.appendChild(el("span", "", "من " + num(rank.of)));
     box.replaceChildren(h, big);

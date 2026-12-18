@@ -73,7 +73,9 @@
     }
     var d = r.data;
     var cards = [
-      card(fmt(d.students), "طالب على المنصة"),
+      (Number(d.students) >= Number(d.min_students || 5))
+        ? card(fmt(d.students), "طالب على المنصة")
+        : card("—", "أرقام الطلبة تظهر لما يبقى في نشاط كفاية"),
       card(fmt(d.courses), "كورس متاح")
     ];
     // Achievement numbers stay hidden until enough students contribute, so no single
