@@ -11,25 +11,6 @@
       return x.href;
     } catch (e) { return ""; }
   }
-  /* المذكرة بتتفتح بلينك موقّع قصير المدة، والزائر مسموح له يقرا ملفات
-     الدروس المجانية بس (سياسة ضيّقة على مسار الملف نفسه في الـbucket). */
-  function memoButton(db, path) {
-    var b = el("button", "btn", "نزّل المذكرة PDF");
-    b.type = "button";
-    b.style.alignSelf = "flex-start";
-    b.addEventListener("click", async function () {
-      b.disabled = true;
-      var old = b.textContent;
-      b.textContent = "بنجهّز الملف...";
-      var r = await db.storage.from("lesson-files").createSignedUrl(path, 120);
-      b.disabled = false;
-      b.textContent = old;
-      if (r.error || !r.data || !r.data.signedUrl) { b.textContent = "الملف مش متاح دلوقتي، جرّب بعد شوية."; return; }
-      window.open(r.data.signedUrl, "_blank", "noopener");
-    });
-    return b;
-  }
-
   /* ٣ أسئلة عيّنة من كويز الدرس: السؤال والاختيارات بس — مفيش مفاتيح إجابة
      ولا باقي الأسئلة، والدالة على السيرفر بترجّع ٣ كحد أقصى. */
   function samples(list) {
@@ -89,12 +70,15 @@
         a.style.alignSelf = "flex-start";
         c.appendChild(a);
       }
-      /* زرار المذكرة مخفي دلوقتي بقرار كريم: الزائر مش مسموح له يقرا الملف
-         لحد ما سياسة القراءة الضيّقة تتنفذ. بنعرض العنوان والوصف والأسئلة بس. */
-      var SHOW_MEMO = true;
+      /* المذكرة للطلبة المسجلين بس (قرار كريم): الزائر بيشوف العنوان والوصف
+         والأسئلة العيّنة، ولما يدوس على المذكرة بيودوه يعمل حساب. */
       var path = String(l.file_path || "").replace(/^(storage:)?lesson-files\//, "");
-      if (SHOW_MEMO && path) c.appendChild(memoButton(db, path));
-      else if (!v) c.appendChild(el("span", "free-soon", "المذكرة بتتفتح بعد ما تعمل حساب"));
+      if (path) {
+        var login = el("a", "btn", "سجّل حسابك لتحميل المذكرة");
+        login.href = "login.html?signup=1";
+        login.style.alignSelf = "flex-start";
+        c.appendChild(login);
+      } else if (!v) c.appendChild(el("span", "free-soon", "المذكرة قريبًا"));
       var s = samples(l.samples);
       if (s) c.appendChild(s);
       box.appendChild(c);
