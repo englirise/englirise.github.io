@@ -512,3 +512,47 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", tick);
   else tick();
 })();
+
+/* ------------------------------------------------------------------
+   طبقة الشكل الجديد (نظام تصميم Englirise): الشهور كروت تتفتح، الأحدث فوق
+   والشهر الأول آخر الصفحة، وكل صف درس فيه أيقونة وشريحة حالة.
+   قراءة وعرض بس — مفيش أي كتابة على الداتابيز.
+   ------------------------------------------------------------------ */
+(function () {
+  "use strict";
+  function decorate() {
+    var grids = document.querySelectorAll(".pair-cards, .cu-wrap");
+    Array.prototype.forEach.call(grids, function (grid) {
+      var cards = [].slice.call(grid.children).filter(function (x) {
+        return x.classList && (x.classList.contains("pair-card") || x.classList.contains("cu-unit"));
+      });
+      if (!cards.length) return;
+      /* الشهور مقلوبة: الأحدث فوق، والشهر الأول آخر الصفحة تحت. */
+      var reversed = cards.slice().reverse();
+      var already = grid.getAttribute("data-ds-order") === "1";
+      if (!already) {
+        reversed.forEach(function (c) { grid.appendChild(c); });
+        grid.setAttribute("data-ds-order", "1");
+      }
+    });
+    Array.prototype.forEach.call(document.querySelectorAll(".pair-list .row"), function (row) {
+      if (row.getAttribute("data-ds-row")) return;
+      row.setAttribute("data-ds-row", "1");
+      var done = row.getAttribute("data-done") === "true";
+      var locked = row.classList.contains("locked");
+      var ic = document.createElement("span");
+      ic.className = "ds-row-ic";
+      ic.textContent = done ? "✓" : (locked ? "•" : "▸");
+      row.insertBefore(ic, row.firstChild);
+      var chip = document.createElement("span");
+      chip.className = "ds-row-chip " + (done ? "ok" : (locked ? "lock" : "todo"));
+      chip.textContent = done ? "تم" : (locked ? "مقفول" : "لم تتم المشاهدة");
+      row.appendChild(chip);
+    });
+  }
+  var n = 0;
+  var iv = setInterval(function () { decorate(); if (++n > 60) clearInterval(iv); }, 800);
+  document.addEventListener("DOMContentLoaded", decorate);
+  window.addEventListener("hashchange", function () { setTimeout(decorate, 600); });
+  decorate();
+})();

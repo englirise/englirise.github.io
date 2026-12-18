@@ -4633,8 +4633,28 @@ async function showLessons(courseId, routeToken){
   }
   window.addEventListener('resize', paintTabFade);
   setTimeout(paintTabFade, 300);
+  /* شريط تنقّل سفلي بأيقونات (الموبايل بس) — نفس تبويبات الكورس، أهدى وأسرع للوصول. */
+  const DS_BAR = [['lessons','▦','الوحدات'],['exams','✎','الامتحانات'],['grades','★','درجاتي'],['rank','⇅','الترتيب'],['more','☰','المزيد']];
+  const oldBar = document.querySelector('.ds-tabbar');
+  if (oldBar) oldBar.remove();
+  const dsBar = h('nav',{class:'ds-tabbar',role:'tablist','aria-label':'تنقّل سريع'});
+  DS_BAR.forEach(function (b) {
+    const bbtn = h('button',{type:'button','data-k':b[0],role:'tab','aria-selected':'false'},
+      h('span',{class:'ds-ic'},b[1]), h('span',{},b[2]));
+    bbtn.addEventListener('click', function () { pick(b[0], true); });
+    dsBar.appendChild(bbtn);
+  });
+  document.body.classList.add('has-ds-tabbar');
+  document.body.appendChild(dsBar);
+  function paintDsBar(k) {
+    Array.prototype.forEach.call(dsBar.children, function (x) {
+      x.setAttribute('aria-selected', String(x.getAttribute('data-k') === k));
+    });
+  }
+
   function pick(k, fromUser){
     try { sessionStorage.setItem('ctab', k); } catch (e) {}
+    paintDsBar(k);
     TABS.forEach(t => { const active = t[0] === k; btns[t[0]].setAttribute('aria-selected', String(active)); btns[t[0]].tabIndex = active ? 0 : -1; PANES[t[0]].sec.hidden = !active; });
     if (fromUser || k !== TABS[0][0]) btns[k].scrollIntoView({inline:'center',block:'nearest'});
     else tabBar.scrollLeft = 0;

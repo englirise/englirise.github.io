@@ -202,3 +202,123 @@ body{
   color:var(--ds-brand-ink);
   font-weight:800;
 }
+
+/* ---------- هيدر الكورس: كارت فاتح بدل النافي الغامق ---------- */
+.c-hero{
+  background:var(--ds-card);
+  border:1px solid var(--ds-line);
+  border-radius:var(--ds-r-card);
+  box-shadow:var(--ds-shadow);
+  padding:var(--ds-s5);
+}
+.c-hero::before{ background:linear-gradient(90deg,transparent,var(--ds-brand-line),transparent); }
+.c-hero::after{ background:radial-gradient(circle,var(--ds-brand-soft),transparent 68%); }
+.c-hero>h1{ color:var(--ds-ink); }
+.c-hero>p.sub{ color:var(--ds-muted); }
+.c-hero>.back{ color:var(--ds-muted); }
+
+/* كارت السعر جوه صفحة الكورس */
+.vp-price{
+  background:var(--ds-card-2);
+  border:1px solid var(--ds-line);
+  border-radius:var(--ds-r-item);
+}
+.vp-price b{ color:var(--ds-ink); }
+.cu-mprice{
+  background:var(--ds-brand-soft);
+  border:1px solid var(--ds-brand-line);
+  border-radius:var(--ds-r-item);
+}
+.cu-mprice b{ color:var(--ds-brand); }
+
+/* ---------- صفوف الدروس: أيقونة + عنوان + شريحة حالة ---------- */
+.cu-item{
+  gap:var(--ds-s3);
+  min-height:56px;
+  padding:12px var(--ds-s4);
+}
+.cu-item .cu-n{
+  display:grid; place-items:center; width:32px; height:32px; border-radius:10px;
+  background:var(--ds-card); border:1px solid var(--ds-line);
+  color:var(--ds-muted); font-size:.78rem; font-weight:800;
+}
+.cu-item .cu-t{ font-size:var(--ds-t-body); font-weight:600; color:var(--ds-ink); }
+.cu-item .cu-t small{ color:var(--ds-muted); font-size:.76rem; }
+.cu-item .cu-tag{
+  border-radius:var(--ds-r-chip); padding:4px 10px; font-size:.7rem; font-weight:700;
+  border:1px solid transparent; white-space:nowrap;
+}
+.cu-item .cu-tag.todo{ background:var(--ds-card); color:var(--ds-muted); border-color:var(--ds-line); }
+.cu-item .cu-tag.ok{ background:var(--ds-ok-soft); color:var(--ds-ok); }
+.cu-item .cu-tag.new{ background:var(--ds-brand-soft); color:var(--ds-brand); }
+.cu-item .cu-tag.lock{ background:var(--ds-warn-soft); color:var(--ds-warn); }
+
+/* ---------- شريط التنقّل السفلي ---------- */
+.ds-tabbar{
+  position:fixed; inset-inline:0; bottom:0; z-index:55;
+  display:flex; justify-content:space-around; align-items:stretch;
+  padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px));
+  background:var(--ds-card); border-top:1px solid var(--ds-line);
+  box-shadow:0 -6px 20px rgba(12,27,43,.06);
+}
+.ds-tabbar button{
+  flex:1 1 0; display:grid; gap:3px; justify-items:center;
+  background:none; border:0; padding:6px 2px; font:inherit; cursor:pointer;
+  color:var(--ds-faint); font-size:.68rem; font-weight:700;
+}
+.ds-tabbar button .ds-ic{ font-size:1.15rem; line-height:1; }
+.ds-tabbar button[aria-selected="true"]{ color:var(--ds-brand); }
+@media (min-width:700px){ .ds-tabbar{ display:none; } }
+body.has-ds-tabbar{ padding-bottom:calc(70px + env(safe-area-inset-bottom,0px)); }
+
+/* ---------- كروت الشهور (course cards v3) في النظام الفاتح ---------- */
+.pair-card.cc3, .pair-card{
+  background:var(--ds-card);
+  border:1px solid var(--ds-line);
+  border-radius:var(--ds-r-card);
+  box-shadow:var(--ds-shadow);
+  transition:box-shadow .18s ease, border-color .18s ease, transform .18s ease;
+}
+.pair-card.cc3:hover{ border-color:var(--ds-brand-line); box-shadow:0 12px 28px rgba(12,27,43,.1); }
+.cc3 .cc-cover{
+  background:linear-gradient(160deg, rgba(18,200,220,.16), rgba(18,200,220,.04));
+  border-bottom:1px solid var(--ds-line);
+}
+.cc3 .cc-cover::before, .cc3 .cc-cover::after{ display:none; }
+.cc3 .cc-nums b{
+  background:none; -webkit-text-fill-color:currentColor; color:var(--ds-brand); text-shadow:none;
+}
+.cc3 .cc-nums i{ color:var(--ds-faint); }
+.cc3 .cc-en span{ color:var(--ds-muted); }
+.cc3 .cc-ribbon{
+  background:var(--ds-brand-soft); border-color:var(--ds-brand-line); color:var(--ds-brand);
+}
+.cc3 .cc-title{ color:var(--ds-ink); }
+.cc3 .cc-units{ color:var(--ds-muted); }
+.cc3 .cc-meta b{ color:var(--ds-ink); }
+.cc-chips .cc-chip{
+  background:var(--ds-card); border:1px solid var(--ds-line); color:var(--ds-muted);
+}
+.cc-chips .cc-chip b{ color:var(--ds-brand); }
+
+/* صفوف الدروس */
+.pair-list .row{
+  display:flex; align-items:center; gap:12px;
+  background:var(--ds-card-2); border:1px solid var(--ds-line);
+  border-radius:var(--ds-r-item); padding:12px 16px; min-height:56px;
+  color:var(--ds-ink); text-decoration:none; font-size:var(--ds-t-body); font-weight:600;
+}
+.pair-list .row + .row{ margin-top:8px; }
+.pair-list .row:hover{ border-color:var(--ds-brand-line); }
+.ds-row-ic{
+  flex:none; display:grid; place-items:center; width:30px; height:30px;
+  border-radius:10px; background:var(--ds-card); border:1px solid var(--ds-line);
+  color:var(--ds-brand); font-size:.8rem; font-weight:800;
+}
+.ds-row-chip{
+  margin-inline-start:auto; flex:none; font-size:.7rem; font-weight:700;
+  border-radius:var(--ds-r-chip); padding:4px 10px; border:1px solid transparent;
+}
+.ds-row-chip.todo{ background:var(--ds-card); color:var(--ds-muted); border-color:var(--ds-line); }
+.ds-row-chip.ok{ background:var(--ds-ok-soft); color:var(--ds-ok); }
+.ds-row-chip.lock{ background:var(--ds-warn-soft); color:var(--ds-warn); }
