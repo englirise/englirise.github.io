@@ -194,7 +194,10 @@
       [d.lessons || 0, "درس", "درسان", "دروس", "درسًا"],
       [d.questions || 0, "سؤال", "سؤالان", "أسئلة", "سؤالًا"],
       [d.files || 0, "ملف", "ملفان", "ملفات", "ملفًا"]
-    ].forEach(function (row) {
+    ].filter(function (row) {
+      /* الأصفار مش معلومة — بنعرض اللي موجود فعلاً بس */
+      return Number(row[0]) > 0;
+    }).forEach(function (row) {
       var s = el("div", "ex-stat");
       s.appendChild(el("b", "", String(row[0])));
       s.appendChild(el("span", "", arNoun(row[0], row[1], row[2], row[3], row[4])));
@@ -202,7 +205,8 @@
     });
     vp.appendChild(stats);
     /* الصف الفاضي بيشرح حالته في المربع اللي تحت، مش هنا. */
-    if (Number(d.lessons) > 0) {
+    /* الوعد ده بيظهر لما يبقى في محتوى فعلي (ملفات أو أسئلة)، مش لما الدروس لسه فاضية */
+    if (Number(d.files) > 0 || Number(d.questions) > 0) {
       vp.appendChild(el("p", "ex-note", "كل درس فيه فيديو شرح وملزمة PDF وتدريب بتصحيح فوري، والامتحانات بتتصحح فورًا."));
     }
     /* أول درس مجاني في الكورس: مفتوح لأي زائر من غير حساب، والباقي مقفول. */
