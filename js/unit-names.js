@@ -12,7 +12,7 @@
   var KEY = "sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp";
   function run() {
     if (!window.fetch) return;
-    fetch(URL + "/rest/v1/unit_titles?select=grade,unit,title", { headers: { apikey: KEY, Authorization: "Bearer " + KEY } })
+    var req = fetch(URL + "/rest/v1/unit_titles?select=grade,unit,title", { headers: { apikey: KEY, Authorization: "Bearer " + KEY } })
       .then(function (res) { return res.ok ? res.json() : []; })
       .then(function (rows) {
       rows = rows || [];
@@ -25,6 +25,9 @@
       window.__unitNames = map;
       try { document.dispatchEvent(new CustomEvent("unitnames", { detail: map })); } catch (e) {}
     }).catch(function () {});
+    /* وعد بنستناه في الصفحات اللي بترسم على طول (كورس الصف) قبل ما تقرا
+       الأسماء، عشان ما ترسمش بالـfallback وهي لسه مستنية. */
+    window.__unitNamesReady = req.catch(function () {});
   }
   run();
 })();

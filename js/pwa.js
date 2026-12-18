@@ -16,7 +16,7 @@
   if (!document.getElementById("pwa-tip-css")) {
     var st = document.createElement("style");
     st.id = "pwa-tip-css";
-    st.textContent = "#pwa-tip{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:60;max-width:460px;margin:0 auto;display:none;align-items:center;gap:10px;background:var(--panel,var(--ds-card,#fff));color:var(--ink,var(--ds-ink,#0E2130));border:1px solid var(--edge,var(--ds-line,#E4EDF2));border-radius:18px;padding:10px 14px;box-shadow:0 12px 30px rgba(12,27,43,.14);font-size:14px;line-height:1.6;font-family:inherit}#pwa-tip.show{display:flex}#pwa-tip span{flex:1}#pwa-tip button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:8px 14px}#pwa-tip #pwa-install{background:var(--brand-600,#0A93A6);color:#fff;font-weight:700}#pwa-tip #pwa-close{background:transparent;color:inherit;font-size:16px;padding:6px 10px}";
+    st.textContent = "#pwa-tip{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:60;max-width:460px;margin:0 auto;display:none;align-items:center;gap:10px;background:var(--panel,var(--ds-card,#fff));color:var(--ink,var(--ds-ink,#0E2130));border:1px solid var(--edge,var(--ds-line,#E4EDF2));border-radius:18px;padding:10px 14px;box-shadow:0 12px 30px rgba(12,27,43,.14);font-size:14px;line-height:1.6;font-family:inherit}#pwa-tip.show{display:flex}#pwa-tip span{flex:1}#pwa-tip button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:8px 14px}#pwa-tip #pwa-install{background:var(--brand-600,#0A93A6);color:#fff;font-weight:700}#pwa-tip #pwa-close{background:transparent;color:inherit;font-size:16px;padding:6px 10px}body.ek-has-tabs #pwa-tip{bottom:calc(env(safe-area-inset-bottom,0px) + 84px)}body.ek-has-tabs.pwa-tip-open{padding-bottom:calc(var(--ek-tab-pad,76px) + 104px)}";
     document.head.appendChild(st);
   }
   var tip = document.getElementById("pwa-tip");
@@ -46,6 +46,7 @@
   function remember() { try { localStorage.setItem(KEY, String(Date.now())); } catch (e) {} }
   function hideTip() {
     tip.classList.remove("show");
+    try { document.body.classList.remove("pwa-tip-open"); } catch (e) {}
     try { document.body.style.paddingBottom = ""; } catch (e) {}
   }
   closeBtn.addEventListener("click", function () { hideTip(); remember(); });
@@ -55,9 +56,17 @@
     var h = Math.round(tip.getBoundingClientRect().height || 0);
     if (!h) return;
     document.documentElement.style.setProperty("--pwa-tip-h", h + "px");
+    try { document.body.classList.add("pwa-tip-open"); } catch (e) {}
     /* صفحات ليها ستايلها الخاص مش بتحمّل styles.css، فبنحجز المساحة هنا
        عشان الشريط ما يغطّيش آخر الصفحة (الفوتر) ولا زرار واتساب. */
-    try { document.body.style.paddingBottom = (h + 20) + "px"; } catch (e) {}
+    /* الصفحات اللي فيها شريط تنقّل سفلي بتاخد المساحة من الـCSS (فوق الشريط)،
+       عشان الشريط ما يغطّيش آخر الصفحة ولا يركب على التنقّل. */
+    /* في الصفحات اللي فيها شريط تنقّل سفلي بنحجز مساحة الشريط + الشريط نفسه
+       (الـinline بيكسب أي قاعدة في styles.css أو bottom-nav.js). */
+    var navPad = document.body.classList.contains("ek-has-tabs")
+      ? (parseInt(getComputedStyle(document.documentElement).getPropertyValue("--ek-tab-pad"), 10) || 76)
+      : 0;
+    try { document.body.style.paddingBottom = (h + navPad + 20) + "px"; } catch (e) {}
   }
   window.addEventListener("resize", function () { if (tip.classList.contains("show")) markHeight(); });
   window.addEventListener("beforeinstallprompt", function (e) {

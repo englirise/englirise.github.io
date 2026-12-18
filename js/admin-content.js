@@ -13,7 +13,7 @@
   }
 
   var UNITS = {
-    grade10: ["Egypt's Heritage", "Hands Help, Hearts Care", "Truth Vs. Lies", "Save and Shine", "Using Technology at School", "Job Hunting"],
+    grade10: ["Egypt's Heritage", "Hands Help, Hearts Care", "Truth Vs. Lies", "Save and Shine", "Using Technology at Schools", "Job Hunting"],
     grade11: ["Egypt - Africa Cooperation", "Startups & Young Entrepreneurs", "Sustainable Development Goals (SDGs)", "Natural Disasters", "Media Manipulation", "Soft Skills Vs. Hard Skills"],
     grade12: ["Inside the World of Care", "The Power of Machines", "Protect Nature, Protect Future", "Marine Life", "From Muscles to Mindset", "Let's Hang Out"]
   };
