@@ -3987,7 +3987,31 @@ const ACCENTS = {
    (British) Listening with Mr.Kareem Farrag — ٣٦ مقطع British Council بأكسنت
    بريطاني على A1 وA2 وB1، وكل مقطع معاه ورقة عمل PDF. المسار الأمريكي زي ما هو
    بالستين مقطع بتوعه، فمفيش حاجة بتتعرض تحت أكسنت مش بتاعها. */
-const ACCENT_UK_LIVE = true;
+/* المسار البريطاني مفتوح افتراضيًا، وكريم يقدر يخفي/يظهره من البانل:
+   الإعداد محفوظ في app_settings بمفتاح flags.accent_uk. */
+let ACCENT_UK_LIVE = true;
+(function accentFlag(){
+  try {
+    fetch('https://muylazfwejossqxfxgis.supabase.co/rest/v1/site_images?select=url&key=eq.flag.accent_uk',
+      { headers: { apikey: 'sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp', Authorization: 'Bearer sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp' } })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (rows) {
+        if (!Array.isArray(rows) || !rows.length) return;
+        var v = rows[0].url;
+        var next = ACCENT_UK_LIVE;
+        if (typeof v === 'boolean') next = v;
+        else if (typeof v === 'string') next = v !== 'false';
+        if (next === ACCENT_UK_LIVE) return;
+        ACCENT_UK_LIVE = next;
+        /* الصفحة بتكون اترسمت قبل ما الإعداد يوصل: بنعيد الرسم لو احنا على
+           صفحة المهارات أو على مسار أكسنت. */
+        try {
+          if (/^#(skills|accent-)/.test(location.hash)) window.dispatchEvent(new HashChangeEvent('hashchange'));
+        } catch (e) {}
+      })
+      .catch(function () {});
+  } catch (e) {}
+})();
 function trackLive(k){ return k === 'accent-uk' ? ACCENT_UK_LIVE : true; }
 function liveTracks(){ return ['accent-us','accent-uk'].filter(trackLive); }
 const CEFR_LEVELS = [['A1','مبتدئ'],['A2','أساسي'],['B1','متوسط'],['B2','فوق المتوسط'],['C1','متقدم'],['C2','إتقان']];
