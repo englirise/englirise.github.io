@@ -31,4 +31,24 @@
 <section class="section-card"><h2>إيه اللي هتلاقيه جوه المنصة؟</h2><ul class="feature-list"><li>دروس فيديو وملخصات وملفات</li><li>كويزات ودفتر لمراجعة الأخطاء</li><li>بطاقات مفردات وألعاب ونطق</li><li>امتحانات بوقت وتصحيح ونتائج</li><li>خطة أسبوعية لمتابعة الدروس</li><li>تحديات ومراجعة للمفردات</li></ul><div class="page-actions"><a class="btn" href="login.html">أنشئ حسابك أو سجّل دخولك</a><a class="btn btn-outline" href="faq.html">الأسئلة الشائعة</a></div></section>
 <footer class="public-footer">© Englirise Kareem Farrag · <a href="english-study-guide.html">دليل مذاكرة الإنجليزي</a> · <a href="faq.html">الأسئلة الشائعة والتواصل</a> · <a href="stats.html">أرقام المنصة</a></footer>
 </main><script src="js/pwa.js" defer></script>
+<script src="js/sb-public.js"></script>
+<script src="js/unit-names.js"></script>
+<script>
+/* أسماء الوحدات في الكروت بتيجي من unit_titles (بيعدّلها مستر كريم من لوحة التحكم).
+   لو الجدول مش موجود أو لسه ما وصلش، الأسماء المكتوبة في الصفحة تفضل زي ما هي. */
+document.addEventListener("unitnames", function (e) {
+  var map = (e && e.detail) || window.__unitNames || {};
+  Array.prototype.forEach.call(document.querySelectorAll(".grade-card"), function (card) {
+    var link = card.querySelector('a[href*="grade="]');
+    if (!link) return;
+    var m = String(link.getAttribute("href")).match(/grade=(grade\d+|skills)/);
+    if (!m) return;
+    var names = map[m[1]];
+    if (!names || !names.length) return;
+    Array.prototype.forEach.call(card.querySelectorAll(".unit-list li"), function (li, i) {
+      if (names[i]) li.textContent = names[i];
+    });
+  });
+});
+</script>
 </body></html>

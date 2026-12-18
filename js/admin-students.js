@@ -32,14 +32,14 @@
       say._t = setTimeout(function () { toast.className = "adm-toast"; }, 3200);
     }
 
-    function confirmSheet(title, bodyText, onYes) {
+    function confirmSheet(title, bodyText, onYes, yesLabel) {
       var back = el("div", "adm-sheet-back");
       var sheet = el("div", "adm-sheet");
       sheet.appendChild(el("h3", null, title));
       sheet.appendChild(el("p", null, bodyText));
       var row = el("div", "adm-sheet-actions");
       var no = el("button", "adm-btn ghost", "إلغاء");
-      var yes = el("button", "adm-btn danger", "احذف نهائيًا");
+      var yes = el("button", "adm-btn danger", yesLabel || "احذف نهائيًا");
       no.type = "button"; yes.type = "button";
       no.addEventListener("click", function () { back.remove(); });
       yes.addEventListener("click", function () { back.remove(); onYes(); });
@@ -50,13 +50,62 @@
       document.body.appendChild(back);
     }
 
+    /* شيت التجديد: بيمد تاريخ الاشتراك في كورس الصف. */
+    function renewSheet(p, access) {
+      var back = el("div", "adm-sheet-back");
+      var sheet = el("div", "adm-sheet");
+      sheet.appendChild(el("h3", null, "تجديد اشتراك «" + (p.full_name || "الطالب") + "»"));
+      var days = document.createElement("input");
+      days.type = "number"; days.min = "1"; days.max = "400"; days.value = "30";
+      days.className = "adm-search";
+      sheet.appendChild(el("p", "adm-hint", "عدد الأيام اللي هتتضاف على اشتراكه في كورس صفه. لو اشتراكه لسه شغال، الأيام بتتضاف على آخر تاريخ."));
+      var f1 = el("label", "adm-field"); f1.appendChild(el("span", "adm-label", "الأيام")); f1.appendChild(days);
+      sheet.appendChild(f1);
+      var row = el("div", "adm-sheet-actions");
+      row.appendChild(el("button", "adm-btn ghost", "إلغاء")).addEventListener("click", function () { back.remove(); });
+      var go = el("button", "adm-btn go", "جدّد");
+      go.type = "button";
+      row.appendChild(go);
+      sheet.appendChild(row);
+      back.appendChild(sheet);
+      back.addEventListener("click", function (e) { if (e.target === back) back.remove(); });
+      document.body.appendChild(back);
+
+      go.addEventListener("click", function () {
+        var n = Number(days.value);
+        if (!n || n < 1) { say("اكتب عدد أيام صحيح", 1); return; }
+        go.disabled = true;
+        c.from("courses").select("id").eq("grade", p.grade).limit(1).then(function (cr) {
+          var course = ((cr && cr.data) || [])[0];
+          if (!course) { go.disabled = false; say("مفيش كورس للصف ده", 1); return; }
+          var key = p.id + "|" + course.id;
+          var current = access[key] ? new Date(access[key]).getTime() : 0;
+          var base = Math.max(Date.now(), current);
+          var next = new Date(base + n * 864e5).toISOString();
+          c.from("course_access").upsert({ user_id: p.id, course_id: course.id, granted_at: next }, { onConflict: "user_id,course_id" }).then(function (x) {
+            go.disabled = false;
+            if (x.error) { say("مقدرتش أجدّد: " + x.error.message, 1); return; }
+            back.remove();
+            say("الاشتراك اتجدّد لـ " + n + " يوم ✓");
+            draw();
+          });
+        });
+      });
+    }
+
     function draw() {
       var q = (search.value || "").trim().toLowerCase();
       list.innerHTML = "";
       list.appendChild(el("p", "adm-hint", "بنجيب الطلبة…"));
-      var devices = {};
+      var devices = {}, optout = {}, access = {};
       c.from("student_devices").select("user_id,label,created_at,last_seen_at").limit(1000).then(function (dr) {
         ((dr && dr.data) || []).forEach(function (d) { devices[d.user_id] = d; });
+      });
+      c.from("leaderboard_optout").select("student_id").limit(2000).then(function (or) {
+        ((or && or.data) || []).forEach(function (o) { optout[o.student_id] = true; });
+      });
+      c.from("course_access").select("user_id,course_id,granted_at").limit(2000).then(function (ar) {
+        ((ar && ar.data) || []).forEach(function (a) { access[a.user_id + "|" + a.course_id] = a.granted_at; });
       });
       c.from("profiles").select("id,full_name,grade,approved,contact_email,created_at").order("created_at", { ascending: false }).limit(500).then(function (r) {
         list.innerHTML = "";
@@ -108,6 +157,48 @@
             });
             acts.appendChild(reset);
           }
+
+          /* إيقاف/إرجاع الحساب: approved = false بيمنع الدخول بصلاحيات المنصة نفسها. */
+          if (p.approved) {
+            var off = el("button", "adm-btn ghost", "إيقاف الحساب");
+            off.type = "button";
+            off.addEventListener("click", function () {
+              confirmSheet("إيقاف «" + (p.full_name || "الطالب") + "»", "هيتقفل دخوله للمنصة لحد ما ترجّعه. بياناته ودرجاته بتفضل زي ما هي.", function () {
+                off.disabled = true;
+                c.from("profiles").update({ approved: false }).eq("id", p.id).then(function (x) {
+                  off.disabled = false;
+                  if (x.error) return say("مقدرتش أوقفه: " + x.error.message, 1);
+                  say("الحساب اتوقف — مش هيقدر يدخل لحد ما ترجّعه");
+                  draw();
+                });
+              }, "أوقف الحساب");
+            });
+            acts.appendChild(off);
+          }
+
+          /* تجديد الاشتراك: بيمدّ granted_at للكورس بتاع صفه. */
+          var renew = el("button", "adm-btn ghost", "تجديد الاشتراك");
+          renew.type = "button";
+          renew.addEventListener("click", function () { renewSheet(p, access); });
+          acts.appendChild(renew);
+
+          /* إخفاء/إرجاع الاسم في لوحة الشرف */
+          var hidden = !!optout[p.id];
+          var hideBtn = el("button", "adm-btn ghost", hidden ? "إرجاع للوحة الشرف" : "إخفاء من لوحة الشرف");
+          hideBtn.type = "button";
+          hideBtn.addEventListener("click", function () {
+            hideBtn.disabled = true;
+            var q = hidden
+              ? c.from("leaderboard_optout").delete().eq("student_id", p.id)
+              : c.from("leaderboard_optout").insert({ student_id: p.id });
+            q.then(function (x) {
+              hideBtn.disabled = false;
+              if (x.error) return say("مقدرتش: " + x.error.message, 1);
+              say(hidden ? "اسمه رجع للوحة الشرف" : "اسمه اتخبّى من لوحة الشرف");
+              draw();
+            });
+          });
+          acts.appendChild(hideBtn);
 
           var scores = el("button", "adm-btn ghost", "درجات التسميع");
           scores.type = "button";

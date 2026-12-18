@@ -1,0 +1,159 @@
+/* شاشة «الأسعار والباقات» — كل حاجة بتظهر في صفحة الأسعار للطالب، من مكان واحد.
+   نفس الجداول اللي الصفحة بتقراها (pricing_plans)، فاللي بيتغيّر هنا بيظهر هناك
+   على طول. الحذف وراه تأكيد، وكل كتابة محدودة بالصف اللي هو فاتحه. */
+(function () {
+  "use strict";
+  window.ADM_SCREENS = window.ADM_SCREENS || {};
+
+  var KINDS = [["plan", "باقة"], ["note", "ملاحظة"]];
+
+  function client() { return window.__sb; }
+
+  window.ADM_SCREENS.prices = function (host) {
+    var U = window.ADM_UI;
+    var el = U.el;
+    host.innerHTML = "";
+
+    var toast = U.toastHost(host);
+    var list = el("div", "adm-list");
+    host.appendChild(el("p", "adm-hint", "كل باقة هنا بتظهر في صفحة الأسعار بنفس العنوان والسعر والمميزات. غيّر السعر أو الشارة أو رتّب الباقات، أو خبّي باقة من غير ما تمسحها."));
+    var bar = el("div", "adm-bar");
+    bar.appendChild(U.button("+ باقة جديدة", "", function () { sheet(null); }));
+    host.appendChild(bar);
+    host.appendChild(list);
+
+    var rows = [];
+
+    function load() {
+      list.textContent = "";
+      list.appendChild(el("p", "adm-hint", "بنجيب الأسعار…"));
+      client().from("pricing_plans").select("slug,kind,title,subtitle,features,price_text,body,badge,position,published").order("position").then(function (r) {
+        list.textContent = "";
+        if (r.error) { list.appendChild(el("p", "adm-hint bad", "مش قادر أجيب الأسعار: " + r.error.message)); return; }
+        rows = r.data || [];
+        if (!rows.length) { list.appendChild(el("p", "adm-hint", "مفيش باقات لسه.")); return; }
+        rows.forEach(function (p) { list.appendChild(card(p)); });
+      });
+    }
+
+    function card(p) {
+      var box = el("section", "adm-card");
+      var head = el("div", "adm-card-head");
+      head.appendChild(el("strong", null, p.title || p.slug));
+      var chips = el("div", "adm-chips");
+      chips.appendChild(el("span", "adm-chip " + (p.published ? "ok" : "off"), p.published ? "ظاهرة" : "مخفية"));
+      chips.appendChild(el("span", "adm-chip", p.kind === "note" ? "ملاحظة" : "باقة"));
+      if (p.price_text) chips.appendChild(el("span", "adm-chip", p.price_text));
+      if (p.badge) chips.appendChild(el("span", "adm-chip", p.badge));
+      chips.appendChild(el("span", "adm-chip", "ترتيب " + (p.position == null ? "—" : p.position)));
+      head.appendChild(chips);
+      box.appendChild(head);
+      if (p.subtitle) box.appendChild(el("p", "adm-sub", p.subtitle));
+      var feats = Array.isArray(p.features) ? p.features : [];
+      if (feats.length) box.appendChild(el("p", "adm-sub", feats.length + " مميزة"));
+
+      var acts = el("div", "adm-actions");
+      acts.appendChild(U.button("تحرير", "ghost", function () { sheet(p); }));
+      acts.appendChild(U.button(p.published ? "إخفاء" : "إظهار", "ghost", function () {
+        client().from("pricing_plans").update({ published: !p.published, updated_at: new Date().toISOString() }).eq("slug", p.slug).then(function (r) {
+          if (r.error) { toast("مش قادر: " + r.error.message, 1); return; }
+          p.published = !p.published;
+          toast(p.published ? "الباقة بقت ظاهرة" : "الباقة اتخفت");
+          load();
+        });
+      }));
+      acts.appendChild(U.button("حذف", "danger", function () {
+        U.confirm({
+          title: "حذف «" + (p.title || p.slug) + "»؟",
+          body: "هتتشال من صفحة الأسعار خالص. لو عايز تخبيها مؤقتًا استخدم «إخفاء».",
+          onYes: function () {
+            client().from("pricing_plans").delete().eq("slug", p.slug).then(function (r) {
+              if (r.error) { toast("مش قادر أحذف: " + r.error.message, 1); return; }
+              toast("الباقة اتمسحت");
+              load();
+            });
+          }
+        });
+      }));
+      box.appendChild(acts);
+      return box;
+    }
+
+    function sheet(p) {
+      var back = el("div", "adm-sheet-back");
+      var sheetEl = el("div", "adm-sheet");
+      sheetEl.appendChild(el("h3", null, p ? "تحرير الباقة" : "باقة جديدة"));
+      sheetEl.appendChild(el("p", "adm-sub", "السعر نص حر عشان تقدر تكتب «150 جنيه» أو «مجانًا» أو «من 290 لـ 400»."));
+
+      var title = U.input({ value: p ? p.title || "" : "", placeholder: "اسم الباقة" });
+      var sub = U.input({ value: p ? p.subtitle || "" : "", placeholder: "سطر توضيحي (اختياري)" });
+      var price = U.input({ value: p ? p.price_text || "" : "", placeholder: "السعر — مثال: 150 جنيه" });
+      var badge = U.input({ value: p ? p.badge || "" : "", placeholder: "شارة صغيرة — مثال: الأوفر" });
+      var pos = U.input({ type: "number", value: String(p && p.position != null ? p.position : 100), min: 0, step: 10 });
+      var feats = document.createElement("textarea");
+      feats.className = "adm-search";
+      feats.rows = 5;
+      feats.placeholder = "المميزات — كل واحدة في سطر";
+      feats.value = (Array.isArray(p && p.features) ? p.features : []).join("\n");
+      var kind = document.createElement("select");
+      kind.className = "adm-search";
+      KINDS.forEach(function (k) {
+        var o = document.createElement("option");
+        o.value = k[0]; o.textContent = k[1];
+        if ((p ? p.kind : "plan") === k[0]) o.selected = true;
+        kind.appendChild(o);
+      });
+      var pub = document.createElement("input"); pub.type = "checkbox"; pub.checked = p ? !!p.published : true;
+      var pubRow = el("label", "adm-check"); pubRow.appendChild(pub); pubRow.appendChild(el("span", null, "ظاهرة في صفحة الأسعار"));
+
+      sheetEl.appendChild(U.field("الاسم", title));
+      sheetEl.appendChild(U.field("سطر توضيحي", sub));
+      sheetEl.appendChild(U.field("السعر", price));
+      sheetEl.appendChild(U.field("الشارة", badge));
+      sheetEl.appendChild(U.field("النوع", kind));
+      sheetEl.appendChild(U.field("الترتيب", pos));
+      sheetEl.appendChild(U.field("المميزات", feats));
+      sheetEl.appendChild(pubRow);
+
+      var acts = el("div", "adm-sheet-actions");
+      acts.appendChild(U.button("إلغاء", "ghost", function () { back.remove(); }));
+      acts.appendChild(U.button(p ? "احفظ التعديلات" : "أضف الباقة", "go", function () { save(); }));
+      sheetEl.appendChild(acts);
+      back.appendChild(sheetEl);
+      back.addEventListener("click", function (e) { if (e.target === back) back.remove(); });
+      document.body.appendChild(back);
+
+      function slugFrom(t) {
+        var base = String(t || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+        return (base || "plan") + "-" + Date.now().toString(36).slice(-4);
+      }
+
+      function save() {
+        var t = title.value.trim();
+        if (!t) { toast("اكتب اسم الباقة", 1); return; }
+        var row = {
+          kind: kind.value,
+          title: t,
+          subtitle: sub.value.trim() || null,
+          price_text: price.value.trim() || null,
+          badge: badge.value.trim() || null,
+          position: Number(pos.value) || 100,
+          published: pub.checked,
+          features: feats.value.split("\n").map(function (x) { return x.trim(); }).filter(Boolean),
+          updated_at: new Date().toISOString()
+        };
+        var q = p
+          ? client().from("pricing_plans").update(row).eq("slug", p.slug)
+          : client().from("pricing_plans").insert(Object.assign({ slug: slugFrom(t) }, row));
+        q.then(function (r) {
+          if (r.error) { toast("مش قادر أحفظ: " + r.error.message, 1); return; }
+          back.remove();
+          toast(p ? "الباقة اتحدّثت" : "الباقة اتضافت");
+          load();
+        });
+      }
+    }
+
+    load();
+  };
+})();

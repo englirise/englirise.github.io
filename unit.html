@@ -105,6 +105,11 @@
   var OLD_UNIT_TITLES = ["Personal Identity", "Sports والقراءة", "Used to وقصة الترم", "الحالات الشرطية الأربع", "جرامر الوحدة الثانية", "أهم كلمات المنهج"];
   function unitTitle(u, title) {
     var t = (title || "").trim();
+    /* أسماء الوحدات من الداتابيز لو موجودة (بيعدّلها مستر كريم من اللوحة) */
+    if (window.__unitNames && window.__unitNames[grade] && window.__unitNames[grade].length) {
+      var live = window.__unitNames[grade][Number(u) - 1];
+      if (live) return live;
+    }
     var names = UNIT_NAMES[grade] || [];
     var name = names[Number(u) - 1] || "";
     if (!t) return name || ("الوحدة " + u);
@@ -271,6 +276,7 @@
   if (unit) renderUnit(); else renderList();
 })();
 </script>
+<script src="js/unit-names.js"></script>
 <script src="js/pwa.js" defer></script>
 </body>
 </html>
