@@ -3745,6 +3745,21 @@ function msg(text, link){
 }
 /* زائر بيحاول يفتح كورس أو درس من اللينك: «مش متاح ليك» بتوقف الطريق. بنقول
    له إيه اللي بيفتح بعد الدخول، ونديله اختيارين: حساب، أو دروس مجانية. */
+/* طالب مسجّل بس مش مشترك: يقولوله بوضوح إن المحتوى بعد الاشتراك وإزاي يفعّل،
+   بدل ما الصفحة تبان فاضية أو مكسورة. */
+function subscriberGate(title){
+  const phone = 'https://wa.me/201558582141?text=' + encodeURIComponent('عايز أفعّل اشتراكي في كورس تالتة ثانوي');
+  show(
+    h('a',{class:'back',href:'index.html'},'الرئيسية'),
+    h('h1',{}, title),
+    h('div',{class:'msg'},
+      h('p',{style:'margin:0 0 6px'},'المحتوى ده بعد الاشتراك 🔒'),
+      h('p',{style:'margin:0 0 12px'},'حسابك شغال، بس الكورس ده مش مفعّل عليه لسه. أول ما الاشتراك يتفعّل، الدروس والملفات والامتحانات هتفتح على طول.'),
+      h('a',{class:'btn',href:phone,target:'_blank',rel:'noopener noreferrer'},'فعّل الاشتراك على واتساب')),
+    h('a',{class:'row',href:'free.html',style:'margin-top:14px'}, h('span',{class:'t'},'🎁 جرّب دروس مجانية بدون تسجيل')),
+    h('p',{class:'sub',style:'margin-top:12px'},'لو الاشتراك مفعّل عندك بالفعل، كلّم أ/ كريم على واتساب.')
+  );
+}
 function visitorGate(title){
   show(
     h('a',{class:'back',href:'index.html'},'الرئيسية'),
@@ -3967,7 +3982,7 @@ function skillsHead(extra){
   return [h('a',{class:'back',href:backToCourses().href},backToCourses().label),
     h('h1',{},'مهارات اللغة'),
     h('p',{class:'sub'}, extra || (one
-      ? 'مسار الأكسنت الأمريكي، وفيه المهارات كلها مقسومة على ست مستويات من A1 لـ C2.'
+      ? 'مسار الأكسنت الأمريكي، وفيه المهارات كلها مقسومة على مستويات من A1 لفوق.'
       : 'مسارين للأكسنت: الأمريكي فيه ٦٠ مقطع استماع، والبريطاني فيه مقاطع British Council على A1 وA2 وB1.'))];
 }
 async function showSkills(){
@@ -4086,7 +4101,11 @@ function showAccent(key){
   const a = ACCENTS[key] || ACCENTS['accent-us'];
   /* المسار البريطاني فيه A1 وA2 وB1 بس دلوقتي، فمش بنعرض مستويات فاضية. */
   const ladder = key === 'accent-uk' ? CEFR_LEVELS.filter(function (lv) { return UK_LISTEN.some(function (x) { return x.lv === lv[0]; }); }) : CEFR_LEVELS;
-  const cards = ladder.map(function (lv, i) {
+  const cards = ladder.filter(function (lv) {
+    /* المستويات الفاضية مش بتتفتح على صفحة فاضية — بنخفيها لحد ما يبقى فيها محتوى */
+    const cc = levelCounts(lv[0], key);
+    return cc.listen || cc.idioms;
+  }).map(function (lv, i) {
     const c = levelCounts(lv[0], key);
     const bits = [];
     if (c.listen) bits.push(arDigits(c.listen) + ' استماع');
@@ -4107,7 +4126,7 @@ function showAccent(key){
     h('h1',{}, h('span',{class:'acc-h1-ico','aria-hidden':'true'}, a.code), a.title),
     h('p',{class:'sub'}, key === 'accent-uk'
       ? 'مقاطع بأكسنت بريطاني على A1 وA2 وB1. افتح المستوى اللي انت فيه.'
-      : 'كل مهارات المسار ده على ست مستويات من A1 لـ C2. افتح المستوى اللي انت فيه.'),
+      : 'كل مهارات المسار ده على مستويات من A1 لفوق. افتح المستوى اللي انت فيه.'),
     ...[liveTracks().length > 1 ? h('div',{class:'lvl-tracks'},
       h('span',{class:'lvl-tracks-l'},'المسار'),
       h('a',{class:'lvl-trk' + (key === 'accent-us' ? ' is-on' : ''),href:'#accent-us'},'أمريكي US'),
@@ -4599,7 +4618,8 @@ async function showLessons(courseId, routeToken){
   if (isStaleRoute()) return;
   if (c.error || l.error || !c.data) {
     if (!hasSession()) return visitorGate('الدروس');
-    return msg('الكورس ده مش متاح ليك.', {href:'#', label:'رجوع لكورساتي'});
+    /* مسجّل دخول بس مش مشترك (أو الصف مش متطابق): رسالة الاشتراك الصريحة */
+    return subscriberGate('الدروس');
   }
   let accessBanner = '';
   if (c.data.access_days) {
@@ -4609,6 +4629,16 @@ async function showLessons(courseId, routeToken){
       const left = Math.ceil((new Date(ar.data.granted_at).getTime() + c.data.access_days * 864e5 - Date.now()) / 864e5);
       accessBanner = h('div',{class:'gr-help'}, h('span',{}, left > 0 ? 'اشتراكك في الكورس ده بيخلص بعد ' + left + ' يوم.' : 'مدة اشتراكك خلصت. كلّم الأستاذ على واتساب عشان تجددها.'), h('a',{class:'btn',href:SUPPORT_WA,target:'_blank',rel:'noopener noreferrer'},'واتساب'));
     }
+  }
+  /* صف دروس فاضي لطالب مسجّل = الكورس مش مفعّل عليه، مش كورس فاضي:
+     بنقول له صريح إن المحتوى بعد الاشتراك وإزاي يفعّله. */
+  if ((l.data || []).length === 0 && hasSession()) {
+    let hasAcc = false;
+    try {
+      const acc = await db.from('course_access').select('user_id').eq('course_id', courseId).maybeSingle();
+      hasAcc = !!(acc && acc.data);
+    } catch (e) {}
+    if (!hasAcc) { subscriberGate('الدروس'); return; }
   }
   const gate = c.data.gate_lessons ? await gateFor(courseId, c.data.grade, l.data || []) : { on:false, locks:new Map(), blocker:null };
   if (isStaleRoute()) return;
