@@ -128,6 +128,28 @@
       var chips = el("div", "adm-chips");
       chips.appendChild(el("span", "adm-chip " + (l.published ? "ok" : "off"), l.published ? "ظاهر" : "مخفي"));
       if (l.is_free) chips.appendChild(el("span", "adm-chip", "مجاني"));
+      /* تصنيف الدرس داخل الوحدة: جرامر · كلمات · قصة · مهارات · واجب · اختبر نفسك.
+         ده اللي بيخلي صفحة الكورس تتقري زي الكتاب. */
+      var GRPS = [["", "بدون تصنيف"], ["grammar", "جرامر"], ["words", "كلمات"], ["story", "قصة"],
+                  ["skills", "مهارات"], ["homework", "واجب"], ["quiz", "اختبر نفسك"]];
+      var gsel = document.createElement("select");
+      gsel.className = "adm-select";
+      gsel.setAttribute("aria-label", "تصنيف الدرس داخل الوحدة");
+      gsel.style.cssText = "margin-top:6px;padding:6px 8px;border-radius:8px;font:inherit;font-size:12px";
+      GRPS.forEach(function (g) {
+        var o = document.createElement("option"); o.value = g[0]; o.textContent = g[1];
+        if ((l.grp || "") === g[0]) o.selected = true;
+        gsel.appendChild(o);
+      });
+      gsel.addEventListener("change", function () {
+        gsel.disabled = true;
+        window.__sb.from("lessons").update({ grp: gsel.value || null }).eq("id", l.id).then(function (r) {
+          gsel.disabled = false;
+          if (r.error) { gsel.value = l.grp || ""; alert("ماتحفظش التصنيف: " + r.error.message); return; }
+          l.grp = gsel.value || null;
+        });
+      });
+      t.appendChild(gsel);
       chips.appendChild(el("span", "adm-chip" + (l.youtube_url ? " ok" : ""), l.youtube_url ? "فيديو ✓" : "مفيش فيديو"));
       var nf = (state.files[l.id] || []).length;
       chips.appendChild(el("span", "adm-chip", nf ? nf + " ملف" : "مفيش ملفات"));
