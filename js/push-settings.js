@@ -94,12 +94,12 @@
       if (!reg) return null;
       return reg.pushManager.getSubscription();
     }).then(function (sub) {
-      if (!sub) return paint("off", "اضغط الزرار واسمح بالإشعارات لما المتصفح يسألك. الإشعار بيوصلك على موبايلك حتى لو الموقع مقفول.");
+      if (!sub) return paint("off", "اضغط الزرار واسمح بالإشعارات لما المتصفح يسألك. هيوصلك «درس النهاردة» مرة واحدة كل يوم.");
       return uid().then(function (id) {
         return sb().from("notify_prefs").select("enabled").eq("user_id", id).maybeSingle();
       }).then(function (r) {
         var on = !!(r && r.data && r.data.enabled);
-        if (on) paint("on", "الإشعارات مفعّلة — هيوصلك إشعار أول ما ينزل درس جديد.");
+        if (on) paint("on", "الإشعارات مفعّلة — هيوصلك «درس النهاردة» مرة واحدة كل يوم.");
         else paint("off", "الاشتراك موجود بس الإشعارات متوقفة. اضغط الزرار لتفعيلها من جديد.");
       });
     }).catch(function () {
@@ -145,7 +145,7 @@
           });
         });
       }).then(function () {
-        paint("on", "الإشعارات اتفعّلت — هتوصلك على موبايلك حتى لو الموقع مقفول.");
+        paint("on", "الإشعارات اتفعّلت — «درس النهاردة» هيوصلك مرة واحدة كل يوم حتى لو الموقع مقفول.");
         return true;
       });
     }).catch(function (e) {
