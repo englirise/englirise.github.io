@@ -5140,28 +5140,31 @@ async function showLesson(id, routeToken){
   const recitMount = h('div',{}, h('p',{class:'ls-empty ls-loading'},'بنجهّز كلمات التسميع…'));
   const toolsMount = h('div',{class:'ls-tools-grid'});
   const favMount = h('div',{id:'fav-mount'});
+  /* درس مالوش فيديو: منعرضش خطوة الفيديو ولا بنرقّمها، والخطوات بتترقّم من أول وجديد. */
+  const hasVid = !!vid;
+  const nSheet = hasVid ? '٢' : '١', nQuiz = hasVid ? '٣' : '٢', nVoice = hasVid ? '٤' : '٣';
   const quizStep = h('section',{class:'ls-step',id:'ls-quiz'},
-    stepHead('٣','تمرين على الدرس','جاوب وشوف نتيجتك على طول'), quizMount);
+    stepHead(nQuiz,'تمرين على الدرس','جاوب وشوف نتيجتك على طول'), quizMount);
   const voiceStep = h('section',{class:'ls-step',id:'ls-voice'},
-    stepHead('٤','التسميع','كلمات الوحدة · النجاح من ٦٠٪'), recitMount);
+    stepHead(nVoice,'التسميع','كلمات الوحدة · النجاح من ٦٠٪'), recitMount);
   show(
     h('div',{class:'ls-hero'},
       h('a',{class:'back',href:'#c-'+d.course_id},'رجوع للدروس'),
       h('div',{class:'ls-hero-top'}, h('h1',{}, d.title), doneOK ? btn : ''),
       h('nav',{class:'ls-chips','aria-label':'محتويات الدرس'},
-        chip('١','فيديو','ls-video'), chip('٢','ملزمة','ls-sheet'),
-        chip('٣','تمرين','ls-quiz'), chip('٤','تسميع','ls-voice'))),
-    h('section',{class:'ls-step',id:'ls-video'},
-      stepHead('١','فيديو الدرس', vid ? '' : 'مفيش فيديو للدرس ده'),
+        hasVid ? chip('١','فيديو','ls-video') : '',
+        chip(nSheet,'ملزمة','ls-sheet'), chip(nQuiz,'تمرين','ls-quiz'), chip(nVoice,'تسميع','ls-voice'))),
+    hasVid ? h('section',{class:'ls-step',id:'ls-video'},
+      stepHead('١','فيديو الدرس',''),
       vidFrame,
-      vid ? h('p',{class:'resume-note',id:'resume-note',hidden:''},'كمّلنا الفيديو من آخر مكان وقفت عنده ⏯') : '',
-      h('div',{id:'vtools',class:'vtools'})),
+      h('p',{class:'resume-note',id:'resume-note',hidden:''},'كمّلنا الفيديو من آخر مكان وقفت عنده ⏯'),
+      h('div',{id:'vtools',class:'vtools'})) : '',
     h('section',{class:'ls-step',id:'ls-sheet'},
-      stepHead('٢','ملزمة الدرس', files.length ? (files.length === 1 ? 'ملف واحد' : files.length + ' ملفات') : ''),
+      stepHead(nSheet,'ملزمة الدرس', files.length ? (files.length === 1 ? 'ملف واحد' : files.length + ' ملفات') : ''),
       files.length ? h('div',{class:'files'}, files.map(fileLink)) : '',
       paras.length ? h('div',{class:'body'}, paras) : '',
       (!files.length && !paras.length) ? h('p',{class:'ls-empty'},'مفيش ملزمة مرفوعة للدرس ده لسه.') : '',
-      (window.EngLessonHW ? window.EngLessonHW.build(d) : null)),
+      (window.EngLessonHW ? window.EngLessonHW.build(d) : '') || ''),
     quizStep,
     voiceStep,
     /* التقييم مش مركون تحت مع كل حاجة: بيظهر لما الطالب يخلّص الدرس بس. */
