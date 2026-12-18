@@ -1,5 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Montserrat:wght@600;700&display=swap');
-:root{color-scheme:light;--bg:#F1F7FA;--panel:#FFFFFF;--panel-2:#F7FBFD;--ink:#0B1A28;--muted:#496075;--cyan:var(--brand-600);--edge:#CFE0EA;--gold:var(--brand-600)}
+:root{color-scheme:light;--brand-600:#0A93A6;--bg:#F1F7FA;--panel:#FFFFFF;--panel-2:#F7FBFD;--ink:#0B1A28;--muted:#496075;--cyan:var(--brand-600);--edge:#CFE0EA;--gold:var(--brand-600)}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;background:var(--bg)}
 html,body{overflow-x:clip}
