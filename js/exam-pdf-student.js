@@ -182,6 +182,7 @@ html[data-theme="light"] .exam-hud-track{background:rgba(5,12,20,.12)}
 .exam-hud-submit{position:fixed;left:0;right:0;bottom:calc(72px + env(safe-area-inset-bottom,0px));display:none;z-index:60;padding:10px 14px;background:linear-gradient(to top,var(--bg) 62%,transparent)}
 .exam-hud-submit.on{display:block}
 .exam-hud-submit .btn{width:100%;box-shadow:0 8px 22px rgba(0,0,0,.3)}
+body.exam-hud-open{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 @media(min-width:900px){.exam-hud-submit{bottom:104px}}
 `;
   document.head.appendChild(st);
@@ -224,13 +225,22 @@ html[data-theme="light"] .exam-hud-track{background:rgba(5,12,20,.12)}
 
   function onScroll() {
     if (!stick || !form || !player) return;
-    var show = !player.hidden && player.offsetParent !== null;
+    /* الظهور بيتحدد من إن الفورم نفسه مرسوم على الشاشة، مش من hidden لوحدها:
+       لو اللاعب متخفي بـCSS والزرار العايم فضل ظاهر، بيغطي جدول الامتحانات. */
+    var style = window.getComputedStyle ? window.getComputedStyle(player) : null;
+    var visible = !player.hidden
+      && (!style || style.display !== 'none')
+      && player.getClientRects().length > 0
+      && form.getClientRects().length > 0;
+    var show = visible;
     var controls = form.querySelector('.exam-controls');
     if (show && controls) {
       var r = controls.getBoundingClientRect();
       if (r.top < window.innerHeight - 16 && r.bottom > 0) show = false;
     }
     stick.classList.toggle('on', show);
+    /* بنحجز مساحة الزرار العايم عشان ما يغطّيش آخر سؤال أو زرار الإلغاء. */
+    if (document.body) document.body.classList.toggle('exam-hud-open', show);
   }
 
   function build(f) {
