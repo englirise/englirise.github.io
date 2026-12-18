@@ -11,6 +11,250 @@ var CONFIG = {
 
   var currentLang = "ar";
   var arToEn = {
+    "جديد":"New",
+    "شرح":"Lesson",
+    "شرح المحاضرة":"Lecture",
+    "فيديو":"Video",
+    "شاهد":"Watch",
+    "لم تتم المشاهدة":"Not watched",
+    "حل الواجب":"Homework solution",
+    "لسه مفيش هنا":"Nothing here yet",
+    "امتحانات صفك":"Your grade's exams",
+    "ابدأ الامتحان":"Start exam",
+    "الحالة":"Status",
+    "النتيجة":"Score",
+    "درجاتك":"Your grades",
+    "عرض":"View",
+    "الوحدة":"Unit",
+    "دروس الوحدة":"Unit lessons",
+    "الدرس":"Lesson",
+    "الملف":"File",
+    "التمرين":"Practice",
+    "شرح مكتوب":"Written explanation",
+    "شرح مكتوب · 1 ملف":"Written explanation · 1 file",
+    "فيديو الشرح":"Explanation video",
+    "خطة مذاكرتي":"My study plan",
+    "بنك الأسئلة":"Question bank",
+    "الأسئلة":"Questions",
+    "السؤال":"Question",
+    "مكتمل":"Completed",
+    "غير مكتمل":"Not completed",
+    "مفتوح":"Open",
+    "مقفول":"Locked",
+    "متاح":"Available",
+    "أكمل":"Complete",
+    "ابدأ الآن":"Start now",
+    "الأسعار":"Pricing",
+    "عرض الكل":"View all",
+    "عرض أقل":"Show less",
+    "وحدات الكورس":"Course units",
+    "إجمالي":"Total",
+    "معدل":"Average",
+    "أعلى درجة":"Highest score",
+    "آخر محاولة":"Last attempt",
+    "محاولة":"attempt",
+    "محاولات":"attempts",
+    "محاضرة":"lecture",
+    "محاضرات":"lectures",
+    "واجب":"homework",
+    "واجبات":"homework",
+    "أهلاً":"Welcome",
+    "مرحبًا":"Welcome",
+    "طلاب":"students",
+    "طالب واحد":"1 student",
+    "كورس":"course",
+    "كورسات":"courses",
+    "الإجمالي":"Total",
+    "اليوم":"Today",
+    "أمس":"Yesterday",
+    "الشهر":"Month",
+    "السنة":"Year",
+    "الرئيسية":"Home",
+    "الكورسات":"Courses",
+    "الأسعار":"Pricing",
+    "تواصل معانا":"Contact us",
+    "تسجيل الدخول":"Sign In",
+    "الوحدات":"Units",
+    "خطتي":"My Plan",
+    "الامتحانات":"Exams",
+    "درجاتي":"My Grades",
+    "واجبات ولايف":"Homework & Live",
+    "إنجازاتي":"Achievements",
+    "أدواتي":"My Tools",
+    "الكلمات والنصوص":"Words & Texts",
+    "مجموعاتي":"My Groups",
+    "تدريب وإضافات":"Practice & Extras",
+    "المزيد":"More",
+    "الترتيب":"Ranking",
+    "كورساتي":"My Courses",
+    "النهاردة ✨":"Today ✨",
+    "خلّصت 0 من 9 درس":"Completed 0 of 9 lessons",
+    "الدرس الجاي:":"Next lesson:",
+    "كل الدروس":"All lessons",
+    "غير المكتملة":"Not completed",
+    "المكتملة":"Completed",
+    "الدروس الجديدة":"New lessons",
+    "فلترة الدروس":"Filter lessons",
+    "ابحث في الدروس":"Search lessons",
+    "دروس":"lessons",
+    "درس":"lesson",
+    "ملفات":"files",
+    "ملف":"file",
+    "تدريبات":"practice",
+    "تدريب":"practice",
+    "امتحانات":"exams",
+    "امتحان":"exam",
+    "أسئلة":"questions",
+    "سؤال":"question",
+    "وحدة":"unit",
+    "وحدات":"units",
+    "بعد الاشتراك":"After subscribing",
+    "مجاني":"Free",
+    "مش مفعّل":"Not activated",
+    "طريقة الاشتراك":"How to subscribe",
+    "عرض التفاصيل":"View details",
+    "اشترك الآن":"Subscribe now",
+    "الشهر الأول":"Month 1",
+    "الشهر الثاني":"Month 2",
+    "الشهر الثالث":"Month 3",
+    "الأسبوع الأول":"Week 1",
+    "خطة الأسبوع":"Weekly plan",
+    "شغّل فيديو خطة الأسبوع":"Play the weekly-plan video",
+    "بنجهّز الفيديو…":"Preparing the video…",
+    "ملزمة الدرس":"Lesson sheet",
+    "فيديو الدرس":"Lesson video",
+    "تمرين على الدرس":"Lesson practice",
+    "التسميع":"Recitation",
+    "ملخص الدرس":"Lesson summary",
+    "افتح الدرس":"Open lesson",
+    "خلصت الدرس ✓":"Lesson completed ✓",
+    "خلّصت الدرس ✓":"Lesson completed ✓",
+    "كمّل من هنا":"Continue from here",
+    "درسك الجاي:":"Your next lesson:",
+    "ابدأ من هنا":"Start here",
+    "جاري التحميل":"Loading",
+    "جارٍ التحميل":"Loading…",
+    "جاري التحميل…":"Loading…",
+    "لسه فاضي":"Nothing here yet",
+    "مفيش حاجة هنا لسه":"Nothing here yet",
+    "حساب جديد":"Create account",
+    "تسجيل الخروج":"Sign Out",
+    "ملفي الشخصي":"My profile",
+    "الصف الدراسي":"Grade",
+    "اختر الصف":"Choose your grade",
+    "كلمة المرور":"Password",
+    "رقم الموبايل":"Mobile number",
+    "أهلًا بك":"Welcome",
+    "الوضع الداكن":"Dark mode",
+    "الوضع الفاتح":"Light mode",
+    "جرّب تاني":"Try again",
+    "حاول تاني":"Try again",
+    "بنصحح…":"Marking…",
+    "الإجابة:":"Answer:",
+    "نتيجتك:":"Your score:",
+    "صح ✓":"Correct ✓",
+    "غلط — الصح:":"Wrong — correct:",
+    "صح ولا غلط؟":"True or false?",
+    "شغّل المقطع":"Play the clip",
+    "شغّل المقطع:":"Play the clip:",
+    "بنجهّز المقطع…":"Preparing the clip…",
+    "السابق":"Previous",
+    "التالي":"Next",
+    "اللي بعده":"Next",
+    "رجوع":"Back",
+    "رجوع للدروس":"Back to lessons",
+    "الكلمات":"Words",
+    "المفضلة":"Favourites",
+    "المراجعة":"Review",
+    "الاستماع":"Listening",
+    "القراءة":"Reading",
+    "الكتابة":"Writing",
+    "محادثة":"Speaking",
+    "مفردات":"Vocabulary",
+    "جرامر":"Grammar",
+    "إيديومز":"Idioms",
+    "قاموس":"Dictionary",
+    "شاراتي":"My badges",
+    "شهادتك":"Your certificate",
+    "امتحانات صفك":"Your grade's exams",
+    "امتحن مستواك":"Test your level",
+    "بنك أسئلة":"Question bank",
+    "مهارات اللغة":"Language skills",
+    "حصة أونلاين":"Online session",
+    "إعلانات":"Announcements",
+    "تحليلات":"Analytics",
+    "أكواد تفعيل":"Activation codes",
+    "كود تفعيل":"Activation code",
+    "دروس أخرى":"Other lessons",
+    "كل الصفوف":"All grades",
+    "أولى ثانوي":"Grade 10",
+    "تانية ثانوي":"Grade 11",
+    "تالتة ثانوي":"Grade 12",
+    "مستواي":"My level",
+    "تقويمي":"My rating",
+    "خلّصت":"Completed",
+    "فاضلك":"Remaining:",
+    "درس واحد":"1 lesson",
+    "ملف واحد":"1 file",
+    "جزء واحد":"1 part",
+    "أجزاء":"parts",
+    "مقفول — فاضل":"Locked — remaining",
+    "كلمة اليوم":"Word of the day",
+    "قصة الأسبوع":"Story of the week",
+    "تحدي الأسبوع":"Weekly challenge",
+    "آراء الطلاب":"Student reviews",
+    "ابدأ":"Start",
+    "افتح":"Open",
+    "إخفاء ▴":"Hide ▴",
+    "عرض ▾":"Show ▾",
+    "ادعُ":"Invite",
+    "تحقق":"Check",
+    "سلّم":"Submit",
+    "اسمع":"Listen",
+    "استمع":"Listen",
+    "اقرأ النص":"Read the text",
+    "الكل":"All",
+    "النص":"Text",
+    "السكريبت":"Script",
+    "السرعة:":"Speed:",
+    "كلمة":"word",
+    "نقطة":"point",
+    "نقاطك":"Your points",
+    "مهمتك":"Your task",
+    "تطوري":"My progress",
+    "أساسي":"Basic",
+    "مبتدئ":"Beginner",
+    "متوسط":"Intermediate",
+    "متقدم":"Advanced",
+    "فوق المتوسط":"Above average",
+    "بنبعت طلبك…":"Sending your request…",
+    "تعذر الحفظ":"Couldn't save",
+    "احفظ إجابتي":"Save my answer",
+    "ابعت سؤالك":"Send your question",
+    "الاقتراحات":"Suggestions",
+    "صور المفردات":"Vocabulary images",
+    "تدريب سمع":"Listening practice",
+    "كويز وتدريب":"Quiz & practice",
+    "كويز 5 دقايق":"5-minute quiz",
+    "سنين سابقة":"Past years",
+    "قبل ما تسمع":"Before you listen",
+    "بعد ما تسمع":"After you listen",
+    "أسئلة الفهم (":"Comprehension questions (",
+    "درس استماع ·":"Listening lesson ·",
+    "أقسام الكورس":"Course sections",
+    "خلّصت 0 من 9":"Completed 0 of 9",
+    "فاضلك 9 دروس وتاخد شهادتك 🎓":"9 lessons left to earn your certificate 🎓",
+    "التثبيت":"Install",
+    "التثبيت بيفتح بعد ما تبدأ تحلّ تدريبات في الكورس ده. خلّص أول تدريب وارجع هنا.":"Install unlocks after you start practising in this course. Finish your first practice and come back.",
+    "مقاطع":"Clips",
+    "نطق أمريكي":"American pronunciation",
+    "نطق بريطاني":"British pronunciation",
+    "شرح صوتي":"Audio explanation",
+    "الواجبات 📝":"Homework 📝",
+    "إنشاء الحساب":"Create Account",
+    "دخول":"Sign In",
+    "طالب":"Student",
+    "طالب اختبار":"Test student",
     "الرئيسية":"Home","لوحة التحكم":"Dashboard","ليه Englirise؟":"Why Englirise?","بوابة الطالب":"Student Portal",
     "الكورسات":"Courses","إزاي تشترك":"How to Join","أسئلة شائعة":"FAQ","تواصل معانا":"Contact",
     "Raise Your English":"Raise Your English",
@@ -281,6 +525,29 @@ var CONFIG = {
   });
   var enToAr = {};
   Object.keys(arToEn).forEach(function (key) { enToAr[arToEn[key]] = key; });
+  /* ترجمة العبارات اللي فيها أرقام بتتغيّر (عدّ الدروس والملفات...) */
+  var AR_NOUN = { "درس": "lesson", "دروس": "lessons", "ملف": "file", "ملفات": "files", "تدريب": "practice",
+    "تدريبات": "practice", "امتحان": "exam", "امتحانات": "exams", "سؤال": "question", "أسئلة": "questions",
+    "وحدة": "unit", "وحدات": "units", "جزء": "part", "أجزاء": "parts", "كلمة": "word" };
+  function enPattern(t) {
+    var m;
+    if ((m = t.match(/^(\d+)\s*(درس|دروس|ملف|ملفات|تدريب|تدريبات|امتحان|امتحانات|سؤال|أسئلة|وحدة|وحدات|جزء|أجزاء)$/))) {
+      var w = AR_NOUN[m[2]];
+      return w ? (m[1] + " " + w) : null;
+    }
+    if ((m = t.match(/^خلّصت\s*(\d+)\s*من\s*(\d+)\s*درس$/))) return "Completed " + m[1] + " of " + m[2] + " lessons";
+    if ((m = t.match(/^(\d+)\/(\d+)\s*درس$/))) return m[1] + "/" + m[2] + " lessons";
+    if ((m = t.match(/^فاضلك\s*(\d+)\s*دروس/))) return m[1] + " lessons left";
+    if ((m = t.match(/^خلّصت\s*(\d+)\s*من\s*(\d+)$/))) return "Completed " + m[1] + " of " + m[2];
+    if ((m = t.match(/^(\d+)\s*محاضرة\s*·\s*(\d+)\s*تدريب\s*·\s*(\d+)\s*ملف$/)))
+      return m[1] + " lectures · " + m[2] + " practice · " + m[3] + " files";
+    if ((m = t.match(/^(\d+)\s*جنيه$/))) return m[1] + " EGP";
+    if ((m = t.match(/^الوحدتان\s*(\d+)\s*و\s*(\d+)$/))) return "Units " + m[1] + " & " + m[2];
+    if ((m = t.match(/^اختبار نهاية الوحدة\s*(\d+)$/))) return "Unit " + m[1] + " final test";
+    if ((m = t.match(/^الدرس\s*(\d+)$/))) return "Lesson " + m[1];
+    if ((m = t.match(/^الوحدة\s*(\d+)$/))) return "Unit " + m[1];
+    return null;
+  }
   function translatePage(lang) {
     var toEnglish = lang === "en";
     var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -290,6 +557,7 @@ var CONFIG = {
       var raw = node.nodeValue;
       var trimmed = raw.trim();
       var translated = (toEnglish ? arToEn : enToAr)[trimmed];
+      if (!translated && toEnglish) translated = enPattern(trimmed);
       if (!translated && toEnglish && /^الوحدات المعلّمة «مجاني»/.test(trimmed)) {
         /* السطر ده بيتكتب من جديد بعد الترجمة (بيتحدّث بالسعر)، فمش بيطابق
            القاموس بالحرف. بنترجمه من أوله مهما كانت الأرقام. */
@@ -349,6 +617,7 @@ var CONFIG = {
   } catch (e) {}
 
   function updateThemeLabel() {
+    if (!themeButton) return;
     var isLight = root.getAttribute("data-theme") === "light";
     themeButton.setAttribute("aria-label", isLight ? "تفعيل الوضع الداكن" : "تفعيل الوضع الفاتح");
     themeButton.setAttribute("title", isLight ? "الوضع الداكن" : "الوضع الفاتح");
@@ -358,7 +627,7 @@ var CONFIG = {
   if (languageButton) languageButton.addEventListener("click", function () { translatePage(currentLang === "ar" ? "en" : "ar"); });
   try { if (localStorage.getItem("site-language") === "en") translatePage("en"); } catch (e) {}
 
-  themeButton.addEventListener("click", function () {
+  if (themeButton) themeButton.addEventListener("click", function () {
     var nextTheme = root.getAttribute("data-theme") === "light" ? "dark" : "light";
     root.setAttribute("data-theme", nextTheme);
     try { localStorage.setItem("theme", nextTheme); } catch (e) {}
@@ -366,16 +635,17 @@ var CONFIG = {
   });
 
   function closeMenu() {
+    if (!menu || !menuButton) return;
     menu.classList.remove("open");
     menuButton.setAttribute("aria-expanded", "false");
   }
 
-  menuButton.addEventListener("click", function () {
+  if (menuButton && menu) menuButton.addEventListener("click", function () {
     var isOpen = menu.classList.toggle("open");
     menuButton.setAttribute("aria-expanded", String(isOpen));
   });
 
-  menu.addEventListener("click", function (event) {
+  if (menu) menu.addEventListener("click", function (event) {
     if (event.target.closest("a")) closeMenu();
   });
 

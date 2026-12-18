@@ -1,0 +1,37 @@
+/* الوضع الداكن لصفحات الموقع العامة.
+   كل صفحة عندها متغيراتها وألوانها، والملف ده بيوحّد الوضع الداكن على الكل:
+   الخلفية والكروت والهيدر والأزرار. بيتحمّل آخر حاجة في <head> فبيغلب ألوان الصفحة. */
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0B1620;--panel:#121F2B;--panel-2:#16242F;--ink:#E8F1F6;--muted:#9FB4C4;--edge:#27394B;
+  --cyan-soft:rgba(18,200,220,.16);--gold:#7FD8E4;
+}
+:root[data-theme="dark"] body{background:var(--bg) !important;color:var(--ink) !important}
+:root[data-theme="dark"] header,
+:root[data-theme="dark"] header.bar,
+:root[data-theme="dark"] .public-top,
+:root[data-theme="dark"] .top,
+:root[data-theme="dark"] nav{background:var(--panel) !important;border-color:var(--edge) !important;color:var(--ink) !important}
+:root[data-theme="dark"] .card,
+:root[data-theme="dark"] .section-card,
+:root[data-theme="dark"] article,
+:root[data-theme="dark"] .grade-card,
+:root[data-theme="dark"] .panel,
+:root[data-theme="dark"] .box,
+:root[data-theme="dark"] .list li,
+:root[data-theme="dark"] dialog{background:var(--panel) !important;color:var(--ink) !important;border-color:var(--edge) !important}
+:root[data-theme="dark"] .grade-body,
+:root[data-theme="dark"] .grade-body p,
+:root[data-theme="dark"] .muted,
+:root[data-theme="dark"] small{color:var(--muted) !important}
+:root[data-theme="dark"] .btn.ghost,
+:root[data-theme="dark"] .grades button,
+:root[data-theme="dark"] input,
+:root[data-theme="dark"] select,
+:root[data-theme="dark"] textarea{background:var(--panel-2) !important;color:var(--ink) !important;border-color:var(--edge) !important}
+:root[data-theme="dark"] a{color:#6FDCE8}
+:root[data-theme="dark"] h1,
+:root[data-theme="dark"] h2,
+:root[data-theme="dark"] h3,
+:root[data-theme="dark"] strong,
+:root[data-theme="dark"] b{color:var(--ink)}

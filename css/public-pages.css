@@ -133,3 +133,18 @@ h1{margin:0 0 10px;color:var(--ink);font-size:clamp(30px,6vw,48px);line-height:1
   .unit-list li{font-size:12px;padding:7px}
   .feature-list{grid-template-columns:1fr}
 }
+
+/* ---- الوضع الداكن ----
+   الصفحات العامة كانت بتفتح فاتحة دايمًا حتى لو الطالب مخلّي الوضع داكن.
+   بنقلب متغيرات الألوان بس، فكل الكروت والعناوين بتتقلب معاها. */
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0B1620;--panel:#121F2B;--panel-2:#16242F;--ink:#E8F1F6;--muted:#9FB4C4;--edge:#27394B;
+}
+:root[data-theme="dark"] body{background:radial-gradient(ellipse at 50% -10%,rgba(18,200,220,.10),transparent 42%),var(--bg)}
+:root[data-theme="dark"] .public-top{background:rgba(18,31,43,.92);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+:root[data-theme="dark"] .grade-card{box-shadow:0 12px 30px rgba(0,0,0,.38)}
+:root[data-theme="dark"] .section-card{box-shadow:0 10px 26px rgba(0,0,0,.32)}
+:root[data-theme="dark"] .page-note{background:rgba(18,200,220,.10);border-color:rgba(18,200,220,.35)}
+:root[data-theme="dark"] .btn{color:#04212B}
+:root[data-theme="dark"] .btn-outline{color:var(--cyan)}

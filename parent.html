@@ -14,7 +14,8 @@ h1{font-size:clamp(1.25rem,4vw,1.8rem);margin:0 0 7px;font-weight:800;position:r
 .att-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);font-size:.92rem}.att-row:last-child{border:0}.att-status{font-weight:800;font-size:.8rem;padding:5px 10px;border-radius:30px;background:rgba(12,27,43,.05);white-space:nowrap}.att-status.present{color:var(--green);background:rgba(85,214,154,.1)}.att-status.absent{color:var(--red);background:rgba(255,133,133,.1)}.att-status.excused{color:var(--gold);background:rgba(243,189,85,.1)}
 .note{color:var(--muted);font-size:.78rem;text-align:center;line-height:1.7;margin:20px auto 0;max-width:560px}
 @media(min-width:600px){.g{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:360px){.r{align-items:flex-start}.r>b{font-size:.82rem}.s{padding:12px 8px}}
-</style></head>
+</style><link rel="stylesheet" href="css/dark.css">
+</head>
 <body><main class="c"><div class="k"><h1 id="t">جاري التحميل...</h1><div class="sub" id="sub"></div></div><div id="o"></div><p class="note">صفحة للقراءة فقط. الرابط خاص بهذا الطالب، ومتشاركوش مع حد.</p></main>
 <script>
 (async function(){
@@ -83,5 +84,6 @@ d.units.forEach(function(u){var w=el("div","u",null,k3);var t=el("div","t",null,
  }catch(e){el("div","sub","تعذر تحميل الحضور حاليًا.",k4);}
  }catch(e){T.textContent="تعذر تحميل الصفحة دلوقتي";S.textContent="الرابط صحيح، بس السيرفر مش بيرد. جرّب تحديث الصفحة بعد شوية.";}
 })();
-</script><script src="js/pwa.js" defer></script>
+</script><script src="js/theme.js"></script>
+<script src="js/pwa.js" defer></script>
 </body></html>

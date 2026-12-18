@@ -111,7 +111,8 @@
     if (!nav) return;
     var h = nav.getBoundingClientRect().height || 64;
     var wide = window.matchMedia("(min-width:900px)").matches;
-    var pad = Math.round(h + (wide ? 30 : 10));
+    /* مساحة أوسع من ارتفاع الشريط، وإلا آخر سطر في الصفحة بيقعد تحته */
+    var pad = Math.round(h + (wide ? 40 : 22));
     document.documentElement.style.setProperty("--ek-tab-pad", pad + "px");
   }
 
