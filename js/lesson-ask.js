@@ -118,6 +118,17 @@
     });
   }
 
+  /* شريط «ثبّت Englirise» بيقعد فوق شريط التنقّل في نفس المكان، فكان الزرار
+     العايم بيركب عليه. بنرفعه بطول الشريط لما يكون ظاهر. */
+  if (!document.getElementById('ls-ask-style')) {
+    var st = document.createElement('style');
+    st.id = 'ls-ask-style';
+    st.textContent = '#ls-ask-fab{z-index:61}'
+      + 'body.pwa-tip-open #ls-ask-fab{bottom:calc(84px + var(--pwa-tip-h,72px) + 12px)}'
+      + '@media(max-width:600px){body.pwa-tip-open #ls-ask-fab{bottom:calc(92px + var(--pwa-tip-h,72px) + 12px)}}';
+    document.head.appendChild(st);
+  }
+
   function refresh() {
     var s = session();
     var id = lessonId();
