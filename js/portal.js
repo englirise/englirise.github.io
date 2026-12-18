@@ -2577,6 +2577,7 @@
     (subs || []).forEach(function (s) { byAsg[s.assignment_id] = s; });
     rows.forEach(function (a) {
       const item = mk("div", "assign-item");
+      item.dataset.asgId = a.id;
       item.appendChild(mk("strong", "", a.title));
       if (a.due_at) {
         const due = new Date(a.due_at);
@@ -2603,41 +2604,42 @@
         /* الزر ده إجراء المستخدم نفسه على الكارت اللي قدامه. حارس isStale هنا
            كان بيمنع التسليم من غير أي رسالة على صفحة الكورس، لأن رقم الجيل
            بيتغير بعد تحميل البروفايل. بنتحقق بس إن الكارت لسه في الصفحة. */
-        if (!item.isConnected) return;
         const text = ta.value.trim();
         const f = file.files && file.files[0];
         if (!text && !f && !(my && my.answer_text)) return;
         btn.disabled = true;
+        /* الكارت بيتعاد رسمه لما البروفايل يتحدّث، فبنشتغل على النسخة اللي في
+           الصفحة دلوقتي. قبل كده كان التسليم بيقف ساكت من غير أي رسالة. */
+        const liveCard = function () {
+          if (item.isConnected) return item;
+          return document.querySelector('[data-asg-id="' + a.id + '"]') || item;
+        };
         let path = my ? my.storage_path : null;
         if (f) {
           if (f.size > 10 * 1024 * 1024) { btn.disabled = false; alert("الملف أكبر من 10 ميجا."); return; }
           const { data: u } = await client.auth.getUser();
-          if (!item.isConnected) return;
           const uid = u && u.user ? u.user.id : "";
-          if (!uid || uid !== userId) return;
+          if (!uid || uid !== userId) { btn.disabled = false; return; }
           path = uid + "/" + a.id + "-" + Date.now() + "-" + f.name.replace(/[^A-Za-z0-9._-]/g, "_");
           const up = await client.storage.from("assignment-submissions").upload(path, f);
-          if (!item.isConnected) return;
           if (up.error) { btn.disabled = false; alert("تعذر رفع الملف: " + up.error.message); return; }
         }
-        if (!item.isConnected) return;
         const payload = { assignment_id: a.id, answer_text: text || null };
         if (path) payload.storage_path = path;
         const { error: ue } = await client.from("assignment_submissions").upsert(payload, { onConflict: "assignment_id,user_id" });
-        if (!item.isConnected) return;
         btn.disabled = false;
         /* السيرفر بيرجع خطأ أحيانًا وبرضه بيكتب التسليم (رد الـupsert بيحتاج
            قراءة الصف). فبنعرض النموذج لو الواجب فيه نموذج، وبنقول الخطأ كمان
            لو موجود — بدل ما الطالب يفتكر إنه ما سلّمنش. */
-        if (!ue && !item.querySelector(".assign-ok")) {
-          item.appendChild(mk("p", "", "سلّمت ✓"));
-          const okMark = item.querySelector("p:last-child");
-          if (okMark) okMark.className = "assign-ok";
+        const card = liveCard();
+        if (!ue && !card.querySelector(".assign-ok")) {
+          const okP = mk("p", "assign-ok", "سلّمت ✓");
+          card.appendChild(okP);
           btn.textContent = "تحديث التسليم";
         }
-        if (!item.querySelector(".assign-model")) {
+        if (!card.querySelector(".assign-model")) {
           const rv2 = modelBlock(a);
-          if (rv2) item.appendChild(rv2);
+          if (rv2) card.appendChild(rv2);
         }
         /* مش بنعيد رسم الكارت هنا: إعادة الرسم بتقرا التسليمات من السيرفر
            وبتشيل البلوك اللي لسه ضايفينه لو القراءة سبقت الكتابة. */
