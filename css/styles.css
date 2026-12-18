@@ -2050,3 +2050,6 @@ html[data-lockup="a"] .brand-lockup .bl-word{font-size:.92rem; letter-spacing:.5
   .read-card{grid-template-columns:auto 1fr}
   .read-card .read-go{grid-column:1 / -1; justify-self:start; margin-top:4px}
 }
+
+/* لينك «تفاصيل الأسعار» في سطر السعر مايتقسمش على سطرين (2026-12-18) */
+.hero-note a{white-space:nowrap;text-decoration:underline;text-underline-offset:3px}

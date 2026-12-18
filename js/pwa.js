@@ -44,13 +44,20 @@
     } catch (e) { return false; }
   }
   function remember() { try { localStorage.setItem(KEY, String(Date.now())); } catch (e) {} }
-  function hideTip() { tip.classList.remove("show"); }
+  function hideTip() {
+    tip.classList.remove("show");
+    try { document.body.style.paddingBottom = ""; } catch (e) {}
+  }
   closeBtn.addEventListener("click", function () { hideTip(); remember(); });
   /* بنقيس طول الشريط الفعلي ونحطه في متغير على الصفحة، عشان البادنج تحت
      يبقى بطوله بالظبط (وزرار واتساب يفضل فوقه) مهما كان الخط أو المقاس. */
   function markHeight() {
     var h = Math.round(tip.getBoundingClientRect().height || 0);
-    if (h) document.documentElement.style.setProperty("--pwa-tip-h", h + "px");
+    if (!h) return;
+    document.documentElement.style.setProperty("--pwa-tip-h", h + "px");
+    /* صفحات ليها ستايلها الخاص مش بتحمّل styles.css، فبنحجز المساحة هنا
+       عشان الشريط ما يغطّيش آخر الصفحة (الفوتر) ولا زرار واتساب. */
+    try { document.body.style.paddingBottom = (h + 20) + "px"; } catch (e) {}
   }
   window.addEventListener("resize", function () { if (tip.classList.contains("show")) markHeight(); });
   window.addEventListener("beforeinstallprompt", function (e) {
