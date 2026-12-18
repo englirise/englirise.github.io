@@ -9,6 +9,27 @@
   var PREFIX = "text.";
 
   var GROUPS = [
+    { id: "course", label: "صفحة الكورس", fields: [
+      { k: "course.inside.sub.guest", label: "سطر «اللي جوه الكورس» — للزائر", type: "lead" },
+      { k: "course.inside.sub.member", label: "سطر «اللي جوه الكورس» — للطالب المسجّل", type: "lead" },
+      { k: "course.inside.note", label: "سطر شرح محتوى الدرس", type: "lead" },
+      { k: "course.free.tag", label: "علامة «مجاني»", type: "short" },
+      { k: "course.free.sub", label: "شرح الدرس المجاني", type: "lead" },
+      { k: "course.free.btn", label: "زرار «شاهد الدرس»", type: "short" },
+      { k: "course.free.link", label: "لينك «جرّب دروس مجانية»", type: "short" },
+      { k: "course.login.btn", label: "زرار «تسجيل الدخول / حساب جديد»", type: "short" },
+      { k: "course.pick.title", label: "عنوان «اختار الشهر»", type: "short" },
+      { k: "course.pick.lead", label: "شرح اختيار الشهر", type: "lead" },
+      { k: "course.cta.guest", label: "زرار الزائر «اعمل حسابك وابدأ»", type: "short" },
+      { k: "course.cta.member", label: "زرار المشترك «اشترك على واتساب»", type: "short" },
+      { k: "course.cta.member.msg", label: "رسالة واتساب الجاهزة للاشتراك", type: "lead" },
+      { k: "course.price.month.b", label: "سعر الشهر — الرقم", type: "short" },
+      { k: "course.price.month.s", label: "سعر الشهر — الشرح", type: "lead" },
+      { k: "course.price.year.b", label: "سعر السنة — الرقم", type: "short" },
+      { k: "course.price.year.s", label: "سعر السنة — الشرح", type: "lead" },
+      { k: "course.price.free.b", label: "سعر التجربة — الكلمة", type: "short" },
+      { k: "course.price.free.s", label: "سعر التجربة — الشرح", type: "lead" }
+    ]},
     { id: "home", label: "الرئيسية", fields: [
       { k: "home.hero.title", label: "العنوان الرئيسي", type: "title" },
       { k: "home.hero.lead", label: "الجملة اللي تحت العنوان", type: "lead" },

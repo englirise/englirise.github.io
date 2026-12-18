@@ -5453,15 +5453,19 @@ async function publicPreviewData(grade, syllabusUnits){
     return Object.assign({}, PREVIEW_EMPTY, { units: Number(syllabusUnits) || 0 });
   }
 }
+/* نص قابل للتعديل من لوحة التحكم (site-text) مع رجوع للنص الأصلي */
+function TXT(key, fallback){
+  try { const v = window.engText && window.engText(key); return v || fallback; } catch (e) { return fallback; }
+}
 function publicPrice(signedIn){
   /* الزائر بيعمل حساب، والطالب المسجّل بيشترك على واتساب بنفس طريقة تاب الشهور. */
   const cta = signedIn
-    ? h('a',{class:'vp-cta',href:WHATSAPP_JOIN + encodeURIComponent('أهلاً، عايز أشترك — عايز أعرف تفاصيل الاشتراك'),target:'_blank',rel:'noopener'},'اشترك على واتساب')
-    : h('a',{class:'vp-cta',href:'login.html'},'اعمل حسابك وابدأ');
+    ? h('a',{class:'vp-cta',href:WHATSAPP_JOIN + encodeURIComponent(TXT('course.cta.member.msg','أهلاً، عايز أشترك — عايز أعرف تفاصيل الاشتراك')),target:'_blank',rel:'noopener'},TXT('course.cta.member','اشترك على واتساب'))
+    : h('a',{class:'vp-cta',href:'login.html'},TXT('course.cta.guest','اعمل حسابك وابدأ'));
   return h('div',{class:'vp-price'},
-    h('div',{class:'vp-row'}, h('b',{},'150 جنيه'), h('span',{},'الشهر — وحدتين، و290 للشهرين، و400 للترم')),
-    h('div',{class:'vp-row'}, h('b',{},'700 جنيه'), h('span',{},'العام كامل، بيساوي أكتر من ٧ شهور')),
-    h('div',{class:'vp-row'}, h('b',{},'مجانًا'), h('span',{},'أسبوع تجربة')),
+    h('div',{class:'vp-row'}, h('b',{},TXT('course.price.month.b','150 جنيه')), h('span',{},TXT('course.price.month.s','الشهر — وحدتين، و290 للشهرين، و400 للترم'))),
+    h('div',{class:'vp-row'}, h('b',{},TXT('course.price.year.b','700 جنيه')), h('span',{},TXT('course.price.year.s','العام كامل، بيساوي أكتر من ٧ شهور'))),
+    h('div',{class:'vp-row'}, h('b',{},TXT('course.price.free.b','مجانًا')), h('span',{},TXT('course.price.free.s','أسبوع تجربة'))),
     cta);
 }
 /* عربي سليم: 1 مفرد، 2 مثنى، 3-10 جمع، 11-99 مفرد منصوب */
