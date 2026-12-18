@@ -198,7 +198,8 @@
     var doneCount = lessons.filter(function (l) { return doneSet[l.id]; }).length;
     $("mp-lessons").textContent = lessons.length;
     $("mp-done").textContent = doneCount;
-    $("mp-exams").textContent = examCount;
+    /* الزائر مش مسموح له يقرا جدول الامتحانات، فبنعرض شرطة بدل صفر غلط */
+    $("mp-exams").textContent = guestView ? "—" : examCount;
     $("mp-fill").style.width = lessons.length ? Math.round(doneCount * 100 / lessons.length) + "%" : "0%";
     $("mp-count").textContent = lessons.length ? doneCount + " من " + lessons.length + " خلصتهم" : "";
 
