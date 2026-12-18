@@ -4047,12 +4047,9 @@ function levelCounts(code, track){
 function trkKey(k){ return k === 'accent-uk' ? 'uk' : 'us'; }
 function trkOfKey(k){ return k === 'uk' ? 'accent-uk' : 'accent-us'; }
 function levelChips(track, code){
-  /* سويتش المسار مالوش لازمة وهو مسار واحد: بيتخفي مع المسار المخفي. */
-  if (liveTracks().length < 2) return null;
-  return h('div',{class:'lvl-tracks'},
-    h('span',{class:'lvl-tracks-l'},'المسار'),
-    h('a',{class:'lvl-trk' + (track === 'accent-us' ? ' is-on' : ''),href:'#level-us-'+code},'أمريكي US'),
-    h('a',{class:'lvl-trk' + (track === 'accent-uk' ? ' is-on' : ''),href:'#level-uk-'+code},'بريطاني GB'));
+  /* المسارين بقوا كورسين مستقلين: مفيش سويتش بين الأمريكي والبريطاني من جوه
+     الكورس، ولا من صفحات المستوى. */
+  return null;
 }
 /* الصفحة بترسم على طول. بيانات الاستماع لو وصلت بعدين (نت بطيء) بنعيد الرسم
    مكانها. بنسأل لحد ٣٠ ثانية، وبنقف لو المستخدم ساب الصفحة. */
@@ -4141,10 +4138,6 @@ function showAccent(key){
     h('p',{class:'sub'}, key === 'accent-uk'
       ? 'مقاطع بأكسنت بريطاني على A1 وA2 وB1. افتح المستوى اللي انت فيه.'
       : 'كل مهارات المسار ده على مستويات من A1 لفوق. افتح المستوى اللي انت فيه.'),
-    ...[liveTracks().length > 1 ? h('div',{class:'lvl-tracks'},
-      h('span',{class:'lvl-tracks-l'},'المسار'),
-      h('a',{class:'lvl-trk' + (key === 'accent-us' ? ' is-on' : ''),href:'#accent-us'},'أمريكي US'),
-      h('a',{class:'lvl-trk' + (key === 'accent-uk' ? ' is-on' : ''),href:'#accent-uk'},'بريطاني GB')) : null].filter(Boolean),
     h('div',{class:'acc-ladder'}, cards)
   );
   }
