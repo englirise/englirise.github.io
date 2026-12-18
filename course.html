@@ -4840,6 +4840,17 @@ async function showLessons(courseId, routeToken){
           row.addEventListener('click', function () { btn.click(); });
           list.appendChild(row);
         });
+        /* زرار الخروج كان مدفون في قسم مش ظاهر — بقى في «المزيد» */
+        var outRow = document.createElement('button');
+        outRow.type = 'button'; outRow.className = 'more-row'; outRow.id = 'more-signout';
+        outRow.textContent = 'تسجيل الخروج';
+        outRow.addEventListener('click', function () {
+          var b = document.getElementById('signout-button');
+          if (b) return b.click();
+          try { db.auth.signOut(); } catch (e) {}
+          location.href = 'index.html';
+        });
+        list.appendChild(outRow);
         morePane.insertBefore(list, morePane.firstChild);
       }
     }
@@ -4854,9 +4865,12 @@ async function showLessons(courseId, routeToken){
           nums.push([b.textContent, LABELS[i] || '']);
         });
       }
+      var stripEl = hero.querySelector('.stat-strip');
+      if (!nums.length) { if (stripEl) stripEl.hidden = true; }
       if (nums.length) {
-        var strip = hero.querySelector('.stat-strip');
+        var strip = stripEl;
         if (!strip) { strip = document.createElement('div'); strip.className = 'stat-strip'; }
+        strip.hidden = false;
         strip.innerHTML = '';
         nums.slice(0, 4).forEach(function (n) {
           var cell = document.createElement('div'); cell.className = 'st';
