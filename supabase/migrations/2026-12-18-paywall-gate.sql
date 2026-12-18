@@ -5,7 +5,7 @@
 
 begin;
 
--- ١) اشتراك فعّال على كورس (شهر مدفوع أو تفعيل كورس كامل)
+-- ١) تفعيل كورس كامل (مش شهر واحد — الشهور بتتحسب في has_unit_subscription)
 create or replace function public.has_course_subscription(p_course uuid)
 returns boolean
 language sql
@@ -21,13 +21,6 @@ as $$
       where a.user_id = auth.uid()
         and a.course_id = p_course
         and (c.access_days is null or a.granted_at + make_interval(days => c.access_days) > now())
-    )
-    or exists (
-      select 1 from public.student_month_access m
-      where m.user_id = auth.uid()
-        and m.course_id = p_course
-        and m.starts_at <= now()
-        and m.expires_at > now()
     )
   );
 $$;
