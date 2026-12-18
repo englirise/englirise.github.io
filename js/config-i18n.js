@@ -11,6 +11,70 @@ var CONFIG = {
 
   var currentLang = "ar";
   var arToEn = {
+    "💬 اسأل عن الدرس":"💬 Ask about the lesson",
+    "كلّم مستر كريم على واتساب":"Message Mr Kareem on WhatsApp",
+    "خروج من الحساب":"Sign out",
+    "أفضل نتيجة ليك 🏅":"Your best score 🏅",
+    "اعمل مجموعتك":"Start your group",
+    "عندك كود؟":"Have a code?",
+    "نماذج امتحانات السنين":"Past exam papers",
+    "أخطاء بنقع فيها 🚩":"Common mistakes 🚩",
+    "📄 حل نموذج امتحان كامل بالوقت":"📄 Do a full timed past paper",
+    "🔁 راجع أخطاءك ونقاط ضعفك":"🔁 Review your mistakes and weak spots",
+    "📄 نماذج امتحانات السنين":"📄 Past exam papers",
+    "لسه مفيش نماذج مرفوعة. المستر هيرفعها قريب.":"No past papers uploaded yet. Mr Kareem will add them soon.",
+    "أخطاء شائعة في الإنجليزي — الغلط، الصح، وليه. راجعها قبل الامتحان.":"Common mistakes in English — what is wrong, what is right, and why. Review them before the exam.",
+    "مجموعة صغيرة من صفّك (٨ كتير) بتتنافسوا على النقاط. الأسماء الأولى بس.":"A small group from your grade (8 at most) compete for points. First names only.",
+    "لسه مفيش امتحانات على حسابك. أول امتحان تخلصه هتلاقي هنا أعلى درجة، أسرع امتحان، وأحسن أسبوع ليك.":"No exams on your account yet. Once you finish your first exam you will see your best score, your fastest exam and your best week here.",
+    /* ---- صفحة الدرس وشريط التابات (v100) ---- */
+    "ملف الطالب":"Student profile",
+    "كورساتي":"My courses",
+    "الباقات":"Plans",
+    "الترتيب":"Leaderboard",
+    "اسأل عن الدرس":"Ask about the lesson",
+    "كمّلنا الفيديو من آخر مكان وقفت عنده ⏯":"We carried on from where you stopped ⏯",
+    "مفيش":"None",
+    "واجب البيت":"Homework",
+    "شوف نموذج الإجابة":"Show the model answer",
+    "اخفي نموذج الإجابة":"Hide the model answer",
+    "خلصت الواجب":"I've done the homework",
+    "قيّم الدرس:":"Rate the lesson:",
+    "☆ أضف للمفضلة":"☆ Add to favourites",
+    "★ في المفضلة (اضغط للإزالة)":"★ Saved (tap to remove)",
+    "أسئلة على الدرس":"Questions on this lesson",
+    "مفيش أسئلة منك على الدرس ده لسه.":"You haven't asked anything about this lesson yet.",
+    "تدريب محادثة 🎙":"Speaking practice 🎙",
+    "سؤال المحادثة":"Speaking question",
+    "🔊 اسمع السؤال":"🔊 Hear the question",
+    "إعادة التسجيل":"Record again",
+    "إرسال للأستاذ":"Send to the teacher",
+    "اسمع تسجيلك أو أعده قبل الإرسال. لن يُرفع صوتك إلى المنصة إلا بعد الضغط على «إرسال للأستاذ».":"Listen to your recording, or redo it, before sending. Your voice is only uploaded when you press \u201cSend to the teacher\u201d.",
+    "اسمع السؤال بالإنجليزية، جاوب بصوتك، واسمع تسجيلك قبل إرساله للأستاذ.":"Listen to the question in English, answer in your own voice, then listen back before sending it to the teacher.",
+    "ملاحظاتي الخاصة":"My notes",
+    "احفظ الملاحظة":"Save the note",
+    "🚀 نظام صفر تراكم — خطتك اليومية":"🚀 Zero-backlog system — your daily plan",
+    "هنوزّع الدروس المتبقية على أيامك بالتساوي، وكل درس له اختبار ومراجعة. علّم على كل مهمة بعد ما تخلصها عشان تتابع تقدمك.":"The lessons left are spread evenly over your days, and every lesson has a test and a review. Tick each task once you finish it so you can follow your progress.",
+    "أعد ترتيب الخطة":"Re-plan",
+    "إعادة الترتيب":"Re-plan",
+    "🔁 مراجعة أسبوعية للأخطاء":"🔁 Weekly review of your mistakes",
+    "🔁 مراجعة عامة وتثبيت الكلمات والقواعد":"🔁 General review: vocabulary and grammar",
+    "مفيش مهام النهاردة. خد نفس وارجع بكرة.":"Nothing due today. Take a breath and come back tomorrow.",
+    "التقدم محفوظ على الجهاز":"Progress is saved on this device",
+    "افتح":"Open",
+    "افتح الكورس":"Open the course",
+    "حفظ الاسم":"Save name",
+    "حفظ الرقم":"Save number",
+    "حفظ الإيميل":"Save email",
+    "تغيير كلمة المرور":"Change password",
+    "الإطار الأساسي":"Classic frame",
+    "إطار ذهبي":"Gold frame",
+    "إطار زمردي":"Emerald frame",
+    "إطار الأسطورة":"Legend frame",
+    "ثيم فيروزي":"Turquoise theme",
+    "ثيم بنفسجي":"Purple theme",
+    "ثيم غروب":"Sunset theme",
+    "شهادة كلاسيك":"Classic certificate",
+    "شهادة ملكية":"Royal certificate",
     "شروط الاستخدام":"Terms of use",
     "حل أهم أسئلة الكلمات — ثالثة ثانوي أزهر":"Key vocabulary questions — Azhar Grade 12",
     "الحالة الثالثة Third Conditional":"The Third Conditional",
@@ -688,7 +752,20 @@ var CONFIG = {
     var map = { "٠": "0", "١": "1", "٢": "2", "٣": "3", "٤": "4", "٥": "5", "٦": "6", "٧": "7", "٨": "8", "٩": "9" };
     return String(v).replace(/[٠-٩]/g, function (d) { return map[d]; });
   }
+  var EN_DAYS = { "السبت":"Sat", "الأحد":"Sun", "الاثنين":"Mon", "الثلاثاء":"Tue", "الأربعاء":"Wed", "الخميس":"Thu", "الجمعة":"Fri" };
+  var EN_MONTHS = { "يناير":"January", "فبراير":"February", "مارس":"March", "أبريل":"April", "مايو":"May", "يونيو":"June", "يوليو":"July", "أغسطس":"August", "سبتمبر":"September", "أكتوبر":"October", "نوفمبر":"November", "ديسمبر":"December" };
+  /* «السبت ١٩ ديسمبر» ← «Sat 19 December» */
+  function weekdayDate(t) {
+    var m = t.match(/^(السبت|الأحد|الاثنين|الثلاثاء|الأربعاء|الخميس|الجمعة)\s+(\S+)\s+(\S+)$/);
+    if (!m) return null;
+    var mon = EN_MONTHS[m[3]];
+    if (!mon) return null;
+    return EN_DAYS[m[1]] + " " + ARD(m[2]) + " " + mon;
+  }
   function enPattern(t) {
+    /* الأرقام العربية بتيجي محاطة بعلامات عزل اتجاه (U+2066..U+2069) فبتخلي
+       المطابقة تفشل. بنشيلها قبل أي مطابقة. */
+    t = t.replace(/[\u2066-\u2069\u200e\u200f]/g, "");
     var m;
     if ((m = t.match(/^الوحدة\s*(\d+)\s*[—-]\s*(.+)$/))) return "Unit " + m[1] + " — " + m[2];
     if ((m = t.match(/^الشهر\s*(الأول|الثاني|الثالث|الرابع|الخامس|السادس)$/))) return ({ "الأول": "Month one", "الثاني": "Month two", "الثالث": "Month three", "الرابع": "Month four", "الخامس": "Month five", "السادس": "Month six" })[m[1]];
@@ -714,6 +791,19 @@ var CONFIG = {
     if ((m = t.match(/^اختبار نهاية الوحدة\s*(\d+)$/))) return "Unit " + m[1] + " final test";
     if ((m = t.match(/^الدرس\s*(\d+)$/))) return "Lesson " + m[1];
     if ((m = t.match(/^الوحدة\s*(\d+)$/))) return "Unit " + m[1];
+    if ((m = t.match(/^دروس الوحدة\s*(\d+)$/))) return "Unit " + m[1] + " lessons";
+    if ((m = t.match(/^حوالي\s*(\d+)\s*دقيقة$/))) return "About " + m[1] + " minutes";
+    if ((m = t.match(/^تمارين\s*\((\d+)\)$/))) return "Exercises (" + m[1] + ")";
+    if ((m = t.match(/^خلصت\s*(\d+)\s*من\s*(\d+)\s*مهمة$/))) return "Completed " + m[1] + " of " + m[2] + " tasks";
+    if ((m = t.match(/^خطة\s*(\d+)\s*يوم من النهاردة$/))) return m[1] + "-day plan from today";
+    if ((m = t.match(/^فاضل\s*(\d+)\s*يوم على أقرب امتحان$/))) return m[1] + " days to the next exam";
+    if ((m = t.match(/^الخطة كلها\s*\((\d+)\s*مهمة جاية\)$/))) return "The whole plan (" + m[1] + " tasks ahead)";
+    if ((m = t.match(/^⏰ عليك\s*(\d+)\s*مهمة متراكمة$/))) return "⏰ You have " + m[1] + " tasks behind";
+    if ((m = t.match(/^📖 ذاكر:\s*(.+)$/))) return "📖 Study: " + m[1];
+    if ((m = t.match(/^✍️ اختبر نفسك:\s*(.+)$/))) return "✍️ Test yourself: " + m[1];
+    if ((m = t.match(/^كمّل مذاكرتك:\s*(.+)$/))) return "Carry on: " + m[1];
+    if ((m = t.match(/^النهاردة\s*—\s*(.+)$/))) return "Today — " + (weekdayDate(m[1]) || m[1]);
+    if ((m = weekdayDate(t))) return m;
     return null;
   }
   function translatePage(lang) {
@@ -724,6 +814,13 @@ var CONFIG = {
     nodes.forEach(function (node) {
       var raw = node.nodeValue;
       var trimmed = raw.trim();
+      /* بنحفظ النص العربي الأصلي على العُقدة وقت الترجمة، عشان الرجوع للعربي
+         يرجّعه زي ما كان بالظبط — الجمل اللي بتترجم بقاعدة (زي «Unit 1
+         lessons») مالهاش مقابل في القاموس فكانت بتفضل إنجليزي. */
+      if (!toEnglish && node.__en && raw === node.__en && node.__ar != null) {
+        node.nodeValue = node.__ar;
+        return;
+      }
       var translated = (toEnglish ? arToEn : enToAr)[trimmed];
       if (!translated && toEnglish) translated = enPattern(trimmed);
       if (!translated && toEnglish && /^الوحدات المعلّمة «مجاني»/.test(trimmed)) {
@@ -731,7 +828,11 @@ var CONFIG = {
            القاموس بالحرف. بنترجمه من أوله مهما كانت الأرقام. */
         translated = "Units marked “Free” are available without an activation code. A subscription is 150 EGP for a month (two units), 290 for two months, 400 for a term, and 700 for the full year.";
       }
-      if (translated) node.nodeValue = raw.replace(trimmed, translated);
+      if (translated) {
+        var out = raw.replace(trimmed, translated);
+        if (toEnglish) { node.__ar = raw; node.__en = out; }
+        node.nodeValue = out;
+      }
     });
     Array.prototype.forEach.call(document.querySelectorAll("[placeholder], [title], [aria-label]"), function (element) {
       ["placeholder", "title", "aria-label"].forEach(function (attribute) {
