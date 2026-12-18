@@ -10,6 +10,12 @@
   var MONTH_NAMES = ["الشهر الأول", "الشهر الثاني", "الشهر الثالث"];
   var COVERS = ["assets/7-cover-1.webp", "assets/8-cover-2.webp", "assets/9-cover-3.webp"];
 
+  /* نص قابل للتعديل من لوحة التحكم: بنقرأ المفتاح من site-text، ولو مفيش
+     قيمة محفوظة بنرجع النص الأصلي المكتوب هنا. */
+  function TXT(key, fallback) {
+    try { var v = window.engText && window.engText(key); return v || fallback; } catch (e) { return fallback; }
+  }
+  var lastOpts = null, lastRoot = null;
   function el(tag, cls, text) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -184,9 +190,10 @@
 
   function render(opts) {
     css();
+    lastOpts = opts;
     var root = el("div", "ex-wrap");
     root.appendChild(el("h1", "", opts.gradeName || ""));
-    root.appendChild(el("p", "ex-sub", opts.signedIn ? "اللي جوه الكورس، والسعر، قبل ما تشترك." : "اللي جوه الكورس، والسعر، قبل ما تعمل حساب."));
+    root.appendChild(el("p", "ex-sub", opts.signedIn ? TXT("course.inside.sub.member", "اللي جوه الكورس، والسعر، قبل ما تشترك.") : TXT("course.inside.sub.guest", "اللي جوه الكورس، والسعر، قبل ما تعمل حساب.")));
 
     var d = opts.data || { units: 6, lessons: 0, questions: 0, files: 0 };
     var vp = el("div", "ex-vp");
@@ -214,16 +221,16 @@
     /* الصف الفاضي بيشرح حالته في المربع اللي تحت، مش هنا. */
     /* الوعد ده بيظهر لما يبقى في محتوى فعلي (ملفات أو أسئلة)، مش لما الدروس لسه فاضية */
     if (Number(d.files) > 0 || Number(d.questions) > 0) {
-      vp.appendChild(el("p", "ex-note", "كل درس فيه فيديو شرح وملزمة PDF وتدريب بتصحيح فوري، والامتحانات بتتصحح فورًا."));
+      vp.appendChild(el("p", "ex-note", TXT("course.inside.note", "كل درس فيه فيديو شرح وملزمة PDF وتدريب بتصحيح فوري، والامتحانات بتتصحح فورًا.")));
     }
     /* أول درس مجاني في الكورس: مفتوح لأي زائر من غير حساب، والباقي مقفول. */
     var firstVideo = d.first ? safeVideo(d.first.video) : "";
     if (firstVideo && d.first.title) {
       var fc = el("div", "ex-free");
       fc.appendChild(el("b", "", d.first.title));
-      fc.appendChild(el("span", "ex-free-tag", "مجاني"));
-      fc.appendChild(el("span", "ex-free-sub", "أول درس في الكورس — بتشوفه من غير حساب، وباقي الدروس بعد الاشتراك."));
-      var fa = el("a", "ex-free-btn", "شاهد الدرس");
+      fc.appendChild(el("span", "ex-free-tag", TXT("course.free.tag", "مجاني")));
+      fc.appendChild(el("span", "ex-free-sub", TXT("course.free.sub", "أول درس في الكورس — بتشوفه من غير حساب، وباقي الدروس بعد الاشتراك.")));
+      var fa = el("a", "ex-free-btn", TXT("course.free.btn", "شاهد الدرس"));
       fa.href = firstVideo;
       fa.target = "_blank";
       fa.rel = "noopener noreferrer";
@@ -260,8 +267,8 @@
     }
 
     var hint = el("p", "ex-hint");
-    hint.appendChild(el("b", "", "اختار الشهر"));
-    hint.appendChild(document.createTextNode(" من البطاقات، ودروس كل شهر مكتوبة تحت وحدتها. الفيديوهات والملفات بتفتح بعد الاشتراك."));
+    hint.appendChild(el("b", "", TXT("course.pick.title", "اختار الشهر")));
+    hint.appendChild(document.createTextNode(TXT("course.pick.lead", " من البطاقات، ودروس كل شهر مكتوبة تحت وحدتها. الفيديوهات والملفات بتفتح بعد الاشتراك.")));
     root.appendChild(hint);
 
     var grid = el("div", "ex-cards");
@@ -301,16 +308,23 @@
     });
 
     var foot = el("div", "ex-foot");
-    var free = el("a", "", "جرّب دروس مجانية بدون تسجيل");
+    var free = el("a", "", TXT("course.free.link", "جرّب دروس مجانية بدون تسجيل"));
     free.href = opts.freeHref || "free.html";
     foot.appendChild(free);
-    var login = el("a", "", "تسجيل الدخول / حساب جديد");
+    var login = el("a", "", TXT("course.login.btn", "تسجيل الدخول / حساب جديد"));
     login.href = opts.loginHref || "login.html";
     foot.appendChild(login);
     root.appendChild(foot);
 
+    lastRoot = root;
     return root;
   }
 
+  /* النصوص المحفوظة من البانل بتوصل بعد رسم الصفحة، فبنعيد الرسم مرة واحدة. */
+  document.addEventListener("eng-text-ready", function () {
+    if (!lastOpts || !lastRoot || !lastRoot.parentNode) return;
+    var fresh = render(lastOpts);
+    lastRoot.parentNode.replaceChild(fresh, lastRoot);
+  });
   window.EngExplore = { render: render };
 })();
