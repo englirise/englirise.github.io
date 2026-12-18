@@ -455,7 +455,22 @@
             st.list = buildQuestions(chosen);
             if (st.list.length) { idle(); return true; }
           }
-          return teacherSetup(container, lesson, course, chosen);
+          /* المدرس لسه مختارش كلمات للدرس ده: بنعرض للمدرس شاشة الاختيار،
+             والطالب بياخد كلمات الوحدة من بنك الكلمات عشان خطوة التسميع تظهر
+             له من أول يوم بدل ما تتشال خالص. */
+          return teacherSetup(container, lesson, course, chosen).then(function (isTeacher) {
+            if (isTeacher) return true;
+            return c.from("vocab_words").select("word,meaning").eq("grade", course.grade).eq("unit", lesson.unit).limit(40).then(function (vr) {
+              var pool = ((vr && !vr.error && vr.data) || []).filter(function (w) { return w && w.word; });
+              if (pool.length < MIN_WORDS) { container.replaceChildren(); return false; }
+              var auto = shuffle(pool).slice(0, Math.min(MAX_WORDS, 10));
+              st.words = auto;
+              st.list = buildQuestions(auto);
+              if (!st.list.length) { container.replaceChildren(); return false; }
+              idle();
+              return true;
+            }, function () { container.replaceChildren(); return false; });
+          });
         });
       });
     }, function () { container.replaceChildren(); return false; });
