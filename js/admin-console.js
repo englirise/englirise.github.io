@@ -575,6 +575,29 @@
         }));
         work.appendChild(openRow);
 
+        /* دعم سريع: تصفير كلمة المرور وفك قفل الأجهزة — من غير ما حد يلمس الداتابيز */
+        var pwIn = input({ type: "text", placeholder: "كلمة مرور جديدة (8 حروف على الأقل)" });
+        var supportRow = el("div", "ac-row");
+        supportRow.appendChild(pwIn);
+        supportRow.appendChild(btn("اعمل كلمة مرور جديدة", "go", function () {
+          var pw = String(pwIn.value || "").trim();
+          if (pw.length < 8) return say(status, "كلمة المرور لازم 8 حروف على الأقل", 1);
+          client.rpc("admin_set_student_password", { p_user_id: chosen.id, p_password: pw }).then(function (r) {
+            var d = r.data || {};
+            if (r.error || d.ok === false) return say(status, r.error ? errText(r) : "ماحفظتش: " + (d.reason || "خطأ"), 1);
+            pwIn.value = "";
+            say(status, "كلمة المرور اتغيرت — ابعت للطالب الكلمة الجديدة وهو يدخل بيها");
+          });
+        }));
+        supportRow.appendChild(btn("فك قفل الأجهزة", "", function () {
+          client.rpc("admin_reset_device", { p_user_id: chosen.id }).then(function (r) {
+            var d = r.data || {};
+            if (r.error || d.ok === false) return say(status, r.error ? errText(r) : "مااتفكش: " + (d.reason || "خطأ"), 1);
+            say(status, d.cleared ? "الأجهزة اتفكت — الطالب يقدر يدخل من جهاز جديد" : "مفيش أجهزة مربوطة بالحساب ده");
+          });
+        }));
+        work.appendChild(supportRow);
+
         var courseSel = select(cache.courses.map(function (c) { return [c.id, (GRADE_NAME[c.grade] || c.grade) + " — " + c.title]; }), "");
         var allRow = el("div", "ac-row");
         allRow.appendChild(courseSel);

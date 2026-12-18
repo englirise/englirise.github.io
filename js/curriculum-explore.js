@@ -68,6 +68,10 @@
       ".ex-list .lk{margin-inline-start:auto;color:var(--muted);font-size:.7rem;white-space:nowrap}",
       ".ex-soon{margin:0;padding:8px 10px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:.8rem;text-align:center}",
       ".ex-cta{display:block;margin-top:12px;text-align:center;border:1px solid rgba(94,224,245,.45);background:transparent;color:#BFEFFA;font-weight:700;border-radius:12px;padding:11px 12px;text-decoration:none;font-size:.9rem;min-height:44px}",
+      ".ex-toggle{display:block;width:100%;margin-top:12px;padding:11px 12px;border-radius:12px;border:1px dashed rgba(94,224,245,.45);background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer;min-height:44px}",
+      ".ex-card.is-open .ex-toggle{border-style:solid}",
+      ".ex-month-body{margin-top:10px;padding-top:6px;border-top:1px solid rgba(94,224,245,.18)}",
+
       ".ex-card.sel .ex-cta{background:linear-gradient(135deg,#22B8CF,var(--brand-600));border-color:transparent;color:#04141C}",
       ".ex-foot{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}",
       ".ex-foot a{flex:1 1 220px;display:flex;align-items:center;gap:8px;padding:12px 14px;border:1px solid rgba(94,224,245,.3);border-radius:12px;background:rgba(34,184,207,.07);color:var(--text);text-decoration:none;font-size:.88rem;min-height:44px}",
@@ -142,15 +146,20 @@
     });
     body.appendChild(names);
 
+    /* محتوى الشهر (الوحدات ودروسها) جوّه الكارت نفسه: مقفول في الأول وبيتفتح
+       بالضغط على الكارت — من غير ما نودّي الطالب لصفحة تانية. */
+    var details = el("div", "ex-month-body");
+    details.hidden = true;
+    body.appendChild(details);
     units.forEach(function (u) {
       var head = el("div", "ex-uh");
       head.appendChild(el("b", "", "UNIT " + u));
       var nm = (opts.unitNames || [])[u - 1] || "";
       if (nm) head.appendChild(el("span", "", nm));
-      body.appendChild(head);
+      details.appendChild(head);
       var titles = perUnit[u] || [];
       if (!titles.length) {
-        body.appendChild(el("p", "ex-soon", "الدروس لسه بتترفع في الوحدة دي."));
+        details.appendChild(el("p", "ex-soon", "الدروس لسه بتترفع في الوحدة دي."));
         return;
       }
       var ul = el("ul", "ex-list");
@@ -161,7 +170,7 @@
         li.appendChild(el("span", "lk", "بعد الاشتراك"));
         ul.appendChild(li);
       });
-      body.appendChild(ul);
+      details.appendChild(ul);
     });
 
     var cta = el("a", "ex-cta", selected ? ctaLabel(opts, monthNo) : "اختار الشهر ده");
@@ -172,10 +181,26 @@
     body.appendChild(cta);
     card.appendChild(body);
 
+    var toggle = el("button", "ex-toggle", "افتح دروس الشهر");
+    toggle.type = "button";
+    toggle.setAttribute("aria-expanded", "false");
+    body.insertBefore(toggle, cta);
+    function setOpen(open) {
+      details.hidden = !open;
+      card.classList.toggle("is-open", open);
+      toggle.textContent = open ? "اقفل دروس الشهر" : "افتح دروس الشهر";
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    }
     card.addEventListener("click", function (ev) {
       var a = ev.target && ev.target.closest ? ev.target.closest("a") : null;
       if (a) return;                       /* الزرار بيمشي في مساره لوحده */
       pick(monthNo);
+      setOpen(details.hidden);
+    });
+    toggle.addEventListener("click", function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      setOpen(details.hidden);
     });
     return card;
   }
