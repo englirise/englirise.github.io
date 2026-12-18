@@ -44,6 +44,9 @@
     ".cu-ubar i{display:block;height:100%;background:linear-gradient(90deg,#22B8CF,var(--brand-300))}",
     ".cu-body{padding:10px 12px 14px;display:flex;flex-direction:column;gap:10px}",
     ".cu-unit.closed .cu-body{display:none}",
+    ".cu-unit .cu-body{animation:cu-open .26s ease both}",
+    "@keyframes cu-open{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}",
+    "@media(prefers-reduced-motion:reduce){.cu-unit .cu-body{animation:none}}",
     ".cu-week{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:rgba(9,20,31,.55)}",
     ".cu-wplan{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:rgba(9,20,31,.35)}",
     ".cu-wplan-h{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.95rem;margin:0 0 8px}",
@@ -252,7 +255,8 @@
         if (!groups[u]) { groups[u] = []; order.push(u); }
         groups[u].push(x);
       });
-      order.sort(function (a, b) { return (a === 0 ? 99 : a) - (b === 0 ? 99 : b); });
+      /* كريم عايز الشهور مقلوبة: الأحدث فوق، والشهر الأول آخر الصفحة تحت. */
+      order.sort(function (a, b) { return (b === 0 ? -99 : b) - (a === 0 ? -99 : a); });
 
       var totalFiles = 0, totalExams = state.exams.length, totalQuizzes = 0;
       Object.keys(state.files).forEach(function (k) { totalFiles += state.files[k].length; });
@@ -468,6 +472,9 @@
           card.classList.toggle("closed");
           head.setAttribute("aria-expanded", String(!card.classList.contains("closed")));
           ui.units[uid] = !card.classList.contains("closed");
+          if (!card.classList.contains("closed")) {
+            try { card.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {}
+          }
         });
 
         card.appendChild(body);

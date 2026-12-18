@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="light">
 <head>
 <meta charset="utf-8">
 <link rel="icon" href="favicon.ico" sizes="any">
@@ -15,6 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/design-system.css">
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap">
 <noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet"></noscript>
 <style>
@@ -4610,7 +4611,7 @@ async function showLessons(courseId, routeToken){
       }
       const ol = h('ol',{class:'rank-list'});
       rows.slice(0, 20).forEach(function (r) {
-        ol.append(h('li',{class:'rank-row'},
+        ol.append(h('li',{class:'rank-row' + (r.is_me ? ' is-me' : '')},
           h('span',{class:'rank-n'}, String(r.rnk)),
           h('strong',{}, String(r.first_name || 'طالب')),
           h('span',{class:'rank-pts'}, String(r.points) + ' نقطة')));
