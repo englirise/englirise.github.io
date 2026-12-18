@@ -158,6 +158,8 @@
 
     var cta = el("a", "ex-cta", selected ? ctaLabel(opts, monthNo) : "اختار الشهر ده");
     cta.href = selected ? ctaHref(opts, monthNo, units) : "#";
+    /* الشهر مش المختار: الزرار بيختاره بدل ما يكون لينك فاضي */
+    if (!selected) cta.addEventListener("click", function (ev) { ev.preventDefault(); pick(monthNo); });
     cta.setAttribute("data-ex-cta", String(monthNo));
     body.appendChild(cta);
     card.appendChild(body);
@@ -189,12 +191,17 @@
     var d = opts.data || { units: 6, lessons: 0, questions: 0, files: 0 };
     var vp = el("div", "ex-vp");
     var stats = el("div", "ex-stats");
+    /* البيانات لسه ما وصلتش: منعرضش أصفار كاذبة، بنستنى الأرقام الحقيقية */
+    if (d.ok === false) {
+      vp.appendChild(el("p", "ex-sub", "بنجهّز أرقام الكورس…"));
+    }
     [
       [d.units || 6, "وحدة", "وحدتان", "وحدات", "وحدةً"],
       [d.lessons || 0, "درس", "درسان", "دروس", "درسًا"],
       [d.questions || 0, "سؤال", "سؤالان", "أسئلة", "سؤالًا"],
       [d.files || 0, "ملف", "ملفان", "ملفات", "ملفًا"]
     ].filter(function (row) {
+      if (d.ok === false) return false;
       /* الأصفار مش معلومة — بنعرض اللي موجود فعلاً بس */
       return Number(row[0]) > 0;
     }).forEach(function (row) {
