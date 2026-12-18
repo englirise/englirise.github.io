@@ -2,6 +2,7 @@
 :root{color-scheme:light;--bg:#F1F7FA;--panel:#FFFFFF;--panel-2:#F7FBFD;--ink:#0B1A28;--muted:#496075;--cyan:var(--brand-600);--edge:#CFE0EA;--gold:var(--brand-600)}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;background:var(--bg)}
+html,body{overflow-x:clip}
 body{margin:0;background:radial-gradient(ellipse at 50% -10%,rgba(18,200,220,.13),transparent 42%),var(--bg);color:var(--ink);font:16px/1.8 Cairo,Tahoma,sans-serif}
 main{width:min(100% - 32px,980px);margin:0 auto;padding:24px 0 64px}
 .public-top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 42px;padding:10px 16px;border:1px solid var(--edge);border-radius:999px;background:rgba(255,255,255,.92);box-shadow:0 8px 24px rgba(10,60,90,.08)}

@@ -71,6 +71,7 @@
   };
 
   var values = {};
+  var logoUrl = "";
 
   window.ENG_TEXT_DEFAULTS = DEFAULTS;
   window.engText = function (k) {
@@ -102,18 +103,27 @@
       for (var l = 0; l < links.length; l++) links[l].setAttribute("href", url);
     }
 
+    if (logoUrl) {
+      var logos = document.querySelectorAll("img[data-logo]");
+      for (var g = 0; g < logos.length; g++) {
+        if (logos[g].getAttribute("src") !== logoUrl) logos[g].setAttribute("src", logoUrl);
+      }
+    }
+
     try { document.dispatchEvent(new Event("eng-text-ready")); } catch (e) {}
   }
 
   function load() {
-    var url = API + "?select=key,url&key=like." + encodeURIComponent(PREFIX + "*");
+    var url = API + "?select=key,url";
     fetch(url, { headers: { apikey: KEY, Authorization: "Bearer " + KEY }, cache: "no-store" })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (rows) {
         if (rows && rows.length) {
           values = {};
           for (var i = 0; i < rows.length; i++) {
-            values[String(rows[i].key).slice(PREFIX.length)] = rows[i].url;
+            var k = String(rows[i].key);
+            if (k === "logo") { logoUrl = rows[i].url; continue; }
+            if (k.indexOf(PREFIX) === 0) values[k.slice(PREFIX.length)] = rows[i].url;
           }
         }
         apply();

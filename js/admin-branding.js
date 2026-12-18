@@ -14,6 +14,8 @@
   var ITEMS = [
     { key: "teacher", label: "صورة المستر", w: 600, h: 600, path: "site-teacher.jpg",
       hint: "الصورة الدائرية في أول الصفحة الرئيسية. أفضل مقاس مربّع 600×600 (الوش في النص)." },
+    { key: "logo", label: "اللوجو (EK)", w: 512, h: 512, path: "site-logo.png", raw: true,
+      hint: "اللوجو الصغير اللي في شريط الصفحات. الأفضل صورة مربّعة بخلفية شفافة (PNG) 512×512. بيتحفظ زي ما هو من غير قص." },
   ];
   var MAX = 8 * 1024 * 1024;
 
@@ -91,6 +93,23 @@
           if (f.size > MAX) return say("الصورة كبيرة — لازم أقل من 8 ميجا", 1);
           if (f.type && f.type.indexOf("image/") !== 0) return say("ده مش ملف صورة", 1);
           say("بنجهّز الصورة…");
+          if (it.raw) {
+            var type = (f.type && f.type.indexOf("image/") === 0) ? f.type : "image/png";
+            c.storage.from("course-covers").upload(it.path, f, { contentType: type, upsert: true, cacheControl: "31536000" }).then(function (u) {
+              if (u.error) return say("الرفع مقدرش يكمل: " + u.error.message, 1);
+              var url = c.storage.from("course-covers").getPublicUrl(it.path).data.publicUrl + "?v=" + Date.now();
+              c.from("site_images").upsert({ key: it.key, url: url, updated_at: new Date().toISOString() }, { onConflict: "key" }).then(function (w) {
+                if (w.error) return say("مقدرتش أحفظ: " + w.error.message, 1);
+                byKey[it.key] = url;
+                paint(url);
+                chip.textContent = "مرفوعة";
+                chip.className = "adm-chip ok";
+                picker.reset();
+                say("اللوجو اتحدّث — هيظهر في الصفحات على طول ✓");
+              });
+            });
+            return;
+          }
           crop(f, it.w, it.h, function (blob, err) {
             if (err || !blob) return say("مقدرتش أقرا الصورة دي — جرّب JPG أو PNG", 1);
             /* كاش سنة للصورة: الرابط بياخد ?v= جديد مع كل رفعة، فالمتصفح
