@@ -32,6 +32,22 @@ self.addEventListener("message", function (e) {
   if (e.data === "SKIP_WAITING") self.skipWaiting();
 });
 
+self.addEventListener("push", function (event) {
+  var data = {};
+  try { data = event.data ? event.data.json() : {}; } catch (e) { data = { body: event.data ? event.data.text() : "" }; }
+  var title = data.title || "Englirise";
+  var options = {
+    body: data.body || "",
+    icon: "icon-192.png",
+    badge: "icon-192.png",
+    dir: "rtl",
+    lang: "ar",
+    tag: data.tag || "englirise-daily",
+    data: { url: data.url || "course.html" }
+  };
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
 self.addEventListener("notificationclick", function (event) {
  event.notification.close();
  var target = event.notification.data && event.notification.data.url

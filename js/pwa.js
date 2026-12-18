@@ -11,6 +11,14 @@
   /* الشريط بيتعمل من الكود لو مش موجود في الصفحة. الصفحة الرئيسية (اللي
      الطالب بيوصل عليها) مكانش فيها الماركب، فالكود كان بيخرج من هنا وماكانش
      بيسجّل أي حاجة — يعني زرار التثبيت عمره ما ظهر. */
+  /* ستايل الشريط بيتحقن من هنا، عشان الصفحات اللي مش بتحمّل css/styles.css
+     (زي التحقق من الشهادة و404 وعدم الاتصال) مايظهرش فيها زرار إغلاق عايم. */
+  if (!document.getElementById("pwa-tip-css")) {
+    var st = document.createElement("style");
+    st.id = "pwa-tip-css";
+    st.textContent = "#pwa-tip{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:60;max-width:460px;margin:0 auto;display:none;align-items:center;gap:10px;background:var(--panel,var(--ds-card,#fff));color:var(--ink,var(--ds-ink,#0E2130));border:1px solid var(--edge,var(--ds-line,#E4EDF2));border-radius:18px;padding:10px 14px;box-shadow:0 12px 30px rgba(12,27,43,.14);font-size:14px;line-height:1.6;font-family:inherit}#pwa-tip.show{display:flex}#pwa-tip span{flex:1}#pwa-tip button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:8px 14px}#pwa-tip #pwa-install{background:var(--brand-600,#0A93A6);color:#fff;font-weight:700}#pwa-tip #pwa-close{background:transparent;color:inherit;font-size:16px;padding:6px 10px}";
+    document.head.appendChild(st);
+  }
   var tip = document.getElementById("pwa-tip");
   if (!tip) {
     tip = document.createElement("div");

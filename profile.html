@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="light">
 <head>
 <meta charset="utf-8">
 <link rel="icon" href="favicon.ico" sizes="any">
@@ -15,19 +15,25 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/design-system.css">
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap">
 <noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet"></noscript>
 <style>
 :root{
-  --bg:var(--navy-900); --surface:var(--navy-900); --line:#1B2D42;
-  --text:#E8EEF5; --muted:#8FA3B8; --accent:var(--brand-500);
-  --good:#3FCB8E; --bad:#F2637B;
+  --bg:var(--ds-bg); --surface:var(--ds-card); --line:var(--ds-line);
+  --text:var(--ds-ink); --muted:var(--ds-muted); --accent:var(--ds-brand);
+  --good:var(--ds-ok); --bad:var(--ds-danger);
 }
 :root[data-theme="light"]{
-  --bg:#F1F7FA; --surface:#FFFFFF; --line:#CFE0EA;
-  --text:#0B1A28; --muted:#496075; --accent:var(--brand-600);
-  --good:#1E9E6A; --bad:#C23A52;
+  --bg:var(--ds-bg); --surface:var(--ds-card); --line:var(--ds-line);
+  --text:var(--ds-ink); --muted:var(--ds-muted); --accent:var(--ds-brand);
+  --good:var(--ds-ok); --bad:var(--ds-danger);
 }
+.pf-card,.pf-stat{border-radius:var(--ds-r-card);box-shadow:var(--ds-shadow-sm);border-color:var(--ds-line)}
+.pf-card .pf-h{font-size:var(--ds-t-title)}
+.pf-top a.back{background:var(--ds-card);border-color:var(--ds-line)}
+.pf-btn{border-radius:var(--ds-r-item)}
+.pf-chip{border-radius:var(--ds-r-chip)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:"IBM Plex Sans Arabic",Cairo,Tahoma,"Segoe UI",sans-serif;line-height:1.6}
 .pf-wrap{max-width:900px;margin:0 auto;padding:18px 16px 96px}
@@ -84,6 +90,13 @@ h2.pf-h::after{display:none}
 @media(min-width:720px){#pf-id .pf-id{justify-content:center;text-align:center}#pf-id .pf-id .pf-grade{margin-inline:auto}}
 .pf-ach{margin-top:4px}
 .pf-ach a{display:inline-flex;align-items:center;gap:8px;color:var(--accent);text-decoration:none;font-size:.9rem;font-weight:600}
+.pf-note{margin:10px 0 0;font-size:.88rem;line-height:1.7;color:var(--muted,#6b7280)}
+.pf-note.bad{color:#b42318}
+.pf-btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink,inherit)}
+.pf-chip{display:inline-flex;flex:0 0 auto;align-self:center;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:.78rem;font-weight:600;background:rgba(20,160,140,.12);color:#0f766e}
+#pf-push[data-state="off"] .pf-btn{background:var(--accent);border-color:var(--accent);color:#fff}
+.pf-chip::before{content:"";width:7px;height:7px;border-radius:50%;background:#14a08c;display:inline-block}
+#pf-push[data-state="on"] .pf-btn{margin-top:12px}
 @media(min-width:1200px){.pf-wrap{max-width:1040px}}
 </style>
 </head>
@@ -97,6 +110,13 @@ h2.pf-h::after{display:none}
   <section class="pf-card" id="pf-id" aria-busy="true">
     <div class="pf-skel" style="width:40%"></div>
     <div class="pf-skel" style="width:60%"></div>
+  </section>
+
+  <section class="pf-card" id="pf-push" data-state="loading">
+    <h2 class="pf-h">الإشعارات <span class="pf-chip" id="pf-push-chip" style="display:none"></span></h2>
+    <p class="pf-note" style="margin-top:0">إشعار «درس النهاردة»: كل يوم بيوصلك إشعار واحد على موبايلك فيه درس النهاردة من كورسك. محتاج تسمح بالإشعارات من المتصفح مرة واحدة بس.</p>
+    <button class="pf-btn" id="pf-push-toggle" type="button" disabled>بنحمّل…</button>
+    <p class="pf-note" id="pf-push-note"></p>
   </section>
 
   <div class="pf-grid2">
@@ -114,5 +134,6 @@ h2.pf-h::after{display:none}
 <script src="js/code-redeem.js" defer></script>
 <script src="js/bottom-nav.js" defer></script>
 <script src="js/pwa.js" defer></script>
+<script src="js/push-settings.js" defer></script>
 </body>
 </html>
