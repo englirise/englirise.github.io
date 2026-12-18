@@ -1,0 +1,412 @@
+/* ==========================================================================
+   نظام تصميم Englirise — طبقة واحدة فوق البالِت القديم
+   --------------------------------------------------------------------------
+   الفكرة: أسطح فاتحة هادية، كروت بيضا بحواف كبيرة وظل خفيف جدًا، نص ثانوي
+   منخفض التباين، شرائح صغيرة ملوّنة، وأزرار هادية. كل الأرقام هنا توكنز،
+   فأي صفحة بتستخدم المتغيرات دي بتتظبط معاها تلقائيًا.
+   الهوية تفضل هوية Englirise: التيل بتاعنا، والنافي، والخط Cairo.
+   ========================================================================== */
+
+:root{
+  /* أسطح */
+  --ds-bg:#F5F9FB;
+  --ds-card:#FFFFFF;
+  --ds-card-2:#F2F7F9;
+  --ds-line:#E4EDF2;
+  /* نص */
+  --ds-ink:#0E2130;
+  --ds-muted:#5A7183;
+  --ds-faint:#8CA0AE;
+  /* براند */
+  --ds-brand:#0A93A6;
+  --ds-brand-ink:#04141C;
+  --ds-brand-soft:rgba(18,200,220,.12);
+  --ds-brand-line:rgba(18,200,220,.35);
+  /* حالات */
+  --ds-ok:#17A273;      --ds-ok-soft:rgba(23,162,115,.12);
+  --ds-warn:#C98A16;    --ds-warn-soft:rgba(224,160,48,.14);
+  --ds-danger:#C0504D;  --ds-danger-soft:rgba(192,80,77,.1);
+  /* حواف وظلال */
+  --ds-r-card:20px;
+  --ds-r-item:14px;
+  --ds-r-chip:999px;
+  --ds-shadow:0 8px 24px rgba(12,27,43,.06), 0 1px 2px rgba(12,27,43,.04);
+  --ds-shadow-sm:0 2px 8px rgba(12,27,43,.05);
+  /* مسافات */
+  --ds-s1:6px; --ds-s2:10px; --ds-s3:14px; --ds-s4:18px; --ds-s5:24px; --ds-s6:32px;
+  /* خطوط */
+  --ds-t-hero:clamp(24px,6vw,34px);
+  --ds-t-title:1.05rem;
+  --ds-t-body:.95rem;
+  --ds-t-small:.82rem;
+  --ds-t-chip:.75rem;
+}
+
+/* الوضع الداكن: نفس التوكنز بقيم غامقة، فالصفحات بتفضل شغالة */
+:root[data-theme="dark"]{
+  --ds-bg:#0B1B2B;
+  --ds-card:#10283D;
+  --ds-card-2:#0E2334;
+  --ds-line:#1B3448;
+  --ds-ink:#F2F7FB;
+  --ds-muted:#9BB0C2;
+  --ds-faint:#7C93A8;
+  --ds-brand:#12C8DC;
+  --ds-brand-ink:#04141C;
+  --ds-brand-soft:rgba(18,200,220,.14);
+  --ds-brand-line:rgba(18,200,220,.4);
+  --ds-shadow:0 10px 26px rgba(0,0,0,.35);
+  --ds-shadow-sm:0 2px 8px rgba(0,0,0,.25);
+}
+
+/* ---------- الأسطح العامة في صفحات التطبيق ---------- */
+body{
+  background:var(--ds-bg);
+  color:var(--ds-ink);
+}
+
+/* البار العلوي: كارت أبيض رفيع بحواف دائرية وظل خفيف */
+.bar{
+  background:var(--ds-card);
+  border:1px solid var(--ds-line);
+  border-radius:var(--ds-r-chip);
+  box-shadow:var(--ds-shadow-sm);
+}
+
+/* ---------- كروت الوحدات في صفحة الكورس ---------- */
+.cu-unit{
+  background:var(--ds-card);
+  border:1px solid var(--ds-line);
+  border-radius:var(--ds-r-card);
+  box-shadow:var(--ds-shadow);
+  overflow:hidden;
+}
+.cu-uhead{
+  padding:var(--ds-s4);
+  gap:var(--ds-s3);
+  background:transparent;
+  border:0;
+}
+.cu-unum{
+  background:var(--ds-brand-soft);
+  color:var(--ds-brand);
+  border-radius:12px;
+}
+.cu-ulabel{ color:var(--ds-faint); font-size:var(--ds-t-chip); letter-spacing:.02em; }
+.cu-uname{ color:var(--ds-brand); font-size:var(--ds-t-small); font-weight:700; letter-spacing:.02em; }
+.cu-umeta{ color:var(--ds-muted); font-size:var(--ds-t-chip); }
+
+/* صف الدرس: مستطيل هادي بحواف متوسطة */
+.cu-item{
+  background:var(--ds-card-2);
+  border:1px solid var(--ds-line);
+  border-radius:var(--ds-r-item);
+  padding:var(--ds-s3) var(--ds-s4);
+}
+.cu-item:hover{ border-color:var(--ds-brand-line); }
+
+/* ---------- كروت الدرس ---------- */
+.ls-step, .ls-card, .ls-block{
+  background:var(--ds-card);
+  border:1px solid var(--ds-line);
+  border-radius:var(--ds-r-card);
+  box-shadow:var(--ds-shadow-sm);
+}
+
+/* ---------- شرائح الحالة ---------- */
+.cu-chip, .ls-chip, .lvl-trk, .trk-code{
+  border-radius:var(--ds-r-chip);
+  font-size:var(--ds-t-chip);
+}
+.trk-card{
+  background:var(--ds-card);
+  border:1px solid var(--ds-line);
+  border-radius:var(--ds-r-card);
+  box-shadow:var(--ds-shadow-sm);
+  padding:var(--ds-s4);
+}
+
+/* ---------- الأزرار في التطبيق: هادية ومدورة (بدون الميل التسويقي) ---------- */
+.btn, .cu-item .btn, .ls-btn, .back{
+  transform:none;
+  border-radius:var(--ds-r-item);
+  font-weight:700;
+  box-shadow:none;
+}
+.btn>span{ transform:none; }
+.btn{ background:var(--ds-brand); color:var(--ds-brand-ink); padding:11px 22px; }
+.btn.ghost, .btn-outline{
+  background:transparent;
+  border:1px solid var(--ds-line);
+  color:var(--ds-ink);
+}
+
+/* ---------- المسافات ---------- */
+.cu-wrap{ gap:var(--ds-s4); }
+.cu-body{ padding:var(--ds-s2) var(--ds-s4) var(--ds-s4); }
+
+/* ---------- تبويب الترتيب ---------- */
+.rank-gap{
+  background:var(--ds-brand-soft);
+  border:1px solid var(--ds-brand-line);
+  border-radius:var(--ds-r-card);
+  padding:var(--ds-s4);
+  gap:var(--ds-s2);
+}
+.rank-gap b{ color:var(--ds-brand); font-size:1.02rem; }
+.rank-gap span{ color:var(--ds-muted); font-size:var(--ds-t-small); }
+.rank-list{ display:grid; gap:var(--ds-s2); margin:0; padding:0; list-style:none; }
+.rank-row{
+  display:flex; align-items:center; gap:var(--ds-s3);
+  background:var(--ds-card); border:1px solid var(--ds-line);
+  border-radius:var(--ds-r-item); padding:12px var(--ds-s4);
+  box-shadow:var(--ds-shadow-sm);
+}
+.rank-row .rank-n{
+  flex:none; display:grid; place-items:center; width:34px; height:34px;
+  border-radius:12px; background:var(--ds-card-2); color:var(--ds-muted);
+  font-size:var(--ds-t-small); font-weight:800; min-width:0; text-align:center;
+}
+.rank-row strong{
+  flex:1 1 auto; min-width:0; font-size:var(--ds-t-body); font-weight:700;
+  color:var(--ds-ink); overflow-wrap:anywhere;
+}
+.rank-row .rank-pts{ color:var(--ds-muted); font-size:var(--ds-t-small); white-space:nowrap; }
+.rank-row.is-me{
+  border-color:var(--ds-brand-line);
+  background:var(--ds-brand-soft);
+}
+.rank-row.is-me .rank-n{ background:var(--ds-brand); color:#fff; }
+.rank-row.is-me strong{ color:var(--ds-brand); }
+/* أول تلاتة: رقم دافئ خفيف */
+.rank-row:nth-child(1) .rank-n{ background:rgba(224,160,48,.16); color:#B07A12; }
+.rank-row:nth-child(2) .rank-n{ background:rgba(140,160,174,.18); color:#5A7183; }
+.rank-row:nth-child(3) .rank-n{ background:rgba(192,128,80,.16); color:#A4663A; }
+.rank-row.is-me .rank-n{ background:var(--ds-brand); color:#fff; }
+
+/* ---------- شريط التبويبات: نفس الهدوء ---------- */
+.ctabs{
+  background:transparent; border:0; box-shadow:none; gap:var(--ds-s2);
+}
+.ctabs button, .ctabs .ctab{
+  border-radius:var(--ds-r-chip);
+  border:1px solid var(--ds-line);
+  background:var(--ds-card);
+  color:var(--ds-muted);
+  font-size:var(--ds-t-small);
+  padding:9px 16px;
+}
+.ctabs button[aria-selected="true"], .ctabs .ctab[aria-selected="true"]{
+  background:var(--ds-brand);
+  border-color:var(--ds-brand);
+  color:var(--ds-brand-ink);
+  font-weight:800;
+}
+
+/* ---------- هيدر الكورس: كارت فاتح بدل النافي الغامق ---------- */
+.c-hero{
+  background:var(--ds-card);
+  border:1px solid var(--ds-line);
+  border-radius:var(--ds-r-card);
+  box-shadow:var(--ds-shadow);
+  padding:var(--ds-s5);
+}
+.c-hero::before{ background:linear-gradient(90deg,transparent,var(--ds-brand-line),transparent); }
+.c-hero::after{ background:radial-gradient(circle,var(--ds-brand-soft),transparent 68%); }
+.c-hero>h1{ color:var(--ds-ink); }
+.c-hero>p.sub{ color:var(--ds-muted); }
+.c-hero>.back{ color:var(--ds-muted); }
+
+/* كارت السعر جوه صفحة الكورس */
+.vp-price{
+  background:var(--ds-card-2);
+  border:1px solid var(--ds-line);
+  border-radius:var(--ds-r-item);
+}
+.vp-price b{ color:var(--ds-ink); }
+.cu-mprice{
+  background:var(--ds-brand-soft);
+  border:1px solid var(--ds-brand-line);
+  border-radius:var(--ds-r-item);
+}
+.cu-mprice b{ color:var(--ds-brand); }
+
+/* ---------- صفوف الدروس: أيقونة + عنوان + شريحة حالة ---------- */
+.cu-item{
+  gap:var(--ds-s3);
+  min-height:56px;
+  padding:12px var(--ds-s4);
+}
+.cu-item .cu-n{
+  display:grid; place-items:center; width:32px; height:32px; border-radius:10px;
+  background:var(--ds-card); border:1px solid var(--ds-line);
+  color:var(--ds-muted); font-size:.78rem; font-weight:800;
+}
+.cu-item .cu-t{ font-size:var(--ds-t-body); font-weight:600; color:var(--ds-ink); }
+.cu-item .cu-t small{ color:var(--ds-muted); font-size:.76rem; }
+.cu-item .cu-tag{
+  border-radius:var(--ds-r-chip); padding:4px 10px; font-size:.7rem; font-weight:700;
+  border:1px solid transparent; white-space:nowrap;
+}
+.cu-item .cu-tag.todo{ background:var(--ds-card); color:var(--ds-muted); border-color:var(--ds-line); }
+.cu-item .cu-tag.ok{ background:var(--ds-ok-soft); color:var(--ds-ok); }
+.cu-item .cu-tag.new{ background:var(--ds-brand-soft); color:var(--ds-brand); }
+.cu-item .cu-tag.lock{ background:var(--ds-warn-soft); color:var(--ds-warn); }
+
+/* ---------- شريط التنقّل السفلي ---------- */
+.ds-tabbar{
+  position:fixed; inset-inline:0; bottom:0; z-index:55;
+  display:flex; justify-content:space-around; align-items:stretch;
+  padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px));
+  background:var(--ds-card); border-top:1px solid var(--ds-line);
+  box-shadow:0 -6px 20px rgba(12,27,43,.06);
+}
+.ds-tabbar button{
+  flex:1 1 0; display:grid; gap:3px; justify-items:center;
+  background:none; border:0; padding:6px 2px; font:inherit; cursor:pointer;
+  color:var(--ds-faint); font-size:.68rem; font-weight:700;
+}
+.ds-tabbar button .ds-ic{ font-size:1.15rem; line-height:1; }
+.ds-tabbar button[aria-selected="true"]{ color:var(--ds-brand); }
+@media (min-width:700px){ .ds-tabbar{ display:none; } }
+body.has-ds-tabbar{ padding-bottom:calc(70px + env(safe-area-inset-bottom,0px)); }
+
+/* ---------- كروت الشهور (course cards v3) في النظام الفاتح ---------- */
+.pair-card.cc3, .pair-card{
+  background:var(--ds-card);
+  border:1px solid var(--ds-line);
+  border-radius:var(--ds-r-card);
+  box-shadow:var(--ds-shadow);
+  transition:box-shadow .18s ease, border-color .18s ease, transform .18s ease;
+}
+.pair-card.cc3:hover{ border-color:var(--ds-brand-line); box-shadow:0 12px 28px rgba(12,27,43,.1); }
+.cc3 .cc-cover{
+  background:linear-gradient(160deg, rgba(18,200,220,.16), rgba(18,200,220,.04));
+  border-bottom:1px solid var(--ds-line);
+}
+.cc3 .cc-cover::before, .cc3 .cc-cover::after{ display:none; }
+.cc3 .cc-nums b{
+  background:none; -webkit-text-fill-color:currentColor; color:var(--ds-brand); text-shadow:none;
+}
+.cc3 .cc-nums i{ color:var(--ds-faint); }
+.cc3 .cc-en span{ color:var(--ds-muted); }
+.cc3 .cc-ribbon{
+  background:var(--ds-brand-soft); border-color:var(--ds-brand-line); color:var(--ds-brand);
+}
+.cc3 .cc-title{ color:var(--ds-ink); }
+.cc3 .cc-units{ color:var(--ds-muted); }
+.cc3 .cc-meta b{ color:var(--ds-ink); }
+.cc-chips .cc-chip{
+  background:var(--ds-card); border:1px solid var(--ds-line); color:var(--ds-muted);
+}
+.cc-chips .cc-chip b{ color:var(--ds-brand); }
+
+/* صفوف الدروس */
+.pair-list .row{
+  display:flex; align-items:center; gap:12px;
+  background:var(--ds-card-2); border:1px solid var(--ds-line);
+  border-radius:var(--ds-r-item); padding:12px 16px; min-height:56px;
+  color:var(--ds-ink); text-decoration:none; font-size:var(--ds-t-body); font-weight:600;
+}
+.pair-list .row + .row{ margin-top:8px; }
+.pair-list .row:hover{ border-color:var(--ds-brand-line); }
+.ds-row-ic{
+  flex:none; display:grid; place-items:center; width:30px; height:30px;
+  border-radius:10px; background:var(--ds-card); border:1px solid var(--ds-line);
+  color:var(--ds-brand); font-size:.8rem; font-weight:800;
+}
+.ds-row-chip{
+  margin-inline-start:auto; flex:none; font-size:.7rem; font-weight:700;
+  border-radius:var(--ds-r-chip); padding:4px 10px; border:1px solid transparent;
+}
+.ds-row-chip.todo{ background:var(--ds-card); color:var(--ds-muted); border-color:var(--ds-line); }
+.ds-row-chip.ok{ background:var(--ds-ok-soft); color:var(--ds-ok); }
+.ds-row-chip.lock{ background:var(--ds-warn-soft); color:var(--ds-warn); }
+
+/* ---------- كروت إضافية في صفحة الكورس كانت غامقة ---------- */
+.cs-card{
+  background:var(--ds-card);
+  border:1px solid var(--ds-line);
+  border-radius:var(--ds-r-card);
+  box-shadow:var(--ds-shadow);
+}
+.cu-mcover{
+  background:linear-gradient(160deg, rgba(18,200,220,.16), rgba(18,200,220,.04));
+  border-bottom:1px solid var(--ds-line);
+}
+.cu-mjoin, .cont-btn{
+  background:var(--ds-brand);
+  color:var(--ds-brand-ink);
+  border-radius:var(--ds-r-item);
+  transform:none;
+}
+
+/* ---------- الشريط السفلي الموجود (bottom-nav): نفس هدوء النظام ---------- */
+.bottom-nav{
+  background:var(--ds-card);
+  border-top:1px solid var(--ds-line);
+  box-shadow:0 -6px 20px rgba(12,27,43,.06);
+}
+.bottom-nav a, .bottom-nav button{ color:var(--ds-faint); }
+.bottom-nav a[aria-current="page"], .bottom-nav .on, .bottom-nav a.active{ color:var(--ds-brand); }
+
+/* زر «كمّل من هنا»: تيل هادي بدل التدرّج الدهبي */
+.c-hero .cont-btn, .cont-btn{
+  background-image:none;
+  background:var(--ds-brand);
+  color:var(--ds-brand-ink);
+  border-radius:var(--ds-r-item);
+}
+
+/* ---------- الوضع الفاتح بيكسب أي ستايل داخلي بيترسم بعدنا ---------- */
+html[data-theme="light"] .cs-card,
+html[data-theme="light"] .pair-card,
+html[data-theme="light"] .pair-card.cc3,
+html[data-theme="light"] .cu-unit{
+  background:var(--ds-card);
+  border-color:var(--ds-line);
+  box-shadow:var(--ds-shadow);
+}
+html[data-theme="light"] .cu-mcover,
+html[data-theme="light"] .cc3 .cc-cover{
+  background:linear-gradient(160deg, rgba(18,200,220,.16), rgba(18,200,220,.04));
+  border-bottom:1px solid var(--ds-line);
+}
+html[data-theme="light"] .cu-mjoin,
+html[data-theme="light"] .c-hero .cont-btn,
+html[data-theme="light"] .cont-btn{
+  background-image:none;
+  background:var(--ds-brand);
+  color:var(--ds-brand-ink);
+}
+html[data-theme="light"] .rank-gap{
+  background:var(--ds-card);
+  border:1px solid var(--ds-brand-line);
+  box-shadow:var(--ds-shadow-sm);
+}
+html[data-theme="light"] .rank-gap b{ color:var(--ds-brand); }
+/* بعض الكروت بتاخد التدرّج في style مباشر على العنصر، فمحتاجين أولوية أعلى */
+html[data-theme="light"] .cu-mcover{
+  background:linear-gradient(160deg, rgba(18,200,220,.16), rgba(18,200,220,.04)) !important;
+  border-bottom:1px solid var(--ds-line) !important;
+}
+html[data-theme="light"] .cu-mjoin{
+  background:var(--ds-brand) !important;
+  color:var(--ds-brand-ink) !important;
+  border-radius:var(--ds-r-item) !important;
+}
+
+/* ---------- كارت الشهر (.cu-month) في الوضع الفاتح ---------- */
+html[data-theme="light"] #app .cu-month{
+  background:var(--ds-card) !important;
+  border:1px solid var(--ds-line) !important;
+  border-radius:var(--ds-r-card) !important;
+  box-shadow:var(--ds-shadow) !important;
+}
+html[data-theme="light"] #app .cu-mcover{
+  background:linear-gradient(160deg, rgba(18,200,220,.16), rgba(18,200,220,.04)) !important;
+}
+html[data-theme="light"] #app .cu-mbody .cu-unit{
+  background:var(--ds-card-2) !important;
+  border:1px solid var(--ds-line) !important;
+}

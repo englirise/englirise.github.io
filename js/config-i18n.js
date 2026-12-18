@@ -260,6 +260,7 @@ var CONFIG = {
     "رجوع":"Back",
     "كلمة المرور الجديدة":"New password",
     "حفظ كلمة المرور":"Save password",
+    "مستر كريم فراج":"Mr. Kareem Farrag",
     /* نصوص الطالب بعد الدخول */
     "يوم متتالي مذاكرة":"day study streak",
     "اختبار تحديد المستوى 🎯":"Level test 🎯",

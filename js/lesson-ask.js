@@ -77,7 +77,7 @@
     var send = el("button", "", "ابعت السؤال");
     send.type = "button";
     send.style.cssText = "width:100%;margin-top:10px;background:linear-gradient(135deg,#12C8DC,#0A93A6);color:#04222B;border:0;" +
-      "border-radius:14px;padding:13px;font:inherit;font-size:.92rem;font-weight:800;cursor:pointer";
+      "border-radius:14px;padding:13px;font:inherit;font-size:.92rem;font-weight:800;cursor:pointer;transition:opacity .2s ease";
     sheet.appendChild(send);
     var status = el("p", "", "");
     status.setAttribute("role", "status");
@@ -142,4 +142,16 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(refresh, 1200); });
   else setTimeout(refresh, 1200);
   setInterval(refresh, 4000);
+
+  /* الزرار العايم بيغطي صف من صفوف الدروس لو فضل ثابت: بنخفيه وهو بينزل
+     في الصفحة، وبنرجّعه أول ما يطلع فوق تاني. */
+  var lastY = window.scrollY || 0, fabHidden = false;
+  window.addEventListener("scroll", function () {
+    var y = window.scrollY || 0;
+    var down = y > lastY + 8;
+    lastY = y;
+    if (!fab) return;
+    if (down && y > 120 && !fabHidden) { fabHidden = true; fab.style.opacity = "0"; fab.style.pointerEvents = "none"; }
+    else if ((!down || y <= 120) && fabHidden) { fabHidden = false; fab.style.opacity = "1"; fab.style.pointerEvents = "auto"; }
+  }, { passive: true });
 })();

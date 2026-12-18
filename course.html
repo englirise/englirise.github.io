@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="light">
 <head>
 <meta charset="utf-8">
 <link rel="icon" href="favicon.ico" sizes="any">
@@ -871,6 +871,7 @@ function wrapCourseHero(){
   if(side.children.length) hero.appendChild(side); else hero.classList.add('noside');
 }
 </script>
+<link rel="stylesheet" href="css/design-system.css">
 </head>
 <body>
 <header>
@@ -3930,7 +3931,16 @@ async function showSkills(){
   const note = live.length > 1
     ? h('p',{class:'id-note'},'اختار مسارك وابدأ من مستواك.')
     : null;
-  show(...skillsHead(), ...[note].filter(Boolean), h('div',{class:'trk-grid' + (tracks.length < 2 ? ' is-one' : '')}, tracks));
+  show(...skillsHead(), ...[note].filter(Boolean), h('div',{class:'trk-grid' + (tracks.length < 2 ? ' is-one' : '')}, tracks),
+    /* القراءة اليومية: قناة تيليجرام كريم — قصة قصيرة كل يوم. */
+    h('section',{class:'read-block'},
+      h('h2',{class:'read-h'},'القراءة'),
+      h('a',{class:'read-card', href:'https://t.me/englirisereading', target:'_blank', rel:'noopener noreferrer'},
+        h('span',{class:'read-code',dir:'ltr'},'TG'),
+        h('span',{class:'read-body'},
+          h('b',{},'Reading with Mr.Kareem Farrag'),
+          h('small',{},'قصة قصيرة كل يوم تقراها وتستمتع بيها وتحسّن إنجليزيك.')),
+        h('span',{class:'read-go'},'افتح على تيليجرام ↗'))));
 }
 
 /* مستوى الدرس جاي من بيانات الدرس نفسه (LSLESS[file].level)، مش من ترتيبه. */
@@ -4601,7 +4611,7 @@ async function showLessons(courseId, routeToken){
       }
       const ol = h('ol',{class:'rank-list'});
       rows.slice(0, 20).forEach(function (r) {
-        ol.append(h('li',{class:'rank-row'},
+        ol.append(h('li',{class:'rank-row' + (r.is_me ? ' is-me' : '')},
           h('span',{class:'rank-n'}, String(r.rnk)),
           h('strong',{}, String(r.first_name || 'طالب')),
           h('span',{class:'rank-pts'}, String(r.points) + ' نقطة')));
