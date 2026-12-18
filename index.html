@@ -54,7 +54,10 @@
 <header class="hero" id="top">
     <img class="hero-photo" alt="Mr. Kareem Farrag" width="240" height="240" src="hero-photo.webp">
   <div class="wrap">
-    <span class="hero-kicker">منصة إنجليزي للمرحلة الثانوية</span>
+    <div class="brand-lockup" id="brandLockup">
+      <span class="bl-name">مستر كريم فراج</span>
+      <span class="bl-word" lang="en" dir="ltr">Englirise</span>
+    </div>
     <h1>إنجليزي الثانوي: شرح، تدريبات، وامتحانات بتتصحح فورًا</h1>
     <p class="lead">دروس بالفيديو، مذكرات وملفات لكل درس، واجبات، وامتحانات على كل وحدة — ومتابعة لتقدمك ودرجاتك خطوة بخطوة، من أولى لتالتة ثانوي مع أستاذ كريم فراج.</p>
     <div class="hero-actions">
@@ -145,6 +148,16 @@
   </div>
 </footer>
 
+<script>
+/* شكل الاسم تحت صورة الأستاذ: نسختين للمعاينة.
+   ?lockup=a = الوردمارك لوحده، ?lockup=b (الافتراضي) = الاسم + الوردمارك. */
+(function () {
+  var v = "b";
+  try { v = new URLSearchParams(location.search).get("lockup") || "b"; } catch (e) {}
+  if (v !== "a" && v !== "b") v = "b";
+  document.documentElement.setAttribute("data-lockup", v);
+})();
+</script>
 <script src="js/config-i18n.js"></script>
 <script src="js/net-cache.js"></script>
 
