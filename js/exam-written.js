@@ -257,13 +257,8 @@
             chips.appendChild(chip);
           });
           kwBox.appendChild(chips);
-          var sug = suggestedMark(res.matched.length, qKeywords.length, q.max_mark);
-          if (sug !== null && !closed) {
-            var sline = el("div", "", T("الدرجة المقترحة: " + sug + " من " + q.max_mark + " — المدرس هو اللي يعتمدها.",
-              "Suggested mark: " + sug + " of " + q.max_mark + " — the teacher confirms it."));
-            sline.style.cssText = "margin-top:6px;color:#667085";
-            kwBox.appendChild(sline);
-          }
+          /* الدرجة المقترحة مش بتظهر للطالب — الدرجة بتتحدد عند المدرس بس.
+             الكلمات وشيبسها بتفضل، لأنها بتساعده يكتب وهو شايف اللي فاته. */
         }
         paintKw();
         var kwTimer = null;
