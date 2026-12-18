@@ -290,6 +290,11 @@ var CONFIG = {
       var raw = node.nodeValue;
       var trimmed = raw.trim();
       var translated = (toEnglish ? arToEn : enToAr)[trimmed];
+      if (!translated && toEnglish && /^الوحدات المعلّمة «مجاني»/.test(trimmed)) {
+        /* السطر ده بيتكتب من جديد بعد الترجمة (بيتحدّث بالسعر)، فمش بيطابق
+           القاموس بالحرف. بنترجمه من أوله مهما كانت الأرقام. */
+        translated = "Units marked “Free” are available without an activation code. A subscription is 150 EGP for a month (two units), 290 for two months, 400 for a term, and 700 for the full year.";
+      }
       if (translated) node.nodeValue = raw.replace(trimmed, translated);
     });
     Array.prototype.forEach.call(document.querySelectorAll("[placeholder], [title], [aria-label]"), function (element) {
@@ -318,6 +323,18 @@ var CONFIG = {
   function retranslate() { if (currentLang === "en") translatePage("en"); }
   window.addEventListener("load", retranslate);
   setTimeout(retranslate, 3200);
+  /* أجزاء كتير بتترسم بعد الترجمة (القائمة، الكروت، أزرار تحت الصفحة)، فكانت
+     تفضل عربي وسط صفحة إنجليزي. بنراقب الصفحة ونترجم أي جزء جديد بيظهر. */
+  (function () {
+    if (!window.MutationObserver) return;
+    var queued = false;
+    var obs = new MutationObserver(function () {
+      if (currentLang !== "en" || queued) return;
+      queued = true;
+      setTimeout(function () { queued = false; if (currentLang === "en") translatePage("en"); }, 150);
+    });
+    try { obs.observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+  })();
 
   var root = document.documentElement;
   var themeButton = document.getElementById("tb");
