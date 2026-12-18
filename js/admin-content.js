@@ -5,6 +5,20 @@
 (function () {
   "use strict";
   window.ADM_SCREENS = window.ADM_SCREENS || {};
+/* لما درس يتحدف، ملفاته في الستوريج كانت بتفضل مكانها للأبد (فولدر باسم الدرس
+   وبيتراكم). الدالة دي بتشيل ملفات الدرس من الستوريج — بتتنادى بعد نجاح حذف
+   الصف نفسه، فلو الحذف فشل الملفات بتفضل زي ما هي. */
+window.engDeleteLessonFiles = function (c, lessonId) {
+  if (!c || !c.storage || !lessonId) return Promise.resolve();
+  var folder = String(lessonId);
+  return Promise.resolve(c.storage.from("lesson-files").list(folder, { limit: 200 })).then(function (r) {
+    var rows = (r && !r.error && r.data) || [];
+    if (!rows.length) return null;
+    var paths = rows.map(function (o) { return folder + "/" + o.name; });
+    return c.storage.from("lesson-files").remove(paths);
+  }, function () { return null; });
+};
+
 
   function unitsFor(grade) {
     var live = window.__unitNames && window.__unitNames[grade];
@@ -181,6 +195,7 @@
           onYes: function () {
             client().from("lessons").delete().eq("id", l.id).then(function (r) {
               if (r.error) { toast("مش قادر أحذف: " + r.error.message, 1); return; }
+              if (window.engDeleteLessonFiles) window.engDeleteLessonFiles(client(), l.id);
               state.lessons = state.lessons.filter(function (x) { return x.id !== l.id; });
               toast("الدرس اتمسح");
               draw();

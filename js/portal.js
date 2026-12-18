@@ -2304,7 +2304,7 @@
         r.append(mk("span", "", "▶ " + (l.unit ? "[وحدة " + l.unit + "] " : "") + l.title), mk("span", "adm-tag", l.published ? "منشور" : "مخفي"), l.is_free ? mk("span", "adm-tag", "مجاني") : "", us,
           admBtn(l.is_free ? "إلغاء المجاني" : "اجعله مجاني", "", async function () { if (isStale()) return; const { error: fe } = await client.from("lessons").update({ is_free: !l.is_free }).eq("id", l.id); if (isStale()) return; if (fe) return admSay("تعذر التعديل: " + fe.message, "error"); afterCurrentChange(); }),
           admBtn(l.published ? "إخفاء" : "نشر", "", async function () { if (isStale()) return; const { error: le } = await client.from("lessons").update({ published: !l.published }).eq("id", l.id); if (isStale()) return; if (le) return admSay("تعذر تغيير حالة النشر: " + le.message, "error"); afterCurrentChange(); }),
-          admBtn("حذف", "del", async function () { if (isStale() || !confirm("حذف الدرس؟")) return; const { error: ld } = await client.from("lessons").delete().eq("id", l.id); if (isStale()) return; if (ld) return admSay("تعذر حذف الدرس: " + ld.message, "error"); afterCurrentChange(); }));
+          admBtn("حذف", "del", async function () { if (isStale() || !confirm("حذف الدرس؟")) return; const { error: ld } = await client.from("lessons").delete().eq("id", l.id); if (isStale()) return; if (ld) return admSay("تعذر حذف الدرس: " + ld.message, "error"); if (window.engDeleteLessonFiles) window.engDeleteLessonFiles(client, l.id); afterCurrentChange(); }));
         box.appendChild(r);
       });
       admList.appendChild(box);
