@@ -84,6 +84,13 @@ h2.pf-h::after{display:none}
 @media(min-width:720px){#pf-id .pf-id{justify-content:center;text-align:center}#pf-id .pf-id .pf-grade{margin-inline:auto}}
 .pf-ach{margin-top:4px}
 .pf-ach a{display:inline-flex;align-items:center;gap:8px;color:var(--accent);text-decoration:none;font-size:.9rem;font-weight:600}
+.pf-note{margin:10px 0 0;font-size:.88rem;line-height:1.7;color:var(--muted,#6b7280)}
+.pf-note.bad{color:#b42318}
+.pf-btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink,inherit)}
+.pf-chip{display:inline-flex;flex:0 0 auto;align-self:center;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:.78rem;font-weight:600;background:rgba(20,160,140,.12);color:#0f766e}
+#pf-push[data-state="off"] .pf-btn{background:var(--accent);border-color:var(--accent);color:#04131a}
+.pf-chip::before{content:"";width:7px;height:7px;border-radius:50%;background:#14a08c;display:inline-block}
+#pf-push[data-state="on"] .pf-btn{margin-top:12px}
 @media(min-width:1200px){.pf-wrap{max-width:1040px}}
 </style>
 </head>
@@ -97,6 +104,13 @@ h2.pf-h::after{display:none}
   <section class="pf-card" id="pf-id" aria-busy="true">
     <div class="pf-skel" style="width:40%"></div>
     <div class="pf-skel" style="width:60%"></div>
+  </section>
+
+  <section class="pf-card" id="pf-push" data-state="loading">
+    <h2 class="pf-h">الإشعارات <span class="pf-chip" id="pf-push-chip" style="display:none"></span></h2>
+    <p class="pf-note" style="margin-top:0">هنبعتلك إشعار على موبايلك أول ما ينزل درس جديد. محتاج تسمح بالإشعارات من المتصفح مرة واحدة بس.</p>
+    <button class="pf-btn" id="pf-push-toggle" type="button" disabled>بنحمّل…</button>
+    <p class="pf-note" id="pf-push-note"></p>
   </section>
 
   <div class="pf-grid2">
@@ -114,5 +128,6 @@ h2.pf-h::after{display:none}
 <script src="js/code-redeem.js" defer></script>
 <script src="js/bottom-nav.js" defer></script>
 <script src="js/pwa.js" defer></script>
+<script src="js/push-settings.js" defer></script>
 </body>
 </html>
