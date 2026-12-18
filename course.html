@@ -4884,6 +4884,15 @@ async function showLessons(courseId, routeToken){
           row.addEventListener('click', function () { btn.click(); });
           list.appendChild(row);
         });
+        /* مدخل ثابت للتثبيت — عشان الزرار ما يختفيش لو الشريط اتقفل قبل كده */
+        var instRow = document.createElement('button');
+        instRow.type = 'button'; instRow.className = 'more-row'; instRow.id = 'more-install';
+        instRow.textContent = 'ثبّت التطبيق على موبايلك';
+        instRow.addEventListener('click', function () {
+          if (window.engShowInstallTip) window.engShowInstallTip();
+          else location.href = 'index.html';
+        });
+        list.appendChild(instRow);
         /* زرار الخروج كان مدفون في قسم مش ظاهر — بقى في «المزيد» */
         var outRow = document.createElement('button');
         outRow.type = 'button'; outRow.className = 'more-row'; outRow.id = 'more-signout';

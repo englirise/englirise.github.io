@@ -32,9 +32,9 @@
   }
   var msg = document.getElementById("pwa-msg"), btn = document.getElementById("pwa-install"), closeBtn = document.getElementById("pwa-close");
   if (!msg || !btn || !closeBtn) return;
-  /* القفل بيخلص بعد أسبوعين — عشان لو الطالب قفل الشريط ثم شال التطبيق
-     ونسي، يرجع يشوفه تاني بدل ما يختفي للأبد. */
-  var KEY = "englirise_pwa_hint_closed", TTL = 14 * 24 * 60 * 60 * 1000, deferred = null;
+  /* القفل بيخلص بعد يومين — عشان لو الطالب قفل الشريط ثم شال التطبيق ونسي،
+     يرجع يشوفه تاني بسرعة بدل ما يختفي أسبوعين. */
+  var KEY = "englirise_pwa_hint_closed", TTL = 2 * 24 * 60 * 60 * 1000, deferred = null;
   function closed() {
     try {
       var v = localStorage.getItem(KEY);
@@ -106,6 +106,22 @@
     }
   });
   window.addEventListener("appinstalled", function () { hideTip(); remember(); });
+  /* مدخل ثابت في «المزيد»: بيفتح الشريط في أي وقت حتى لو الطالب قفله قبل كده
+     أو قفل التطبيق ونسي، ومش بيتأثر بقفل اليومين. */
+  window.engShowInstallTip = function () {
+    if (deferred) {
+      msg.textContent = document.documentElement.lang === "en" ? "Install Englirise on your phone and use it like an app" : "ثبّت Englirise على موبايلك كأنه تطبيق";
+      btn.hidden = false;
+    } else {
+      msg.textContent = document.documentElement.lang === "en"
+        ? "This browser did not offer the install prompt. Open the browser menu and choose \u201cInstall app\u201d (on iPhone: Share, then Add to Home Screen)."
+        : "المتصفح ده مش بيعرض زرار التثبيت. افتح قائمة المتصفح واختار «تثبيت التطبيق» (وعلى الآيفون: المشاركة ثم «إضافة إلى الشاشة الرئيسية»).";
+      btn.hidden = true;
+    }
+    tip.classList.add("show");
+    markHeight();
+    return true;
+  };
   var ua = navigator.userAgent || "";
   var isIOS = /iPhone|iPad|iPod/.test(ua) && !window.MSStream;
   var isSafari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
