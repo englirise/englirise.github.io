@@ -12,7 +12,7 @@
     { id: "home", label: "الرئيسية", fields: [
       { k: "home.hero.title", label: "العنوان الرئيسي", type: "title" },
       { k: "home.hero.lead", label: "الجملة اللي تحت العنوان", type: "lead" },
-      { k: "home.hero.note", label: "سطر الأسعار تحت الأزرار", type: "lead" },
+      { k: "home.hero.note", label: "سطر الأسعار تحت الأزرار (الأرقام بتتحدّث لوحدها من الباقات — استخدم {month1} و{twoMonths} و{term1} و{year})", type: "lead" },
       { k: "home.cta.primary", label: "زرار «اعمل حساب وابدأ»", type: "short" },
       { k: "home.cta.secondary", label: "زرار «دخول الطالب»", type: "short" },
       { k: "home.courses.title", label: "عنوان قسم المسارات", type: "title" },
