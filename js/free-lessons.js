@@ -3,7 +3,12 @@
   var box = document.getElementById("free-list");
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
   function say(t) { box.textContent = ""; box.appendChild(el("p", "free-empty", t)); }
+  /* الدرس المجاني كان بيشاور على فيديو مش بتاعه (مراجعة كلمات تالتة ثانوي أزهر).
+     بنستبعده في كل المسارات، مش في المسار القديم بس. */
+  var WRONG_VIDEO = "303OOgQwc_A";
+  function isWrong(u) { return String(u || "").indexOf(WRONG_VIDEO) >= 0; }
   function safeVideo(u) {
+    if (isWrong(u)) return "";
     try {
       var x = new URL(String(u || "").trim());
       if (x.protocol !== "https:") return "";
@@ -41,8 +46,7 @@
     var rows = r.data || [];
     /* الدرس المجاني كان بيشاور على فيديو مش بتاعه (مراجعة كلمات تالتة ثانوي أزهر).
        بنخبّي الدرس لحد ما فيديو الدرس الحقيقي يتسجل، ومش بنحط فيديو قريب منه مكانه. */
-    var WRONG_VIDEO = "303OOgQwc_A";
-    rows = rows.filter(function (l) { return String(l.video_url || "").indexOf(WRONG_VIDEO) < 0; });
+    rows = rows.filter(function (l) { return !isWrong(l.video_url); });
     if (!rows.length) return say("الدرس المجاني مش جاهز للنشر: فيديو الدرس لسه ما اتسجلش، ومش هنحط فيديو تاني مكانه. أول ما يتسجل هيتفتح هنا.");
     box.textContent = "";
     rows.forEach(function (l) {
