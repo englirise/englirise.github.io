@@ -521,10 +521,10 @@
 (function () {
   "use strict";
   function decorate() {
-    var grids = document.querySelectorAll(".pair-cards, .cu-wrap");
+    var grids = document.querySelectorAll(".pair-cards, .cu-wrap, .cu-months, #app > div");
     Array.prototype.forEach.call(grids, function (grid) {
       var cards = [].slice.call(grid.children).filter(function (x) {
-        return x.classList && (x.classList.contains("pair-card") || x.classList.contains("cu-unit"));
+        return x.classList && (x.classList.contains("pair-card") || x.classList.contains("cu-month"));
       });
       if (!cards.length) return;
       /* الشهور مقلوبة: الأحدث فوق، والشهر الأول آخر الصفحة تحت. */
@@ -535,7 +535,7 @@
         grid.setAttribute("data-ds-order", "1");
       }
     });
-    Array.prototype.forEach.call(document.querySelectorAll(".pair-list .row"), function (row) {
+    Array.prototype.forEach.call(document.querySelectorAll(".pair-list .row, .cu-item"), function (row) {
       if (row.getAttribute("data-ds-row")) return;
       row.setAttribute("data-ds-row", "1");
       var done = row.getAttribute("data-done") === "true";

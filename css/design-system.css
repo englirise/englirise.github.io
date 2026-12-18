@@ -322,3 +322,91 @@ body.has-ds-tabbar{ padding-bottom:calc(70px + env(safe-area-inset-bottom,0px));
 .ds-row-chip.todo{ background:var(--ds-card); color:var(--ds-muted); border-color:var(--ds-line); }
 .ds-row-chip.ok{ background:var(--ds-ok-soft); color:var(--ds-ok); }
 .ds-row-chip.lock{ background:var(--ds-warn-soft); color:var(--ds-warn); }
+
+/* ---------- كروت إضافية في صفحة الكورس كانت غامقة ---------- */
+.cs-card{
+  background:var(--ds-card);
+  border:1px solid var(--ds-line);
+  border-radius:var(--ds-r-card);
+  box-shadow:var(--ds-shadow);
+}
+.cu-mcover{
+  background:linear-gradient(160deg, rgba(18,200,220,.16), rgba(18,200,220,.04));
+  border-bottom:1px solid var(--ds-line);
+}
+.cu-mjoin, .cont-btn{
+  background:var(--ds-brand);
+  color:var(--ds-brand-ink);
+  border-radius:var(--ds-r-item);
+  transform:none;
+}
+
+/* ---------- الشريط السفلي الموجود (bottom-nav): نفس هدوء النظام ---------- */
+.bottom-nav{
+  background:var(--ds-card);
+  border-top:1px solid var(--ds-line);
+  box-shadow:0 -6px 20px rgba(12,27,43,.06);
+}
+.bottom-nav a, .bottom-nav button{ color:var(--ds-faint); }
+.bottom-nav a[aria-current="page"], .bottom-nav .on, .bottom-nav a.active{ color:var(--ds-brand); }
+
+/* زر «كمّل من هنا»: تيل هادي بدل التدرّج الدهبي */
+.c-hero .cont-btn, .cont-btn{
+  background-image:none;
+  background:var(--ds-brand);
+  color:var(--ds-brand-ink);
+  border-radius:var(--ds-r-item);
+}
+
+/* ---------- الوضع الفاتح بيكسب أي ستايل داخلي بيترسم بعدنا ---------- */
+html[data-theme="light"] .cs-card,
+html[data-theme="light"] .pair-card,
+html[data-theme="light"] .pair-card.cc3,
+html[data-theme="light"] .cu-unit{
+  background:var(--ds-card);
+  border-color:var(--ds-line);
+  box-shadow:var(--ds-shadow);
+}
+html[data-theme="light"] .cu-mcover,
+html[data-theme="light"] .cc3 .cc-cover{
+  background:linear-gradient(160deg, rgba(18,200,220,.16), rgba(18,200,220,.04));
+  border-bottom:1px solid var(--ds-line);
+}
+html[data-theme="light"] .cu-mjoin,
+html[data-theme="light"] .c-hero .cont-btn,
+html[data-theme="light"] .cont-btn{
+  background-image:none;
+  background:var(--ds-brand);
+  color:var(--ds-brand-ink);
+}
+html[data-theme="light"] .rank-gap{
+  background:var(--ds-card);
+  border:1px solid var(--ds-brand-line);
+  box-shadow:var(--ds-shadow-sm);
+}
+html[data-theme="light"] .rank-gap b{ color:var(--ds-brand); }
+/* بعض الكروت بتاخد التدرّج في style مباشر على العنصر، فمحتاجين أولوية أعلى */
+html[data-theme="light"] .cu-mcover{
+  background:linear-gradient(160deg, rgba(18,200,220,.16), rgba(18,200,220,.04)) !important;
+  border-bottom:1px solid var(--ds-line) !important;
+}
+html[data-theme="light"] .cu-mjoin{
+  background:var(--ds-brand) !important;
+  color:var(--ds-brand-ink) !important;
+  border-radius:var(--ds-r-item) !important;
+}
+
+/* ---------- كارت الشهر (.cu-month) في الوضع الفاتح ---------- */
+html[data-theme="light"] #app .cu-month{
+  background:var(--ds-card) !important;
+  border:1px solid var(--ds-line) !important;
+  border-radius:var(--ds-r-card) !important;
+  box-shadow:var(--ds-shadow) !important;
+}
+html[data-theme="light"] #app .cu-mcover{
+  background:linear-gradient(160deg, rgba(18,200,220,.16), rgba(18,200,220,.04)) !important;
+}
+html[data-theme="light"] #app .cu-mbody .cu-unit{
+  background:var(--ds-card-2) !important;
+  border:1px solid var(--ds-line) !important;
+}
