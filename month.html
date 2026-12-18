@@ -141,6 +141,20 @@
 
   async function run() {
     setNav();
+    /* لو الطالب فتح لينك شهر بتاع صف تاني، بنوديه على صفّه هو */
+    try {
+      var me0 = await db.auth.getUser();
+      var uid0 = me0 && me0.data && me0.data.user ? me0.data.user.id : null;
+      if (uid0) {
+        var pr0 = await db.from("profiles").select("grade").eq("id", uid0).maybeSingle();
+        var myGrade = pr0 && pr0.data ? pr0.data.grade : null;
+        if (myGrade && grade && myGrade !== grade) {
+          location.replace("month.html?grade=" + encodeURIComponent(myGrade) + "&month=" + month);
+          return;
+        }
+      }
+    } catch (e) {}
+
     if (!courseId && grade) {
       var byGrade = await db.from("courses").select("id").eq("grade", grade).eq("published", true).limit(1).maybeSingle();
       if (byGrade && byGrade.data) courseId = byGrade.data.id;
