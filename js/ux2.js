@@ -67,7 +67,14 @@
       var lines = [];
       var nextL = lessons.filter(function (l) { return !prog.has(l.id); })[0];
       if (nextL) { var a = el("a", "", "📘 الدرس الجاي: " + nextL.title); a.href = "#l-" + nextL.id; a.style.color = "var(--accent)"; lines.push(a); }
-      if (results.length) { var r = results[0]; var pct = r.total ? Math.round(r.score * 100 / r.total) : 0; lines.push(el("span", "", "📝 آخر نتيجة: " + r.score + " من " + r.total + " (" + pct + "%)")); }
+      if (results.length) { var r = results[0]; var pct = r.total ? Math.round(r.score * 100 / r.total) : 0; /* «4 من 25» بيتقلب لـ«25 من 4» لو الأرقام اتكتبت كسلسلة واحدة في سياق
+           عربي. بنعزل الزوج الرقمي في bdi باتجاه عربي عشان يفضل زي ما هو. */
+        var line = el("span", "", "📝 آخر نتيجة: ");
+        var pair = el("bdi", "", r.score + " من " + r.total);
+        pair.style.unicodeBidi = "isolate";
+        line.appendChild(pair);
+        line.appendChild(document.createTextNode(" (" + pct + "%)"));
+        lines.push(line); }
       var doneEx = new Set(results.map(function (x) { return x.exam_id; }));
       exams.forEach(function (e) {
         if (doneEx.has(e.id) || !e.closes_at) return;

@@ -972,6 +972,16 @@
       renderScoreCard(output, result);
       form.replaceWith(output);
       if (!isBankExam) await showExamAnalysis(output, exam);
+      /* جدول الامتحانات كان بيفضل قديم بعد التسليم (— و«ابدأ الامتحان») لحد ما
+         الصفحة تتعاد. بنحدّثه في الخلفية أول ما الطالب يقفل شاشة النتيجة. */
+      (function refreshExamListWhenDone() {
+        const tick = setInterval(function () {
+          if (!examPlayer.hidden) return;
+          clearInterval(tick);
+          loadStudentExams(studentGrade);
+        }, 500);
+        setTimeout(function () { clearInterval(tick); }, 10 * 60 * 1000);
+      })();
       // Two choices after the result: see the answers, or take the exam again.
       // Answers are not opened by themselves any more, and looking at them spends the
       // retake, so the warning comes before anything opens.
@@ -1100,6 +1110,15 @@
   }
 
   // Result card shown right after submitting: percent ring, a message that matches the score, and a share button.
+  /* «4 / 25» لازم تفضل بنفس الترتيب في واجهة عربية. */
+  function scorePair(a, b) {
+    const n = mk("bdi", "");
+    n.setAttribute("dir", "ltr");
+    n.style.unicodeBidi = "isolate";
+    n.textContent = a + " / " + b;
+    return n;
+  }
+
   function renderScoreCard(output, result) {
     const score = Number(result.score) || 0, total = Number(result.total) || 0;
     const pct = total ? Math.round(score * 100 / total) : 0;
@@ -1125,7 +1144,9 @@
     ring.style.setProperty("--p", pct);
     ring.appendChild(mk("span", "score-pct", pct + "%"));
     card.appendChild(ring);
-    card.appendChild(mk("div", "score-emoji", chosen[0]));
+    /* الإيموجي كان بيطلع مربع فاضي على الأجهزة اللي مفيهاش خط إيموجي،
+       فشلناه وسيبنا سطر التشجيع لوحده. */
+
     card.appendChild(mk("h4", "score-title", t(chosen[1], chosen[2])));
     /* خمس شرايط بالأرقام الأساسية: الكل، النسبة، المحلولة، الصحيحة، الخاطئة.
        الخاطئة = الكل - الصحيحة (مش رقم مخزّن، فمستحيل يتناقض). */
@@ -1290,7 +1311,11 @@
     examPlayer.textContent = "";
     const head = mk("div", "exam-reopen-head");
     head.appendChild(mk("h4", "", exam.title));
-    head.appendChild(mk("p", "exam-muted", t("الدرجة: ", "Score: ") + result.score + " / " + result.total));
+    /* الأرقام في سياق عربي (RTL) كانت بتتقلب: «25 / 4» بدل «4 / 25». بنعزل
+       الجزء الرقمي في bdi باتجاه LTR عشان يفضل زي ما هو. */
+    const scoreLine = mk("p", "exam-muted", t("الدرجة: ", "Score: "));
+    scoreLine.appendChild(scorePair(result.score, result.total));
+    head.appendChild(scoreLine);
     examPlayer.appendChild(head);
     renderScoreCard(examPlayer, result);
     /* ورق الطالب: نموذج الإجابة، وأخطائي بس. الاتنين من بيانات الطالب نفسه بس. */
@@ -1369,7 +1394,10 @@
       const card = mk("article", "exam-card");
       card.appendChild(mk("strong", "", examTitleById[r.exam_id] || t("امتحان", "Exam")));
       const when = new Date(r.created_at).toLocaleDateString(document.documentElement.lang === "en" ? "en" : "ar-EG-u-nu-latn");
-      card.appendChild(mk("p", "", t("الدرجة: ", "Score: ") + r.score + " / " + r.total + " · " + when));
+      const scoreP = mk("p", "", t("الدرجة: ", "Score: "));
+      scoreP.appendChild(scorePair(r.score, r.total));
+      scoreP.appendChild(document.createTextNode(" · " + when));
+      card.appendChild(scoreP);
       examResultsList.appendChild(card);
     });
   }
