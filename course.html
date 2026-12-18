@@ -872,12 +872,14 @@ function wrapCourseHero(){
 }
 </script>
 <link rel="stylesheet" href="css/design-system.css">
+<link rel="stylesheet" href="css/dark.css">
 </head>
 <body>
 <header>
   <a class="brand" href="index.html">Engli<span>rise</span></a>
   <div style="display:flex;gap:10px;align-items:center">
     <button class="themebtn" id="tb" type="button" aria-label="تفعيل الوضع الفاتح" title="الوضع الفاتح">◐</button>
+    <button class="themebtn" id="langButton" type="button" aria-label="EN — Switch to English" title="English">EN</button>
     <a class="home" href="index.html">الرئيسية</a>
   </div>
 </header>
@@ -1791,6 +1793,7 @@ function wrapCourseHero(){
 <script src="lesson-layout-v2.js" defer></script>
 <!-- صفحة «استكشف المنهج» للزائر: وحدات وأسماء دروس وسعر قبل التسجيل. -->
 <script src="js/curriculum-explore.js"></script>
+<script src="js/config-i18n.js"></script>
 <script>
 const db = (window.__sb && typeof window.__sb.from === 'function') ? window.__sb : supabase.createClient(
   'https://muylazfwejossqxfxgis.supabase.co',
