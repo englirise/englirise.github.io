@@ -41,8 +41,8 @@
 <body>
   <main class="card">
     <div class="logo">EK</div>
-    <h1>مفيش اتصال بالإنترنت</h1>
-    <p>الصفحة دي محتاجة نت عشان تفتح. اتأكد من الشبكة وجرب تاني.</p>
+    <h1 data-txt="offline.h11">مفيش اتصال بالإنترنت</h1>
+    <p data-txt="offline.p1">الصفحة دي محتاجة نت عشان تفتح. اتأكد من الشبكة وجرب تاني.</p>
     <ul>
       <li>لو النت رجع، دوس «جرّب تاني».</li>
       <li>الصفحات اللي فتحتها قبل كده ممكن تفتح من غير نت.</li>
@@ -53,6 +53,7 @@
   <script>
     window.addEventListener("online", function () { location.reload(); });
   </script>
+<script src="js/site-text.js"></script>
 <script src="js/pwa.js" defer></script>
 </body>
 </html>
