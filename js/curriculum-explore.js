@@ -146,33 +146,6 @@
     });
     body.appendChild(names);
 
-    /* محتوى الشهر (الوحدات ودروسها) جوّه الكارت نفسه: مقفول في الأول وبيتفتح
-       بالضغط على الكارت — من غير ما نودّي الطالب لصفحة تانية. */
-    var details = el("div", "ex-month-body");
-    details.hidden = true;
-    body.appendChild(details);
-    units.forEach(function (u) {
-      var head = el("div", "ex-uh");
-      head.appendChild(el("b", "", "UNIT " + u));
-      var nm = (opts.unitNames || [])[u - 1] || "";
-      if (nm) head.appendChild(el("span", "", nm));
-      details.appendChild(head);
-      var titles = perUnit[u] || [];
-      if (!titles.length) {
-        details.appendChild(el("p", "ex-soon", "الدروس لسه بتترفع في الوحدة دي."));
-        return;
-      }
-      var ul = el("ul", "ex-list");
-      titles.forEach(function (t, i) {
-        var li = el("li");
-        li.appendChild(el("span", "n", String(i + 1)));
-        li.appendChild(el("span", "", t));
-        li.appendChild(el("span", "lk", "بعد الاشتراك"));
-        ul.appendChild(li);
-      });
-      details.appendChild(ul);
-    });
-
     var cta = el("a", "ex-cta", selected ? ctaLabel(opts, monthNo) : "اختار الشهر ده");
     cta.href = selected ? ctaHref(opts, monthNo, units) : "#";
     /* الشهر مش المختار: الزرار بيختاره بدل ما يكون لينك فاضي */
@@ -181,26 +154,12 @@
     body.appendChild(cta);
     card.appendChild(body);
 
-    var toggle = el("button", "ex-toggle", "افتح دروس الشهر");
-    toggle.type = "button";
-    toggle.setAttribute("aria-expanded", "false");
-    body.insertBefore(toggle, cta);
-    function setOpen(open) {
-      details.hidden = !open;
-      card.classList.toggle("is-open", open);
-      toggle.textContent = open ? "اقفل دروس الشهر" : "افتح دروس الشهر";
-      toggle.setAttribute("aria-expanded", open ? "true" : "false");
-    }
+    /* الضغط على الكارت بيفتح صفحة الشهر نفسها (دروس الشهر كاملة في صفحة
+       مستقلة زي منصات تانية) — مش بيفتح جوه الكارت. */
     card.addEventListener("click", function (ev) {
       var a = ev.target && ev.target.closest ? ev.target.closest("a") : null;
       if (a) return;                       /* الزرار بيمشي في مساره لوحده */
-      pick(monthNo);
-      setOpen(details.hidden);
-    });
-    toggle.addEventListener("click", function (ev) {
-      ev.preventDefault();
-      ev.stopPropagation();
-      setOpen(details.hidden);
+      location.href = "month.html?grade=" + encodeURIComponent(opts.grade || "") + "&month=" + monthNo;
     });
     return card;
   }

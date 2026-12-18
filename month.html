@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>الشهر | Englirise</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/dark.css">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#050C14">
+<style>
+  body{background:var(--bg)}
+  .mp{max-width:760px;margin:0 auto;padding:14px 16px 90px}
+  .mp-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+  .mp-back{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:999px;border:1px solid var(--edge);color:var(--ink);text-decoration:none;font-weight:700;font-size:14px}
+  .mp-head{padding:18px 18px 16px;border-radius:22px;border:1px solid var(--edge);background:var(--panel);box-shadow:0 10px 26px rgba(9,26,40,.06)}
+  .mp-kicker{display:inline-flex;align-items:center;gap:6px;padding:3px 12px;border-radius:999px;background:rgba(18,200,220,.12);color:var(--brand-600,#0A93A6);font-size:12.5px;font-weight:800}
+  .mp-head h1{margin:10px 0 2px;font-size:23px;line-height:1.35}
+  .mp-sub{margin:0;color:var(--muted,#5B7183);font-size:14px}
+  .mp-bar{margin-top:14px;height:10px;border-radius:999px;background:rgba(10,147,166,.14);overflow:hidden}
+  .mp-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#12C8DC,#0A93A6)}
+  .mp-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+  .mp-stat{padding:10px 8px;border-radius:14px;background:rgba(10,147,166,.07);text-align:center}
+  .mp-stat b{display:block;font-size:18px;line-height:1.2}
+  .mp-stat span{font-size:12px;color:var(--muted,#5B7183)}
+  .mp-sec{margin:20px 0 8px;display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .mp-sec h2{margin:0;font-size:17px}
+  .mp-sec span{font-size:12.5px;color:var(--muted,#5B7183)}
+  .mp-unit{margin:16px 0 6px;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;letter-spacing:.02em;color:var(--brand-600,#0A93A6)}
+  .mp-unit i{flex:1;height:1px;background:var(--edge);display:block}
+  .mp-row{display:flex;align-items:center;gap:12px;padding:14px 14px;margin-bottom:8px;border-radius:16px;border:1px solid var(--edge);background:var(--panel);text-decoration:none;color:inherit;min-height:64px}
+  .mp-row:active{transform:scale(.995)}
+  .mp-num{flex:0 0 34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(10,147,166,.12);color:var(--brand-600,#0A93A6);font-weight:800;font-size:14px}
+  .mp-row.done .mp-num{background:#0A93A6;color:#fff}
+  .mp-t{flex:1;min-width:0}
+  .mp-t b{display:block;font-size:15px;font-weight:700;line-height:1.45;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .mp-chips{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+  .mp-chip{font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px;border:1px solid var(--edge);color:var(--muted,#5B7183)}
+  .mp-chip.on{border-color:rgba(10,147,166,.5);color:var(--brand-600,#0A93A6);background:rgba(10,147,166,.08)}
+  .mp-go{flex:0 0 30px;height:30px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--edge);color:var(--muted,#5B7183)}
+  .mp-nav{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
+  .mp-nav a{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;border-radius:14px;border:1px solid var(--edge);background:var(--panel);color:inherit;text-decoration:none;font-weight:700;font-size:14px}
+  .mp-nav a.off{opacity:.4;pointer-events:none}
+  .mp-empty{padding:20px;border-radius:16px;border:1px dashed var(--edge);color:var(--muted,#5B7183);text-align:center}
+  .mp-note{margin-top:14px;font-size:12.5px;color:var(--muted,#5B7183);text-align:center}
+</style>
+</head>
+<body>
+<main class="mp" id="mp">
+  <div class="mp-top">
+    <a class="mp-back" id="mp-back" href="course.html">رجوع للكورس</a>
+    <span class="mp-kicker" id="mp-kicker">الشهر</span>
+  </div>
+  <section class="mp-head">
+    <h1 id="mp-title">بنجهّز الشهر…</h1>
+    <p class="mp-sub" id="mp-sub"></p>
+    <div class="mp-bar"><i id="mp-fill" style="width:0%"></i></div>
+    <div class="mp-stats">
+      <div class="mp-stat"><b id="mp-done">—</b><span>درس خلصته</span></div>
+      <div class="mp-stat"><b id="mp-lessons">—</b><span>درس في الشهر</span></div>
+      <div class="mp-stat"><b id="mp-exams">—</b><span>امتحان</span></div>
+    </div>
+  </section>
+  <div class="mp-sec"><h2>دروس الشهر</h2><span id="mp-count"></span></div>
+  <div id="mp-list"><p class="mp-empty">بنجهّز الدروس…</p></div>
+  <nav class="mp-nav">
+    <a id="mp-prev" href="#">الشهر السابق</a>
+    <a id="mp-next" href="#">الشهر الجاي</a>
+  </nav>
+  <p class="mp-note">الفيديوهات والملفات بتفتح بعد الاشتراك. اضغط على أي درس عشان يفتح.</p>
+</main>
+<script src="vendor/supabase.min.js"></script>
+<script>
+(function () {
+  "use strict";
+  var SUPABASE_URL = "https://muylazfwejossqxfxgis.supabase.co";
+  var SUPABASE_KEY = "sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp";
+  var db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  var q = new URLSearchParams(location.search);
+  var courseId = q.get("course") || "";
+  var grade = q.get("grade") || "";
+  var month = Math.min(3, Math.max(1, Number(q.get("month")) || 1));
+  var units = [month * 2 - 1, month * 2];
+  var $ = function (id) { return document.getElementById(id); };
+
+  function esc(s) { return String(s == null ? "" : s); }
+  function monthName(m) { return "الشهر " + m; }
+
+  function setNav() {
+    var prev = $("mp-prev"), next = $("mp-next");
+    var base = "month.html?" + (courseId ? "course=" + encodeURIComponent(courseId) : "grade=" + encodeURIComponent(grade)) + "&month=";
+    if (month > 1) { prev.href = base + (month - 1); prev.textContent = "← " + monthName(month - 1); }
+    else prev.classList.add("off");
+    if (month < 3) { next.href = base + (month + 1); next.textContent = monthName(month + 1) + " →"; }
+    else next.classList.add("off");
+    $("mp-kicker").textContent = monthName(month);
+  }
+
+  function row(lesson, hasFile, hasQuiz, done) {
+    var a = document.createElement("a");
+    a.className = "mp-row" + (done ? " done" : "");
+    a.href = lesson.id ? "course.html#l-" + lesson.id : ("login.html?grade=" + encodeURIComponent(grade || ""));
+    var n = document.createElement("span");
+    n.className = "mp-num";
+    n.textContent = done ? "✓" : String(lesson.position || 1);
+    a.appendChild(n);
+    var t = document.createElement("div");
+    t.className = "mp-t";
+    var b = document.createElement("b");
+    b.textContent = esc(lesson.title);
+    t.appendChild(b);
+    var chips = document.createElement("div");
+    chips.className = "mp-chips";
+    if (lesson.has_video) chips.appendChild(chip("فيديو", true));
+    if (hasFile) chips.appendChild(chip("ملزمة", true));
+    if (hasQuiz) chips.appendChild(chip("كويز", true));
+    if (done) chips.appendChild(chip("خلصته", true));
+    t.appendChild(chips);
+    a.appendChild(t);
+    var go = document.createElement("span");
+    go.className = "mp-go";
+    go.textContent = "‹";
+    a.appendChild(go);
+    return a;
+  }
+  function chip(text, on) {
+    var s = document.createElement("span");
+    s.className = "mp-chip" + (on ? " on" : "");
+    s.textContent = text;
+    return s;
+  }
+
+  async function run() {
+    setNav();
+    if (!courseId && grade) {
+      var byGrade = await db.from("courses").select("id").eq("grade", grade).eq("published", true).limit(1).maybeSingle();
+      if (byGrade && byGrade.data) courseId = byGrade.data.id;
+    }
+    if (!courseId) {
+      $("mp-title").textContent = "الشهر مش محدد";
+      $("mp-sub").textContent = "ارجع للكورس واختار الشهر من هناك.";
+      $("mp-list").innerHTML = '<p class="mp-empty">مفيش كورس محدد في اللينك.</p>';
+      return;
+    }
+    var course = await db.from("courses").select("id,title,grade").eq("id", courseId).maybeSingle();
+    var c = course && course.data;
+    if (!c) {
+      $("mp-title").textContent = "الكورس مش موجود";
+      $("mp-list").innerHTML = '<p class="mp-empty">مش لاقي الكورس ده.</p>';
+      return;
+    }
+    $("mp-back").href = "course.html#c-" + c.id;
+    $("mp-title").textContent = monthName(month) + " — " + c.title;
+    $("mp-sub").textContent = "الوحدتان " + units[0] + " و " + units[1] + " · " + (c.grade === "grade10" ? "أولى ثانوي" : c.grade === "grade11" ? "تانية ثانوي" : c.grade === "grade12" ? "تالتة ثانوي" : "كورس");
+    document.title = monthName(month) + " — " + c.title + " | Englirise";
+
+    var ls = await db.from("lessons").select("id,title,unit,position,has_video").eq("course_id", c.id).eq("published", true).in("unit", units).order("unit").order("position");
+    var lessons = (ls && !ls.error && ls.data) || [];
+    /* الزائر مش مسموح له يقرا جدول الدروس: بنجيب أسماء الدروس من نفس الدالة
+       العامة اللي صفحة المنهج بتستخدمها، والصفوف بتوديه على تسجيل الدخول. */
+    var guestView = false;
+    if (!lessons.length) {
+      var pub = await db.rpc("public_curriculum", { p_grade: c.grade });
+      var du = (pub && !pub.error && pub.data && pub.data.units) || [];
+      lessons = [];
+      du.forEach(function (u) {
+        if (units.indexOf(Number(u.u)) === -1) return;
+        (u.lessons || []).forEach(function (title, i) {
+          lessons.push({ id: "", title: title, unit: Number(u.u), position: i + 1, has_video: false });
+        });
+      });
+      guestView = lessons.length > 0;
+    }
+    var ids = lessons.map(function (l) { return l.id; });
+
+    var files = {}, quizzes = {}, doneSet = {};
+    if (ids.length) {
+      var f = await db.from("lesson_files").select("lesson_id").in("lesson_id", ids);
+      ((f && f.data) || []).forEach(function (r) { files[r.lesson_id] = true; });
+      var z = await db.from("lesson_quiz_questions").select("lesson_id").in("lesson_id", ids);
+      ((z && z.data) || []).forEach(function (r) { quizzes[r.lesson_id] = true; });
+      var me = await db.auth.getUser();
+      var uid = me && me.data && me.data.user ? me.data.user.id : null;
+      if (uid) {
+        var pr = await db.from("lesson_progress").select("lesson_id").eq("user_id", uid).in("lesson_id", ids);
+        ((pr && pr.data) || []).forEach(function (r) { doneSet[r.lesson_id] = true; });
+      }
+    }
+
+    var ex = await db.from("exams").select("id,title").eq("grade", c.grade).eq("published", true);
+    var exams = (ex && !ex.error && ex.data) || [];
+    var examCount = exams.length;
+
+    var doneCount = lessons.filter(function (l) { return doneSet[l.id]; }).length;
+    $("mp-lessons").textContent = lessons.length;
+    $("mp-done").textContent = doneCount;
+    $("mp-exams").textContent = examCount;
+    $("mp-fill").style.width = lessons.length ? Math.round(doneCount * 100 / lessons.length) + "%" : "0%";
+    $("mp-count").textContent = lessons.length ? doneCount + " من " + lessons.length + " خلصتهم" : "";
+
+    var list = $("mp-list");
+    list.innerHTML = "";
+    if (!lessons.length) {
+      list.innerHTML = '<p class="mp-empty">دروس الشهر ده لسه بتترفع.</p>';
+      return;
+    }
+    units.forEach(function (u) {
+      var group = lessons.filter(function (l) { return l.unit === u; });
+      if (!group.length) return;
+      var head = document.createElement("div");
+      head.className = "mp-unit";
+      head.appendChild(document.createTextNode("UNIT " + u));
+      var line = document.createElement("i");
+      head.appendChild(line);
+      list.appendChild(head);
+      group.forEach(function (l, i) {
+        list.appendChild(row({ id: l.id, title: l.title, position: i + 1, has_video: l.has_video }, files[l.id], quizzes[l.id], doneSet[l.id]));
+      });
+    });
+  }
+
+  run().catch(function () {
+    $("mp-title").textContent = "حصل خطأ في التحميل";
+    $("mp-list").innerHTML = '<p class="mp-empty">جرّب تعمل تحديث للصفحة.</p>';
+  });
+})();
+</script>
+</body>
+</html>
