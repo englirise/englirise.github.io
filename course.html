@@ -1103,25 +1103,18 @@ function wrapCourseHero(){
 <script src="js/extras.js" defer></script>
 <script src="js/extras2.js" defer></script>
 <script src="js/extras3.js" defer></script>
-<script src="js/monthly-export.js" defer></script>
 <script src="js/extras4.js" defer></script>
 <script src="js/extras5.js" defer></script>
 <script src="js/extras6.js" defer></script>
 <script src="js/ux1.js" defer></script>
 <script src="js/ux2.js" defer></script>
-<script src="js/admin-grades.js" defer></script>
-<script src="js/admin-grade-page.js" defer></script>
 <script>window.ENG_GRADE_BUNDLE=true;</script>
 <script src="js/grade-bundle.js" defer></script>
 <script src="js/monthly-access.js" defer></script>
 <script src="js/exam-month-cards.js" defer></script>
-<script src="js/admin-polish.js" defer></script>
-<script src="js/admin-link.js" defer></script>
 <script src="js/curriculum-map.js" defer></script>
 <script src="js/personal-best.js" defer></script>
 <script src="js/curriculum-countdown.js" defer></script>
-<script src="js/question-coverage.js" defer></script>
-<script src="js/content-gaps.js" defer></script>
 <script src="js/streak-freeze.js" defer></script>
 <script src="js/unit-reviews.js"></script>
 <script src="js/lesson-homework.js"></script>
@@ -5985,6 +5978,32 @@ function clearSlowBootNote(){ const n = document.getElementById('slow-boot-note'
 </script>
 <script src="js/bottom-nav.js" defer></script>
 <script src="js/pwa.js" defer></script>
+<!-- سكربتات الأستاذ بس (لوحة الدرجات، أدوات التحرير، تصدير الشهور، تغطية الأسئلة،
+     خريطة النواقص) مش محتاجة تتحمّل لأي طالب أو زائر. بتتحمّل بس لما يبان إن
+     الحساب أدمن — وده بيشيل ٧ طلبات من كل فتحة صفحة عادية. -->
+<script>
+(function () {
+  "use strict";
+  var FILES = ["js/admin-grades.js", "js/admin-grade-page.js", "js/admin-polish.js", "js/admin-link.js",
+               "js/question-coverage.js", "js/content-gaps.js", "js/monthly-export.js"];
+  var loaded = false, tries = 0;
+  function load() {
+    if (loaded) return;
+    loaded = true;
+    FILES.forEach(function (src) {
+      var s = document.createElement("script");
+      s.src = src;
+      s.async = false;
+      document.head.appendChild(s);
+    });
+  }
+  var t = setInterval(function () {
+    if (window.__engIsAdmin === true) { clearInterval(t); load(); return; }
+    if (window.__engIsAdmin === false || ++tries > 60) clearInterval(t);
+  }, 150);
+})();
+</script>
+
 </body>
   </html>
 
