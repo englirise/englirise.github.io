@@ -4,8 +4,15 @@
     var s1 = document.getElementById("su1"), s2 = document.getElementById("su2");
     var bar = document.getElementById("prog-bar"), note = document.getElementById("step-note");
     function go(n) { s1.hidden = n !== 1; s2.hidden = n !== 2; bar.style.width = (n * 50) + "%"; note.textContent = "الخطوة " + n + " من 2"; }
+    /* التحقق على خطوة 1 بس. لو الضغطة وصلت بعد ما الخطوة اتخفت (دبل تاب على
+       الموبايل مثلاً) الحقول بتبقى مش ظاهرة، وreportValidity على حقل مخفي
+       بيطلع في الكونسول: "An invalid form control with name='full_name' is
+       not focusable" من غير أي رسالة للطالب. فبنتحقق بس والحقول ظاهرة. */
+    function shown(el) { return !!(el && el.getClientRects().length); }
     document.getElementById("su-next").addEventListener("click", function () {
+      if (s1.hidden) return;
       var n = document.getElementById("signup-name"), g = document.getElementById("signup-grade");
+      if (!shown(n) || !shown(g)) return;
       if (n.reportValidity() && g.reportValidity()) go(2);
     });
     document.getElementById("su-back").addEventListener("click", function () { go(1); });
