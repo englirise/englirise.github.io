@@ -116,6 +116,7 @@
 .ls-card{scroll-margin-top:12px}
 .ls-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
 .ls-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.ls-t-en{display:inline-block;direction:ltr;unicode-bidi:isolate;text-align:right}
 .ls-title{margin:0;font-size:.95rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .ls-title small{color:var(--muted);font-size:.72rem;border:1px solid var(--line);border-radius:99px;padding:0 7px;font-weight:400}
 .ls-parts{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
@@ -5212,7 +5213,17 @@ async function showLesson(id, routeToken){
   }
   const paras = (d.content || '').split(/\n\s*\n/).filter(Boolean).map(p => h('p',{}, p.trim()));
   const files = (f.data || []).filter(x => /^https?:\/\//i.test(x.url) || /^storage:lesson-files\//.test(x.url));
-  const fileLink = x => { if (!/^storage:/.test(x.url)) return h('a',{class:'file',href:x.url,target:'_blank',rel:'noopener noreferrer'}, x.title); const a = h('a',{class:'file',href:'#',role:'button'}, '📄 ' + x.title); a.addEventListener('click', async e => { e.preventDefault(); const w = window.open('', '_blank'); const r = await db.storage.from('lesson-files').createSignedUrl(x.url.replace('storage:lesson-files/',''), 300); if (r.error || !r.data) { if (w) w.close(); alert('الملف مش متاح دلوقتي، جرّب بعد شوية.'); } else if (w) w.location = r.data.signedUrl; else location.href = r.data.signedUrl; }); return a; };
+  /* عناوين الدروس بتيجي «الوحدة 1 — Inside the World of Care»: العربي واللاتيني في
+   سطر واحد، فلما السطر يتقسم على الموبايل الكلمات اللاتينية بتتبعت بعضها في
+   اتجاهين وتبان مقلوبة. بنفصل الجزئين بسطرين: عربي RTL وتحته لاتيني LTR. */
+function titleNodes(title){
+  const parts = String(title || '').split(/\s+—\s+/);
+  if (parts.length === 2 && /[A-Za-z]/.test(parts[1]) && /[\u0600-\u06FF]/.test(parts[0])) {
+    return [h('span',{class:'ls-t-ar'}, parts[0]), h('br'), h('span',{class:'ls-t-en'}, parts[1])];
+  }
+  return title;
+}
+const fileLink = x => { if (!/^storage:/.test(x.url)) return h('a',{class:'file',href:x.url,target:'_blank',rel:'noopener noreferrer'}, x.title); const a = h('a',{class:'file',href:'#',role:'button'}, '📄 ' + x.title); a.addEventListener('click', async e => { e.preventDefault(); const w = window.open('', '_blank'); const r = await db.storage.from('lesson-files').createSignedUrl(x.url.replace('storage:lesson-files/',''), 300); if (r.error || !r.data) { if (w) w.close(); alert('الملف مش متاح دلوقتي، جرّب بعد شوية.'); } else if (w) w.location = r.data.signedUrl; else location.href = r.data.signedUrl; }); return a; };
   const btn = h('button',{class:'done-btn',type:'button'});
   const paint = () => { const on = doneSet.has(d.id); btn.classList.toggle('on', on); btn.textContent = on ? '✓ خلصت الدرس (اضغط للتراجع)' : 'خلصت الدرس ✓'; };
   paint();
@@ -5262,7 +5273,7 @@ async function showLesson(id, routeToken){
   show(
     h('div',{class:'ls-hero'},
       h('a',{class:'back',href:'#c-'+d.course_id},'رجوع للدروس'),
-      h('div',{class:'ls-hero-top'}, h('h1',{}, d.title), doneOK ? btn : ''),
+      h('div',{class:'ls-hero-top'}, h('h1',{}, titleNodes(d.title)), doneOK ? btn : ''),
       h('nav',{class:'ls-chips','aria-label':'محتويات الدرس'},
         hasVid ? chip('١','فيديو','ls-video') : '',
         chip(nSheet,'ملزمة','ls-sheet'), chip(nQuiz,'تمرين','ls-quiz'), chip(nVoice,'تسميع','ls-voice'))),
