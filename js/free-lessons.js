@@ -72,8 +72,7 @@
       }
       /* المذكرة للطلبة المسجلين بس (قرار كريم): الزائر بيشوف العنوان والوصف
          والأسئلة العيّنة، ولما يدوس على المذكرة بيودوه يعمل حساب. */
-      var path = String(l.file_path || "").replace(/^(storage:)?lesson-files\//, "");
-      if (path) {
+      if (l.has_memo) {
         var login = el("a", "btn", "سجّل حسابك لتحميل المذكرة");
         login.href = "login.html?signup=1";
         login.style.alignSelf = "flex-start";
