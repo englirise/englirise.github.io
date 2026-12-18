@@ -98,5 +98,40 @@
     }
 
     counts();
+    settingsCard();
   };
+
+  /* إعدادات المنصة اللي كانت ثابتة في الكود */
+  function settingsCard() {
+    var U = window.ADM_UI;
+    var el = U.el;
+    var client = function () { return window.__sb; };
+    var card = el("section", "adm-card");
+    card.appendChild(el("h3", null, "إعدادات المنصة"));
+    card.appendChild(el("p", "adm-sub", "حاجات كانت متحكَّم فيها من الكود، بقت من هنا."));
+    var row = el("div", "adm-row");
+    var label = el("label", "adm-note");
+    var box = el("input");
+    box.type = "checkbox";
+    box.checked = true;
+    label.appendChild(box);
+    label.appendChild(document.createTextNode(" إظهار المسار البريطاني في مهارات اللغة"));
+    row.appendChild(label);
+    card.appendChild(row);
+    var status = el("p", "adm-note", "");
+    card.appendChild(status);
+    host.appendChild(card);
+
+    /* الإعداد محفوظ في site_images (قراءته متاحة للزوار) بمفتاح flag.accent_uk */
+    client().from("site_images").select("url").eq("key", "flag.accent_uk").maybeSingle().then(function (r) {
+      var v = r && r.data ? String(r.data.url) : "";
+      if (v === "false") box.checked = false;
+    }, function () {});
+    box.addEventListener("change", function () {
+      var val = !!box.checked;
+      client().from("site_images").upsert({ key: "flag.accent_uk", url: val ? "true" : "false", updated_at: new Date().toISOString() }, { onConflict: "key" }).then(function (r) {
+        status.textContent = r.error ? "ماحفظش: " + r.error.message : (val ? "المسار البريطاني ظاهر ✓" : "المسار البريطاني مخفي ✓");
+      });
+    });
+  }
 })();
