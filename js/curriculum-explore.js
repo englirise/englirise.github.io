@@ -82,7 +82,9 @@
       "@media(max-width:760px){.ex-cards{grid-template-columns:1fr}.ex-stats{grid-template-columns:repeat(2,1fr)}}",
       ".ex-free{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}",
       ".ex-free-tag{background:rgba(18,200,220,.14);color:var(--accent);font-size:.78rem;font-weight:700;padding:3px 10px;border-radius:999px}",
-      ".ex-free b{font-size:.95rem;flex:1 1 100%;order:-1;margin:0 0 2px}",
+      ".ex-free-head{display:flex;flex-wrap:nowrap;align-items:flex-start;gap:8px;flex:1 1 100%}",
+      ".ex-free-head b{font-size:.95rem;margin:0;flex:1 1 auto;min-width:0}",
+      ".ex-free-head .ex-free-tag{flex:0 0 auto;margin-top:2px}",
       ".ex-free-sub{color:var(--muted);font-size:.82rem;flex:1 1 60%}",
       ".ex-free-btn{background:var(--accent);color:#fff;border-radius:10px;padding:8px 16px;font-size:.86rem;font-weight:700;text-decoration:none;white-space:nowrap}"
     ].join("\n");
@@ -227,8 +229,10 @@
     var firstVideo = d.first ? safeVideo(d.first.video) : "";
     if (firstVideo && d.first.title) {
       var fc = el("div", "ex-free");
-      fc.appendChild(el("b", "", d.first.title));
-      fc.appendChild(el("span", "ex-free-tag", TXT("course.free.tag", "مجاني")));
+      var fhead = el("div", "ex-free-head");
+      fhead.appendChild(el("b", "", d.first.title));
+      fhead.appendChild(el("span", "ex-free-tag", TXT("course.free.tag", "مجاني")));
+      fc.appendChild(fhead);
       fc.appendChild(el("span", "ex-free-sub", TXT("course.free.sub", "أول درس في الكورس — بتشوفه من غير حساب، وباقي الدروس بعد الاشتراك.")));
       var fa = el("a", "ex-free-btn", TXT("course.free.btn", "شاهد الدرس"));
       fa.href = firstVideo;

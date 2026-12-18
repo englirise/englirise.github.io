@@ -21,7 +21,13 @@
   a{color:var(--cyan);text-decoration:none}
   .wrap{max-width:900px;margin:0 auto;padding:18px 16px 64px}
   header.bar{background:#fff;border-bottom:1px solid var(--edge);position:sticky;top:0;z-index:5}
-  header.bar .wrap{display:flex;align-items:center;justify-content:space-between;padding:12px 16px}
+  header.bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px}
+  header.bar .brand{white-space:nowrap;font-size:1rem}
+  header.bar .btn{white-space:nowrap;font-size:.8rem;padding:7px 12px}
+  @media (max-width:430px){
+    header.bar .brand{font-size:.92rem}
+    header.bar .brand .who{display:none}
+  }
   .brand{font-weight:800;font-size:1.15rem;letter-spacing:.2px}
   .brand span{color:var(--cyan)}
   .btn{display:inline-block;background:var(--cyan);color:#fff;border:0;border-radius:10px;
@@ -53,13 +59,19 @@
 
   /* ---- Wide screens: use the monitor width. Phones and tablets unchanged. ---- */
   @media (min-width:1000px){ .wrap{max-width:1400px} }
+  ul li a{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}
+  ul li a b{flex:1 1 100%;text-align:center}
+  ul li a .muted{flex:1 1 100%;text-align:center;white-space:nowrap;font-size:.8rem}
 </style>
 <link rel="stylesheet" href="css/dark.css">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-title" content="Englirise">
+<meta name="mobile-web-app-capable" content="yes">
 </head>
 <body>
 <header class="bar">
   <div class="wrap">
-    <a class="brand" href="index.html">Englirise <span>·</span> مستر كريم فراج</a>
+    <a class="brand" href="index.html">Englirise <span class="who"><span>·</span> مستر كريم فراج</span></a>
     <a class="btn ghost" href="index.html">تسجيل الدخول</a>
   </div>
 </header>
@@ -159,7 +171,7 @@
         var nameEl = el("b", null, unitTitle(row.unit, row.title));
         nameEl.dir = "auto";
         a.appendChild(nameEl);
-        a.appendChild(el("span", "muted", row.lesson_count + " درس · " + row.question_count + " سؤال"));
+        a.appendChild(el("span", "muted", "\u200F" + "درس " + row.lesson_count + " · سؤال " + row.question_count));
         li.appendChild(a);
         ul.appendChild(li);
       });
@@ -191,7 +203,7 @@
       var unitH1 = el("h1", null, unitTitle(d.unit, d.title));
       unitH1.dir = "auto";
       card.appendChild(unitH1);
-      card.appendChild(el("p", "muted", d.lesson_count + " درس · " + d.question_count + " سؤال في بنك الوحدة"));
+      card.appendChild(el("p", "muted", "\u200F" + "درس " + d.lesson_count + " · سؤال " + d.question_count + " في بنك الوحدة"));
 
       if (d.learnings && d.learnings.length) {
         card.appendChild(el("h2", null, "بتتعلم إيه في الوحدة؟"));
