@@ -98,11 +98,11 @@
     }
 
     counts();
-    settingsCard();
+    settingsCard(host);
   };
 
   /* إعدادات المنصة اللي كانت ثابتة في الكود */
-  function settingsCard() {
+  function settingsCard(host) {
     var U = window.ADM_UI;
     var el = U.el;
     var client = function () { return window.__sb; };
