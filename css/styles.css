@@ -2053,3 +2053,7 @@ html[data-lockup="a"] .brand-lockup .bl-word{font-size:.92rem; letter-spacing:.5
 
 /* لينك «تفاصيل الأسعار» في سطر السعر مايتقسمش على سطرين (2026-12-18) */
 .hero-note a{white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
+
+/* أزرار الهيدر (☰ / EN / ◐) كانت ٤٠px — صغيرة على الإصبع. ٤٤×٤٤ بنفس الشكل
+   بالظبط (دايرة، نفس الحدود ونفس حجم الأيقونة)، والمساحة بتتاخد من الهيدر نفسه. */
+.ib{width:44px;height:44px;min-width:44px;flex:0 0 44px}
