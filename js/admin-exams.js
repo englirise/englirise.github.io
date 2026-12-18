@@ -86,7 +86,10 @@
       acts.appendChild(U.button("تحرير", "ghost", function () { sheet(e); }));
       acts.appendChild(U.button("الأسئلة", "ghost", function () {
         var nav = document.querySelector('.adm-navbtn[data-screen="tools"]');
-        if (nav) { nav.click(); toast("محرر الأسئلة في «أدوات متقدمة» — اختار الامتحان من القايمة هناك"); }
+        if (!nav) return;
+        window.__admExamPreselect = e.id;
+        nav.click();
+        toast("فتحت محرر الأسئلة على «" + (e.title || "الامتحان") + "»");
       }));
       acts.appendChild(U.button(e.published ? "إخفاء" : "إظهار", "ghost", function () {
         client().from("exams").update({ published: !e.published }).eq("id", e.id).then(function (r) {

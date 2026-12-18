@@ -465,6 +465,14 @@
           o.textContent = e.title + (e.published ? " (منشور)" : " (مسودة)");
           examSel.appendChild(o);
         });
+        var want = window.__admExamPreselect;
+        if (want && (r.data || []).some(function (e) { return e.id === want; })) {
+          examSel.value = want;
+          window.__admExamPreselect = null;
+          loadQuestions();
+          setTimeout(function () { box.scrollIntoView({ behavior: "smooth", block: "start" }); }, 120);
+          return;
+        }
         if (prev) examSel.value = prev;
       });
     }
