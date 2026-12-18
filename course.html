@@ -4156,7 +4156,7 @@ const PAIRS = [
 ];
 
 const UNIT_NAMES = {
-  grade10: ["Egypt's Heritage","Hands Help, Hearts Care","Truth Vs. Lies","Save and Shine","Using Technology at School","Job Hunting"],
+  grade10: ["Egypt's Heritage","Hands Help, Hearts Care","Truth Vs. Lies","Save and Shine","Using Technology at Schools","Job Hunting"],
   grade11: ["Egypt - Africa Cooperation","Startups & Young Entrepreneurs","Sustainable Development Goals (SDGs)","Natural Disasters","Media Manipulation","Soft Skills Vs. Hard Skills"],
   grade12: ["Inside the World of Care","The Power of Machines","Protect Nature, Protect Future","Marine Life","From Muscles to Mindset","Let's Hang Out"]
 };
@@ -5692,8 +5692,15 @@ async function showPublic(opts){
     /* الوحدات وأسماء الدروس من الداتابيز. عدد وحدات المنهج معروف من UNIT_NAMES
        حتى لو مفيش دروس منشورة، عشان الصف الفاضي يبان «٦ وحدات ومفيش دروس منشورة»
        مش «صفر وحدة». */
+    /* أسماء الوحدات بتيجي من unit_titles بشكل غير متزامن، فبنستنى تحميلها
+       (بحد أقصى 1.2 ثانية) وبنقراها بعد ما بيانات الكورس توصل — غير كده
+       البطاقات بتترسم بالـfallback القديم. */
+    const syllabusUnits = (UNIT_NAMES[g] || []).length;
+    if (window.__unitNamesReady) {
+      try { await Promise.race([window.__unitNamesReady, new Promise(function (r) { setTimeout(r, 1200); })]); } catch (e) {}
+    }
+    const data = await publicPreviewData(g, syllabusUnits);
     const names = unitNamesFor(g);
-    const data = await publicPreviewData(g, names.length);
     show(window.EngExplore.render({
       grade: g,
       gradeName: GRADES[g],

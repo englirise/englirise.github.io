@@ -37,7 +37,7 @@ var CONFIG = {
     "بعد الاشتراك":"After subscribing",
     "سجّل دخولك واشترك في الشهر الأول":"Sign in and subscribe to month one",
     "اختار الشهر ده":"Choose this month",
-    "كل درس فيه فيديو شرح وملزمة PDF وتدريب بتصحيح فوري، والامتحانات بتتصحح فورًا.":"Every lesson has a video, a PDF handout and practice with instant marking; exams are marked instantly.",
+    "كل درس فيه شرح وملف PDF وتدريب بتصحيح فوري — الدروس بتيجي بفيديو شرح أو بمذكرة مكتوبة وكويز، والامتحانات بتتصحح فورًا.":"Every lesson has a handout PDF and practice with instant marking — some come as a video lesson, some as a written memo and a quiz. Exams are marked instantly.",
     "👥 مجموعات دراسة":"👥 Study groups",
     "الأسئلة":"Questions",
     "الملفات":"Files",
