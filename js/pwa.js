@@ -108,14 +108,40 @@
   window.addEventListener("appinstalled", function () { hideTip(); remember(); });
   /* مدخل ثابت في «المزيد»: بيفتح الشريط في أي وقت حتى لو الطالب قفله قبل كده
      أو قفل التطبيق ونسي، ومش بيتأثر بقفل اليومين. */
+  /* خطوات التثبيت اليدوية حسب جهاز الطالب — بتظهر لما المتصفح مبيقدمش
+     beforeinstallprompt (آيفون، أو التطبيق متثبت خلاص، أو متصفح مش بيدعمه). */
+  function manualSteps() {
+    var ua = navigator.userAgent || "";
+    var en = document.documentElement.lang === "en";
+    var isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    var isAndroid = /Android/i.test(ua);
+    var isSafari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|Chrome|Chromium/.test(ua);
+    if (isIOS) {
+      return en ? "To install on iPhone: tap Share (the square with an arrow), then \u201cAdd to Home Screen\u201d."
+                : "للتثبيت على الآيفون: دوس زرار المشاركة (المربع اللي فيه سهم) ثم «إضافة إلى الشاشة الرئيسية».";
+    }
+    if (isAndroid) {
+      return en ? "To install on Android: open the browser menu (\u22ee) and choose \u201cInstall app\u201d or \u201cAdd to Home screen\u201d."
+                : "للتثبيت على أندرويد: افتح قائمة المتصفح (⋮) واختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».";
+    }
+    if (isSafari) {
+      return en ? "On Safari: open the Share menu and choose \u201cAdd to Dock\u201d or \u201cAdd to Home Screen\u201d."
+                : "على سفاري: افتح قائمة المشاركة واختار «إضافة إلى الـDock» أو «إضافة إلى الشاشة الرئيسية».";
+    }
+    return en ? "To install: click the install icon in the address bar, or open the browser menu and choose \u201cInstall Englirise\u201d."
+              : "للتثبيت: دوس أيقونة التثبيت في شريط العنوان، أو افتح قائمة المتصفح واختار «تثبيت Englirise».";
+  }
   window.engShowInstallTip = function () {
     if (deferred) {
       msg.textContent = document.documentElement.lang === "en" ? "Install Englirise on your phone and use it like an app" : "ثبّت Englirise على موبايلك كأنه تطبيق";
       btn.hidden = false;
     } else {
-      msg.textContent = document.documentElement.lang === "en"
-        ? "This browser did not offer the install prompt. Open the browser menu and choose \u201cInstall app\u201d (on iPhone: Share, then Add to Home Screen)."
-        : "المتصفح ده مش بيعرض زرار التثبيت. افتح قائمة المتصفح واختار «تثبيت التطبيق» (وعلى الآيفون: المشاركة ثم «إضافة إلى الشاشة الرئيسية»).";
+      var standaloneNow = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+      msg.textContent = standaloneNow
+        ? (document.documentElement.lang === "en"
+            ? "Englirise is already installed on this device — open it from its icon on your home screen."
+            : "Englirise متثبت على الجهاز ده بالفعل — افتحه من الأيقونة اللي على شاشتك الرئيسية.")
+        : manualSteps();
       btn.hidden = true;
     }
     tip.classList.add("show");
