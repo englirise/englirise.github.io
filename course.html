@@ -1994,6 +1994,9 @@ function lsLesson(file){
     if (player) {
       player.btn.disabled = false;
       player.btn.textContent = '▶ شغّل المقطع دلوقتي';
+      /* الطالب خلّص المطابقة وبقى على وشك التشغيل: بننزّل المقطع دلوقتي في
+         الخلفية عشان الضغط يبقى تشغيل فوري. */
+      if (!lsGuest) { try { LS_AUDIO.load('us', file); } catch (e) {} }
     }
     if (listenHint) listenHint.textContent = 'تمام، خلّصت المطابقة. دوس تشغيل واسمع المقطع مرة واحدة للفكرة العامة.';
   }
@@ -2176,70 +2179,85 @@ function lsWarm(file) {
   Promise.resolve(window.engSignedUrl(db, 'lesson-files', 'listening/' + file + '.mp3', 604800))
     .then(function (u) { if (u) LS_URLS.set(file, u); }, function () {});
 }
-function lsSignUrl(file, timeoutMs) {
-  const cached = LS_URLS.get(file);
+function lsSignPath(path, cacheKey, timeoutMs) {
+  const cached = LS_URLS.get(cacheKey);
   if (cached) return Promise.resolve(cached);
   const ask = window.engSignedUrl
-    ? window.engSignedUrl(db, 'lesson-files', 'listening/' + file + '.mp3', 604800)
-    : db.storage.from('lesson-files').createSignedUrl('listening/' + file + '.mp3', 604800)
+    ? window.engSignedUrl(db, 'lesson-files', path, 604800)
+    : db.storage.from('lesson-files').createSignedUrl(path, 604800)
         .then(function (r) { return r && r.data ? r.data.signedUrl : null; }, function () { return null; });
   const guard = new Promise(function (res) { setTimeout(function () { res(null); }, timeoutMs || 8000); });
   return Promise.race([
-    Promise.resolve(ask).then(function (u) { if (u) LS_URLS.set(file, u); return u || null; }, function () { return null; }),
+    Promise.resolve(ask).then(function (u) { if (u) LS_URLS.set(cacheKey, u); return u || null; }, function () { return null; }),
     guard
   ]);
 }
+function lsSignUrl(file, timeoutMs) { return lsSignPath('listening/' + file + '.mp3', file, timeoutMs); }
+/* تنزيل المقطع مرة واحدة بحفظه في الذاكرة، مع نسبة تحميل. الملفات من ٢٠٠ كيلو
+   لـ٢ ميجا، فالانتظار الساكت هو اللي كان بيخلي المشغّل يبان معلّق. */
+const LS_AUDIO = (function () {
+  const blobs = new Map(), inflight = new Map();
+  function key(track, file) { return track + ':' + file; }
+  function pathOf(track, file) { return 'listening/' + (track === 'uk' ? 'uk/' : '') + file + '.mp3'; }
+  function get(track, file) { return blobs.get(key(track, file)) || null; }
+  function load(track, file, onProgress) {
+    const k = key(track, file), have = blobs.get(k);
+    if (have) { if (onProgress) onProgress(1); return Promise.resolve(have); }
+    if (inflight.has(k)) return inflight.get(k);
+    const cacheKey = track === 'uk' ? 'uk:' + file : file;
+    const p = lsSignPath(pathOf(track, file), cacheKey, 10000).then(function (url) {
+      if (!url) return null;
+      return fetch(url, { credentials: 'omit' }).then(function (res) {
+        if (!res.ok) { LS_URLS.drop(cacheKey); return null; }
+        const total = Number(res.headers.get('content-length') || 0);
+        if (!res.body || !total || !res.body.getReader) return res.blob();
+        const reader = res.body.getReader();
+        const parts = []; let got = 0;
+        return (function pump() {
+          return reader.read().then(function (r) {
+            if (r.done) return new Blob(parts, { type: 'audio/mpeg' });
+            parts.push(r.value); got += r.value.length;
+            if (onProgress) onProgress(Math.min(1, got / total));
+            return pump();
+          });
+        })();
+      }).then(function (b) {
+        if (!b) return null;
+        const u = URL.createObjectURL(b);
+        blobs.set(k, u);
+        return u;
+      }, function () { return null; });
+    }).then(function (u) { inflight.delete(k); return u; }, function () { inflight.delete(k); return null; });
+    inflight.set(k, p);
+    return p;
+  }
+  return { get: get, load: load };
+})();
+window.lsAudioLoad = LS_AUDIO.load;
 window.lsSignUrl = lsSignUrl; window.lsPlay = lsPlay;
 function lsPlay(file, au, btn){
-  /* الملفات في bucket مقفول، فالرابط بيتوقّع لحظة التشغيل.
-     لو الرابط اتأخر أو الملف مقروش في وقت معقول: بنجرّب تاني، وبعدين بنقول
-     للطالب بصراحة إن المقطع مش راضي يحمّل بدل ما يفضل مستني. */
   if (au.dataset.ready && au.src) { au.play().catch(function () {}); return; }
   const was = btn.textContent;
-  function showState(text) { btn.hidden = false; btn.disabled = true; btn.textContent = text; }
-  function resetState() { btn.disabled = false; btn.textContent = was; btn.hidden = !!au.src; }
+  function state(t) { btn.hidden = false; btn.disabled = true; btn.textContent = t; }
   function attach(url) {
     au.preload = 'auto';
-    au.dataset.ready = '1';
     au.src = url;
     au.hidden = false;
-    showState('بيحمل المقطع…');
-    const onReady = function () { resetState(); au.removeEventListener('canplay', onReady); au.removeEventListener('loadeddata', onReady); };
-    au.addEventListener('canplay', onReady);
-    au.addEventListener('loadeddata', onReady);
-    /* لو الملف ما بقاش جاهز في ١٥ ثانية، بنجيب رابط جديد مرة واحدة. */
-    clearTimeout(au.__slow);
-    au.__slow = setTimeout(function () {
-      if (au.readyState >= 2) return;
-      if (au.dataset.retried) { showState('المقطع بطيء جدًا — دوس تاني للتشغيل'); btn.disabled = false; return; }
-      au.dataset.retried = '1';
-      LS_URLS.drop(file);
-      lsSignUrl(file, 10000).then(function (u2) { if (u2) attach(u2); else { btn.disabled = false; btn.textContent = 'المقطع مش متاح دلوقتي — دوس تاني'; } });
-    }, 15000);
+    au.dataset.ready = '1';
+    btn.disabled = false;
+    btn.textContent = was;
+    btn.hidden = true;
     au.play().catch(function () {});
-    au.addEventListener('error', function () {
-      if (au.dataset.retried) { showState('المقطع مش متاح دلوقتي — دوس تاني'); btn.disabled = false; return; }
-      au.dataset.retried = '1';
-      delete au.dataset.ready;
-      LS_URLS.drop(file);
-      lsSignUrl(file, 10000).then(function (u2) { if (u2) attach(u2); });
-    }, { once: true });
   }
-  function attempt(n) {
-    showState(n ? 'بنحضّر المقطع… (محاولة تانية)' : 'بنحضّر المقطع…');
-    lsSignUrl(file, n ? 12000 : 8000).then(function (url) {
-      if (!url) {
-        if (n < 1) { attempt(n + 1); return; }
-        btn.disabled = false;
-        btn.textContent = 'المقطع مش متاح دلوقتي — دوس تاني';
-        return;
-      }
-      btn.disabled = false;
-      btn.textContent = was;
-      attach(url);
-    });
-  }
-  attempt(0);
+  const ready = LS_AUDIO.get('us', file);
+  if (ready) { attach(ready); return; }
+  state('بنحمل المقطع… 0%');
+  LS_AUDIO.load('us', file, function (p) { state('بنحمل المقطع… ' + Math.round(p * 100) + '%'); }).then(function (u) {
+    if (u) { attach(u); return; }
+    LS_URLS.drop(file);
+    btn.disabled = false;
+    btn.textContent = 'المقطع مش راضي يحمّل — دوس تاني';
+  });
 }
 /* الدرس بيتجهّز لما يقرب من الشاشة. الشكل والسلوك زي ما هما بالظبط، بس الستين
    درس ما بيتبنوش في الـDOM مرة واحدة مع فتح الصفحة. */
@@ -2344,18 +2362,13 @@ const UK_LISTEN = [
   {lv:'B1',n:12,t:'Work-life balance',d:'2:59',u:'b1-12-work-life-balance'}
 ];
 function lsPlayUk(file, au, btn){
-  if (au.dataset.ready) { au.play(); return; }
-  btn.disabled = true; const was = btn.textContent; btn.textContent = '…';
-  var ask = window.engSignedUrl
-    ? window.engSignedUrl(db, 'lesson-files', 'listening/uk/' + file + '.mp3', 604800)
-    : db.storage.from('lesson-files').createSignedUrl('listening/uk/' + file + '.mp3', 604800).then(function (r) { return r && r.data ? r.data.signedUrl : null; }, function () { return null; });
-  ask.then(function (url) {
+  if (au.dataset.ready && au.src) { au.play().catch(function () {}); return; }
+  btn.disabled = true; btn.textContent = 'بنحمل المقطع… 0%';
+  LS_AUDIO.load('uk', file, function (p) { btn.textContent = 'بنحمل المقطع… ' + Math.round(p * 100) + '%'; }).then(function (u) {
     btn.disabled = false;
-    if (!url) { btn.textContent = 'المقطع مش متاح دلوقتي، جرّب تاني'; return; }
-    au.dataset.ready = '1';
-    au.src = url;
+    if (!u) { btn.textContent = 'المقطع مش متاح دلوقتي، جرّب تاني'; return; }
+    au.preload = 'auto'; au.src = u; au.dataset.ready = '1'; au.hidden = false;
     btn.remove();
-    au.hidden = false;
     au.play().catch(function () {});
   });
 }
