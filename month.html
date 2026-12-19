@@ -72,28 +72,28 @@
 <main class="mp" id="mp">
   <div class="mp-top">
     <a class="mp-back" id="mp-back" href="course.html">رجوع للكورس</a>
-    <span class="mp-kicker" id="mp-kicker">الشهر</span>
+    <span class="mp-kicker" id="mp-kicker" data-txt="month.t1">الشهر</span>
   </div>
   <section class="mp-head">
-    <h1 id="mp-title">بنجهّز الشهر…</h1>
+    <h1 id="mp-title" data-txt="month.t2">بنجهّز الشهر…</h1>
     <p class="mp-sub" id="mp-sub"></p>
     <p class="mp-state" id="mp-state" hidden></p>
     <div class="mp-bar"><i id="mp-fill" style="width:0%"></i></div>
     <div class="mp-stats">
-      <div class="mp-stat"><b id="mp-done">—</b><span>درس خلصته</span></div>
-      <div class="mp-stat"><b id="mp-lessons">—</b><span>درس في الشهر</span></div>
-      <div class="mp-stat"><b id="mp-exams">—</b><span>امتحان</span></div>
+      <div class="mp-stat"><b id="mp-done">—</b><span data-txt="month.t3">درس خلصته</span></div>
+      <div class="mp-stat"><b id="mp-lessons">—</b><span data-txt="month.t4">درس في الشهر</span></div>
+      <div class="mp-stat"><b id="mp-exams">—</b><span data-txt="month.t5">امتحان</span></div>
     </div>
   </section>
-  <div class="mp-sec"><h2>دروس الشهر</h2><span id="mp-count"></span></div>
-  <div id="mp-list"><p class="mp-empty">بنجهّز الدروس…</p></div>
-  <div class="mp-sec" id="mp-exam-sec" hidden><h2>امتحانات الشهر</h2><span id="mp-exam-count"></span></div>
+  <div class="mp-sec"><h2 data-txt="month.t6">دروس الشهر</h2><span id="mp-count"></span></div>
+  <div id="mp-list"><p class="mp-empty" data-txt="month.t7">بنجهّز الدروس…</p></div>
+  <div class="mp-sec" id="mp-exam-sec" hidden><h2 data-txt="month.t8">امتحانات الشهر</h2><span id="mp-exam-count"></span></div>
   <div id="mp-exams-list"></div>
   <nav class="mp-nav">
     <a id="mp-prev" href="#">الشهر السابق</a>
     <a id="mp-next" href="#">الشهر الجاي</a>
   </nav>
-  <p class="mp-note">الفيديوهات والملفات بتفتح بعد الاشتراك. اضغط على أي درس عشان يفتح.</p>
+  <p class="mp-note" data-txt="month.t9">الفيديوهات والملفات بتفتح بعد الاشتراك. اضغط على أي درس عشان يفتح.</p>
 </main>
 <script src="vendor/supabase.min.js"></script>
 <script>
