@@ -431,6 +431,20 @@
       { k: "seo.writing.title", label: "نماذج الكتابة — عنوان الصفحة", type: "lead" },
       { k: "seo.writing.desc", label: "نماذج الكتابة — الوصف في جوجل", type: "lead" },
     ]},
+    { id: "tour", label: "جولة الطالب الجديد", fields: [
+      { k: "tour.1.title", label: "الخطوة ١ — العنوان", type: "short" },
+      { k: "tour.1.body", label: "الخطوة ١ — الشرح", type: "lead" },
+      { k: "tour.2.title", label: "الخطوة ٢ — العنوان", type: "short" },
+      { k: "tour.2.body", label: "الخطوة ٢ — الشرح", type: "lead" },
+      { k: "tour.3.title", label: "الخطوة ٣ — العنوان", type: "short" },
+      { k: "tour.3.body", label: "الخطوة ٣ — الشرح", type: "lead" },
+      { k: "tour.4.title", label: "خطوة تحديد المستوى — العنوان", type: "short" },
+      { k: "tour.4.body", label: "خطوة تحديد المستوى — الشرح", type: "lead" },
+      { k: "tour.4.cta", label: "زرار اختبار تحديد المستوى", type: "short" },
+      { k: "tour.4.later", label: "زرار «بعدين»", type: "short" },
+      { k: "tour.next", label: "زرار التالي", type: "short" },
+      { k: "tour.skip", label: "زرار التخطي", type: "short" },
+    ]},
   ];
 
   function client() { return window.__sb; }
