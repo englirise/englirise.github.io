@@ -33,6 +33,20 @@
       { k: "course.price.free.b", label: "سعر التجربة — الكلمة", type: "short" },
       { k: "course.price.free.s", label: "سعر التجربة — الشرح", type: "lead" }
     ]},
+    { id: "tabs", label: "أسماء تابات صفحة الكورس", fields: [
+      { k: "tab.lessons", label: "تاب «الوحدات»", type: "short" },
+      { k: "tab.plan", label: "تاب «خطتي»", type: "short" },
+      { k: "tab.exams", label: "تاب «الامتحانات»", type: "short" },
+      { k: "tab.grades", label: "تاب «درجاتي»", type: "short" },
+      { k: "tab.assign", label: "تاب «واجبات ولايف»", type: "short" },
+      { k: "tab.ach", label: "تاب «إنجازاتي»", type: "short" },
+      { k: "tab.tools", label: "تاب «أدواتي»", type: "short" },
+      { k: "tab.words", label: "تاب «الكلمات والنصوص»", type: "short" },
+      { k: "tab.rank", label: "تاب «الترتيب»", type: "short" },
+      { k: "tab.groups", label: "تاب «مجموعاتي»", type: "short" },
+      { k: "tab.extra", label: "تاب «تدريب وإضافات»", type: "short" },
+      { k: "tab.more", label: "تاب «المزيد»", type: "short" }
+    ]},
     { id: "home", label: "الرئيسية", fields: [
       { k: "home.hero.title", label: "العنوان الرئيسي", type: "title" },
       { k: "home.hero.lead", label: "الجملة اللي تحت العنوان", type: "lead" },
