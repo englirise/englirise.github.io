@@ -18,8 +18,10 @@
   function courseId() {
     var q = new URLSearchParams(location.search).get("course");
     if (q) return q;
-    var m = location.hash.match(/^#l-([0-9a-f-]{36})/i);
-    if (m) return null; // بنجيبه من الدرس نفسه
+    /* الكورس المفتوح في الصفحة بيبقى في الهاش بالشكل #c-<id>، والدرس #l-<id>. */
+    var m = location.hash.match(/^#c-([0-9a-f-]{36})/i);
+    if (m) return m[1];
+    if (/^#l-([0-9a-f-]{36})/i.test(location.hash)) return null; // بنجيبه من الدرس نفسه
     return null;
   }
 
@@ -63,11 +65,29 @@
     });
   }
 
+  /* لو الصفحة مفتوحة على صف من غير كورس في الهاش، بنجيب كورس صف الطالب. */
+  function byGrade() {
+    var c = client();
+    if (!c) { setTimeout(boot, 900); return; }
+    c.auth.getUser().then(function (u) {
+      var uid = u && u.data && u.data.user && u.data.user.id;
+      if (!uid) return;
+      c.from("profiles").select("grade").eq("id", uid).maybeSingle().then(function (pr) {
+        var g = pr && pr.data && pr.data.grade;
+        if (!g) return;
+        c.from("courses").select("id").eq("grade", g).eq("published", true).limit(1).then(function (cr) {
+          var row = cr && cr.data && cr.data[0];
+          if (row && row.id) card(row.id);
+        });
+      });
+    }).catch(function () {});
+  }
+
   function boot() {
     var cid = courseId();
     if (cid) { card(cid); return; }
     var m = location.hash.match(/^#l-([0-9a-f-]{36})/i);
-    if (!m) return;
+    if (!m) { byGrade(); return; }
     client().from("lessons").select("course_id").eq("id", m[1]).maybeSingle().then(function (r) {
       if (r && r.data && r.data.course_id) card(r.data.course_id);
       else setTimeout(boot, 1200);
