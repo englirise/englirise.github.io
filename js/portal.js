@@ -839,7 +839,22 @@
         chev.classList.toggle("open", !drow.hidden);
       });
     });
-    if (!exams || !exams.length) examList.appendChild(mk("p", "exam-muted", t("لا توجد امتحانات منشورة لصفك حاليًا.", "There are no published exams for your grade yet.")));
+    if (!exams || !exams.length) {
+      /* الامتحانات المقفولة على غير المشتركين مش بتوصل للصفحة أصلاً (RLS)، فبناخد
+         أرقام بس من my_grade_exams_overview عشان الرسالة متبقاش مضللة. */
+      var emptyMsg = mk("p", "exam-muted", t("لا توجد امتحانات متاحة ليك دلوقتي.", "No exams available to you right now."));
+      examList.appendChild(emptyMsg);
+      try {
+        client.rpc("my_grade_exams_overview").then(function (r) {
+          var d = r && !r.error ? r.data : null;
+          if (!d || !Number(d.locked)) return;
+          emptyMsg.textContent = t(
+            "فيه " + d.locked + " امتحان على صفك بس محتاج اشتراك عشان يفتح — كلّم مستر كريم.",
+            d.locked + " exams for your grade need a subscription to open."
+          );
+        }).catch(function () {});
+      } catch (e) {}
+    }
     renderSavedMistakes(exams);
     await loadExamResults();
     loadStudentExamInsights();

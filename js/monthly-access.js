@@ -24,7 +24,7 @@
   var cfgPromise = null;
   var COURSE = null, coursePromise = null;
   var accessRows = [], lessons = [], doneIds = new Set();
-  var authUser = null, isAdmin = false, loaded = false, dataReady = false, accessKnown = false;
+  var authUser = null, isAdmin = false, loaded = false, dataReady = false, accessKnown = false, accessFailed = false;
   var decorateTimer = null, adminStarted = false, decorating = false;
 
   function client() { return window.__sb || null; }
@@ -153,7 +153,16 @@
           .then(function (p) { if (p && !p.error) (p.data || []).forEach(function (x) { doneIds.add(x.lesson_id); }); })
           .catch(function () {});
       });
-    }).catch(function () {}).then(function () { loaded = true; dataReady = true; scheduleDecorate(); });
+    }).catch(function () {}).then(function () {
+      loaded = true; dataReady = true; scheduleDecorate();
+      /* حرس أخير: لو التحقق من الاشتراك ما وصلش خلال ١٤ ثانية، الكروت تخرج من
+         حالة الانتظار وتعرض «تعذّر التحقق» بدل ما تفضل معلّقة. */
+      if (authUser && !accessKnown) {
+        window.setTimeout(function () {
+          if (!accessKnown) { accessKnown = true; accessFailed = true; scheduleDecorate(); }
+        }, 14000);
+      }
+    });
   }
   /* The monthly badge is the one thing a paying student looks at: a single slow
      or failed read must never show "مش مفعّل" to someone whose month is open.
@@ -163,8 +172,13 @@
     return withTimeout(sb.rpc("my_month_access", { p_course_id: courseId }), 9000).then(function (r) {
       return r && !r.error ? (r.data || []) : null;
     }).catch(function () { return null; }).then(function (rows) {
-      if (rows) { accessRows = rows; accessKnown = true; scheduleDecorate(); return rows; }
-      if (tries <= 0) return accessRows || [];
+      if (rows) { accessRows = rows; accessKnown = true; accessFailed = false; scheduleDecorate(); return rows; }
+      if (tries <= 0) {
+        /* الطلب فشل خالص. الكارت لازم يخرج من «جارٍ التحقق…» في كل الأحوال،
+           ويعرض رسالة واضحة بدل ما يفضل معلّق للأبد. */
+        accessKnown = true; accessFailed = true; scheduleDecorate();
+        return accessRows || [];
+      }
       var wait = [1400, 3000, 5000][Math.min(3 - tries, 2)];
       return new Promise(function (res) { window.setTimeout(res, wait); })
         .then(function () { return loadAccess(sb, courseId, tries - 1); });
@@ -174,6 +188,7 @@
     if (isAdmin) return { kind: "admin", label: "وصول المدير" };
     if (!authUser) return { kind: "guest", label: "" };
     if (!accessKnown) return { kind: "pending", label: "جارٍ التحقق…" };
+    if (accessFailed) return { kind: "error", label: "تعذّر التحقق" };
     var row = null;
     (accessRows || []).forEach(function (r) { if (Number(r.month_no) === Number(no)) row = r; });
     if (!row) return { kind: "none", label: "مش مفعّل" };
@@ -308,6 +323,20 @@
       if (whatG) host.appendChild(el("p", "eg-month-note eg-month-what", whatG));
       monthPreview(host);
       host.appendChild(pricePick(cfg));
+    } else if (st.kind === "error") {
+      host.appendChild(el("p", "eg-month-note", "مش قادرين نتحقق من اشتراكك دلوقتي — جرّب تحديث الصفحة أو اضغط «جرّب تاني»."));
+      var whatErr = monthWhat(m);
+      if (whatErr) host.appendChild(el("p", "eg-month-note eg-month-what", whatErr));
+      monthPreview(host);
+      host.appendChild(pricePick(cfg));
+      var retry = el("button", "", "جرّب تاني");
+      retry.type = "button";
+      retry.addEventListener("click", function () {
+        accessKnown = false; accessFailed = false;
+        host.replaceChildren(el("p", "eg-month-note", "بنتحقق من اشتراكك…"));
+        if (COURSE) loadAccess(client(), COURSE.id, 2);
+      });
+      host.appendChild(retry);
     } else if (st.kind === "pending") {
       host.appendChild(el("p", "eg-month-note", "بنتحقق من اشتراكك في الشهر ده…"));
       host.appendChild(pricePick(cfg));
