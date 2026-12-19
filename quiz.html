@@ -102,6 +102,25 @@
   ];
   var i = 0, right = 0, answered = false, log = [];
 
+  /* الأسئلة بتتقرا من اللوحة (site_images: quiz.items). لو مفيش أو حصل خطأ بنستخدم اللي فوق. */
+  function loadItems() {
+    return fetch("https://muylazfwejossqxfxgis.supabase.co/rest/v1/site_images?select=url&key=eq.quiz.items", {
+      headers: { apikey: "sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp", Authorization: "Bearer sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp" },
+      cache: "no-store"
+    }).then(function (r) { return r.ok ? r.json() : null; }).then(function (rows) {
+      var raw = rows && rows[0] && rows[0].url;
+      if (!raw) return;
+      var list = JSON.parse(raw);
+      if (!Array.isArray(list)) return;
+      var clean = list.filter(function (x) {
+        return x && typeof x.q === "string" && x.q.trim() && Array.isArray(x.opts) && x.opts.length >= 2 && Number(x.a) >= 0 && Number(x.a) < x.opts.length;
+      }).map(function (x) {
+        return { q: String(x.q), opts: x.opts.map(String), a: Number(x.a), why: String(x.why || "") };
+      });
+      if (clean.length) QS = clean;
+    }).catch(function () {});
+  }
+
   function $(id) { return document.getElementById(id); }
   function show(id, on) { $(id).hidden = !on; }
 
@@ -181,7 +200,10 @@
     show("qz-card", false);
     show("qz-play", true);
     i = 0; right = 0; log = [];
-    ask();
+    loadItems().then(function () {
+      $("qz-count").textContent = "سؤال 1 من " + QS.length;
+      ask();
+    });
   });
 
   $("qz-next").addEventListener("click", function () {
