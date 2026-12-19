@@ -5,6 +5,20 @@
         .then(function (reg) { if (reg && reg.update) return reg.update(); })
         .catch(function () {});
     });
+    /* لما نسخة جديدة من الـservice worker تاخد مكان القديمة، الصفحة المفتوحة
+       بتفضل شايلة الـHTML والـCSS القديمين لحد ما تتعمل reload. عشان كده أي حد
+       فاتح الموقع من قبل النشر كان بيفضل شايف نسخة قديمة (زي سعر قديم).
+       بنعمل reload مرة واحدة بس، وبنحط علامة عشان ما يبقاش فيه لوب. */
+    try {
+      var hadController = !!navigator.serviceWorker.controller;
+      navigator.serviceWorker.addEventListener("controllerchange", function () {
+        if (!hadController) { hadController = true; return; }
+        try { if (sessionStorage.getItem("ek-sw-reload") === "1") return; sessionStorage.setItem("ek-sw-reload", "1"); } catch (e) {}
+        location.reload();
+      });
+      /* بعد ما الصفحة تفتح بالنسخة الجديدة، بنشيل العلامة عشان التحديث اللي بعده يشتغل. */
+      setTimeout(function () { try { sessionStorage.removeItem("ek-sw-reload"); } catch (e) {} }, 4000);
+    } catch (e) {}
   }
   var standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
   if (standalone) return;
