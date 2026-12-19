@@ -142,6 +142,14 @@
 
   function el(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
 
+  /* اسم الباقة ووصفها ونقاطها بتيجي من «نصوص الموقع»؛ لو الخانة فاضية بنرجع الأصل. */
+  function tk(k, fallback) { var v = window.engText ? window.engText(k) : ""; return (v && v.trim()) ? v : fallback; }
+  function planList(o) {
+    var v = window.engText ? window.engText("pricing." + o.slug + ".inc") : "";
+    if (!v || !v.trim()) return o.inc || [];
+    return v.split("\n").map(function (x) { return x.trim(); }).filter(Boolean);
+  }
+
   function priceOf(slug) {
     if (real[slug] != null && String(real[slug]).trim() !== "") return { text: String(real[slug]).trim(), suggested: false };
     var v = PRICES[slug];
@@ -153,8 +161,8 @@
     var c = el("div", "card" + (o.hl ? " hl" : ""));
     if (o.ribbon) c.appendChild(el("span", "ribbon", o.ribbon));
     var top = el("div", "top");
-    top.appendChild(el("h2", null, o.title));
-    if (o.sub) top.appendChild(el("p", "sub", o.sub));
+    top.appendChild(el("h2", null, tk("pricing." + o.slug + ".title", o.title)));
+    if (o.sub) top.appendChild(el("p", "sub", tk("pricing." + o.slug + ".sub", o.sub)));
     c.appendChild(top);
 
     var p = priceOf(o.slug);
@@ -170,25 +178,25 @@
     }
     if (PERIOD[o.slug]) box.appendChild(el("span", "per", PERIOD[o.slug]));
     c.appendChild(box);
-    if (!o.free) c.appendChild(el("p", "sub", "للاشتراك، ابعتلنا على واتساب وهنرتب التفعيل معاك."));
+    if (!o.free) c.appendChild(el("p", "sub", tk("pricing.pay.note", "للاشتراك، ابعتلنا على واتساب وهنرتب التفعيل معاك.")));
 
     var inc = el("div", "inc");
-    inc.appendChild(el("b", null, "يشمل:"));
+    inc.appendChild(el("b", null, tk("pricing.inc.label", "يشمل:")));
     var ul = document.createElement("ul");
-    (o.inc || []).forEach(function (f) { ul.appendChild(el("li", null, f)); });
+    planList(o).forEach(function (f) { ul.appendChild(el("li", null, f)); });
     inc.appendChild(ul);
     c.appendChild(inc);
 
     var meta = el("div", "meta");
     if (o.badge) meta.appendChild(el("span", "badge gold", o.badge));
-    meta.appendChild(el("span", "badge", o.free ? "من غير فلوس" : "تفعيل بعد الدفع"));
+    meta.appendChild(el("span", "badge", o.free ? tk("pricing.badge.free", "من غير فلوس") : tk("pricing.badge.paid", "تفعيل بعد الدفع")));
     c.appendChild(meta);
 
-    var a = el("a", "cta" + (o.free ? " ghost" : ""), o.free ? "ابدأ التجربة" : "اشترك");
+    var a = el("a", "cta" + (o.free ? " ghost" : ""), o.free ? tk("pricing.cta.trial", "ابدأ التجربة") : tk("pricing.cta.subscribe", "اشترك"));
     if (o.free) {
       a.href = "login.html";
     } else {
-      var message = "السلام عليكم، عايز أشترك في " + o.title + ".";
+      var message = "السلام عليكم، عايز أشترك في " + tk("pricing." + o.slug + ".title", o.title) + ".";
       var whatsappBase = "https://wa.me/201558582141?text=";
       a.href = whatsappBase + encodeURIComponent(message).replace(/%20/g, "+");
       a.target = "_blank";
