@@ -2739,7 +2739,7 @@
       }
       return;
     }
-    const { data: rows, error } = await client.from("assignments").select("id, title, description, due_at, model_answer, solution_video_url").order("due_at");
+    const { data: rows, error } = await client.from("assignments").select("id, title, description, due_at, model_answer, solution_video_url, max_score").order("due_at");
     if (isStale()) return;
     if (error || !rows) return;
     card.hidden = false;
@@ -2762,7 +2762,7 @@
       const my = byAsg[a.id];
       if (my) {
         item.appendChild(mk("p", "", "سلّمت ✓" + (my.score !== null && my.score !== undefined ? " — درجتك: " : "")));
-        if (my.score !== null && my.score !== undefined) item.appendChild(mk("b", "assign-grade", my.score + " / 100"));
+        if (my.score !== null && my.score !== undefined) item.appendChild(mk("b", "assign-grade", my.score + " / " + (a.max_score || 100)));
         if (my.feedback) item.appendChild(mk("p", "exam-muted", "ملاحظات أ/ كريم: " + my.feedback));
         /* نموذج الإجابة وفيديو الحل: بيظهروا بعد التسليم بس */
         const rv = modelBlock(a);
