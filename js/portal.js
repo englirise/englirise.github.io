@@ -918,6 +918,36 @@
       });
       form.appendChild(field);
     });
+    /* إجابات الطالب كانت عايشة في الصفحة بس: أي ريفريش أو قفل متصفح في نص
+       الامتحان كان بيضيّعها والوقت بيفضل ماشي. بنحفظ الاختيار أول بأول في
+       sessionStorage ونرجّعه لما الصفحة تفتح تاني — ونمسحه بعد التسليم. */
+    const draftKey = "exam-draft:" + exam.id;
+    function saveDraft() {
+      try {
+        const picks = {};
+        safeQuestions.forEach(function (q) {
+          const sel = form.querySelector('input[name="question-' + q.id + '"]:checked');
+          if (sel) picks[q.id] = Number(sel.value);
+        });
+        sessionStorage.setItem(draftKey, JSON.stringify({ at: Date.now(), picks: picks }));
+      } catch (e) {}
+    }
+    function restoreDraft() {
+      try {
+        const raw = sessionStorage.getItem(draftKey);
+        if (!raw) return 0;
+        const data = JSON.parse(raw);
+        const picks = (data && data.picks) || {};
+        let n = 0;
+        safeQuestions.forEach(function (q) {
+          if (picks[q.id] == null) return;
+          const input = form.querySelector('input[name="question-' + q.id + '"][value="' + picks[q.id] + '"]');
+          if (input) { input.checked = true; n++; }
+        });
+        return n;
+      } catch (e) { return 0; }
+    }
+
     const controls = mk("div", "exam-controls");
     const submit = mk("button", "btn", t("تسليم الامتحان", "Submit exam"));
     submit.type = "submit";
@@ -926,6 +956,24 @@
     form.appendChild(controls);
     const status = mk("p", "auth-message"); status.setAttribute("role", "status"); status.setAttribute("aria-live", "polite");
     form.appendChild(status);
+
+    /* استرجاع الإجابات المحفوظة + تنبيه لو حاول يقفل الصفحة وهو لسه بيحل */
+    const restored = restoreDraft();
+    if (restored) {
+      const note = mk("p", "exam-muted", t("رجّعنا إجاباتك المحفوظة (" + restored + " سؤال). كمّل من حيث ما وقفت.", "We restored your saved answers (" + restored + " questions). Carry on where you left off."));
+      note.setAttribute("role", "status");
+      form.insertBefore(note, controls);
+    }
+    form.addEventListener("change", saveDraft);
+    const warnLeave = function (ev) {
+      if (submissionStarted) return;
+      const any = form.querySelector('input[type="radio"]:checked');
+      if (!any) return;
+      ev.preventDefault();
+      ev.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warnLeave);
+    form.addEventListener("submit", function () { window.removeEventListener("beforeunload", warnLeave); });
     form.addEventListener("submit", async function (event) {
       event.preventDefault();
       if (submissionStarted || (!autoSubmit && !form.reportValidity())) return;
@@ -962,6 +1010,8 @@
         return;
       }
       try { localStorage.removeItem(saveKey); } catch (e) {}
+      /* اتسلّم فعلًا: المسودة مش محتاجة تفضل */
+      try { sessionStorage.removeItem("exam-draft:" + exam.id); } catch (e) {}
       const result = Array.isArray(data) ? data[0] : data;
       if (!result) {
         status.textContent = t("تم التسليم، لكن تعذر عرض النتيجة الآن.", "Submitted, but the result could not be displayed yet.");
