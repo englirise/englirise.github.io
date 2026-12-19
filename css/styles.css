@@ -2107,4 +2107,6 @@ html[data-lockup="a"] .brand-lockup .bl-word{font-size:.92rem; letter-spacing:.5
   .brand{padding-block:12px;line-height:1.4}
   .ex-free-btn{padding-inline:12px}
   #pwa-install,#pwa-close{min-height:44px;min-width:44px}
+  a.btn,button.btn,.btn.go-grade,.btn.explore-grade{min-height:44px!important;display:inline-flex;align-items:center;justify-content:center}
+  .hero-note a,.sub a{display:inline-block;padding-block:10px}
 }
