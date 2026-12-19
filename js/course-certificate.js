@@ -1,0 +1,79 @@
+/* كارت «شهادة إتمام الكورس» في صفحة الكورس.
+   بيظهر للطالب المسجّل، ولما يدوس بنتحقق من الشرط على السيرفر
+   (issue_course_certificate): كل دروس الكورس + امتحانات صفه بنسبة ٦٠٪ أو أكتر.
+   لو الشرط متحقق بنوديه على certificate.html برقم الشهادة، ولو لأ بنقول له فاضل إيه. */
+(function () {
+  "use strict";
+  var API = "https://muylazfwejossqxfxgis.supabase.co";
+  var KEY = "sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp";
+  var sb = null;
+  function client() {
+    if (sb) return sb;
+    if (window.__sb && typeof window.__sb.from === "function") { sb = window.__sb; return sb; }
+    if (window.supabase && window.supabase.createClient) { sb = window.supabase.createClient(API, KEY); return sb; }
+    return null;
+  }
+  var done = false;
+
+  function courseId() {
+    var q = new URLSearchParams(location.search).get("course");
+    if (q) return q;
+    var m = location.hash.match(/^#l-([0-9a-f-]{36})/i);
+    if (m) return null; // بنجيبه من الدرس نفسه
+    return null;
+  }
+
+  function card(cid) {
+    if (done || document.getElementById("cert-card")) return;
+    var app = document.getElementById("app");
+    if (!app || !cid) return;
+    if (!client()) { done = false; setTimeout(function () { card(cid); }, 800); return; }
+    done = true;
+    var box = document.createElement("section");
+    box.id = "cert-card";
+    box.className = "ls-step";
+    box.style.marginTop = "16px";
+    box.innerHTML =
+      '<div class="ls-step-h"><h2>شهادة إتمام الكورس</h2></div>' +
+      '<p style="margin:0 0 12px;color:var(--muted,#5b7183)">بتطلع لما تخلّص كل دروس الكورس وتعدّي امتحانات صفك. الشهادة عليها اسمك ورقم تتأكد منه في أي وقت.</p>' +
+      '<button type="button" class="btn" id="cert-claim" style="min-height:44px">استلم شهادتك</button>' +
+      '<p id="cert-msg" style="margin:10px 0 0;font-size:.9rem"></p>';
+    app.appendChild(box);
+    /* الصفحة بتعيد رسم #app كل ما الحالة تتغير، فبنرجّع الكارت لو اتشال. */
+    if (window.__certObs) window.__certObs.disconnect();
+    window.__certObs = new MutationObserver(function () {
+      if (!document.getElementById("cert-card") && document.getElementById("app")) {
+        document.getElementById("app").appendChild(box);
+      }
+    });
+    window.__certObs.observe(app, { childList: true });
+
+    var btn = box.querySelector("#cert-claim");
+    var msg = box.querySelector("#cert-msg");
+    btn.addEventListener("click", function () {
+      btn.disabled = true;
+      msg.textContent = "بنتأكد من دروسك وامتحاناتك…";
+      client().rpc("issue_course_certificate", { p_course: cid }).then(function (r) {
+        btn.disabled = false;
+        if (r.error) { msg.textContent = r.error.message || "مش قادر أطلع الشهادة دلوقتي."; return; }
+        var d = r.data || {};
+        if (d.ok && d.serial) { location.href = "certificate.html?c=" + encodeURIComponent(d.serial); return; }
+        msg.textContent = "مش قادر أطلع الشهادة دلوقتي.";
+      }).catch(function () { btn.disabled = false; msg.textContent = "مش قادر أطلع الشهادة دلوقتي."; });
+    });
+  }
+
+  function boot() {
+    var cid = courseId();
+    if (cid) { card(cid); return; }
+    var m = location.hash.match(/^#l-([0-9a-f-]{36})/i);
+    if (!m) return;
+    client().from("lessons").select("course_id").eq("id", m[1]).maybeSingle().then(function (r) {
+      if (r && r.data && r.data.course_id) card(r.data.course_id);
+      else setTimeout(boot, 1200);
+    });
+  }
+
+  window.addEventListener("hashchange", function () { setTimeout(boot, 1200); });
+  setTimeout(boot, 2500);
+})();
