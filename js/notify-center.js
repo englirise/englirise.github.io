@@ -37,15 +37,14 @@
     paintBadge(0);
     var c = sb();
     if (!c || !activeUid) return;
-    var iso = new Date(seenMs).toISOString();
-    c.from("notification_state").upsert({ user_id: activeUid, seen_at: iso, updated_at: iso }).then(function () {}, function () {});
+    c.rpc("mark_notifications_seen").then(function () {}, function () {});
   }
   function loadSeen(uid) {
     var c = sb();
     if (!c) return Promise.resolve(0);
-    return c.from("notification_state").select("seen_at").eq("user_id", uid).maybeSingle().then(function (r) {
-      var row = r && r.data;
-      seenMs = row && row.seen_at ? (Date.parse(row.seen_at) || 0) : 0;
+    return c.rpc("my_notification_seen").then(function (r) {
+      var v = r && r.data;
+      seenMs = v ? (Date.parse(v) || 0) : 0;
       return seenMs;
     }, function () { return 0; });
   }
