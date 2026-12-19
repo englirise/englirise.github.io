@@ -2193,7 +2193,10 @@ function lsSignPath(path, cacheKey, timeoutMs) {
 }
 function lsSignUrl(file, timeoutMs) { return lsSignPath('listening/' + file + '.mp3', file, timeoutMs); }
 /* المحتوى المدفوع: صوت الليسننج وفيديوهات خطة الأسبوع للمشتركين بس — القفل من السيرفر، وده نص الرسالة اللي الطالب بيشوفها. */
-function subGateMsg() { return '🔒 المحتوى ده للمشتركين — اشترك من صفحة الأسعار عشان تفتحه.'; }
+function subGateMsg() {
+  try { if (window.engText) { var v = window.engText('course.sub.gate'); if (v) return v; } } catch (e) {}
+  return '🔒 المحتوى ده للمشتركين — اشترك من صفحة الأسعار عشان تفتحه.';
+}
 /* تنزيل المقطع مرة واحدة بحفظه في الذاكرة، مع نسبة تحميل. الملفات من ٢٠٠ كيلو
    لـ٢ ميجا، فالانتظار الساكت هو اللي كان بيخلي المشغّل يبان معلّق. */
 const LS_AUDIO = (function () {
