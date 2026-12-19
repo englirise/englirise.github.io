@@ -640,6 +640,16 @@ body:has(#pwa-tip.show){padding-bottom:calc(94px + env(safe-area-inset-bottom,0p
 .exam-review-right{color:#4cc38a;font-weight:700}
 .exam-review-why{color:var(--muted)}
 
+.mistakes-card{margin-top:20px;padding:16px;border:1px solid var(--edge);border-radius:18px;background:var(--card,#fff);display:grid;gap:8px}
+.mistakes-title{margin:0;font-size:1rem}
+.mistakes-row{display:grid;gap:8px;padding-top:10px;border-top:1px solid rgba(127,127,127,.2)}
+.mistakes-row:first-of-type{border-top:0;padding-top:2px}
+.mistakes-head{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.mistakes-name{font-weight:700;line-height:1.5}
+.mistakes-meta{font-size:12px;opacity:.75}
+.mistakes-toggle{flex:0 0 auto;padding:6px 14px;font-size:13px}
+.mistakes-body{display:grid;gap:8px}
+
 .weekly-report-body{display:grid;gap:10px}
 .weekly-report-card{display:grid;gap:4px;padding:12px;border:1px solid rgba(18,200,220,.25);border-radius:14px}
 .weekly-report-row{display:flex;justify-content:space-between;gap:12px;padding:4px 0}
