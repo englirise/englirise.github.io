@@ -22,6 +22,8 @@
   function render(prices) {
     var box = line();
     if (!box) return;
+    box.style.visibility = "";
+    lastPrices = prices || lastPrices;
     var note = box.querySelector("[data-txt]") || box;
     var tpl = window.engText ? window.engText("home.hero.note") : note.textContent;
     var used = 0;
@@ -36,7 +38,21 @@
     box.style.display = "";
   }
 
+  var lastPrices = null;
+  /* سطر الأسعار ممكن يتكتب فوقه النص اللي في «نصوص الموقع» (اللي فيه {month1})
+     بعد ما بنكون راسمينه، فبنسأل كام مرة في أول ثواني ونعيد الرسم لو رجع فيه
+     قوس. كده الطالب مش بيشوف {month1} خام أبدًا. */
+  function guard() {
+    var n = 0;
+    var t = window.setInterval(function () {
+      n++;
+      var box = line();
+      if (!box || n > 15) { window.clearInterval(t); return; }
+      if (/\{[a-z0-9_]+\}/i.test(box.textContent || "")) render(lastPrices || FALLBACK);
+    }, 400);
+  }
   function load() {
+    try { render(FALLBACK); guard(); } catch (e) {}
     fetch(BASE + "/rest/v1/rpc/public_pricing", {
       method: "POST",
       headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" },

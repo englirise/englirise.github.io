@@ -29,7 +29,15 @@
 :root[data-theme="dark"] input,
 :root[data-theme="dark"] select,
 :root[data-theme="dark"] textarea{background:var(--panel-2) !important;color:var(--ink) !important;border-color:var(--edge) !important}
+/* القاعدة دي بتلوّن كل <a> بالسماوي، وبتغلب لون النص اللي الأزرار محدّداه لنفسها،
+   فبيطلع سماوي على سماوي. بنرجّع لون النص الصح لأزرار اللينكات بس. */
 :root[data-theme="dark"] a{color:#6FDCE8}
+:root[data-theme="dark"] a.btn:not(.ghost),
+:root[data-theme="dark"] a.cont-btn,
+:root[data-theme="dark"] a.social-icon,
+:root[data-theme="dark"] a.cu-mjoin,
+:root[data-theme="dark"] a[class*="-btn"],
+:root[data-theme="dark"] a[class*="cta"]{color:var(--onc,#04121C)}
 :root[data-theme="dark"] h1,
 :root[data-theme="dark"] h2,
 :root[data-theme="dark"] h3,
