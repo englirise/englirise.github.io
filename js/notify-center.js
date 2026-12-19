@@ -27,12 +27,27 @@
 
   var seenKey = "", items = [], panel = null, bell = null, badge = null;
 
-  function seenAt() {
-    try { return Date.parse(localStorage.getItem(seenKey) || "") || 0; } catch (e) { return 0; }
-  }
+  /* «مقروء» على الحساب: بنقرا آخر وقت شافه الطالب من جدول notification_state،
+     فأي جهاز يدخل منه بيلاقي نفس الحالة. المتصفح بقى كاش سريع بس. */
+  var seenMs = 0;
+  function seenAt() { return seenMs || 0; }
   function markSeen() {
-    try { localStorage.setItem(seenKey, new Date().toISOString()); } catch (e) {}
+    seenMs = Date.now();
+    try { localStorage.setItem(seenKey, new Date(seenMs).toISOString()); } catch (e) {}
     paintBadge(0);
+    var c = sb();
+    if (!c || !activeUid) return;
+    var iso = new Date(seenMs).toISOString();
+    c.from("notification_state").upsert({ user_id: activeUid, seen_at: iso, updated_at: iso }).then(function () {}, function () {});
+  }
+  function loadSeen(uid) {
+    var c = sb();
+    if (!c) return Promise.resolve(0);
+    return c.from("notification_state").select("seen_at").eq("user_id", uid).maybeSingle().then(function (r) {
+      var row = r && r.data;
+      seenMs = row && row.seen_at ? (Date.parse(row.seen_at) || 0) : 0;
+      return seenMs;
+    }, function () { return 0; });
   }
   function paintBadge(n) {
     if (!badge) return;
@@ -166,6 +181,18 @@
     if (!grade) {
       items = []; seenKey = ""; paintBadge(0); if (panel) render(); return;
     }
+    /* مفتاح التنبيه لكل صف من تاب «المميزات»: لو مقفول، الجرس مبيظهرش للصف ده. */
+    try {
+      var fr = await client.rpc("feature_flags");
+      var flags = (fr && fr.data) || {};
+      if (flags["notify_" + grade] === false) {
+        items = []; seenKey = ""; paintBadge(0);
+        if (bell) bell.hidden = true;
+        if (panel) render();
+        return;
+      }
+      if (bell) bell.hidden = false;
+    } catch (e) {}
     var both = await Promise.all([
       client.from("courses").select("id").eq("published", true).eq("grade", grade),
       client.from("exams").select("id,title,created_at,opens_at").eq("published", true).eq("grade", grade).limit(20)
@@ -188,7 +215,9 @@
     out.sort(function (a, b) { return String(b.at).localeCompare(String(a.at)); });
     items = out.slice(0, 12);
     seenKey = "engl-notif-seen:" + uid;
-    if (!seenAt()) { markSeen(); paintBadge(0); }
+    await loadSeen(uid);
+    if (version !== loadVersion || activeUid !== uid) return;
+    if (!seenMs) { markSeen(); paintBadge(0); }
     else paintBadge(unread());
     if (panel && !panel.hidden) render();
   }
