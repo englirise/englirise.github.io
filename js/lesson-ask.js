@@ -123,9 +123,14 @@
   if (!document.getElementById('ls-ask-style')) {
     var st = document.createElement('style');
     st.id = 'ls-ask-style';
-    st.textContent = '#ls-ask-fab{z-index:61}'
-      + 'body.pwa-tip-open #ls-ask-fab{bottom:calc(84px + var(--pwa-tip-h,72px) + 12px)}'
-      + '@media(max-width:600px){body.pwa-tip-open #ls-ask-fab{bottom:calc(92px + var(--pwa-tip-h,72px) + 12px)}}';
+    /* الزرار العايم ليه bottom مكتوب inline، فلازم !important عشان يتحرك فوق
+       شريط التنقّل وتنبيه التثبيت بدل ما يركب عليهم. */
+    st.textContent = '#ls-ask-fab{z-index:61;bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}'
+      + 'body.pwa-tip-open #ls-ask-fab{bottom:calc(84px + var(--pwa-tip-h,72px) + 14px + env(safe-area-inset-bottom,0px))!important}'
+      + 'body.ek-has-tabs #ls-ask-fab{bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}'
+      + 'body.ek-has-tabs.pwa-tip-open #ls-ask-fab{bottom:calc(96px + var(--pwa-tip-h,72px) + 16px + env(safe-area-inset-bottom,0px))!important}'
+      + '@media(max-width:600px){#ls-ask-fab{bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}'
+      + 'body.pwa-tip-open #ls-ask-fab{bottom:calc(96px + var(--pwa-tip-h,72px) + 16px + env(safe-area-inset-bottom,0px))!important}}';
     document.head.appendChild(st);
   }
 
