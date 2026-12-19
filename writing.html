@@ -40,6 +40,17 @@
   .btn{display:inline-block;background:var(--cyan);color:#fff;border-radius:10px;padding:10px 18px;font-weight:700}
 
   .ex b,.lines li{unicode-bidi:plaintext}
+
+/* معاينة الزائر: أول قاعدة/نموذج بس، والباقي ورا تسجيل الدخول */
+.pv-note{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 16px;padding:12px 14px;
+  border:1px solid rgba(18,200,220,.35);background:rgba(18,200,220,.08);border-radius:14px;font-size:.9rem;line-height:1.7}
+.pv-note b{color:var(--cyan)}
+.pv-note .btn{background:var(--cyan,#0A93A6);color:#fff;border:0;border-radius:12px;
+  padding:9px 16px;font-size:.86rem;font-weight:800;text-decoration:none;white-space:nowrap}
+
+.pv-note .btn{margin-inline-start:auto}
+.pv-lock{display:block;margin:10px 0 0;padding:10px 12px;border:1px dashed var(--edge);border-radius:12px;
+  font-size:.82rem;color:var(--muted);text-align:center}
 </style>
 <link rel="stylesheet" href="css/dark.css">
 <link rel="manifest" href="manifest.json">
@@ -155,7 +166,7 @@
   }
 
   sb.auth.getSession().then(function (s) {
-    if (!s.data || !s.data.session) {
+    function wall() {
       body.textContent = "";
       var c = el("div");
       c.appendChild(el("h1", null, "الإجابات النموذجية"));
@@ -165,6 +176,26 @@
       c.appendChild(a);
       body.appendChild(c);
       list.textContent = "";
+    }
+    if (!s.data || !s.data.session) {
+      /* زائر: بنعرض أول نموذج بس كمعاينة مجانية، والباقي ورا تسجيل الدخول. */
+      fetch(URL + "/rest/v1/rpc/public_writing_preview", { method: "POST", headers: { "Content-Type": "application/json", apikey: KEY }, body: "{}" })
+        .then(function (r) { return r.ok ? r.json() : []; })
+        .then(function (pv) {
+          rows = Array.isArray(pv) ? pv : [];
+          if (!rows.length) { wall(); return; }
+          paintList("");
+          route();
+          var note = el("div", "pv-note");
+          note.appendChild(el("b", null, "معاينة مجانية"));
+          note.appendChild(el("span", null, "ده أول نموذج كتابة في المرجع. باقي النماذج ومعايير التصحيح لطلاب المنصة."));
+          var a = el("a", "btn", "سجّل دخولك تشوف النماذج كلها");
+          a.href = "index.html";
+          note.appendChild(a);
+          body.insertBefore(note, body.firstChild);
+          list.appendChild(el("span", "pv-lock", "باقي النماذج بعد تسجيل الدخول"));
+        })
+        .catch(function () { wall(); });
       return;
     }
     sb.from("writing_models").select("slug,title,summary:prompt,prompt,model,marker,tips,kind,words,position").eq("published", true).order("position").then(function (r) {
