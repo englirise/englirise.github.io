@@ -1869,10 +1869,26 @@ const LS_COUNT = 60;
 const LS_DATA_V = "c91f2fa1c1";
 let LISTEN = [], LSF = {}, LSLESS = {};
 let lsDataReq = null;
+/* عناوين المقاطع ومستوياتها بقت في جدول listening_clips ويتعدّلوا من اللوحة.
+   الملف المتولّد فضل مصدر الأسئلة والإجابات، ولو الجدول فاضي بنرجع للملف زي الأول. */
+let lsDbReq = null;
+function lsLoadDbRows(){
+  if (lsDbReq) return lsDbReq;
+  const sb = window.__sb;
+  if (!sb) return Promise.resolve([]);
+  lsDbReq = sb.from('listening_clips').select('ext_id,title,level,position,published').eq('published', true).order('position')
+    .then(function (r) {
+      if (r.error || !r.data || !r.data.length) return [];
+      return r.data.map(function (x) { return [x.ext_id, x.title, x.level]; });
+    })
+    .catch(function () { return []; });
+  return lsDbReq;
+}
 function lsUseData(){
   const d = window.LS_DATA;
   if (!d || !d.listen) return false;
-  LISTEN = d.listen; LSF = d.lsf || {}; LSLESS = d.lsless || {};
+  LISTEN = (window.__LS_DB && window.__LS_DB.length) ? window.__LS_DB : d.listen;
+  LSF = d.lsf || {}; LSLESS = d.lsless || {};
   return true;
 }
 function lsLoadData(){
@@ -1893,7 +1909,10 @@ function lsLoadData(){
   }
   /* نت الموبايل بيقطع الطلب مرة واحدة ويرجع: بنجرّب تاني مرة واحدة بعد لحظة،
      وبعد كده بس بنسيب للطالب زرار «جرّب تاني». */
-  lsDataReq = attempt(1)
+  lsDataReq = Promise.all([lsLoadDbRows()]).then(function (rows) {
+    window.__LS_DB = rows[0] || [];
+    return attempt(1);
+  })
     .catch(function () { return new Promise(function (res) { setTimeout(res, 700); }).then(function () { return attempt(2); }); })
     .catch(function (e) { lsDataReq = null; throw e; });
   return lsDataReq;
