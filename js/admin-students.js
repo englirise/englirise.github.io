@@ -93,6 +93,41 @@
       });
     }
 
+    function gradeSheet(p) {
+      var back = el("div", "adm-sheet-back");
+      var sheet = el("div", "adm-sheet");
+      sheet.appendChild(el("h3", null, "صف «" + (p.full_name || "الطالب") + "»"));
+      sheet.appendChild(el("p", null, "الصف هو اللي بيحدد الكورسات والامتحانات والواجبات اللي الطالب بيشوفها. لو غيّرته، الطالب هيلاقي محتوى صفه الجديد."));
+      var sel = document.createElement("select");
+      sel.className = "adm-search";
+      [["grade10", "أولى ثانوي"], ["grade11", "تانية ثانوي"], ["grade12", "تالتة ثانوي"]].forEach(function (g) {
+        var o = document.createElement("option"); o.value = g[0]; o.textContent = g[1];
+        if (p.grade === g[0]) o.selected = true;
+        sel.appendChild(o);
+      });
+      sheet.appendChild(sel);
+      var row = el("div", "adm-sheet-actions");
+      var no = el("button", "adm-btn ghost", "إلغاء");
+      var yes = el("button", "adm-btn go", "غيّر الصف");
+      no.type = "button"; yes.type = "button";
+      no.addEventListener("click", function () { back.remove(); });
+      yes.addEventListener("click", function () {
+        if (sel.value === p.grade) { back.remove(); return; }
+        yes.disabled = true;
+        c.from("profiles").update({ grade: sel.value }).eq("id", p.id).then(function (x) {
+          back.remove();
+          if (x.error) { say("مش قادر أغيّر: " + x.error.message, 1); return; }
+          say("بقى في " + (GRADE[sel.value] || sel.value));
+          draw();
+        });
+      });
+      row.appendChild(no); row.appendChild(yes);
+      sheet.appendChild(row);
+      back.appendChild(sheet);
+      back.addEventListener("click", function (e) { if (e.target === back) back.remove(); });
+      document.body.appendChild(back);
+    }
+
     function draw() {
       var q = (search.value || "").trim().toLowerCase();
       list.innerHTML = "";
@@ -114,6 +149,47 @@
           if (!q) return true;
           return ((p.full_name || "") + " " + (p.contact_email || "")).toLowerCase().indexOf(q) >= 0;
         });
+        /* قسم «طلاب من غير صف» فوق: الطالب اللي سجّل من غير صف (أو بصف غلط)
+           كان بيتظبط من الداتابيز، دلوقتي من هنا باختيار الصف وزرار واحد. */
+        var noGrade = (r.data || []).filter(function (p) { return !p.grade; });
+        if (noGrade.length && !q) {
+          var fix = el("section", "adm-card grade-fix");
+          var fh = el("div", "adm-card-head");
+          fh.appendChild(el("strong", null, "طلاب من غير صف"));
+          var fc = el("div", "adm-chips");
+          fc.appendChild(el("span", "adm-chip warn", String(noGrade.length)));
+          fh.appendChild(fc);
+          fix.appendChild(fh);
+          fix.appendChild(el("p", "adm-hint", "اختار الصف لكل طالب واحفظ — الصف هو اللي بيحدد الكورسات والامتحانات اللي بيشوفها."));
+          noGrade.forEach(function (p) {
+            var row = el("div", "grade-row");
+            var who = el("div", "grade-who");
+            who.appendChild(el("b", null, p.full_name || "بدون اسم"));
+            if (p.contact_email) who.appendChild(el("span", "adm-sub", p.contact_email));
+            row.appendChild(who);
+            var sel = document.createElement("select");
+            sel.className = "adm-search grade-sel";
+            [["", "اختار الصف"], ["grade10", "أولى ثانوي"], ["grade11", "تانية ثانوي"], ["grade12", "تالتة ثانوي"]].forEach(function (g) {
+              var o = document.createElement("option"); o.value = g[0]; o.textContent = g[1]; sel.appendChild(o);
+            });
+            row.appendChild(sel);
+            var save = el("button", "adm-btn go", "احفظ");
+            save.type = "button";
+            save.addEventListener("click", function () {
+              if (!sel.value) { say("اختار الصف الأول", 1); return; }
+              save.disabled = true;
+              c.from("profiles").update({ grade: sel.value }).eq("id", p.id).then(function (x) {
+                save.disabled = false;
+                if (x.error) { say("مش قادر أحفظ: " + x.error.message, 1); return; }
+                say("اتحفظ: " + (p.full_name || "الطالب") + " — " + (GRADE[sel.value] || sel.value));
+                draw();
+              });
+            });
+            row.appendChild(save);
+            fix.appendChild(row);
+          });
+          list.appendChild(fix);
+        }
         if (!rows.length) { list.appendChild(el("p", "adm-hint", "مفيش نتايج.")); return; }
         rows.forEach(function (p) {
           var card = el("article", "adm-card");
@@ -128,6 +204,11 @@
           if (p.contact_email) card.appendChild(el("p", "adm-sub", p.contact_email));
 
           var acts = el("div", "adm-actions");
+          /* تغيير صف طالب موجود: بيتأكد الأول لأنه بيغيّر اللي الطالب بيشوفه. */
+          var gBtn = el("button", "adm-btn ghost", p.grade ? "تغيير الصف" : "تعيين الصف");
+          gBtn.type = "button";
+          gBtn.addEventListener("click", function () { gradeSheet(p); });
+          acts.appendChild(gBtn);
           if (!p.approved) {
             var on = el("button", "adm-btn go", "تفعيل الحساب");
             on.type = "button";

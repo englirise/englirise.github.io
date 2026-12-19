@@ -303,3 +303,7 @@ input.adm-sr{position:absolute; width:1px; height:1px; opacity:0; pointer-events
 .adm-preview p{margin:0;line-height:1.8;font-size:.95rem;color:var(--adm-ink,#e8f1f8)}
 .adm-scope{margin:0 0 12px; padding:10px 14px; border-radius:12px; font-size:.85rem;
   color:var(--adm-muted); background:rgba(18,200,220,.10); border:1px solid rgba(18,200,220,.28)}
+.grade-fix{border-color:rgba(224,160,48,.5);background:rgba(224,160,48,.06)}
+.grade-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--adm-line,rgba(127,127,127,.18))}
+.grade-who{flex:1 1 150px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.grade-sel{flex:1 1 130px;min-width:120px}
