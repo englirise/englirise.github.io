@@ -587,6 +587,12 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
 .ls-hero{margin:0 0 16px}
 .ls-hero .back{display:inline-block;margin:0 0 6px}
 .ls-hero-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+/* على الديسكتوب: العنوان وزرار «خلصت الدرس» جنب بعض بدل ما الزرار يفضل لوحده
+   على أقصى الشمال بفراغ كبير في النص. */
+@media(min-width:900px){
+  .ls-hero-top{justify-content:flex-start;align-items:center;gap:18px}
+  #app .ls-hero-top .done-btn{width:auto;min-width:0;padding-inline:22px;margin-inline:0}
+}
 .ls-hero-top h1{margin:2px 0 0;font-size:1.55rem;line-height:1.4}
 .ls-chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 0}
 .ls-chip{display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.85rem;font-weight:600;cursor:pointer}
@@ -780,7 +786,7 @@ body.quiet #app>.c-hero>*:not(h1){display:none!important}
   --text:#0B1A28; --muted:#5A6C7C; --accent:var(--brand-600); --accent-ink:#04222A;
 }
 body{background:var(--bg);color:var(--text)}
-#app{max-width:1120px;padding:24px 20px 84px}
+#app{max-width:min(1360px,94vw);padding:24px 20px 84px}
 
 /* --- هيدر الكورس: كتلة واحدة، عنوان كبير، شريط الأرقام فوق --- */
 .c-hero{
