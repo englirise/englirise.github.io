@@ -1113,6 +1113,7 @@ function wrapCourseHero(){
 <script src="js/extras5.js" defer></script>
 <script src="js/extras6.js" defer></script>
 <script src="js/ux1.js" defer></script>
+<script src="js/site-text.js" defer></script>
 <script src="js/ux2.js" defer></script>
 <script src="js/review-bar.js" defer></script>
 <script>window.ENG_GRADE_BUNDLE=true;</script>
@@ -1832,7 +1833,7 @@ const app = document.getElementById('app');
 })();
 const HUB = {};
 ['student-exams','top-board','class-board','weekly-plan','placement-card','daily-card','assign-card','live-card','course-groups-card','ach-card'].forEach(id => { HUB[id] = document.getElementById(id); });
-const TABS = [['lessons','الوحدات'],['plan','خطتي'],['exams','الامتحانات'],['grades','درجاتي'],['assign','واجبات ولايف'],['ach','إنجازاتي'],['tools','أدواتي'],['words','الكلمات والنصوص'],['rank','الترتيب'],['groups','مجموعاتي'],['extra','تدريب وإضافات'],['more','المزيد']];
+const TABS = [['lessons','الوحدات','tab.lessons'],['plan','خطتي','tab.plan'],['exams','الامتحانات','tab.exams'],['grades','درجاتي','tab.grades'],['assign','واجبات ولايف','tab.assign'],['ach','إنجازاتي','tab.ach'],['tools','أدواتي','tab.tools'],['words','الكلمات والنصوص','tab.words'],['rank','الترتيب','tab.rank'],['groups','مجموعاتي','tab.groups'],['extra','تدريب وإضافات','tab.extra'],['more','المزيد','tab.more']];
 const PANES = {};
 TABS.forEach(t => {
   const note = document.createElement('p'); note.className = 'pane-empty'; note.hidden = true; note.textContent = 'مفيش حاجة هنا لسه.';
@@ -4840,7 +4841,7 @@ async function showLessons(courseId, routeToken){
     if (k === 'rank') renderRankPane();
   }
   TABS.forEach(t => {
-    const b = h('button',{class:'ctab',type:'button',role:'tab',id:'tab-' + t[0],'aria-controls':'pane-' + t[0],'aria-selected':'false',tabindex:'-1'}, t[1]);
+    const b = h('button',{class:'ctab',type:'button',role:'tab',id:'tab-' + t[0],'aria-controls':'pane-' + t[0],'aria-selected':'false',tabindex:'-1','data-txt':t[2]||('tab.'+t[0])}, t[1]);
     b.addEventListener('click', () => pick(t[0], true));
     b.addEventListener('keydown', e => {
       const current = TABS.findIndex(x => x[0] === t[0]);
@@ -4856,6 +4857,11 @@ async function showLessons(courseId, routeToken){
       btns[target].focus();
     });
     btns[t[0]] = b; tabBar.append(b);
+  });
+  /* أسماء التابات بتيجي من «نصوص الموقع». النصوص بتوصل من السيرفر بعد ما الأزرار
+     بتتزرع، فبنعيد التطبيق كام مرة لحد ما توصل. */
+  [0, 600, 1800, 4000].forEach(function (d) {
+    setTimeout(function () { try { if (window.engApplyText) window.engApplyText(); } catch (e) {} }, d);
   });
   show(
     h('a',{class:'back',href:backToCourses().href},backToCourses().label),
