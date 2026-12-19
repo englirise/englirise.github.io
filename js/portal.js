@@ -831,6 +831,7 @@
       });
     });
     if (!exams || !exams.length) examList.appendChild(mk("p", "exam-muted", t("لا توجد امتحانات منشورة لصفك حاليًا.", "There are no published exams for your grade yet.")));
+    renderSavedMistakes(exams);
     await loadExamResults();
     loadStudentExamInsights();
     loadAchievements();
@@ -1272,6 +1273,75 @@
     if (typeof examPreviewDialog.close === "function") examPreviewDialog.close(); else examPreviewDialog.removeAttribute("open");
   });
 
+  /* مراجعة الأخطاء بعد التسليم متاحة ١٠ دقايق وبعدها بتختفي للأبد. بنحفظ نسخة
+     على جهاز الطالب وقت ما تكون متاحة، فيقدر يراجعها في أي وقت من صفحة الامتحانات. */
+  const MISTAKES_KEY = "englirise_mistakes_v1";
+  function readMistakes() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(MISTAKES_KEY) || "[]");
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+  function saveMistakes(exam, rows) {
+    try {
+      const items = rows.slice(0, 60).map(function (r) {
+        const opts = Array.isArray(r.options) ? r.options : [];
+        return {
+          q: String(r.question || ""),
+          sel: opts[r.selected_index] !== undefined && opts[r.selected_index] !== null ? String(opts[r.selected_index]) : "",
+          correct: (r.correct_index !== null && r.correct_index !== undefined && opts[r.correct_index] !== undefined) ? String(opts[r.correct_index]) : "",
+          why: String(r.explanation || "")
+        };
+      }).filter(function (it) { return it.q; });
+      if (!items.length) return;
+      const list = readMistakes().filter(function (e) { return e && e.examId !== exam.id; });
+      list.unshift({ examId: exam.id, title: String(exam.title || ""), at: Date.now(), items: items });
+      localStorage.setItem(MISTAKES_KEY, JSON.stringify(list.slice(0, 6)));
+    } catch (e) {}
+  }
+  function renderSavedMistakes(exams) {
+    const known = {};
+    (exams || []).forEach(function (e) { known[e.id] = e.title || ""; });
+    const saved = readMistakes().filter(function (e) { return e && e.examId && e.items && e.items.length; });
+    if (!saved.length) return;
+    try {
+    const card = mk("div", "mistakes-card");
+    card.appendChild(mk("h4", "mistakes-title", t("أخطائي المحفوظة", "My saved mistakes")));
+    card.appendChild(mk("p", "exam-muted", t("المراجعة بعد التسليم بتتقفل بعد شوية، فبنحفظ أخطاءك على جهازك تقدر ترجع لها وقت ما تحب.", "The review closes a while after you submit, so we keep your mistakes on your device for whenever you want them.")));
+    saved.forEach(function (entry) {
+      const row = mk("div", "mistakes-row");
+      const head = mk("div", "mistakes-head");
+      const title = known[entry.examId] || entry.title || t("امتحان", "Exam");
+      head.appendChild(mk("span", "mistakes-name", title));
+      const when = entry.at ? new Date(entry.at).toLocaleDateString(document.documentElement.lang === "en" ? "en-GB" : "ar-EG") : "";
+      head.appendChild(mk("span", "mistakes-meta", entry.items.length + " " + t("غلطة", "wrong") + (when ? " · " + when : "")));
+      const toggle = mk("button", "btn exam-act mistakes-toggle", t("راجع", "Review"));
+      toggle.type = "button";
+      toggle.setAttribute("aria-expanded", "false");
+      const body = mk("div", "mistakes-body");
+      body.hidden = true;
+      entry.items.forEach(function (it, i) {
+        const item = mk("div", "exam-review-item");
+        item.appendChild(mk("p", "exam-review-q", (i + 1) + ". " + it.q));
+        if (it.sel) item.appendChild(mk("p", "exam-review-wrong", t("إجابتك: ", "Your answer: ") + it.sel));
+        if (it.correct) item.appendChild(mk("p", "exam-review-right", t("الإجابة الصحيحة: ", "Correct answer: ") + it.correct));
+        if (it.why) item.appendChild(mk("p", "exam-review-why", t("الشرح: ", "Why: ") + it.why));
+        body.appendChild(item);
+      });
+      toggle.addEventListener("click", function () {
+        body.hidden = !body.hidden;
+        toggle.setAttribute("aria-expanded", String(!body.hidden));
+        toggle.textContent = body.hidden ? t("راجع", "Review") : t("اقفل", "Close");
+      });
+      head.appendChild(toggle);
+      row.appendChild(head);
+      row.appendChild(body);
+      card.appendChild(row);
+    });
+    examList.appendChild(card);
+    } catch (err) {}
+  }
+
   // Review of the attempt just submitted: wrong questions only, with the right answer and an optional explanation.
   async function showExamReview(output, exam, result) {
     let rows = null;
@@ -1287,6 +1357,8 @@
       return output.appendChild(box), undefined;
     }
     box.appendChild(mk("h5", "", t("راجع أخطاءك", "Review your mistakes")));
+    saveMistakes(exam, rows);
+    box.appendChild(mk("p", "exam-muted", t("حفظنا أخطاءك على جهازك — هتلاقيها في صفحة الامتحانات تحت «أخطائي المحفوظة».", "We saved these mistakes on your device — find them on the exams page under \"My saved mistakes\".")));
     rows.forEach(function (row, index) {
       const item = mk("div", "exam-review-item");
       item.appendChild(mk("p", "exam-review-q", (index + 1) + ". " + row.question));
