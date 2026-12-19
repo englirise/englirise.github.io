@@ -3081,6 +3081,7 @@
     signupForm.hidden = true;
     document.querySelector(".auth-tabs").hidden = true;
     dashboard.hidden = false;
+    try { requestAnimationFrame(function(){ try { dashboard.scrollIntoView({ block: "start", behavior: "smooth" }); } catch (e) {} }); } catch (e) {}
     const name = data.full_name || userPhone(user);
     document.getElementById("student-welcome").textContent = "أهلًا، " + name;
     const grades = { grade10: "أولى ثانوي", grade11: "تانية ثانوي", grade12: "تالتة ثانوي" };
