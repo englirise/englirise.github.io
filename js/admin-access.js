@@ -1,0 +1,109 @@
+/* صلاحيات اللوحة: الأدمن بيشوف كل الأقسام، والمساعد بيشوف الأقسام اللي منطقته
+   (can_area) بتغطيها بس. الفلترة هنا للواجهة، والسيرفر بيطبّق نفس القرار
+   بسياسات RLS على الجداول (sql/2026-12-19-assistant-dashboard.sql). */
+(function () {
+  "use strict";
+
+  /* كل منطقة وبتغطي أنهي شاشات. منطقة الواجبات لسه من غير شاشة. */
+  var AREA_SCREENS = {
+    lessons: ["content", "covers", "weekplan", "listening", "listeningq", "units", "skills", "grammar", "writing", "words", "quiz"],
+    exams: ["exams", "health"],
+    students: ["students", "deviceRequests", "numbers"],
+    reports: ["results"],
+    homework: []
+  };
+  var AREA_NAMES = {
+    lessons: "الدروس", exams: "الامتحانات", homework: "الواجبات",
+    students: "الطلاب", reports: "التقارير"
+  };
+  var ORDER = ["content", "exams", "students", "results", "listening", "listeningq",
+               "units", "skills", "grammar", "writing", "words", "covers", "weekplan",
+               "quiz", "health", "deviceRequests", "numbers"];
+
+  var state = { role: "student", areas: [], grades: [], allowed: {}, loaded: false };
+  var waiters = [];
+
+  function buildAllowed() {
+    var set = {};
+    state.areas.forEach(function (a) {
+      (AREA_SCREENS[a] || []).forEach(function (s) { set[s] = true; });
+    });
+    return set;
+  }
+
+  function can(screen) {
+    if (state.role === "admin") return true;
+    if (state.role !== "assistant") return false;
+    return !!state.allowed[screen];
+  }
+
+  function first() {
+    if (state.role === "admin") return "lessons";
+    for (var i = 0; i < ORDER.length; i++) { if (can(ORDER[i])) return ORDER[i]; }
+    return "";
+  }
+
+  function isStaff() { return state.role === "admin" || state.role === "assistant"; }
+
+  function applyNav() {
+    var nav = document.getElementById("adm-nav");
+    if (!nav) return;
+    Array.prototype.forEach.call(nav.querySelectorAll(".adm-navbtn"), function (b) {
+      var s = b.getAttribute("data-screen");
+      var ok = can(s);
+      b.hidden = !ok;
+      b.style.display = ok ? "" : "none";
+    });
+    var bar = document.getElementById("adm-scope");
+    if (!bar) {
+      if (state.role !== "assistant") return;
+      var host = document.getElementById("adm-nav");
+      if (!host || !host.parentNode) return;
+      bar = document.createElement("p");
+      bar.id = "adm-scope";
+      bar.className = "adm-scope";
+      var names = state.areas.map(function (a) { return AREA_NAMES[a] || a; }).join(" · ");
+      bar.textContent = "داخل كمساعد — الأقسام المتاحة لك: " + (names || "مفيش") +
+        (state.grades.length ? " (صفوف: " + state.grades.map(function (g) {
+          return g === "grade10" ? "أولى" : g === "grade11" ? "تانية" : g === "grade12" ? "تالتة" : g;
+        }).join(" · ") + ")" : "");
+      host.parentNode.insertBefore(bar, host.nextSibling);
+    }
+  }
+
+  function apply() {
+    if (!window.__sb) return;
+    window.__sb.rpc("my_permissions").then(function (r) {
+      var p = (r && r.data) || {};
+      state.role = p.role || "student";
+      state.areas = p.areas || [];
+      state.grades = p.grades || [];
+      state.allowed = buildAllowed();
+    }).catch(function () {
+      state.role = "student"; state.areas = []; state.allowed = {};
+    }).then(function () {
+      state.loaded = true;
+      applyNav();
+      waiters.splice(0).forEach(function (fn) { try { fn(state); } catch (e) {} });
+    });
+  }
+
+  window.ADM_ACCESS = {
+    loaded: function () { return state.loaded; },
+    isStaff: isStaff,
+    can: can,
+    first: first,
+    role: function () { return state.role; },
+    areas: function () { return state.areas.slice(); },
+    grades: function () { return state.grades.slice(); },
+    applyNav: applyNav,
+    ready: function (fn) {
+      if (state.loaded) { try { fn(state); } catch (e) {} return; }
+      waiters.push(fn);
+    }
+  };
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", apply);
+  else apply();
+  if (window.engOnChange) { try { window.engOnChange(apply); } catch (e) {} }
+})();
