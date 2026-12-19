@@ -2360,6 +2360,27 @@ const UK_LISTEN = [
   {lv:'B1',n:11,t:'Meeting an old friend',d:'2:25',u:'b1-11-meeting-an-old-friend'},
   {lv:'B1',n:12,t:'Work-life balance',d:'2:59',u:'b1-12-work-life-balance'}
 ];
+
+/* قايمة مقاطع الأكسنت البريطاني بقت بتتقرا من جدول skill_lessons في الداتابيز،
+   فالمستر يقدر يعدّل الاسم أو المدة أو الترتيب أو يخفي مقطع من لوحة التحكم.
+   لو الجدول فاضي أو الشبكة قطعت، بنكمل بالقايمة المكتوبة فوق زي ما هي. */
+(function () {
+  var SB = 'https://muylazfwejossqxfxgis.supabase.co';
+  var KEY = 'sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp';
+  fetch(SB + '/rest/v1/skill_lessons?select=level,position,title,duration,slug&published=eq.true&order=level.asc,position.asc', {
+    headers: { apikey: KEY, Authorization: 'Bearer ' + KEY }, cache: 'no-store'
+  }).then(function (r) { return r.ok ? r.json() : null; }).then(function (rows) {
+    if (!rows || !rows.length) return;
+    var mapped = rows.map(function (x) {
+      return { lv: x.level, n: x.position, t: x.title, d: x.duration || '', u: x.slug };
+    });
+    UK_LISTEN.length = 0;
+    mapped.forEach(function (m) { UK_LISTEN.push(m); });
+    try {
+      if (/^#(skills|accent-|level-)/.test(location.hash)) window.dispatchEvent(new HashChangeEvent('hashchange'));
+    } catch (e) {}
+  }).catch(function () {});
+})();
 function lsPlayUk(file, au, btn){
   if (au.dataset.ready && au.src) { au.play().catch(function () {}); return; }
   btn.disabled = true; btn.textContent = 'بنحمل المقطع… 0%';
