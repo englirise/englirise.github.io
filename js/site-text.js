@@ -416,7 +416,13 @@
   var logoUrl = "";
 
   window.ENG_TEXT_DEFAULTS = DEFAULTS;
+  window.engApplyText = function () { apply(); };
+  function isEnglish() {
+    return String(document.documentElement.lang || "").toLowerCase().indexOf("en") === 0;
+  }
   window.engText = function (k) {
+    /* لو الصفحة إنجليزي وفيه نص إنجليزي محفوظ من اللوحة، هو اللي يظهر. */
+    if (isEnglish() && values["en." + k] != null && values["en." + k] !== "") return values["en." + k];
     if (values[k] != null && values[k] !== "") return values[k];
     return DEFAULTS[k] != null ? DEFAULTS[k] : "";
   };
@@ -424,9 +430,13 @@
   function defaults() { return DEFAULTS; }
 
   function apply() {
+    var en = isEnglish();
     var nodes = document.querySelectorAll("[data-txt]");
     for (var i = 0; i < nodes.length; i++) {
       var k = nodes[i].getAttribute("data-txt");
+      /* في الوضع الإنجليزي بنكتب بس النصوص اللي ليها ترجمة محفوظة من اللوحة،
+         والباقي بيسيبه لمترجم الموقع (config-i18n) عشان ما نرجّعوش عربي. */
+      if (en && !(values["en." + k] != null && values["en." + k] !== "")) continue;
       var v = window.engText(k);
       if (v) nodes[i].textContent = v;
     }
@@ -434,6 +444,7 @@
     var phs = document.querySelectorAll("[data-txt-ph]");
     for (var q = 0; q < phs.length; q++) {
       var pk = phs[q].getAttribute("data-txt-ph");
+      if (en && !(values["en." + pk] != null && values["en." + pk] !== "")) continue;
       var pv = window.engText(pk);
       if (pv) phs[q].setAttribute("placeholder", pv);
     }

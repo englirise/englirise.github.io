@@ -486,6 +486,7 @@
       var g = GROUPS.filter(function (x) { return x.id === active; })[0];
       if (!g) return;
       var draft = {};
+      var draftEn = {};
 
       g.fields.forEach(function (f) {
         var box = el("section", "adm-card");
@@ -502,6 +503,25 @@
         if (f.type === "title") ptxt.style.fontSize = "1.15rem", ptxt.style.fontWeight = "700";
         prev.appendChild(ptxt);
         box.appendChild(prev);
+
+        /* النص الإنجليزي المقابل (اختياري): لو اتكتب بيظهر في النسخة الإنجليزية بدل الترجمة التلقائية. */
+        var enWrap = el("div", "");
+        enWrap.style.marginTop = "8px";
+        enWrap.appendChild(el("small", null, "الإنجليزي (اختياري — لو سايبه فاضي بيستخدم الترجمة التلقائية)"));
+        var enIn = document.createElement(f.type === "short" ? "input" : "textarea");
+        enIn.className = "adm-search";
+        if (f.type !== "short") enIn.rows = f.type === "title" ? 2 : 3;
+        enIn.dir = "ltr";
+        enIn.style.marginTop = "4px";
+        enIn.placeholder = "English text (optional)";
+        enIn.value = saved["en." + f.k] != null ? saved["en." + f.k] : "";
+        enWrap.appendChild(enIn);
+        var enPrev = el("p", null, enIn.value);
+        enPrev.className = "adm-preview";
+        enPrev.dir = "ltr";
+        enPrev.style.margin = "6px 0 0";
+        enWrap.appendChild(enPrev);
+        box.appendChild(enWrap);
 
         var acts = el("div", "adm-actions");
         acts.appendChild(U.button("رجّع الأصلي", "ghost", function () {
@@ -521,22 +541,46 @@
           ptxt.textContent = ta.value;
           draft[f.k] = ta.value;
         });
+        enIn.addEventListener("input", function () {
+          enPrev.textContent = enIn.value;
+          draftEn[f.k] = enIn.value;
+        });
         body.appendChild(box);
       });
 
       var bar = el("div", "adm-bar");
       bar.appendChild(U.button("احفظ التعديلات", "", function () {
         var keys = Object.keys(draft);
-        if (!keys.length) { toast("مفيش تعديل لتحفظه"); return; }
+        var enKeys = Object.keys(draftEn);
+        if (!keys.length && !enKeys.length) { toast("مفيش تعديل لتحفظه"); return; }
         var rows = keys.map(function (k) {
           return { key: PREFIX + k, url: String(draft[k]).trim(), updated_at: new Date().toISOString() };
         });
-        client().from("site_images").upsert(rows, { onConflict: "key" }).then(function (r) {
-          if (r.error) { toast("مش قادر أحفظ: " + r.error.message, 1); return; }
+        var clears = [];
+        enKeys.forEach(function (k) {
+          var v = String(draftEn[k] == null ? "" : draftEn[k]).trim();
+          if (!v) { clears.push(PREFIX + "en." + k); return; }
+          rows.push({ key: PREFIX + "en." + k, url: v, updated_at: new Date().toISOString() });
+        });
+        var done = function () {
           rows.forEach(function (x) { saved[x.key.slice(PREFIX.length)] = x.url; });
+          clears.forEach(function (full) { delete saved[full.slice(PREFIX.length)]; });
           toast("اتحفظ — التعديل ظاهر على الموقع دلوقتي");
           paintBody();
-        });
+        };
+        var chain = Promise.resolve();
+        if (clears.length) {
+          chain = client().from("site_images").delete().in("key", clears).then(function (r) {
+            if (r.error) { toast("مش قادر أمسح الإنجليزي: " + r.error.message, 1); throw r.error; }
+          });
+        }
+        chain.then(function () {
+          if (!rows.length) { done(); return; }
+          return client().from("site_images").upsert(rows, { onConflict: "key" }).then(function (r) {
+            if (r.error) { toast("مش قادر أحفظ: " + r.error.message, 1); throw r.error; }
+            done();
+          });
+        }).catch(function () {});
       }));
       body.appendChild(bar);
     }

@@ -854,6 +854,8 @@ var CONFIG = {
     var menu = document.getElementById("menu");
     if (menu) menu.setAttribute("aria-label", toEnglish ? "Main menu" : "القائمة");
     try { localStorage.setItem("site-language", lang); } catch (e) {}
+    /* نصوص الموقع اللي ليها ترجمة محفوظة من اللوحة بتتكتب بعد الترجمة. */
+    try { if (window.engApplyText) window.engApplyText(); } catch (e) {}
   }
   /* بعض الأجزاء بتترسم بعد تحميل الصفحة (زرار التثبيت مثلًا)، فبنعيد الترجمة بعد ما تظهر. */
   window.translatePage = translatePage;
