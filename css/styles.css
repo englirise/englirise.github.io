@@ -2110,3 +2110,16 @@ html[data-lockup="a"] .brand-lockup .bl-word{font-size:.92rem; letter-spacing:.5
   a.btn,button.btn,.btn.go-grade,.btn.explore-grade{min-height:44px!important;display:inline-flex;align-items:center;justify-content:center}
   .hero-note a,.sub a{display:inline-block;padding-block:10px}
 }
+
+/* ---------- الوضع الفاتح: تباين أوضح ----------
+   التيل الفاتح (#12C8DC) على الخلفية البيضاء كان 1.9:1 (وردمارك «Englirise»)،
+   و#0A93A6 كان 3.4:1 للّينكات والزراير — تحت الحد المقروء. بنغمّق التيل في
+   الفاتح بس؛ الوضع الغامق زي ما هو. */
+:root[data-theme="light"]{--cyan:#0B7285}
+html[data-theme="light"] .bl-word{color:#0B7285}
+html[data-theme="light"] .hero-photo{outline-color:#0B7285}
+html[data-theme="light"] .btn:not(.ghost){box-shadow:0 8px 22px rgba(11,114,133,.18)}
+html[data-theme="light"] .lead,
+html[data-theme="light"] .hero-note,
+html[data-theme="light"] .sub,
+html[data-theme="light"] footer{color:#3C5165}

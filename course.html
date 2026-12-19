@@ -5038,6 +5038,11 @@ async function showLessons(courseId, routeToken){
           nums.push([b.textContent, LABELS[i] || '']);
         });
       }
+      /* الأرقام بتتحدّث بعد ما الملفات والامتحانات توصل، فبنعيد رسم الشريط
+         كل مرة تتغير — وإلا الهيرو بيفضل على الأرقام القديمة وتاب الوحدات بيختلف. */
+      var sig = nums.map(function (n) { return n[0] + n[1]; }).join('|');
+      if (sig && window.__statStripSig === sig) return;
+      window.__statStripSig = sig;
       var stripEl = hero.querySelector('.stat-strip');
       if (!nums.length) { if (stripEl) stripEl.hidden = true; }
       if (nums.length) {
@@ -5064,9 +5069,10 @@ async function showLessons(courseId, routeToken){
   try { tidyFirstScreen(); } catch (e) {}
   try {
     var mo = new MutationObserver(function () { try { tidyFirstScreen(); } catch (e) {} });
-    mo.observe(document.getElementById('app') || document.body, { childList: true, subtree: false });
-    /* الأرقام بتوصل بعد قراءات الداتابيز، فبنفضل نحدّث الشريط 30 ثانية */
-    setTimeout(function () { mo.disconnect(); }, 30000);
+    /* subtree عشان الشريط يلحق الأرقام لما تتغير جوه cu-sum-nums نفسها */
+    mo.observe(document.getElementById('app') || document.body, { childList: true, subtree: true, characterData: true });
+    /* الأرقام بتوصل بعد قراءات الداتابيز، فبنفضل نحدّث الشريط دقيقة */
+    setTimeout(function () { mo.disconnect(); }, 60000);
   } catch (e) {}
   let k = 'lessons';
   if (window.EngCourseUnits && window.EngCourseUnits.enabled()) {
