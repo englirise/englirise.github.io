@@ -1872,22 +1872,26 @@ let lsDataReq = null;
 /* عناوين المقاطع ومستوياتها بقت في جدول listening_clips ويتعدّلوا من اللوحة.
    الملف المتولّد فضل مصدر الأسئلة والإجابات، ولو الجدول فاضي بنرجع للملف زي الأول. */
 let lsDbReq = null;
+/* بترجّع {ok:true, rows:[...]} لو الطلب نجح — حتى لو مفيش صفوف ظاهرة —
+   و{ok:false} لو الطلب فشل أو مفيش اتصال. الفرْق مهم: «الأدمن خفى كل المقاطع»
+   مش زي «البيانات مش متاحة»، والتانية بس هي اللي بترجع للملف القديم. */
 function lsLoadDbRows(){
   if (lsDbReq) return lsDbReq;
   const sb = window.__sb;
-  if (!sb) return Promise.resolve([]);
+  if (!sb) return Promise.resolve({ ok: false, rows: [] });
   lsDbReq = sb.from('listening_clips').select('ext_id,title,level,position,published').eq('published', true).order('position')
     .then(function (r) {
-      if (r.error || !r.data || !r.data.length) return [];
-      return r.data.map(function (x) { return [x.ext_id, x.title, x.level]; });
+      if (r.error) return { ok: false, rows: [] };
+      return { ok: true, rows: (r.data || []).map(function (x) { return [x.ext_id, x.title, x.level]; }) };
     })
-    .catch(function () { return []; });
+    .catch(function () { return { ok: false, rows: [] }; });
   return lsDbReq;
 }
 function lsUseData(){
   const d = window.LS_DATA;
   if (!d || !d.listen) return false;
-  LISTEN = (window.__LS_DB && window.__LS_DB.length) ? window.__LS_DB : d.listen;
+  const db = window.__LS_DB;
+  LISTEN = (db && db.ok) ? db.rows : d.listen;
   LSF = d.lsf || {}; LSLESS = d.lsless || {};
   return true;
 }
@@ -1909,8 +1913,8 @@ function lsLoadData(){
   }
   /* نت الموبايل بيقطع الطلب مرة واحدة ويرجع: بنجرّب تاني مرة واحدة بعد لحظة،
      وبعد كده بس بنسيب للطالب زرار «جرّب تاني». */
-  lsDataReq = Promise.all([lsLoadDbRows()]).then(function (rows) {
-    window.__LS_DB = rows[0] || [];
+  lsDataReq = lsLoadDbRows().then(function (res) {
+    window.__LS_DB = res || { ok: false, rows: [] };
     return attempt(1);
   })
     .catch(function () { return new Promise(function (res) { setTimeout(res, 700); }).then(function () { return attempt(2); }); })
@@ -3372,6 +3376,17 @@ function listeningCards(levelFilter){
   }).sort(function (a, b) { return a.first - b.first; });
 
   const wrap = document.createElement('div'); wrap.className = 'ls-wrap';
+
+  /* كل المقاطع مخفية من اللوحة: حالة فاضية حقيقية، مش رجوع للستين القديمة. */
+  if (!series.size) {
+    const emptyLead = document.createElement('p');
+    emptyLead.className = 'ls-lead';
+    emptyLead.textContent = (window.__LS_DB && window.__LS_DB.ok)
+      ? 'مفيش مقاطع استماع ظاهرة دلوقتي — كلّم مستر كريم لو محتاجها.'
+      : 'مش قادرين نجيب مقاطع الاستماع دلوقتي. جرّب تحديث الصفحة بعد شوية.';
+    wrap.appendChild(emptyLead);
+    return wrap;
+  }
   const lead = document.createElement('p'); lead.className = 'ls-lead';
   lead.textContent = 'دوس تشغيل واسمع المقطع. الدروس المطوّرة بتبدأ بمطابقة كلمات وجمل قبل ما تسمع، وبعدها المقطع، وأربع أسئلة فهم، والسكريبت بيفتح بعد ما تحل، وكلمات المقطع، ومهمة صغيرة تكتبها أو تقولها. والباقي لسه بنطوّره.';
   wrap.appendChild(lead);
@@ -4165,7 +4180,7 @@ function refreshWhenReady(hash, paint){
     if (location.hash !== hash) { clearInterval(t); return; }
     if (window.LS_DATA) {
       try { lsUseData(); } catch (e) {}
-      if (LISTEN.length) { clearInterval(t); paint(); return; }
+      if (LISTEN.length || (window.__LS_DB && window.__LS_DB.ok)) { clearInterval(t); paint(); return; }
     }
     if (n > 60) clearInterval(t);
   }, 1000);
