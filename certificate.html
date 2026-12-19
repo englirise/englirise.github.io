@@ -165,6 +165,12 @@
   }
 
   if (previewMode) {
+    /* جوّه إطار المعاينة في اللوحة: من غير شريط الأزرار ولا الشريط السفلي. */
+    try {
+      var st = document.createElement("style");
+      st.textContent = ".cer-bar,.no-print{display:none!important}body{padding-top:8px}";
+      document.head.appendChild(st);
+    } catch (e) {}
     var demo = {
       found: true, valid: true,
       student_name: "اسم الطالب",
