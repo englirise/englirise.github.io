@@ -38,11 +38,12 @@
   .cer-empty{background:#fff;border:1px solid var(--cer-line);border-radius:18px;padding:26px;text-align:center}
   @media(max-width:640px){.cer{padding:24px 18px}.cer h1{font-size:1.4rem}.cer-name{font-size:1.5rem}.cer-meta{grid-template-columns:1fr;gap:10px}}
   @media print{
-    body{background:#fff}
+    html,body{background:#fff!important;margin:0;padding:0}
     .cer-bar,.ek-tabs,.skip,.no-print{display:none!important}
     .cer-wrap{margin:0;max-width:none;padding:0}
-    .cer{box-shadow:none;border-radius:0;border:0;padding:26mm 18mm;
-         min-height:100vh;display:flex;flex-direction:column;justify-content:center;box-sizing:border-box}
+    .cer{box-shadow:none;border-radius:0;border:0;padding:24mm 18mm;background:#fff;
+         min-height:297mm;display:flex;flex-direction:column;justify-content:center;box-sizing:border-box}
+    .cer:before{display:none}
     @page{size:A4;margin:0}
   }
 </style>
