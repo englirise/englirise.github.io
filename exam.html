@@ -56,6 +56,7 @@
   var KEY = "sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp";
   var GRADES = { grade10: "أولى ثانوي", grade11: "تانية ثانوي", grade12: "تالتة ثانوي" };
   var id = new URLSearchParams(location.search).get("id") || "";
+  var loadedGrade = "";
   function rpc(name, body) {
     return fetch(API + "/rest/v1/rpc/" + name, {
       method: "POST",
@@ -89,6 +90,7 @@
     var meta = document.getElementById("pl-meta");
     if (!l || !l.title) { title.textContent = "الامتحان مش موجود"; sum.textContent = "الامتحان ده مش منشور أو اتحذف."; return; }
     title.textContent = l.title;
+    loadedGrade = l.grade || "";
     document.title = l.title + " — " + (GRADES[l.grade] || "") + " | Englirise";
     var desc = "امتحان «" + l.title + "» — " + (GRADES[l.grade] || "") + " على منصة Englirise. عدد الأسئلة: " + (l.questions || 0) + ".";
     setMeta(desc);
@@ -112,7 +114,7 @@
   rpc("public_content_ids", {}).then(function (d) {
     var more = document.getElementById("pl-more");
     if (!more) return;
-    var ids = ((d && d.exams) || []).filter(function (x) { return x.id !== id; }).slice(0, 8);
+    var ids = ((d && d.exams) || []).filter(function (x) { return x.id !== id && (!loadedGrade || x.grade === loadedGrade); }).slice(0, 8);
     if (!ids.length) { more.textContent = "مفيش امتحانات تانية منشورة."; return; }
     more.textContent = "";
     ids.forEach(function (x) {
