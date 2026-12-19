@@ -1296,6 +1296,26 @@ function wrapCourseHero(){
     "6-1": "g12-u6-w1.mp4"
   };
 
+  /* فيديو كل أسبوع بيتغيّر من لوحة التحكم (تاب «فيديوهات خطة الأسبوع»)، وبيتخزن في
+     site_images بمفاتيح weekplan.<اسم الملف>. لو مفيش تغيير، بنستخدم الاسم الأصلي.
+     الرابط بيتوقّع وقت التشغيل، فالقفل على المشتركين زي ما هو. */
+  var WP_FILES = {};
+  function wpPath(vfile) {
+    var key = "weekplan." + String(vfile || "").replace(/\.mp4$/, "");
+    return WP_FILES[key] || ("week-plan/" + vfile);
+  }
+  window.wpPath = wpPath;
+  (function loadWeekFiles() {
+    try {
+      var sb = window.__sb;
+      if (!sb) return;
+      sb.from("site_images").select("key,url").like("key", "weekplan.%").then(function (r) {
+        if (!r || r.error) return;
+        (r.data || []).forEach(function (x) { if (x.url) WP_FILES[x.key] = x.url; });
+      }).catch(function () {});
+    } catch (e) {}
+  })();
+
   /* بلوك فيديو خطة الأسبوع: بيجيب رابط موقّع من مخزن الدروس. لو الرابط فشل بيعيد
      المحاولة 3 مرات، وبعدها بيشيل المشغل ويسيب رسالة — مفيش مشغل فاضي أو مكسور. */
   function weekPlanBlock(vfile) {
@@ -1325,8 +1345,8 @@ function wrapCourseHero(){
       if (!c) { unavailable(); return; }
       note.textContent = "بنجهّز الفيديو…";
       var ask = window.engSignedUrl
-        ? window.engSignedUrl(c, "lesson-files", "week-plan/" + vfile, 604800)
-        : c.storage.from("lesson-files").createSignedUrl("week-plan/" + vfile, 604800).then(function (r) { return r && r.data ? r.data.signedUrl : null; }, function () { return null; });
+        ? window.engSignedUrl(c, "lesson-files", wpPath(vfile), 604800)
+        : c.storage.from("lesson-files").createSignedUrl(wpPath(vfile), 604800).then(function (r) { return r && r.data ? r.data.signedUrl : null; }, function () { return null; });
       ask.then(function (url) {
         if (!url) { unavailable(); return; }
         vid.src = url;
