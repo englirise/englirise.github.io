@@ -1856,7 +1856,7 @@ const HUB = {};
 const TABS = [['lessons','الوحدات','tab.lessons'],['plan','خطتي','tab.plan'],['exams','الامتحانات','tab.exams'],['grades','درجاتي','tab.grades'],['assign','واجبات ولايف','tab.assign'],['ach','إنجازاتي','tab.ach'],['tools','أدواتي','tab.tools'],['words','الكلمات والنصوص','tab.words'],['rank','الترتيب','tab.rank'],['groups','مجموعاتي','tab.groups'],['extra','تدريب وإضافات','tab.extra'],['more','المزيد','tab.more']];
 const PANES = {};
 TABS.forEach(t => {
-  const note = document.createElement('p'); note.className = 'pane-empty'; note.hidden = true; note.textContent = 'مفيش حاجة هنا لسه.';
+  const note = document.createElement('p'); note.className = 'pane-empty'; note.hidden = true; note.textContent = 'مفيش حاجة هنا لسه.'; note.setAttribute('data-txt', 'empty.pane');
   const dyn = document.createElement('div'); dyn.className = 'pane-dyn';
   const sec = document.createElement('section'); sec.className = 'cpane'; sec.id = 'pane-' + t[0]; sec.setAttribute('role','tabpanel'); sec.setAttribute('aria-labelledby','tab-' + t[0]); sec.tabIndex = -1; sec.hidden = true;
   sec.append(dyn, note); PANES[t[0]] = { sec, dyn, note };
@@ -3381,9 +3381,10 @@ function listeningCards(levelFilter){
   if (!series.size) {
     const emptyLead = document.createElement('p');
     emptyLead.className = 'ls-lead';
+    const lsEmpty = function (k, fb) { try { const v = window.engText && window.engText(k); return v || fb; } catch (e) { return fb; } };
     emptyLead.textContent = (window.__LS_DB && window.__LS_DB.ok)
-      ? 'مفيش مقاطع استماع ظاهرة دلوقتي — كلّم مستر كريم لو محتاجها.'
-      : 'مش قادرين نجيب مقاطع الاستماع دلوقتي. جرّب تحديث الصفحة بعد شوية.';
+      ? lsEmpty('empty.listening.on', 'مفيش مقاطع استماع ظاهرة دلوقتي — كلّم مستر كريم لو محتاجها.')
+      : lsEmpty('empty.listening.fail', 'مش قادرين نجيب مقاطع الاستماع دلوقتي. جرّب تحديث الصفحة بعد شوية.');
     wrap.appendChild(emptyLead);
     return wrap;
   }

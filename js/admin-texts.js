@@ -35,6 +35,13 @@
       { k: "course.price.free.b", label: "سعر التجربة — الكلمة", type: "short" },
       { k: "course.price.free.s", label: "سعر التجربة — الشرح", type: "lead" }
     ]},
+    { id: "empty", label: "رسائل الحالات الفاضية", fields: [
+      { k: "empty.pane", label: "رسالة التاب الفاضي", type: "short" },
+      { k: "empty.mistakes", label: "مفيش غلطات متسجلة", type: "short" },
+      { k: "empty.vocab", label: "مفيش بطاقات مفردات بصور", type: "short" },
+      { k: "empty.listening.on", label: "مفيش مقاطع استماع ظاهرة", type: "short" },
+      { k: "empty.listening.fail", label: "تعذّر تحميل مقاطع الاستماع", type: "short" }
+    ]},
     { id: "tabs", label: "أسماء تابات صفحة الكورس", fields: [
       { k: "tab.lessons", label: "تاب «الوحدات»", type: "short" },
       { k: "tab.plan", label: "تاب «خطتي»", type: "short" },
