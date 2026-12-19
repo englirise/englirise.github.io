@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>شهادة إتمام | Englirise</title>
+<meta name="description" content="شهادة إتمام كورس من منصة Englirise — اطبعها أو نزّلها PDF.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="stylesheet" href="css/styles.css">
+<style>
+  :root{--cer-ink:#12212e;--cer-line:#d7e6ef;--cer-brand:#0f8a99}
+  html,body{background:#eef4f8!important;min-height:100%}
+  body{background:#eef4f8;margin:0;font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--cer-ink)}
+  .cer-wrap{max-width:960px;margin:24px auto;padding:0 14px}
+  .cer-bar{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-bottom:14px}
+  .cer-btn{font:700 15px/1 inherit;border:1px solid var(--cer-brand);color:#fff;background:var(--cer-brand);border-radius:12px;padding:12px 20px;cursor:pointer;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+  .cer-btn.ghost{background:#fff;color:var(--cer-brand)}
+  .cer{background:#fff;border:1px solid var(--cer-line);border-radius:20px;padding:38px 34px;box-shadow:0 18px 50px rgba(18,33,46,.08);position:relative;overflow:hidden}
+  .cer:before{content:"";position:absolute;inset:0 0 auto 0;height:8px;background:linear-gradient(90deg,#0f8a99,#22b8cf)}
+  .cer-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .cer-brand{font-weight:800;font-size:1.35rem;letter-spacing:.5px}
+  .cer-brand span{color:var(--cer-brand)}
+  .cer-kind{font-size:.85rem;color:#5b7183;border:1px dashed var(--cer-line);border-radius:999px;padding:4px 12px}
+  .cer h1{font-size:1.9rem;margin:26px 0 4px;text-align:center}
+  .cer .lead{text-align:center;color:#5b7183;margin:0 0 26px}
+  .cer-name{font-size:2.1rem;font-weight:800;text-align:center;margin:0 0 6px;color:var(--cer-brand)}
+  .cer-course{text-align:center;font-size:1.15rem;margin:0 0 28px;color:var(--cer-ink)}
+  .cer-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;border-top:1px solid var(--cer-line);padding-top:18px;margin-top:8px}
+  .cer-meta div{text-align:center}
+  .cer-meta b{display:block;font-size:.78rem;color:#5b7183;font-weight:600;margin-bottom:4px}
+  .cer-meta span{font-size:.95rem;font-weight:700}
+  .cer-foot{margin-top:26px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;font-size:.85rem;color:#5b7183}
+  .cer-note{max-width:420px;line-height:1.7}
+  .cer-sig{text-align:center}
+  .cer-sig b{display:block;font-size:1rem;color:var(--cer-ink)}
+  .cer-sig i{display:block;border-top:1px solid var(--cer-line);margin-top:6px;padding-top:6px;font-style:normal;font-size:.78rem}
+  .cer-empty{background:#fff;border:1px solid var(--cer-line);border-radius:18px;padding:26px;text-align:center}
+  @media(max-width:640px){.cer{padding:24px 18px}.cer h1{font-size:1.4rem}.cer-name{font-size:1.5rem}.cer-meta{grid-template-columns:1fr;gap:10px}}
+  @media print{
+    body{background:#fff}
+    .cer-bar,.ek-tabs,.skip,.no-print{display:none!important}
+    .cer-wrap{margin:0;max-width:none;padding:0}
+    .cer{box-shadow:none;border-radius:0;border:0;padding:26mm 18mm}
+  }
+</style>
+</head>
+<body>
+<div class="cer-wrap">
+  <div class="cer-bar no-print">
+    <a class="cer-btn ghost" href="course.html">رجوع للكورسات</a>
+    <button class="cer-btn" type="button" id="print-btn">تنزيل PDF / طباعة</button>
+  </div>
+  <div id="cer-body"><div class="cer-empty">بنجيب الشهادة…</div></div>
+</div>
+<script>
+(function () {
+  "use strict";
+  var API = "https://muylazfwejossqxfxgis.supabase.co/rest/v1/rpc/verify_certificate";
+  var KEY = "sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp";
+  var body = document.getElementById("cer-body");
+  var serial = (new URLSearchParams(location.search).get("c") || "").trim();
+
+  document.getElementById("print-btn").addEventListener("click", function () { window.print(); });
+
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]; }); }
+  function arDate(d) {
+    try { return new Date(d).toLocaleDateString("ar-EG", { year: "numeric", month: "long", day: "numeric" }); }
+    catch (e) { return String(d || "").slice(0, 10); }
+  }
+
+  function empty(msg) {
+    body.innerHTML = '<div class="cer-empty"><p>' + esc(msg) + '</p><p style="margin-top:14px"><a class="cer-btn ghost" href="course.html">رجوع للكورسات</a></p></div>';
+  }
+
+  if (serial.length < 4) { empty("مفيش رقم شهادة في اللينك."); return; }
+
+  fetch(API, {
+    method: "POST",
+    headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" },
+    body: JSON.stringify({ p_serial: serial })
+  }).then(function (r) { return r.json(); }).then(function (d) {
+    if (!d || d.found !== true) { empty("مفيش شهادة بالرقم ده."); return; }
+    if (d.valid === false) { empty("الشهادة دي ملغية. كلّم الأكاديمية لو محتاج توضيح."); return; }
+    body.innerHTML =
+      '<section class="cer">' +
+        '<div class="cer-top"><div class="cer-brand">Englirise <span>·</span> إنجليزي الثانوي</div>' +
+        '<div class="cer-kind">' + esc(d.kind_label || "إتمام كورس") + '</div></div>' +
+        '<h1>شهادة إتمام</h1>' +
+        '<p class="lead">تشهد منصة Englirise بأن الطالب</p>' +
+        '<p class="cer-name">' + esc(d.student_name) + '</p>' +
+        '<p class="cer-course">أتمّ كورس: ' + esc(d.course_title) + '</p>' +
+        '<div class="cer-meta">' +
+          '<div><b>رقم الشهادة</b><span>' + esc(d.serial) + '</span></div>' +
+          '<div><b>تاريخ الإتمام</b><span>' + esc(arDate(d.issued_at)) + '</span></div>' +
+          '<div><b>المدرّس</b><span>أ/ كريم فراج</span></div>' +
+        '</div>' +
+        '<div class="cer-foot">' +
+          '<p class="cer-note">الشهادة صادرة من منصة Englirise. تقدر تتأكد من صحتها في أي وقت من صفحة التحقق على الموقع برقم الشهادة.</p>' +
+          '<div class="cer-sig"><b>كريم فراج</b><i>مدرّس اللغة الإنجليزية</i></div>' +
+        '</div>' +
+      '</section>';
+  }).catch(function () { empty("مش قادر أجيب الشهادة دلوقتي. جرّب تحديث الصفحة."); });
+})();
+</script>
+<script src="js/bottom-nav.js" defer></script>
+</body>
+</html>
