@@ -131,12 +131,26 @@
     if (!s) { hideBlock(); lastUid = null; return; }
     if (lastUid === s.uid && document.getElementById(BLOCK_ID)) return;
     lastUid = s.uid;
-    rpc("bind_device", { p_device_id: deviceId(), p_label: deviceLabel() }).then(function (r) {
+    /* المدرس والمساعدين بيديروا المنصة من أكتر من جهاز، فقفل الجهاز للطلبة بس. */
+    exempt(s.uid).then(function (skip) {
+      if (skip) { hideBlock(); return; }
+      rpc("bind_device", { p_device_id: deviceId(), p_label: deviceLabel() }).then(function (r) {
       if (r.error) return; // مشكلة شبكة: منقفلش الطالب برّا
       var d = r.data || {};
-      if (d.ok) { hideBlock(); return; }
-      if (d.reason === "other_device") showBlock(d);
+        if (d.ok) { hideBlock(); return; }
+        if (d.reason === "other_device") showBlock(d);
+      });
     });
+  }
+
+  var exemptCache = {};
+  function exempt(uid) {
+    if (Object.prototype.hasOwnProperty.call(exemptCache, uid)) return Promise.resolve(exemptCache[uid]);
+    return Promise.all([rpc("am_i_admin", {}), rpc("am_assistant", {})]).then(function (rs) {
+      var ex = rs.some(function (r) { return r && !r.error && r.data === true; });
+      exemptCache[uid] = ex;
+      return ex;
+    }, function () { return false; });
   }
 
   var booted = false;
