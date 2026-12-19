@@ -45,6 +45,15 @@
     var en = document.documentElement.lang === "en";
     return tKey("pwa.install.btn", en ? "Install" : "تثبيت");
   }
+  /* نصوص الموقع بتوصل بعد تحميل الصفحة، فبنحدّث نص الشريط لو كان ظاهر. */
+  document.addEventListener("eng-text-ready", function () {
+    try {
+      if (!tip.classList.contains("show")) return;
+      msg.textContent = installMsg();
+      btn.textContent = installBtn();
+    } catch (e) {}
+  });
+
   if (!msg || !btn || !closeBtn) return;
   /* القفل بيخلص بعد يومين — عشان لو الطالب قفل الشريط ثم شال التطبيق ونسي،
      يرجع يشوفه تاني بسرعة بدل ما يختفي أسبوعين. */
