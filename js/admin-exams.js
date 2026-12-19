@@ -7,6 +7,14 @@
   window.ADM_SCREENS = window.ADM_SCREENS || {};
 
   var GRADES = [["grade10", "أولى ثانوي"], ["grade11", "تانية ثانوي"], ["grade12", "تالتة ثانوي"]];
+  /* المساعد بيشوف صفوفه المفعّلة بس — الأدمن بيشوف الكل. */
+  function shownGrades() {
+    var A = window.ADM_ACCESS;
+    if (!A || A.role() !== "assistant") return GRADES;
+    var mine = A.grades() || [];
+    var list = GRADES.filter(function (g) { return mine.indexOf(g[0]) >= 0; });
+    return list.length ? list : GRADES;
+  }
   function client() { return window.__sb; }
   function short(ts) {
     if (!ts) return "";
@@ -18,7 +26,7 @@
     var el = U.el;
     host.innerHTML = "";
 
-    var state = { grade: "grade12", exams: [], counts: {} };
+    var state = { grade: (shownGrades()[0] || ["grade12"])[0], exams: [], counts: {} };
     var toast = U.toastHost(host);
     var tabs = el("div", "adm-tabs");
     var bar = el("div", "adm-bar");
@@ -30,7 +38,7 @@
     host.appendChild(bar);
     host.appendChild(list);
 
-    GRADES.forEach(function (g) {
+    shownGrades().forEach(function (g) {
       var b = el("button", "adm-tab", g[1]);
       b.type = "button";
       b.dataset.grade = g[0];

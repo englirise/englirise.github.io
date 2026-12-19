@@ -32,6 +32,14 @@ window.engDeleteLessonFiles = function (c, lessonId) {
     grade12: ["Inside the World of Care", "The Power of Machines", "Protect Nature, Protect Future", "Marine Life", "From Muscles to Mindset", "Let's Hang Out"]
   };
   var GRADES = [["grade10", "أولى ثانوي"], ["grade11", "تانية ثانوي"], ["grade12", "تالتة ثانوي"]];
+  /* المساعد بيشوف صفوفه المفعّلة بس (assistant_grades) — الأدمن بيشوف الكل. */
+  function shownGrades() {
+    var A = window.ADM_ACCESS;
+    if (!A || A.role() !== "assistant") return GRADES;
+    var mine = A.grades() || [];
+    var list = GRADES.filter(function (g) { return mine.indexOf(g[0]) >= 0; });
+    return list.length ? list : GRADES;
+  }
   var STORE = "lesson-files";
   var MAX_FILE = 20 * 1024 * 1024;
 
@@ -49,7 +57,7 @@ window.engDeleteLessonFiles = function (c, lessonId) {
     var el = U.el;
     host.innerHTML = "";
 
-    var state = { grade: "grade12", course: null, courses: [], lessons: [], files: {} };
+    var state = { grade: (shownGrades()[0] || ["grade12"])[0], course: null, courses: [], lessons: [], files: {} };
     var toast = U.toastHost(host);
     var tabs = el("div", "adm-tabs");
     var bar = el("div", "adm-bar");
@@ -62,7 +70,7 @@ window.engDeleteLessonFiles = function (c, lessonId) {
     host.appendChild(bar);
     host.appendChild(listHost);
 
-    GRADES.forEach(function (g) {
+    shownGrades().forEach(function (g) {
       var b = el("button", "adm-tab", g[1]);
       b.type = "button";
       b.dataset.grade = g[0];

@@ -30,8 +30,29 @@
     });
   }
 
+  function denied(host, screen) {
+    if (!host) return;
+    var c = inner();
+    if (c) c.style.display = "none";
+    panel.hidden = true;
+    host.hidden = false;
+    host.setAttribute("data-screen", screen);
+    host.innerHTML = "";
+    var box = document.createElement("section");
+    box.className = "adm-card";
+    var h = document.createElement("strong");
+    h.textContent = "القسم ده مش من صلاحياتك";
+    var p2 = document.createElement("p");
+    p2.className = "adm-hint";
+    p2.textContent = "لو محتاج تشتغل عليه، كلّم مستر كريم يفعّله لك من شاشة المساعدين والصلاحيات.";
+    box.appendChild(h);
+    box.appendChild(p2);
+    host.appendChild(box);
+  }
+
   function show(screen) {
     var host = document.getElementById("adm-screen");
+    if (window.ADM_ACCESS && !window.ADM_ACCESS.can(screen)) { denied(host, screen); markNav(screen); return; }
     var standalone = window.ADM_SCREENS && window.ADM_SCREENS[screen];
     if (standalone && host) {
       var c = inner();
@@ -78,11 +99,19 @@
   }
 
   function ready() {
-    var c = inner();
-    if (!c) return false;
+    if (!window.ADM_ACCESS || !window.ADM_ACCESS.loaded()) return false;
+    if (!window.ADM_ACCESS.isStaff()) {
+      gate.style.display = "";
+      gateMsg.textContent = "الصفحة دي للمدرّس والمساعدين بس. سجّل دخولك بحساب ليه صلاحية على اللوحة.";
+      return true;
+    }
     gate.style.display = "none";
     panel.hidden = false;
-    if (!current) show("lessons");
+    window.ADM_ACCESS.applyNav();
+    if (!current) {
+      var s0 = window.ADM_ACCESS.first();
+      if (s0) show(s0); else denied(document.getElementById("adm-screen"), "none");
+    }
     return true;
   }
 
@@ -93,7 +122,7 @@
     if (ready() || tries > 40) {
       clearInterval(timer);
       if (tries > 40) {
-        gateMsg.textContent = "الصفحة دي للمدرّس بس. سجّل دخولك بحساب الأدمن.";
+        gateMsg.textContent = "الصفحة دي للمدرّس والمساعدين بس. سجّل دخولك بحساب ليه صلاحية على اللوحة.";
       }
     }
   }, 250);
