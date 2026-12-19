@@ -1,4 +1,16 @@
 User-agent: *
 Allow: /
+# صفحات المنصة اللي محتاجة تسجيل دخول مش للفهرسة
+Disallow: /admin.html
+Disallow: /course.html
+Disallow: /profile.html
+Disallow: /login.html
+Disallow: /certificate.html
+Disallow: /search.html
+Disallow: /revision.html
+Disallow: /month.html
+Disallow: /unit.html
+Disallow: /yt.html
+Disallow: /offline.html
 
 Sitemap: https://englirise.github.io/sitemap.xml
