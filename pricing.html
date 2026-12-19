@@ -352,8 +352,14 @@
   if (!window.supabase || !window.supabase.createClient) return;
   var sb = window.supabase.createClient(URL, KEY);
 
-  var probe = sb.rpc("admin_set_plan", { p_slug: "__probe" }).then(function (r) {
-    isAdmin = !!(r && r.data && r.data.ok === true);
+  /* نداء الإدارة بيتعمل بس لو فيه جلسة مسجّلة. الزائر كان النداء ده بيرجع له
+     401 في الكونسول من غير أي فايدة. */
+  var probe = sb.auth.getSession().then(function (s) {
+    var sess = s && s.data && s.data.session;
+    if (!sess) return;
+    return sb.rpc("admin_set_plan", { p_slug: "__probe" }).then(function (r) {
+      isAdmin = !!(r && r.data && r.data.ok === true);
+    });
   }).catch(function () {});
 
   probe.then(function () { return sb.rpc("public_pricing"); }).then(function (res) {
