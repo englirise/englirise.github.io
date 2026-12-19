@@ -55,8 +55,13 @@
     badge.hidden = !n;
   }
   function unread() {
-    var s = seenAt();
-    return items.filter(function (it) { return Date.parse(it.at) > s; }).length;
+    var s = seenAt(), now = Date.now();
+    /* بنعدّ الجديد بس: الأحدث من آخر زيارة، واللي وقته جه فعلًا —
+       امتحان لسه هيفتح بكرة مش تنبيه «جديد» النهاردة. */
+    return items.filter(function (it) {
+      var t = Date.parse(it.at);
+      return t > s && t <= now;
+    }).length;
   }
 
   function buildBell() {
