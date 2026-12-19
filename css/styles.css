@@ -2131,3 +2131,16 @@ html[data-theme="light"] footer{color:#3C5165}
 .assign-more{margin:2px 0 10px; padding:6px 12px; border-radius:10px; border:1px solid var(--edge);
   background:transparent; color:var(--cyan); font:inherit; font-size:.86rem; font-weight:700; cursor:pointer}
 .assign-more:hover{background:color-mix(in srgb,var(--cyan) 12%,transparent)}
+
+/* نماذج الإجابة في صفحة نتيجة الامتحان */
+.score-models{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+.score-model-panel{margin:10px 0 0;padding:12px 14px;border:1px solid var(--edge);border-radius:14px;background:var(--surface,#F6F9FB)}
+html[data-theme="dark"] .score-model-panel{background:rgba(255,255,255,.04)}
+.model-brief{display:flex;flex-wrap:wrap;gap:6px}
+.model-cell{display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:10px;
+  border:1px solid var(--edge);font-size:.85rem}
+.model-cell b{color:var(--muted);font-weight:700}
+.model-opt{margin:2px 0;font-size:.92rem;color:var(--muted)}
+.model-opt.right{color:var(--success,#17A273);font-weight:700}
+.model-opt.chosen{text-decoration:line-through;opacity:.75}
+.model-num{display:inline-block;min-width:1.6em;margin-inline-end:6px;color:var(--cyan);font-weight:800}
