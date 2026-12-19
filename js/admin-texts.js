@@ -18,6 +18,8 @@
       { k: "course.free.btn", label: "زرار «شاهد الدرس»", type: "short" },
       { k: "course.free.link", label: "لينك «جرّب دروس مجانية»", type: "short" },
       { k: "course.login.btn", label: "زرار «تسجيل الدخول / حساب جديد»", type: "short" },
+      { k: "course.month.what", label: "سطر «هتاخد إيه في الشهر ده» لغير المشترك — {n} عدد الدروس، {u1} و{u2} الوحدتين", type: "lead" },
+      { k: "course.month.preview", label: "لينك معاينة أول درس مجاني", type: "short" },
       { k: "course.mistakes.bar", label: "شريط «راجع غلطاتك» — {n} بيتحوّل للعدد بالصيغة الصح (3 غلطات / غلطة واحدة)", type: "lead" },
       { k: "course.mistakes.btn", label: "زرار «افتح غلطاتك كلها»", type: "short" },
       { k: "course.sub.gate", label: "رسالة قفل المحتوى للمشتركين (صوت الليسننج وفيديو خطة الأسبوع)", type: "lead" },

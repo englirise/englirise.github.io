@@ -59,12 +59,31 @@
     for (var i = 0; i < MONTHS.length; i++) if (MONTHS[i].no === Number(no)) return MONTHS[i];
     return null;
   }
+  /* صور أغلفة الشهور: بتترفع من تاب «الأسعار» وبتتحفظ في site_images بمفاتيح
+     month1.cover / month2.cover / month3.cover. لو مفيش صورة مرفوعة، بنستخدم
+     الصورة الأصلية اللي في الريبو. */
+  var COVERS = {};
+  function loadCovers() {
+    var sb = client();
+    if (!sb) return Promise.resolve();
+    return withTimeout(sb.from("site_images").select("key,url").in("key", ["month1.cover", "month2.cover", "month3.cover"]), 6000)
+      .then(function (r) {
+        if (!r || r.error) return;
+        var got = false;
+        (r.data || []).forEach(function (x) {
+          var mm = /^month([1-3])\.cover$/.exec(x.key || "");
+          if (mm && x.url) { COVERS["month" + mm[1]] = x.url; got = true; }
+        });
+        /* الكروت بتكون اترسمت قبل ما الصور توصل، فبنعيد الرسم بعد ما نستلمها. */
+        if (got) { try { scheduleDecorate(); } catch (e) {} }
+      }).catch(function () {});
+  }
   function cfgFor(m) {
     var c = CFG[m.slug] || {};
     return {
       title: c.title || m.title,
       subtitle: c.subtitle || "",
-      image: c.image || m.cover,
+      image: COVERS[m.slug] || c.image || m.cover,
       normal: c.normal || DEFAULTS.normal
     };
   }
@@ -95,6 +114,7 @@
       });
       return CFG;
     }).catch(function () { return {}; }).then(function (v) { cfgPromise = null; return v; });
+    loadCovers();
     return cfgPromise;
   }
   function loadCourse() {
@@ -251,6 +271,28 @@
     pick.appendChild(row);
     return pick;
   }
+  /* سطر «هتاخد إيه في الشهر ده» + معاينة أول درس مجاني، بيظهر لغير المشترك
+     عشان يعرف قيمة الشهر قبل ما يدفع. النص من «نصوص الموقع» (course.month.*). */
+  function t(key, fb) {
+    try { if (window.engText) { var v = window.engText(key); if (v) return v; } } catch (e) {}
+    return fb;
+  }
+  function monthLessons(m) {
+    return (lessons || []).filter(function (l) { return m.units.indexOf(Number(l.unit)) >= 0; });
+  }
+  function monthWhat(m) {
+    var n = monthLessons(m).length;
+    if (!n) return "";
+    return t("course.month.what", "هتاخد إيه في الشهر ده: {n} درس في الوحدتين {u1} و{u2} — شرح وملف لكل درس، تدريبات بتصحيح فوري، وامتحان على كل وحدة.")
+      .replace("{n}", n).replace("{u1}", m.units[0]).replace("{u2}", m.units[1]);
+  }
+  function monthPreview(host) {
+    var free = (lessons || []).filter(function (l) { return l.is_free; })[0];
+    if (!free) return;
+    var a = el("a", "eg-month-preview", t("course.month.preview", "👀 اتفرج على درس مجاني من الكورس الأول"));
+    a.href = "#l-" + free.id;
+    host.appendChild(a);
+  }
   function drawPlan(card, m) {
     var host = card.querySelector(".cu-mplan");
     if (!host) return;
@@ -262,6 +304,9 @@
       host.appendChild(el("p", "eg-month-note", "حساب المدير بيفتح كل الشهور من غير اشتراك."));
     } else if (st.kind === "guest") {
       host.appendChild(el("p", "eg-month-note", "سجّل دخولك أو اعمل حساب عشان تشترك وتتابع تقدمك في الشهر ده."));
+      var whatG = monthWhat(m);
+      if (whatG) host.appendChild(el("p", "eg-month-note eg-month-what", whatG));
+      monthPreview(host);
       host.appendChild(pricePick(cfg));
     } else if (st.kind === "pending") {
       host.appendChild(el("p", "eg-month-note", "بنتحقق من اشتراكك في الشهر ده…"));
@@ -270,6 +315,9 @@
       host.appendChild(el("p", "eg-month-note", "اشتراكك في " + cfg.title + " نشط لحد " + dateLabel(st.row.expires_at) + "."));
     } else {
       if (st.kind === "expired") host.appendChild(el("p", "eg-month-note", "اشتراكك في الشهر ده انتهى — تقدر تجدده."));
+      var what = monthWhat(m);
+      if (what) host.appendChild(el("p", "eg-month-note eg-month-what", what));
+      monthPreview(host);
       host.appendChild(pricePick(cfg));
     }
     var open = card.classList.contains("open");
