@@ -234,6 +234,10 @@
       { k: "courses.p3", label: "استكشف وحدات المنهج الستة لصفك الد", type: "lead" },
       { k: "courses.p4", label: "استكشف وحدات المنهج الستة لصفك الد", type: "lead" },
     ]},
+    { id: "pwa", label: "شريط التثبيت", fields: [
+      { k: "pwa.install.msg", label: "نص شريط «ثبّت Englirise»", type: "lead" },
+      { k: "pwa.install.btn", label: "زرار التثبيت", type: "short" }
+    ]},
     { id: "p404", label: "صفحة 404", fields: [
       { k: "p404.h11", label: "404", type: "lead" },
       { k: "p404.h21", label: "الصفحة غير موجودة", type: "title" },

@@ -27,10 +27,24 @@
     tip.setAttribute("aria-label", "تثبيت التطبيق");
     tip.setAttribute("aria-live", "polite");
     tip.setAttribute("dir", "rtl");
-    tip.innerHTML = '<span id="pwa-msg"></span><button type="button" id="pwa-install" hidden>تثبيت</button><button type="button" id="pwa-close" aria-label="إغلاق">\u2715</button>';
+    tip.innerHTML = '<span id="pwa-msg"></span><button type="button" id="pwa-install" hidden></button><button type="button" id="pwa-close" aria-label="إغلاق">\u2715</button>';
     document.body.appendChild(tip);
   }
   var msg = document.getElementById("pwa-msg"), btn = document.getElementById("pwa-install"), closeBtn = document.getElementById("pwa-close");
+
+  /* نص الشريط وزراره من «نصوص الموقع» (pwa.install.msg / pwa.install.btn) ولو فاضيين بنرجع للنص الأصلي. */
+  function tKey(k, fallback) {
+    try { var v = window.engText && window.engText(k); if (v && String(v).trim()) return v; } catch (e) {}
+    return fallback;
+  }
+  function installMsg() {
+    var en = document.documentElement.lang === "en";
+    return tKey("pwa.install.msg", en ? "Install Englirise on your phone and use it like an app" : "ثبّت Englirise على موبايلك كأنه تطبيق");
+  }
+  function installBtn() {
+    var en = document.documentElement.lang === "en";
+    return tKey("pwa.install.btn", en ? "Install" : "تثبيت");
+  }
   if (!msg || !btn || !closeBtn) return;
   /* القفل بيخلص بعد يومين — عشان لو الطالب قفل الشريط ثم شال التطبيق ونسي،
      يرجع يشوفه تاني بسرعة بدل ما يختفي أسبوعين. */
@@ -83,7 +97,8 @@
     e.preventDefault();
     deferred = e;
     if (closed()) return;
-    msg.textContent = document.documentElement.lang === "en" ? "Install Englirise on your phone and use it like an app" : "ثبّت Englirise على موبايلك كأنه تطبيق";
+    msg.textContent = installMsg();
+    btn.textContent = installBtn();
     btn.hidden = false;
     tip.classList.add("show");
     autoHide();
@@ -151,8 +166,9 @@
   }
   window.engShowInstallTip = function () {
     if (deferred) {
-      msg.textContent = document.documentElement.lang === "en" ? "Install Englirise on your phone and use it like an app" : "ثبّت Englirise على موبايلك كأنه تطبيق";
-      btn.hidden = false;
+      msg.textContent = installMsg();
+      btn.textContent = installBtn();
+    btn.hidden = false;
     } else {
       var standaloneNow = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
       msg.textContent = standaloneNow
