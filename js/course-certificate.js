@@ -50,6 +50,9 @@
     });
     window.__certObs.observe(app, { childList: true });
 
+    /* إصدار تلقائي: أول ما شرط الإتمام يتحقق الشهادة بتتسجل من غير ما الطالب يدوس حاجة. */
+    autoIssue(cid);
+
     var btn = box.querySelector("#cert-claim");
     var msg = box.querySelector("#cert-msg");
     btn.addEventListener("click", function () {
@@ -80,6 +83,26 @@
           if (row && row.id) card(row.id);
         });
       });
+    }).catch(function () {});
+  }
+
+  function ready(serial, issued) {
+    var box = document.getElementById("cert-card");
+    if (!box) return;
+    box.innerHTML =
+      '<div class="ls-step-h"><h2>شهادتك جاهزة</h2></div>' +
+      '<p style="margin:0 0 12px;color:var(--muted,#5b7183)">' +
+        (issued ? "مبروك! خلّصت الكورس وعدّيت امتحانات صفك، والشهادة اتصدرت لوحدها." : "شهادة إتمام الكورس بتاعتك جاهزة.") +
+      '</p>' +
+      '<a class="btn" style="min-height:44px;display:inline-flex;align-items:center" href="certificate.html?c=' + encodeURIComponent(serial) + '">شوف شهادتك ونزّلها PDF</a>';
+  }
+
+  function autoIssue(cid) {
+    var c = client();
+    if (!c || !cid) return;
+    c.rpc("maybe_issue_course_certificate", { p_course: cid }).then(function (r) {
+      var d = r && r.data;
+      if (d && d.ok && d.serial) ready(d.serial, !!d.issued);
     }).catch(function () {});
   }
 
