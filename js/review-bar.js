@@ -9,6 +9,13 @@
     return fb;
   }
   function el(t, x) { var e = document.createElement(t); if (x !== undefined) e.textContent = x; return e; }
+  /* العدد بالعربي الصح: غلطة واحدة، غلطتين، 3 غلطات، 11 غلطة. */
+  function counted(n) {
+    if (n === 1) return "غلطة واحدة";
+    if (n === 2) return "غلطتين";
+    if (n >= 3 && n <= 10) return n + " غلطات";
+    return n + " غلطة";
+  }
   function paint(bar) {
     bar.style.cssText = "margin:0 0 16px;padding:12px 14px;border-radius:14px;border:1px solid var(--ds-line,#E4EDF2);background:var(--ds-card-2,#F2F7F9)";
   }
@@ -47,7 +54,7 @@
     bar.id = "rv-bar";
     bar.setAttribute("role", "status");
     paint(bar);
-    var head = el("b", txt("course.mistakes.bar", "عندك {n} غلطة في الامتحانات — راجع الدرس قبل ما تكمل.").replace("{n}", rows.length));
+    var head = el("b", txt("course.mistakes.bar", "عندك {n} في الامتحانات — راجع الدرس قبل ما تكمل.").replace("{n}", counted(rows.length)));
     head.style.cssText = "display:block;font-size:.95rem;margin-bottom:8px";
     bar.appendChild(head);
     if (order.length) {

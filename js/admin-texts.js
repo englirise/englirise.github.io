@@ -18,7 +18,7 @@
       { k: "course.free.btn", label: "زرار «شاهد الدرس»", type: "short" },
       { k: "course.free.link", label: "لينك «جرّب دروس مجانية»", type: "short" },
       { k: "course.login.btn", label: "زرار «تسجيل الدخول / حساب جديد»", type: "short" },
-      { k: "course.mistakes.bar", label: "شريط «راجع غلطاتك» — استخدم {n} لعدد الغلطات", type: "lead" },
+      { k: "course.mistakes.bar", label: "شريط «راجع غلطاتك» — {n} بيتحوّل للعدد بالصيغة الصح (3 غلطات / غلطة واحدة)", type: "lead" },
       { k: "course.mistakes.btn", label: "زرار «افتح غلطاتك كلها»", type: "short" },
       { k: "course.sub.gate", label: "رسالة قفل المحتوى للمشتركين (صوت الليسننج وفيديو خطة الأسبوع)", type: "lead" },
       { k: "course.pick.title", label: "عنوان «اختار الشهر»", type: "short" },
