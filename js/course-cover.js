@@ -14,6 +14,7 @@
 
   function apply(card, url) {
     var img = card.querySelector(".gcover img");
+    card.classList.toggle("has-cover", !!url);
     if (!url) {
       if (img && img.parentNode && img.parentNode.parentNode) img.parentNode.parentNode.removeChild(img.parentNode);
       return;

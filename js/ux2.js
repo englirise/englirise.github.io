@@ -89,7 +89,7 @@
       var card = el("section", "resume-note");
       card.id = "ux-today";
       card.setAttribute("role", "status");
-      card.style.cssText = "display:grid;gap:8px;margin:0 0 16px";
+      card.style.cssText = "margin:0 0 16px";
       card.appendChild(el("b", "", "النهاردة ✨"));
       lines.slice(0, 5).forEach(function (n) { var p = el("div"); p.appendChild(n); card.appendChild(p); });
       if (mistakes.length) {

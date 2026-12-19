@@ -14,7 +14,22 @@
 <meta name="theme-color" content="#050C14">
 <style>
   body{background:var(--bg)}
-  .mp{max-width:760px;margin:0 auto;padding:14px 16px 90px}
+  .mp{max-width:min(1180px,94vw);margin:0 auto;padding:14px 16px 90px}
+  /* على الشاشات الكبيرة: الدروس في عمود والامتحانات في عمود، بدل عمود واحد
+     ضيق في النص وفراغ على الجنبين. */
+  @media(min-width:1000px){
+    .mp{
+      display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:0 26px;align-items:start;
+      grid-template-areas:"top top" "head head" "lessec examsec" "lessons exams" "nav nav";
+    }
+    .mp-top{grid-area:top}
+    .mp-head{grid-area:head}
+    .mp-sec:not(#mp-exam-sec){grid-area:lessec}
+    #mp-list{grid-area:lessons}
+    #mp-exam-sec{grid-area:examsec;margin-top:0}
+    #mp-exams-list{grid-area:exams}
+    .mp-nav{grid-area:nav}
+  }
   .mp-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
   .mp-back{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:999px;border:1px solid var(--edge);color:var(--ink);text-decoration:none;font-weight:700;font-size:14px}
   .mp-head{padding:18px 18px 16px;border-radius:22px;border:1px solid var(--edge);background:var(--panel);box-shadow:0 10px 26px rgba(9,26,40,.06)}
