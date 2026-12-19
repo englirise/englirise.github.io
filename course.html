@@ -1887,6 +1887,36 @@ function lsLoadDbRows(){
     .catch(function () { return { ok: false, rows: [] }; });
   return lsDbReq;
 }
+/* أسئلة وإجابات دروس الاستماع بقت في جدول listening_questions ويتعدلوا من اللوحة.
+   بنجيبها مرة واحدة بعد الملف، وبنحطها مكان الأسئلة اللي في الملف. لو الجدول فاضي
+   أو الطلب فشل، الأسئلة القديمة بتفضل زي ما هي. */
+function lsLoadQuestions(){
+  if (window.__lsQReq) return window.__lsQReq;
+  const sb = window.__sb;
+  if (!sb) return Promise.resolve();
+  window.__lsQReq = sb.from('listening_questions')
+    .select('lesson_slug,kind,position,question,correct_answer,distractors,published')
+    .eq('published', true).order('position')
+    .then(function (r) {
+      if (r.error || !r.data || !r.data.length) return;
+      const map = {};
+      r.data.forEach(function (row) {
+        const slug = row.lesson_slug;
+        if (!map[slug]) map[slug] = { g: null, q: [] };
+        if (row.kind === 'gist') map[slug].g = { q: row.question, a: row.correct_answer, d: row.distractors || [] };
+        else map[slug].q.push([row.question, row.correct_answer, row.distractors || []]);
+      });
+      Object.keys(map).forEach(function (slug) {
+        const L = LSLESS[slug];
+        if (!L) return;
+        if (map[slug].g) L.g = map[slug].g;
+        if (map[slug].q.length) L.q = map[slug].q;
+      });
+      window.__lsQMap = map;
+    })
+    .catch(function () {});
+  return window.__lsQReq;
+}
 function lsUseData(){
   const d = window.LS_DATA;
   if (!d || !d.listen) return false;
@@ -1916,6 +1946,9 @@ function lsLoadData(){
   lsDataReq = lsLoadDbRows().then(function (res) {
     window.__LS_DB = res || { ok: false, rows: [] };
     return attempt(1);
+  }).then(function () {
+    /* الأسئلة من الجدول بعد ما الملف يتحمّل، قبل أي رسم. */
+    return lsLoadQuestions();
   })
     .catch(function () { return new Promise(function (res) { setTimeout(res, 700); }).then(function () { return attempt(2); }); })
     .catch(function (e) { lsDataReq = null; throw e; });
