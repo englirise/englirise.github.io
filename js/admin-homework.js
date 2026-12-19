@@ -58,7 +58,7 @@
       list.textContent = "";
       list.appendChild(el("p", "adm-hint", "بنجيب الواجبات…"));
       client().from("assignments")
-        .select("id,grade,title,description,due_at,published,position,model_answer,solution_video_url,publish_at,created_at")
+        .select("id,grade,title,description,due_at,published,position,model_answer,solution_video_url,publish_at,created_at,max_score")
         .eq("grade", state.grade).order("position").then(function (r) {
           list.textContent = "";
           if (r.error) { list.appendChild(el("p", "adm-hint bad", "مش قادر أجيب الواجبات: " + r.error.message)); return; }
@@ -95,12 +95,16 @@
       var chips = el("div", "adm-chips");
       chips.appendChild(el("span", "adm-chip " + (a.published ? "ok" : "off"), a.published ? "ظاهر" : "مخفي"));
       chips.appendChild(el("span", "adm-chip", whenText(a.due_at)));
+      if (a.max_score != null) chips.appendChild(el("span", "adm-chip", "من " + a.max_score));
       var subChip = el("span", "adm-chip", "…");
       subChip.setAttribute("data-subs", a.id);
       chips.appendChild(subChip);
       head.appendChild(chips);
       box.appendChild(head);
-      if (a.description) box.appendChild(el("p", "adm-sub", a.description));
+      if (a.description) {
+        var d = a.description.replace(/\s+/g, " ").trim();
+        box.appendChild(el("p", "adm-sub", d.length > 170 ? d.slice(0, 170) + "…" : d));
+      }
 
       var acts = el("div", "adm-actions");
       acts.appendChild(U.button("التسليمات", "ghost", function () { subs(box, a); }));
@@ -177,6 +181,7 @@
         due.value = d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + "T" + pad(d.getHours()) + ":" + pad(d.getMinutes());
       }
       var pos = U.input({ type: "number", value: a && a.position != null ? String(a.position) : "100", placeholder: "الترتيب" });
+      var maxScore = U.input({ type: "number", value: a && a.max_score != null ? String(a.max_score) : "20", placeholder: "الدرجة من كام" });
       var model = document.createElement("textarea");
       model.className = "adm-search"; model.rows = 2;
       model.placeholder = "الإجابة النموذجية (اختياري)";
@@ -189,6 +194,7 @@
       sheetEl.appendChild(U.field("العنوان", title));
       sheetEl.appendChild(U.field("المطلوب", desc));
       sheetEl.appendChild(U.field("آخر ميعاد", due));
+      sheetEl.appendChild(U.field("الدرجة من", maxScore));
       sheetEl.appendChild(U.field("الترتيب", pos));
       sheetEl.appendChild(U.field("الإجابة النموذجية", model));
       sheetEl.appendChild(U.field("فيديو الحل", vid));
@@ -211,6 +217,7 @@
           description: desc.value.trim() || null,
           due_at: due.value ? new Date(due.value).toISOString() : null,
           position: pos.value ? Number(pos.value) : 100,
+          max_score: maxScore.value ? Number(maxScore.value) : null,
           model_answer: model.value.trim() || null,
           solution_video_url: vid.value.trim() || null,
           published: pub.checked
