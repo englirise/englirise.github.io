@@ -133,8 +133,11 @@
     if (!s) return;
     var key = doneKey(s.uid);
     try { if (localStorage.getItem(key) === "1") return; } catch (e) {}
-    Promise.all([rpc("am_i_admin", s.token), rpc("am_assistant", s.token)]).then(function (rs) {
+    Promise.all([rpc("am_i_admin", s.token), rpc("am_assistant", s.token), rpc("feature_flags", s.token)]).then(function (rs) {
       if (rs[0] === true || rs[1] === true) { try { localStorage.setItem(key, "1"); } catch (e) {} return; }
+      /* مفتاح «جولة الطالب الجديد» من اللوحة: لو مقفول، الجولة متظهرش خالص. */
+      var flags = rs[2] || {};
+      if (flags.tour === false) return;
       setTimeout(function () { show(s.uid); }, 900);
     });
   }
