@@ -24,7 +24,7 @@
   .cer-kind{font-size:.85rem;color:#5b7183;border:1px dashed var(--cer-line);border-radius:999px;padding:4px 12px}
   .cer h1{font-size:1.9rem;margin:26px 0 4px;text-align:center}
   .cer .lead{text-align:center;color:#5b7183;margin:0 0 26px}
-  .cer-name{font-size:2.1rem;font-weight:800;text-align:center;margin:0 0 6px;color:var(--cer-brand)}
+  .cer-name{font-size:2.1rem;font-weight:800;text-align:center;margin:0 0 6px;color:var(--cer-brand);unicode-bidi:isolate}
   .cer-course{text-align:center;font-size:1.15rem;margin:0 0 28px;color:var(--cer-ink)}
   .cer-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;border-top:1px solid var(--cer-line);padding-top:18px;margin-top:8px}
   .cer-meta div{text-align:center}
@@ -102,7 +102,7 @@
         '<div class="cer-kind">' + esc(d.kind_label || "إتمام كورس") + '</div></div>' +
         '<h1>شهادة إتمام</h1>' +
         '<p class="lead">تشهد منصة Englirise بأن الطالب</p>' +
-        '<p class="cer-name">' + esc(d.student_name) + '</p>' +
+        '<p class="cer-name" dir="auto">' + esc(d.student_name) + '</p>' +
         '<p class="cer-course">أتمّ كورس: ' + esc(d.course_title) + '</p>' +
         '<div class="cer-meta">' +
           '<div><b>رقم الشهادة</b><span>' + esc(d.serial) + '</span></div>' +
