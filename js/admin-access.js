@@ -10,13 +10,13 @@
     exams: ["exams", "health"],
     students: ["students", "deviceRequests", "numbers"],
     reports: ["results"],
-    homework: []
+    homework: ["homework"]
   };
   var AREA_NAMES = {
     lessons: "الدروس", exams: "الامتحانات", homework: "الواجبات",
     students: "الطلاب", reports: "التقارير"
   };
-  var ORDER = ["content", "exams", "students", "results", "listening", "listeningq",
+  var ORDER = ["content", "exams", "homework", "students", "results", "listening", "listeningq",
                "units", "skills", "grammar", "writing", "words", "covers", "weekplan",
                "quiz", "health", "deviceRequests", "numbers"];
 
