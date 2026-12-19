@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>بحث | Englirise</title>
+<meta name="description" content="ابحث في دروس Englirise وامتحاناتها وكلمات الوحدات وأسئلة التمارين.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="stylesheet" href="css/styles.css">
+<style>
+  .sr-wrap{max-width:820px;margin:0 auto;padding:18px 16px 90px}
+  .sr-head{display:flex;gap:10px;align-items:center;margin:6px 0 14px}
+  .sr-head a{min-height:44px;display:inline-flex;align-items:center}
+  .sr-box{position:relative}
+  .sr-input{width:100%;font:inherit;font-size:16px;padding:14px 16px;border-radius:14px;border:1px solid var(--line,#dbe6ef);background:var(--surface,#fff);color:inherit;min-height:52px}
+  .sr-input:focus{outline:2px solid var(--brand-500,#22b8cf);outline-offset:1px}
+  .sr-hint{color:var(--muted,#5b7183);font-size:.9rem;margin:10px 2px}
+  .sr-group{margin:18px 0 6px;font-weight:800;font-size:.95rem;color:var(--brand-600,#0f8a99)}
+  .sr-item{display:block;background:var(--surface,#fff);border:1px solid var(--line,#dbe6ef);border-radius:14px;padding:14px 16px;margin:8px 0;text-decoration:none;color:inherit;min-height:56px}
+  .sr-item:hover{border-color:var(--brand-500,#22b8cf)}
+  .sr-item b{display:block;font-size:1rem;margin-bottom:4px}
+  .sr-item span{display:block;font-size:.86rem;color:var(--muted,#5b7183);line-height:1.6}
+  .sr-item i{font-style:normal;font-size:.74rem;color:var(--brand-600,#0f8a99)}
+  .sr-empty{background:var(--surface,#fff);border:1px dashed var(--line,#dbe6ef);border-radius:14px;padding:18px;text-align:center;color:var(--muted,#5b7183)}
+</style>
+</head>
+<body>
+<main class="sr-wrap">
+  <div class="sr-head">
+    <a href="index.html">→ الرئيسية</a>
+  </div>
+  <h1 style="font-size:1.4rem;margin:0 0 4px">ابحث في المنصة</h1>
+  <p class="sr-hint">اكتب كلمة من اسم درس، أو امتحان، أو كلمة إنجليزية، أو سؤال من التمارين.</p>
+  <div class="sr-box">
+    <input id="sr-q" class="sr-input" type="search" placeholder="مثال: conditional أو photosynthesis أو كلمة unit" autocomplete="off" aria-label="بحث">
+  </div>
+  <div id="sr-out"></div>
+</main>
+<script src="vendor/supabase.min.js"></script>
+<script>
+(function () {
+  "use strict";
+  var API = "https://muylazfwejossqxfxgis.supabase.co";
+  var KEY = "sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp";
+  var out = document.getElementById("sr-out");
+  var input = document.getElementById("sr-q");
+  var sb = window.supabase.createClient(API, KEY);
+  var t = null, last = "";
+
+  var LABELS = { lesson: "دروس", exam: "امتحانات", word: "كلمات الوحدات", question: "أسئلة التمارين" };
+  var ORDER = ["lesson", "exam", "word", "question"];
+
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]; }); }
+
+  function msg(html) { out.innerHTML = '<div class="sr-empty">' + html + "</div>"; }
+
+  function render(rows) {
+    if (!rows || !rows.length) { msg("مفيش نتايج للكلمة دي. جرّب كلمة أقصر أو بالإنجليزي."); return; }
+    var by = {};
+    rows.forEach(function (r) { (by[r.kind] = by[r.kind] || []).push(r); });
+    var html = "";
+    ORDER.forEach(function (k) {
+      if (!by[k]) return;
+      html += '<div class="sr-group">' + LABELS[k] + " (" + by[k].length + ")</div>";
+      by[k].forEach(function (r) {
+        html += '<a class="sr-item" href="' + esc(r.href) + '">' +
+          "<b>" + esc(r.title) + "</b>" +
+          (r.snippet ? "<span>" + esc(r.snippet) + "</span>" : "") +
+          (r.extra ? "<i>" + esc(r.extra) + "</i>" : "") +
+          "</a>";
+      });
+    });
+    out.innerHTML = html;
+  }
+
+  function run() {
+    var q = input.value.trim();
+    if (q === last) return;
+    last = q;
+    if (q.length < 2) { msg("اكتب حرفين على الأقل."); return; }
+    msg("بندوّر…");
+    sb.rpc("search_all", { p_q: q }).then(function (r) {
+      if (r.error) {
+        if (/JWT|auth|permission|not allowed/i.test(r.error.message || "")) { msg('البحث بيشتغل بعد تسجيل الدخول. <a href="login.html">سجّل دخولك</a>.'); return; }
+        msg("مش قادر أبحث دلوقتي: " + esc(r.error.message || "")); return;
+      }
+      render(r.data || []);
+    }).catch(function () { msg("مش قادر أبحث دلوقتي. جرّب تاني."); });
+  }
+
+  input.addEventListener("input", function () { clearTimeout(t); t = setTimeout(run, 350); });
+  input.addEventListener("keydown", function (e) { if (e.key === "Enter") { clearTimeout(t); run(); } });
+
+  var q0 = new URLSearchParams(location.search).get("q");
+  if (q0) { input.value = q0; run(); }
+  else { msg("اكتب في الخانة فوق وابدأ البحث."); }
+})();
+</script>
+<script src="js/bottom-nav.js" defer></script>
+</body>
+</html>
