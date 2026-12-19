@@ -54,6 +54,15 @@
     });
   }
 
+  /* أعداد الدروس والامتحانات للزائر: من دالة public_counts (الزائر مش مسموح له يقرا الجدولين). */
+  function rpcCounts(auth) {
+    var h = { apikey: SUPABASE_ANON, "Content-Type": "application/json" };
+    if (auth) h.Authorization = "Bearer " + auth;
+    return fetch(SUPABASE_URL + "/rest/v1/rpc/public_counts", { method: "POST", headers: h, body: "{}" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { if (typeof j === "string") { try { j = JSON.parse(j); } catch (e) { j = null; } } return j; });
+  }
+
   function txt(n) { try { return Number(n || 0).toLocaleString("ar-EG"); } catch (e) { return String(n || 0); } }
 
   function el(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
@@ -77,12 +86,14 @@
     var res = await Promise.all([
       q("lessons?select=id,course_id&published=eq.true&course_id=in.(" + ids.join(",") + ")", tok).catch(function () { return null; }),
       q("exams?select=id,grade&published=eq.true", tok).catch(function () { return null; }),
+      rpcCounts(tok).catch(function () { return null; }),
       (uid && tok) ? q("lesson_progress?select=lesson_id&user_id=eq." + uid, tok).catch(function () { return null; }) : Promise.resolve([])
     ]);
     var lessons = res[0] || [];
     var exams = res[1] || [];
+    var counts = res[2] || {};
     var done = {};
-    (res[2] || []).forEach(function (p) { done[p.lesson_id] = true; });
+    (res[3] || []).forEach(function (p) { done[p.lesson_id] = true; });
     var per = {}, mine = {};
     lessons.forEach(function (l) {
       per[l.course_id] = (per[l.course_id] || 0) + 1;
@@ -90,6 +101,9 @@
     });
     var exPer = {};
     exams.forEach(function (e) { if (!grade || e.grade === grade) exPer[e.grade] = (exPer[e.grade] || 0) + 1; });
+    /* الزائر: الجدولين مقفولين عليه، فبناخد الأعداد من الدالة. */
+    if (!lessons.length && counts.lessons) { per = counts.lessons; }
+    if (!exams.length && counts.exams) { exPer = counts.exams; }
 
     var wrap = el("section", "pc-wrap");
     wrap.appendChild(el("h2", "pc-h", "كورسات مش مشترك فيها"));

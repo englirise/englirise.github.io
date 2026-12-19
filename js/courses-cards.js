@@ -68,6 +68,15 @@
     });
   }
 
+  /* أعداد الدروس والامتحانات للزائر: من دالة public_counts. */
+  function rpcCounts(auth) {
+    var h = { apikey: SUPABASE_ANON, "Content-Type": "application/json" };
+    if (auth) h.Authorization = "Bearer " + auth;
+    return fetch(SUPABASE_URL + "/rest/v1/rpc/public_counts", { method: "POST", headers: h, body: "{}" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { if (typeof j === "string") { try { j = JSON.parse(j); } catch (e) { j = null; } } return j; });
+  }
+
   function txt(n) { try { return Number(n || 0).toLocaleString("ar-EG"); } catch (e) { return String(n || 0); } }
 
   async function paint(list) {
@@ -86,20 +95,23 @@
     var out = await Promise.all([
       q("lessons?select=id,course_id&published=eq.true&course_id=in.(" + ids.join(",") + ")", tok).catch(function () { return null; }),
       grade ? q("exams?select=id&published=eq.true&grade=eq." + grade, tok).catch(function () { return null; }) : Promise.resolve([]),
+      rpcCounts(tok).catch(function () { return null; }),
       (uid && tok) ? q("lesson_progress?select=lesson_id&user_id=eq." + uid, tok).catch(function () { return null; }) : Promise.resolve([])
     ]);
-    if (!out[0]) return;
+    var counts = out[2] || {};
+    if (!out[0] && !counts.lessons) return;
     var lessons = out[0] || [];
     var exams = out[1] || [];
     var done = {};
-    (out[2] || []).forEach(function (p) { done[p.lesson_id] = true; });
+    (out[3] || []).forEach(function (p) { done[p.lesson_id] = true; });
     var perCourse = {};
     lessons.forEach(function (l) {
       var c = perCourse[l.course_id] || (perCourse[l.course_id] = { total: 0, done: 0 });
       c.total += 1;
       if (done[l.id]) c.done += 1;
     });
-    var gradeExams = exams.length;
+    var gradeExams = exams.length || (grade && counts.exams ? (counts.exams[grade] || 0) : 0);
+    if (!lessons.length && counts.lessons) { Object.keys(counts.lessons).forEach(function (k) { perCourse[k] = { total: counts.lessons[k], done: 0 }; }); }
 
     var grid = document.createElement("div");
     grid.className = "cc-grid" + (rows.length === 1 ? " single" : "");
