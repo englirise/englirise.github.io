@@ -751,6 +751,15 @@
       nameCell.appendChild(toggle);
       const chev = mk("span", "exam-chev", "▾");
       nameCell.appendChild(chev);
+      /* الرقم اللي كان بيظهر لوحده جنب الاسم على الموبايل هو تاريخ إضافة الامتحان — بنوضّحه. */
+      if (exam.created_at) {
+        const sub = mk("small", "exam-name-sub", t("أُضيف في ", "Added ") + new Date(exam.created_at).toLocaleDateString(locale));
+        sub.style.display = "block";
+        sub.style.color = "var(--muted, #8FA3B8)";
+        sub.style.fontSize = ".72rem";
+        sub.style.fontWeight = "400";
+        nameCell.appendChild(sub);
+      }
       tr.appendChild(nameCell);
 
       tr.appendChild(mk("td", "exam-td-date", exam.created_at ? new Date(exam.created_at).toLocaleDateString(locale) : "—"));
