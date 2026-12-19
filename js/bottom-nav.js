@@ -21,7 +21,8 @@
     { key: "profile", label: "ملف الطالب", textKey: "nav.tab.profile", href: "profile.html", icon: "M12 4.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7M5 20a7 7 0 0 1 14 0" },
     { key: "courses", label: "كورساتي", textKey: "nav.tab.courses", href: "course.html", icon: "M5 4.5h8.5A3.5 3.5 0 0 1 17 8v12H8.5A3.5 3.5 0 0 1 5 16.5zM17 8h2v12h-2" },
     { key: "plans", label: "الباقات", textKey: "nav.tab.plans", href: "pricing.html", icon: "M4 8.5 8.5 4h7L20 8.5V20H4zM8.5 4v4.5h7V4M9.5 14h5" },
-    { key: "rank", label: "الترتيب", textKey: "nav.tab.rank", href: "course.html#tab-rank", icon: "M4 20h4v-6H4zM10 20h4V7h-4zM16 20h4v-9h-4z" }
+    { key: "rank", label: "الترتيب", textKey: "nav.tab.rank", href: "course.html#tab-rank", icon: "M4 20h4v-6H4zM10 20h4V7h-4zM16 20h4v-9h-4z" },
+    { key: "search", label: "بحث", textKey: "nav.tab.search", href: "search.html", icon: "M10.5 4a6.5 6.5 0 1 1-4.6 11.1l-3.2 3.2 1.4 1.4 3.2-3.2A6.5 6.5 0 0 1 10.5 4m0 2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9" }
   ];
 
   var CSS =

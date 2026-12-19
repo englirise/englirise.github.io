@@ -342,7 +342,8 @@
       { k: "nav.tab.profile", label: "تاب «ملف الطالب»", type: "short" },
       { k: "nav.tab.courses", label: "تاب «كورساتي»", type: "short" },
       { k: "nav.tab.plans", label: "تاب «الباقات»", type: "short" },
-      { k: "nav.tab.rank", label: "تاب «الترتيب»", type: "short" }
+      { k: "nav.tab.rank", label: "تاب «الترتيب»", type: "short" },
+      { k: "nav.tab.search", label: "تاب «بحث»", type: "short" }
     ]},
     { id: "small-pages", label: "الصفحات الصغيرة", fields: [
       { k: "free.t1", label: "دروس مجانية", type: "title" },
