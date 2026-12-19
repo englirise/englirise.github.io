@@ -298,4 +298,6 @@ input.adm-sr{position:absolute; width:1px; height:1px; opacity:0; pointer-events
 
 /* نصوص الموقع: معاينة النص تحت كل خانة */
 .adm-preview{margin-top:10px;padding:12px 14px;border:1px dashed var(--adm-edge,#33475b);border-radius:14px;background:var(--adm-panel-2,rgba(255,255,255,.04))}
+.adm-preview-tag{display:block;font-size:.72rem;letter-spacing:.2px;color:var(--adm-muted,#8fa3b8);margin-bottom:4px}
+.adm-preview p{font-size:.9rem;color:var(--adm-ink-dim,#c8d8e6)}
 .adm-preview p{margin:0;line-height:1.8;font-size:.95rem;color:var(--adm-ink,#e8f1f8)}
