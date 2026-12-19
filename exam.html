@@ -96,7 +96,7 @@
     setMeta(desc);
     if (l.grade) meta.appendChild(span(GRADES[l.grade] || l.grade));
     if (l.questions) meta.appendChild(span(l.questions + " سؤال"));
-    sum.textContent = "امتحان على وحدة من منهج " + (GRADES[l.grade] || "صفك") + "، بيتصحح فورًا وجواه شرح الإجابات. سجّل دخولك وحله من صفحة الامتحانات في كورس صفك.";
+    sum.textContent = l.summary || ("امتحان على وحدة من منهج " + (GRADES[l.grade] || "صفك") + "، بيتصحح فورًا وجواه شرح الإجابات. سجّل دخولك وحله من صفحة الامتحانات في كورس صفك.");
     sum.classList.remove("pl-empty");
     jsonld({
       "@context": "https://schema.org",

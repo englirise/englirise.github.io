@@ -89,7 +89,7 @@ window.engDeleteLessonFiles = function (c, lessonId) {
           return;
         }
         state.course = state.courses[0];
-        c.from("lessons").select("id,course_id,title,youtube_url,unit,position,published,is_free,description,requires_quiz_pass").eq("course_id", state.course.id).order("position").then(function (lr) {
+        c.from("lessons").select("id,course_id,title,youtube_url,unit,position,published,is_free,description,requires_quiz_pass,seo_title,seo_description").eq("course_id", state.course.id).order("position").then(function (lr) {
           state.lessons = (lr && lr.data) || [];
           return c.from("lesson_files").select("id,lesson_id,title,url,position").in("lesson_id", state.lessons.map(function (l) { return l.id; }).concat(["00000000-0000-0000-0000-000000000000"])).order("position");
         }).then(function (fr) {
@@ -278,6 +278,8 @@ window.engDeleteLessonFiles = function (c, lessonId) {
       unit.value = wantUnit;
       var yt = U.input({ value: lesson ? (lesson.youtube_url || "") : "", placeholder: "رابط فيديو يوتيوب" });
       var desc = U.input({ value: lesson ? (lesson.description || "") : "", placeholder: "وصف قصير يظهر للطالب (اختياري)" });
+      var seoT = U.input({ value: lesson ? (lesson.seo_title || "") : "", placeholder: "عنوان الدرس في جوجل (اختياري)" });
+      var seoD = U.input({ value: lesson ? (lesson.seo_description || "") : "", placeholder: "وصف الدرس في جوجل (اختياري)" });
       var free = document.createElement("input"); free.type = "checkbox"; free.checked = !!(lesson && lesson.is_free);
       var pub = document.createElement("input"); pub.type = "checkbox"; pub.checked = lesson ? !!lesson.published : true;
       var freeRow = el("label", "adm-check"); freeRow.appendChild(free); freeRow.appendChild(el("span", null, "درس مجاني (يظهر لأي زائر)"));
@@ -287,6 +289,8 @@ window.engDeleteLessonFiles = function (c, lessonId) {
       sheet.appendChild(U.field("الوحدة", unit));
       sheet.appendChild(U.field("رابط الفيديو", yt));
       sheet.appendChild(U.field("الوصف", desc));
+      sheet.appendChild(U.field("عنوان جوجل (لو فاضي بنستخدم اسم الدرس)", seoT));
+      sheet.appendChild(U.field("وصف جوجل (لو فاضي بنستخدم الوصف)", seoD));
       sheet.appendChild(freeRow);
       sheet.appendChild(pubRow);
 
@@ -310,6 +314,8 @@ window.engDeleteLessonFiles = function (c, lessonId) {
           unit: unit.value ? Number(unit.value) : null,
           youtube_url: vurl,
           description: desc.value.trim() || null,
+          seo_title: seoT.value.trim() || null,
+          seo_description: seoD.value.trim() || null,
           is_free: free.checked,
           published: pub.checked
         };
