@@ -59,6 +59,7 @@
     "body.cc-lesson main{max-width:1040px}",
     "@media(min-width:1000px){body.cc-lesson main{max-width:1400px}.cc-split{grid-template-columns:minmax(0,1fr) 300px}}",
     ".cc-split{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:18px;align-items:start;margin:6px 0 10px}",
+    ".cc-main{min-width:0;display:flex;flex-direction:column}",
     ".cc-split .video{margin:0}",
     ".cc-split .ds-facade{margin:0}",
     ".cc-side{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 110px);overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:10px}",
@@ -446,7 +447,10 @@
           if (document.querySelector(".cc-split")) return;
           var split = el("div", "cc-split");
           video.parentNode.insertBefore(split, video);
-          split.appendChild(video);
+          /* العمود الشمال في حاوية لوحده، عشان نقل الخطوات جواه ميكسرش شبكة العمودين. */
+          var mainCol = el("div", "cc-main");
+          split.appendChild(mainCol);
+          mainCol.appendChild(video);
           split.appendChild(side);
 
           var idx = list.map(function (x) { return x.id; }).indexOf(lid);
@@ -465,6 +469,14 @@
           pn.appendChild(mk(next, "الدرس التالي"));
           [].forEach.call(document.querySelectorAll(".cc-pn"), function (n) { n.remove(); });
           split.parentNode.insertBefore(pn, split.nextSibling);
+          /* على الديسكتوب بنمدّ العمودين على الدرس كله: بننقل باقي الخطوات جوه
+             العمود الشمال، فالعمود الجانبي يفضل ثابت (sticky) لحد آخر الصفحة
+             بدل ما يختفي مع نهاية الفيديو. الموبايل بيفضل زي ما هو. */
+          if (!window.matchMedia("(max-width:999px)").matches) {
+            var host = split.parentNode, node = host.nextElementSibling, moving = [];
+            while (node) { var nx = node.nextElementSibling; if (!node.classList || !node.classList.contains("cc-pn")) moving.push(node); node = nx; }
+            moving.forEach(function (n) { mainCol.appendChild(n); });
+          }
           quizJump();
         });
       });
