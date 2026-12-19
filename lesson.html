@@ -56,6 +56,7 @@
   var KEY = "sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp";
   var GRADES = { grade10: "أولى ثانوي", grade11: "تانية ثانوي", grade12: "تالتة ثانوي" };
   var id = new URLSearchParams(location.search).get("id") || "";
+  var loadedGrade = "";
   function rpc(name, body) {
     return fetch(API + "/rest/v1/rpc/" + name, {
       method: "POST",
@@ -89,12 +90,13 @@
     var meta = document.getElementById("pl-meta");
     if (!l || !l.title) { title.textContent = "الدرس مش موجود"; sum.textContent = "الدرس ده مش منشور أو اتحذف."; return; }
     title.textContent = l.title;
+    loadedGrade = l.grade || "";
     document.title = l.title + " — " + (l.course_title || "Englirise") + " | Englirise";
     var gname = GRADES[l.grade] || "";
     var extra = (l.course_title && l.course_title !== gname) ? "من كورس " + l.course_title : (gname ? "لمنهج " + gname : "");
     var desc = "درس «" + l.title + "» " + extra + " على منصة Englirise — شرح وملف وتدريب بتصحيح فوري.";
     setMeta(desc);
-    if (l.course_title) meta.appendChild(span(l.course_title));
+    if (l.course_title && l.course_title !== (GRADES[l.grade] || "")) meta.appendChild(span(l.course_title));
     if (l.grade) meta.appendChild(span(GRADES[l.grade] || l.grade));
     if (l.is_free) meta.appendChild(span("درس مجاني"));
     sum.textContent = l.summary || "الدرس ده جوه المنصة: شرح وملف وتدريب بتصحيح فوري. سجّل دخولك وافتحه من كورس صفك.";
@@ -118,7 +120,7 @@
   rpc("public_content_ids", {}).then(function (d) {
     var more = document.getElementById("pl-more");
     if (!more) return;
-    var ids = ((d && d.lessons) || []).filter(function (x) { return x.id !== id; }).slice(0, 8);
+    var ids = ((d && d.lessons) || []).filter(function (x) { return x.id !== id && (!loadedGrade || x.grade === loadedGrade); }).slice(0, 8);
     if (!ids.length) { more.textContent = "مفيش دروس تانية منشورة."; return; }
     more.textContent = "";
     ids.forEach(function (x) {
