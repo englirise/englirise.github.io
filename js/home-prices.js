@@ -12,8 +12,9 @@
   var FALLBACK = {
     month1: "150 جنيه",
     twoMonths: "290 جنيه",
-    term1: "400 جنيه",
-    year: "700 جنيه"
+    threeMonths: "400 جنيه",
+    term1: "450 جنيه",
+    year: "850 جنيه"
   };
 
   function line() { return document.querySelector("[data-price-line]"); }

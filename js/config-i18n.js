@@ -90,7 +90,7 @@ var CONFIG = {
     "أهم كلمات منهج ثالثة ثانوي أزهر — مراجعة كاملة":"Key vocabulary for the Azhar Grade 12 syllabus — full review",
     "أول درس في الكورس — بتشوفه من غير حساب، وباقي الدروس بعد الاشتراك.":"The first lesson in the course — watch it without an account; the rest come with a subscription.",
     "شاهد الدرس":"Watch the lesson",
-    "الشهر — وحدتين، و290 للشهرين، و400 للترم":"The month — two units, 290 for two months, 400 for the term",
+    "الشهر — وحدتين، و290 للشهرين، و400 لـ٣ شهور، و450 للترم":"The month — two units, 290 for two months, 400 for three months, 450 for the term",
     "نزّل الملزمة قبل الحصة. الملف PDF وبيفتح على أي جهاز.":"Download the sheet before class. It is a PDF and opens on any device.",
     "ملف واحد":"One file",
     "مفيش ملزمة مرفوعة للدرس ده لسه.":"No sheet has been uploaded for this lesson yet.",
@@ -687,7 +687,7 @@ var CONFIG = {
     "تثبيت":"Install"
   });
   Object.assign(arToEn, {
-    "الوحدات المعلّمة «مجاني» متاحة بدون كود تفعيل. الاشتراك 150 جنيه للشهر (وحدتين)، و290 للشهرين، و400 للترم، و700 للسنة كاملة.":"Units marked “Free” are available without an activation code. A subscription is 150 EGP for a month (two units), 290 for two months, 400 for a term, and 700 for the full year.",
+    "الوحدات المعلّمة «مجاني» متاحة بدون كود تفعيل. الاشتراك 150 جنيه للشهر (وحدتين)، و290 للشهرين، و400 لـ٣ شهور، و450 للترم، و850 للسنة كاملة.":"Units marked “Free” are available without an activation code. A subscription is 150 EGP for a month (two units), 290 for two months, 400 for three months, 450 for a term, and 850 for the full year.",
     "تفاصيل الأسعار":"See pricing"
   });
   Object.assign(arToEn, {
@@ -826,7 +826,7 @@ var CONFIG = {
       if (!translated && toEnglish && /^الوحدات المعلّمة «مجاني»/.test(trimmed)) {
         /* السطر ده بيتكتب من جديد بعد الترجمة (بيتحدّث بالسعر)، فمش بيطابق
            القاموس بالحرف. بنترجمه من أوله مهما كانت الأرقام. */
-        translated = "Units marked “Free” are available without an activation code. A subscription is 150 EGP for a month (two units), 290 for two months, 400 for a term, and 700 for the full year.";
+        translated = "Units marked “Free” are available without an activation code. A subscription is 150 EGP for a month (two units), 290 for two months, 400 for three months, 450 for a term, and 850 for the full year.";
       }
       if (translated) {
         var out = raw.replace(trimmed, translated);
