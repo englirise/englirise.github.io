@@ -83,11 +83,13 @@
 <meta property="og:title" content="الأسعار | Englirise">
 <meta property="og:description" content="اشتراكات Englirise: كورس الشهر، باقة الشهرين، الترم كامل، العام كامل، المراجعة النهائية، وأسبوع تجربة.">
 <meta property="og:url" content="https://englirise.github.io/pricing.html">
-<meta property="og:image" content="https://englirise.github.io/icon-512.png">
+<meta property="og:image" content="https://englirise.github.io/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="الأسعار | Englirise">
 <meta name="twitter:description" content="اشتراكات Englirise: كورس الشهر، باقة الشهرين، الترم كامل، العام كامل، المراجعة النهائية، وأسبوع تجربة.">
-<meta name="twitter:image" content="https://englirise.github.io/icon-512.png">
+<meta name="twitter:image" content="https://englirise.github.io/og-image.jpg">
 </head>
 <body>
 <header class="bar"><div class="in">
@@ -238,6 +240,42 @@
     if (document.getElementById("app")) render();
   });
 
+  /* بيانات منظمة (schema.org) لباقة الأسعار — بتتبني من نفس الأسعار اللي الصفحة
+     بتعرضها، بما فيها أي تعديل من اللوحة، عشان ما تبقاش مختلفة عن اللي الطالب شايفه. */
+  function emitSchema() {
+    var all = [].concat(COURSES, BUNDLES, EXTRAS);
+    var offers = [];
+    all.forEach(function (o) {
+      var t = priceOf(o.slug).text || "";
+      var m = t.match(/\d[\d,]*/);
+      var price = m ? Number(m[0].replace(/,/g, "")) : 0;
+      offers.push({
+        "@type": "Offer",
+        name: tk("pricing." + o.slug + ".title", o.title),
+        price: String(price),
+        priceCurrency: "EGP",
+        availability: "https://schema.org/InStock",
+        url: "https://englirise.github.io/pricing.html"
+      });
+    });
+    var ld = {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      name: "Englirise — كورسات إنجليزي الثانوي",
+      description: "كورسات إنجليزي للمرحلة الثانوية: شرح فيديو لكل درس، ملفات ومذكرات، امتحانات بتصحيح فوري، ومتابعة تقدم.",
+      image: ["https://englirise.github.io/og-image.jpg"],
+      brand: { "@type": "Brand", name: "Englirise" },
+      offers: offers
+    };
+    var old = document.getElementById("ld-pricing");
+    if (old) old.parentNode.removeChild(old);
+    var sc = document.createElement("script");
+    sc.type = "application/ld+json";
+    sc.id = "ld-pricing";
+    sc.textContent = JSON.stringify(ld);
+    document.head.appendChild(sc);
+  }
+
   function render() {
     app.textContent = "";
     var T = window.engText || function (k) { return k; };
@@ -273,6 +311,7 @@
     app.appendChild(nb);
 
     if (isAdmin) app.appendChild(adminBox());
+    emitSchema();
   }
 
   /* لوحة الإدارة: بتعدّل الأسعار المحفوظة على الموقع لنفس الباقات الخمسة القديمة. */
