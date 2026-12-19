@@ -52,7 +52,11 @@
   var IMG_API = "https://muylazfwejossqxfxgis.supabase.co/rest/v1/site_images";
   var KEY = "sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp";
   var body = document.getElementById("cer-body");
-  var serial = (new URLSearchParams(location.search).get("c") || "").trim();
+  var qs = new URLSearchParams(location.search);
+  var serial = (qs.get("c") || "").trim();
+  /* وضع المعاينة: اللوحة بتفتح الصفحة دي في إطار جنب خانات النصوص عشان كريم يشوف
+     التغيير وهو بيكتب. البيانات تجريبية، ومفيش أي قراءة من قاعدة البيانات. */
+  var previewMode = qs.has("preview");
   document.getElementById("print-btn").addEventListener("click", function () { window.print(); });
 
   /* نصوص الشهادة الافتراضية — كل واحدة ليها مفتاح في «نصوص الموقع»/تاب الشهادات */
@@ -158,6 +162,35 @@
         node.style.fontSize = Math.max(18, Math.floor(size * (box / widest) * 0.99)) + "px";
       }
     });
+  }
+
+  if (previewMode) {
+    var demo = {
+      found: true, valid: true,
+      student_name: "اسم الطالب",
+      course_title: "أولى ثانوي",
+      serial: "EG-26-XXXX",
+      issued_at: new Date().toISOString()
+    };
+    var lastCfg = null;
+    loadTexts().then(function (cfg) {
+      lastCfg = cfg;
+      paint(demo, cfg);
+      try { document.dispatchEvent(new Event("cert-painted")); } catch (e) {}
+    });
+    window.addEventListener("message", function (e) {
+      var m = e.data || {};
+      if (!m || !lastCfg) return;
+      if (m.type === "cert-text" && typeof m.key === "string") {
+        lastCfg.texts = lastCfg.texts || {};
+        lastCfg.texts[m.key] = String(m.value == null ? "" : m.value);
+        paint(demo, lastCfg);
+      } else if (m.type === "cert-bg") {
+        lastCfg.bg = String(m.value || BG_DEFAULT);
+        paint(demo, lastCfg);
+      }
+    });
+    return;
   }
 
   if (serial.length < 4) { empty("مفيش رقم شهادة في اللينك."); return; }

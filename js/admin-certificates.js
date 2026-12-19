@@ -15,17 +15,29 @@
     host.appendChild(el("p", "adm-hint", "كل شهادة إتمام كورس اتصدرت من المنصة. لو شهادة اتلغت، صفحة التحقق هتقول إنها ملغية."));
 
     /* ===== نصوص الشهادة والخلفية (بتتحفظ في site_images بمفاتيح cert.*) ===== */
-    var CFIELDS = [
-      { k: "brand", label: "السطر الأعلى (اسم المنصة)", type: "short" },
-      { k: "tagline", label: "السطر الصغير تحت الاسم (RAISE YOUR ENGLISH)", type: "short" },
-      { k: "title", label: "العنوان الكبير (CERTIFICATE)", type: "short" },
-      { k: "subtitle", label: "العنوان الفرعي (OF ACHIEVEMENT)", type: "short" },
-      { k: "lead", label: "سطر «THIS IS TO CERTIFY THAT»", type: "short" },
-      { k: "body", label: "الجملة تحت اسم الطالب (سطرين: افصل بينهم بـ |)", type: "lead" },
-      { k: "signature", label: "التوقيع (بخط اليد)", type: "short" },
-      { k: "signer", label: "اسم الموقّع", type: "short" },
-      { k: "signer_role", label: "المسمى الوظيفي", type: "short" }
+    /* النصوص مقسومة مجموعات زي ما هي على الشهادة من فوق لتحت، عشان كريم يلاقي
+       الخانة اللي عايزها على طول. كل خانة معاها سطر «معاينة» مسمّى تحتها. */
+    var GROUPS = [
+      { id: "brand", label: "اسم المنصة", fields: [
+        { k: "brand", label: "اسم المنصة (أعلى الشهادة)", type: "short" },
+        { k: "tagline", label: "السطر الصغير تحته (RAISE YOUR ENGLISH)", type: "short" }
+      ]},
+      { id: "title", label: "عنوان الشهادة", fields: [
+        { k: "title", label: "العنوان الكبير (CERTIFICATE)", type: "short" },
+        { k: "subtitle", label: "العنوان الفرعي (OF ACHIEVEMENT)", type: "short" },
+        { k: "lead", label: "سطر «THIS IS TO CERTIFY THAT»", type: "short" }
+      ]},
+      { id: "body", label: "كلام الشهادة", fields: [
+        { k: "body", label: "الجملة تحت اسم الطالب (سطرين: افصل بينهم بـ |)", type: "lead" }
+      ]},
+      { id: "sign", label: "التوقيع", fields: [
+        { k: "signature", label: "التوقيع بخط اليد (فوق اسم الموقّع)", type: "short" },
+        { k: "signer", label: "اسم الموقّع المطبوع (تحت التوقيع)", type: "short" },
+        { k: "signer_role", label: "المسمى الوظيفي تحت الاسم", type: "short" }
+      ]}
     ];
+    var CFIELDS = [];
+    GROUPS.forEach(function (g) { g.fields.forEach(function (f) { f.g = g.id; CFIELDS.push(f); }); });
     var CDEFAULTS = {
       brand: "Englirise Kareem Farrag",
       tagline: "RAISE YOUR ENGLISH",
@@ -48,6 +60,27 @@
 
     function paintTexts() {
       textBox.textContent = "";
+
+      /* معاينة حية للشهادة: نفس صفحة الشهادة في وضع preview، وبتتحدث وأنت بتكتب. */
+      var pvCard = el("section", "adm-card");
+      pvCard.appendChild(el("strong", null, "معاينة الشهادة"));
+      pvCard.appendChild(el("p", "adm-hint", "دي نفس شكل الشهادة — بتتحدّث أول ما تكتب. الاسم هنا تجريبي."));
+      var frame = document.createElement("iframe");
+      frame.src = "certificate.html?preview=1";
+      frame.style.cssText = "width:100%;height:230px;border:1px solid var(--adm-edge,#33475b);border-radius:12px;background:#0d1b2a";
+      frame.setAttribute("loading", "lazy");
+      pvCard.appendChild(frame);
+      textBox.appendChild(pvCard);
+      function pushPreview(key, value) {
+        try {
+          if (frame.contentWindow) frame.contentWindow.postMessage({ type: "cert-text", key: key, value: value }, location.origin);
+        } catch (e) {}
+      }
+      function pushBg(value) {
+        try {
+          if (frame.contentWindow) frame.contentWindow.postMessage({ type: "cert-bg", value: value }, location.origin);
+        } catch (e) {}
+      }
       var bgCard = el("section", "adm-card");
       bgCard.appendChild(el("strong", null, "خلفية الشهادة"));
       var bgPrev = document.createElement("img");
@@ -85,10 +118,28 @@
         });
       }));
       bgCard.appendChild(bgAct);
-      bgIn.addEventListener("input", function () { draft["cert.bg"] = bgIn.value.trim(); bgPrev.src = bgIn.value.trim() || "assets/cert/cert-bg.png"; });
+      bgIn.addEventListener("input", function () {
+        draft["cert.bg"] = bgIn.value.trim();
+        bgPrev.src = bgIn.value.trim() || "assets/cert/cert-bg.png";
+        pushBg(bgIn.value.trim());
+      });
+      frame.addEventListener("load", function () {
+        CFIELDS.forEach(function (f) {
+          var v = saved["cert." + f.k] != null ? saved["cert." + f.k] : (CDEFAULTS[f.k] || "");
+          pushPreview(f.k, v);
+        });
+        pushBg(saved["cert.bg"] || "");
+      });
       textBox.appendChild(bgCard);
 
+      var lastGroup = null;
       CFIELDS.forEach(function (f) {
+        if (f.g !== lastGroup) {
+          lastGroup = f.g;
+          var gi = 0;
+          GROUPS.forEach(function (g, idx) { if (g.id === f.g) gi = idx; });
+          textBox.appendChild(el("h3", null, GROUPS[gi].label));
+        }
         var card = el("section", "adm-card");
         card.appendChild(el("strong", null, f.label));
         var inp = document.createElement(f.type === "short" ? "input" : "textarea");
@@ -97,10 +148,19 @@
         inp.dir = "ltr";
         inp.value = saved["cert." + f.k] != null ? saved["cert." + f.k] : (CDEFAULTS[f.k] || "");
         card.appendChild(inp);
-        var prev = el("p", "adm-preview", inp.value);
+        /* المعاينة تحت الحقل كانت بتبان كأنها خانة تانية بنفس القيمة، فبنسميها
+           بوضوح «معاينة على الشهادة» وبنفرّق شكلها عن خانة الكتابة. */
+        var prevBox = el("div", "adm-preview");
+        prevBox.appendChild(el("span", "adm-preview-tag", "معاينة على الشهادة"));
+        var prev = el("p", null, inp.value);
         prev.dir = "ltr";
-        card.appendChild(prev);
-        inp.addEventListener("input", function () { prev.textContent = inp.value; draft["cert." + f.k] = inp.value; });
+        prevBox.appendChild(prev);
+        card.appendChild(prevBox);
+        inp.addEventListener("input", function () {
+          prev.textContent = inp.value;
+          draft["cert." + f.k] = inp.value;
+          pushPreview(f.k, inp.value);
+        });
         textBox.appendChild(card);
       });
 

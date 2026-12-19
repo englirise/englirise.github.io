@@ -522,6 +522,7 @@
         box.appendChild(ta);
 
         var prev = el("div", "adm-preview");
+        prev.appendChild(el("span", "adm-preview-tag", "معاينة"));
         var ptxt = el("p", null, ta.value);
         if (f.type === "title") ptxt.style.fontSize = "1.15rem", ptxt.style.fontWeight = "700";
         prev.appendChild(ptxt);
@@ -541,6 +542,7 @@
         enWrap.appendChild(enIn);
         var enPrev = el("p", null, enIn.value);
         enPrev.className = "adm-preview";
+        enPrev.style.padding = "10px 12px";
         enPrev.dir = "ltr";
         enPrev.style.margin = "6px 0 0";
         enWrap.appendChild(enPrev);
