@@ -1044,7 +1044,7 @@
       }
       const logged = true; // submit_exam records answers atomically with the result.
       const output = mk("div", "exam-result");
-      renderScoreCard(output, result);
+      renderScoreCard(output, result, exam);
       form.replaceWith(output);
       if (!isBankExam) await showExamAnalysis(output, exam);
       /* جدول الامتحانات كان بيفضل قديم بعد التسليم (— و«ابدأ الامتحان») لحد ما
@@ -1194,7 +1194,7 @@
     return n;
   }
 
-  function renderScoreCard(output, result) {
+  function renderScoreCard(output, result, exam) {
     const score = Number(result.score) || 0, total = Number(result.total) || 0;
     const pct = total ? Math.round(score * 100 / total) : 0;
     const tiers = [
@@ -1241,13 +1241,72 @@
       chips.appendChild(chip);
     });
     card.appendChild(chips);
-    const answersBtn = mk("button", "score-answers", t("الإجابات", "Answers"));
-    answersBtn.type = "button";
-    answersBtn.addEventListener("click", function () {
-      const anchor = document.getElementById("exam-review-anchor");
-      if (anchor) { try { anchor.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) { anchor.scrollIntoView(); } }
-    });
-    card.appendChild(answersBtn);
+    /* نماذج الإجابة جنب النتيجة: «مختصر» أرقام وحروف بس، و«مفصل» السؤال
+       باختياراته والإجابة الصحيحة وشرحها. */
+    const LETTERS = ["أ", "ب", "ج", "د", "هـ", "و"];
+    const modelRow = mk("div", "score-models");
+    const briefBtn = mk("button", "score-answers", t("نموذج مختصر", "Short model"));
+    const fullBtn = mk("button", "score-answers", t("نموذج مفصل", "Detailed model"));
+    briefBtn.type = "button"; fullBtn.type = "button";
+    modelRow.append(briefBtn, fullBtn);
+    card.appendChild(modelRow);
+    const modelPanel = mk("div", "score-model-panel");
+    modelPanel.hidden = true;
+    card.appendChild(modelPanel);
+    let modelRows = null, modelMode = "";
+    function letter(i) {
+      const L = document.documentElement.lang === "en" ? ["A", "B", "C", "D", "E", "F"] : LETTERS;
+      return (i === null || i === undefined || i < 0) ? "—" : (L[i] || String(i + 1));
+    }
+    function paintModel() {
+      modelPanel.textContent = "";
+      if (!modelRows || !modelRows.length) {
+        modelPanel.appendChild(mk("p", "exam-muted", t("مفيش أسئلة في الامتحان ده.", "This exam has no questions.")));
+        return;
+      }
+      if (modelMode === "brief") {
+        const grid = mk("div", "model-brief");
+        modelRows.forEach(function (r, i) {
+          const cell = mk("span", "model-cell");
+          cell.append(mk("b", "", String(i + 1)), document.createTextNode(" " + letter(r.correct_index)));
+          grid.appendChild(cell);
+        });
+        modelPanel.appendChild(grid);
+        return;
+      }
+      modelRows.forEach(function (r, i) {
+        const item = mk("div", "exam-review-item");
+        /* الرقم في عنصر لوحده عشان في العربي ميتقلبش لآخر السطر */
+        const qLine = mk("p", "exam-review-q");
+        const num = mk("b", "model-num", String(i + 1));
+        qLine.appendChild(num);
+        qLine.appendChild(document.createTextNode(String(r.question || "")));
+        item.appendChild(qLine);
+        const opts = Array.isArray(r.options) ? r.options : [];
+        opts.forEach(function (opt, i) {
+          const line = mk("p", "model-opt" + (i === r.correct_index ? " right" : (i === r.selected_index ? " chosen" : "")), letter(i) + ") " + String(opt));
+          item.appendChild(line);
+        });
+        if (r.explanation) item.appendChild(mk("p", "exam-review-why", t("الشرح: ", "Why: ") + r.explanation));
+        modelPanel.appendChild(item);
+      });
+    }
+    async function openModel(mode) {
+      if (modelMode === mode && !modelPanel.hidden) { modelPanel.hidden = true; modelMode = ""; return; }
+      modelMode = mode;
+      modelPanel.hidden = false;
+      if (modelRows) { paintModel(); return; }
+      modelPanel.textContent = "";
+      modelPanel.appendChild(mk("p", "exam-muted", t("بنجهز النموذج…", "Loading…")));
+      if (!exam || !exam.id) { modelRows = []; paintModel(); return; }
+      try {
+        const res = await client.rpc("get_exam_model_answers", { p_exam_id: exam.id });
+        modelRows = (!res.error && Array.isArray(res.data)) ? res.data : [];
+      } catch (e) { modelRows = []; }
+      paintModel();
+    }
+    briefBtn.addEventListener("click", function () { openModel("brief"); });
+    fullBtn.addEventListener("click", function () { openModel("full"); });
     const share = mk("button", "score-share", t("شارك نتيجتك", "Share your result"));
     share.type = "button";
     share.addEventListener("click", async function () {
@@ -1463,7 +1522,7 @@
     scoreLine.appendChild(scorePair(result.score, result.total));
     head.appendChild(scoreLine);
     examPlayer.appendChild(head);
-    renderScoreCard(examPlayer, result);
+    renderScoreCard(examPlayer, result, exam);
     /* ورق الطالب: نموذج الإجابة، وأخطائي بس. الاتنين من بيانات الطالب نفسه بس. */
     const pdfRow = mk("div", "exam-pdf-row");
     pdfRow.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;margin:12px 0";
