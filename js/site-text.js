@@ -76,6 +76,54 @@
     "login.submit": "دخول",
     "login.forgot": "نسيت كلمة المرور؟",
     "login.google": "الدخول بحساب جوجل",
+    "login.back": "→ رجوع للصفحة الرئيسية",
+    "login.tab.login": "تسجيل الدخول",
+    "login.tab.signup": "حساب جديد",
+    "login.phone.label": "رقم الموبايل",
+    "login.password.label": "كلمة المرور",
+    "login.password.ph": "8 أحرف على الأقل",
+    "login.or": "أو",
+    "signup.name.ph": "اسم الطالب",
+    "signup.grade.label": "الصف الدراسي",
+    "signup.grade.ph": "اختر الصف",
+    "signup.grade10": "أولى ثانوي",
+    "signup.grade11": "تانية ثانوي",
+    "signup.grade12": "تالتة ثانوي",
+    "signup.next": "التالي",
+    "signup.back": "رجوع",
+    "signup.submit": "إنشاء الحساب",
+    "signup.phone.label": "رقم الموبايل",
+    "signup.type.label": "بتذاكر إزاي؟ (اختياري)",
+    "signup.parent.label": "رقم ولي الأمر (اختياري)",
+    "signup.password.label": "كلمة المرور",
+    "signup.password.ph": "8 أحرف على الأقل",
+    "recovery.password.ph": "8 أحرف على الأقل",
+    "recovery.password.label": "كلمة المرور الجديدة",
+    "recovery.submit": "حفظ كلمة المرور",
+    "student.welcome": "أهلًا بك",
+    "student.details": "حسابك جاهز.",
+    "student.signout": "تسجيل الخروج",
+    "student.courses": "كورساتي",
+    "student.streak": "يوم متتالي مذاكرة",
+    "placement.title": "اختبار تحديد المستوى 🎯",
+    "placement.note": "جاوب على شوية أسئلة سريعة ونعرف أنسب مستوى تبدأ منه.",
+    "placement.start": "ابدأ الاختبار",
+    "daily.title": "تحدي النهاردة ⚡",
+    "board.title": "لوحة شرف الصف 🏆",
+    "board.optin": "ظهّر اسمي في لوحة الشرف",
+    "hw.title": "الواجبات 📝",
+    "live.title": "الحصص اللايف 📡",
+    "weekly.title": "خطتك الأسبوعية",
+    "weekly.note": "تابع دروس الأسبوع وابدأ بالمهام المتأخرة أولًا.",
+    "weekly.continue": "كمّل من هنا",
+    "weekly.open": "افتح الدرس",
+    "exams.title": "امتحانات صفك",
+    "exams.note": "اختر امتحانًا منشورًا لصفك وابدأ الحل.",
+    "exams.notif": "نبّهني عند فتح امتحان قادم",
+    "results.title": "نتايجي",
+    "top.title": "أوائل الأسبوع",
+    "top.note": "أعلى 5 في صفك آخر 7 أيام (الاسم الأول والنسبة فقط).",
+    "top.optout": "لا تُظهر اسمي في اللوحة",
 
     "profile.exams": "الدرجات",
     "profile.lessons": "آخر الحصص",
@@ -222,6 +270,13 @@
       var k = nodes[i].getAttribute("data-txt");
       var v = window.engText(k);
       if (v) nodes[i].textContent = v;
+    }
+
+    var phs = document.querySelectorAll("[data-txt-ph]");
+    for (var q = 0; q < phs.length; q++) {
+      var pk = phs[q].getAttribute("data-txt-ph");
+      var pv = window.engText(pk);
+      if (pv) phs[q].setAttribute("placeholder", pv);
     }
 
     var wa = String(window.engText("contact.whatsapp")).replace(/[^0-9]/g, "");

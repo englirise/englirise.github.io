@@ -52,7 +52,7 @@
 </nav>
 
 <main>
-<a class="back-home" href="index.html">→ رجوع للصفحة الرئيسية</a>
+<a class="back-home" href="index.html" data-txt="login.back">→ رجوع للصفحة الرئيسية</a>
 <section id="student-hub" class="student-hub">
   <div class="wrap">
     <div class="hub-heading">
@@ -67,42 +67,42 @@
       </div>
       <div class="auth-box">
         <div class="auth-tabs" role="tablist" aria-label="Student access">
-          <button type="button" class="auth-tab active" id="show-login" role="tab" aria-selected="true">تسجيل الدخول</button>
-          <button type="button" class="auth-tab" id="show-signup" role="tab" aria-selected="false">حساب جديد</button>
+          <button type="button" class="auth-tab active" id="show-login" role="tab" aria-selected="true" data-txt="login.tab.login">تسجيل الدخول</button>
+          <button type="button" class="auth-tab" id="show-signup" role="tab" aria-selected="false" data-txt="login.tab.signup">حساب جديد</button>
         </div>
         <form id="login-form" class="auth-form">
-          <label for="login-phone">رقم الموبايل</label> <input id="login-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" required placeholder="01xxxxxxxxx">
-          <label for="login-password">كلمة المرور</label>
-          <input id="login-password" name="password" type="password" autocomplete="current-password" minlength="8" required placeholder="8 أحرف على الأقل">
+          <label for="login-phone" data-txt="login.phone.label">رقم الموبايل</label> <input id="login-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" required placeholder="01xxxxxxxxx">
+          <label for="login-password" data-txt="login.password.label">كلمة المرور</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" minlength="8" required placeholder="8 أحرف على الأقل" data-txt-ph="login.password.ph">
           <button class="btn auth-submit" type="submit"><span data-txt="login.submit">دخول</span></button>
           <button class="text-action" id="forgot-password" type="button" data-txt="login.forgot">نسيت كلمة المرور؟</button>
-          <div class="auth-or"><span>أو</span></div>
+          <div class="auth-or"><span data-txt="login.or">أو</span></div>
           <button class="btn btn-outline auth-google" id="google-signin" type="button"><span data-txt="login.google">الدخول بحساب جوجل</span></button>
           <p class="auth-google-note" id="google-note"></p>
         </form>
         <form id="signup-form" class="auth-form" hidden>
           <div class="prog" aria-hidden="true"><i id="prog-bar"></i></div><p class="step-note" id="step-note">الخطوة 1 من 2</p><div id="su1"><label for="signup-name">الاسم بالكامل</label>
-          <input id="signup-name" name="full_name" type="text" autocomplete="name" maxlength="80" required placeholder="اسم الطالب">
-          <label for="signup-grade">الصف الدراسي</label>
+          <input id="signup-name" name="full_name" type="text" autocomplete="name" maxlength="80" required placeholder="اسم الطالب" data-txt-ph="signup.name.ph">
+          <label for="signup-grade" data-txt="signup.grade.label">الصف الدراسي</label>
           <select id="signup-grade" name="grade" required>
-            <option value="">اختر الصف</option>
-            <option value="grade10">أولى ثانوي</option>
-            <option value="grade11">تانية ثانوي</option>
-            <option value="grade12">تالتة ثانوي</option>
+            <option value="" data-txt="signup.grade.ph">اختر الصف</option>
+            <option value="grade10" data-txt="signup.grade10">أولى ثانوي</option>
+            <option value="grade11" data-txt="signup.grade11">تانية ثانوي</option>
+            <option value="grade12" data-txt="signup.grade12">تالتة ثانوي</option>
           </select>
-          <button class="btn" type="button" id="su-next"><span>التالي</span></button></div><div id="su2" hidden><label for="signup-phone">رقم الموبايل</label> <input id="signup-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" required placeholder="01xxxxxxxxx">
-          <label for="signup-type">بتذاكر إزاي؟ (اختياري)</label>
+          <button class="btn" type="button" id="su-next"><span data-txt="signup.next">التالي</span></button></div><div id="su2" hidden><label for="signup-phone" data-txt="signup.phone.label">رقم الموبايل</label> <input id="signup-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" required placeholder="01xxxxxxxxx">
+          <label for="signup-type" data-txt="signup.type.label">بتذاكر إزاي؟ (اختياري)</label>
           <select id="signup-type" name="student_type"><option value="">مش مهم</option><option value="center">بحضر في السنتر</option><option value="online">أونلاين</option></select>
-          <label for="signup-parent">رقم ولي الأمر (اختياري)</label>
+          <label for="signup-parent" data-txt="signup.parent.label">رقم ولي الأمر (اختياري)</label>
           <input id="signup-parent" name="parent_phone" type="tel" inputmode="numeric" autocomplete="off" placeholder="01xxxxxxxxx">
-          <label for="signup-password">كلمة المرور</label>
-          <input id="signup-password" name="password" type="password" autocomplete="new-password" minlength="8" required placeholder="8 أحرف على الأقل">
+          <label for="signup-password" data-txt="signup.password.label">كلمة المرور</label>
+          <input id="signup-password" name="password" type="password" autocomplete="new-password" minlength="8" required placeholder="8 أحرف على الأقل" data-txt-ph="signup.password.ph">
           <label class="auth-policy"><input type="checkbox" id="signup-policy" name="policy" required> <span>أوافق على <a href="terms.html" target="_blank" rel="noopener">شروط الاستخدام</a> و<a href="privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a> و<a href="policy.html" target="_blank" rel="noopener">سياسة الاشتراك</a> — الاسترداد خلال 5 أيام قبل فتح الدروس، وحساب واحد على جهاز واحد.</span></label>
-          <button class="btn btn-outline" type="button" id="su-back"><span>رجوع</span></button> <button class="btn auth-submit" type="submit"><span>إنشاء الحساب</span></button></div>
+          <button class="btn btn-outline" type="button" id="su-back"><span data-txt="signup.back">رجوع</span></button> <button class="btn auth-submit" type="submit"><span>إنشاء الحساب</span></button></div>
         </form>
         <form id="recovery-form" class="auth-form" hidden>
-          <label for="recovery-password">كلمة المرور الجديدة</label>
-          <input id="recovery-password" name="password" type="password" autocomplete="new-password" minlength="8" required placeholder="8 أحرف على الأقل">
+          <label for="recovery-password" data-txt="recovery.password.label">كلمة المرور الجديدة</label>
+          <input id="recovery-password" name="password" type="password" autocomplete="new-password" minlength="8" required placeholder="8 أحرف على الأقل" data-txt-ph="recovery.password.ph">
           <button class="btn auth-submit" type="submit"><span>حفظ كلمة المرور</span></button>
         </form>
         <p class="auth-message" id="auth-message" role="status" aria-live="polite"></p>
@@ -110,16 +110,16 @@
       <div class="student-dashboard" id="student-dashboard" hidden>
         <div>
           <span class="eyebrow">MY LEARNING SPACE</span>
-          <h3 id="student-welcome">أهلًا بك</h3>
-          <p id="student-details">حسابك جاهز.</p>
+          <h3 id="student-welcome" data-txt="student.welcome">أهلًا بك</h3>
+          <p id="student-details" data-txt="student.details">حسابك جاهز.</p>
         </div>
-        <button class="btn" id="signout-button" type="button"><span>تسجيل الخروج</span></button>
+        <button class="btn" id="signout-button" type="button"><span data-txt="student.signout">تسجيل الخروج</span></button>
       </div>
       <div class="my-courses" id="my-courses" hidden>
-        <h4>كورساتي</h4>
+        <h4 data-txt="student.courses">كورساتي</h4>
         <div class="overall" id="overall" hidden></div>
         <div class="ach-card" id="ach-card" hidden>
-          <div class="ach-streak"><span id="ach-streak-num">0</span> <span>يوم متتالي مذاكرة</span></div>
+          <div class="ach-streak"><span id="ach-streak-num">0</span> <span data-txt="student.streak">يوم متتالي مذاكرة</span></div>
           <p class="exam-muted" id="ach-streak-note"></p>
           <div class="ach-cal" id="ach-cal" aria-hidden="true"></div>
           <div class="ach-badges" id="ach-badges"></div>
@@ -127,26 +127,26 @@
         <div class="lesson-player" id="lesson-player" hidden></div>
         <button class="btn" id="lesson-done" type="button" hidden><span></span></button>
         <div class="ach-card" id="placement-card" hidden>
-          <h5>اختبار تحديد المستوى 🎯</h5>
-          <p class="exam-muted" id="placement-note">جاوب على شوية أسئلة سريعة ونعرف أنسب مستوى تبدأ منه.</p>
-          <button class="btn" type="button" id="placement-start"><span>ابدأ الاختبار</span></button>
+          <h5 data-txt="placement.title">اختبار تحديد المستوى 🎯</h5>
+          <p class="exam-muted" id="placement-note" data-txt="placement.note">جاوب على شوية أسئلة سريعة ونعرف أنسب مستوى تبدأ منه.</p>
+          <button class="btn" type="button" id="placement-start"><span data-txt="placement.start">ابدأ الاختبار</span></button>
           <div id="placement-body"></div>
         </div>
         <div class="ach-card" id="daily-card" hidden>
-          <h5>تحدي النهاردة ⚡</h5>
+          <h5 data-txt="daily.title">تحدي النهاردة ⚡</h5>
           <div id="daily-body"><p class="exam-muted">جارٍ التحميل...</p></div>
         </div>
         <div class="exam-area top-board" id="class-board" hidden>
-          <h5>لوحة شرف الصف 🏆</h5>
+          <h5 data-txt="board.title">لوحة شرف الصف 🏆</h5>
           <ol id="class-board-list" class="top-board-list"></ol>
-          <label class="top-board-opt"><input type="checkbox" id="class-board-optin"> <span>ظهّر اسمي في لوحة الشرف</span></label>
+          <label class="top-board-opt"><input type="checkbox" id="class-board-optin"> <span data-txt="board.optin">ظهّر اسمي في لوحة الشرف</span></label>
         </div>
         <div class="ach-card" id="assign-card" hidden>
-          <h5>الواجبات 📝</h5>
+          <h5 data-txt="hw.title">الواجبات 📝</h5>
           <div id="assign-body"></div>
         </div>
         <div class="ach-card" id="live-card" hidden>
-          <h5>الحصص اللايف 📡</h5>
+          <h5 data-txt="live.title">الحصص اللايف 📡</h5>
           <p class="exam-muted" id="live-countdown"></p>
           <div id="live-body"></div>
         </div>
@@ -155,18 +155,18 @@
           <div class="weekly-plan-heading">
             <span class="weekly-plan-icon" aria-hidden="true">✓</span>
             <div class="weekly-plan-heading-copy">
-              <h4 id="weekly-plan-title">خطتك الأسبوعية</h4>
-              <p class="weekly-plan-note" id="weekly-plan-note">تابع دروس الأسبوع وابدأ بالمهام المتأخرة أولًا.</p>
+              <h4 id="weekly-plan-title" data-txt="weekly.title">خطتك الأسبوعية</h4>
+              <p class="weekly-plan-note" id="weekly-plan-note" data-txt="weekly.note">تابع دروس الأسبوع وابدأ بالمهام المتأخرة أولًا.</p>
             </div>
           </div>
           <div class="weekly-continue" id="weekly-continue" hidden>
             <span class="weekly-continue-icon" aria-hidden="true">▶</span>
             <div class="weekly-continue-copy" role="status" aria-live="polite" aria-atomic="true">
-              <strong>كمّل من هنا</strong>
+              <strong data-txt="weekly.continue">كمّل من هنا</strong>
               <p id="weekly-continue-note"></p>
               <p class="weekly-continue-lesson">درسك الجاي: <b id="weekly-continue-lesson"></b></p>
             </div>
-            <button class="btn btn-outline weekly-continue-action" id="weekly-continue-action" type="button"><span>افتح الدرس</span></button>
+            <button class="btn btn-outline weekly-continue-action" id="weekly-continue-action" type="button"><span data-txt="weekly.open">افتح الدرس</span></button>
           </div>
           <label class="weekly-haptics-option" id="weekly-haptics-option" hidden>
             <input id="weekly-haptics-toggle" type="checkbox">
@@ -200,22 +200,22 @@
           <div id="weekly-plan-list" class="weekly-group"></div>
         </section>
         <section class="exam-area" id="student-exams" aria-labelledby="student-exams-title" hidden>
-          <h4 id="student-exams-title">امتحانات صفك</h4>
-          <p class="exam-muted" id="exam-list-note">اختر امتحانًا منشورًا لصفك وابدأ الحل.</p>
+          <h4 id="student-exams-title" data-txt="exams.title">امتحانات صفك</h4>
+          <p class="exam-muted" id="exam-list-note" data-txt="exams.note">اختر امتحانًا منشورًا لصفك وابدأ الحل.</p>
           <label class="exam-notification-option"><input id="exam-notification-toggle" type="checkbox"> <span>نبّهني عند فتح امتحان قادم</span></label>
           <p id="exam-notification-note" class="exam-muted exam-notification-note">يعمل التنبيه عند فتح المنصة فقط؛ لا ترسل المنصة إشعارات أثناء إغلاقها.</p>
           <div class="exam-grid" id="exam-list"></div>
           <div id="exam-player" hidden></div>
           <div class="exam-area" id="exam-results" hidden>
-            <h5 id="exam-results-title">نتايجي</h5>
+            <h5 id="exam-results-title" data-txt="results.title">نتايجي</h5>
             <div id="exam-results-list" class="exam-grid"></div>
             <section id="student-exam-insights" class="student-exam-insights" hidden aria-live="polite"></section>
           </div>
           <div class="exam-area top-board" id="top-board" hidden>
-            <h5>أوائل الأسبوع</h5>
-            <p class="exam-muted">أعلى 5 في صفك آخر 7 أيام (الاسم الأول والنسبة فقط).</p>
+            <h5 data-txt="top.title">أوائل الأسبوع</h5>
+            <p class="exam-muted" data-txt="top.note">أعلى 5 في صفك آخر 7 أيام (الاسم الأول والنسبة فقط).</p>
             <ol id="top-board-list" class="top-board-list"></ol>
-            <label class="top-board-opt"><input type="checkbox" id="top-board-optout"> <span>لا تُظهر اسمي في اللوحة</span></label>
+            <label class="top-board-opt"><input type="checkbox" id="top-board-optout"> <span data-txt="top.optout">لا تُظهر اسمي في اللوحة</span></label>
           </div>
         </section>
       </div>
