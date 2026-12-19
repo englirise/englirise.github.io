@@ -48,7 +48,7 @@
       list.textContent = "";
       list.appendChild(el("p", "adm-hint", "بنجيب الامتحانات…"));
       var c = client();
-      c.from("exams").select("id,grade,title,description,published,position,opens_at,closes_at,duration_minutes,bank_unit,plan_month").eq("grade", state.grade).order("position", { ascending: false }).then(function (r) {
+      c.from("exams").select("id,grade,title,description,published,position,opens_at,closes_at,duration_minutes,bank_unit,plan_month,seo_title,seo_description").eq("grade", state.grade).order("position", { ascending: false }).then(function (r) {
         if (r.error) { list.textContent = ""; list.appendChild(el("p", "adm-hint bad", "مش قادر أجيب الامتحانات: " + r.error.message)); return; }
         state.exams = r.data || [];
         var ids = state.exams.map(function (e) { return e.id; });
@@ -124,6 +124,8 @@
 
       var title = U.input({ value: e ? e.title || "" : "", placeholder: "اسم الامتحان" });
       var desc = U.input({ value: e ? e.description || "" : "", placeholder: "وصف قصير (اختياري)" });
+      var seoT = U.input({ value: e ? (e.seo_title || "") : "", placeholder: "عنوان الامتحان في جوجل (اختياري)" });
+      var seoD = U.input({ value: e ? (e.seo_description || "") : "", placeholder: "وصف الامتحان في جوجل (اختياري)" });
       var unit = document.createElement("select");
       unit.className = "adm-search";
       var o0 = document.createElement("option"); o0.value = ""; o0.textContent = "من غير وحدة";
@@ -137,6 +139,8 @@
 
       sheetEl.appendChild(U.field("الاسم", title));
       sheetEl.appendChild(U.field("الوصف", desc));
+      sheetEl.appendChild(U.field("عنوان جوجل (لو فاضي بنستخدم اسم الامتحان)", seoT));
+      sheetEl.appendChild(U.field("وصف جوجل (لو فاضي بنستخدم الوصف)", seoD));
       sheetEl.appendChild(U.field("الوحدة", unit));
       sheetEl.appendChild(U.field("المدة (دقايق)", dur));
       sheetEl.appendChild(U.field("يقفل في", closes));
@@ -157,6 +161,8 @@
           grade: state.grade,
           title: t,
           description: desc.value.trim() || null,
+          seo_title: seoT.value.trim() || null,
+          seo_description: seoD.value.trim() || null,
           bank_unit: unit.value ? Number(unit.value) : null,
           duration_minutes: dur.value ? Number(dur.value) : null,
           closes_at: closes.value ? new Date(closes.value + "T23:59:00").toISOString() : null,
