@@ -1316,7 +1316,7 @@ function wrapCourseHero(){
        فالسيرفر كان بياخد مئات الطلبات على صفحة واحدة. */
     var armed = false;
     function unavailable() {
-      note.textContent = "الفيديو مش متاح دلوقتي — جرّب تاني بعد شوية.";
+      note.textContent = (typeof subGateMsg === "function") ? subGateMsg() : "الفيديو مش متاح دلوقتي — جرّب تاني بعد شوية.";
     }
     function attach() {
       var c = client();
@@ -2192,6 +2192,11 @@ function lsSignPath(path, cacheKey, timeoutMs) {
   ]);
 }
 function lsSignUrl(file, timeoutMs) { return lsSignPath('listening/' + file + '.mp3', file, timeoutMs); }
+/* المحتوى المدفوع: صوت الليسننج وفيديوهات خطة الأسبوع للمشتركين بس — القفل من السيرفر، وده نص الرسالة اللي الطالب بيشوفها. */
+function subGateMsg() {
+  try { if (window.engText) { var v = window.engText('course.sub.gate'); if (v) return v; } } catch (e) {}
+  return '🔒 المحتوى ده للمشتركين — اشترك من صفحة الأسعار عشان تفتحه.';
+}
 /* تنزيل المقطع مرة واحدة بحفظه في الذاكرة، مع نسبة تحميل. الملفات من ٢٠٠ كيلو
    لـ٢ ميجا، فالانتظار الساكت هو اللي كان بيخلي المشغّل يبان معلّق. */
 const LS_AUDIO = (function () {
@@ -2255,7 +2260,7 @@ function lsPlay(file, au, btn){
     if (u) { attach(u); return; }
     LS_URLS.drop(file);
     btn.disabled = false;
-    btn.textContent = 'المقطع مش راضي يحمّل — دوس تاني';
+    btn.textContent = (typeof subGateMsg === 'function') ? subGateMsg() : 'المقطع مش راضي يحمّل — دوس تاني';
   });
 }
 /* الدرس بيتجهّز لما يقرب من الشاشة. الشكل والسلوك زي ما هما بالظبط، بس الستين
@@ -2386,7 +2391,7 @@ function lsPlayUk(file, au, btn){
   btn.disabled = true; btn.textContent = 'بنحمل المقطع… 0%';
   LS_AUDIO.load('uk', file, function (p) { btn.textContent = 'بنحمل المقطع… ' + Math.round(p * 100) + '%'; }).then(function (u) {
     btn.disabled = false;
-    if (!u) { btn.textContent = 'المقطع مش متاح دلوقتي، جرّب تاني'; return; }
+    if (!u) { btn.textContent = (typeof subGateMsg === 'function') ? subGateMsg() : 'المقطع مش متاح دلوقتي، جرّب تاني'; return; }
     au.preload = 'auto'; au.src = u; au.dataset.ready = '1'; au.hidden = false;
     btn.remove();
     au.play().catch(function () {});
