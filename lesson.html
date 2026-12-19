@@ -91,10 +91,10 @@
     if (!l || !l.title) { title.textContent = "الدرس مش موجود"; sum.textContent = "الدرس ده مش منشور أو اتحذف."; return; }
     title.textContent = l.title;
     loadedGrade = l.grade || "";
-    document.title = l.title + " — " + (l.course_title || "Englirise") + " | Englirise";
+    document.title = l.seo_title || (l.title + " — " + (l.course_title || "Englirise") + " | Englirise");
     var gname = GRADES[l.grade] || "";
     var extra = (l.course_title && l.course_title !== gname) ? "من كورس " + l.course_title : (gname ? "لمنهج " + gname : "");
-    var desc = "درس «" + l.title + "» " + extra + " على منصة Englirise — شرح وملف وتدريب بتصحيح فوري.";
+    var desc = l.seo_description || ("درس «" + l.title + "» " + extra + " على منصة Englirise — شرح وملف وتدريب بتصحيح فوري.");
     setMeta(desc);
     if (l.course_title && l.course_title !== (GRADES[l.grade] || "")) meta.appendChild(span(l.course_title));
     if (l.grade) meta.appendChild(span(GRADES[l.grade] || l.grade));
