@@ -68,6 +68,16 @@
       : 0;
     try { document.body.style.paddingBottom = (h + navPad + 20) + "px"; } catch (e) {}
   }
+  /* الشريط بيقعد شوية وبعدين يقفل لوحده، عشان ما يغطّيش محتوى الصفحة طول الوقت. */
+  var autoHideTimer = null;
+  function autoHide() {
+    try { if (autoHideTimer) clearTimeout(autoHideTimer); } catch (e) {}
+    autoHideTimer = setTimeout(function () {
+      tip.classList.remove("show");
+      document.body.classList.remove("pwa-tip-open");
+      try { document.body.style.paddingBottom = ""; } catch (e) {}
+    }, 12000);
+  }
   window.addEventListener("resize", function () { if (tip.classList.contains("show")) markHeight(); });
   window.addEventListener("beforeinstallprompt", function (e) {
     e.preventDefault();
@@ -76,6 +86,7 @@
     msg.textContent = document.documentElement.lang === "en" ? "Install Englirise on your phone and use it like an app" : "ثبّت Englirise على موبايلك كأنه تطبيق";
     btn.hidden = false;
     tip.classList.add("show");
+    autoHide();
     markHeight();
   });
   btn.addEventListener("click", function () {
@@ -161,7 +172,7 @@
   if (isIOS && isSafari && !closed()) {
     msg.textContent = document.documentElement.lang === "en" ? "To install: tap Share, then Add to Home Screen" : "للتثبيت: دوس زرار المشاركة ثم «إضافة إلى الشاشة الرئيسية»";
     window.setTimeout(function () {
-      if (!closed()) { tip.classList.add("show"); markHeight(); }
+      if (!closed()) { tip.classList.add("show"); autoHide(); markHeight(); }
     }, 2500);
   }
 })();

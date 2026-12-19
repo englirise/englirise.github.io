@@ -98,6 +98,14 @@
     if (l.questions) meta.appendChild(span(l.questions + " سؤال"));
     sum.textContent = l.seo_description || ("امتحان على وحدة من منهج " + (GRADES[l.grade] || "صفك") + "، بيتصحح فورًا وجواه شرح الإجابات. سجّل دخولك وحله من صفحة الامتحانات في كورس صفك.");
     sum.classList.remove("pl-empty");
+    /* الزائر بيتوجه لتسجيل الدخول، والطالب المسجّل بيدخل كورس صفه على طول. */
+    var cta = document.getElementById("pl-cta");
+    if (cta) {
+      var signed = false;
+      try { signed = !!localStorage.getItem("sb-muylazfwejossqxfxgis-auth-token"); } catch (e) {}
+      if (signed && l.grade) { cta.href = "course.html?grade=" + encodeURIComponent(l.grade); cta.textContent = "احله من كورس صفك"; }
+      else { cta.href = "login.html" + (l.grade ? "?grade=" + encodeURIComponent(l.grade) : ""); cta.textContent = "سجّل دخولك واحله"; }
+    }
     jsonld({
       "@context": "https://schema.org",
       "@type": "Quiz",
