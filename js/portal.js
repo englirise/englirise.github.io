@@ -2758,7 +2758,24 @@
         const late = due.getTime() < Date.now();
         item.appendChild(mk("span", "adm-tag" + (late ? " warn" : ""), "التسليم: " + due.toLocaleString("ar-EG") + (late ? " (فات)" : "")));
       }
-      if (a.description) item.appendChild(mk("p", "exam-muted", a.description));
+      if (a.description) {
+        /* المطلوب الطويل كان بياخد الشاشة كلها ويبعّد زراير التسليم، فبنطويه
+           تحت «اقرأ المطلوب» ويفتح بالضغط. */
+        const desc = mk("p", "exam-muted assign-desc", a.description);
+        if (a.description.trim().length > 240) {
+          desc.classList.add("clamped");
+          const more = mk("button", "assign-more", "اقرأ المطلوب");
+          more.type = "button";
+          more.addEventListener("click", function () {
+            const open = !desc.classList.toggle("clamped");
+            more.textContent = open ? "اقفل المطلوب" : "اقرأ المطلوب";
+          });
+          item.appendChild(desc);
+          item.appendChild(more);
+        } else {
+          item.appendChild(desc);
+        }
+      }
       const my = byAsg[a.id];
       if (my) {
         item.appendChild(mk("p", "", "سلّمت ✓" + (my.score !== null && my.score !== undefined ? " — درجتك: " : "")));

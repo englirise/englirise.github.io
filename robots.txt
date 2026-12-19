@@ -12,5 +12,8 @@ Disallow: /month.html
 Disallow: /unit.html
 Disallow: /yt.html
 Disallow: /offline.html
+Disallow: /parent.html
+Disallow: /grammar.html
+Disallow: /writing.html
 
 Sitemap: https://englirise.github.io/sitemap.xml

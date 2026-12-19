@@ -2123,3 +2123,11 @@ html[data-theme="light"] .lead,
 html[data-theme="light"] .hero-note,
 html[data-theme="light"] .sub,
 html[data-theme="light"] footer{color:#3C5165}
+
+/* المطلوب الطويل في كارت الواجب: مطوي تحت «اقرأ المطلوب» */
+.assign-desc{white-space:pre-wrap}
+.assign-desc.clamped{max-height:6.2em; overflow:hidden;
+  -webkit-mask-image:linear-gradient(#000 55%,transparent); mask-image:linear-gradient(#000 55%,transparent)}
+.assign-more{margin:2px 0 10px; padding:6px 12px; border-radius:10px; border:1px solid var(--edge);
+  background:transparent; color:var(--cyan); font:inherit; font-size:.86rem; font-weight:700; cursor:pointer}
+.assign-more:hover{background:color-mix(in srgb,var(--cyan) 12%,transparent)}
