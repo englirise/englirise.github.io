@@ -337,6 +337,13 @@
       { k: "pricing.badge.paid", label: "علامة «تفعيل بعد الدفع»", type: "short" },
       { k: "pricing.badge.free", label: "علامة «من غير فلوس»", type: "short" },
     ]},
+    { id: "nav-footer", label: "الفوتر وشريط التنقل", fields: [
+      { k: "footer.copy", label: "الفوتر — سطر الحقوق", type: "short" },
+      { k: "nav.tab.profile", label: "تاب «ملف الطالب»", type: "short" },
+      { k: "nav.tab.courses", label: "تاب «كورساتي»", type: "short" },
+      { k: "nav.tab.plans", label: "تاب «الباقات»", type: "short" },
+      { k: "nav.tab.rank", label: "تاب «الترتيب»", type: "short" }
+    ]},
     { id: "seo", label: "عناوين الصفحات (جوجل)", fields: [
       { k: "seo.home.title", label: "الرئيسية — عنوان الصفحة", type: "lead" },
       { k: "seo.home.desc", label: "الرئيسية — الوصف في جوجل", type: "lead" },
