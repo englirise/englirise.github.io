@@ -16,7 +16,8 @@ as $$
     'exams', coalesce((
       select jsonb_object_agg(grade, n)
       from (select grade, count(*)::int as n from public.exams where published group by grade) y
-    ), '{}'::jsonb)
+    ), '{}'::jsonb),
+    'skills', (select count(*)::int from public.skill_lessons where published)
   );
 $$;
 

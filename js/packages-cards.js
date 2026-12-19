@@ -113,8 +113,14 @@
       var card = el("div", "pc-card");
       card.appendChild(el("h4", "", c.title));
       var meta = el("div", "pc-meta");
-      var a = el("span", ""); var b = el("b", "", txt(per[c.id] || 0)); a.appendChild(b); a.appendChild(document.createTextNode(" درس")); meta.appendChild(a);
-      var e2 = el("span", ""); var b2 = el("b", "", txt(exPer[c.grade] || 0)); e2.appendChild(b2); e2.appendChild(document.createTextNode(" امتحان في الصف")); meta.appendChild(e2);
+      if (c.grade === "skills") {
+        /* كورس المهارات مش وحدات دروس: عدده من skill_lessons، ومفيش امتحانات صف. */
+        var sk = el("span", ""); var skb = el("b", "", txt((counts && counts.skills) || 0));
+        sk.appendChild(skb); sk.appendChild(document.createTextNode(" درس مهارات")); meta.appendChild(sk);
+      } else {
+        var a = el("span", ""); var b = el("b", "", txt(per[c.id] || 0)); a.appendChild(b); a.appendChild(document.createTextNode(" درس")); meta.appendChild(a);
+        var e2 = el("span", ""); var b2 = el("b", "", txt(exPer[c.grade] || 0)); e2.appendChild(b2); e2.appendChild(document.createTextNode(" امتحان في الصف")); meta.appendChild(e2);
+      }
       card.appendChild(meta);
       var started = (mine[c.id] || 0) > 0;
       card.appendChild(el("span", "pc-chip", started ? "بتذاكرها" : "مش مشترك فيها"));
