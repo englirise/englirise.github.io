@@ -132,7 +132,13 @@
       var t = document.createElement("p"); t.className = "cc-t"; t.textContent = title; card.appendChild(t);
       if (desc) { var d = document.createElement("p"); d.className = "cc-d"; d.textContent = desc; card.appendChild(d); }
       var meta = document.createElement("div"); meta.className = "cc-meta";
-      meta.appendChild(withBold(txt(c.total), " درس"));
+      /* كورس «مهارات اللغة» محتواه مقاطع استماع مش دروس في جدول lessons،
+         فكان بيطلع «٠ درس». بنكتب اللي فيه فعلاً: ٦٠ مقطع أمريكي + ٣٦ بريطاني. */
+      if ((row.dataset.grade || "").toLowerCase() === "skills" && !c.total) {
+        meta.appendChild(withBold("96", " مقطع استماع"));
+      } else {
+        meta.appendChild(withBold(txt(c.total), " درس"));
+      }
       meta.appendChild(withBold(txt(gradeExams), " امتحان في الصف"));
       meta.appendChild(withBold(txt(c.done), " خلصتهم"));
       card.appendChild(meta);

@@ -37,11 +37,31 @@
       var term = q.value.trim();
       res.textContent = "";
       if (term.length < 3) { res.appendChild(el("p", "adm-hint", "اكتب ٣ حروف على الأقل.")); return; }
-      client().from("profiles").select("id,full_name,grade,contact_email").or("contact_email.ilike.%" + term + "%,full_name.ilike.%" + term + "%").limit(8).then(function (r) {
+      /* البحث بيشمل رقم الموبايل كمان: الأرقام مش في جدول profiles، فهنستخدم
+         admin_student_phones (أدمن بس) ونحوّل الرقم المطابق لصاحبه. */
+      var digits = term.replace(/[^0-9]/g, "");
+      var byPhone = digits.length >= 6
+        ? client().rpc("admin_student_phones").then(function (ph) {
+            var hit = ((ph && ph.data) || []).filter(function (x) {
+              return String(x.phone || "").replace(/[^0-9]/g, "").indexOf(digits) >= 0;
+            }).slice(0, 8).map(function (x) { return x.user_id; });
+            if (!hit.length) return [];
+            return client().from("profiles").select("id,full_name,grade,contact_email").in("id", hit).then(function (pr) {
+              return (pr && pr.data) || [];
+            });
+          }).catch(function () { return []; })
+        : Promise.resolve([]);
+      Promise.all([
+        byPhone,
+        client().from("profiles").select("id,full_name,grade,contact_email").or("contact_email.ilike.%" + term + "%,full_name.ilike.%" + term + "%").limit(8)
+      ]).then(function (both) {
+        var r = both[1];
+        var rows = ((r && r.data) || []).slice();
+        (both[0] || []).forEach(function (p) { if (!rows.some(function (x) { return x.id === p.id; })) rows.push(p); });
         res.textContent = "";
-        if (r.error) { res.appendChild(el("p", "adm-hint bad", "مش قادر أدوّر: " + r.error.message)); return; }
-        if (!(r.data || []).length) { res.appendChild(el("p", "adm-hint", "مفيش حساب بالاسم أو الإيميل ده.")); return; }
-        r.data.forEach(function (p) {
+        if (r && r.error && !rows.length) { res.appendChild(el("p", "adm-hint bad", "مش قادر أدوّر: " + r.error.message)); return; }
+        if (!rows.length) { res.appendChild(el("p", "adm-hint", "مفيش حساب بالاسم أو الإيميل أو الموبايل ده.")); return; }
+        rows.forEach(function (p) {
           var row = el("div", "adm-actions");
           row.appendChild(el("span", "adm-sub", (p.full_name || "من غير اسم") + " — " + (p.contact_email || "") + (p.grade ? " (" + p.grade + ")" : "")));
           row.appendChild(U.button("خليه مساعد", "ghost", function () { makeAssistant(p); }));
