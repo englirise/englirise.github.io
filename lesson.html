@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>درس | Englirise</title>
+<meta name="description" content="صفحة درس من منصة Englirise — اسم الدرس والوحدة والصف، وازاي تفتح الدرس كامل في المنصة.">
+<link rel="canonical" href="https://englirise.github.io/lesson.html">
+<link rel="icon" href="icon-192.png" type="image/png">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Englirise">
+<meta property="og:title" content="درس | Englirise">
+<meta property="og:description" content="صفحة درس من منصة Englirise.">
+<link rel="stylesheet" href="css/styles.css">
+<style>
+  :root{--bg:#f4f8fb;--panel:#fff;--edge:#dbe6ef;--ink:#12212e;--muted:#5b7183;--cyan:#0f8a99;--soft:#e3f4f5}
+  html[data-theme="dark"]{--bg:#0a1622;--panel:#0f2233;--edge:#1b3042;--ink:#f2f7fb;--muted:#9bb0c2;--cyan:#22b8cf;--soft:#0b2230}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Cairo","Tajawal",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;line-height:1.9}
+  a{color:var(--cyan);text-decoration:none}
+  .pl-wrap{max-width:760px;margin:0 auto;padding:18px 16px 80px}
+  .pl-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:6px 0 16px;min-height:44px}
+  h1{font-size:1.5rem;margin:0 0 8px}
+  .pl-meta{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+  .pl-meta span{font-size:.74rem;font-weight:700;color:var(--cyan);background:var(--soft);border-radius:999px;padding:2px 10px}
+  .pl-card{background:var(--panel);border:1px solid var(--edge);border-radius:16px;padding:16px;margin-bottom:14px}
+  .pl-card p{margin:0 0 10px;font-size:.95rem}
+  .pl-cta{display:inline-flex;align-items:center;justify-content:center;min-height:46px;background:var(--cyan);color:#fff;border-radius:12px;font-weight:800;padding:11px 18px}
+  .pl-list a{display:block;padding:10px 0;border-bottom:1px solid var(--edge);min-height:44px}
+  .pl-list a:last-child{border-bottom:0}
+  .pl-empty{color:var(--muted)}
+</style>
+</head>
+<body>
+<main class="pl-wrap">
+  <div class="pl-top">
+    <a href="courses.html">→ الكورسات</a>
+    <a href="login.html">دخول الطالب</a>
+  </div>
+  <h1 id="pl-title">درس</h1>
+  <div class="pl-meta" id="pl-meta"></div>
+  <section class="pl-card">
+    <p id="pl-summary" class="pl-empty">بنجيب تفاصيل الدرس…</p>
+    <a class="pl-cta" href="login.html" id="pl-cta">افتح الدرس في المنصة</a>
+  </section>
+  <section class="pl-card">
+    <strong>دروس تانية</strong>
+    <div class="pl-list" id="pl-more"></div>
+  </section>
+</main>
+<script>
+(function () {
+  "use strict";
+  var API = "https://muylazfwejossqxfxgis.supabase.co";
+  var KEY = "sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp";
+  var GRADES = { grade10: "أولى ثانوي", grade11: "تانية ثانوي", grade12: "تالتة ثانوي" };
+  var id = new URLSearchParams(location.search).get("id") || "";
+  function rpc(name, body) {
+    return fetch(API + "/rest/v1/rpc/" + name, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", apikey: KEY, Authorization: "Bearer " + KEY },
+      body: JSON.stringify(body || {})
+    }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+  }
+  function setMeta(desc) {
+    var m = document.querySelector('meta[name="description"]');
+    if (m) m.setAttribute("content", desc);
+    var og = document.querySelector('meta[property="og:description"]');
+    if (og) og.setAttribute("content", desc);
+    var ogt = document.querySelector('meta[property="og:title"]');
+    if (ogt) ogt.setAttribute("content", document.title);
+  }
+  function canonical() {
+    var c = document.querySelector('link[rel="canonical"]');
+    if (c) c.href = "https://englirise.github.io/lesson.html?id=" + encodeURIComponent(id);
+  }
+  function jsonld(obj) {
+    var s = document.createElement("script");
+    s.type = "application/ld+json";
+    s.textContent = JSON.stringify(obj);
+    document.head.appendChild(s);
+  }
+  if (!id) { document.getElementById("pl-summary").textContent = "الرابط ناقص."; return; }
+  canonical();
+  rpc("public_lesson", { p_id: id }).then(function (l) {
+    var title = document.getElementById("pl-title");
+    var sum = document.getElementById("pl-summary");
+    var meta = document.getElementById("pl-meta");
+    if (!l || !l.title) { title.textContent = "الدرس مش موجود"; sum.textContent = "الدرس ده مش منشور أو اتحذف."; return; }
+    title.textContent = l.title;
+    document.title = l.title + " — " + (l.course_title || "Englirise") + " | Englirise";
+    var desc = "درس «" + l.title + "» من كورس " + (l.course_title || "") + " — " + (GRADES[l.grade] || "") + " على منصة Englirise.";
+    setMeta(desc);
+    if (l.course_title) meta.appendChild(span(l.course_title));
+    if (l.grade) meta.appendChild(span(GRADES[l.grade] || l.grade));
+    if (l.is_free) meta.appendChild(span("درس مجاني"));
+    sum.textContent = l.summary || "الدرس ده جوه المنصة: شرح وملف وتدريب بتصحيح فوري. سجّل دخولك وافتحه من كورس صفك.";
+    sum.classList.remove("pl-empty");
+    jsonld({
+      "@context": "https://schema.org",
+      "@type": "LearningResource",
+      "name": l.title,
+      "description": desc,
+      "inLanguage": "en",
+      "learningResourceType": "lesson",
+      "educationalLevel": l.grade || undefined,
+      "isPartOf": l.course_title ? { "@type": "Course", "name": l.course_title } : undefined,
+      "url": "https://englirise.github.io/lesson.html?id=" + encodeURIComponent(id),
+      "provider": { "@type": "Organization", "name": "Englirise", "url": "https://englirise.github.io/" },
+      "isAccessibleForFree": !!l.is_free
+    });
+  });
+  function span(t) { var s = document.createElement("span"); s.textContent = t; return s; }
+
+  rpc("public_content_ids", {}).then(function (d) {
+    var more = document.getElementById("pl-more");
+    if (!more) return;
+    var ids = ((d && d.lessons) || []).filter(function (x) { return x.id !== id; }).slice(0, 8);
+    if (!ids.length) { more.textContent = "مفيش دروس تانية منشورة."; return; }
+    more.textContent = "";
+    ids.forEach(function (x) {
+      var a = document.createElement("a");
+      a.href = "lesson.html?id=" + encodeURIComponent(x.id);
+      a.textContent = "درس في المنصة";
+      more.appendChild(a);
+      rpc("public_lesson", { p_id: x.id }).then(function (ll) {
+        if (ll && ll.title) a.textContent = ll.title + (ll.course_title ? " — " + ll.course_title : "");
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>
