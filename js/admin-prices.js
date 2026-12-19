@@ -20,7 +20,63 @@
     var bar = el("div", "adm-bar");
     bar.appendChild(U.button("+ باقة جديدة", "", function () { sheet(null); }));
     host.appendChild(bar);
+
+    /* صور أغلفة بطاقات الشهور — بتترفع من هنا وبتتحفظ في site_images
+       (month1.cover / month2.cover / month3.cover). صفحة الكورس بتقراها. */
+    var COVER_SLOTS = [
+      { key: "month1.cover", label: "غلاف الشهر الأول", path: "month-cover-1.jpg" },
+      { key: "month2.cover", label: "غلاف الشهر الثاني", path: "month-cover-2.jpg" },
+      { key: "month3.cover", label: "غلاف الشهر الثالث", path: "month-cover-3.jpg" }
+    ];
+    var coverBox = el("section", "adm-card");
+    coverBox.appendChild(el("strong", null, "صور أغلفة الشهور"));
+    coverBox.appendChild(el("p", "adm-hint", "الصورة اللي فوق بطاقة كل شهر في صفحة الكورس. الأفضل 1200×675. لو مسحت الصورة بيرجع الغلاف الأصلي."));
+    var coverGrid = el("div");
+    coverGrid.style.cssText = "display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px";
+    coverBox.appendChild(coverGrid);
+    host.appendChild(coverBox);
     host.appendChild(list);
+
+    function drawCovers() {
+      coverGrid.textContent = "";
+      client().from("site_images").select("key,url").in("key", COVER_SLOTS.map(function (x) { return x.key; })).then(function (r) {
+        var saved = {};
+        ((r && r.data) || []).forEach(function (x) { saved[x.key] = x.url; });
+        COVER_SLOTS.forEach(function (it) {
+          var box = el("div");
+          box.style.cssText = "border:1px solid var(--adm-line,#23384a);border-radius:12px;padding:10px";
+          box.appendChild(el("strong", null, it.label));
+          var img = document.createElement("img");
+          img.alt = "";
+          img.src = saved[it.key] || "";
+          img.style.cssText = "width:100%;height:96px;object-fit:cover;border-radius:9px;display:block;margin:8px 0;background:#0b1620";
+          box.appendChild(img);
+          var inp = document.createElement("input");
+          inp.type = "file";
+          inp.accept = "image/*";
+          inp.addEventListener("change", function () {
+            var f = inp.files && inp.files[0];
+            if (!f) return;
+            var c = client();
+            c.storage.from("course-covers").upload(it.path, f, { contentType: f.type || "image/jpeg", upsert: true, cacheControl: "31536000" }).then(function (u) {
+              if (u.error) { toast("مش قادر أرفع الصورة: " + u.error.message, 1); return; }
+              var url = c.storage.from("course-covers").getPublicUrl(it.path).data.publicUrl + "?v=" + Date.now();
+              c.from("site_images").upsert({ key: it.key, url: url, updated_at: new Date().toISOString() }, { onConflict: "key" }).then(function (w) {
+                if (w.error) { toast("مش قادر أحفظ: " + w.error.message, 1); return; }
+                toast("الصورة اتحدثت");
+                drawCovers();
+              });
+            });
+          });
+          box.appendChild(inp);
+          box.appendChild(U.button("رجّع الغلاف الأصلي", "ghost", function () {
+            client().from("site_images").delete().eq("key", it.key).then(function () { toast("رجعت الأصلي"); drawCovers(); });
+          }));
+          coverGrid.appendChild(box);
+        });
+      });
+    }
+    drawCovers();
 
     var rows = [];
 
