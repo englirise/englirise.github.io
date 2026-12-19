@@ -84,8 +84,10 @@
     if (!courses.length) return;
     var ids = courses.map(function (c) { return c.id; });
     var res = await Promise.all([
-      q("lessons?select=id,course_id&published=eq.true&course_id=in.(" + ids.join(",") + ")", tok).catch(function () { return null; }),
-      q("exams?select=id,grade&published=eq.true", tok).catch(function () { return null; }),
+      /* الزائر مالوش صلاحية على الجدولين، فمش بنبعت النداء أصلًا (كان بيرجع 401
+         في الكونسول من غير فايدة) — الأعداد بتيجي من rpcCounts تحت. */
+      (uid && tok) ? q("lessons?select=id,course_id&published=eq.true&course_id=in.(" + ids.join(",") + ")", tok).catch(function () { return null; }) : Promise.resolve([]),
+      (uid && tok) ? q("exams?select=id,grade&published=eq.true", tok).catch(function () { return null; }) : Promise.resolve([]),
       rpcCounts(tok).catch(function () { return null; }),
       (uid && tok) ? q("lesson_progress?select=lesson_id&user_id=eq." + uid, tok).catch(function () { return null; }) : Promise.resolve([])
     ]);

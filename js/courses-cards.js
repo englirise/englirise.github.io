@@ -93,8 +93,9 @@
       grade = (pr && pr[0] && pr[0].grade) || null;
     }
     var out = await Promise.all([
-      q("lessons?select=id,course_id&published=eq.true&course_id=in.(" + ids.join(",") + ")", tok).catch(function () { return null; }),
-      grade ? q("exams?select=id&published=eq.true&grade=eq." + grade, tok).catch(function () { return null; }) : Promise.resolve([]),
+      /* الزائر مالوش صلاحية على الجدولين، فمش بنبعت النداء أصلًا — الأعداد بتيجي من rpcCounts. */
+      (uid && tok) ? q("lessons?select=id,course_id&published=eq.true&course_id=in.(" + ids.join(",") + ")", tok).catch(function () { return null; }) : Promise.resolve([]),
+      (uid && tok && grade) ? q("exams?select=id&published=eq.true&grade=eq." + grade, tok).catch(function () { return null; }) : Promise.resolve([]),
       rpcCounts(tok).catch(function () { return null; }),
       (uid && tok) ? q("lesson_progress?select=lesson_id&user_id=eq." + uid, tok).catch(function () { return null; }) : Promise.resolve([])
     ]);
