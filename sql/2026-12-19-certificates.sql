@@ -88,3 +88,7 @@ grant execute on function public.my_certificates() to authenticated;
 drop policy if exists "Admins manage certificates" on public.certificates;
 create policy "Admins manage certificates" on public.certificates
   for all to authenticated using (is_admin()) with check (is_admin());
+
+-- الصلاحيات: الأدمن محتاج يقرا ويعدّل (إلغاء شهادة) — الـRLS بتحدد الصفوف،
+-- والـgrant ده بيسمح بالعملية نفسها.
+grant select, update on public.certificates to authenticated;
