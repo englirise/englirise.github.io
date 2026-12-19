@@ -2089,3 +2089,20 @@ html[data-lockup="a"] .brand-lockup .bl-word{font-size:.92rem; letter-spacing:.5
 /* أزرار الهيدر (☰ / EN / ◐) كانت ٤٠px — صغيرة على الإصبع. ٤٤×٤٤ بنفس الشكل
    بالظبط (دايرة، نفس الحدود ونفس حجم الأيقونة)، والمساحة بتتاخد من الهيدر نفسه. */
 .ib{width:44px;height:44px;min-width:44px;flex:0 0 44px}
+
+/* ---- لمس أسهل على الموبايل (2026-12-19): كل زرار أو لينك أساسي 44px على الأقل،
+   والخطوط الصغيرة جدًا بتكبر شوية عشان تتقرا من غير ما تكبّر الشاشة. ---- */
+@media (max-width:640px){
+  #app .ctab{min-height:44px}
+  .ls-chip{min-height:44px;padding-block:9px}
+  .auth-tab{min-height:44px}
+  a.back,.back-home{min-height:44px;display:inline-flex;align-items:center}
+  .eyebrow{font-size:11px}
+  #courses .geyebrow{font-size:11.5px}
+  .ls-meta,.ls-n{font-size:13px}
+  .cta,.btn{min-height:44px}
+  .ib{min-height:44px;min-width:44px}
+  .brand,.ex-free-btn{min-height:44px;display:inline-flex;align-items:center}
+  .ex-free-btn{padding-inline:12px}
+  #pwa-install,#pwa-close{min-height:44px;min-width:44px}
+}
