@@ -50,8 +50,10 @@
     }
   };
   function T(k, f) {
-    try { var v = window.engText && window.engText(k); if (v) return v; } catch (e) {}
     var L = STR[LANG] || STR.en;
+    /* في الوضع العربي بنستخدم نصوص اللغة الأول عشان كريم يقدر يرجّعها بكليك. */
+    if (LANG === "ar" && L[k]) return L[k];
+    try { var v = window.engText && window.engText(k); if (v) return v; } catch (e) {}
     return L[k] || f;
   }
   function session() {
