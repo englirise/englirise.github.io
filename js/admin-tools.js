@@ -600,9 +600,9 @@
   }
 
   function arabicDigits(v) {
-    return String(v).replace(/[0-9۰-۹]/g, function (d) {
+    return String(v).replace(/[\u0660-\u0669\u06F0-\u06F9]/g, function (d) {
       var c = d.charCodeAt(0);
-      return String(c >= 1776 ? c - 1776 : c - 1632);
+      return String.fromCharCode((c >= 1776 ? c - 1776 : c - 1632) + 48);   /* ١٦٣٢ = ٠ عربي، ١٧٧٦ = ۰ فارسي */
     });
   }
 

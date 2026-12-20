@@ -32,8 +32,8 @@
 
   function digits(v) {
     return String(v == null ? "" : v)
-      .replace(/[0-9]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 1632); })
-      .replace(/[۰-۹]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 1776); })
+      .replace(/[\u0660-\u0669]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 1632 + 48); })
+      .replace(/[\u06F0-\u06F9]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 1776 + 48); })
       .replace(/\D/g, "");
   }
 

@@ -1859,9 +1859,9 @@
     return rows;
   }
   function normalizeCsvDigits(value) {
-    return String(value).replace(/[0-9۰-۹]/g, function (digit) {
+    return String(value).replace(/[\u0660-\u0669\u06F0-\u06F9]/g, function (digit) {
       const code = digit.charCodeAt(0);
-      return String(code >= 1776 ? code - 1776 : code - 1632);
+      return String.fromCharCode((code >= 1776 ? code - 1776 : code - 1632) + 48);
     });
   }
   function csvQuestionsFromText(text) {
@@ -3437,8 +3437,10 @@
 
   const PHONE_DOMAIN = "gmail.com"; // internal login identity only; no emails are sent to it
   function phoneToEmail(raw) {
-    let d = String(raw).replace(/[0-9]/g, function (c) { return c.charCodeAt(0) - 1632; })
-      .replace(/[۰-۹]/g, function (c) { return c.charCodeAt(0) - 1776; }).replace(/\D/g, "");
+    /* بنحوّل الأرقام العربية-الهندية (٠١٢…) والفارسية (۰۱۲…) لإنجليزي.
+       الأرقام الإنجليزية بتفضل زي ما هي — الشرط بيطابق نطاق 1632-1641 بس. */
+    let d = String(raw).replace(/[\u0660-\u0669]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 1632 + 48); })
+      .replace(/[\u06F0-\u06F9]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 1776 + 48); }).replace(/\D/g, "");
     if (d.indexOf("0020") === 0) d = d.slice(4);
     if (d.length === 12 && d.indexOf("20") === 0) d = "0" + d.slice(2);
     if (d.length === 10 && d.charAt(0) === "1") d = "0" + d;
