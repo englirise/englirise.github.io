@@ -443,3 +443,21 @@ html[data-theme="light"] #app .cu-mbody .cu-unit{
 @media(min-width:760px){
   #app .ctabs .ctab,.ctabs.tidy .ctab{font-size:.9rem!important;min-height:46px!important}
 }
+
+/* ===== الزرار الأساسي جوه كارت «الأهم» في كل تاب =====
+   كان بيبان كأنه نص عادي (وبيكاد يختفي في الغامق). بقى زرار مليان بلون الأكسنت،
+   ٤٤px، في الفاتح والغامق. */
+#app .cpane .pane-dyn>:first-child .btn,
+#app .cpane .pane-dyn>:first-child a.btn,
+#app .cpane .pane-dyn>:first-child button:not(.more-row),
+.cpane .pane-dyn>:first-child .btn,
+.cpane .pane-dyn>:first-child a.btn{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  min-height:44px!important;padding:0 18px!important;border-radius:12px!important;
+  background:var(--accent,#12c8dc)!important;color:#04202a!important;
+  border:1px solid var(--accent,#12c8dc)!important;
+  font-weight:800!important;font-size:.92rem!important;text-decoration:none!important;
+  box-shadow:0 6px 16px rgba(18,200,220,.25)!important;
+}
+#app .cpane .pane-dyn>:first-child .btn:hover,
+.cpane .pane-dyn>:first-child .btn:hover{filter:brightness(1.05)}
