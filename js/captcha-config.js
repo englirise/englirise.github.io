@@ -1,4 +1,3 @@
-/* مفاتيح حماية البوتات. المفتاح العام بس هو اللي بيتحط هنا (مش السري).
-   سيبها فاضية = الحماية مقفولة ومفيش أي أثر على الصفحة.
-   لما يبقى عندنا مفتاح: provider = "turnstile" أو "hcaptcha"، و sitekey = المفتاح العام. */
-window.ENG_CAPTCHA = { provider: "", sitekey: "" };
+/* مفاتيح حماية البوتات (Cloudflare Turnstile). المفتاح العام بس هو اللي بيتحط هنا.
+   سيبها فاضية = الحماية مقفولة ومفيش أي أثر على الصفحة. */
+window.ENG_CAPTCHA = { provider: "turnstile", sitekey: "0x4AAAAAAAG5SkKQz__7f4417" };
