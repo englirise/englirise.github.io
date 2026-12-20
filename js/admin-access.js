@@ -6,9 +6,9 @@
 
   /* كل منطقة وبتغطي أنهي شاشات. منطقة الواجبات لسه من غير شاشة. */
   var AREA_SCREENS = {
-    lessons: ["content", "covers", "weekplan", "listening", "listeningq", "listenscripts", "units", "skills", "grammar", "writing", "words", "quiz"],
+    lessons: ["content", "transcripts", "covers", "weekplan", "listening", "listeningq", "listenscripts", "units", "skills", "grammar", "writing", "words", "quiz"],
     exams: ["exams", "health"],
-    students: ["students", "deviceRequests", "numbers"],
+    students: ["students", "deviceRequests", "numbers", "announcements"],
     reports: ["results"],
     homework: ["homework"]
   };
@@ -16,7 +16,7 @@
     lessons: "الدروس", exams: "الامتحانات", homework: "الواجبات",
     students: "الطلاب", reports: "التقارير"
   };
-  var ORDER = ["content", "exams", "homework", "students", "results", "listening", "listeningq", "listenscripts",
+  var ORDER = ["content", "exams", "homework", "students", "results", "transcripts", "announcements", "listening", "listeningq", "listenscripts",
                "units", "skills", "grammar", "writing", "words", "covers", "weekplan",
                "quiz", "health", "deviceRequests", "numbers"];
 
