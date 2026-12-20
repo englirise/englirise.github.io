@@ -385,3 +385,7 @@ input.adm-sr{position:absolute; width:1px; height:1px; opacity:0; pointer-events
 .adm-list{gap:14px}
 .adm-card{gap:12px}
 .adm-card-head{gap:6px}
+@media (min-width:760px){
+  .adm-card .adm-card > .adm-actions{display:flex; flex-wrap:wrap; gap:6px; justify-content:flex-end}
+  .adm-card .adm-card > .adm-actions .adm-btn{width:auto; padding:6px 12px; min-height:34px; font-size:12.5px}
+}
