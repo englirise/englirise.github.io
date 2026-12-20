@@ -383,16 +383,9 @@
   };
 })();
 
-/* ---- course page v3 UI: unit cards, course chips, top students, locked-row expansion and
-   the lesson sidebar with prev/next. Loaded on course.html only. */
-(function () {
-  "use strict";
-  if (!/course\.html$/.test(location.pathname)) return;
-  var s = document.createElement("script");
-  s.src = "js/course-cards-v3.js";
-  s.defer = true;
-  document.head.appendChild(s);
-})();
+/* ---- كروت الوحدات القديمة (course-cards-v3) اتقفل تحميلها: عناصرها (.cc3 /
+   .cc-chips) مبقتش تترسم في أي مسار بعد ما كروت الشهور الجديدة أخدت المكان،
+   فكانت بتحقن ~10KB ستايل من غير أي فايدة. الملف نفسه لسه في الريبو كمرجع. */
 
 /* ---- prerequisite gate: pull in js/lesson-prereq.js on every course.html visit so a
    locked lesson says why it is locked and offers the ask-the-teacher button on a normal
