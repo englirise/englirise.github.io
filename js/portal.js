@@ -724,11 +724,21 @@
     const examIds = (exams || []).map(function (e) { return e.id; });
     const resultsByExam = {}, attemptsByExam = {}, qCountByExam = {};
     if (examIds.length) {
-      const bundle = await Promise.all([
-        client.from("exam_results").select("exam_id, score, total, created_at, answers").in("exam_id", examIds),
-        client.from("exam_attempts").select("exam_id, started_at, expires_at").in("exam_id", examIds),
-        client.rpc("exam_question_counts", { p_grade: studentGrade })
-      ]);
+      /* أي فشل هنا كان بيسيب القسم فاضي من غير أي رسالة (المستخدم بيشوف بلوك أبيض).
+         بنمسك الخطأ ونقول للطالب حاجة واضحة بدل الفراغ. */
+      let bundle = null;
+      try {
+        bundle = await Promise.all([
+          client.from("exam_results").select("exam_id, score, total, created_at, answers").in("exam_id", examIds),
+          client.from("exam_attempts").select("exam_id, started_at, expires_at").in("exam_id", examIds),
+          client.rpc("exam_question_counts", { p_grade: studentGrade })
+        ]);
+      } catch (e) {
+        try { console.error("student exams bundle failed", e); } catch (_) {}
+        examList.textContent = "";
+        examList.appendChild(mk("p", "exam-muted", t("تعذر تحميل الامتحانات. حاول تحدّث الصفحة.", "Could not load the exams. Please refresh the page.")));
+        return;
+      }
       if (isStale()) return;
       ((bundle[0] && bundle[0].data) || []).forEach(function (r) {
         (resultsByExam[r.exam_id] = resultsByExam[r.exam_id] || []).push(r);
@@ -744,6 +754,10 @@
       });
     }
     examOpenTimers.forEach(window.clearTimeout); examOpenTimers = [];
+    if (!(exams || []).length) {
+      examList.appendChild(mk("p", "exam-muted", t("مفيش امتحانات متاحة لصفك دلوقتي.", "No exams are available for your grade yet.")));
+      return;
+    }
     const tableWrap = mk("div", "exam-tablewrap");
     const table = mk("table", "exam-table");
     const thead = mk("thead");
@@ -3549,8 +3563,17 @@
       if (/invalid login credentials|already registered|not confirmed|password should be|rate limit/i.test(m)) return false;
       return true;
     }
+    /* توكن التحقق (Turnstile) بيتصرف مرة واحدة وبينتهي بعد دقايق. لو الطالب ساب
+       الصفحة مفتوحة شوية أو المحاولة الأولى فشلت، التوكن يبقى مستعمل والسيرفر
+       بيرفضه برسالة captcha. قبل كده كنا بنعيد المحاولة بنفس التوكن فبتفشل تاني
+       والطالب يشوف رسالة إنجليزي مش مفهومة. دلوقتي بنعمل reset ونجيب توكن جديد. */
+    function isCaptchaError(e) {
+      if (!e) return false;
+      return /captcha/i.test(String(e.message || "") + " " + String(e.code || "") + " " + String(e.status || ""));
+    }
     let signIn = null;
-    for (let attempt = 0; attempt < 2; attempt++) {
+    let capTries = 0;
+    for (let attempt = 0; attempt < 4; attempt++) {
       try {
         var capTok = window.engCaptchaToken ? await window.engCaptchaToken() : null;
         signIn = await withTimeout(client.auth.signInWithPassword({
@@ -3560,9 +3583,18 @@
         }), "auth_timeout", 45000);
       } catch (e) {
         signIn = null;
-        if (attempt === 1) break;
+        if (attempt >= 2) break;
         say("السيرفر مشغول… بنحاول تاني.", "");
         await new Promise(function (r) { setTimeout(r, 800); });
+        continue;
+      }
+      if (signIn && signIn.error && isCaptchaError(signIn.error)) {
+        capTries++;
+        if (window.engCaptchaReset) window.engCaptchaReset();
+        if (capTries > 2) return say("تحقق الأمان خلص صلاحيته — اعمل تحديث للصفحة وجرّب تاني.", "error");
+        say("بنجهّز تحقق الأمان من جديد…", "");
+        await new Promise(function (r) { setTimeout(r, 1600); });
+        signIn = null;
         continue;
       }
       if (signIn && signIn.error && temporary(signIn.error) && attempt < 1) {
@@ -3604,15 +3636,29 @@
       if (!parentId) return say("رقم ولي الأمر مش مظبوط (11 رقم يبدأ بـ 01). سيبه فاضي لو مش عايز تكتبه.", "error");
       if (parentId.phone === id.phone) return say("رقم ولي الأمر لازم يكون غير رقم موبايلك.", "error");
     }
-    const capTokUp = window.engCaptchaToken ? await window.engCaptchaToken() : null;
-    const { data, error } = await client.auth.signUp({
-      email: id.email,
-      password: password,
-      options: {
-        captchaToken: capTokUp || undefined,
-        data: { full_name: fullName, grade: grade, phone: id.phone, student_type: (stype === "center" || stype === "online") ? stype : undefined, parent_phone: parentId ? parentId.phone : undefined, policy_version: POLICY_VERSION }
+    const signupOpts = function (tok) {
+      return {
+        email: id.email,
+        password: password,
+        options: {
+          captchaToken: tok || undefined,
+          data: { full_name: fullName, grade: grade, phone: id.phone, student_type: (stype === "center" || stype === "online") ? stype : undefined, parent_phone: parentId ? parentId.phone : undefined, policy_version: POLICY_VERSION }
+        }
+      };
+    };
+    let capTokUp = window.engCaptchaToken ? await window.engCaptchaToken() : null;
+    let upRes = await client.auth.signUp(signupOpts(capTokUp));
+    /* نفس حكاية الدخول: التوكن المستعمل/المنتهي بيترفض — بنعمله reset ونجيب واحد جديد */
+    if (upRes && upRes.error && /captcha/i.test(String(upRes.error.message || ""))) {
+      if (window.engCaptchaReset) window.engCaptchaReset();
+      await new Promise(function (r) { setTimeout(r, 1600); });
+      capTokUp = window.engCaptchaToken ? await window.engCaptchaToken() : null;
+      upRes = await client.auth.signUp(signupOpts(capTokUp));
+      if (upRes && upRes.error && /captcha/i.test(String(upRes.error.message || ""))) {
+        return say("تحقق الأمان خلص صلاحيته — اعمل تحديث للصفحة وجرّب تاني.", "error");
       }
-    });
+    }
+    const { data, error } = upRes;
     if (error) return say(arErr(error.message), "error");
     if (data.session) {
       /* بعد التسجيل بنوديه على كورس صفه على طول (تحت في loadProfile) */
