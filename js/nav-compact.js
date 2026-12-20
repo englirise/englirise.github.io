@@ -11,9 +11,9 @@
     ".ekn .ekn-toggle svg{width:18px;height:18px;display:block}",
     "@media(max-width:640px){",
     ".ekn{position:relative;gap:8px;padding-inline:10px}",
-    ".ekn .ekn-in{display:none;position:absolute;top:100%;inset-inline-start:0;inset-inline-end:0;flex-direction:column;align-items:stretch;gap:2px;background:#0b1f33;border-bottom:1px solid rgba(18,200,220,.35);box-shadow:0 16px 30px rgba(0,0,0,.35);padding:8px 12px 12px;max-height:min(70vh,420px);overflow:auto;z-index:70;margin:0;max-width:none}",
+    ".ekn .ekn-in{display:none;position:fixed;top:calc(env(safe-area-inset-top,0px) + 58px);inset-inline-start:8px;inset-inline-end:8px;flex-direction:column;align-items:stretch;gap:0;background:#0b1f33;border:1px solid rgba(18,200,220,.35);border-radius:16px;box-shadow:0 18px 40px rgba(0,0,0,.45);padding:6px 8px;max-height:none;overflow:visible;z-index:70;margin:0}",
     ".ekn.is-open .ekn-in{display:flex}",
-    ".ekn .ekn-in a{width:100%;padding:11px 12px;border-radius:12px;font-size:14.5px}",
+    ".ekn .ekn-in a{width:100%;padding:8px 12px;border-radius:10px;font-size:15px;line-height:1.3}",
     ".ekn .ekn-auth{margin-inline-start:auto;height:32px;padding:0 11px;font-size:12.5px}",
     ".ekn .ekn-toggle{display:inline-flex}",
     "}"
@@ -37,6 +37,29 @@
     btn.setAttribute("aria-expanded", "false");
     btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
     nav.insertBefore(btn, nav.firstChild);
+
+    /* القايمة لازم تكون كاملة لوحدها: بحث + الدخول/الحساب، عشان الطالب مايحتاجش
+       يدور على لينك بره القايمة (طلب كريم ٢١ ديسمبر). */
+    (function fill(inner) {
+      if (!inner) return;
+      var have = function (sel) { return !!inner.querySelector(sel); };
+      if (!have('a[href="search.html"]')) {
+        var srch = document.createElement("a");
+        srch.href = "search.html";
+        srch.textContent = "بحث";
+        var loginInMenu = inner.querySelector('a[href^="login.html"]');
+        if (loginInMenu) inner.insertBefore(srch, loginInMenu);
+        else inner.appendChild(srch);
+      }
+      if (!have("[data-auth-link]")) {
+        var barAuth = nav.querySelector(".ekn-auth");
+        var a = document.createElement("a");
+        a.href = barAuth ? barAuth.getAttribute("href") || "login.html" : "login.html";
+        a.setAttribute("data-auth-link", "");
+        a.textContent = barAuth ? barAuth.textContent.trim() : "تسجيل الدخول";
+        inner.appendChild(a);
+      }
+    })(nav.querySelector(".ekn-in"));
 
     function close() { nav.classList.remove("is-open"); btn.setAttribute("aria-expanded", "false"); }
     btn.addEventListener("click", function (e) {

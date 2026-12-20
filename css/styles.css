@@ -1634,6 +1634,14 @@ body.cc-lesson h1,body.cc-lesson main h1{text-wrap:balance;line-height:1.35;font
 /* ---- لوحة التحكم على الموبايل ----
    كانت بتاخد نص الشاشة وحواليها بورد متقطع والتابات والأزرار متزحمة،
    وشريط التنقل السفلي بيدخل عليها. هنا بنخليها بعرض الشاشة كامل ومرتبة. */
+/* الموبايل: القايمة تفتح كاملة من غير سكرول — كل اللينكات (ومعاها الدخول
+   ولوحة التحكم) تبان مرة واحدة، عشان الطالب مايحتاجش ينزل جوه القايمة. */
+@media (max-width: 640px) {
+  .menu{position:fixed;top:calc(env(safe-area-inset-top,0px) + 56px);inset-inline:8px;width:auto;max-width:none;max-height:none;overflow:visible;padding:6px 8px;border-radius:16px}
+  .menu a{display:block;padding:8px 12px;border-radius:10px;font-size:15px;line-height:1.3}
+  /* زرار «لوحة التحكم» في الهيدر كان بيركب على اللوجو — بقي في القايمة بس */
+  .bar .adm-toplink{display:none!important}
+}
 @media (max-width: 640px) {
   #admin-panel.admin-panel {
     width: 100vw;
