@@ -974,7 +974,7 @@
       });
     } else {
       const questionsRes = await client.from("exam_questions")
-        .select("id, position, question, options, unit")
+        .select("id, position, question, options, unit, section, marks")
         .eq("exam_id", exam.id).order("position");
       questions = questionsRes.data; error = questionsRes.error;
     }
@@ -1015,7 +1015,15 @@
       examTimer = window.setInterval(paintTimer, 500); paintTimer();
       form.addEventListener("submit", function () { if (examTimer) window.clearInterval(examTimer); });
     }
+    /* أقسام الامتحان: عنوان بيتكتب مرة قبل أول سؤال في كل قسم */
+    let lastSection = null;
     safeQuestions.forEach(function (q, index) {
+      const secName = q.section ? String(q.section) : "";
+      if (secName && secName !== lastSection) {
+        lastSection = secName;
+        const secCount = safeQuestions.filter(function (x) { return String(x.section || "") === secName; }).length;
+        form.appendChild(mk("h6", "exam-section", secName + (secCount > 1 ? " · " + AN(secCount) + t(" أسئلة", " questions") : "")));
+      }
       const field = document.createElement("fieldset");
       field.className = "exam-question";
       const legend = document.createElement("legend");
