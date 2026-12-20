@@ -102,7 +102,10 @@
     /* The install tip sits at the bottom of the screen; lift the chat button
        above it instead of letting the two overlap. */
     + "body.pwa-tip-open #" + BTN + "{bottom:calc(188px + env(safe-area-inset-bottom,0px))}"
-    + "@media(min-width:520px){body.pwa-tip-open #" + BTN + "{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}";
+    + "@media(min-width:520px){body.pwa-tip-open #" + BTN + "{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}"
+    /* الزرار بيختفي وهو بيتسكرول عشان ما يغطّيش كارت أو زرار، ويرجع أول ما الوقوف. */
+    + "#" + BTN + ".sc-hide{opacity:0;transform:translateY(14px) scale(.92);pointer-events:none}"
+    + "#" + BTN + "{transition:transform .18s ease,box-shadow .16s ease,opacity .18s ease}";
 
   function injectCss() {
     if (document.getElementById("sc-css")) return;
@@ -121,6 +124,18 @@
 
   function paintUnread() {
     var b = document.getElementById(BTN);
+  /* hide while scrolling down, come back when the page stops or scrolls up */
+  if (b) {
+    var lastY = window.scrollY || 0, idle = null;
+    window.addEventListener("scroll", function () {
+      var y = window.scrollY || 0;
+      if (y > lastY + 8 && y > 160) b.classList.add("sc-hide");
+      else if (y < lastY - 8) b.classList.remove("sc-hide");
+      lastY = y;
+      try { clearTimeout(idle); } catch (e) {}
+      idle = setTimeout(function () { b.classList.remove("sc-hide"); }, 600);
+    }, { passive: true });
+  }
     if (!b) return;
     var old = b.querySelector(".dot");
     if (old) old.remove();
