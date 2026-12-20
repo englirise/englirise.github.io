@@ -3763,6 +3763,36 @@
     else if (loginForm) loginForm.appendChild(a);
   });
 
+  /* تابات كارت الحساب: بياناتي / كورساتي / الإعدادات. الترتيب واحد دايمًا،
+     والتاب المفتوح بس هو اللي بيبان — مفيش تكرار ولا حاجة مخفية. */
+  (function accountTabs() {
+    const card = document.getElementById("student-dashboard");
+    if (!card) return;
+    const tabs = Array.prototype.slice.call(card.querySelectorAll("[data-acct-tab]"));
+    const panels = Array.prototype.slice.call(card.querySelectorAll("[data-acct-panel]"));
+    if (!tabs.length) return;
+    function pick(key) {
+      tabs.forEach(function (t) {
+        const on = t.getAttribute("data-acct-tab") === key;
+        t.classList.toggle("is-on", on);
+        t.setAttribute("aria-selected", String(on));
+      });
+      panels.forEach(function (p) { p.hidden = p.getAttribute("data-acct-panel") !== key; });
+    }
+    tabs.forEach(function (t) { t.addEventListener("click", function () { pick(t.getAttribute("data-acct-tab")); }); });
+    const th = document.getElementById("acct-theme");
+    if (th) {
+      const root = document.documentElement;
+      const sync = function () { th.checked = root.getAttribute("data-theme") !== "light"; };
+      sync();
+      th.addEventListener("change", function () {
+        const next = th.checked ? "dark" : "light";
+        root.setAttribute("data-theme", next);
+        try { localStorage.setItem("theme", next); } catch (e) {}
+      });
+    }
+  })();
+
   signoutButton.addEventListener("click", async function () {
     if (signingOut) return;
     // Invalidate every in-flight profile/session load before awaiting the network.
