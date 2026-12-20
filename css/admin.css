@@ -6,8 +6,14 @@
 }
 @media (prefers-color-scheme: dark){
   :root{ --adm-bg:#08131c; --adm-panel:#0f1e29; --adm-ink:#e8f1f8; --adm-muted:#8aa0b2;
-         --adm-edge:#1d3242; --adm-cyan:var(--brand-500); --adm-cyan-ink:#04141a; --adm-warn:#f0b0a8; --adm-ok:#7fe3c4; }
+         --adm-edge:#1d3242; --adm-cyan:#12c8dc; --adm-cyan-ink:#04141a; --adm-warn:#f0b0a8; --adm-ok:#7fe3c4; }
 }
+/* زرار الثيم في الموقع بيحط data-theme على html — اللوحة لازم تمشي وراه،
+   وإلا الصفحة تبقى نصها داكن (من ستايلات الموقع) ونصها فاتح (من هنا). */
+:root[data-theme="dark"]{ --adm-bg:#08131c; --adm-panel:#0f1e29; --adm-ink:#e8f1f8; --adm-muted:#8aa0b2;
+         --adm-edge:#1d3242; --adm-cyan:#12c8dc; --adm-cyan-ink:#04141a; --adm-warn:#f0b0a8; --adm-ok:#7fe3c4; }
+:root[data-theme="light"]{ --adm-bg:#f4f8fb; --adm-panel:#ffffff; --adm-ink:#10202b; --adm-muted:#5b7183;
+         --adm-edge:#d7e3ec; --adm-cyan:#0e8fa3; --adm-cyan-ink:#ffffff; --adm-warn:#b4451f; --adm-ok:#0f7a5a; }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
 body.adm{
@@ -261,7 +267,7 @@ input.adm-sr{position:absolute; width:1px; height:1px; opacity:0; pointer-events
 .adm-tile b{font:800 1.6rem/1.2 Montserrat,system-ui,sans-serif; color:var(--adm-cyan)}
 .adm-tile span{font-size:.8rem; color:var(--adm-muted)}
 .adm-tile.c-green b{color:var(--adm-ok)}
-.adm-tile.c-amber b{color:var(--brand-600)}
+.adm-tile.c-amber b{color:var(--brand-600,#b45309)}
 .adm-tile.c-pink b{color:#c02f5c}
 .adm-tile.c-teal b{color:#0e7f86}
 

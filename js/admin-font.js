@@ -31,17 +31,18 @@
     st.id = CSS_ID;
     st.textContent =
       ".adm-fontgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));margin:14px 0 18px}" +
-      ".adm-fontcard{display:block;text-align:start;padding:14px 16px;border-radius:16px;border:1px solid var(--line,#dbe6ef);background:var(--card,#fff);cursor:pointer;transition:border-color .16s ease,box-shadow .16s ease,transform .16s ease}" +
+      ".adm-fontcard{display:block;text-align:start;padding:14px 16px;border-radius:16px;border:1px solid var(--adm-edge,#dbe6ef);background:var(--adm-panel,#fff);cursor:pointer;transition:border-color .16s ease,box-shadow .16s ease,transform .16s ease}" +
       ".adm-fontcard:hover{transform:translateY(-1px)}" +
       ".adm-fontcard.on{border-color:#12c8dc;box-shadow:0 0 0 3px rgba(18,200,220,.18)}" +
       ".adm-fontcard .nm{display:block;font-size:1.35rem;line-height:1.5;font-weight:700}" +
       ".adm-fontcard .lb{display:block;font-size:.8rem;opacity:.7;margin-top:2px}" +
       ".adm-fontcard .nt{display:block;font-size:.76rem;opacity:.6;margin-top:6px}" +
-      ".adm-fontprev{border:1px solid var(--line,#dbe6ef);border-radius:18px;padding:18px;background:var(--card,#fff);margin-bottom:16px}" +
+      ".adm-fontprev{border:1px solid var(--adm-edge,#dbe6ef);border-radius:18px;padding:18px;background:var(--adm-panel,#fff);margin-bottom:16px}" +
       ".adm-fontprev h3{margin:0 0 8px;font-size:1.5rem;line-height:1.5}" +
       ".adm-fontprev p{margin:0 0 10px;line-height:1.9;opacity:.85}" +
       ".adm-fontprev .nums{font-size:1.6rem;font-weight:700;letter-spacing:.5px;margin-bottom:12px}" +
-      ".adm-fontprev .fake{display:inline-block;border-radius:999px;padding:10px 20px;background:#12c8dc;color:#04222a;font-weight:800}";
+      ".adm-fontprev .fake{display:inline-block;border-radius:999px;padding:10px 20px;background:#12c8dc;color:#04222a;font-weight:800}" +
+      "@media(max-width:520px){.adm-fontgrid{grid-template-columns:repeat(2,1fr);gap:10px}.adm-fontcard{padding:12px 12px}.adm-fontcard .nm{font-size:1.1rem}.adm-fontcard .lb{font-size:.74rem}.adm-fontcard .nt{display:none}.adm-fontprev{padding:14px}.adm-fontprev h3{font-size:1.25rem}}";
     document.head.appendChild(st);
   }
 
