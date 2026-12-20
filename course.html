@@ -4776,7 +4776,11 @@ document.addEventListener('unitnames', function () {
 async function showLessons(courseId, routeToken){
   window.__lastCourseId = courseId;
   routeToken = routeToken || lessonRouteToken;
-  const isStaleRoute = () => routeToken !== lessonRouteToken;
+  /* الرسم بيتلغي بس لو المستخدم راح لمكان تاني فعلًا. إعادة نداء route() على نفس
+     اللينك (بتحصل بعد ما البروفايل يوصل) كانت بتلغي الرسم وتسيب الصفحة على
+     «جارٍ التحميل» للأبد. */
+  const myHash = location.hash;
+  const isStaleRoute = () => routeToken !== lessonRouteToken && location.hash !== myHash;
   // Show the frame at once, fill it when the data lands.
   show(h('a',{class:'back',href:backToCourses().href},backToCourses().label), h('h1',{},'الدروس'), h('p',{class:'sub'},'جارٍ التحميل…'), skeletonList(2));
   // Course metadata, the lesson list and completed lessons are independent reads.
