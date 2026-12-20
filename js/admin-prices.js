@@ -35,6 +35,43 @@
     coverGrid.style.cssText = "display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px";
     coverBox.appendChild(coverGrid);
     host.appendChild(coverBox);
+
+    /* لينكات الكورسات: لينك ثابت لكل شهر في كل صف + مسار المهارات.
+       الزرار بينسخ اللينك بس — مفيش أي صلاحية بتتفتح من هنا. */
+    var linkBox = el("section", "adm-card");
+    linkBox.appendChild(el("strong", null, "لينكات الكورسات"));
+    linkBox.appendChild(el("p", "adm-hint", "لينك جاهز لكل كورس تبعته للطلبة. اللي يفتحه يشوف اسم الكورس والسعر واللي شامل وزرار الاشتراك — من غير أي محتوى محمي."));
+    var LINK_GRADES = [["g10", "أولى ثانوي"], ["g11", "تانية ثانوي"], ["g12", "تالتة ثانوي"]];
+    var LINK_MONTHS = ["الشهر الأول", "الشهر الثاني", "الشهر الثالث"];
+    var linkGrid = el("div");
+    linkGrid.style.cssText = "display:grid;gap:8px";
+    var base = location.origin + "/course/";
+    function linkRow(path, label) {
+      var row = el("div");
+      row.style.cssText = "display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid var(--adm-line,#23384a);border-radius:10px;padding:8px 10px";
+      var t = el("span", null, label);
+      t.style.cssText = "flex:1 1 180px;font-weight:700;font-size:.9rem";
+      row.appendChild(t);
+      var code = el("code", null, base + path + "/");
+      code.style.cssText = "flex:1 1 220px;font-size:.82rem;opacity:.85;direction:ltr;text-align:left;overflow-wrap:anywhere";
+      row.appendChild(code);
+      row.appendChild(U.button("انسخ اللينك", "", function () {
+        var url = base + path + "/";
+        var done = function () { toast("اتنسخ: " + url, "ok"); };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(done, function () { window.prompt("انسخ اللينك:", url); });
+        } else { window.prompt("انسخ اللينك:", url); }
+      }));
+      return row;
+    }
+    LINK_GRADES.forEach(function (g) {
+      LINK_MONTHS.forEach(function (m, i) {
+        linkGrid.appendChild(linkRow(g[0] + "m" + (i + 1), g[1] + " — " + m));
+      });
+    });
+    linkGrid.appendChild(linkRow("skills", "مسار المهارات"));
+    linkBox.appendChild(linkGrid);
+    host.appendChild(linkBox);
     host.appendChild(list);
 
     function drawCovers() {
