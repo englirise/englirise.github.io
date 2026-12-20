@@ -1106,13 +1106,22 @@ function wrapCourseHero(){
 <script src="js/permissions.js"></script>
 <script src="js/net-cache.js"></script>
 <script src="js/view-cache.js"></script>
+<script>
+/* كروت «كورساتي» كانت بتتحمّل عن طريق layers.js. layers نفسه اتأجل، فبنحمّل
+   الكروت مباشرة هنا — هي أول حاجة التاب محتاجها. */
+(function () {
+  if (document.getElementById("courses-cards-js")) return;
+  var s = document.createElement("script");
+  s.id = "courses-cards-js";
+  s.src = "js/courses-cards.js";
+  s.defer = true;
+  document.head.appendChild(s);
+})();
+</script>
 <!-- قفل الجهاز: كل حساب على جهاز واحد، والمدرس بيفكّه من اللوحة -->
 <!-- شارات «جديد» على التذاكر + زرار «اسأل عن الدرس» -->
 <!-- تسجيل دقايق المذاكرة في الخلفية: مفيش أي واجهة، كتابة كل 5 دقايق -->
-<script src="js/portal.js"></script>
 <script src="js/account-center.js"></script>
-<script src="js/features-bundle.js" defer></script>
-<script src="js/layers.js" defer></script>
 <script src="js/site-text.js" defer></script>
 <script src="js/site-font.js" defer></script>
 <script>window.ENG_GRADE_BUNDLE=true;</script>
@@ -6291,6 +6300,26 @@ function clearSlowBootNote(){ const n = document.getElementById('slow-boot-note'
    تدريب امتحان) مش لازمة لتاب «كورساتي». كانت بتتحمّل كلها قبل أول رسم،
    فالصفحة كانت بتدفع 12 ملف JS مش مستخدمة. بقت تتحمّل أول ما الكورس يتفتح. */
 (function () {
+  /* الملفات التقيلة (portal / features-bundle / layers = ~550KB) مش لازمة لأول
+     رسم للتاب: بتحمّل في وقت الفراغ بعد ما الكروت تظهر، أو فورًا لو الطالب
+     فتح كورس. قبل كده كانت بتتحمّل قبل أول رسم وبتأخّره. */
+  var HEAVY = ["portal", "features-bundle", "layers"];
+  function loadHeavy() {
+    HEAVY.forEach(function (f) {
+      if (document.querySelector('script[data-heavy="' + f + '"]')) return;
+      var s = document.createElement("script");
+      s.src = "js/" + f + ".js";
+      s.defer = true;
+      s.setAttribute("data-heavy", f);
+      document.body.appendChild(s);
+    });
+  }
+  function idleLoad() {
+    if (window.requestIdleCallback) requestIdleCallback(loadHeavy, { timeout: 2000 });
+    else setTimeout(loadHeavy, 1200);
+  }
+  window.__loadHeavy = loadHeavy;
+  if (openCourse()) loadHeavy(); else idleLoad();
   var FILES = ["consolidation", "unit-names", "lesson-recitation", "unit-reviews", "lesson-homework", "curriculum-explore", "skill-analysis", "practice-exam", "us-lessons-ids", "study-plan-30", "term-plan", "course-certificate"];
   var loaded = false;
   function openCourse() { return /^#(c-|l-|unit-)/.test(location.hash || ""); }
