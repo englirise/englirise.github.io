@@ -9,6 +9,10 @@
   var PREFIX = "text.";
 
   var GROUPS = [
+    { id: "pubnav", label: "شريط التنقّل في الصفحات العامة", fields: [
+      { k: "pub.login", label: "لينك الدخول (للزائر)", type: "short" },
+      { k: "pub.account", label: "لينك الحساب (للطالب الداخل)", type: "short" },
+    ] },
     { id: "books", label: "صفحة الكتب", fields: [
       { k: "books.title", label: "عنوان صفحة الكتب", type: "title" },
       { k: "books.lead", label: "السطر التعريفي تحت العنوان", type: "lead" },
