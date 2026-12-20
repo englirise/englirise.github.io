@@ -72,6 +72,33 @@
     tabs.setAttribute("role", "group");
     tabs.setAttribute("aria-label", "فلتر الصف");
     host.appendChild(tabs);
+    /* بوابة التسميع: نسبة النجاح اللي بتفتح الدرس اللي بعده (تالتة ثانوي) */
+    var passBox = el("div", "adm-card");
+    passBox.style.cssText = "padding:10px 14px;margin:0 0 10px";
+    var passTitle = el("b", null, "بوابة التسميع (تالتة ثانوي)");
+    passBox.appendChild(passTitle);
+    var passIn = document.createElement("input");
+    passIn.type = "number"; passIn.min = "1"; passIn.max = "100"; passIn.value = "70";
+    passIn.style.cssText = "width:80px;margin:8px 6px 0;padding:6px;border-radius:8px;border:1px solid var(--adm-edge);background:transparent;color:inherit";
+    passBox.appendChild(passIn);
+    passBox.appendChild(el("span", null, "٪ نجاح في تسميع كلمات الدرس تفتح الدرس اللي بعده"));
+    var passSave = el("button", "adm-btn go", "احفظ النسبة");
+    passSave.type = "button";
+    passSave.style.marginInlineStart = "8px";
+    passSave.addEventListener("click", function () {
+      var n = Number(passIn.value);
+      if (!(n >= 1 && n <= 100)) { passSave.textContent = "من 1 لـ 100"; return; }
+      var c = window.__sb;
+      if (!c) return;
+      c.from("app_settings").upsert({ key: "recitation_pass_pct", value: n }, { onConflict: "key" }).then(function (r) {
+        passSave.textContent = r && r.error ? "ماحفظتش" : "اتحفظت ✓";
+        window.__recitPassPct = n;
+      }, function () { passSave.textContent = "ماحفظتش"; });
+    });
+    passBox.appendChild(passSave);
+    var stuckLine = el("p", "adm-hint", "");
+    passBox.appendChild(stuckLine);
+    host.appendChild(passBox);
     var list = el("div", "adm-list");
     host.appendChild(list);
     list.appendChild(el("p", "adm-hint", "بنجيب الدروس…"));
@@ -89,7 +116,8 @@
         api("courses?select=id,grade"),
         api("lesson_dictation_results?select=user_id,lesson_id,correct,total,pct,created_at&order=created_at.desc&limit=1000"),
         api("profiles?select=id,full_name,grade&order=full_name"),
-        api("recitation_recordings?select=user_id,lesson_id,word,storage_path,seconds,created_at&order=created_at.desc&limit=1000")
+        api("recitation_recordings?select=user_id,lesson_id,word,storage_path,seconds,created_at&order=created_at.desc&limit=1000"),
+        api("app_settings?select=key,value&key=eq.recitation_pass_pct")
       ]).then(function (r) {
         var lessons = (r[0] && !r[0].error && r[0].data) || [];
         var grades = {};
@@ -97,6 +125,18 @@
         var results = (r[2] && !r[2].error && r[2].data) || [];
         var students = (r[3] && !r[3].error && r[3].data) || [];
         var recs = (r[4] && !r[4].error && r[4].data) || [];
+        var passRow = (r[5] && !r[5].error && r[5].data && r[5].data[0]) || null;
+        window.__recitPassPct = passRow ? (Number(String(passRow.value).replace(/"/g, "")) || 70) : 70;
+        try { passIn.value = String(window.__recitPassPct); } catch (e) {}
+        try {
+          var bestByUser = {};
+          results.forEach(function (x) { bestByUser[x.user_id] = Math.max(bestByUser[x.user_id] || 0, Number(x.pct) || 0); });
+          var users = Object.keys(bestByUser);
+          var stuck = users.filter(function (u) { return bestByUser[u] < window.__recitPassPct; }).length;
+          stuckLine.textContent = users.length
+            ? ("واقفين تحت نسبة النجاح: " + stuck + " من " + users.length + " طالب سمّعوا")
+            : "لسه محدش سمّع.";
+        } catch (e) {}
         var byStudent = {};
         students.forEach(function (p) { byStudent[p.id] = p; });
 
