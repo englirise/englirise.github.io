@@ -6,7 +6,7 @@
   "use strict";
   window.ADM_SCREENS = window.ADM_SCREENS || {};
 
-  var AREAS = [["lessons", "الدروس"], ["exams", "الامتحانات"], ["homework", "الواجبات"], ["students", "الطلاب"], ["reports", "التقارير"]];
+  var AREAS = [["lessons", "الدروس + نصوص وصور الموقع"], ["exams", "الامتحانات"], ["homework", "الواجبات"], ["students", "الطلاب"], ["reports", "التقارير"]];
   var GRADES = [["grade10", "أولى ثانوي"], ["grade11", "تانية ثانوي"], ["grade12", "تالتة ثانوي"]];
   function client() { return window.__sb; }
 
