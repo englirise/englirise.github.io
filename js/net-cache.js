@@ -265,7 +265,11 @@
       store.removeItem(PERSIST_PREFIX + "__index");
     } catch (e) {}
   }
-  var IDENTITY_RPC = /\/rest\/v1\/rpc\/(am_i_admin|my_[a-z_]+|current_story|weekly_[a-z_]+|daily_word|review_due|top_wrong_questions)\b/;
+  /* am_assistant و feature_flags كانوا بيتنادوا 4 و5 مرات في فتحة الصفحة الواحدة
+     (كل موديول بيسأل لوحده) — بقوا داخلين على نفس كاش الهوية. */
+  var IDENTITY_RPC = /\/rest\/v1\/rpc\/(am_i_admin|am_assistant|feature_flags|my_[a-z_]+|current_story|weekly_[a-z_]+|daily_word|review_due|top_wrong_questions)\b/;
+  /* مفاتيح الميزات بتتغير من اللوحة، فالكاش بتاعها قصير مش 5 دقايق. */
+  var FLAGS_TTL = 30000;
   var IDENTITY_TTL = 300000; // identity answers stay shared for the whole session window
   /* The name lists (profiles, admins) change when someone signs up, not between
      two page loads. A saved copy younger than this is used as-is with no request
@@ -940,8 +944,9 @@
       if (!hasSession && window.__engReady) return Promise.resolve(identityEmpty());
       var ikey = normalize(url) + "|" + authOf(init);
       var inow = Date.now();
+      var ittl = /feature_flags/.test(url) ? FLAGS_TTL : IDENTITY_TTL;
       var ihit = cache.get(ikey);
-      if (ihit && inow - ihit.t < IDENTITY_TTL) return ihit.p.then(function (r) { return r.clone(); });
+      if (ihit && inow - ihit.t < ittl) return ihit.p.then(function (r) { return r.clone(); });
       var rpcName = (/(my_[a-z_]+|am_i_admin|current_story|weekly_[a-z_]+|daily_word|review_due|top_wrong_questions)/.exec(url) || [])[0];
       var rbody = init && init.body;
       var noArgs = !rbody || rbody === "{}" || rbody === "null" || rbody === "";
@@ -973,7 +978,9 @@
         /* RPC قراءة بس: مش كتابة، فمش لازم يمسح كاش القراءات. قبل كده كل نداء
            من دول كان بيمسح الكاش كله، فصور الموقع والبروفايل كانت بتتعاد قراءتها
            عشر مرات في نفس الفتحة. */
-        var RPC_READ_ONLY = /^\/rest\/v1\/rpc\/(read_bundle|read_bundle_rpcs|public_[a-z_]+|my_[a-z_]+|student_[a-z_]+|grade_points_board|course_outline|am_i_admin|current_story|weekly_challenge_board)\b/;
+        /* bind_device بيسجّل الجهاز الحالي وبيتنادى كذا مرة في نفس الفتحة؛ كان بيمسح
+           كاش القراءات كل مرة، فالصفحة كانت بتعيد قراءة نفس البيانات مرتين. */
+        var RPC_READ_ONLY = /^\/rest\/v1\/rpc\/(read_bundle|read_bundle_rpcs|public_[a-z_]+|my_[a-z_]+|student_[a-z_]+|grade_points_board|course_outline|am_i_admin|am_assistant|feature_flags|bind_device|current_story|weekly_challenge_board)\b/;
         if (RPC_READ_ONLY.test(url)) return origFetch(input, init);
         if (!tname || url.indexOf("/rest/v1/rpc/") !== -1) cache.clear();
         else cache.forEach(function (v, k) { if (k.indexOf("/rest/v1/" + tname + "?") === 0) cache.delete(k); });
