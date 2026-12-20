@@ -8,7 +8,7 @@
   var AREA_SCREENS = {
     lessons: ["content", "transcripts", "covers", "weekplan", "listening", "listeningq", "listenscripts", "units", "skills", "grammar", "writing", "words", "quiz", "branding", "texts"],
     exams: ["exams", "health"],
-    students: ["students", "deviceRequests", "numbers", "announcements", "chat"],
+    students: ["students", "deviceRequests", "logins", "numbers", "announcements", "chat"],
     reports: ["results"],
     homework: ["homework"]
   };
@@ -18,7 +18,7 @@
   };
   var ORDER = ["content", "exams", "homework", "students", "results", "transcripts", "chat", "announcements", "listening", "listeningq", "listenscripts",
                "units", "skills", "grammar", "writing", "words", "covers", "weekplan",
-               "quiz", "health", "deviceRequests", "numbers", "branding", "texts"];
+               "quiz", "health", "deviceRequests", "logins", "numbers", "branding", "texts"];
 
   var state = { role: "student", areas: [], grades: [], allowed: {}, loaded: false };
   var waiters = [];
