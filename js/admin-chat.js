@@ -215,7 +215,7 @@
       var box = el("div", "adm-sheet");
       box.style.maxHeight = "86vh";
       box.appendChild(el("h3", null, "الردود الجاهزة"));
-      box.appendChild(el("p", "adm-sub", "دي اللي بتظهر للطالب كأزرار سريعة فوق خانة الكتابة. لو ضغط عليها بتتحط في الخانة وهو يقدر يعدّلها قبل ما يبعت."));
+      box.appendChild(el("p", "adm-sub", "دي اللي بتظهر للطالب كأزرار سريعة فوق خانة الكتابة. لو ضغط على أي سؤال بيتبعت على طول كرسالة منه وبيجيله الرد فورًا. غيّر النص أو الترتيب أو اخفي أي سؤال من هنا."));
       var list2 = el("div", null);
       list2.style.cssText = "max-height:44vh;overflow:auto";
       box.appendChild(list2);
@@ -244,6 +244,12 @@
             b.appendChild(U.button("▲", "ghost", function () { move(q, -1); }));
             b.appendChild(U.button("▼", "ghost", function () { move(q, 1); }));
             b.appendChild(U.button("عدّل", "ghost", function () { editReply(q); }));
+            b.appendChild(U.button(q.published ? "اخفي" : "اظهر", "ghost", function () {
+              client().from("support_replies").update({ published: !q.published }).eq("id", q.id).then(function (res) {
+                if (res && res.error) { toast("مش اتحفظ: " + res.error.message, 1); return; }
+                toast(q.published ? "اتخفي" : "ظهر"); draw();
+              });
+            }));
             b.appendChild(U.button("امسح", "ghost", function () {
               U.confirm({ title: "مسح الرد؟", yesLabel: "امسح", onYes: function () {
                 client().from("support_replies").delete().eq("id", q.id).then(function () { toast("اتمسح"); draw(); });
