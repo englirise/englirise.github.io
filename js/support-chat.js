@@ -294,16 +294,24 @@
   }
 
   function boot() {
-    injectCss();
-    buildButton();
-    rest("site_images?select=url&key=eq.teacher").then(function (rows) {
-      if (Array.isArray(rows) && rows[0] && rows[0].url) avatarUrl = rows[0].url;
-    });
-    var s = session();
-    if (!s) return;
-    rpc("support_my_unread", {}, s.token).then(function (n) {
-      unread = Number(n) || 0;
-      paintUnread();
+    /* تشغيل/إيقاف الويدجت من اللوحة: site_images مفتاح chat.enabled = 0 يخفيه.
+       الصورة الشخصية بتتغير من «صور الموقع» مفتاح teacher، والنصوص من «نصوص الموقع». */
+    rest("site_images?select=key,url&key=in.(teacher,chat.enabled)").then(function (rows) {
+      var off = false;
+      (Array.isArray(rows) ? rows : []).forEach(function (r) {
+        if (!r) return;
+        if (r.key === "teacher" && r.url) avatarUrl = r.url;
+        if (r.key === "chat.enabled" && String(r.url) === "0") off = true;
+      });
+      if (off) return;
+      injectCss();
+      buildButton();
+      var s = session();
+      if (!s) return;
+      rpc("support_my_unread", {}, s.token).then(function (n) {
+        unread = Number(n) || 0;
+        paintUnread();
+      });
     });
   }
 
