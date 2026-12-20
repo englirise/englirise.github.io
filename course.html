@@ -1400,6 +1400,12 @@ function wrapCourseHero(){
   }
 
   function loadExtras(opts, state) {
+    /* الصف لازم يوصل للاستعلامات (امتحانات/واجبات/كلمات). لو الرابط جاي من كارت
+       شهر من غير grade، بناخده من عنوان الصفحة — وإلا عدّاد الامتحانات يطلع صفر. */
+    opts = opts || {};
+    if (!opts.grade) {
+      try { opts.grade = new URLSearchParams(location.search).get("grade") || ""; } catch (e) { opts.grade = ""; }
+    }
     var d = client();
     if (!d) return Promise.resolve();
     var ids = (opts.lessons || []).map(function (x) { return x.id; });

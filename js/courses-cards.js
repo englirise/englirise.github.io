@@ -140,8 +140,10 @@
       card.className = "cc-card" + (active || unknown ? "" : " is-off");
       /* كل كارت شهر بيفتح صفحة الكورس مفلترة على وحدات الشهر ده */
       var _href = row.getAttribute("href") || "#";
-      if (_href.charAt(0) === "#") card.href = "course.html?month=" + m + _href;
-      else card.href = _href + (_href.indexOf("?") >= 0 ? "&" : "?") + "month=" + m;
+      var _g = "";
+      try { _g = new URLSearchParams(location.search).get("grade") || ""; } catch (e) {}
+      if (_href.charAt(0) === "#") card.href = "course.html" + (_g ? ("?grade=" + encodeURIComponent(_g) + "&") : "?") + "month=" + m + _href;
+      else card.href = _href + (_href.indexOf("?") >= 0 ? "&" : "?") + "month=" + m + (_g && _href.indexOf("grade=") < 0 ? ("&grade=" + encodeURIComponent(_g)) : "");
       card.dataset.title = (row.querySelector(".t") || {}).textContent || "";
 
       var cover = document.createElement("div");
