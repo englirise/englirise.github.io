@@ -36,18 +36,20 @@ h1{font-size:clamp(1.25rem,4vw,1.8rem);margin:0 0 7px;font-weight:800;position:r
 <meta name="twitter:description" content="دليل ولي الأمر في Englirise: تعرف ابنك خلّص إيه، ودرجاته، وإزاي تتابع تقدّمه من غير ما تسأله.">
 <meta name="twitter:image" content="https://englirise.github.io/og-image.jpg">
 </head>
-<body><main class="c"><div class="k"><h1 id="t" data-txt="parent.t1">جاري التحميل...</h1><div class="sub" id="sub"></div></div><div id="o"></div><p class="note" data-txt="parent.t2">صفحة للقراءة فقط. الرابط خاص بهذا الطالب، ومتشاركوش مع حد.</p></main>
+<body><main class="c"><div class="k"><h1 id="t">جاري التحميل...</h1><div class="sub" id="sub"></div></div><div id="o"></div><p class="note" data-txt="parent.t2">صفحة للقراءة فقط. الرابط خاص بهذا الطالب، ومتشاركوش مع حد.</p></main>
+<script src="js/site-text.js"></script>
 <script>
 (async function(){
+function tx(k,f){try{return (window.engText&&window.engText(k))||f;}catch(e){return f;}}
 var q=new URLSearchParams(location.search).get("t");
 var T=document.getElementById("t"),S=document.getElementById("sub"),O=document.getElementById("o");
 function el(tag,cls,txt,par){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;if(par)par.appendChild(e);return e;}
 function card(title){var k=el("div","k",null,O);el("h2",null,title,k);return k;}
 if(!q){
-  T.textContent="رابط متابعة الطالب";
-  S.textContent="الصفحة دي بتتفتح من لينك خاص بيتبعت لولي الأمر من مستر كريم. لو اللينك ضاع، اطلبه من مستر كريم وهو هيبعته تاني.";
-  var home=el("a","btn","العودة للرئيسية",O); home.href="index.html";
-  var crs=el("a","btn ghost","الكورسات",O); crs.href="courses.html";
+  window.engTextBind(T,"parent.notlink.title","رابط متابعة الطالب");
+  window.engTextBind(S,"parent.notlink.sub","الصفحة دي بتتفتح من لينك خاص بيتبعت لولي الأمر من مستر كريم. لو اللينك ضاع، اطلبه من مستر كريم وهو هيبعته تاني.");
+  var home=el("a","btn",null,O); window.engTextBind(home,"parent.home","العودة للرئيسية"); home.href="index.html";
+  var crs=el("a","btn ghost",null,O); window.engTextBind(crs,"parent.courses","الكورسات"); crs.href="courses.html";
   var nt=document.querySelector(".note"); if(nt) nt.style.display="none";
   return;
 }
@@ -57,9 +59,9 @@ function tf(url,opts,ms){return Promise.race([fetch(url,opts),new Promise(functi
 try{
  var r=await tf(U+"parent_detail",{method:"POST",headers:{"Content-Type":"application/json",apikey:K},body:JSON.stringify({p_token:q})});
  var a=r.ok?await r.json():null;
- if(!a||!a.length){T.textContent="الرابط غير صالح أو تم إلغاؤه";return;}
+ if(!a||!a.length){window.engTextBind(T,"parent.invalid","الرابط غير صالح أو تم إلغاؤه");return;}
 var d=a[0];
-T.textContent="تقدم "+(d.first_name||"الطالب");
+T.textContent=tx("parent.progress","تقدم")+" "+(d.first_name||"الطالب");
 var gl={"grade10":"أولى ثانوي","grade11":"تانية ثانوي","grade12":"تالتة ثانوي"};
 S.textContent=gl[String(d.grade)]||d.grade||"";
 var k=card("نظرة سريعة"),g=el("div","g",null,k);

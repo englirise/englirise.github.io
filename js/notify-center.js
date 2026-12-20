@@ -7,6 +7,8 @@
   var path = location.pathname;
   if (!(/course\.html$/.test(path) || /index\.html$/.test(path) || /\/$/.test(path))) return;
 
+  /* نص من «نصوص الموقع» لو المحرك محمّل، وإلا النص الأصلي. */
+  function NT(k, f) { try { return (window.engText && window.engText(k)) || f; } catch (e) { return f; } }
   var SB = null;
   function sb() {
     if (SB && SB.from) return SB;
@@ -68,8 +70,8 @@
     bell = el("button", null, "position:relative;display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;border:1px solid var(--edge,var(--navy-700));background:var(--panel,#0f1b25);color:var(--ink,#e8f4ff);cursor:pointer;font-size:17px;line-height:1;padding:0");
     bell.type = "button";
     bell.id = "nc-bell";
-    bell.setAttribute("aria-label", "التنبيهات");
-    bell.title = "تنبيهات: دروس وامتحانات جديدة";
+    bell.setAttribute("aria-label", NT("notify.label", "التنبيهات"));
+    bell.title = NT("notify.title", "تنبيهات: دروس وامتحانات جديدة");
     bell.appendChild(document.createTextNode("🔔"));
     badge = el("span", null, "position:absolute;top:-4px;inset-inline-end:-4px;min-width:18px;height:18px;border-radius:9px;background:#e5484d;color:#fff;font:700 11px/18px system-ui,Tahoma,sans-serif;text-align:center;padding:0 4px;box-sizing:border-box");
     badge.hidden = true;
@@ -101,21 +103,21 @@
     if (!panel) return;
     panel.textContent = "";
     var head = el("div", null, "display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px");
-    head.appendChild(el("b", "الجديد عندك", "font-size:1rem"));
+    head.appendChild(el("b", NT("notify.head", "الجديد عندك"), "font-size:1rem"));
     var close = el("button", "✕", "border:0;background:none;color:var(--muted,#8fb2c4);font-size:16px;cursor:pointer;padding:2px 6px");
     close.type = "button";
-    close.setAttribute("aria-label", "إغلاق");
+    close.setAttribute("aria-label", NT("notify.close", "إغلاق"));
     close.addEventListener("click", function () { panel.hidden = true; });
     head.appendChild(close);
     panel.appendChild(head);
     if (!items.length) {
-      panel.appendChild(el("p", "مفيش جديد دلوقتي. أي درس أو امتحان ينزل هيظهر هنا.", "margin:0;font-size:.9rem;color:var(--muted,#8fb2c4);line-height:1.6"));
+      panel.appendChild(el("p", NT("notify.empty", "مفيش جديد دلوقتي. أي درس أو امتحان ينزل هيظهر هنا."), "margin:0;font-size:.9rem;color:var(--muted,#8fb2c4);line-height:1.6"));
       return;
     }
     items.slice(0, 12).forEach(function (it) {
       var row = el("a", null, "display:block;text-decoration:none;color:inherit;padding:10px;border-radius:10px;margin:0 0 6px;background:rgba(18,200,220,.08);border:1px solid var(--edge,var(--navy-700))");
       row.href = "#";
-      var kind = el("span", it.kind === "exam" ? "امتحان جديد" : "درس جديد", "display:inline-block;font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:999px;background:" + (it.kind === "exam" ? "#3b2f6b" : "#123a3f") + ";color:" + (it.kind === "exam" ? "#c9b8ff" : "#7ff0ff"));
+      var kind = el("span", it.kind === "exam" ? NT("notify.kind.exam", "امتحان جديد") : NT("notify.kind.lesson", "درس جديد"), "display:inline-block;font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:999px;background:" + (it.kind === "exam" ? "#3b2f6b" : "#123a3f") + ";color:" + (it.kind === "exam" ? "#c9b8ff" : "#7ff0ff"));
       row.appendChild(kind);
       row.appendChild(el("div", it.title, "margin:6px 0 2px;font-weight:700;font-size:.92rem;line-height:1.5"));
       row.appendChild(el("small", fmt(it.at), "color:var(--muted,#8fb2c4);font-size:.75rem"));

@@ -11,6 +11,54 @@
   var PREFIX = "text.";
 
   var DEFAULTS = {
+    "notify.label": "التنبيهات",
+    "notify.title": "تنبيهات: دروس وامتحانات جديدة",
+    "notify.head": "الجديد عندك",
+    "notify.close": "إغلاق",
+    "notify.empty": "مفيش جديد دلوقتي. أي درس أو امتحان ينزل هيظهر هنا.",
+    "notify.kind.exam": "امتحان جديد",
+    "notify.kind.lesson": "درس جديد",
+    "grade.grade10": "أولى ثانوي",
+    "grade.grade11": "تانية ثانوي",
+    "grade.grade12": "تالتة ثانوي",
+    "public.back.courses": "→ الكورسات",
+    "public.back.home": "→ الرئيسية",
+    "public.login": "دخول الطالب",
+    "public.noid": "الرابط ناقص.",
+    "exam.title": "امتحان",
+    "exam.loading": "بنجيب تفاصيل الامتحان…",
+    "exam.cta": "احله في المنصة",
+    "exam.more": "امتحانات تانية",
+    "exam.notfound": "الامتحان مش موجود",
+    "exam.notfound.sub": "الامتحان ده مش منشور أو اتحذف.",
+    "lesson.title": "درس",
+    "lesson.loading": "بنجيب تفاصيل الدرس…",
+    "lesson.cta": "افتح الدرس في المنصة",
+    "lesson.more": "دروس تانية",
+    "lesson.notfound": "الدرس مش موجود",
+    "lesson.notfound.sub": "الدرس ده مش منشور أو اتحذف.",
+    "cert.back": "رجوع للكورسات",
+    "cert.print": "تنزيل PDF / طباعة",
+    "cert.loading": "بنجيب الشهادة…",
+    "quiz.start": "يلا نبدأ",
+    "quiz.next": "السؤال اللي بعده",
+    "quiz.cta": "اعمل حساب وابدأ من مستواك",
+    "quiz.courses": "شوف الكورسات",
+    "quiz.again": "جرّب تاني",
+    "unit.login": "تسجيل الدخول",
+    "unit.footer": "© Englirise — صفحة تعريفية للوحدات. الأسئلة هنا أمثلة فقط.",
+    "stats.back": "ارجع للرئيسية",
+    "stats.fail": "مش قادرين نحمّل الأرقام",
+    "stats.retry": "جرّب تحديث الصفحة بعد شوية.",
+    "parent.notlink.title": "رابط متابعة الطالب",
+    "parent.notlink.sub": "الصفحة دي بتتفتح من لينك خاص بيتبعت لولي الأمر من مستر كريم. لو اللينك ضاع، اطلبه من مستر كريم وهو هيبعته تاني.",
+    "parent.home": "العودة للرئيسية",
+    "parent.courses": "الكورسات",
+    "parent.invalid": "الرابط غير صالح أو تم إلغاؤه",
+    "parent.progress": "تقدم",
+    "free.home": "← الرئيسية",
+    "free.cta1": "سجّل دلوقتي",
+    "free.cta2": "استكشف الكورسات",
     "course.inside.sub.guest": "اللي جوه الكورس، والسعر، قبل ما تعمل حساب.",
     "course.inside.sub.member": "اللي جوه الكورس، والسعر، قبل ما تشترك.",
     "course.inside.note": "كل درس فيه شرح وملف PDF وتدريب بتصحيح فوري — الدروس بتيجي بفيديو شرح أو بمذكرة مكتوبة وكويز، والامتحانات بتتصحح فورًا.",
@@ -454,8 +502,21 @@
 
   function defaults() { return DEFAULTS; }
 
+  /* عناصر بتتكتب من الجافاسكريبت (مش من data-txt): بنسجّل النص ومفتاحه هنا،
+     وأول ما نصوص اللوحة توصل بنحدّثهم كلهم. */
+  var BINDS = [];
+  window.engTextBind = function (node, key, fallback) {
+    if (!node) return node;
+    BINDS.push([node, key, fallback]);
+    try { node.textContent = window.engText(key) || fallback || ""; } catch (e) {}
+    return node;
+  };
+
   function apply() {
     var en = isEnglish();
+    for (var b = 0; b < BINDS.length; b++) {
+      try { BINDS[b][0].textContent = window.engText(BINDS[b][1]) || BINDS[b][2] || ""; } catch (e) {}
+    }
     var nodes = document.querySelectorAll("[data-txt]");
     for (var i = 0; i < nodes.length; i++) {
       var k = nodes[i].getAttribute("data-txt");

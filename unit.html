@@ -72,7 +72,7 @@
 <header class="bar">
   <div class="wrap">
     <a class="brand" href="index.html">Englirise <span class="who"><span>·</span> مستر كريم فراج</span></a>
-    <a class="btn ghost" href="index.html">تسجيل الدخول</a>
+    <a class="btn ghost" href="index.html" data-txt="unit.login">تسجيل الدخول</a>
   </div>
 </header>
 
@@ -80,16 +80,18 @@
   <div class="card"><p class="muted" data-txt="unit.t1">جاري التحميل…</p></div>
 </main>
 
-<footer>© Englirise — صفحة تعريفية للوحدات. الأسئلة هنا أمثلة فقط.</footer>
+<footer data-txt="unit.footer">© Englirise — صفحة تعريفية للوحدات. الأسئلة هنا أمثلة فقط.</footer>
 
 <script src="js/theme.js"></script>
 <script src="vendor/supabase.min.js"></script>
+<script src="js/site-text.js"></script>
 <script>
 (function () {
   "use strict";
+  function T(k,f){try{return (window.engText&&window.engText(k))||f;}catch(e){return f;}}
   var URL = "https://muylazfwejossqxfxgis.supabase.co";
   var KEY = "sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp";
-  var GRADES = [["grade10", "أولى ثانوي"], ["grade11", "تانية ثانوي"], ["grade12", "تالتة ثانوي"]];
+  var GRADES = [["grade10", T("grade.grade10","أولى ثانوي")], ["grade11", T("grade.grade11","تانية ثانوي")], ["grade12", T("grade.grade12","تالتة ثانوي")]];
   var sb = window.supabase.createClient(URL, KEY, { auth: { persistSession: false } });
   var app = document.getElementById("app");
   var qs = new URLSearchParams(location.search);

@@ -60,7 +60,7 @@
 <body>
 <div class="qz-wrap">
   <div class="qz-top">
-    <a href="index.html">→ الرئيسية</a>
+    <a href="index.html" data-txt="public.back.home">→ الرئيسية</a>
     <strong>Englirise</strong>
   </div>
 
@@ -69,14 +69,14 @@
     <p class="qz-fb" id="qz-note" data-txt="quiz.t2">ستة أسئلة اختيار من متعدد. من غير تسجيل ومن غير بيانات، وكل سؤال بيوريك الإجابة الصح وليه.</p>
     <div class="qz-bar"><i id="qz-fill"></i></div>
     <div class="qz-meta"><span id="qz-count" data-txt="quiz.t3">سؤال 1 من 6</span><span id="qz-right" data-txt="quiz.t4">0 صح</span></div>
-    <button class="qz-btn" type="button" id="qz-start">يلا نبدأ</button>
+    <button class="qz-btn" type="button" id="qz-start" data-txt="quiz.start">يلا نبدأ</button>
   </section>
 
   <section class="qz-card" id="qz-play" hidden>
     <p class="qz-q" id="qz-qtext"></p>
     <div class="qz-opts" id="qz-opts"></div>
     <p class="qz-fb" id="qz-fb"></p>
-    <button class="qz-btn" type="button" id="qz-next" hidden>السؤال اللي بعده</button>
+    <button class="qz-btn" type="button" id="qz-next" hidden data-txt="quiz.next">السؤال اللي بعده</button>
   </section>
 
   <section class="qz-card qz-result" id="qz-done" hidden>
@@ -84,10 +84,10 @@
     <p class="qz-fb" id="qz-advice"></p>
     <div class="qz-list" id="qz-review"></div>
     <div class="qz-cta">
-      <a class="qz-btn" href="login.html">اعمل حساب وابدأ من مستواك</a>
-      <a class="qz-btn ghost" href="course.html?grade=grade10">شوف الكورسات</a>
+      <a class="qz-btn" href="login.html" data-txt="quiz.cta">اعمل حساب وابدأ من مستواك</a>
+      <a class="qz-btn ghost" href="course.html?grade=grade10" data-txt="quiz.courses">شوف الكورسات</a>
     </div>
-    <button class="qz-btn ghost" type="button" id="qz-again">جرّب تاني</button>
+    <button class="qz-btn ghost" type="button" id="qz-again" data-txt="quiz.again">جرّب تاني</button>
   </section>
 </div>
 
@@ -224,6 +224,7 @@
   });
 })();
 </script>
+<script src="js/site-text.js"></script>
 <script src="js/theme.js"></script>
 <script src="js/pwa.js" defer></script>
 </body>
