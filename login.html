@@ -125,26 +125,20 @@
           <h3 id="student-welcome">أهلًا بك</h3>
           <p class="acct-phone" id="student-details"></p>
         </div>
-        <div class="acct-tabs" role="tablist" aria-label="أقسام الحساب">
-          <button class="acct-tab is-on" type="button" role="tab" aria-selected="true" data-acct-tab="me">بياناتي</button>
-          <button class="acct-tab" type="button" role="tab" aria-selected="false" data-acct-tab="courses">كورساتي</button>
-          <button class="acct-tab" type="button" role="tab" aria-selected="false" data-acct-tab="settings">الإعدادات</button>
-        </div>
-        <section class="acct-panel" data-acct-panel="me" role="tabpanel" aria-label="بياناتي">
+        <!-- كارت الحساب: «بياناتي» بس — من غير شريط تابات (قرار كريم ٢١ ديسمبر).
+             الكورسات بتتفتح من كروت الصفوف في الصفحة الرئيسية، والوضع الداكن
+             ليه زراره في الهيدر (◐). -->
+        <h4 class="acct-title">بياناتي</h4>
+        <section class="acct-panel" data-acct-panel="me" aria-label="بياناتي">
           <div id="acct-inline"><p class="acct-hint">بنجهّز بياناتك…</p></div>
         </section>
-        <section class="acct-panel" data-acct-panel="courses" role="tabpanel" aria-label="كورساتي" hidden>
-          <a class="acct-go" id="student-go-course" href="course.html" data-fixed-label="1">
-            <span class="acct-go-t" data-txt="student.courses">كورساتي</span>
-            <span class="acct-go-s">دروس صفّك وامتحاناته في مكان واحد</span>
-            <span class="acct-arrow" aria-hidden="true">‹</span>
-          </a>
-        </section>
-        <section class="acct-panel" data-acct-panel="settings" role="tabpanel" aria-label="الإعدادات" hidden>
-          <label class="acct-switch"><input type="checkbox" id="acct-theme"> <span>الوضع الداكن</span></label>
-          <label class="acct-switch"><input type="checkbox" id="exam-notification-toggle"> <span>إشعارات الامتحانات</span></label>
-          <div class="acct-links"><a href="privacy.html">سياسة الخصوصية</a><a href="terms.html">شروط الاستخدام</a></div>
-        </section>
+        <!-- مخفي عن الطالب ومحتاجه: portal.js بيقرا #exam-notification-toggle
+             وبيمزامن #acct-theme مع الوضع الحالي. -->
+        <div hidden>
+          <input type="checkbox" id="acct-theme">
+          <input type="checkbox" id="exam-notification-toggle">
+          <a id="student-go-course" href="course.html" data-fixed-label="1"></a>
+        </div>
         <button class="acct-row acct-row-out" id="signout-button" type="button">
           <span class="acct-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v7.2"/><path d="M7.6 6.7a7 7 0 1 0 8.8 0"/></svg></span>
           <span class="acct-t" data-txt="student.signout">تسجيل الخروج</span>
