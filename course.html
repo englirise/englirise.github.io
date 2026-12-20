@@ -4795,6 +4795,23 @@ async function showLessons(courseId, routeToken){
     /* مسجّل دخول بس مش مشترك (أو الصف مش متطابق): رسالة الاشتراك الصريحة */
     return subscriberGate('الدروس');
   }
+  /* الطالب المسجّل من غير اشتراك: بيشوف عناوين كل دروس الكورس وعددها زي الزائر،
+     والمقفول منها بيتقفل برسالة وزرار اشتراك. المحتوى نفسه محمي في الداتابيز. */
+  if (hasSession() && c.data && c.data.grade) {
+    try {
+      const outline = await db.rpc('course_outline', { p_grade: c.data.grade });
+      if (isStaleRoute()) return;
+      const rows = (outline && !outline.error && outline.data && outline.data.lessons) || [];
+      if (rows.length) {
+        const have = new Set((l.data || []).map(x => x.id));
+        rows.forEach(function (x) {
+          if (have.has(x.id)) return;
+          l.data.push({ id: x.id, title: x.title, position: x.position, unit: x.unit,
+            created_at: x.created_at || null, has_video: x.has_video, grp: x.grp || null, outline_locked: true });
+        });
+      }
+    } catch (e) {}
+  }
   let accessBanner = '';
   if (c.data.access_days) {
     const ar = await db.from('course_access').select('granted_at').eq('course_id', courseId).maybeSingle();
@@ -4817,6 +4834,10 @@ async function showLessons(courseId, routeToken){
   const gate = c.data.gate_lessons ? await gateFor(courseId, c.data.grade, l.data || []) : { on:false, locks:new Map(), blocker:null };
   if (isStaleRoute()) return;
   lockMap = gate.locks;
+  /* الدروس اللي جاية من الـ outline (من غير اشتراك) مقفولة برسالة واضحة. */
+  (l.data || []).forEach(function (x) {
+    if (x.outline_locked) lockMap.set(x.id, { text: TXT('course.month.lockedLesson', 'اشترك عشان تفتح الدرس ده') });
+  });
   let seenCourse = 0;
   try { seenCourse = Number(localStorage.getItem('seenCourse-' + courseId) || 0); } catch (e) {}
   const week = Date.now() - 7 * 86400000;
@@ -5362,7 +5383,18 @@ async function showLesson(id, routeToken){
   if (isStaleRoute()) return;
   if (l.error || !l.data) {
     if (!hasSession()) return visitorGate('الدروس');
-    return msg('الدرس ده مش متاح ليك.', {href:'#', label:'رجوع لكورساتي'});
+    /* الصف مش متاح = محتوى مدفوع والطالب مش مشترك: رسالة واضحة وزرار اشتراك،
+       بدل «الدرس ده مش متاح ليك» اللي مابتفهمش الطالب يعمل إيه. */
+    const waLink = 'https://wa.me/201558582141?text=' + encodeURIComponent('عايز أشترك عشان أفتح دروس الكورس');
+    return show(
+      h('a',{class:'back',href:backToCourses().href},backToCourses().label),
+      h('h1',{}, TXT('course.month.lockedLessonTitle','الدرس ده بعد الاشتراك 🔒')),
+      h('div',{class:'gate'},
+        h('p',{}, TXT('course.month.locked','اشتراكك في الشهر ده مش مفعّل — كلّم مستر كريم للتفعيل')),
+        h('a',{class:'gate-btn',href:waLink,target:'_blank',rel:'noopener noreferrer'}, TXT('course.month.subscribe','اشترك الآن')),
+        h('p',{class:'sub'},'لو الاشتراك مفعّل عندك بالفعل، حدّث الصفحة وجرّب تاني.')
+      )
+    );
   }
   const d = l.data;
   // The video link is no longer in the row: the server hands it over only when this
