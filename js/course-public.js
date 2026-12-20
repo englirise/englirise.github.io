@@ -73,7 +73,8 @@
       var pr = el("div", "cp-price", plan.price_text);
       pr.appendChild(el("small", null, "للشهر"));
       body.appendChild(pr);
-      if (plan.subtitle) body.appendChild(el("p", "cp-sub", plan.subtitle));
+      /* مفيش سطر وصف تاني تحت السعر: سطر الوحدات فوق كفاية ومش عايزين تكرار */
+
     }
 
     var inc = el("div", "cp-inc");
@@ -89,11 +90,17 @@
     inc.appendChild(ul);
     body.appendChild(inc);
 
-    var cta = el("a", "cp-cta", hasSession ? "افتح الكورس" : "سجل واشترك");
-    cta.href = hasSession
-      ? ("/course.html?grade=" + ctx.grade.replace("grade", "") + (ctx.month ? "&month=" + ctx.month : ""))
-      : ("/login.html?next=" + encodeURIComponent(location.pathname));
+    /* الزرار الأساسي بيودي على إنشاء فاتورة (أو تسجيل الدخول الأول لو مش داخل).
+       «افتح الكورس» جنبه للطالب اللي اشتراكه شغال — والمحتوى نفسه محمي في course.html. */
+    var invHref = "/invoice.html?grade=" + ctx.grade + (ctx.month ? "&month=" + ctx.month : "&month=1");
+    var cta = el("a", "cp-cta", hasSession ? "اشترك — إنشاء فاتورة" : "سجل واشترك");
+    cta.href = hasSession ? invHref : ("/login.html?next=" + encodeURIComponent(invHref));
     body.appendChild(cta);
+    if (hasSession) {
+      var open = el("a", "cp-alt", "اشتراكي شغال — افتح الكورس");
+      open.href = "/course.html?grade=" + ctx.grade.replace("grade", "") + (ctx.month ? "&month=" + ctx.month : "");
+      body.appendChild(open);
+    }
 
     var alt = el("a", "cp-alt", "شوف كل الكورسات والأسعار");
     alt.href = "/pricing.html";
