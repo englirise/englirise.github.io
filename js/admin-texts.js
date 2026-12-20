@@ -196,7 +196,10 @@
       { k: "home.cta.primary", label: "زرار «اعمل حساب وابدأ»", type: "short" },
       { k: "home.cta.secondary", label: "زرار «دخول الطالب»", type: "short" },
       { k: "home.courses.title", label: "عنوان قسم المسارات", type: "title" },
-      { k: "home.start.title", label: "عنوان قسم «ابدأ معانا»", type: "title" }
+      { k: "home.start.title", label: "عنوان قسم «ابدأ معانا»", type: "title" },
+      { k: "home.books.band.title", label: "عنوان شريط الكتب في الرئيسية", type: "short" },
+      { k: "home.books.band.line", label: "سطر شريط الكتب", type: "lead" },
+      { k: "home.books.band.cta", label: "زرار شريط الكتب", type: "short" }
     ]},
     { id: "pricing", label: "الأسعار", fields: [
       { k: "pricing.title", label: "عنوان الصفحة", type: "short" },
@@ -291,6 +294,7 @@
       { k: "profile.exams", label: "عنوان قسم الدرجات", type: "short" },
       { k: "profile.lessons", label: "عنوان قسم آخر الحصص", type: "short" },
       { k: "profile.points", label: "عنوان قسم النقاط", type: "short" },
+      { k: "profile.certs", label: "عنوان قسم الشهادات", type: "short" },
       { k: "profile.push.title", label: "عنوان كارت الإشعارات", type: "short" },
       { k: "profile.push.intro", label: "شرح كارت الإشعارات", type: "lead" }
     ]},
