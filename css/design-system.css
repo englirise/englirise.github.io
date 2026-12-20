@@ -470,3 +470,7 @@ html[data-theme="light"] #app .cu-mbody .cu-unit{
 
 /* التابات الخمسة: النص مايخرجش من خانته أبدًا */
 #app .ctabs .ctab{letter-spacing:0!important;text-overflow:ellipsis!important;overflow:hidden!important}
+
+/* تاب مخفي من شريط الكورس (بيتحدد من course.html بمفتاح التاب).
+   لازم !important عشان قاعدة #app .ctabs .ctab اللي فوق فيها display:flex!important. */
+#app .ctabs .ctab[data-eng-hidden="1"],.ctabs.tidy .ctab[data-eng-hidden="1"]{display:none!important}

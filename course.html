@@ -5012,27 +5012,34 @@ async function showLessons(courseId, routeToken){
     if (bar) {
       /* قرار كريم ٢١ ديسمبر: تاب الوحدات اتشال من الشريط (الدروس بتتفتح من
          «كورساتي» أو من «كمّل من هنا»)، ومكانه خده «إنجازاتي».
-         محتوى الوحدات بيتنقل في آخر «أدواتي» فمفيش حاجة بتضيع. */
-      var PRIMARY = ['إنجازاتي', 'الامتحانات', 'درجاتي', 'واجبات ولايف', 'أدواتي'];
+         محتوى الوحدات بيتنقل في آخر «أدواتي» فمفيش حاجة بتضيع.
+         المطابقة بمفتاح التاب (tab-ach …) مش بنص الزرار: نصوص الأزرار بتتغير
+         من «نصوص الموقع»، وأول ما النص يتغيّر مطابقة الاسم بتفشل والشريط
+         القديم بيفضل ظاهر — ده اللي حصل على الصفحة الحقيقية. */
+      var PRIMARY_KEYS = ['ach', 'exams', 'grades', 'assign', 'tools'];
       var MOVE = {
-        'الوحدات': 'tools',
-        'الترتيب': 'grades',
-        'الكلمات والنصوص': 'tools',
-        'مجموعاتي': 'tools',
-        'تدريب وإضافات': 'exams',
-        'المزيد': 'tools'
+        lessons: 'tools',
+        rank: 'grades',
+        words: 'tools',
+        groups: 'tools',
+        extra: 'exams',
+        more: 'tools'
       };
       var paneOf = function (key) { return document.getElementById('pane-' + key); };
-      Array.prototype.forEach.call(bar.querySelectorAll('.ctab'), function (btn, i) {
-        var label = (btn.textContent || '').trim();
-        if (PRIMARY.indexOf(label) > -1) return;
-        /* مبنعتمدش على ترتيب الأزرار في الشريط (الترتيب بيتغير تحت) —
-           بنجيب مفتاح التاب من اسمه في TABS. */
-        var srcKey = (Array.prototype.filter.call(TABS, function (t) { return t[1] === label; })[0] || [])[0] || null;
-        var destKey = MOVE[label] || 'tools';
+      var keyOf = function (btn) { return (btn && btn.id || '').replace(/^tab-/, ''); };
+      Array.prototype.forEach.call(bar.querySelectorAll('.ctab'), function (btn) {
+        var srcKey = keyOf(btn);
+        if (PRIMARY_KEYS.indexOf(srcKey) > -1) return;
+        var destKey = MOVE[srcKey] || 'tools';
         var src = srcKey ? paneOf(srcKey) : null;
         var dest = paneOf(destKey);
-        btn.style.display = 'none';
+        /* إخفاء التاب بـ!important: قاعدة #app .ctabs .ctab في design-system.css
+           فيها display:flex!important، وده بيغلب أي style.display='none' عادي —
+           فكانت التابات كلها بتفضل ظاهرة في شبكة والشريط الجديد مايبانش أبدًا. */
+        btn.style.setProperty('display', 'none', 'important');
+        btn.setAttribute('data-eng-hidden', '1');
+        btn.setAttribute('aria-hidden', 'true');
+        btn.tabIndex = -1;
         if (!src || !dest || src === dest) return;
         var destBody = dest.querySelector('.pane-dyn') || dest;
         var srcBody = src.querySelector('.pane-dyn') || src;
@@ -5045,7 +5052,7 @@ async function showLessons(courseId, routeToken){
         sub.className = 'sub-sec';
         var head = document.createElement('h5');
         head.className = 'sub-sec-t';
-        head.textContent = label;
+        head.textContent = (btn.textContent || '').trim() || srcKey;
         sub.appendChild(head);
         if (srcBody === src) { while (srcBody.firstChild) sub.appendChild(srcBody.firstChild); }
         else sub.appendChild(srcBody);
@@ -5054,10 +5061,8 @@ async function showLessons(courseId, routeToken){
       });
       /* ترتيب الشريط زي ما كريم طلبه بالحرف: إنجازاتي الأول وبعده الامتحانات.
          الترتيب في الـDOM هو ترتيب TABS، فبنعيد ترتيب الأزرار الظاهرة. */
-      PRIMARY.forEach(function (label) {
-        var b = Array.prototype.filter.call(bar.querySelectorAll('.ctab'), function (x) {
-          return (x.textContent || '').trim() === label;
-        })[0];
+      PRIMARY_KEYS.forEach(function (k) {
+        var b = document.getElementById('tab-' + k);
         if (b) bar.appendChild(b);
       });
 

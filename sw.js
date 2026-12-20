@@ -114,9 +114,12 @@ self.addEventListener("fetch", function (e) {
   if (!isStatic && !isNav) return;
 
   if (isNav) {
-    /* HTML: الشبكة الأول عشان أي نشر جديد يبان على طول، والكاش لما النت يقع بس */
+    /* HTML: الشبكة الأول عشان أي نشر جديد يبان على طول، والكاش لما النت يقع بس.
+       مهم: بنطلب بـcache:"no-cache" — من غيرها المتصفح بيرد من كاش HTTP بتاعه
+       (GitHub Pages بيحط max-age=600) فالنشر الجديد بيوصل متأخر 10 دقايق،
+       وأول reload بعد نشر كان بيرجع بنفس الصفحة القديمة. */
     e.respondWith(
-      fetch(req).then(function (res) {
+      fetch(req.url, { cache: "no-cache", credentials: "same-origin" }).then(function (res) {
         if (res && res.status === 200) {
           var copy = res.clone();
           caches.open(CACHE).then(function (c) { return c.put(req, copy).then(function () { return trim(c); }); });
@@ -133,7 +136,7 @@ self.addEventListener("fetch", function (e) {
      لو النت وقع بنرجع للكاش. الصور والخطوط بتفضل من الكاش فورًا للسرعة. */
   if (/\.(?:js|mjs|css)$/i.test(url.pathname)) {
     e.respondWith(
-      fetch(req).then(function (res) {
+      fetch(req.url, { cache: "no-cache", credentials: "same-origin" }).then(function (res) {
         if (res && res.status === 200) {
           var copy = res.clone();
           caches.open(CACHE).then(function (c) { return c.put(req, copy).then(function () { return trim(c); }); });
