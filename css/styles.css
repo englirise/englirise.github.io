@@ -1451,7 +1451,7 @@ footer{padding:24px 0;border-top:1px solid var(--edge);color:var(--muted);font-s
 #courses .course.gcard .course-actions .go-grade{background:var(--cyan);color:var(--onc);border:1px solid var(--cyan)}
 @media(max-width:760px){
   #courses .courses-intro{margin-bottom:22px;padding-inline:10px}
-  #courses .courses-kicker{font-size:9px}
+  #courses .courses-kicker{font-size:10px;letter-spacing:.14em}
   #courses .courses-intro h2{font-size:29px;line-height:1.35}
   #courses .courses-intro .sub{font-size:14px;line-height:1.8}
   #courses .grid{display:grid;grid-template-columns:1fr;gap:16px}
