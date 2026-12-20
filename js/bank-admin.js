@@ -131,6 +131,13 @@
     }
 
     var bankToken = 0;
+    var bankEmpty = false;
+    /* البنك فاضي = الخيار يتقفل خالص بدل ما كريم يختار ويطلع امتحان من غير أسئلة. */
+    function setBankControls(on) {
+      [countInp, unitSel, diffSel].forEach(function (x) { x.disabled = !on; });
+      save.disabled = !on;
+      if (!on) { countInp.value = ""; unitSel.value = ""; diffSel.value = ""; }
+    }
 
     function loadBankInfo(grade, attempt) {
       var mine = ++bankToken;
@@ -150,10 +157,12 @@
             window.setTimeout(function () { loadBankInfo(grade, attempt + 1); }, 1200);
             return;
           }
+          bankEmpty = !n;
           bankInfo.textContent = n
             ? "في البنك " + n + " سؤال للصف ده. الورقة بتتسحب منهم وقت بدء الطالب."
-            : "البنك فاضي للصف ده. ضيف أسئلة في البنك الأول، وإلا الامتحان مش هيلاقي أسئلة يسحبها.";
+            : "البنك فاضي — ضيف أسئلة الأول. خيار السحب العشوائي مقفول لحد ما تحط أسئلة، عشان مايتعملش امتحان فاضي.";
           bankInfo.classList.toggle("error", n === 0);
+          setBankControls(n > 0);
         });
     }
 
@@ -194,6 +203,7 @@
       var id = examSel.value;
       if (!id) return say(status, "اختار امتحان الأول.", true);
       var count = countInp.value ? Number(countInp.value) : null;
+      if (count !== null && bankEmpty) return say(status, "البنك فاضي — ضيف أسئلة الأول، وبعدها فعّل السحب من البنك.", true);
       if (count !== null && (!Number.isInteger(count) || count < 1 || count > 100)) {
         return say(status, "عدد الأسئلة لازم يكون رقم من 1 لـ 100.", true);
       }
