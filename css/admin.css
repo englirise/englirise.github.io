@@ -389,3 +389,10 @@ input.adm-sr{position:absolute; width:1px; height:1px; opacity:0; pointer-events
   .adm-card .adm-card > .adm-actions{display:flex; flex-wrap:wrap; gap:6px; justify-content:flex-end}
   .adm-card .adm-card > .adm-actions .adm-btn{width:auto; padding:6px 12px; min-height:34px; font-size:12.5px}
 }
+/* list rows: title on its own line, chips and actions share the next line */
+@media (min-width:760px){
+  .adm-card .adm-card:has(> .adm-card-head){display:flex; flex-wrap:wrap; align-items:center; column-gap:10px; row-gap:6px}
+  .adm-card .adm-card:has(> .adm-card-head) > .adm-card-head{flex:1 1 100%}
+  .adm-card .adm-card:has(> .adm-card-head) > .adm-chips{flex:0 1 auto}
+  .adm-card .adm-card:has(> .adm-card-head) > .adm-actions{flex:0 0 auto; margin-inline-start:auto; justify-content:flex-end}
+}
