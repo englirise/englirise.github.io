@@ -357,3 +357,13 @@ input.adm-sr{position:absolute; width:1px; height:1px; opacity:0; pointer-events
   .ac-wrap.thread-open .ac-thread{display:flex;height:min(700px,calc(100dvh - 270px));min-height:380px}
   .ac-line{max-width:88%}
 }
+
+/* --- tidy pass: compact row actions so buttons don't stack into a tall column --- */
+@media (min-width:760px){
+  .adm-item{align-items:start}
+  .adm-item .adm-actions{display:flex; flex-wrap:nowrap; gap:6px; align-items:center; justify-content:flex-end}
+  .adm-item .adm-actions .adm-btn{padding:6px 10px; font-size:12px; min-height:34px; white-space:nowrap; width:auto}
+  .adm-card > .adm-actions{display:flex; gap:8px; margin:2px 0 6px}
+  .adm-card > .adm-actions .adm-btn{width:auto; padding:6px 12px; font-size:12.5px; min-height:34px}
+  .adm-item .adm-item-t select{max-width:220px}
+}
