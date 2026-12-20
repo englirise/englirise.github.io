@@ -300,7 +300,6 @@
     if (st.kind === "guest") return;
     host.appendChild(el("span", "eg-month-badge " + st.kind, st.label));
     if (st.kind === "active" && st.row) host.appendChild(el("span", "eg-month-note", "لحد " + dateLabel(st.row.expires_at)));
-    if (st.kind === "full") host.appendChild(el("span", "eg-month-note", t("course.month.fullNote", "الكورس كله مفتوح لك — الدروس والملفات والامتحانات.")));
     var prog = monthProgress(m);
     if (prog.total) host.appendChild(el("span", "eg-month-note", prog.done + "/" + prog.total + " درس"));
   }
