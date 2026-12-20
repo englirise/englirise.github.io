@@ -5,8 +5,6 @@
   "use strict";
   var CFG = window.ENG_CAPTCHA || null;
   var ready = null;
-  var widgetId = null;
-  var slot = null;
 
   function provider() { return CFG && CFG.sitekey ? String(CFG.provider || "hcaptcha").toLowerCase() : ""; }
   function enabled() { return !!provider(); }
@@ -25,36 +23,46 @@
     });
   }
 
-  /* الفورمين (دخول/تسجيل) كل واحد فيه مكان للودجت، بنرسم في الظاهر منهم. */
-  function pickSlot() {
-    var all = [].slice.call(document.querySelectorAll("[data-cap-slot]"));
-    for (var i = 0; i < all.length; i++) {
-      var el = all[i];
-      if (el.offsetParent !== null && el.getBoundingClientRect().height >= 0) return el;
+  /* الفورمين (دخول/تسجيل) كل واحد فيه مكان للودجت، وكل مكان بياخد ودجت لوحده:
+     اللوجن والتسجيل مش ظاهرين في نفس الوقت، فودجت واحد مش كفاية — التوكن بتاع
+     الفورم المخفي مش بيتحسب، والتسجيل كان بيتبعت من غير توكن. */
+  var slots = [];
+  var ids = [];
+  function pickVisible() {
+    for (var i = 0; i < slots.length; i++) {
+      var el = slots[i];
+      if (el && el.offsetParent !== null) return i;
     }
-    return all[0] || null;
+    return slots.length ? 0 : -1;
+  }
+  function renderOne(i) {
+    var el = slots[i];
+    if (!el) return;
+    if (el.getAttribute("data-cap-rendered") === "1") return;
+    try {
+      if (provider() === "turnstile") {
+        if (!window.turnstile) return;
+        ids[i] = window.turnstile.render(el, { sitekey: CFG.sitekey, theme: "light" });
+      } else {
+        if (!window.hcaptcha) return;
+        ids[i] = window.hcaptcha.render(el, { sitekey: CFG.sitekey, theme: "light" });
+      }
+      el.setAttribute("data-cap-rendered", "1");
+    } catch (e) {}
   }
   function render() {
-    slot = pickSlot();
-    if (!slot) return Promise.resolve();
-    if (ready && slot.getAttribute("data-cap-rendered") === "1") return ready;
+    slots = [].slice.call(document.querySelectorAll("[data-cap-slot]"));
+    if (!slots.length) return Promise.resolve();
     var p = provider();
     if (p === "turnstile") {
       ready = loadScript("https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit").then(function () {
-        return new Promise(function (res) {
-          if (!window.turnstile) return res();
-          widgetId = window.turnstile.render(slot, { sitekey: CFG.sitekey, theme: "light" });
-          slot.setAttribute("data-cap-rendered", "1");
-          res();
-        });
+        slots.forEach(function (_, i) { renderOne(i); });
       }).catch(function () {});
     } else {
       ready = loadScript("https://js.hcaptcha.com/1/api.js?render=explicit&onload=engCapReady").then(function () {
         return new Promise(function (res) {
           window.engCapReady = function () {
-            if (!window.hcaptcha) return res();
-            widgetId = window.hcaptcha.render(slot, { sitekey: CFG.sitekey, theme: "light" });
-            slot.setAttribute("data-cap-rendered", "1");
+            slots.forEach(function (_, i) { renderOne(i); });
             res();
           };
           if (window.hcaptcha) window.engCapReady();
@@ -68,17 +76,20 @@
   window.engCaptchaToken = function () {
     if (!enabled()) return Promise.resolve(null);
     return render().then(function () {
+      var i = pickVisible();
+      if (i < 0) return null;
       try {
-        if (provider() === "turnstile" && window.turnstile && widgetId != null) return window.turnstile.getResponse(widgetId) || null;
-        if (window.hcaptcha && widgetId != null) return window.hcaptcha.getResponse(widgetId) || null;
+        var lib = provider() === "turnstile" ? window.turnstile : window.hcaptcha;
+        if (lib && ids[i] != null) return lib.getResponse(ids[i]) || null;
       } catch (e) {}
       return null;
     });
   };
   window.engCaptchaReset = function () {
     try {
-      if (provider() === "turnstile" && window.turnstile && widgetId != null) window.turnstile.reset(widgetId);
-      else if (window.hcaptcha && widgetId != null) window.hcaptcha.reset(widgetId);
+      var lib = provider() === "turnstile" ? window.turnstile : window.hcaptcha;
+      var i = pickVisible();
+      if (lib && i >= 0 && ids[i] != null) lib.reset(ids[i]);
     } catch (e) {}
   };
   window.engCaptchaOn = enabled;
