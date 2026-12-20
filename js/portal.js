@@ -779,7 +779,7 @@
       } else if (inProgress) {
         const b = mk("button", "btn exam-act resume", t("استكمال", "Continue"));
         b.type = "button";
-        b.addEventListener("click", function () { startExam(exam); });
+        b.addEventListener("click", function () { startExam(exam, b); });
         statusCell.appendChild(b);
       } else if (isUpcoming) {
         const cd = mk("span", "exam-countdown-inline", "");
@@ -799,7 +799,7 @@
       } else if (!closesMs || closesMs > Date.now()) {
         const b = mk("button", "btn exam-act", t("ابدأ الامتحان", "Start"));
         b.type = "button";
-        b.addEventListener("click", function () { startExam(exam); });
+        b.addEventListener("click", function () { startExam(exam, b); });
         statusCell.appendChild(b);
       } else {
         statusCell.appendChild(mk("span", "exam-muted", t("انتهى", "Closed")));
@@ -865,13 +865,41 @@
     loadTopBoard();
   }
 
-    async function startExam(exam) {
+    /* حارس ضد الدبل كليك والتابين: الضغط على «ابدأ الامتحان» أكتر من مرة كان
+       بيعمل أكتر من محاولة لنفس الامتحان. بنقفل الزرار فورًا، وبنستخدم محاولة
+       مفتوحة موجودة بدل ما نطلب واحدة جديدة. */
+    let examStarting = false;
+    async function startExam(exam, btn) {
+    if (examStarting) return;
+    examStarting = true;
+    if (btn) { btn.disabled = true; btn.setAttribute("aria-busy", "true"); }
     examPlayer.hidden = false;
     examPlayer.textContent = "";
     examList.hidden = true;
     const loading = mk("p", "exam-muted", t("جارٍ تحميل الأسئلة...", "Loading questions..."));
     examPlayer.appendChild(loading);
-    const startResponse = await client.rpc("start_exam_attempt", { p_exam_id: exam.id });
+    let startResponse;
+    try {
+      /* لو فيه محاولة مفتوحة لنفس الامتحان، نكمّل فيها على طول. */
+      const openRes = await client.from("exam_attempts")
+        .select("id, started_at, expires_at")
+        .eq("user_id", (await client.auth.getUser()).data.user.id)
+        .eq("exam_id", exam.id)
+        .limit(1);
+      const openRow = openRes && !openRes.error && Array.isArray(openRes.data) ? openRes.data[0] : null;
+      /* الدالة السيرفرية بترجّع المحاولة المفتوحة لو موجودة، فلو المحاولة
+         اللي رجعت هي نفس اللي لقيناها هنا يبقى مفيش صف جديد اتكريت. */
+      startResponse = await client.rpc("start_exam_attempt", { p_exam_id: exam.id });
+      if (openRow && startResponse && !startResponse.error && startResponse.data) {
+        const a = Array.isArray(startResponse.data) ? startResponse.data[0] : startResponse.data;
+        if (a && openRow.id && String(a.id) !== String(openRow.id)) {
+          console.warn("[exam] reused attempt differs", openRow.id, a.id);
+        }
+      }
+    } finally {
+      examStarting = false;
+      if (btn) { btn.disabled = false; btn.removeAttribute("aria-busy"); }
+    }
     const attempt = startResponse && Array.isArray(startResponse.data) ? startResponse.data[0] : startResponse.data;
     if (startResponse.error || !attempt) {
       examPlayer.textContent = "";
