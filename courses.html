@@ -62,6 +62,20 @@
 <script>
 /* أسماء الوحدات في الكروت بتيجي من unit_titles (بيعدّلها مستر كريم من لوحة التحكم).
    لو الجدول مش موجود أو لسه ما وصلش، الأسماء المكتوبة في الصفحة تفضل زي ما هي. */
+/* رقم الوحدة كليبل صغير قبل الاسم، بترتيبها في الصف (1..6) */
+function numberUnits() {
+  Array.prototype.forEach.call(document.querySelectorAll(".unit-list"), function (ul) {
+    Array.prototype.forEach.call(ul.querySelectorAll("li"), function (li, i) {
+      if (li.querySelector(".u-num")) return;
+      var n = document.createElement("span");
+      n.className = "u-num";
+      n.textContent = String(i + 1);
+      li.insertBefore(n, li.firstChild);
+    });
+  });
+}
+numberUnits();
+document.addEventListener("DOMContentLoaded", numberUnits);
 document.addEventListener("unitnames", function (e) {
   var map = (e && e.detail) || window.__unitNames || {};
   Array.prototype.forEach.call(document.querySelectorAll(".grade-card"), function (card) {
@@ -74,6 +88,7 @@ document.addEventListener("unitnames", function (e) {
     Array.prototype.forEach.call(card.querySelectorAll(".unit-list li"), function (li, i) {
       if (names[i]) li.textContent = names[i];
     });
+    numberUnits();   /* الاسم بيتكتب من جديد، فرجّع الرقم قبله */
   });
 });
 </script>

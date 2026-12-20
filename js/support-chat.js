@@ -42,7 +42,7 @@
     ar: {
       "chat.btn": "دردش معنا",
       "chat.title": "دردشة مع مستر كريم",
-      "chat.status": "",
+      "chat.status": "ابعت رسالتك وهنرد عليك",
       "chat.close": "إغلاق",
       "chat.ph": "اكتب رسالتك هنا…",
       "chat.send": "ابعت",
@@ -225,6 +225,7 @@
     b.id = BTN;
     b.type = "button";
     b.setAttribute("aria-label", T("chat.btn", "دردش معنا"));
+    b.setAttribute("dir", LANG === "en" ? "ltr" : "rtl");
     var ic = el("span");
     ic.innerHTML = ICON;
     ic.style.display = "grid";
@@ -245,7 +246,9 @@
   function buildPanel() {
     var p = el("div");
     p.id = PANEL;
-    p.setAttribute("dir", "rtl");
+    /* اتجاه الشات يتبع لغة الموقع: إنجليزي = LTR من الشمال، عربي = RTL */
+    p.setAttribute("dir", LANG === "en" ? "ltr" : "rtl");
+    p.setAttribute("lang", LANG === "en" ? "en" : "ar");
     p.setAttribute("role", "dialog");
     p.setAttribute("aria-label", T("chat.title", "دردشة مع مستر كريم"));
 
@@ -348,8 +351,7 @@
       var card = el("div", "wc");
       card.appendChild(avatarNode());
       card.appendChild(el("b", null, T("chat.empty", "Hi! Send us a message and we'll get back to you.")));
-      var stText2 = T("chat.status", "");
-      if (stText2) card.appendChild(el("span", null, stText2));
+      /* سطر الحالة ظاهر في الهيدر فوق، فمش بنكرره في كارت الترحيب */
       var go = el("button", "go", T("chat.start", "ابدأ المحادثة"));
       go.type = "button";
       go.addEventListener("click", function () {

@@ -27,6 +27,7 @@ h1{margin:0 0 10px;color:var(--ink);font-size:clamp(30px,6vw,48px);line-height:1
 .unit-list{display:grid;gap:7px;margin:0 0 17px;padding:0;list-style:none}
 .unit-list li{display:flex;align-items:flex-start;gap:9px;font-size:13px;line-height:1.5}
 .unit-list li::before{content:'✓';flex:none;color:var(--cyan);font-weight:800}
+.unit-list li .u-num{flex:none;min-width:19px;height:19px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font:700 11px/1 "Montserrat",system-ui;color:#0b7f8f;background:rgba(18,200,220,.14);border:1px solid rgba(18,200,220,.35)}
 .card-actions,.page-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 17px;border:1px solid transparent;border-radius:999px;background:var(--cyan);color:#fff;font-weight:800;text-align:center;text-decoration:none;transition:transform .16s,filter .16s,border-color .16s}
 .btn:hover{filter:brightness(1.08);transform:translateY(-2px)}
