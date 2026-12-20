@@ -75,7 +75,7 @@
     + "#" + PANEL + " .who{flex:1;min-width:0}"
     + "#" + PANEL + " .who b{display:block;font-size:.98rem;line-height:1.35;font-weight:800;letter-spacing:.1px}"
     + "#" + PANEL + " .st{display:flex;align-items:center;gap:6px;font-size:.74rem;color:rgba(242,253,255,.78);margin-top:4px}"
-    + "#" + PANEL + " .st i{width:6px;height:6px;border-radius:999px;background:#4ade80;display:inline-block;box-shadow:0 0 0 3px rgba(74,222,128,.22)}"
+    + "#" + PANEL + " .st i{display:none}"
     + "#" + PANEL + " .x{width:36px;height:36px;display:grid;place-items:center;border:0;background:rgba(255,255,255,.2);color:#f2fdff;font-size:16px;line-height:1;cursor:pointer;border-radius:999px;transition:background .16s ease}"
     + "#" + PANEL + " .x:hover{background:rgba(255,255,255,.22)}"
     + "#" + PANEL + " .ms{flex:1;overflow:auto;padding:18px 16px 10px;display:flex;flex-direction:column;gap:12px;min-height:150px;overscroll-behavior:contain;scrollbar-width:thin}"
@@ -207,8 +207,8 @@
     /* وعد وقت الرد اختياري: لو النص فاضي السطر ما يتعرضش خالص. */
     var stText = T("chat.status", "");
     if (stText) {
+      /* من غير نقطة «متصل» — سطر نصي بس لو كريم حب يكتب واحد. */
       var st = el("div", "st");
-      st.appendChild(el("i"));
       st.appendChild(el("span", null, stText));
       who.appendChild(st);
     }
