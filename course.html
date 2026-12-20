@@ -535,6 +535,19 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
 
 /* polish 2026-12-05: instant paint, readable widget buttons, sticky tab separation */
 .course-list.is-skeleton{pointer-events:none}
+.cc-skel{display:grid;grid-template-columns:1fr;gap:14px;margin:0 auto 18px;max-width:1120px}
+@media(min-width:720px){.cc-skel{grid-template-columns:repeat(2,1fr);gap:16px}}
+@media(min-width:1080px){.cc-skel{grid-template-columns:repeat(3,1fr)}}
+.cc-skel-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 10px 26px rgba(9,26,40,.06)}
+.cc-skel-cover{height:132px;background:linear-gradient(160deg,#0B2230,#0A1A28)}
+.cc-skel-body{padding:14px;display:grid;gap:10px}
+.cc-skel-line{height:12px;border-radius:99px;background:rgba(120,145,165,.22)}
+.cc-skel-line.w60{width:60%}
+.cc-skel-line.w40{width:40%}
+.cc-skel-bar{height:8px;border-radius:99px;background:rgba(120,145,165,.18)}
+.cc-skel-btn{height:42px;border-radius:12px;border:1px dashed rgba(120,145,165,.35)}
+.cc-skel-card,.cc-skel-line,.cc-skel-bar,.cc-skel-btn{animation:cc-skel-pulse 1.4s ease-in-out infinite}
+@keyframes cc-skel-pulse{0%,100%{opacity:.55}50%{opacity:1}}
 .course-list.is-skeleton .skel-row{border-bottom:1px solid var(--line);padding:18px 4px}
 .skel-bar{display:block;height:16px;width:62%;border-radius:8px;background:linear-gradient(90deg,var(--line),rgba(255,255,255,.08),var(--line));background-size:200% 100%;animation:skelPulse 1.3s ease-in-out infinite}
 @keyframes skelPulse{0%{background-position:0 0}100%{background-position:-200% 0}}
@@ -3997,9 +4010,19 @@ async function renderMistakes(){
 const VIEW_CACHE = 'eg:view-cache:v2';   /* v2: الدروس بقت فيها مجموعة (grp) — الكاش القديم ميفضلش يمنعها */
 function readViewCache(){ try { return JSON.parse(localStorage.getItem(VIEW_CACHE) || '{}') || {}; } catch (e) { return {}; } }
 function writeViewCache(key, val){ try { const c = readViewCache(); c[key] = val; localStorage.setItem(VIEW_CACHE, JSON.stringify(c)); } catch (e) {} }
+/* هيكل التحميل بنفس شكل كارت الشهر النهائي (غلاف + سطور + شريط + زرار شبح)
+   عشان الصفحة تقرا كشكل واحد من أول رسم لحد الكروت الحقيقية. */
 function skeletonList(n){
-  const box = h('div',{class:'course-list is-skeleton','aria-busy':'true','aria-label':'جارٍ التحميل'});
-  for (let i = 0; i < (n || 3); i++) box.append(h('div',{class:'row skel-row'}, h('span',{class:'skel-bar'})));
+  const box = h('div',{class:'cc-grid cc-skel is-skeleton','aria-busy':'true','aria-label':'جارٍ التحميل'});
+  for (let i = 0; i < (n || 3); i++) {
+    box.append(h('div',{class:'cc-skel-card'},
+      h('div',{class:'cc-skel-cover'}),
+      h('div',{class:'cc-skel-body'},
+        h('div',{class:'cc-skel-line w60'}),
+        h('div',{class:'cc-skel-line w40'}),
+        h('div',{class:'cc-skel-bar'}),
+        h('div',{class:'cc-skel-btn'}))));
+  }
   return box;
 }
 
