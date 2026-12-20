@@ -18,6 +18,18 @@
     /* القايمة الخام من البوابة بتتخفي وهي مستنية كروت الشهور، عشان الصفحة
        ماترسمش شكلين ورا بعض. بنحجز مساحتها وبنرجّعها لو حصل تأخير. */
     ".course-list.cc-pending{opacity:0;pointer-events:none;min-height:190px}",
+    /* هيكل تحميل بنفس شكل كارت الشهر: غلاف، شيب، عنوان، شريط، وزرار شبح —
+       عشان الصفحة تقرا كشكل واحد من أول رسم لحد الكروت الحقيقية. */
+    ".cc-skel-card{background:var(--surface,#fff);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 10px 26px rgba(9,26,40,.06)}",
+    ".cc-skel-cover{height:132px;background:linear-gradient(160deg,#0B2230,#0A1A28)}",
+    ".cc-skel-body{padding:14px;display:grid;gap:10px}",
+    ".cc-skel-line{height:12px;border-radius:99px;background:rgba(120,145,165,.22)}",
+    ".cc-skel-line.w60{width:60%}",
+    ".cc-skel-line.w40{width:40%}",
+    ".cc-skel-bar{height:8px;border-radius:99px;background:rgba(120,145,165,.18)}",
+    ".cc-skel-btn{height:42px;border-radius:12px;border:1px dashed rgba(120,145,165,.35)}",
+    ".cc-skel-card,.cc-skel-line,.cc-skel-bar,.cc-skel-btn{animation:cc-skel-pulse 1.4s ease-in-out infinite}",
+    "@keyframes cc-skel-pulse{0%,100%{opacity:.55}50%{opacity:1}}",
     ".cc-grid:has(> .cc-card:only-child){max-width:560px;grid-template-columns:1fr}",
     "@media(min-width:720px){.cc-grid{grid-template-columns:repeat(2,1fr);gap:16px}}",
     "@media(min-width:1080px){.cc-grid{grid-template-columns:repeat(3,1fr)}}",
@@ -319,6 +331,27 @@
   /* الصفحة بتعيد رسم #app أكتر من مرة (بعد البروفايل، بعد الصلاحيات، وبعد أي
      تحديث حالة)، وكل رسم بيرجّع القايمة الخام. فبنفضل مراقبين ونحوّل أي قايمة
      جديدة لكروت، بدل ما نحولها مرة واحدة وتضيع. */
+  /* هيكل ثلاث كروت بنفس مقاسات كارت الشهر */
+  function skelGrid(n) {
+    var g = document.createElement("div");
+    g.className = "cc-grid cc-skel";
+    g.setAttribute("aria-hidden", "true");
+    for (var i = 0; i < n; i++) {
+      var c = document.createElement("div");
+      c.className = "cc-skel-card";
+      var cov = document.createElement("div"); cov.className = "cc-skel-cover";
+      var body = document.createElement("div"); body.className = "cc-skel-body";
+      ["cc-skel-line w60", "cc-skel-line w40"].forEach(function (cl) {
+        var d = document.createElement("div"); d.className = cl; body.appendChild(d);
+      });
+      var bar = document.createElement("div"); bar.className = "cc-skel-bar"; body.appendChild(bar);
+      var btn = document.createElement("div"); btn.className = "cc-skel-btn"; body.appendChild(btn);
+      c.appendChild(cov); c.appendChild(body);
+      g.appendChild(c);
+    }
+    return g;
+  }
+
   var painting = null;
   function tick() {
     var l = document.querySelector(".course-list:not([data-cc-done])");
@@ -327,12 +360,19 @@
     /* نخفي الشكل الخام فورًا قبل أي قراءة شبكة، ونرجّعه لو حصل خطأ أو تأخير
        طويل — عشان مايفضلش التاب فاضي لو الشبكة وقعت. */
     l.classList.add("cc-pending");
-    var reveal = setTimeout(function () { l.classList.remove("cc-pending"); }, 4500);
+    var sk = null;
+    try {
+      if (l.parentNode) { sk = skelGrid(3); l.parentNode.insertBefore(sk, l); }
+    } catch (e) {}
+    function dropSkel() { if (sk && sk.parentNode) sk.parentNode.removeChild(sk); sk = null; }
+    var reveal = setTimeout(function () { dropSkel(); l.classList.remove("cc-pending"); }, 6000);
     paint(l).then(function () {
       clearTimeout(reveal);
+      dropSkel();
       if (painting === l) painting = null;
     }, function () {
       clearTimeout(reveal);
+      dropSkel();
       l.classList.remove("cc-pending");
       if (painting === l) painting = null;
     });
