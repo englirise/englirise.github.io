@@ -702,7 +702,7 @@ var CONFIG = {
     "الأسعار":"Pricing",
     "منصة إنجليزي للمرحلة الثانوية":"An English platform for secondary school",
     "إنجليزي الثانوي: شرح، تدريبات، وامتحانات بتتصحح فورًا":"Secondary English: lessons, practice, and exams marked instantly",
-    "دروس بالفيديو، مذكرات وملفات لكل درس، واجبات، وامتحانات على كل وحدة — ومتابعة لتقدمك ودرجاتك خطوة بخطوة، من أولى لتالتة ثانوي مع أستاذ كريم فراج.":"Video lessons, a PDF and files for every lesson, homework, and a unit exam — with your progress and grades tracked step by step, from first to third secondary with Mr. Kareem Farrag.",
+    "دروس بالفيديو، مذكرات وملفات لكل درس، واجبات، وامتحانات على المنهج — ومتابعة لتقدمك ودرجاتك خطوة بخطوة، من أولى لتالتة ثانوي مع أستاذ كريم فراج.":"Video lessons, a PDF and files for every lesson, homework, and exams across the curriculum — with your progress and grades tracked step by step, from first to third secondary with Mr. Kareem Farrag.",
     "اعمل حساب وابدأ":"Create an account and start",
     "دخول الطالب":"Student sign-in",
     "اختار مسارك وابدأ التطور":"Choose your path and start improving",
