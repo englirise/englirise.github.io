@@ -71,6 +71,7 @@
     + "#" + PANEL + ".on{opacity:1;transform:none;pointer-events:auto}"
     + "@media(min-width:520px){#" + PANEL + "{top:auto;inset-inline-start:20px;inset-inline-end:auto;bottom:calc(84px + env(safe-area-inset-bottom,0px));width:372px;height:min(72vh,600px);border-radius:20px;border:1px solid var(--sc-line);box-shadow:0 24px 60px rgba(0,0,0,.45)}}"
     + "#" + PANEL + " .hd{display:flex;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 14px;background:linear-gradient(140deg,#0c6f7e,#0a5563);color:#f2fdff;position:relative}"
+    + "#" + PANEL + " .av.logo{background-color:#fff;background-size:74% auto;background-position:center;background-repeat:no-repeat;box-shadow:0 0 0 2px rgba(255,255,255,.85)}"
     + "#" + PANEL + " .av{position:relative;width:42px;height:42px;border-radius:999px;flex:0 0 auto;background:linear-gradient(135deg,#12c8dc,#0a93a6);color:#04222a;display:grid;place-items:center;font:800 14px/1 'Cairo',system-ui;overflow:hidden;background-size:cover;background-position:center;box-shadow:0 0 0 2px rgba(255,255,255,.5)}"
     + "#" + PANEL + " .who{flex:1;min-width:0}"
     + "#" + PANEL + " .who b{display:block;font-size:.98rem;line-height:1.35;font-weight:800;letter-spacing:.1px}"
@@ -94,7 +95,7 @@
     + "#" + PANEL + " .hi .wc span{font-size:.82rem;color:var(--sc-mut);max-width:30ch}"
     + "#" + PANEL + " .hi .wc .go{margin-top:6px;border:0;border-radius:999px;padding:12px 22px;background:linear-gradient(140deg,#12c8dc,#0a93a6);color:#04222a;font:800 13px/1 'Cairo',system-ui;cursor:pointer;box-shadow:0 8px 20px rgba(10,147,166,.28);transition:transform .16s ease,box-shadow .16s ease}"
     + "#" + PANEL + " .hi .wc .go:hover{transform:translateY(-1px);box-shadow:0 12px 24px rgba(10,147,166,.34)}"
-    + "#" + PANEL + " .hi .av{width:64px;height:64px;font-size:20px;box-shadow:0 10px 24px rgba(10,125,141,.22),0 0 0 8px rgba(18,200,220,.10)}"
+    + "#" + PANEL + " .hi .av{width:68px;height:68px;background-size:68% auto;box-shadow:0 10px 24px rgba(10,125,141,.18),0 0 0 8px rgba(18,200,220,.10)}"
     + "#" + PANEL + " .q{display:flex;gap:7px;flex-wrap:wrap;padding:0 14px 10px}"
     + "#" + PANEL + " .q:empty{display:none}"
     + "#" + PANEL + " .q button{border:1px solid var(--sc-line);background:transparent;color:var(--sc-ink);border-radius:999px;padding:8px 12px;font:600 12px/1 'Cairo',system-ui;cursor:pointer}"
@@ -132,10 +133,11 @@
     document.head.appendChild(st);
   }
 
+  var LOGO = "ek-logo.webp";
   function avatarNode(size) {
-    var a = el("div", "av");
-    if (avatarUrl) { a.style.backgroundImage = "url('" + avatarUrl + "')"; a.textContent = ""; }
-    else a.textContent = "MK";
+    var a = el("div", "av logo");
+    a.style.backgroundImage = "url('" + (avatarUrl || LOGO) + "')";
+    a.textContent = "";
     return a;
   }
 
@@ -376,12 +378,12 @@
 
   function boot() {
     /* تشغيل/إيقاف الويدجت من اللوحة: site_images مفتاح chat.enabled = 0 يخفيه.
-       الصورة الشخصية بتتغير من «صور الموقع» مفتاح teacher، والنصوص من «نصوص الموقع». */
-    rest("site_images?select=key,url&key=in.(teacher,chat.enabled)").then(function (rows) {
+       الأفاتار لوجو EK — بيتغيّر من «صور الموقع» مفتاح logo، والنصوص من «نصوص الموقع». */
+    rest("site_images?select=key,url&key=in.(logo,chat.enabled)").then(function (rows) {
       var off = false;
       (Array.isArray(rows) ? rows : []).forEach(function (r) {
         if (!r) return;
-        if (r.key === "teacher" && r.url) avatarUrl = r.url;
+        if (r.key === "logo" && r.url) avatarUrl = r.url;
         if (r.key === "chat.enabled" && String(r.url) === "0") off = true;
       });
       if (off) return;
