@@ -1408,7 +1408,9 @@ function wrapCourseHero(){
       d.from("lesson_files").select("id,lesson_id,title,url,position").in("lesson_id", ids),
       d.from("lesson_quiz_questions").select("lesson_id").in("lesson_id", ids),
       opts.grade ? d.from("exams").select("id,title,published,opens_at,duration_minutes,description").eq("grade", opts.grade).eq("published", true) : Promise.resolve({ data: [] }),
-      opts.grade ? d.from("assignments").select("id,title,due_at,published,description").eq("grade", opts.grade).eq("published", true) : Promise.resolve({ data: [] }),
+      /* واجبات الدروس (اللي مربوطة بوحدة من تاب الدرس) بتظهر في الدرس بس —
+         مش في تاب «واجبات ولايف». */
+      opts.grade ? d.from("assignments").select("id,title,due_at,published,description,unit,grp").eq("grade", opts.grade).eq("published", true) : Promise.resolve({ data: [] }),
       opts.grade ? d.from("vocab_words").select("unit,word,meaning,position").eq("grade", opts.grade) : Promise.resolve({ data: [] })
     ];
     return Promise.all(jobs).then(function (r) {
@@ -1416,7 +1418,9 @@ function wrapCourseHero(){
       files.forEach(function (f) { (state.files[f.lesson_id] = state.files[f.lesson_id] || []).push(f); });
       ((!r[1].error && r[1].data) || []).forEach(function (q) { state.quizzes[q.lesson_id] = true; });
       state.exams = (!r[2].error && r[2].data) || [];
-      state.assignments = (!r[3].error && r[3].data) || [];
+      state.assignments = ((!r[3].error && r[3].data) || []).filter(function (a) {
+        return !(a && a.unit != null && a.grp === "homework");
+      });
       ((!r[4].error && r[4].data) || []).forEach(function (w) {
         var un = Number(w.unit) || 0;
         (state.vocab[un] = state.vocab[un] || []).push(w);
