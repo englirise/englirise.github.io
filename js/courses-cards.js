@@ -330,7 +330,24 @@
         current = early;
       } catch (e) {}
     }
-    var out = await Promise.all([
+    /* نداء واحد بيجيب كل حاجة الكروت محتاجاها (بدل ٤ رحلات). الدالة بتشتغل
+       بصلاحيات الطالب نفسه، فمفيش أي توسيع صلاحيات. */
+    var out = null;
+    try {
+      if (window.__ccBoard) {
+        var res = await withTimeout(window.__ccBoard, 9000);
+        var b = res && res.data;
+        if (b && b.lessons) {
+          out = [
+            b.lessons.filter(function (l) { return l.course_id === courseId; }),
+            (b.done || []).map(function (id) { return { lesson_id: id }; }),
+            (b.months || []).filter(function (m) { return m.course_id === courseId; }),
+            (b.full || []).filter(function (id) { return id === courseId; })
+          ];
+        }
+      }
+    } catch (e) { out = null; }
+    if (!out) out = await Promise.all([
       (uid && tok) ? withTimeout(q("lessons?select=id,unit&published=eq.true&course_id=eq." + courseId, tok), 8000) : Promise.resolve(null),
       (uid && tok) ? withTimeout(q("lesson_progress?select=lesson_id&user_id=eq." + uid, tok), 8000) : Promise.resolve(null),
       (uid && tok) ? withTimeout(rpc("my_month_access", { p_course_id: courseId }, tok), 8000) : Promise.resolve(null),

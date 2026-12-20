@@ -6106,6 +6106,11 @@ function clearSlowBootNote(){ const n = document.getElementById('slow-boot-note'
   // Start the courses query now so it runs alongside the profile/admin lookups
   // instead of after them. showCourses() picks it up.
   try { window.__coursesPrefetch = db.from('courses').select('id,title,description,position,grade').eq('published', true).order('grade').order('position'); } catch (e) {}
+  /* كل حاجة كروت الشهور محتاجاها بتيجي في نداء واحد (student_month_board)،
+     بيشتغل بصلاحيات الطالب نفسه فالـRLS شغّال زي ما هو. الفتح البارد كان بيمشي
+     ٣ رحلات شبكة ورا بعض (بروفايل ← كورسات ← صلاحية)؛ دلوقتي رحلة واحدة
+     بالتوازي مع البروفايل. */
+  try { window.__ccBoard = db.rpc('student_month_board'); } catch (e) {}
   let bootFailed = false;
   let p = { data: null }, adm = { data: null, error: true };
   let slowBoot = false;
@@ -6182,7 +6187,9 @@ function clearSlowBootNote(){ const n = document.getElementById('slow-boot-note'
   profile = p.data;
   isAdmin = !!(adm.data && !adm.error);
   writeBoot(profile);
-  try { if (window.EnglirisePerm) await window.EnglirisePerm.load(session.user); } catch (e) {}
+  /* الصلاحيات بتحمّل في الخلفية: مش شرط ترسم الشاشة. كانت بتأخّر أول رسم
+     رحلة شبكة كاملة بعد البروفايل. */
+  try { if (window.EnglirisePerm) window.EnglirisePerm.load(session.user).catch(function () {}); } catch (e) {}
   if (bootGate()) return;
   window.addEventListener('hashchange', route);
   route();
