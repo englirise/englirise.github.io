@@ -4016,7 +4016,9 @@ async function showCourses(){
     ...Object.keys(GRADES).map(k => h('a',{class:'back',href:'course.html?grade='+k,style:k===admG?'font-weight:700':''}, GRADES[k]))) : '';
   let currentList = null;
   function rowsFor(rows){
-    const list = h('div',{class:'course-list'});
+    /* القايمة الخام بتتولد مخفية (cc-pending) لحد ما كروت الشهور تترسم،
+       فمفيش شكل قديم بيظهر لحظة قبل الجديد. */
+    const list = h('div',{class:'course-list cc-pending'});
     rows.forEach(c => {
       /* كروت الشهور: كل شهر بيودي على صفحة الشهر بتاعته. */
       if (c.month) {

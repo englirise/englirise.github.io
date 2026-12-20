@@ -15,6 +15,9 @@
 
   var CSS = [
     ".cc-grid{display:grid;grid-template-columns:1fr;gap:14px;margin:0 auto 18px;max-width:1120px}",
+    /* القايمة الخام من البوابة بتتخفي وهي مستنية كروت الشهور، عشان الصفحة
+       ماترسمش شكلين ورا بعض. بنحجز مساحتها وبنرجّعها لو حصل تأخير. */
+    ".course-list.cc-pending{opacity:0;pointer-events:none;min-height:190px}",
     ".cc-grid:has(> .cc-card:only-child){max-width:560px;grid-template-columns:1fr}",
     "@media(min-width:720px){.cc-grid{grid-template-columns:repeat(2,1fr);gap:16px}}",
     "@media(min-width:1080px){.cc-grid{grid-template-columns:repeat(3,1fr)}}",
@@ -321,8 +324,18 @@
     var l = document.querySelector(".course-list:not([data-cc-done])");
     if (!l || l === painting) return;
     painting = l;
-    paint(l).then(function () { if (painting === l) painting = null; },
-                  function () { if (painting === l) painting = null; });
+    /* نخفي الشكل الخام فورًا قبل أي قراءة شبكة، ونرجّعه لو حصل خطأ أو تأخير
+       طويل — عشان مايفضلش التاب فاضي لو الشبكة وقعت. */
+    l.classList.add("cc-pending");
+    var reveal = setTimeout(function () { l.classList.remove("cc-pending"); }, 4500);
+    paint(l).then(function () {
+      clearTimeout(reveal);
+      if (painting === l) painting = null;
+    }, function () {
+      clearTimeout(reveal);
+      l.classList.remove("cc-pending");
+      if (painting === l) painting = null;
+    });
   }
   function boot() {
     injectCss();
