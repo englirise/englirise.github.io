@@ -70,7 +70,10 @@
      طلب واحد صغير (صفّين بالكتير) وبس في الصفحة الرئيسية. لو مفيش صورة
      مرفوعة، الصورة الأصلية اللي في الريبو بتفضل زي ما هي. */
   function loadSiteImages() {
-    sb.from("site_images").select("key,url").then(function (r) {
+    /* القراءة دي بتتكرر مع كل رسم للصفحة، والبيانات نفسها. بنشارك الوعد
+       الواحد على مستوى الصفحة بدل ما نعمل ٥ نداءات لنفس الصفوف. */
+    var shared = window.__engSiteImages || (window.__engSiteImages = Promise.resolve(sb.from("site_images").select("key,url")));
+    shared.then(function (r) {
       if (r.error || !r.data) return;
       r.data.forEach(function (row) {
         if (!row.url) return;
