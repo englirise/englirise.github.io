@@ -16,7 +16,7 @@
     "chat.close": "Close",
     "chat.ph": "Type your message…",
     "chat.send": "Send",
-    "chat.empty": "Hi! Send us a message and we'll reply as soon as we can.",
+    "chat.empty": "Hi! Send us a message and we'll get back to you.",
     "chat.status": "",
     "chat.wa.option": "Or message Mr. Kareem on WhatsApp",
     "chat.start": "Start the chat",

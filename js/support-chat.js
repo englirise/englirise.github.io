@@ -23,13 +23,13 @@
     en: {
       "chat.btn": "Chat with us",
       "chat.title": "Chat with Mr. Kareem",
-      "chat.status": "We usually reply within a few minutes",
+      "chat.status": "Send us a message and we'll get back to you",
       "chat.close": "Close",
       "chat.ph": "Type your message…",
       "chat.send": "Send",
       "chat.wa.msg": "Hi, I'd like to ask about the platform",
       "chat.wa.option": "Or message Mr. Kareem on WhatsApp",
-      "chat.empty": "Hi! Send us a message and we'll reply as soon as we can.",
+      "chat.empty": "Hi! Send us a message and we'll get back to you.",
       "chat.start": "Start the chat",
       "chat.typing": "typing…",
       "chat.moreq": "More questions"
@@ -43,7 +43,7 @@
       "chat.send": "ابعت",
       "chat.wa.msg": "أهلاً، عايز أسأل عن المنصة",
       "chat.wa.option": "أو كلّم مستر كريم على واتساب",
-      "chat.empty": "أهلاً بيك، ابعت لنا رسالتك وهنرد عليك في أقرب وقت.",
+      "chat.empty": "أهلاً بيك، ابعت لنا رسالتك وهنرد عليك.",
       "chat.start": "ابدأ المحادثة",
       "chat.typing": "بيكتب…",
       "chat.moreq": "أسئلة تانية"
@@ -344,7 +344,7 @@
       var hi = el("div", "hi");
       var card = el("div", "wc");
       card.appendChild(avatarNode());
-      card.appendChild(el("b", null, T("chat.empty", "أهلاً بيك، ابعت لنا رسالتك وهنرد عليك في أقرب وقت.")));
+      card.appendChild(el("b", null, T("chat.empty", "Hi! Send us a message and we'll get back to you.")));
       var stText2 = T("chat.status", "");
       if (stText2) card.appendChild(el("span", null, stText2));
       var go = el("button", "go", T("chat.start", "ابدأ المحادثة"));
