@@ -139,7 +139,10 @@
     body.style.cssText = "margin-top:12px";
 
     /* name */
-    var nameIn = field("acc-name", "text", profile.full_name || "", "اسمك بالكامل", { maxlength: "80" });
+    /* الاسم من البروفايل، ولو لسه ما وصلش (أو القراءة فشلت) من الجلسة نفسها —
+       عشان الخانة تبقى مليانة زي الهيدر بالظبط، مش فاضية. */
+    var sessionName = (user && user.user_metadata && user.user_metadata.full_name) || "";
+    var nameIn = field("acc-name", "text", profile.full_name || sessionName || "", "اسمك بالكامل", { maxlength: "80" });
     var nameBtn = action("حفظ الاسم");
     nameBtn.addEventListener("click", async function () {
       var v = String(nameIn.value || "").trim();
@@ -268,7 +271,8 @@
     function placeCard(profile, loadError) {
       if (request !== mountRequest || mountedFor !== user.id) return;
       var card = buildAccount(user, profile || {});
-      if (loadError) {
+      var haveSessionName = !!(user && user.user_metadata && user.user_metadata.full_name);
+      if (loadError && !haveSessionName) {
         var note = h("div", "");
         note.style.cssText = "margin:10px 0 0;font-size:12px";
         var message = h("p", "exam-muted", "تعذر تحميل بعض بيانات الحساب بسبب الاتصال. تقدر تحاول تاني من غير ما تعيد تحميل الصفحة.");
