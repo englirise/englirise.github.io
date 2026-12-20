@@ -243,7 +243,6 @@
     "signup.back": "رجوع",
     "signup.submit": "إنشاء الحساب",
     "signup.phone.label": "رقم الموبايل",
-    "signup.type.label": "بتذاكر إزاي؟ (اختياري)",
     "signup.parent.label": "رقم ولي الأمر (اختياري)",
     "signup.password.label": "كلمة المرور",
     "signup.password.ph": "8 أحرف على الأقل",

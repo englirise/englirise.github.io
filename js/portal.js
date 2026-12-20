@@ -3688,7 +3688,6 @@
     const fullName = String(form.get("full_name")).trim();
     const grade = String(form.get("grade"));
     const password = String(form.get("password"));
-    const stype = String(form.get("student_type") || "");
     const parentRaw = String(form.get("parent_phone") || "").trim();
     let parentId = null;
     if (parentRaw) {
@@ -3702,7 +3701,7 @@
         password: password,
         options: {
           captchaToken: tok || undefined,
-          data: { full_name: fullName, grade: grade, phone: id.phone, student_type: (stype === "center" || stype === "online") ? stype : undefined, parent_phone: parentId ? parentId.phone : undefined, policy_version: POLICY_VERSION }
+          data: { full_name: fullName, grade: grade, phone: id.phone, parent_phone: parentId ? parentId.phone : undefined, policy_version: POLICY_VERSION }
         }
       };
     };

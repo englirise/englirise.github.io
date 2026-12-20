@@ -266,7 +266,6 @@
       { k: "signup.grade11", label: "اسم صف تانية ثانوي", type: "short" },
       { k: "signup.grade12", label: "اسم صف تالتة ثانوي", type: "short" },
       { k: "signup.phone.label", label: "لابل رقم الموبايل (تسجيل)", type: "short" },
-      { k: "signup.type.label", label: "لابل «بتذاكر إزاي؟»", type: "short" },
       { k: "signup.parent.label", label: "لابل رقم ولي الأمر", type: "short" },
       { k: "signup.password.label", label: "لابل كلمة المرور (تسجيل)", type: "short" },
       { k: "signup.password.ph", label: "نص مكان كلمة المرور (تسجيل)", type: "short" },
