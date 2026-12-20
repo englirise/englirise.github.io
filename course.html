@@ -1044,6 +1044,11 @@ function wrapCourseHero(){
               <p class="weekly-plan-note" id="weekly-plan-note">تابع دروس الأسبوع وابدأ بالمهام المتأخرة أولًا.</p>
             </div>
           </div>
+          <div class="wk-focus-box" id="wk-focus-box" style="border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;background:var(--surface-2)">
+            <b style="display:block;margin:0 0 4px">⏱ مؤقت المذاكرة</b>
+            <p class="exam-muted" id="wk-focus-today" style="margin:0 0 8px">٢٥ دقيقة تركيز، وبعدها بريك ٥ دقايق.</p>
+            <button class="btn" id="wk-focus-start" type="button">ابدأ ٢٥ دقيقة تركيز</button>
+          </div>
           <div class="weekly-continue" id="weekly-continue" hidden>
             <span class="weekly-continue-icon" aria-hidden="true">▶</span>
             <div class="weekly-continue-copy" role="status" aria-live="polite" aria-atomic="true">
@@ -5519,6 +5524,16 @@ async function renderVoice(lessonId, target){
     }, function () {});
   }
   window.__focus = { open: open, today: today, state: state };
+  document.addEventListener("click", function (ev) {
+    var b = ev.target && ev.target.closest ? ev.target.closest("#wk-focus-start") : null;
+    if (!b) return;
+    ev.preventDefault();
+    open(null);
+  });
+  document.addEventListener("DOMContentLoaded", function () {
+    var el = document.getElementById("wk-focus-today");
+    if (el) today(el);
+  });
 })();
 
 function renderTools(d, hasVid){
