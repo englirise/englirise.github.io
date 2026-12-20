@@ -41,19 +41,21 @@
 
     function loadCfg() {
       cfgBox.textContent = "بنجيب الإعدادات…";
-      client().from("site_images").select("key,url").or("key.eq.chat.enabled,key.eq.teacher,key.like.text.chat.%")
+      client().from("site_images").select("key,url").or("key.eq.chat.enabled,key.eq.chat.lang,key.eq.teacher,key.like.text.chat.%")
         .then(function (r) {
-          var saved = {}, teacher = "", enabled = true;
+          var saved = {}, teacher = "", enabled = true, lang = "en";
           ((r && r.data) || []).forEach(function (x) {
             if (x.key === "teacher") teacher = x.url || "";
             else if (x.key === "chat.enabled") enabled = String(x.url) !== "0";
+            else if (x.key === "chat.lang") lang = String(x.url) === "ar" ? "ar" : "en";
             else if (String(x.key).indexOf("text.") === 0) saved[String(x.key).slice(5)] = x.url;
           });
-          draw(enabled, saved, teacher);
+          draw(enabled, saved, teacher, lang);
         }, function () { cfgBox.textContent = "مش قادر أجيب الإعدادات دلوقتي."; });
     }
 
-    function draw(enabled, saved, teacher) {
+    function draw(enabled, saved, teacher, lang) {
+      lang = lang === "ar" ? "ar" : "en";
       cfgBox.innerHTML = "";
       var on = el("button", "", enabled ? "ظاهر في الموقع ✓" : "مخفي من الموقع");
       on.type = "button";
@@ -65,12 +67,36 @@
         client().from("site_images").upsert([{ key: "chat.enabled", url: next, updated_at: new Date().toISOString() }], { onConflict: "key" })
           .then(function (res) {
             if (res && res.error) { toast("مش اتحفظ: " + res.error.message, 1); return; }
-            state = !state; enabled = state; toast(state ? "الشات ظاهر" : "الشات اتخفي"); draw(enabled, saved, teacher);
+            state = !state; enabled = state; toast(state ? "الشات ظاهر" : "الشات اتخفي"); draw(enabled, saved, teacher, lang);
           });
       });
       var row0 = el("div", "adm-row");
       row0.appendChild(on);
       cfgBox.appendChild(row0);
+
+      /* لغة الشات: إنجليزي أو عربي — بتتخزن في site_images مفتاح chat.lang
+         والويدجت بيقراها، فالتغيير بيمشي على طول من غير كود. */
+      var langRow = el("div", "adm-row");
+      langRow.style.cssText = "margin-top:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap";
+      langRow.appendChild(el("span", "adm-sub", "لغة الشات:"));
+      [["en", "English"], ["ar", "عربي"]].forEach(function (p) {
+        var on_ = lang === p[0];
+        var b = document.createElement("button");
+        b.type = "button";
+        b.textContent = p[1];
+        b.style.cssText = "min-height:36px;padding:6px 14px;border-radius:9px;font:inherit;font-weight:700;cursor:pointer;"
+          + (on_ ? "background:#0a93a6;color:#fff;border:1px solid #0a93a6" : "background:transparent;color:inherit;border:1px solid var(--line)");
+        b.addEventListener("click", function () {
+          client().from("site_images").upsert([{ key: "chat.lang", url: p[0], updated_at: new Date().toISOString() }], { onConflict: "key" })
+            .then(function (res) {
+              if (res && res.error) { toast("مش اتحفظ: " + res.error.message, 1); return; }
+              toast(p[0] === "ar" ? "الشات بقى عربي" : "الشات بقى إنجليزي");
+              loadCfg();
+            });
+        });
+        langRow.appendChild(b);
+      });
+      cfgBox.appendChild(langRow);
 
       var inputs = {};
       TEXT_FIELDS.forEach(function (f) {
