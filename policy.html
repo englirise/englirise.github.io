@@ -100,7 +100,7 @@
     <p data-txt="policy.p3">
       الاشتراك بيفتح لك دروس الكورس وملفاته وامتحاناته ومتابعة تقدمك، على حسابك، للمدة اللي دفعت عنها.
     </p>
-    <table>
+    <table id="pol-prices">
       <tr><th>الباقة</th><th>المدة</th><th>السعر</th></tr>
       <tr><td>كورس الشهر</td><td>شهر (وحدتين)</td><td>١٢٥ جنيه</td></tr>
       <tr><td>باقة الشهرين</td><td>شهرين (4 وحدات)</td><td>٢٠٠ جنيه</td></tr>
@@ -179,5 +179,38 @@
 <script src="js/site-font.js"></script>
 <script src="js/ar-digits.js" defer></script>
 <script src="js/pwa.js" defer></script>
+<script>
+/* جدول الأسعار في سياسة الاشتراك بيتجيب من نفس الباقات اللي في صفحة الأسعار
+   (public_pricing) — فتغيير السعر من اللوحة بيظهر هنا كمان من غير كود.
+   الصفوف المكتوبة فوق بتفضل ظاهرة لو الشبكة وقعت. */
+(function () {
+  var URL = "https://muylazfwejossqxfxgis.supabase.co";
+  var KEY = "sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp";
+  var WANT = ["month1", "month2", "term1", "year"];
+  function fmt(t) { return String(t || "").trim(); }
+  fetch(URL + "/rest/v1/rpc/public_pricing", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", apikey: KEY, Authorization: "Bearer " + KEY },
+    body: "{}"
+  }).then(function (r) { return r.ok ? r.json() : null; }).then(function (rows) {
+    if (typeof rows === "string") { try { rows = JSON.parse(rows); } catch (e) { rows = null; } }
+    if (!rows || !rows.length) return;
+    var by = {};
+    rows.forEach(function (r) { if (r && r.slug) by[r.slug] = r; });
+    var picked = WANT.map(function (k) { return by[k]; }).filter(Boolean);
+    if (!picked.length) picked = rows.filter(function (r) { return r && r.price_text; });
+    if (!picked.length) return;
+    var t = document.getElementById("pol-prices");
+    if (!t) return;
+    var html = "<tr><th>الباقة</th><th>المدة</th><th>السعر</th></tr>";
+    var DUR = { month1: "شهر (وحدتين)", month2: "شهر (وحدتين)", term1: "الترم", year: "سنة" };
+    picked.forEach(function (r) {
+      var dur = DUR[r.slug] || fmt(r.period || r.subtitle);
+      html += "<tr><td>" + fmt(r.title) + "</td><td>" + dur + "</td><td>" + fmt(r.price_text) + "</td></tr>";
+    });
+    t.innerHTML = html;
+  }).catch(function () {});
+})();
+</script>
 </body>
 </html>
