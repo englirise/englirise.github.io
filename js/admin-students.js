@@ -371,9 +371,31 @@
             c.from("lesson_dictation_results").select("correct,total,pct,created_at").eq("user_id", p.id).order("created_at", { ascending: false }).limit(10).then(function (sr) {
               scoreBox.innerHTML = "";
               var rs = (sr && sr.data) || [];
-              if (!rs.length) { scoreBox.appendChild(el("p", "adm-hint", "مفيش محاولات تسميع لسه.")); return; }
+              if (!rs.length) scoreBox.appendChild(el("p", "adm-hint", "مفيش محاولات تسميع لسه."));
               rs.forEach(function (s) {
                 scoreBox.appendChild(el("div", "adm-score-row", (Math.round(s.pct || 0) + "٪ · " + s.correct + "/" + s.total + " · " + shortDate(s.created_at))));
+              });
+              /* تسجيلات صوت التسميع: زرار تشغيل جنب الدرجات، بياخد رابط موقّع
+                 مؤقت من الستوريج (bucket خاص) عشان المدرس يسمع ويصحح. */
+              c.from("recitation_recordings").select("storage_path,created_at").eq("user_id", p.id).order("created_at", { ascending: false }).limit(10).then(function (vr) {
+                var rows = (vr && vr.data) || [];
+                if (!rows.length) return;
+                scoreBox.appendChild(el("p", "adm-hint", "تسجيلات الصوت:"));
+                rows.forEach(function (v) {
+                  var rowEl = el("div", "adm-score-row");
+                  var b = el("button", "adm-btn ghost", "▶ اسمع التسجيل · " + shortDate(v.created_at));
+                  b.type = "button";
+                  b.addEventListener("click", function () {
+                    b.disabled = true;
+                    c.storage.from("voice-recordings").createSignedUrl(v.storage_path, 600).then(function (u) {
+                      b.disabled = false;
+                      if (!u || u.error || !u.data) return say("مقدرتش أفتح التسجيل: " + ((u && u.error && u.error.message) || "خطأ"), 1);
+                      try { new Audio(u.data.signedUrl).play(); } catch (e) {}
+                    }, function (e2) { b.disabled = false; say("مقدرتش أفتح التسجيل", 1); });
+                  });
+                  rowEl.appendChild(b);
+                  scoreBox.appendChild(rowEl);
+                });
               });
             });
           });

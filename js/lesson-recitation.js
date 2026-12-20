@@ -277,7 +277,22 @@
           recBtn.textContent = "⏹ وقّف التسجيل";
           note.textContent = "بنسجّل… قول الكلمة بصوت واضح.";
           setTimeout(function () { if (rec && rec.state === "recording") rec.stop(); }, 8000);
-        }, function () { note.textContent = "الميكروفون مش متاح. اسمح للمتصفح يستخدمه وجرّب تاني."; });
+        }, function () {
+          /* المايك مقفول أو مش متاح: رسالة واضحة + زرار إعادة محاولة،
+             والطالب يقدر يكمّل باقي الأسئلة عادي (مايتعلقش). */
+          note.textContent = "الميكروفون مش متاح. من أيقونة القفل جنب عنوان الموقع اسمح بالميكروفون، وبعدين اضغط «جرّب تاني».";
+          recBtn.textContent = "🎙 جرّب تاني";
+          recBtn.disabled = false;
+          if (!row.querySelector(".rec-retry")) {
+            var rb = document.createElement("button");
+            rb.type = "button";
+            rb.className = "rec-retry";
+            rb.textContent = "جرّب تاني";
+            rb.style.cssText = "margin-inline-start:8px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;cursor:pointer";
+            rb.onclick = function () { rb.remove(); recBtn.click(); };
+            row.appendChild(rb);
+          }
+        });
       });
       row.appendChild(recBtn);
       row.appendChild(recPlay);
