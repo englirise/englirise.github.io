@@ -2211,3 +2211,15 @@ html[data-theme="dark"] .score-model-panel{background:rgba(255,255,255,.04)}
   .acct-panel .acc-line input{flex:1 1 100%!important;min-width:0!important}
   .acct-panel .acc-line .btn{margin-inline-start:0}
 }
+
+/* اختبار تحديد المستوى: سؤال واحد في المرة + زرار «التالي» واضح */
+.pl-wrap{display:grid;gap:10px;margin-top:10px}
+.pl-prog{margin:0;font-size:.85rem;color:var(--muted);font-weight:700}
+.pl-question{margin:0;font-weight:700;line-height:1.9}
+.pl-opt{display:block;width:100%;text-align:right;padding:12px 14px;min-height:48px;border:1px solid var(--edge,var(--line,#DCE3EA));border-radius:12px;background:var(--panel,#fff);color:var(--ink,inherit);font:inherit;font-size:.98rem;cursor:pointer;transition:border-color .15s,background .15s}
+.pl-opt:hover{border-color:var(--brand-600)}
+.pl-opt[aria-pressed="true"]{border-color:var(--brand-600);background:rgba(10,147,166,.14);font-weight:800}
+.pl-opt:disabled{opacity:.9;cursor:default}
+.pl-next{margin-top:4px;background:var(--brand-600);color:#fff;border-color:var(--brand-600);font-weight:800}
+.pl-next:hover{background:var(--brand-600);color:#fff}
+.pl-next[hidden]{display:none}

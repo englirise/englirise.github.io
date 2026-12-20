@@ -22,9 +22,10 @@
   .card{background:var(--panel);border:1px solid var(--edge);border-radius:16px;padding:16px;margin-top:14px}
   h1{font-size:1.35rem;margin:.2em 0 .3em}
   .muted{color:var(--muted);font-size:.88rem}
-  .opt{display:block;width:100%;text-align:start;font:inherit;background:#fff;border:1px solid var(--edge);border-radius:10px;padding:10px 12px;margin:6px 0;cursor:pointer}
-  .opt.right{background:#d9f5e7;border-color:#1a9c6b}
-  .opt.wrong{background:#fde2e1;border-color:#d9534f}
+  /* الألوان من المتغيرات مش مثبّتة: في الوضع الداكن كان الخيار أبيض والنص أبيض */
+  .opt{display:block;width:100%;text-align:start;font:inherit;background:var(--panel,#fff);color:var(--ink,#12212e);border:1px solid var(--edge,#dbe6ef);border-radius:10px;padding:10px 12px;margin:6px 0;cursor:pointer;min-height:44px}
+  .opt.right{background:#d9f5e7;border-color:#1a9c6b;color:#0d3a29}
+  .opt.wrong{background:#fde2e1;border-color:#d9534f;color:#5a1a18}
   .btn{display:inline-block;background:var(--cyan);color:#fff;border:0;border-radius:10px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer}
   .big{font-size:1.7rem;font-weight:800;color:var(--cyan)}
   .day{border:1px solid var(--edge);border-radius:12px;padding:10px 12px;margin-top:8px}
@@ -120,7 +121,7 @@
     app.appendChild(c);
     var body = el("div");
     c.appendChild(body);
-    var i = 0, right = 0, answers = [];
+    var i = 0, right = 0, answers = [], nxTimer = null;
     function step() {
       if (i >= rows.length) return done();
       var qq = rows[i];
@@ -139,8 +140,12 @@
           b.className = "opt " + (ok ? "right" : "wrong");
           [].forEach.call(body.querySelectorAll("button.opt"), function (x) { x.disabled = true; });
           var nx = el("button", "btn", i + 1 >= rows.length ? "شوف خطتك" : "اللي بعده");
-          nx.onclick = function () { i++; step(); };
+          nx.style.cssText = "width:100%;margin-top:12px;min-height:48px;font-weight:800";
+          /* الانتقال بقى تلقائي بعد ما اختياره يتسجل، والزرار ظاهر لو حابب يعدّي بنفسه */
+          nx.onclick = function () { if (nxTimer) { clearTimeout(nxTimer); nxTimer = null; } i++; step(); };
           body.appendChild(nx);
+          try { nx.scrollIntoView({ block: "nearest" }); } catch (e) {}
+          nxTimer = setTimeout(function () { if (nxTimer) { nxTimer = null; nx.click(); } }, 1200);
         };
         body.appendChild(b);
       });

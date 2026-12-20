@@ -2690,6 +2690,12 @@
     if (data) note.textContent = "نتيجتك: " + data.score + " من " + data.total + " — المستوى المناسب ليك: " + (GRADES[data.recommended_grade] || "") + ". تقدر تعيد الاختبار أي وقت.";
     startBtn.onclick = function () { startPlacementTest(generation, userId); };
   }
+  /* اختبار تحديد المستوى: سؤال واحد في المرة.
+     قبل كده كان بيحط العشرة أسئلة تحت بعض في فورم واحد، فالطالب بيجاوب أول
+     سؤال ومفيش حاجة بتحصل — لازم ينزل لآخر الصفحة يدوس «سلّم الاختبار»، وده
+     اللي كان بيحس إنه «مش بينقل للسؤال اللي بعده».
+     بقى: تختار إجابة → السؤال اللي بعده يظهر تلقائيًا، وفي زرار «التالي» ظاهر
+     تحت الإجابات لو حابب يعدّي بنفسه. */
   async function startPlacementTest(generation, userId) {
     const isStale = function () { return !isCurrentProfile(generation, userId); };
     if (isStale()) return;
@@ -2699,38 +2705,69 @@
     const { data: qs, error } = await client.from("placement_questions").select("id, position, question, options").order("position");
     if (isStale()) return;
     if (error || !qs || !qs.length) { body.appendChild(mk("p", "exam-muted", "الاختبار لسه متجهزش. أ/ كريم هيضيف الأسئلة قريب.")); return; }
-    const form = mk("form", "exam-form");
-    qs.forEach(function (q, index) {
-      const field = document.createElement("fieldset");
-      field.className = "exam-question";
-      const legend = document.createElement("legend");
-      legend.textContent = (index + 1) + ". " + q.question;
-      field.appendChild(legend);
+    const wrap = mk("div", "pl-wrap");
+    const prog = mk("p", "pl-prog");
+    const qBox = mk("div", "pl-q");
+    const nextBtn = mk("button", "pl-opt pl-next", "التالي");
+    nextBtn.type = "button";
+    wrap.append(prog, qBox, nextBtn);
+    body.appendChild(wrap);
+    const answers = {};
+    let i = 0, timer = null, finished = false;
+    function stopTimer() { if (timer) { clearTimeout(timer); timer = null; } }
+    function advance() { stopTimer(); if (finished) return; i++; render(); }
+    nextBtn.addEventListener("click", advance);
+    function render() {
+      stopTimer();
+      if (i >= qs.length) return finish();
+      const q = qs[i];
+      prog.textContent = "سؤال " + (i + 1) + " من " + qs.length;
+      qBox.textContent = "";
+      qBox.appendChild(mk("p", "pl-question", q.question));
+      nextBtn.hidden = true;
+      nextBtn.textContent = (i + 1 >= qs.length) ? "شوف نتيجتك" : "التالي";
       (Array.isArray(q.options) ? q.options : []).forEach(function (option, oi) {
-        const label = mk("label", "exam-choice");
-        const radio = document.createElement("input");
-        radio.type = "radio"; radio.name = "pq-" + q.id; radio.value = String(oi); radio.required = true;
-        label.append(radio, mk("span", "", String(option)));
-        field.appendChild(label);
+        const b = mk("button", "pl-opt", String(option));
+        b.type = "button";
+        b.addEventListener("click", function () {
+          if (finished || b.disabled) return;
+          stopTimer();
+          answers[q.id] = oi;
+          [].forEach.call(qBox.querySelectorAll(".pl-opt"), function (x) { x.disabled = true; x.removeAttribute("aria-pressed"); });
+          b.setAttribute("aria-pressed", "true");
+          nextBtn.hidden = false;
+          timer = setTimeout(advance, 550);
+        });
+        qBox.appendChild(b);
       });
-      form.appendChild(field);
-    });
-    const submit = mk("button", "btn", "سلّم الاختبار"); submit.type = "submit";
-    const status = mk("p", "auth-message"); status.setAttribute("role", "status");
-    form.append(submit, status);
-    form.addEventListener("submit", async function (event) {
-      event.preventDefault();
-      if (isStale() || !form.reportValidity()) return;
-      submit.disabled = true;
-      const answers = {};
-      qs.forEach(function (q) { answers[q.id] = Number(form.querySelector('input[name="pq-' + q.id + '"]:checked').value); });
+    }
+    async function finish() {
+      if (finished) return;
+      finished = true;
+      stopTimer();
+      nextBtn.hidden = true;
+      wrap.textContent = "";
+      const status = mk("p", "auth-message", "بنحسب نتيجتك…");
+      status.setAttribute("role", "status");
+      wrap.appendChild(status);
       const { data, error } = await client.rpc("submit_placement_test", { p_answers: answers });
       if (isStale()) return;
-      if (error) { submit.disabled = false; status.textContent = "تعذر حفظ النتيجة، جرّب تاني."; return; }
+      if (error) {
+        status.textContent = "تعذر حفظ النتيجة، جرّب تاني.";
+        const retry = mk("button", "pl-opt pl-next", "جرّب تاني");
+        retry.type = "button";
+        retry.addEventListener("click", function () { finished = false; finish(); });
+        wrap.appendChild(retry);
+        return;
+      }
       const r = Array.isArray(data) ? data[0] : data;
-      form.replaceWith(mk("p", "exam-muted", "نتيجتك: " + r.score + " من " + r.total + ". أنسب مكان تبدأ منه: كورسات " + (GRADES[r.recommended_grade] || "") + ". لو حابب تغيّر صفك كلّم أ/ كريم."));
-    });
-    body.appendChild(form);
+      wrap.appendChild(mk("p", "exam-muted", "نتيجتك: " + r.score + " من " + r.total + ". أنسب مكان تبدأ منه: كورسات " + (GRADES[r.recommended_grade] || "") + ". لو حابب تغيّر صفك كلّم أ/ كريم."));
+      const again = mk("button", "pl-opt pl-next", "امتحان تاني");
+      again.type = "button";
+      again.addEventListener("click", function () { startPlacementTest(generation, userId); });
+      wrap.appendChild(again);
+    }
+    render();
   }
 
   async function loadDailyChallenge(grade, generation, userId) {
