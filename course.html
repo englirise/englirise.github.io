@@ -478,7 +478,7 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
 .focus-time{font-size:1.35rem;font-variant-numeric:tabular-nums;min-width:64px;color:var(--text,#0b1a28)}
 .focus-sub{font-size:.78rem;color:var(--muted,#5a6c7c);flex:1 1 120px;min-width:100px}
 .focus-btn{background:#0E7C90;color:#fff;border:0;border-radius:10px;padding:8px 12px;font:inherit;font-weight:700;cursor:pointer;min-height:40px}
-.focus-btn.ghost{background:transparent;color:var(--text,#0b1a28);border:1px solid var(--line,#cfe0ea);font-weight:600}
+.focus-x{background:transparent;color:var(--muted,#5a6c7c);border:0;font-size:1.2rem;line-height:1;padding:6px 10px;cursor:pointer;border-radius:8px}
 .vt-b.vt-on{background:#0E7C90;color:#fff;border-color:#0E7C90;font-weight:700}body.quiet header,body.quiet footer,body.quiet .bottom-nav,body.quiet .ls-chips,body.quiet .vt-ch{display:none!important}body.quiet #app{padding-top:10px}
 .video{width:100%;aspect-ratio:16/9;border:0;border-radius:10px;background:#000;margin:8px 0 24px}
 .body p{margin:0 0 1em;max-width:62ch}
@@ -1043,11 +1043,6 @@ function wrapCourseHero(){
               <h4 id="weekly-plan-title">خطتك الأسبوعية</h4>
               <p class="weekly-plan-note" id="weekly-plan-note">تابع دروس الأسبوع وابدأ بالمهام المتأخرة أولًا.</p>
             </div>
-          </div>
-          <div class="wk-focus-box" id="wk-focus-box" style="border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;background:var(--surface-2)">
-            <b style="display:block;margin:0 0 4px">⏱ مؤقت المذاكرة</b>
-            <p class="exam-muted" id="wk-focus-today" style="margin:0 0 8px">٢٥ دقيقة تركيز، وبعدها بريك ٥ دقايق.</p>
-            <button class="btn" id="wk-focus-start" type="button">ابدأ ٢٥ دقيقة تركيز</button>
           </div>
           <div class="weekly-continue" id="weekly-continue" hidden>
             <span class="weekly-continue-icon" aria-hidden="true">▶</span>
@@ -5423,15 +5418,13 @@ async function renderVoice(lessonId, target){
     bar.className = "focus-bar";
     bar.setAttribute("role", "status");
     tEl = document.createElement("b"); tEl.className = "focus-time"; tEl.textContent = fmt(state.left);
-    subEl = document.createElement("span"); subEl.className = "focus-sub"; subEl.textContent = "وضع المذاكرة · ٢٥ دقيقة";
-    statEl = document.createElement("span"); statEl.className = "focus-sub";
+    subEl = document.createElement("span"); subEl.className = "focus-sub"; subEl.textContent = "مذاكرة";
     mainBtn = document.createElement("button"); mainBtn.type = "button"; mainBtn.className = "focus-btn";
-    var stopBtn = document.createElement("button"); stopBtn.type = "button"; stopBtn.className = "focus-btn ghost"; stopBtn.textContent = "خلصت";
-    var exitBtn = document.createElement("button"); exitBtn.type = "button"; exitBtn.className = "focus-btn ghost"; exitBtn.textContent = "خروج";
+    var exitBtn = document.createElement("button"); exitBtn.type = "button"; exitBtn.className = "focus-x";
+    exitBtn.setAttribute("aria-label", "إغلاق المؤقت"); exitBtn.textContent = "×";
     mainBtn.addEventListener("click", function () { state.running ? pause() : resume(); });
-    stopBtn.addEventListener("click", function () { finish(false); });
     exitBtn.addEventListener("click", function () { finish(true); });
-    bar.append(tEl, subEl, mainBtn, stopBtn, exitBtn, statEl);
+    bar.append(tEl, subEl, mainBtn, exitBtn);
     document.body.appendChild(bar);
     return bar;
   }
@@ -5439,7 +5432,7 @@ async function renderVoice(lessonId, target){
     if (!bar) return;
     tEl.textContent = fmt(state.left);
     mainBtn.textContent = state.running ? "وقف مؤقت" : (state.left === MIN * 60 ? "ابدأ" : "كمّل");
-    subEl.textContent = state.mode === "break" ? "بريك ٥ دقايق" : "وضع المذاكرة · ٢٥ دقيقة";
+    subEl.textContent = state.mode === "break" ? "بريك ٥ دقايق" : "مذاكرة";
   }
   function tick() {
     if (!state.running) return;
@@ -5524,16 +5517,7 @@ async function renderVoice(lessonId, target){
     }, function () {});
   }
   window.__focus = { open: open, today: today, state: state };
-  document.addEventListener("click", function (ev) {
-    var b = ev.target && ev.target.closest ? ev.target.closest("#wk-focus-start") : null;
-    if (!b) return;
-    ev.preventDefault();
-    open(null);
-  });
-  document.addEventListener("DOMContentLoaded", function () {
-    var el = document.getElementById("wk-focus-today");
-    if (el) today(el);
-  });
+
 })();
 
 function renderTools(d, hasVid){
@@ -5567,7 +5551,7 @@ function renderTools(d, hasVid){
     if (window.__vtRateTimer) clearInterval(window.__vtRateTimer);
     window.__vtRateTimer = setInterval(paintRate, 2000);
   }
-  const qb = h('button',{type:'button',class:'vt-b'},'⏱ وضع المذاكرة (25 دقيقة)');
+  const qb = h('button',{type:'button',class:'vt-b'},'⏱ مذاكرة ٢٥ دقيقة');
   qb.addEventListener('click', function(){ if (window.__focus) window.__focus.open(d && d.id); });
   row.append(qb);
   const todayLine = h('p',{class:'vt-l',id:'focus-today',style:'width:100%;margin:6px 0 0'},'');
