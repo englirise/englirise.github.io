@@ -687,7 +687,7 @@ var CONFIG = {
     "تثبيت":"Install"
   });
   Object.assign(arToEn, {
-    "الوحدات المعلّمة «مجاني» متاحة بدون كود تفعيل. الأسعار والباقات كلها في صفحة الأسعار.":"Units marked “Free” are available without an activation code. A subscription is 125 EGP for a month (two units), 200 for two months, 290 for a term, and 750 for the full year.",
+    "الوحدات المعلّمة «مجاني» متاحة بدون كود تفعيل. الأسعار والباقات كلها في صفحة الأسعار.":"Units marked “Free” are available without an activation code. Prices and plans are all on the pricing page.",
     "تفاصيل الأسعار":"See pricing"
   });
   Object.assign(arToEn, {
@@ -826,7 +826,7 @@ var CONFIG = {
       if (!translated && toEnglish && /^الوحدات المعلّمة «مجاني»/.test(trimmed)) {
         /* السطر ده بيتكتب من جديد بعد الترجمة (بيتحدّث بالسعر)، فمش بيطابق
            القاموس بالحرف. بنترجمه من أوله مهما كانت الأرقام. */
-        translated = "Units marked “Free” are available without an activation code. A subscription is 125 EGP for a month (two units), 200 for two months, 290 for a term, and 750 for the full year.";
+        translated = "Units marked “Free” are available without an activation code. Prices and plans are all on the pricing page.";
       }
       if (translated) {
         var out = raw.replace(trimmed, translated);
