@@ -638,6 +638,15 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
 .ls-tools-grid #fav-mount{display:flex;gap:8px;flex-wrap:wrap}
 @media(min-width:920px){.ls-tools-grid{grid-template-columns:1fr 1fr}.ls-tools-grid .qa.wide{grid-column:1 / -1}}
 .ls-rate[hidden]{display:none}
+/* آخر الدرس: كارت «الدرس اللي بعده» — الطالب ميفضلش واقف في آخر خطوة. */
+.ls-next .ls-num{background:linear-gradient(135deg,#7BE9F2,var(--brand-500))}
+.ls-next-body{display:flex;flex-direction:column;gap:10px}
+.ls-next-btn{display:flex;align-items:center;gap:10px;justify-content:space-between;text-decoration:none;background:var(--brand-500);color:#04141C;font-weight:800;border-radius:14px;padding:14px 16px;line-height:1.5}
+.ls-next-btn span{overflow:hidden;text-overflow:ellipsis}
+.ls-next-btn b{font-weight:800;white-space:nowrap}
+.ls-next-lock{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--surface-2);color:var(--text);font-size:.92rem;line-height:1.7;margin:0}
+.ls-next-lock a{color:var(--brand-500);font-weight:700}
+.ls-next-quiet{align-self:flex-start;color:var(--muted);font-size:.85rem;text-decoration:none;border-bottom:1px solid var(--line)}
 .ls-rate .done-btn{width:auto;max-width:fit-content;background:transparent;border:1px solid var(--line);color:var(--text);font-weight:600}
 .ls-rate{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin:0 0 14px}
 details.ls-more{padding:0;overflow:hidden}
@@ -5823,6 +5832,7 @@ const fileLink = x => { if (!/^storage:/.test(x.url)) return h('a',{class:'file'
   const recitMount = h('div',{}, h('p',{class:'ls-empty ls-loading'},'بنجهّز كلمات التسميع…'));
   const toolsMount = h('div',{class:'ls-tools-grid'});
   const favMount = h('div',{id:'fav-mount'});
+  const nextMount = h('div',{class:'ls-next-body'}, h('p',{class:'ls-empty ls-loading'},'بندوّر على الدرس اللي بعده…'));
   /* درس مالوش فيديو: منعرضش خطوة الفيديو ولا بنرقّمها، والخطوات بتترقّم من أول وجديد. */
   const hasVid = !!vid;
   /* واجب البيت بقى خطوة لوحده في الدرس (فيديو ← ملزمة ← واجب ← تمرين ← تسميع)
@@ -5869,8 +5879,39 @@ const fileLink = x => { if (!/^storage:/.test(x.url)) return h('a',{class:'file'
        في وش الصفحة. */
     h('details',{class:'ls-step ls-more',id:'ls-more'},
       h('summary',{}, 'أدوات الدرس: ملاحظاتي، ملخص، أسئلة'),
-      h('div',{class:'ls-more-body'}, toolsMount))
+      h('div',{class:'ls-more-body'}, toolsMount)),
+    /* آخر حاجة في الدرس: الخطوة اللي بعدها. قبل كده الطالب كان بيخلص الواجب
+       ومفيش أي حاجة تقوله يعمل إيه — لازم يرجع لفوق يدوّر على الدرس التالي. */
+    h('section',{class:'ls-step ls-next',id:'ls-next'},
+      stepHead('→','الدرس اللي بعده','كمّل من غير ما ترجع لقايمة الدروس'),
+      nextMount)
   );
+  /* الدرس اللي بعده: بنجيب دروس الكورس مرة واحدة (الكاش بيلمّ النداء لو اتكرر)
+     وبنعرض الخطوة الجاية. لو الدرس الجاي مقفول بنقول السبب ونوديه للمراجعة. */
+  (function fillNextLesson(){
+    db.from('lessons').select('id,title,unit,position').eq('course_id', d.course_id).eq('published', true)
+      .order('unit', { ascending: true }).order('position', { ascending: true })
+      .then(function (r) {
+        const list = (!r.error && r.data) || [];
+        const i = list.findIndex(function (x) { return x.id === d.id; });
+        const nx = i >= 0 ? list[i + 1] : null;
+        nextMount.textContent = '';
+        if (!nx) {
+          nextMount.appendChild(h('p',{class:'ls-empty'}, list.length ? 'ده آخر درس في الكورس — تمام! جرّب امتحان الوحدة من تاب «الامتحانات».' : 'مفيش دروس تانية في الكورس ده.'));
+          return;
+        }
+        const lk = lockMap && lockMap.get(nx.id);
+        if (lk) {
+          nextMount.appendChild(h('p',{class:'ls-next-lock'},
+            'الدرس اللي بعده («' + nx.title + '») لسه مقفول: ' + (lk.text || 'كمّل خطوة الأول') + '. ',
+            h('a',{href: lk.type === 'lesson' ? '#l-' + lk.id : '#c-' + d.course_id}, 'روح للخطوة المطلوبة')));
+          return;
+        }
+        nextMount.appendChild(h('a',{class:'ls-next-btn',href:'#l-' + nx.id},
+          h('span',{}, nx.title), h('b',{}, 'يلا 👈')));
+        nextMount.appendChild(h('a',{class:'ls-next-quiet',href:'#c-' + d.course_id},'رجوع لقايمة الدروس'));
+      }, function () { nextMount.textContent = ''; });
+  })();
   /* سكريبتات تانية (ملزمة PDF، إملاء، أدوات) بتحقن كروتها في أول #app، فبتتكدس
      فوق الدرس. بنلمّها هنا وبنحطها في مكانها جوه البلوك: الملزمة في خطوة الملزمة،
      الإملاء في خطوة التسميع، والباقي جوه «أدوات الدرس» المقفولة. */
