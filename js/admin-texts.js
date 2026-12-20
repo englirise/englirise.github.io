@@ -12,6 +12,7 @@
     { id: "pubnav", label: "شريط التنقّل في الصفحات العامة", fields: [
       { k: "pub.login", label: "لينك الدخول (للزائر)", type: "short" },
       { k: "pub.account", label: "لينك الحساب (للطالب الداخل)", type: "short" },
+      { k: "pub.hello", label: "بداية «أهلًا، » في شريط التنقل", type: "short" },
     ] },
     { id: "books", label: "صفحة الكتب", fields: [
       { k: "books.title", label: "عنوان صفحة الكتب", type: "title" },
