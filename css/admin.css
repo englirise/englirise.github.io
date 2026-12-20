@@ -371,10 +371,24 @@ input.adm-sr{position:absolute; width:1px; height:1px; opacity:0; pointer-events
 /* --- tidy pass 2: one frame per group, hairline rows for cards nested in cards --- */
 .adm-card .adm-card{
   background:transparent; border:0; border-top:1px solid var(--adm-edge);
-  border-radius:0; padding:10px 0 0; gap:8px;
+  border-radius:10px; padding:12px 10px; gap:8px;
 }
-.adm-card .adm-card:first-child{border-top:0; padding-top:0}
-.adm-card .adm-card:last-child{padding-bottom:2px}
+.adm-card .adm-card:first-child{border-top:0; padding-top:10px}
+.adm-card .adm-card:last-child{padding-bottom:10px}
+/* --- tidy pass 3: a card that holds a list of cards reads as one section ---
+   الكارت اللي جواه قايمة كروت بياخد عرض الصف كله (بدل ما يقف جنب كارت قصير
+   ويسيب فراغ)، والقايمة نفسها بتاخد خلفية خفيفة وحواف مدوّرة عشان تبان
+   «قسم جواه ليستة»، مش كروت جوه كروت. */
+@media (min-width:900px){
+  .adm-cards > .adm-card:has(.adm-card){grid-column:1/-1}
+}
+.adm-card:has(> .adm-card){gap:10px}
+.adm-card > .adm-card:first-of-type{margin-top:2px}
+.adm-card .adm-card:hover{background:rgba(18,200,220,.06)}
+.adm-card .adm-card:has(> .adm-card-head){border-radius:10px}
+@media (prefers-reduced-motion:no-preference){
+  .adm-card .adm-card{transition:background .15s ease}
+}
 @media (min-width:760px){
   .adm-tabs{flex-wrap:wrap; overflow-x:visible; row-gap:8px}
 }
