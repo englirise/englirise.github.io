@@ -133,6 +133,7 @@
 </main>
 <script src="vendor/supabase.min.js"></script>
 <script src="js/eg-title.js"></script>
+<script src="js/view-cache.js"></script>
 <script>
 (function () {
   "use strict";
@@ -145,6 +146,34 @@
   var month = Math.min(3, Math.max(1, Number(q.get("month")) || 1));
   var units = [month * 2 - 1, month * 2];
   var $ = function (id) { return document.getElementById(id); };
+
+  /* آخر نسخة معروضة من الشهر بتتحفظ هنا، عشان تترسم على طول في الزيارة الجاية
+     بدل ما الصفحة تفضل فاضية لحد ما الشبكة ترد. القراءة الحقيقية بتحل مكانها. */
+  var SNAP_KEY = "month:" + (courseId || ("g:" + grade)) + ":" + month;
+  var SNAP_IDS = ["mp-title","mp-kicker","mp-state","mp-lessons","mp-done","mp-exams","mp-fill",
+                  "mp-count","mp-buy","mp-price","mp-cta","mp-continue","mp-next-title",
+                  "mp-list","mp-exam-sec","mp-exam-count","mp-exams-list"];
+  function snapRestore() {
+    try {
+      var c = window.EngVC && window.EngVC.get(SNAP_KEY);
+      if (!c || !c.d || !c.d.html) return;
+      SNAP_IDS.forEach(function (id) {
+        var html = c.d.html[id]; if (!html) return;
+        var cur = $(id); if (!cur || !cur.parentNode) return;
+        var box = document.createElement("div");
+        box.innerHTML = html;
+        var next = box.firstElementChild;
+        if (next) cur.parentNode.replaceChild(next, cur);
+      });
+    } catch (e) {}
+  }
+  function snapSave() {
+    try {
+      var out = {};
+      SNAP_IDS.forEach(function (id) { var e = $(id); if (e) out[id] = e.outerHTML; });
+      if (window.EngVC) window.EngVC.set(SNAP_KEY, { html: out });
+    } catch (e) {}
+  }
 
   function esc(s) { return String(s == null ? "" : s); }
   function monthName(m) { return "الشهر " + m; }
@@ -439,7 +468,9 @@
     });
   }
 
-  run().catch(function () {
+  snapRestore();
+  run().then(snapSave, function () {
+    if ($("mp-list") && $("mp-list").querySelector(".mp-row")) return;   /* فيه نسخة معروضة: مانقلبهاش */
     $("mp-title").textContent = "حصل خطأ في التحميل";
     $("mp-list").innerHTML = '<p class="mp-empty">جرّب تعمل تحديث للصفحة.</p>';
   });
