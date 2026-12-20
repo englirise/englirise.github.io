@@ -145,7 +145,6 @@
           <label class="acct-switch"><input type="checkbox" id="exam-notification-toggle"> <span>إشعارات الامتحانات</span></label>
           <div class="acct-links"><a href="privacy.html">سياسة الخصوصية</a><a href="terms.html">شروط الاستخدام</a></div>
         </section>
-        <div id="acct-hub-slot"></div>
         <button class="acct-row acct-row-out" id="signout-button" type="button">
           <span class="acct-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v7.2"/><path d="M7.6 6.7a7 7 0 1 0 8.8 0"/></svg></span>
           <span class="acct-t" data-txt="student.signout">تسجيل الخروج</span>
@@ -627,7 +626,7 @@
    توصل بعدها بلحظة. */
 (function () {
   /* الملفات اللي فورم الدخول محتاجها فعلًا. */
-  var CORE = ["portal","account-center","account-hub"];
+  var CORE = ["portal","account-center"];
   /* كروت لوحة الطالب/الأدمن — مالهاش لازمة لزائر لسه بيدخل، وبتتحمّل بس لو
      فيه جلسة سارية على الجهاز. الطالب اللي بيسجّل دخول بيتحوّل على «كورساتي»
      على طول، فالصفحة دي مش هي اللي بترسم كروته. */

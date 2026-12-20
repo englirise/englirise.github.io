@@ -2202,20 +2202,17 @@ html[data-theme="dark"] .score-model-panel{background:rgba(255,255,255,.04)}
 .acct-switch input{width:18px;height:18px;accent-color:var(--cyan);margin:0}
 .acct-links{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px}
 .acct-links a{color:var(--muted);font-size:.82rem;text-decoration:none;border-bottom:1px solid var(--edge)}
-/* الأقسام اللي رجعت جوه الكارت: كورساتي/الواجبات/الامتحانات/خطتي/إنجازاتي */
-.acct-hub{display:grid;gap:14px;margin:6px 0 0}
-.acct-hub h4{display:none}
-.acct-hub .acct-panel{display:grid;gap:14px}
-.acct-hub .acct-panel[hidden]{display:none!important}
-.acct-hint{color:var(--muted);font-size:13.5px;margin:6px 0}
-/* بلوكات المحتوى (بحث/نقاط/أدوات) بتتقرا ككروت منفصلة بدل ما تبقى مسطحة */
-.acct-block{border:1px solid var(--edge);border-radius:14px;padding:14px;background:var(--panel)}
-/* زرار «كورساتي» القديم ماله لازمة جوه «المحتوى» (قايمة الكورسات موجودة) */
-.acct-hub .acct-go,.acct-block .acct-go{display:none}
-/* على الموبايل التابات بتتزحلق بدل ما تتزنق */
+/* بياناتي: الحقول بعرض الكارت، وزرار الحفظ تحتها على اليمين — أنضف من
+   إن الحقل يتزنق جنب الزرار على الموبايل. */
+.acct-panel .acc-row{margin:0 0 16px!important;gap:7px!important}
+.acct-panel .acc-row:last-child{margin-bottom:4px!important}
+.acct-panel .acc-row label{font-size:13px;color:var(--muted);font-weight:700}
+.acct-panel .acc-line{gap:8px!important}
+.acct-panel .acc-line input{padding:11px 13px!important;border-radius:11px!important}
+.acct-panel .acc-line .btn{padding:9px 15px!important;font-size:.88rem}
 @media(max-width:720px){
-  .acct-tabs{overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none}
-  .acct-tabs::-webkit-scrollbar{display:none}
-  .acct-tab{flex:0 0 auto;padding:9px 11px;font-size:.84rem}
+  .acct-panel .acc-line{flex-wrap:wrap}
+  .acct-panel .acc-line input{flex:1 1 100%!important;min-width:0!important}
+  .acct-panel .acc-line .btn{margin-inline-start:auto}
 }
 @media(max-width:380px){.acct-tab{font-size:.8rem;padding:8px 4px}}
