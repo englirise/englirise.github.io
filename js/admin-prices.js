@@ -24,9 +24,9 @@
     /* صور أغلفة بطاقات الشهور — بتترفع من هنا وبتتحفظ في site_images
        (month1.cover / month2.cover / month3.cover). صفحة الكورس بتقراها. */
     var COVER_SLOTS = [
-      { key: "month1.cover", label: "غلاف الشهر الأول", path: "month-cover-1.jpg" },
-      { key: "month2.cover", label: "غلاف الشهر الثاني", path: "month-cover-2.jpg" },
-      { key: "month3.cover", label: "غلاف الشهر الثالث", path: "month-cover-3.jpg" }
+      { key: "month1.cover", label: "غلاف الشهر الأول", path: "month-cover-1.jpg", def: "assets/7-cover-1.webp" },
+      { key: "month2.cover", label: "غلاف الشهر الثاني", path: "month-cover-2.jpg", def: "assets/8-cover-2.webp" },
+      { key: "month3.cover", label: "غلاف الشهر الثالث", path: "month-cover-3.jpg", def: "assets/9-cover-3.webp" }
     ];
     var coverBox = el("section", "adm-card");
     coverBox.appendChild(el("strong", null, "صور أغلفة الشهور"));
@@ -48,12 +48,17 @@
           box.appendChild(el("strong", null, it.label));
           var img = document.createElement("img");
           img.alt = "";
-          img.src = saved[it.key] || "";
+          /* من غير صورة محفوظة، بنعرض الغلاف الافتراضي بدل مربع مكسور. */
+          img.src = saved[it.key] || it.def;
           img.style.cssText = "width:100%;height:96px;object-fit:cover;border-radius:9px;display:block;margin:8px 0;background:#0b1620";
           box.appendChild(img);
+          var pick = document.createElement("label");
+          pick.style.cssText = "display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 16px;border-radius:10px;border:1px solid var(--adm-line,#23384a);font-weight:700;font-size:.86rem;cursor:pointer;position:relative;overflow:hidden";
+          pick.appendChild(document.createTextNode("اختار صورة"));
           var inp = document.createElement("input");
           inp.type = "file";
           inp.accept = "image/*";
+          inp.style.cssText = "position:absolute;inset:0;opacity:0;cursor:pointer";
           inp.addEventListener("change", function () {
             var f = inp.files && inp.files[0];
             if (!f) return;
@@ -68,7 +73,8 @@
               });
             });
           });
-          box.appendChild(inp);
+          pick.appendChild(inp);
+          box.appendChild(pick);
           box.appendChild(U.button("رجّع الغلاف الأصلي", "ghost", function () {
             client().from("site_images").delete().eq("key", it.key).then(function () { toast("رجعت الأصلي"); drawCovers(); });
           }));
