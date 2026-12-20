@@ -135,18 +135,6 @@
     <div class="actions" id="actions"></div>
   </div>
 </section>
-</section>
-
-<!-- شريط الكتب: ٣ صفوف بس + لينك لصفحة الكتب. قصير عشان الرئيسية تفضل نضيفة. -->
-<section class="books-strip" id="books-strip" hidden>
-  <div class="wrap">
-    <div class="bs-head">
-      <h2 data-txt="home.books.title">الكتب</h2>
-      <a class="bs-all" href="books.html" data-txt="home.books.all">كل الكتب والتفاصيل ←</a>
-    </div>
-    <div class="bs-grid" id="bs-grid"></div>
-  </div>
-</section>
 </main>
 
 <dialog id="exam-preview-dialog" class="exam-preview-dialog" aria-labelledby="exam-preview-title">
@@ -156,46 +144,6 @@
   </div>
 </dialog>
 
-
-<script>
-/* شريط الكتب: بيقرا الكتب المتاحة ويجمعها بالصف، وبيظهر بس لو فيه كتب فعلًا. */
-(function () {
-  function boot() {
-    var host = document.getElementById("bs-grid");
-    var sec = document.getElementById("books-strip");
-    if (!host || !sec) return;
-    var base = "https://muylazfwejossqxfxgis.supabase.co/rest/v1/books?select=grade,grade_label,price_text&available=eq.true&order=position";
-    var key = "sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp";
-    fetch(base, { headers: { apikey: key, Authorization: "Bearer " + key } }).then(function (r) { return r.json(); }).then(function (rows) {
-      if (!Array.isArray(rows) || !rows.length) return;
-      var order = ["grade10", "grade11", "grade12"];
-      var seen = {};
-      rows.forEach(function (b) {
-        var g = b.grade || "all";
-        if (seen[g]) return;
-        seen[g] = {
-          label: b.grade_label || (g === "grade10" ? "أولى ثانوي" : g === "grade11" ? "تانية ثانوي" : g === "grade12" ? "تالتة ثانوي" : "كل الصفوف"),
-          price: b.price_text || ""
-        };
-      });
-      Object.keys(seen).sort(function (a, b) { return order.indexOf(a) - order.indexOf(b); }).forEach(function (g) {
-        var a = document.createElement("a");
-        a.className = "bs-item";
-        a.href = "books.html" + (g !== "all" ? "?grade=" + encodeURIComponent(g) : "");
-        var b = document.createElement("b");
-        b.textContent = seen[g].label;
-        var sp = document.createElement("span");
-        sp.textContent = seen[g].price || "شوف التفاصيل";
-        a.appendChild(b); a.appendChild(sp);
-        host.appendChild(a);
-      });
-      sec.hidden = false;
-    }).catch(function () {});
-  }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
-  else boot();
-})();
-</script>
 <footer>
   <div class="wrap">
     <div>© <span id="year"></span> <span data-txt="footer.copy">Englirise Kareem Farrag. جميع الحقوق محفوظة.</span> · <a href="privacy.html" style="color:inherit;text-decoration:underline">سياسة الخصوصية</a> · <a href="terms.html" style="color:inherit;text-decoration:underline">شروط الاستخدام</a> · <a href="policy.html" style="color:inherit;text-decoration:underline">سياسة الاشتراك</a> · <a href="books.html" style="color:inherit;text-decoration:underline">الكتب</a> · <a href="login.html" style="color:inherit;text-decoration:underline">تسجيل الدخول</a></div>

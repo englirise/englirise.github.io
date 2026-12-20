@@ -2144,15 +2144,3 @@ html[data-theme="dark"] .score-model-panel{background:rgba(255,255,255,.04)}
 .model-opt.right{color:var(--success,#17A273);font-weight:700}
 .model-opt.chosen{text-decoration:line-through;opacity:.75}
 .model-num{display:inline-block;min-width:1.6em;margin-inline-end:6px;color:var(--cyan);font-weight:800}
-
-/* --- شريط الكتب في الرئيسية (v274) --- */
-.books-strip{padding:8px 0 26px}
-.books-strip .bs-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 10px}
-.books-strip h2{font-size:1.05rem;margin:0}
-.books-strip .bs-all{font-size:.86rem;font-weight:700;color:var(--brand-600,#0A93A6);text-decoration:none;white-space:nowrap}
-.books-strip .bs-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-@media(max-width:520px){.books-strip .bs-grid{grid-template-columns:1fr;gap:8px}}
-.books-strip .bs-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border:1px solid var(--line,#CFE0EA);border-radius:12px;background:var(--panel,#fff);text-decoration:none;color:inherit}
-.books-strip .bs-item b{font-size:.92rem;font-weight:700}
-.books-strip .bs-item span{font-size:.8rem;color:var(--muted,#496075);white-space:nowrap}
-[data-theme="dark"] .books-strip .bs-item{background:rgba(255,255,255,.03);border-color:rgba(255,255,255,.10)}
