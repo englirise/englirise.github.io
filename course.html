@@ -5648,7 +5648,9 @@ function TXT(key, fallback){
 }
 /* الأسعار بتيجي من الباقات في الداتابيز (نفس أرقام صفحة الأسعار)؛ الأرقام اللي تحت احتياطي بس. */
 var PRICE_VALS = null, PRICE_CBS = [];
-var PRICE_FALLBACK = { month1: '150 جنيه', twoMonths: '290 جنيه', threeMonths: '400 جنيه', term1: '450 جنيه', year: '850 جنيه' };
+/* مفيش أسعار مكتوبة في الكود: الأرقام بتيجي من الباقات اللي في اللوحة.
+   لو النداء فشل، بنسيب الخانة فاضية بدل ما نعرض سعر قديم. */
+var PRICE_FALLBACK = { month1: '', twoMonths: '', threeMonths: '', term1: '', year: '' };
 function withPrices(cb){
   if (PRICE_VALS) return cb(PRICE_VALS);
   PRICE_CBS.push(cb);

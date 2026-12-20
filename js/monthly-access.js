@@ -16,9 +16,11 @@
     { no: 2, slug: "month2", title: "الشهر الثاني", units: [3, 4], cover: "assets/8-cover-2.webp" },
     { no: 3, slug: "month3", title: "الشهر الثالث", units: [5, 6], cover: "assets/9-cover-3.webp" }
   ];
-  var DEFAULTS = { normal: "150 جنيه" };
+  /* السعر بتيجي من الباقات في اللوحة؛ مفيش سعر مكتوب في الكود. */
+  var DEFAULTS = { normal: "" };
   var WHATSAPP = "https://wa.me/201558582141";
-  var GRADE_LABEL = { grade10: "أولى ثانوي", grade11: "تانية ثانوي", grade12: "تالتة ثانوي" };
+  function tx(k, f) { try { return (window.engText && window.engText(k)) || f; } catch (e) { return f; } }
+  var GRADE_LABEL = { grade10: tx("grade.grade10", "أولى ثانوي"), grade11: tx("grade.grade11", "تانية ثانوي"), grade12: tx("grade.grade12", "تالتة ثانوي") };
 
   var CFG = {};
   var cfgPromise = null;

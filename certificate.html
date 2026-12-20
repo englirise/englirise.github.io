@@ -41,10 +41,11 @@
 </head>
 <body>
 <div class="cer-bar no-print">
-  <a class="cer-btn ghost" href="course.html">رجوع للكورسات</a>
-  <button class="cer-btn" type="button" id="print-btn">تنزيل PDF / طباعة</button>
+  <a class="cer-btn ghost" href="course.html" data-txt="cert.back">رجوع للكورسات</a>
+  <button class="cer-btn" type="button" id="print-btn" data-txt="cert.print">تنزيل PDF / طباعة</button>
 </div>
-<div class="cer-hold"><div class="cer-frame" id="cer-body"><div class="cer-empty">بنجيب الشهادة…</div></div></div>
+<div class="cer-hold"><div class="cer-frame" id="cer-body"><div class="cer-empty" data-txt="cert.loading">بنجيب الشهادة…</div></div></div>
+<script src="js/site-text.js"></script>
 <script>
 (function () {
   "use strict";

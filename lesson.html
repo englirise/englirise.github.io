@@ -35,26 +35,28 @@
 <body>
 <main class="pl-wrap">
   <div class="pl-top">
-    <a href="courses.html">→ الكورسات</a>
-    <a href="login.html">دخول الطالب</a>
+    <a href="courses.html" data-txt="public.back.courses">→ الكورسات</a>
+    <a href="login.html" data-txt="public.login">دخول الطالب</a>
   </div>
-  <h1 id="pl-title">درس</h1>
+  <h1 id="pl-title" data-txt="lesson.title">درس</h1>
   <div class="pl-meta" id="pl-meta"></div>
   <section class="pl-card">
     <p id="pl-summary" class="pl-empty">بنجيب تفاصيل الدرس…</p>
-    <a class="pl-cta" href="login.html" id="pl-cta">افتح الدرس في المنصة</a>
+    <a class="pl-cta" href="login.html" id="pl-cta" data-txt="lesson.cta">افتح الدرس في المنصة</a>
   </section>
   <section class="pl-card">
-    <strong>دروس تانية</strong>
+    <strong data-txt="lesson.more">دروس تانية</strong>
     <div class="pl-list" id="pl-more"></div>
   </section>
 </main>
+<script src="js/site-text.js"></script>
 <script>
 (function () {
   "use strict";
+  function T(k,f){try{return (window.engText&&window.engText(k))||f;}catch(e){return f;}}
   var API = "https://muylazfwejossqxfxgis.supabase.co";
   var KEY = "sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp";
-  var GRADES = { grade10: "أولى ثانوي", grade11: "تانية ثانوي", grade12: "تالتة ثانوي" };
+  var GRADES = { grade10: T("grade.grade10","أولى ثانوي"), grade11: T("grade.grade11","تانية ثانوي"), grade12: T("grade.grade12","تالتة ثانوي") };
   var id = new URLSearchParams(location.search).get("id") || "";
   var loadedGrade = "";
   function rpc(name, body) {
@@ -82,13 +84,13 @@
     s.textContent = JSON.stringify(obj);
     document.head.appendChild(s);
   }
-  if (!id) { document.getElementById("pl-summary").textContent = "الرابط ناقص."; return; }
+  if (!id) { document.getElementById("pl-summary").textContent = T("public.noid","الرابط ناقص."); return; }
   canonical();
   rpc("public_lesson", { p_id: id }).then(function (l) {
     var title = document.getElementById("pl-title");
     var sum = document.getElementById("pl-summary");
     var meta = document.getElementById("pl-meta");
-    if (!l || !l.title) { title.textContent = "الدرس مش موجود"; sum.textContent = "الدرس ده مش منشور أو اتحذف."; return; }
+    if (!l || !l.title) { title.textContent = T("lesson.notfound","الدرس مش موجود"); sum.textContent = T("lesson.notfound.sub","الدرس ده مش منشور أو اتحذف."); return; }
     title.textContent = l.title;
     loadedGrade = l.grade || "";
     document.title = l.seo_title || (l.title + " — " + (l.course_title || "Englirise") + " | Englirise");
