@@ -5713,7 +5713,15 @@ const fileLink = x => { if (!/^storage:/.test(x.url)) return h('a',{class:'file'
   const favMount = h('div',{id:'fav-mount'});
   /* درس مالوش فيديو: منعرضش خطوة الفيديو ولا بنرقّمها، والخطوات بتترقّم من أول وجديد. */
   const hasVid = !!vid;
-  const nSheet = hasVid ? '2' : '1', nQuiz = hasVid ? '3' : '2', nVoice = hasVid ? '4' : '3';
+  /* واجب البيت بقى خطوة لوحده في الدرس (فيديو ← ملزمة ← واجب ← تمرين ← تسميع)
+     زي ما نير طلب: كل حاجة تخص الدرس في شاشة واحدة. */
+  const hwEl = (window.EngLessonHW ? window.EngLessonHW.build(d) : null) || null;
+  const hasHW = !!hwEl;
+  let _n = hasVid ? 2 : 1;
+  const nSheet = String(_n++);
+  const nHw = hasHW ? String(_n++) : '';
+  const nQuiz = String(_n++);
+  const nVoice = String(_n);
   const quizStep = h('section',{class:'ls-step',id:'ls-quiz'},
     stepHead(nQuiz,'تمرين على الدرس','جاوب وشوف نتيجتك على طول'), quizMount);
   const voiceStep = h('section',{class:'ls-step',id:'ls-voice'},
@@ -5724,7 +5732,8 @@ const fileLink = x => { if (!/^storage:/.test(x.url)) return h('a',{class:'file'
       h('div',{class:'ls-hero-top'}, h('h1',{}, titleNodes(d.title)), doneOK ? btn : ''),
       h('nav',{class:'ls-chips','aria-label':'محتويات الدرس'},
         hasVid ? chip('1','فيديو','ls-video') : '',
-        chip(nSheet,'ملزمة','ls-sheet'), chip(nQuiz,'تمرين','ls-quiz'), chip(nVoice,'تسميع','ls-voice'))),
+        chip(nSheet,'ملزمة','ls-sheet'), hasHW ? chip(nHw,'واجب','ls-hw') : '',
+        chip(nQuiz,'تمرين','ls-quiz'), chip(nVoice,'تسميع','ls-voice'))),
     hasVid ? h('section',{class:'ls-step',id:'ls-video'},
       stepHead('1','فيديو الدرس',''),
       vidFrame,
@@ -5735,7 +5744,9 @@ const fileLink = x => { if (!/^storage:/.test(x.url)) return h('a',{class:'file'
       files.length ? h('div',{class:'files'}, files.map(fileLink)) : '',
       paras.length ? h('div',{class:'body'}, paras) : '',
       (!files.length && !paras.length) ? h('p',{class:'ls-empty'},'مفيش ملزمة مرفوعة للدرس ده لسه.') : '',
-      (window.EngLessonHW ? window.EngLessonHW.build(d) : '') || ''),
+      ),
+    hasHW ? h('section',{class:'ls-step',id:'ls-hw'},
+      stepHead(nHw,'واجب الدرس','اكتبه في البيت، وبعدها افتح الإجابة النموذجية'), hwEl) : '',
     quizStep,
     voiceStep,
     /* التقييم مش مركون تحت مع كل حاجة: بيظهر لما الطالب يخلّص الدرس بس. */
