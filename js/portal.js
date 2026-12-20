@@ -710,7 +710,7 @@
     const loading = mk("p", "exam-muted", t("جارٍ تحميل الامتحانات...", "Loading exams..."));
     examList.appendChild(loading);
     const { data: exams, error } = await client.from("exams")
-      .select("id, grade, title, description, position, created_at, opens_at, closes_at, duration_minutes, shuffle_questions, shuffle_options, bank_draw_count")
+      .select("id, grade, title, description, position, created_at, opens_at, closes_at, duration_minutes, shuffle_questions, shuffle_options, bank_draw_count, pass_pct")
       .eq("published", true).eq("grade", studentGrade).order("position");
     if (isStale()) return;
     examList.textContent = "";
@@ -748,7 +748,7 @@
     const table = mk("table", "exam-table");
     const thead = mk("thead");
     const hr = mk("tr");
-    [t("الامتحان", "Exam"), t("تاريخ الإضافة", "Added"), t("الوقت المستغرق", "Time spent"), t("عدد الأسئلة", "Questions"), t("النتيجة", "Result"), t("الحالة", "Status")].forEach(function (h) { hr.appendChild(mk("th", "", h)); });
+    [t("الامتحان", "Exam"), t("تاريخ الإضافة", "Added"), t("الوقت المستغرق", "Time spent"), t("عدد الأسئلة", "Questions"), t("النجاح من", "Pass mark"), t("النتيجة", "Result"), t("الحالة", "Status")].forEach(function (h) { hr.appendChild(mk("th", "", h)); });
     thead.appendChild(hr); table.appendChild(thead);
     const tbody = mk("tbody"); table.appendChild(tbody); tableWrap.appendChild(table);
     examList.appendChild(tableWrap);
@@ -802,6 +802,14 @@
       tr.appendChild(mk("td", "exam-td-date", exam.created_at ? new Date(exam.created_at).toLocaleDateString(locale) : "—"));
       tr.appendChild(mk("td", "exam-td-time", fmtDur(spentSecs)));
       tr.appendChild(mk("td", "exam-td-count", qCount ? String(qCount) : "—"));
+      /* شرط النجاح ظاهر قبل ما الطالب يبدأ */
+      var passPct = Number(exam.pass_pct || 50);
+      var passCell = mk("td", "exam-td-pass", passPct + "٪");
+      if (done) {
+        var passed = pctOf(done) >= passPct;
+        passCell.appendChild(mk("span", "exam-chip " + (passed ? "ok" : "off"), passed ? t("ناجح", "Passed") : t("مش ناجح", "Below")));
+      }
+      tr.appendChild(passCell);
       tr.appendChild(mk("td", "exam-td-score", done ? pctOf(done) + "٪" : "—"));
 
       const statusCell = mk("td", "exam-td-status");
@@ -1132,6 +1140,16 @@
       // normal exam is one attempt (exam_results_one_attempt_idx), and the teacher reopens it.
       const retakeOnOwn = !!isBankExam;
       const actions = mk("div", "exam-actions");
+      /* زرار تالت: استكمال — يرجع لقايمة الامتحانات عشان الطالب يكمّل من غير ما يتوه */
+      const contBtn = mk("button", "btn btn-outline", t("استكمال", "Continue"));
+      contBtn.type = "button";
+      contBtn.addEventListener("click", function () {
+        try {
+          if (examPlayer) examPlayer.hidden = true;
+          if (examList) examList.hidden = false;
+          loadStudentExams(studentGrade);
+        } catch (e) {}
+      });
       const reviewBtn = mk("button", "btn", t("شوف إجاباتك", "View your answers"));
       reviewBtn.type = "button";
       const retakeBtn = mk("button", "btn btn-outline", t("أعيد الامتحان", "Retake the exam"));
@@ -1192,7 +1210,7 @@
           "This exam is one attempt, and only the teacher can open another one for you.");
       });
       if (answersSeen) { retakeBtn.disabled = true; retakeBtn.textContent = t("الإعادة خلصت", "Retake used"); }
-      actions.append(reviewBtn, retakeBtn);
+      actions.append(reviewBtn, retakeBtn, contBtn);
       output.append(actions, confirmRow, actionsNote);
       await loadExamResults();
       await loadStudentExamInsights();
