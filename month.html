@@ -20,7 +20,7 @@
   @media(min-width:1000px){
     .mp{
       display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:0 26px;align-items:start;
-      grid-template-areas:"top top" "head head" "lessec examsec" "lessons exams" "nav nav";
+      grid-template-areas:"top top" "head head" "cont cont" "lessec examsec" "lessons exams" "nav nav";
     }
     .mp-top{grid-area:top}
     .mp-head{grid-area:head}
@@ -29,6 +29,7 @@
     #mp-exam-sec{grid-area:examsec;margin-top:0}
     #mp-exams-list{grid-area:exams}
     .mp-nav{grid-area:nav}
+    .mp-continue{grid-area:cont}
   }
   .mp-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
   .mp-back{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:999px;border:1px solid var(--edge);color:var(--ink);text-decoration:none;font-weight:700;font-size:14px}
