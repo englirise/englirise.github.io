@@ -87,7 +87,9 @@
           <button class="btn auth-submit" type="submit"><span data-txt="login.submit">دخول</span></button>
           <button class="text-action" id="forgot-password" type="button" data-txt="login.forgot">نسيت كلمة المرور؟</button>
           <div class="auth-or"><span data-txt="login.or">أو</span></div>
-          <button class="btn btn-outline auth-google" id="google-signin" type="button"><span data-txt="login.google">الدخول بحساب جوجل</span></button>
+          <!-- الدخول بجوجل متوقف مؤقتًا: الحساب كان بيتعمل في الـauth من غير
+               بروفايل/صف، فالطالب بيشوف رسالة «الجيميل ده مش مربوط بحساب».
+               بيترجع لما التسجيل يكمّل الصف والبروفايل والربط بالموبايل. -->
           <p class="auth-google-note" id="google-note"></p>
         </form>
         <form id="signup-form" class="auth-form" hidden>
@@ -572,7 +574,6 @@
 <script src="js/config-i18n.js"></script>
 <script src="js/net-cache.js"></script>
 
-<script src="js/google-auth.js" defer></script>
 <script src="vendor/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
 <script src="js/permissions.js"></script>
 
