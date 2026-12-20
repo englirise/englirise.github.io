@@ -102,3 +102,18 @@ revoke all on function public.invoice_reject(text,text) from public;
 grant execute on function public.invoice_submit(text,text,text) to authenticated;
 grant execute on function public.invoice_activate(text,int) to authenticated;
 grant execute on function public.invoice_reject(text,text) to authenticated;
+
+-- رقم المحفظة واسم صاحبها: بيتقروا من الإعدادات (app_settings) عن طريق دالة عامة،
+-- عشان الطالب يشوفهم في الفاتورة من غير ما ياخد صلاحية قراءة على جدول الإعدادات.
+create or replace function public.public_pay_info()
+returns jsonb language sql stable security definer set search_path = public as $$
+  select jsonb_build_object(
+    'wallet_number', coalesce((select value #>> '{}' from app_settings where key = 'pay_wallet_number'), ''),
+    'wallet_name',   coalesce((select value #>> '{}' from app_settings where key = 'pay_wallet_name'), '')
+  );
+$$;
+grant execute on function public.public_pay_info() to anon, authenticated;
+
+-- صلاحيات الجدول للطلبة (RLS بتحدد الصفوف، والمنح ده بيسمح بالوصول للجدول أصلاً)
+grant select, insert on public.invoices to authenticated;
+grant execute on function public.invoice_new_code() to authenticated;

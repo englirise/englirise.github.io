@@ -45,7 +45,10 @@
     var LINK_MONTHS = ["الشهر الأول", "الشهر الثاني", "الشهر الثالث"];
     var linkGrid = el("div");
     linkGrid.style.cssText = "display:grid;gap:8px";
-    var base = location.origin + "/course/";
+    /* الدومين ثابت مش من window.location: اللوحة بتتفتح أحيانًا من نسخة تجريبية
+       أو من الجهاز، ومينفعش اللينك المنسوخ يطلع localhost. */
+    var SITE = "https://englirise.github.io";
+    var base = SITE + "/course/";
     function linkRow(path, label) {
       var row = el("div");
       row.style.cssText = "display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid var(--adm-line,#23384a);border-radius:10px;padding:8px 10px";
