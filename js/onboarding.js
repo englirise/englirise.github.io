@@ -44,8 +44,20 @@
 
   function doneKey(uid) { return "englirise_tour_" + uid; }
 
-  function finish(uid) {
+  /* الجولة بتتحفظ في البروفايل كمان، فمش بتظهر تاني على أي جهاز للطالب. */
+  function markDone(uid, tok) {
     try { localStorage.setItem(doneKey(uid), "1"); } catch (e) {}
+    if (!tok) return;
+    fetch(API + "/rest/v1/profiles?id=eq." + encodeURIComponent(uid), {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", apikey: KEY, Authorization: "Bearer " + tok, Prefer: "return=minimal" },
+      body: JSON.stringify({ tour_done: true })
+    }).catch(function () {});
+  }
+
+  function finish(uid) {
+    var s = session();
+    markDone(uid, s && s.token);
     var o = document.getElementById(ID);
     if (o) o.remove();
   }
@@ -133,12 +145,21 @@
     if (!s) return;
     var key = doneKey(s.uid);
     try { if (localStorage.getItem(key) === "1") return; } catch (e) {}
+    /* لو الجولة اتعملت قبل كده على أي جهاز، مش بنعرضها تاني. */
+    var tourDone = fetch(API + "/rest/v1/profiles?select=tour_done&id=eq." + encodeURIComponent(s.uid), {
+      headers: { apikey: KEY, Authorization: "Bearer " + s.token }
+    }).then(function (r) { return r.ok ? r.json() : null; }).then(function (rows) {
+      return !!(rows && rows[0] && rows[0].tour_done === true);
+    }).catch(function () { return false; });
+    tourDone.then(function (already) {
+    if (already) { try { localStorage.setItem(key, "1"); } catch (e) {} return; }
     Promise.all([rpc("am_i_admin", s.token), rpc("am_assistant", s.token), rpc("feature_flags", s.token)]).then(function (rs) {
       if (rs[0] === true || rs[1] === true) { try { localStorage.setItem(key, "1"); } catch (e) {} return; }
       /* مفتاح «جولة الطالب الجديد» من اللوحة: لو مقفول، الجولة متظهرش خالص. */
       var flags = rs[2] || {};
       if (flags.tour === false) return;
       setTimeout(function () { show(s.uid); }, 900);
+    });
     });
   }
 
