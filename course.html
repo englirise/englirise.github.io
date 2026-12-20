@@ -1399,6 +1399,20 @@ function wrapCourseHero(){
     return map[m[1]] || Number(m[1]) || 0;
   }
 
+  /* امتحانات الصف بمواعيدها. الجدول نفسه بيخفي أي امتحان لسه ما فتحش (سياسة
+     القراءة بتشترط opens_at <= now())، فقبل ٣ يناير تالتة ثانوي كانت شايفة صفر
+     امتحان. الدالة my_grade_exams() بترجّع نفس البيانات + open_now/closed/allowed
+     من غير أي أسئلة. لو الدالة مش موجودة لأي سبب بنرجع للقراءة القديمة زي ما هي. */
+  function fetchGradeExams(d, grade) {
+    if (!grade) return Promise.resolve({ data: [] });
+    return d.rpc("my_grade_exams", { p_grade: grade }).then(function (r) {
+      if (r && !r.error && Array.isArray(r.data)) return { data: r.data };
+      return d.from("exams").select("id,title,published,opens_at,closes_at,duration_minutes,description,bank_unit").eq("grade", grade).eq("published", true);
+    }, function () {
+      return d.from("exams").select("id,title,published,opens_at,closes_at,duration_minutes,description,bank_unit").eq("grade", grade).eq("published", true);
+    });
+  }
+
   function loadExtras(opts, state) {
     /* الصف لازم يوصل للاستعلامات (امتحانات/واجبات/كلمات). لو الرابط جاي من كارت
        شهر من غير grade، بناخده من عنوان الصفحة — وإلا عدّاد الامتحانات يطلع صفر. */
@@ -1413,7 +1427,7 @@ function wrapCourseHero(){
     var jobs = [
       d.from("lesson_files").select("id,lesson_id,title,url,position").in("lesson_id", ids),
       d.from("lesson_quiz_questions").select("lesson_id").in("lesson_id", ids),
-      opts.grade ? d.from("exams").select("id,title,published,opens_at,duration_minutes,description").eq("grade", opts.grade).eq("published", true) : Promise.resolve({ data: [] }),
+      fetchGradeExams(d, opts.grade),
       /* واجبات الدروس (اللي مربوطة بوحدة من تاب الدرس) بتظهر في الدرس بس —
          مش في تاب «واجبات ولايف». */
       opts.grade ? d.from("assignments").select("id,title,due_at,published,description,unit,grp").eq("grade", opts.grade).eq("published", true) : Promise.resolve({ data: [] }),
@@ -1749,7 +1763,11 @@ function wrapCourseHero(){
           var eRow = el("a", "cu-end-row");
           eRow.href = "#";
           eRow.appendChild(el("b", "", "اختبار نهاية الوحدة " + u));
-          eRow.appendChild(el("span", "", unitExams.length === 1 ? "امتحان واحد" : unitExams.length + " امتحانات"));
+          var nextOpen = unitExams.filter(function (x) { return x.opens_at && !x.open_now && !x.closed; })
+            .map(function (x) { return x.opens_at; }).sort()[0];
+          var eNote = unitExams.length === 1 ? "امتحان واحد" : unitExams.length + " امتحانات";
+          if (nextOpen) eNote += " · يفتح " + new Date(nextOpen).toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "long" });
+          eRow.appendChild(el("span", "", eNote));
           eRow.addEventListener("click", function (ev) { ev.preventDefault(); gotoTab("exams"); });
           end.appendChild(eRow);
         } else {
@@ -1790,6 +1808,7 @@ function wrapCourseHero(){
       var _seenEx = {};
       var loose = state.exams.filter(function (e) {
         if (!e || !e.id) return false;
+        if (e.closed) return false;
         if (unitOfExam(e)) return false;
         if (_seenEx[e.id]) return false;
         _seenEx[e.id] = 1;
@@ -1811,10 +1830,19 @@ function wrapCourseHero(){
           /* مفتاح ثابت لكل امتحان: بيمنع التكرار لما القائمة تتحرك لكروت الشهور،
              واللينك بيفتح الامتحان نفسه بدل ما يوديه تاب الامتحانات. */
           li.setAttribute("data-exam-key", String(e.id));
+          var when = e.opens_at ? new Date(e.opens_at).toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "long" }) : "";
+          var openNow = e.open_now !== false && !e.closed;
+          var needSub = e.allowed === false;
+          var go = e.closed ? "انتهى" : (openNow ? (needSub ? "محتاج اشتراك" : "ابدأ") : "يفتح " + when);
+          var sub = (e.duration_minutes ? e.duration_minutes + " دقيقة" : "امتحان");
+          if (!openNow && when) sub += " · يفتح " + when;
           li.appendChild(itemRow({
-            href: "exam.html?id=" + encodeURIComponent(e.id),
-            title: e.title, sub: (e.duration_minutes ? e.duration_minutes + " دقيقة" : "امتحان") + (e.opens_at ? " · " + new Date(e.opens_at).toLocaleDateString("ar-EG-u-nu-latn") : ""),
-            go: "ابدأ", onClick: function (ev) { ev.preventDefault(); location.href = "exam.html?id=" + encodeURIComponent(e.id); }
+            href: (openNow && !needSub) ? "exam.html?id=" + encodeURIComponent(e.id) : "",
+            title: e.title, sub: sub,
+            locked: !openNow || needSub,
+            lockText: e.closed ? "الامتحان ده انتهى" : (openNow ? "محتاج اشتراك في الوحدة دي" : "الامتحان يفتح " + when),
+            go: go,
+            onClick: (openNow && !needSub) ? function (ev) { ev.preventDefault(); location.href = "exam.html?id=" + encodeURIComponent(e.id); } : null
           }));
           eul.appendChild(li);
         });
