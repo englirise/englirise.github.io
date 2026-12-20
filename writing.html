@@ -76,13 +76,13 @@
 </head>
 <body>
 <header class="bar"><div class="in">
-  <a class="brand" href="course.html">Englirise <span>·</span> الإجابات النموذجية</a>
-  <a href="course.html">رجوع للكورس</a>
+  <a class="brand" href="course.html">Englirise <span>·</span> <span data-txt="writing.brand">الإجابات النموذجية</span></a>
+  <a href="course.html" data-txt="writing.back">رجوع للكورس</a>
 </div></header>
 
 <div class="wrap">
   <aside class="side card">
-    <input id="q" type="search" placeholder="دوّر على سؤال كتابة…">
+    <input id="q" type="search" placeholder="دوّر على سؤال كتابة…" data-txt-ph="writing.search.ph">
     <nav id="list"><span class="empty" data-txt="writing.t1">جاري التحميل…</span></nav>
   </aside>
   <main class="card" id="body"><p class="empty" data-txt="writing.t2">جاري التحميل…</p></main>
@@ -95,6 +95,7 @@
   "use strict";
   var URL = "https://muylazfwejossqxfxgis.supabase.co";
   var KEY = "sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp";
+  function TX(k, f) { try { return (window.engText && window.engText(k)) || f; } catch (e) { return f; } }
   var sb = window.supabase.createClient(URL, KEY);
   var body = document.getElementById("body");
   var list = document.getElementById("list");
@@ -110,7 +111,7 @@
       if (!f) return true;
       return (r.title + " " + (r.summary || "")).indexOf(f) >= 0;
     });
-    if (!shown.length) { list.appendChild(el("span", "empty", "مفيش نموذج بالاسم ده.")); return; }
+    if (!shown.length) { list.appendChild(el("span", "empty", TX("writing.nomatch", "مفيش نموذج بالاسم ده."))); return; }
     shown.forEach(function (r) {
       var a = el("a", null, r.title);
       a.href = "#" + r.slug;
@@ -121,19 +122,19 @@
 
   function paintTopic(slug) {
     var r = rows.filter(function (x) { return x.slug === slug; })[0] || rows[0];
-    if (!r) { body.textContent = ""; body.appendChild(el("p", "empty", "لسه مفيش نماذج.")); return; }
+    if (!r) { body.textContent = ""; body.appendChild(el("p", "empty", TX("writing.empty", "لسه مفيش نماذج."))); return; }
     body.textContent = "";
     body.appendChild(el("h1", null, r.title));
     if (r.kind || r.words) {
-      var meta = el("p", "lead", [r.kind, r.words ? r.words + " كلمة" : null].filter(Boolean).join(" · "));
+      var meta = el("p", "lead", [r.kind, r.words ? r.words + " " + TX("writing.words", "كلمة") : null].filter(Boolean).join(" · "));
       body.appendChild(meta);
     }
-    body.appendChild(el("h2", null, "السؤال"));
+    body.appendChild(el("h2", null, TX("writing.question", "السؤال")));
     var pr = el("div", "ex");
     pr.appendChild(el("b", null, r.prompt));
     body.appendChild(pr);
 
-    body.appendChild(el("h2", null, "الإجابة النموذجية"));
+    body.appendChild(el("h2", null, TX("writing.model", "الإجابة النموذجية")));
     var m = el("div", "ex");
     var b = el("b", null, r.model);
     b.style.whiteSpace = "pre-wrap";
@@ -151,7 +152,7 @@
     });
 
     if (r.tips && r.tips.length) {
-      body.appendChild(el("h2", null, "نصايح سريعة"));
+      body.appendChild(el("h2", null, TX("writing.tips", "نصايح سريعة")));
       var ul2 = el("ul", "lines");
       r.tips.forEach(function (t) { ul2.appendChild(el("li", null, t)); });
       body.appendChild(ul2);
@@ -169,9 +170,9 @@
     function wall() {
       body.textContent = "";
       var c = el("div");
-      c.appendChild(el("h1", null, "الإجابات النموذجية"));
-      c.appendChild(el("p", null, "نماذج إجابات الكتابة للطلاب المشتركين. سجّل دخولك الأول وارجع للصفحة دي."));
-      var a = el("a", "btn", "تسجيل الدخول");
+      c.appendChild(el("h1", null, TX("writing.title", "الإجابات النموذجية")));
+      c.appendChild(el("p", null, TX("writing.login.sub", "نماذج إجابات الكتابة للطلاب المشتركين. سجّل دخولك الأول وارجع للصفحة دي.")));
+      var a = el("a", "btn", TX("writing.login.btn", "تسجيل الدخول"));
       a.href = "index.html";
       c.appendChild(a);
       body.appendChild(c);
@@ -187,23 +188,23 @@
           paintList("");
           route();
           var note = el("div", "pv-note");
-          note.appendChild(el("b", null, "معاينة مجانية"));
-          note.appendChild(el("span", null, "ده أول نموذج كتابة في المرجع. باقي النماذج ومعايير التصحيح لطلاب المنصة."));
-          var a = el("a", "btn", "سجّل دخولك تشوف النماذج كلها");
+          note.appendChild(el("b", null, TX("writing.preview.tag", "معاينة مجانية")));
+          note.appendChild(el("span", null, TX("writing.preview.note", "ده أول نموذج كتابة في المرجع. باقي النماذج ومعايير التصحيح لطلاب المنصة.")));
+          var a = el("a", "btn", TX("writing.preview.cta", "سجّل دخولك تشوف النماذج كلها"));
           a.href = "index.html";
           note.appendChild(a);
           body.insertBefore(note, body.firstChild);
-          list.appendChild(el("span", "pv-lock", "باقي النماذج بعد تسجيل الدخول"));
+          list.appendChild(el("span", "pv-lock", TX("writing.preview.lock", "باقي النماذج بعد تسجيل الدخول")));
         })
         .catch(function () { wall(); });
       return;
     }
     sb.from("writing_models").select("slug,title,summary:prompt,prompt,model,marker,tips,kind,words,position").eq("published", true).order("position").then(function (r) {
       rows = (r.data || []);
-      if (!rows.length) { body.textContent = ""; body.appendChild(el("p", "empty", "لسه مفيش إجابات نموذجية منشورة على المنصة. أول ما ننشر نماذج الكتابة هتلاقيها هنا.")); list.textContent = ""; return; }
+      if (!rows.length) { body.textContent = ""; body.appendChild(el("p", "empty", TX("writing.empty.all", "لسه مفيش إجابات نموذجية منشورة على المنصة. أول ما ننشر نماذج الكتابة هتلاقيها هنا."))); list.textContent = ""; return; }
       paintList("");
       route();
-    }, function () { body.textContent = ""; body.appendChild(el("p", "empty", "مش قادرين نحمّل النماذج دلوقتي.")); });
+    }, function () { body.textContent = ""; body.appendChild(el("p", "empty", TX("writing.fail", "مش قادرين نحمّل النماذج دلوقتي."))); });
   });
 
   q.addEventListener("input", function () { paintList(q.value); });

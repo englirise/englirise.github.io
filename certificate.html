@@ -47,6 +47,7 @@
 <div class="cer-hold"><div class="cer-frame" id="cer-body"><div class="cer-empty" data-txt="cert.loading">بنجيب الشهادة…</div></div></div>
 <script src="js/site-text.js"></script>
 <script>
+function txtKey(k, f) { try { return (window.engText && window.engText(k)) || f; } catch (e) { return f; } }
 (function () {
   "use strict";
   var API = "https://muylazfwejossqxfxgis.supabase.co/rest/v1/rpc/verify_certificate";
@@ -200,7 +201,7 @@
     return;
   }
 
-  if (serial.length < 4) { empty("مفيش رقم شهادة في اللينك."); return; }
+  if (serial.length < 4) { empty(txtKey("cert.noserial", "مفيش رقم شهادة في اللينك.")); return; }
 
   Promise.all([
     fetch(API, {

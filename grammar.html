@@ -74,13 +74,13 @@
 </head>
 <body>
 <header class="bar"><div class="in">
-  <a class="brand" href="course.html">Englirise <span>·</span> مرجع الجرامر</a>
-  <a href="course.html">رجوع للكورس</a>
+  <a class="brand" href="course.html">Englirise <span>·</span> <span data-txt="grammar.brand">مرجع الجرامر</span></a>
+  <a href="course.html" data-txt="grammar.back">رجوع للكورس</a>
 </div></header>
 
 <div class="wrap">
   <aside class="side card">
-    <input id="q" type="search" placeholder="دوّر على قاعدة…">
+    <input id="q" type="search" placeholder="دوّر على قاعدة…" data-txt-ph="grammar.search.ph">
     <nav id="list"><span class="empty" data-txt="grammar.t1">جاري التحميل…</span></nav>
   </aside>
   <main class="card" id="body"><p class="empty" data-txt="grammar.t2">جاري التحميل…</p></main>
@@ -93,6 +93,7 @@
   "use strict";
   var URL = "https://muylazfwejossqxfxgis.supabase.co";
   var KEY = "sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp";
+  function TX(k, f) { try { return (window.engText && window.engText(k)) || f; } catch (e) { return f; } }
   var sb = window.supabase.createClient(URL, KEY);
   var body = document.getElementById("body");
   var list = document.getElementById("list");
@@ -108,7 +109,7 @@
       if (!f) return true;
       return (r.title + " " + (r.summary || "")).indexOf(f) >= 0;
     });
-    if (!shown.length) { list.appendChild(el("span", "empty", "مفيش قاعدة بالاسم ده.")); return; }
+    if (!shown.length) { list.appendChild(el("span", "empty", TX("grammar.nomatch", "مفيش قاعدة بالاسم ده."))); return; }
     shown.forEach(function (r) {
       var a = el("a", null, r.title);
       a.href = "#" + r.slug;
@@ -119,7 +120,7 @@
 
   function paintTopic(slug) {
     var r = rows.filter(function (x) { return x.slug === slug; })[0] || rows[0];
-    if (!r) { body.textContent = ""; body.appendChild(el("p", "empty", "المرجع لسه فاضي.")); return; }
+    if (!r) { body.textContent = ""; body.appendChild(el("p", "empty", TX("grammar.empty", "المرجع لسه فاضي."))); return; }
     body.textContent = "";
     body.appendChild(el("h1", null, r.title));
     if (r.summary) body.appendChild(el("p", "lead", r.summary));
@@ -150,9 +151,9 @@
     function wall() {
       body.textContent = "";
       var c = el("div");
-      c.appendChild(el("h1", null, "مرجع الجرامر"));
-      c.appendChild(el("p", null, "المرجع ده للطلاب المشتركين. سجّل دخولك الأول وارجع للصفحة دي."));
-      var a = el("a", "btn", "تسجيل الدخول");
+      c.appendChild(el("h1", null, TX("grammar.title", "مرجع الجرامر")));
+      c.appendChild(el("p", null, TX("grammar.login.sub", "المرجع ده للطلاب المشتركين. سجّل دخولك الأول وارجع للصفحة دي.")));
+      var a = el("a", "btn", TX("grammar.login.btn", "تسجيل الدخول"));
       a.href = "index.html";
       c.appendChild(a);
       body.appendChild(c);
@@ -168,13 +169,13 @@
           paintList("");
           route();
           var note = el("div", "pv-note");
-          note.appendChild(el("b", null, "معاينة مجانية"));
-          note.appendChild(el("span", null, "دي أول قاعدة في المرجع. باقي القواعد والأمثلة والتدريبات لطلاب المنصة."));
-          var a = el("a", "btn", "سجّل دخولك تشوف المرجع كله");
+          note.appendChild(el("b", null, TX("grammar.preview.tag", "معاينة مجانية")));
+          note.appendChild(el("span", null, TX("grammar.preview.note", "دي أول قاعدة في المرجع. باقي القواعد والأمثلة والتدريبات لطلاب المنصة.")));
+          var a = el("a", "btn", TX("grammar.preview.cta", "سجّل دخولك تشوف المرجع كله"));
           a.href = "index.html";
           note.appendChild(a);
           body.insertBefore(note, body.firstChild);
-          list.appendChild(el("span", "pv-lock", "باقي القواعد بعد تسجيل الدخول"));
+          list.appendChild(el("span", "pv-lock", TX("grammar.preview.lock", "باقي القواعد بعد تسجيل الدخول")));
         })
         .catch(function () { wall(); });
       return;
@@ -184,7 +185,7 @@
       if (!rows.length) { body.textContent = ""; body.appendChild(el("p", "empty", "المرجع لسه فاضي.")); list.textContent = ""; return; }
       paintList("");
       route();
-    }, function () { body.textContent = ""; body.appendChild(el("p", "empty", "مش قادرين نحمّل المرجع دلوقتي.")); });
+    }, function () { body.textContent = ""; body.appendChild(el("p", "empty", TX("grammar.fail", "مش قادرين نحمّل المرجع دلوقتي."))); });
   });
 
   q.addEventListener("input", function () { paintList(q.value); });
