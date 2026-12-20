@@ -6321,9 +6321,21 @@ function clearSlowBootNote(){ const n = document.getElementById('slow-boot-note'
       document.body.appendChild(s);
     });
   }
+  /* الأهم: مانبدأش تحميل الملفات التقيلة غير بعد ما الصفحة تخلص تحميل أول رسم
+     (حدث load)، أو بعد 4 ثواني لو الحدث اتأخر على شبكة بطيئة. قبل كده كان
+     requestIdleCallback بيشتغل على طول والمتصفح بيفضل ينافس أول رسم على
+     نفس الاتصال — فالطالب كان بيستنى المحتوى عشان ملفات مش محتاجها. */
+  var heavyStarted = false;
+  function startHeavy() {
+    if (heavyStarted) return;
+    heavyStarted = true;
+    if (window.requestIdleCallback) requestIdleCallback(loadHeavy, { timeout: 1500 });
+    else setTimeout(loadHeavy, 800);
+  }
   function idleLoad() {
-    if (window.requestIdleCallback) requestIdleCallback(loadHeavy, { timeout: 2000 });
-    else setTimeout(loadHeavy, 1200);
+    if (document.readyState === "complete") { startHeavy(); return; }
+    window.addEventListener("load", startHeavy, { once: true });
+    setTimeout(startHeavy, 4000);
   }
   window.__loadHeavy = loadHeavy;
   if (openCourse()) loadHeavy(); else idleLoad();
