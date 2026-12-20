@@ -2280,7 +2280,8 @@
       }
       var ul=box.querySelector(".cu-items");
       var li=row.closest("li")||row;
-      var key=norm(title);
+      /* المفتاح من data-exam-key (id الامتحان) لو موجود — أدق من العنوان */
+      var key=li.getAttribute("data-exam-key")||row.getAttribute("data-exam-key")||norm(title);
       /* الامتحان كان بيتكرر في كارت الشهر لما الصفحة تعيد الرسم: الصف الجديد
          كان بيتضاف جنب الصف القديم لنفس الامتحان. بنمنع التكرار بالمقارنة بالعنوان. */
       var dup=false;
@@ -2305,6 +2306,11 @@
         seen[k]=1;
       });
       if (!b.querySelector(".cu-item")){ var c=b.closest(".cu-month"); b.remove(); if(c && !c.querySelector(".cu-month-exams")) c.classList.remove("has-month-exams"); }
+      else {
+        /* العداد لازم يطابق اللي ظاهر فعلًا بعد شيل التكرار */
+        var hh=b.querySelector(".cu-month-exams-h");
+        if(hh) hh.textContent="\uD83D\uDCDD \u0627\u0645\u062a\u062d\u0627\u0646\u0627\u062a \u0627\u0644\u0634\u0647\u0631 \u00b7 "+b.querySelectorAll(".cu-item").length;
+      }
     });
     return moved;
   }
