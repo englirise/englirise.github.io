@@ -3334,6 +3334,12 @@
       const go = document.getElementById("student-go-course"); if (go) { go.hidden = true; go.style.display = "none"; }
       return;
     }
+    /* جلسة سارية + فاتح صفحة الدخول؟ يروح كورساتي على طول بدل ما يشوف لوحة الحساب.
+       بنستثني روابط الاستعادة (فيها hash) عشان شاشة كلمة المرور تشتغل. */
+    if (data.grade && /login\.html$/.test(location.pathname) && !location.hash) {
+      location.replace("course.html?grade=" + encodeURIComponent(data.grade));
+      return;
+    }
     /* طالب جديد خلّص تسجيله للتو (عادي أو بجوجل): على كورس صفه على طول.
        من غير صف: رسالة واضحة إنه يكلّم أ/ كريم يحدد صفه. */
     let justSignedUp = false;
