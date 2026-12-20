@@ -3619,7 +3619,16 @@
     let capTries = 0;
     for (let attempt = 0; attempt < 4; attempt++) {
       try {
-        var capTok = window.engCaptchaToken ? await window.engCaptchaToken() : null;
+        /* بنستنى التوكن لحد 8 ثواني بدل ما ناخد اللي موجود في اللحظة دي:
+           الودجت ساعات لسه بيحل، وقبل كده كنا بنبعت من غير توكن والسيرفر
+           يرفضه ونستنى دورة إعادة محاولة كاملة. */
+        var capTok = null;
+        var waitNote = null;
+        if (window.engCaptchaToken) {
+          waitNote = setTimeout(function () { say("بنتأكد إنك مش روبوت… لحظة.", ""); }, 500);
+          capTok = await window.engCaptchaToken({ waitMs: attempt === 0 ? 8000 : 5000 });
+          clearTimeout(waitNote);
+        }
         signIn = await withTimeout(client.auth.signInWithPassword({
           email: id.email,
           password: String(form.get("password")),
@@ -3635,9 +3644,9 @@
       if (signIn && signIn.error && isCaptchaError(signIn.error)) {
         capTries++;
         if (window.engCaptchaReset) window.engCaptchaReset();
-        if (capTries > 2) return say("تحقق الأمان خلص صلاحيته — اعمل تحديث للصفحة وجرّب تاني.", "error");
+        if (capTries > 1) return say("تحقق الأمان خلص صلاحيته — اعمل تحديث للصفحة وجرّب تاني.", "error");
         say("بنجهّز تحقق الأمان من جديد…", "");
-        await new Promise(function (r) { setTimeout(r, 1600); });
+        await new Promise(function (r) { setTimeout(r, 500); });
         signIn = null;
         continue;
       }
@@ -3655,7 +3664,13 @@
       return;
     }
     const { data, error } = signIn;
-    if (error) return say(arErr(error.message), "error");
+    /* التوكن بيتصرف مرة واحدة: بعد أي محاولة فاشلة (كلمة مرور غلط مثلًا) لازم
+       نجيب توكن جديد، وإلا المحاولة اللي بعدها تترفض كـ«captcha» وتستنى دورة
+       إعادة محاولة كاملة. ده كان أهم سبب إن الدخول «بيتأخر». */
+    if (error) {
+      if (window.engCaptchaReset) window.engCaptchaReset();
+      return say(arErr(error.message), "error");
+    }
     await loadProfile(data.user);
     /* بعد الدخول بنفضل على كارت الحساب — مفيش تحويل تلقائي (قرار كريم). */
   });
@@ -3691,13 +3706,13 @@
         }
       };
     };
-    let capTokUp = window.engCaptchaToken ? await window.engCaptchaToken() : null;
+    let capTokUp = window.engCaptchaToken ? await window.engCaptchaToken({ waitMs: 8000 }) : null;
     let upRes = await client.auth.signUp(signupOpts(capTokUp));
     /* نفس حكاية الدخول: التوكن المستعمل/المنتهي بيترفض — بنعمله reset ونجيب واحد جديد */
     if (upRes && upRes.error && /captcha/i.test(String(upRes.error.message || ""))) {
       if (window.engCaptchaReset) window.engCaptchaReset();
       await new Promise(function (r) { setTimeout(r, 1600); });
-      capTokUp = window.engCaptchaToken ? await window.engCaptchaToken() : null;
+      capTokUp = window.engCaptchaToken ? await window.engCaptchaToken({ waitMs: 6000 }) : null;
       upRes = await client.auth.signUp(signupOpts(capTokUp));
       if (upRes && upRes.error && /captcha/i.test(String(upRes.error.message || ""))) {
         return say("تحقق الأمان خلص صلاحيته — اعمل تحديث للصفحة وجرّب تاني.", "error");
