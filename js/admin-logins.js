@@ -15,19 +15,23 @@
       "كل فتحة للصفحة بتتسجل هنا: الطالب، الوقت، الجهاز، والمنطقة الزمنية. العلامة الحمراء معناها إن نفس الحساب دخل من جهازين مختلفين في أقل من نص ساعة — يستاهل مراجعة."));
 
     var bar = el("div", "adm-actions");
+    bar.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px";
     var sel = document.createElement("select");
     sel.className = "adm-input";
-    sel.style.cssText = "min-width:180px;min-height:36px";
+    sel.style.cssText = "width:auto;min-width:180px;min-height:38px;padding:6px 10px;font-size:13px";
     var optAll = document.createElement("option");
     optAll.value = ""; optAll.textContent = "كل الطلبة";
     sel.appendChild(optAll);
     var from = document.createElement("input");
-    from.type = "date"; from.className = "adm-input"; from.style.cssText = "min-height:36px";
+    from.type = "date"; from.className = "adm-input"; from.style.cssText = "width:auto;min-height:38px;padding:6px 10px;font-size:13px";
     var to = document.createElement("input");
-    to.type = "date"; to.className = "adm-input"; to.style.cssText = "min-height:36px";
+    to.type = "date"; to.className = "adm-input"; to.style.cssText = "width:auto;min-height:38px;padding:6px 10px;font-size:13px";
     bar.appendChild(sel); bar.appendChild(from); bar.appendChild(to);
-    bar.appendChild(U.button("اعرض", "go", load));
-    bar.appendChild(U.button("تحديث", "ghost", load));
+    [["اعرض", "go"], ["تحديث", "ghost"]].forEach(function (b) {
+      var btn = U.button(b[0], b[1], load);
+      btn.style.cssText = "width:auto;min-height:38px;padding:6px 16px;font-size:13px";
+      bar.appendChild(btn);
+    });
     host.appendChild(bar);
 
     var list = el("div", "adm-list");
