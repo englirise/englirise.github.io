@@ -3198,12 +3198,30 @@ const UK_SCRIPTS = {
   "b1-12-work-life-balance": ["Presenter: Good morning, everyone. On today's show, we've got Chris Svensson with us, the author of No more nine to five, the new best-selling book about work–life balance in the current working world. Good morning, Chris. Thanks for coming.", "Chris: Thanks for having me, Anna.", "Presenter: So, Chris, tell us about your book and how the concept of a work–life balance has been changing?", "Chris: Well, in the more traditional workplaces, people's working lives and their private lives are, or were, clearly divided. People often work from nine in the morning until five or six in the evening. People sometimes stay late in the office and work in the evenings. This is called working overtime.", "Presenter: OK, and what else?", "Chris: Well, in these environments it isn't common for people to work at the weekend or while they're on holiday. They can clearly separate their working lives and their private lives. And the evenings, weekends and holidays are free to focus on non-work areas of life, such as hobbies, interests, sports, spending time with the family and friends, and so on. It's important and healthy not to spend all your time just working, right?", "Presenter: Right! So what has changed? How are things different now?", "Chris: Well, for a start, most people can now access their work emails from their mobile phones. So they are more likely to quickly reply to an important mail in the evening or at the weekend. The same goes for laptops. It's easier to access your work in the evenings from home or even from your hotel when you're on holiday.", "Presenter: That doesn't sound like much of a work–life balance. It sounds like all work.", "Chris: Exactly, but this new mobility brings a lot of advantages with it. More people are now able to work flexibly, so if they need to leave the office early one afternoon to be with their family, they can catch up on work that evening from home or somewhere else.", "Presenter: That sounds good. So, what you're saying is that although traditional divisions between work and life are fading, many employees now have more freedom to do their work from different locations and at different times.", "Chris: Yes, that's it."],
 };
 
+/* نصوص دروس الاستماع بقت في جدول listening_scripts وبتتعدل من اللوحة
+   (شاشة «اسكريبت الاستماع»). اللي في الكود هنا بقى احتياطي لو النداء فشل. */
+var LS_DB_SCRIPTS = null;
+function loadLsScripts(){
+  if (LS_DB_SCRIPTS) return;
+  LS_DB_SCRIPTS = {};
+  try {
+    fetch('https://muylazfwejossqxfxgis.supabase.co/rest/v1/listening_scripts?select=slug,lines&published=eq.true',
+      { headers: { apikey: 'sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp', Authorization: 'Bearer sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp' }, cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (rows) {
+        if (Array.isArray(rows)) rows.forEach(function (x) { if (x && x.slug && Array.isArray(x.lines)) LS_DB_SCRIPTS[x.slug] = x.lines; });
+      })
+      .catch(function () {});
+  } catch (e) {}
+}
+loadLsScripts();
 function ukScript(slug){
   const d = document.createElement('details'); d.className = 'ls-script';
-  const sm = document.createElement('summary'); sm.textContent = 'النص';
+  const sm = document.createElement('summary'); sm.textContent = TXT('listen.script.label','النص');
   d.appendChild(sm);
   const box = document.createElement('div'); box.className = 'ls-script-body'; box.dir = 'ltr';
-  (UK_SCRIPTS[slug] || []).forEach(function (line) {
+  const lines = (LS_DB_SCRIPTS && LS_DB_SCRIPTS[slug]) || UK_SCRIPTS[slug] || [];
+  lines.forEach(function (line) {
     const p = document.createElement('p'); p.textContent = line; box.appendChild(p);
   });
   d.appendChild(box);
@@ -4108,8 +4126,8 @@ const SKILLS = [['listening','استماع','🎧','افهم الإنجليزي 
    الاختيار بين المسارين صريح من فوق الصفحة، مش قايمة مكررة من غير سبب. ---- */
 /* ---- المسارين: أمريكي وبريطاني. كل مسار بياخد نفس المهارات على ست مستويات. ---- */
 const ACCENTS = {
-  'accent-us': { title:'الأكسنت الأمريكي', code:'US' },
-  'accent-uk': { title:'الأكسنت البريطاني', code:'GB' }
+  'accent-us': { get title(){ return TXT('skills.track.us.title','الأكسنت الأمريكي'); }, code:'US' },
+  'accent-uk': { get title(){ return TXT('skills.track.uk.title','الأكسنت البريطاني'); }, code:'GB' }
 };
 /* المسار البريطاني فتح: بقى فيه محتوى بريطاني حقيقي من قناة كريم
    (British) Listening with Mr.Kareem Farrag — ٣٦ مقطع British Council بأكسنت
@@ -4142,14 +4160,18 @@ let ACCENT_UK_LIVE = true;
 })();
 function trackLive(k){ return k === 'accent-uk' ? ACCENT_UK_LIVE : true; }
 function liveTracks(){ return ['accent-us','accent-uk'].filter(trackLive); }
-const CEFR_LEVELS = [['A1','مبتدئ'],['A2','أساسي'],['B1','متوسط'],['B2','فوق المتوسط'],['C1','متقدم'],['C2','إتقان']];
+const CEFR_CODES = ['A1','A2','B1','B2','C1','C2'];
+/* أسماء المستويات من «نصوص الموقع» (level.a1 … level.c2) — مش مكتوبة في الكود. */
+const LV_FALLBACK = {A1:'مبتدئ',A2:'أساسي',B1:'متوسط',B2:'فوق المتوسط',C1:'متقدم',C2:'إتقان'};
+function lvName(code){ try { const v = window.engText && window.engText('level.' + String(code).toLowerCase()); return v || LV_FALLBACK[code] || code; } catch (e) { return LV_FALLBACK[code] || code; } }
+const CEFR_LEVELS = CEFR_CODES.map(function(c){ return [c, lvName(c)]; });
 function skillsHead(extra){
   const one = liveTracks().length < 2;
   return [h('a',{class:'back',href:backToCourses().href},backToCourses().label),
-    h('h1',{},'مهارات اللغة'),
+    h('h1',{},TXT('skills.title','مهارات اللغة')),
     h('p',{class:'sub'}, extra || (one
-      ? 'مسار الأكسنت الأمريكي، وفيه المهارات كلها مقسومة على مستويات من A1 لفوق.'
-      : 'مسارين للأكسنت: الأمريكي فيه ٦٠ مقطع استماع، والبريطاني فيه مقاطع British Council على A1 وA2 وB1.'))];
+      ? TXT('skills.sub.one','مسار الأكسنت الأمريكي، وفيه المهارات كلها مقسومة على مستويات من A1 لفوق.')
+      : TXT('skills.sub.two','مسارين للأكسنت: الأمريكي فيه ٦٠ مقطع استماع، والبريطاني فيه مقاطع British Council على A1 وA2 وB1.')))];
 }
 async function showSkills(){
   show(...skillsHead(), skeletonList(2));
@@ -4159,24 +4181,24 @@ async function showSkills(){
     return h('a',{class:'trk-card',href:'#'+k},
       h('span',{class:'trk-code',dir:'ltr'}, a.code),
       h('span',{class:'trk-body'}, h('b',{}, a.title), h('small',{}, k === 'accent-uk'
-        ? 'استماع بأكسنت بريطاني على A1 وA2 وB1، بيتشغل جوه المنصة'
-        : 'استماع · قراءة · كتابة · محادثة · تعبيرات اصطلاحية، على ٦ مستويات')),
+        ? TXT('skills.track.uk.sub','استماع بأكسنت بريطاني على A1 وA2 وB1، بيتشغل جوه المنصة')
+        : TXT('skills.track.us.sub','استماع · قراءة · كتابة · محادثة · تعبيرات اصطلاحية، على ٦ مستويات'))),
       h('span',{class:'trk-go'},'افتح'));
   });
   /* كلام «الدروس نفسها في المسارين» مالوش معنى ومسار واحد ظاهر، فبيظهر بس
      لما يبقى فيه مسارين مفتوحين فعلًا. */
   const note = live.length > 1
-    ? h('p',{class:'id-note'},'اختار مسارك وابدأ من مستواك.')
+    ? h('p',{class:'id-note'},TXT('skills.note','اختار مسارك وابدأ من مستواك.'))
     : null;
   show(...skillsHead(), ...[note].filter(Boolean), h('div',{class:'trk-grid' + (tracks.length < 2 ? ' is-one' : '')}, tracks),
     /* القراءة اليومية: قناة تيليجرام كريم — قصة قصيرة كل يوم. */
     h('section',{class:'read-block'},
-      h('h2',{class:'read-h'},'القراءة'),
+      h('h2',{class:'read-h'},TXT('skills.reading.h','القراءة')),
       h('a',{class:'read-card', href:'https://t.me/englirisereading', target:'_blank', rel:'noopener noreferrer'},
         h('span',{class:'read-code',dir:'ltr'},'TG'),
         h('span',{class:'read-body'},
-          h('b',{},'Reading with Mr.Kareem Farrag'),
-          h('small',{},'قصة قصيرة كل يوم تقراها وتستمتع بيها وتحسّن إنجليزيك.')),
+          h('b',{},TXT('skills.reading.title','Reading with Mr.Kareem Farrag')),
+          h('small',{},TXT('skills.reading.sub','قصة قصيرة كل يوم تقراها وتستمتع بيها وتحسّن إنجليزيك.'))),
         h('span',{class:'read-go'},'افتح على تيليجرام ↗'))));
 }
 

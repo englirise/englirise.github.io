@@ -18,6 +18,28 @@
       { k: "notify.kind.exam", label: "شارة «امتحان جديد»", type: "short" },
       { k: "notify.kind.lesson", label: "شارة «درس جديد»", type: "short" },
     ]},
+    { id: "skills", label: "المهارات ومستوياتها", fields: [
+      { k: "level.a1", label: "اسم مستوى A1", type: "short" },
+      { k: "level.a2", label: "اسم مستوى A2", type: "short" },
+      { k: "level.b1", label: "اسم مستوى B1", type: "short" },
+      { k: "level.b2", label: "اسم مستوى B2", type: "short" },
+      { k: "level.c1", label: "اسم مستوى C1", type: "short" },
+      { k: "level.c2", label: "اسم مستوى C2", type: "short" },
+      { k: "skills.title", label: "عنوان صفحة المهارات", type: "short" },
+      { k: "skills.sub.one", label: "سطر المهارات (مسار واحد)", type: "lead" },
+      { k: "skills.sub.two", label: "سطر المهارات (مسارين)", type: "lead" },
+      { k: "skills.track.us.title", label: "اسم المسار الأمريكي", type: "short" },
+      { k: "skills.track.uk.title", label: "اسم المسار البريطاني", type: "short" },
+      { k: "skills.track.us.sub", label: "وصف المسار الأمريكي", type: "lead" },
+      { k: "skills.track.uk.sub", label: "وصف المسار البريطاني", type: "lead" },
+      { k: "skills.note", label: "سطر «اختار مسارك»", type: "lead" },
+      { k: "skills.reading.h", label: "عنوان «القراءة»", type: "short" },
+      { k: "skills.reading.title", label: "اسم كارت القراءة", type: "short" },
+      { k: "skills.reading.sub", label: "وصف كارت القراءة", type: "lead" },
+    ]},
+    { id: "listening", label: "دروس الاستماع", fields: [
+      { k: "listen.script.label", label: "عنوان «النص» اللي تحت مقطع الاستماع", type: "short" }
+    ]},
     { id: "public", label: "الصفحات العامة (ولي الأمر، الامتحان، الدرس، الكويز، الوحدة، الشهادة، الأرقام، دروس مجانية)", fields: [
       { k: "grade.grade10", label: "اسم صف أولى ثانوي", type: "short" },
       { k: "grade.grade11", label: "اسم صف تانية ثانوي", type: "short" },
