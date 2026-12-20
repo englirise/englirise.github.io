@@ -119,6 +119,7 @@
     "parent.courses": "الكورسات",
     "parent.invalid": "الرابط غير صالح أو تم إلغاؤه",
     "parent.progress": "تقدم",
+    "login.google.hint": "الدخول بجوجل بيتفعّل بعد ما تربط جوجل بحسابك من صفحة الملف الشخصي.",
     "pub.login": "تسجيل الدخول",
     "pub.account": "حسابي",
     "books.title": "كتب مستر كريم",
