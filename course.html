@@ -1576,6 +1576,12 @@ function wrapCourseHero(){
         return m;
       }
 
+      /* فلتر الشهر: «افتح الشهر» بيفتح صفحة الكورس على وحدات الشهر ده بس */
+      var MONTH_FILTER = 0;
+      try { MONTH_FILTER = Number(new URLSearchParams(location.search).get("month") || 0) || 0; } catch (e) {}
+      if (MONTH_FILTER >= 1 && MONTH_FILTER <= 3) {
+        order = order.filter(function (u) { return !u || (u >= MONTH_FILTER * 2 - 1 && u <= MONTH_FILTER * 2); });
+      }
       order.forEach(function (u, ui_) {
         var g = groups[u];
         var host = (useMonths && u >= 1 && u <= 6) ? monthCard(Math.ceil(u / 2)).querySelector(".cu-mbody") : box;

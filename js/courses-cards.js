@@ -138,7 +138,10 @@
 
       var card = document.createElement("a");
       card.className = "cc-card" + (active || unknown ? "" : " is-off");
-      card.href = row.getAttribute("href") || "#";
+      /* كل كارت شهر بيفتح صفحة الكورس مفلترة على وحدات الشهر ده */
+      var _href = row.getAttribute("href") || "#";
+      if (_href.charAt(0) === "#") card.href = "course.html?month=" + m + _href;
+      else card.href = _href + (_href.indexOf("?") >= 0 ? "&" : "?") + "month=" + m;
       card.dataset.title = (row.querySelector(".t") || {}).textContent || "";
 
       var cover = document.createElement("div");
