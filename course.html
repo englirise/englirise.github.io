@@ -5047,30 +5047,51 @@ async function showLessons(courseId, routeToken){
       else if (/مهارات/.test(t)) target = paneOf(7);         /* الكلمات والنصوص */
       if (target) target.appendChild(card);
     });
-    /* خمس تابات بس: الوحدات، الامتحانات، درجاتي، واجبات، المزيد.
-       الباقي بيتحوّل لقايمة جوه «المزيد». الأزرار الأصلية بتفضل موجودة (مخفية)
-       عشان منطق التابات بيشتغل بالترتيب. */
+    /* خمس تابات، وكل حاجة ليها مكان طبيعي — مفيش «المزيد» كقايمة تجميع.
+       التابات الملغية بيتنقل محتواها جوه التاب اللي الطالب هيدور فيه:
+         إنجازاتي + الترتيب        → درجاتي   (كلها عن نتيجته ومكانه)
+         أدواتي + الكلمات + مجموعاتي → أدواتي   (أدوات مذاكرة)
+         تدريب وإضافات             → الامتحانات (تدريب على نفس الشكل)
+       وعناصر صغيرة (تثبيت التطبيق، تسجيل الخروج) بتقعد في آخر «أدواتي». */
     var bar = app.querySelector('.ctabs');
-    var morePane = app.querySelector('#pane-more');
-    if (bar && morePane) {
-      var PRIMARY = ['الوحدات', 'الامتحانات', 'درجاتي', 'واجبات ولايف', 'المزيد'];
-      var hiddenTabs = [];
-      Array.prototype.forEach.call(bar.querySelectorAll('.ctab'), function (btn) {
+    if (bar) {
+      var PRIMARY = ['الوحدات', 'الامتحانات', 'درجاتي', 'واجبات ولايف', 'أدواتي'];
+      var MOVE = {
+        'إنجازاتي': 'grades',
+        'الترتيب': 'grades',
+        'الكلمات والنصوص': 'tools',
+        'مجموعاتي': 'tools',
+        'تدريب وإضافات': 'exams',
+        'المزيد': 'tools'
+      };
+      var paneOf = function (key) { return document.getElementById('pane-' + key); };
+      Array.prototype.forEach.call(bar.querySelectorAll('.ctab'), function (btn, i) {
         var label = (btn.textContent || '').trim();
-        if (PRIMARY.indexOf(label) === -1) { btn.style.display = 'none'; hiddenTabs.push(btn); }
+        if (PRIMARY.indexOf(label) > -1) return;
+        var srcKey = TABS[i] ? TABS[i][0] : null;
+        var destKey = MOVE[label] || 'tools';
+        var src = srcKey ? paneOf(srcKey) : null;
+        var dest = paneOf(destKey);
+        btn.style.display = 'none';
+        if (!src || !dest || src === dest) return;
+        var destBody = dest.querySelector('.pane-dyn') || dest;
+        var srcBody = src.querySelector('.pane-dyn') || src;
+        if (!srcBody.firstChild) { src.hidden = true; return; }
+        var sub = document.createElement('section');
+        sub.className = 'sub-sec';
+        var head = document.createElement('h5');
+        head.className = 'sub-sec-t';
+        head.textContent = label;
+        sub.appendChild(head);
+        while (srcBody.firstChild) sub.appendChild(srcBody.firstChild);
+        destBody.appendChild(sub);
+        src.hidden = true;
       });
-      if (hiddenTabs.length && !morePane.querySelector('.more-list')) {
-        var list = document.createElement('div'); list.className = 'more-list';
-        var head = document.createElement('p'); head.className = 'more-h'; head.textContent = 'أقسام تانية';
-        list.appendChild(head);
-        hiddenTabs.forEach(function (btn) {
-          var row = document.createElement('button');
-          row.type = 'button'; row.className = 'more-row';
-          row.textContent = (btn.textContent || '').trim();
-          row.addEventListener('click', function () { btn.click(); });
-          list.appendChild(row);
-        });
-        /* مدخل ثابت للتثبيت — عشان الزرار ما يختفيش لو الشريط اتقفل قبل كده */
+      /* آخر «أدواتي»: صفين صغيرين واضحين */
+      var toolsPane = paneOf('tools');
+      if (toolsPane && !toolsPane.querySelector('.more-list')) {
+        var list = document.createElement('div');
+        list.className = 'more-list sub-foot';
         var instRow = document.createElement('button');
         instRow.type = 'button'; instRow.className = 'more-row'; instRow.id = 'more-install';
         instRow.textContent = 'ثبّت التطبيق على موبايلك';
@@ -5079,7 +5100,6 @@ async function showLessons(courseId, routeToken){
           else location.href = 'index.html';
         });
         list.appendChild(instRow);
-        /* زرار الخروج كان مدفون في قسم مش ظاهر — بقى في «المزيد» */
         var outRow = document.createElement('button');
         outRow.type = 'button'; outRow.className = 'more-row'; outRow.id = 'more-signout';
         outRow.textContent = 'تسجيل الخروج';
@@ -5090,7 +5110,7 @@ async function showLessons(courseId, routeToken){
           location.href = 'index.html';
         });
         list.appendChild(outRow);
-        morePane.insertBefore(list, morePane.firstChild);
+        (toolsPane.querySelector('.pane-dyn') || toolsPane).appendChild(list);
       }
     }
     /* شريط الأرقام: بناخده من ملخص الشهور اللي الصفحة بتحسبه أصلًا */

@@ -461,3 +461,9 @@ html[data-theme="light"] #app .cu-mbody .cu-unit{
 }
 #app .cpane .pane-dyn>:first-child .btn:hover,
 .cpane .pane-dyn>:first-child .btn:hover{filter:brightness(1.05)}
+
+/* الأقسام اللي اتوزّعت جوه تاباتها (كانت في «المزيد») */
+#app .cpane .sub-sec{display:grid;gap:12px;margin:6px 0 0;padding-top:14px;border-top:1px solid var(--line)}
+#app .cpane .sub-sec:first-child{padding-top:0;border-top:0}
+#app .cpane .sub-sec-t{margin:0;font-size:.92rem;font-weight:800;color:var(--muted)}
+#app .cpane .sub-foot{margin-top:4px}
