@@ -2915,9 +2915,11 @@
       }
       return;
     }
-    const { data: rows, error } = await client.from("assignments").select("id, title, description, due_at, model_answer, solution_video_url, max_score").order("due_at");
+    const { data: rowsRaw, error } = await client.from("assignments").select("id, title, description, due_at, model_answer, solution_video_url, max_score, unit, grp").order("due_at");
     if (isStale()) return;
-    if (error || !rows) return;
+    /* واجبات الدروس (مربوطة بوحدة وجايه من خطوة الواجب في الدرس) مش بتظهر هنا */
+    const rows = (rowsRaw || []).filter(function (a) { return !(a && a.unit != null && a.grp === "homework"); });
+    if (error) return;
     card.hidden = false;
     body.textContent = "";
     if (!rows.length) { body.appendChild(mk("p", "exam-muted", "مفيش واجبات دلوقتي.")); return; }
