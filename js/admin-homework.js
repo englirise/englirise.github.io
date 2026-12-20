@@ -76,14 +76,32 @@
     function countSubs() {
       var ids = state.rows.map(function (a) { return a.id; });
       if (!ids.length) return;
-      client().from("assignment_submissions").select("assignment_id").in("assignment_id", ids).then(function (r) {
-        if (r.error || !r.data) return;
-        var c = {};
-        r.data.forEach(function (s) { c[s.assignment_id] = (c[s.assignment_id] || 0) + 1; });
-        state.counts = c;
+      var byId = {};
+      state.rows.forEach(function (a) { byId[a.id] = a; });
+      /* «مين سلّم ومين لأ»: تسليمات + عدد طلبة الصف = عداد الناقص */
+      Promise.all([
+        client().from("assignment_submissions").select("assignment_id,user_id").in("assignment_id", ids),
+        state.gradeCounts ? Promise.resolve({ data: null }) : client().from("profiles").select("grade")
+      ]).then(function (res) {
+        var subs = (res[0] && res[0].data) || [];
+        if (!state.gradeCounts && res[1] && res[1].data) {
+          var g = {};
+          res[1].data.forEach(function (p) { if (p.grade) g[p.grade] = (g[p.grade] || 0) + 1; });
+          state.gradeCounts = g;
+        }
+        var seen = {}, counts = {};
+        subs.forEach(function (s) {
+          seen[s.assignment_id] = seen[s.assignment_id] || {};
+          if (!seen[s.assignment_id][s.user_id]) { seen[s.assignment_id][s.user_id] = 1; counts[s.assignment_id] = (counts[s.assignment_id] || 0) + 1; }
+        });
+        state.counts = counts;
         Array.prototype.forEach.call(list.querySelectorAll("[data-subs]"), function (n) {
           var k = n.getAttribute("data-subs");
-          n.textContent = (c[k] || 0) + " تسليم";
+          var a = byId[k] || {};
+          var total = state.gradeCounts && a.grade ? state.gradeCounts[a.grade] : null;
+          var done = counts[k] || 0;
+          n.textContent = total != null ? (done + " سلّم · ناقص " + Math.max(0, total - done)) : (done + " سلّم");
+          if (total != null && done < total) n.className = "adm-chip off";
         });
       });
     }

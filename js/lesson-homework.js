@@ -417,11 +417,71 @@
     if (subAt) paintSubmitted(subAt);
     else { btn.hidden = true; }
 
+    /* ربط الواجب بصف في جدول assignments عشان التسليم يوصل لطابور التصحيح عند الأدمن. */
+    var assignmentId = null;
+    function sbClient() {
+      if (window.__sb && window.__sb.from) return window.__sb;
+      try { if (typeof db !== "undefined" && db && db.from) return db; } catch (e) {}
+      return null;
+    }
+    function showVideo(url) {
+      if (!url || !/^https?:/i.test(url)) return;
+      var a = document.createElement("a");
+      a.className = "hw-btn";
+      a.href = url; a.target = "_blank"; a.rel = "noopener";
+      a.textContent = "▶ فيديو حل الواجب";
+      a.style.cssText = "display:inline-block;text-decoration:none;margin-inline-start:8px";
+      row.appendChild(a);
+    }
+    (function linkAssignment() {
+      var c = sbClient();
+      if (!c || !lesson || !lesson.unit) return;
+      c.from("assignments").select("id,solution_video_url")
+        .eq("grade", "grade12").eq("unit", Number(lesson.unit)).eq("title", hw.name).eq("published", true)
+        .maybeSingle().then(function (r) {
+          var a = r && r.data;
+          if (!a) return;
+          assignmentId = a.id;
+          showVideo(a.solution_video_url);
+          c.auth.getSession().then(function (sr) {
+            var u = sr && sr.data && sr.data.session && sr.data.session.user;
+            if (!u) return;
+            c.from("assignment_submissions").select("submitted_at,answer_text")
+              .eq("assignment_id", a.id).eq("user_id", u.id).maybeSingle().then(function (sub) {
+                if (sub && sub.data && sub.data.submitted_at) {
+                  if (sub.data.answer_text) ta.value = sub.data.answer_text;
+                  paintSubmitted(new Date(sub.data.submitted_at).toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "short" }));
+                }
+              }, function () {});
+          }, function () {});
+        }, function () {});
+    })();
+
     submitBtn.addEventListener("click", function () {
       if (!ta.value.trim()) { status.textContent = "اكتب إجابتك الأول، وبعدها سلّم."; return; }
       var at = new Date().toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "short" });
-      try { localStorage.setItem(subKey, at); localStorage.setItem(draftKey, ta.value); } catch (e) {}
-      paintSubmitted(at);
+      var c = sbClient();
+      var finish = function (msg) {
+        try { localStorage.setItem(subKey, at); localStorage.setItem(draftKey, ta.value); } catch (e) {}
+        paintSubmitted(at);
+        if (msg) status.textContent = msg;
+      };
+      if (!c || !assignmentId) { finish(); return; }
+      submitBtn.disabled = true;
+      c.auth.getSession().then(function (sr) {
+        var u = sr && sr.data && sr.data.session && sr.data.session.user;
+        if (!u) { submitBtn.disabled = false; finish(); return; }
+        c.from("assignment_submissions").select("id").eq("assignment_id", assignmentId).eq("user_id", u.id).maybeSingle().then(function (ex) {
+          var payload = { answer_text: ta.value };
+          var q = (ex && ex.data && ex.data.id)
+            ? c.from("assignment_submissions").update(payload).eq("id", ex.data.id)
+            : c.from("assignment_submissions").insert(Object.assign({ assignment_id: assignmentId, user_id: u.id }, payload));
+          q.then(function (res) {
+            submitBtn.disabled = false;
+            finish(res && res.error ? ("اتحفظ عندك، بس ماقدرتش أبعته للمدرس: " + res.error.message) : "تم التسليم للمدرس — هيظهر في طابور التصحيح.");
+          }, function () { submitBtn.disabled = false; finish("اتحفظ عندك، بس ماقدرتش أبعته للمدرس."); });
+        }, function () { submitBtn.disabled = false; finish(); });
+      }, function () { submitBtn.disabled = false; finish(); });
     });
 
     row.appendChild(submitBtn);
