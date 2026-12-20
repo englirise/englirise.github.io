@@ -2152,3 +2152,32 @@ html[data-theme="dark"] .score-model-panel{background:rgba(255,255,255,.04)}
 #tb .th-sun{display:none}
 :root[data-theme="dark"] #tb .th-moon{display:none}
 :root[data-theme="dark"] #tb .th-sun{display:block}
+
+/* ===== كارت الحساب في login.html: كارت واحد + 3 إجراءات، مفيش حاجة تانية ===== */
+.acct-card{grid-column:1/-1;padding:22px;border:1px solid var(--edge);border-radius:20px;background:var(--panel);box-shadow:0 10px 26px rgba(8,30,50,.10)}
+:root[data-theme="light"] .acct-card{box-shadow:0 10px 26px rgba(10,60,90,.09)}
+.acct-card[hidden]{display:none!important}
+.acct-head{display:grid;gap:3px;margin:0 0 16px}
+.acct-head h3{margin:0;font-size:clamp(20px,2.6vw,24px);font-weight:800;line-height:1.35;color:var(--ink)}
+.acct-phone{margin:0;font-size:13px;line-height:1.6;color:var(--muted);font-variant-numeric:tabular-nums}
+.acct-phone:empty{display:none}
+.acct-actions{display:grid;border:1px solid var(--edge);border-radius:16px;overflow:hidden;background:var(--bg)}
+.acct-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;padding:14px 16px;border:0;border-top:1px solid var(--edge);border-radius:0;background:transparent;color:var(--ink);font:inherit;font-size:15px;font-weight:600;line-height:1.5;text-align:start;text-decoration:none;cursor:pointer;transition:background .15s ease}
+.acct-row:first-child{border-top:0}
+.acct-row:hover{background:rgba(18,200,220,.07)}
+.acct-row:focus-visible{outline:2px solid var(--cyan);outline-offset:-2px}
+.acct-ic{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;color:var(--cyan)}
+.acct-ic svg{width:20px;height:20px;display:block}
+.acct-t{overflow-wrap:anywhere}
+.acct-arrow{color:var(--muted);font-size:18px;line-height:1;font-weight:400}
+.acct-row-out .acct-t{color:var(--muted)}
+/* زرار الخروج عليه ستايل قديم من layers.js بـ!important — بنلغي هنا عشان يبقى صف زي الباقي */
+#student-dashboard #signout-button.acct-row{width:100%!important;min-width:0!important;padding:14px 16px!important;border:0!important;border-top:1px solid var(--edge)!important;border-radius:0!important;background:transparent!important;color:var(--ink)!important;box-shadow:none!important;font-weight:600!important;text-align:start!important}
+#student-dashboard #signout-button.acct-row:hover{background:rgba(18,200,220,.07)!important}
+@media(max-width:720px){.acct-card{padding:18px}.acct-row{padding:13px 14px;font-size:14.5px}}
+/* مسجل دخول: كارت الدخول بيختفي ويفضل كارت الحساب لوحده */
+#student-auth.is-signed-in .auth-copy,#student-auth.is-signed-in .auth-box{display:none!important}
+/* الكارت الخارجي (auth-panel) بيتحوّل لخلفية شفافة وهو مسجل دخول، فاللي بيبان كارت واحد */
+#student-auth.is-signed-in{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin-top:18px!important;grid-template-columns:1fr!important}
+/* على الشاشات الكبيرة كارت الحساب ميمدشش على العرض كله */
+@media(min-width:760px){.acct-card{max-width:620px;margin-inline:auto;padding:26px}}

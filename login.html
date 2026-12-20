@@ -119,14 +119,29 @@
         </form>
         <p class="auth-message" id="auth-message" role="status" aria-live="polite"></p>
       </div>
-      <div class="student-dashboard" id="student-dashboard" hidden>
-        <div>
-          <span class="eyebrow">MY LEARNING SPACE</span>
-          <h3 id="student-welcome" data-txt="student.welcome">أهلًا بك</h3>
-          <p id="student-details" data-txt="student.details">حسابك جاهز.</p>
+      <div class="acct-card" id="student-dashboard" hidden>
+        <div class="acct-head">
+          <h3 id="student-welcome">أهلًا بك</h3>
+          <p class="acct-phone" id="student-details"></p>
         </div>
-        <button class="btn" id="signout-button" type="button"><span data-txt="student.signout">تسجيل الخروج</span></button>
+        <div class="acct-actions">
+          <a class="acct-row" id="student-go-course" href="course.html" data-fixed-label="1">
+            <span class="acct-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg></span>
+            <span class="acct-t" data-txt="student.courses">كورساتي</span>
+            <span class="acct-arrow" aria-hidden="true">‹</span>
+          </a>
+          <a class="acct-row" id="student-go-account" href="course.html#tab-more">
+            <span class="acct-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.2" r="3.2"/><path d="M4.9 20a7.1 7.1 0 0 1 14.2 0"/></svg></span>
+            <span class="acct-t" data-txt="student.account">بياناتي وإعدادات الحساب</span>
+            <span class="acct-arrow" aria-hidden="true">‹</span>
+          </a>
+          <button class="acct-row acct-row-out" id="signout-button" type="button">
+            <span class="acct-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v7.2"/><path d="M7.6 6.7a7 7 0 1 0 8.8 0"/></svg></span>
+            <span class="acct-t" data-txt="student.signout">تسجيل الخروج</span>
+          </button>
+        </div>
       </div>
+      <div id="login-courses-holder" hidden>
       <div class="my-courses" id="my-courses" hidden>
         <h4 data-txt="student.courses">كورساتي</h4>
         <div class="overall" id="overall" hidden></div>
@@ -230,6 +245,7 @@
             <label class="top-board-opt"><input type="checkbox" id="top-board-optout"> <span data-txt="top.optout">لا تُظهر اسمي في اللوحة</span></label>
           </div>
         </section>
+      </div>
       </div>
       <div class="my-courses admin-panel" id="admin-panel" hidden>
         <h4>لوحة المدير</h4>

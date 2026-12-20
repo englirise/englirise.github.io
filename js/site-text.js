@@ -253,6 +253,7 @@
     "student.details": "حسابك جاهز.",
     "student.signout": "تسجيل الخروج",
     "student.courses": "كورساتي",
+    "student.account": "بياناتي وإعدادات الحساب",
     "student.streak": "يوم متتالي مذاكرة",
     "placement.title": "اختبار تحديد المستوى 🎯",
     "placement.note": "جاوب على شوية أسئلة سريعة ونعرف أنسب مستوى تبدأ منه.",

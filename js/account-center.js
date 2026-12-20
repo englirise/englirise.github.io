@@ -142,7 +142,7 @@
       if (r.error) return say("ماحفظش الاسم: " + r.error.message);
       client.auth.updateUser({ data: { full_name: v } }).catch(function () {});
       var welcome = document.getElementById("student-welcome");
-      if (welcome) welcome.textContent = "أهلًا، " + v;
+      if (welcome) welcome.textContent = "أهلًا، " + (v.split(/\s+/)[0] || v);
       say("اتحفظ اسمك ✓", true);
     });
     body.appendChild(row("الاسم", nameIn, nameBtn));
@@ -271,15 +271,13 @@
         note.append(message, retry);
         card.insertBefore(note, card.children[1] || null);
       }
+      /* الكارت بيعيش جوه «المزيد» في صفحة الكورس بس. صفحة الدخول بقى فيها
+         زرار «بياناتي وإعدادات الحساب» بيروح على course.html#tab-more،
+         فمفيش داعي لكارت تاني يتحط تحت كارت الحساب. */
       var pane = document.querySelector("#pane-more .pane-dyn") || document.querySelector("#pane-more");
-      var dash = document.getElementById("student-dashboard");
       if (pane) {
         card.style.margin = "12px 0 0";
         pane.appendChild(card);
-      } else if (dash) {
-        dash.style.flexWrap = "wrap";
-        card.style.flex = "1 1 100%";
-        dash.appendChild(card);
       }
     }
 

@@ -3300,12 +3300,12 @@
     signupForm.hidden = true;
     document.querySelector(".auth-tabs").hidden = true;
     dashboard.hidden = false;
+    setSignedInView(true);
     try { requestAnimationFrame(function(){ try { dashboard.scrollIntoView({ block: "start", behavior: "smooth" }); } catch (e) {} }); } catch (e) {}
-    const name = data.full_name || userPhone(user);
-    document.getElementById("student-welcome").textContent = "أهلًا، " + name;
     const grades = { grade10: "أولى ثانوي", grade11: "تانية ثانوي", grade12: "تالتة ثانوي" };
-    document.getElementById("student-details").textContent =
-      "الموبايل: " + userPhone(user) + (!admin && data.grade ? " — الصف: " + (grades[data.grade] || data.grade) : "");
+    /* كارت الحساب: الاسم الأول لو موجود، والرقم سطر صغير تحته.
+       الرقم مكان الاسم كان بيخلي الصفحة تقرا «أهلًا، 0101…». */
+    paintAccountCard(data.full_name, user);
     say("تم تسجيل الدخول بنجاح.", "success");
     (function () {
       let go = document.getElementById("student-go-course");
@@ -3319,9 +3319,13 @@
       }
       const hasGrade = !admin && data.grade;
       go.href = "course.html" + (hasGrade ? "?grade=" + encodeURIComponent(data.grade) : "");
-      go.firstChild.textContent = hasGrade
-        ? t("كمّل مذاكرتك: دروس وامتحانات " + (grades[data.grade] || ""), "Continue studying: lessons and exams")
-        : t("افتح صفحة الكورسات", "Open the courses page");
+      /* زرار «كورساتي» في كارت الحساب ليه لافتة ثابتة؛ بنغيّر الرابط بس.
+         الزرار اللي بيتولّد لوحده (مش موجود في الصفحة) بيفضل بلافتته الطويلة. */
+      if (!go.hasAttribute("data-fixed-label")) {
+        go.firstChild.textContent = hasGrade
+          ? t("كمّل مذاكرتك: دروس وامتحانات " + (grades[data.grade] || ""), "Continue studying: lessons and exams")
+          : t("افتح صفحة الكورسات", "Open the courses page");
+      }
     })();
     if (!admin && data.approved === false) {
       let w = document.getElementById("approval-wait");
@@ -3479,11 +3483,7 @@
     loginForm.hidden = true;
     signupForm.hidden = true;
     dashboard.hidden = false;
-    const name = (user.user_metadata && user.user_metadata.full_name) || userPhone(user);
-    const w = document.getElementById("student-welcome");
-    if (w) w.textContent = "أهلًا، " + name;
-    const d = document.getElementById("student-details");
-    if (d) d.textContent = "الموبايل: " + userPhone(user);
+    paintAccountCard(user.user_metadata && user.user_metadata.full_name, user);
     say("");
   }
   async function refreshSession() {
@@ -3550,6 +3550,26 @@
     if (!/^01[0125]\d{8}$/.test(d)) return null;
     return { phone: d, email: "englirise." + d + "@" + PHONE_DOMAIN };
   }
+  /* الاسم الأول بس لسطر الترحيب؛ الاسم الكامل بيفضل في «بياناتي». */
+  function firstNameOf(full) {
+    const v = String(full == null ? "" : full).trim();
+    if (!v) return "";
+    return v.split(/\s+/)[0] || "";
+  }
+  /* مسجل دخول؟ نخفي كارت الدخول (العنوان + التابات + الفورم) ويفضل كارت الحساب. */
+  function setSignedInView(on) {
+    const panel = document.getElementById("student-auth");
+    if (panel) panel.classList.toggle("is-signed-in", !!on);
+  }
+  function paintAccountCard(fullName, u) {
+    setSignedInView(true);
+    const w = document.getElementById("student-welcome");
+    const fn = firstNameOf(fullName);
+    if (w) w.textContent = fn ? t("أهلًا، " + fn, "Hi, " + fn) : t("أهلًا بك", "Welcome");
+    const d = document.getElementById("student-details");
+    if (d) d.textContent = userPhone(u) || "";
+  }
+
   function userPhone(u) {
     const m = u.user_metadata && u.user_metadata.phone;
     if (m) return m;
@@ -3766,6 +3786,7 @@
     if (window.__liveCdTimer) { window.clearInterval(window.__liveCdTimer); window.__liveCdTimer = null; }
     dashboard.hidden = true;
     myCourses.hidden = true; adminPanel.hidden = true;
+    setSignedInView(false);
     if (window.EnglirisePerm) window.EnglirisePerm.reset();
     weeklyPlan.hidden = true; weeklyPlanEntries = []; weeklyPlanList.textContent = "";
     recoveryForm.hidden = true;
