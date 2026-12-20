@@ -92,10 +92,95 @@
     ]).catch(function () { return null; });
   }
 
+  /* ===== كروت الشهور: تاب كورساتي بيعرض شهور الصف (وحدتين لكل شهر) ===== */
+  async function paintMonths(list, rows) {
+    if (list.dataset.ccDone) return;
+    var courseId = rows[0].getAttribute("data-course") || "";
+    var grade = (rows[0].getAttribute("data-grade") || "").toLowerCase();
+    var tok = token(), uid = userId();
+    var out = await Promise.all([
+      (uid && tok) ? withTimeout(q("lessons?select=id,unit&published=eq.true&course_id=eq." + courseId, tok), 8000) : Promise.resolve(null),
+      (uid && tok) ? withTimeout(q("lesson_progress?select=lesson_id&user_id=eq." + uid, tok), 8000) : Promise.resolve(null),
+      (uid && tok) ? withTimeout(rpc("my_month_access", { p_course_id: courseId }, tok), 8000) : Promise.resolve(null),
+      (uid && tok) ? withTimeout(q("course_access?select=course_id&course_id=eq." + courseId, tok), 8000) : Promise.resolve(null)
+    ]);
+    var lessons = out[0] || [];
+    var done = {};
+    (out[1] || []).forEach(function (p) { done[p.lesson_id] = true; });
+    var activeMonths = {};
+    (out[2] || []).forEach(function (r) { if (r && r.is_active) activeMonths[Number(r.month_no)] = true; });
+    var full = !!(out[3] && out[3].length);
+    var accessKnown = !!(out[2] || out[3]);
+
+    var grid = document.createElement("div");
+    grid.className = "cc-grid";
+    rows.forEach(function (row) {
+      var m = Number(row.getAttribute("data-month"));
+      var units = [m * 2 - 1, m * 2];
+      var mine = lessons.filter(function (l) { return units.indexOf(Number(l.unit)) !== -1; });
+      var total = mine.length;
+      var dcount = mine.filter(function (l) { return done[l.id]; }).length;
+      var pct = total ? Math.round(dcount * 100 / total) : 0;
+      var active = full || !!activeMonths[m];
+      var unknown = !active && !accessKnown && !!uid;
+
+      var card = document.createElement("a");
+      card.className = "cc-card" + (active || unknown ? "" : " is-off");
+      card.href = row.getAttribute("href") || "#";
+      card.dataset.title = (row.querySelector(".t") || {}).textContent || "";
+
+      var cover = document.createElement("div");
+      cover.className = "cc-cover";
+      var top = document.createElement("div");
+      top.className = "cc-top";
+      var kicker = document.createElement("span");
+      kicker.className = "cc-kicker";
+      kicker.textContent = "وحدتان · " + units[0] + " و " + units[1];
+      kicker.style.cssText = "position:relative;font-size:.74rem;font-weight:700;color:rgba(255,255,255,.66)";
+      top.appendChild(kicker);
+      top.appendChild(chip(active ? "اشتراكك مفعّل" : (unknown ? "بنحدّث حالتك…" : "مش مشترك"), active ? "on" : (unknown ? "muted" : "off")));
+      cover.appendChild(top);
+      var nm = document.createElement("p");
+      nm.className = "cc-name";
+      nm.textContent = ((row.querySelector(".t") || {}).textContent || "").trim();
+      cover.appendChild(nm);
+      card.appendChild(cover);
+
+      var body = document.createElement("div");
+      body.className = "cc-body";
+      var meta = document.createElement("div");
+      meta.className = "cc-meta";
+      meta.appendChild(bold(txt(total), " درس"));
+      if (dcount) meta.appendChild(bold(txt(dcount), " خلصتهم"));
+      body.appendChild(meta);
+      var bar = document.createElement("div");
+      bar.className = "cc-bar";
+      var fill = document.createElement("i");
+      fill.style.width = pct + "%";
+      bar.appendChild(fill);
+      body.appendChild(bar);
+      var p2 = document.createElement("span");
+      p2.className = "cc-pct";
+      p2.textContent = "مكتمل " + pct + "٪";
+      body.appendChild(p2);
+      var go = document.createElement("span");
+      go.className = "cc-go" + (active || unknown ? "" : " ghost");
+      go.textContent = active || unknown ? "افتح الشهر" : "اشترك وابدأ";
+      body.appendChild(go);
+      card.appendChild(body);
+      grid.appendChild(card);
+    });
+
+    list.dataset.ccDone = "1";
+    if (!list.parentNode) return;
+    list.parentNode.replaceChild(grid, list);
+  }
+
   async function paint(list) {
     if (list.dataset.ccDone) return;
     var rows = [].slice.call(list.querySelectorAll("a.row"));
     if (!rows.length) return;
+    if (rows[0].getAttribute("data-month")) return paintMonths(list, rows);
     var ids = rows.map(function (r) { return (r.getAttribute("href") || "").replace("#c-", ""); }).filter(Boolean);
     if (!ids.length) return;
 

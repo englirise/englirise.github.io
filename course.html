@@ -4038,10 +4038,21 @@ async function showCourses(){
   let currentList = null;
   function rowsFor(rows){
     const list = h('div',{class:'course-list'});
-    rows.forEach(c => list.append(h('a',{class:'row',href:'#c-'+c.id,'data-title':c.title,'data-grade':c.grade||''},
+    rows.forEach(c => {
+      /* كروت الشهور: كل شهر بيودي على صفحة الشهر بتاعته. */
+      if (c.month) {
+        list.append(h('a',{class:'row','data-month':String(c.month),'data-course':c.id,'data-title':c.title,'data-grade':c.grade||'',
+          href:'month.html?grade=' + encodeURIComponent(c.grade||'') + '&month=' + c.month},
+          h('span',{},
+            h('span',{class:'t'}, c.title),
+            h('span',{class:'d'}, c.description || ''))));
+        return;
+      }
+      list.append(h('a',{class:'row',href:'#c-'+c.id,'data-title':c.title,'data-grade':c.grade||''},
       h('span',{},
         h('span',{class:'t'}, isAdmin && !admG && GRADES[c.grade] && GRADES[c.grade] !== c.title ? c.title + ' (' + GRADES[c.grade] + ')' : c.title),
-        c.description ? h('span',{class:'d'}, c.description) : ''))));
+        c.description ? h('span',{class:'d'}, c.description) : '')));
+    });
     return list;
   }
   function paint(rows){
@@ -4087,6 +4098,18 @@ async function showCourses(){
   let rows = (data || []).map(c => ({ id: c.id, title: c.title, description: c.description || '', grade: c.grade }));
   /* كل الكورسات المنشورة بتظهر ككروت، وحالة كل صف (مفعّل/مش مشترك) على الكارت */
   if (admG) rows = rows.filter(c => c.grade === admG);
+  /* تاب كورساتي للطالب = كروت الشهور (٣ شهور، وحدتين لكل شهر) بدل كارت الصف. */
+  if (!isAdmin) {
+    const mine = rows.filter(c => c.grade === profile.grade)[0] || rows[0];
+    if (mine) {
+      const MN = ['الأول','الثاني','الثالث'];
+      rows = [1,2,3].map(m => ({
+        id: mine.id, grade: mine.grade, month: m,
+        title: 'الشهر ' + MN[m-1],
+        description: 'الوحدتان ' + (m*2-1) + ' و ' + (m*2)
+      }));
+    }
+  }
   if (!isAdmin) window.__myCourses = rows;
   if (skipIfSingle(rows)) return;
   const sig = JSON.stringify(rows);
@@ -5728,7 +5751,7 @@ function publicPrice(signedIn){
     ? h('a',{class:'vp-cta',href:WHATSAPP_JOIN + encodeURIComponent(TXT('course.cta.member.msg','أهلاً، عايز أشترك — عايز أعرف تفاصيل الاشتراك')),target:'_blank',rel:'noopener'},TXT('course.cta.member','اشترك على واتساب'))
     : h('a',{class:'vp-cta',href:'login.html'},TXT('course.cta.guest','اعمل حسابك وابدأ'));
   const box = h('div',{class:'vp-price'},
-    h('div',{class:'vp-row'}, h('b',{'data-price-tpl':TXT('course.price.month.b','{month1}')}), h('span',{'data-price-tpl':TXT('course.price.month.s','الشهر — وحدتين، و{twoMonths} للشهرين، و{threeMonths} لـ٣ شهور، و{term1} للترم')})),
+    h('div',{class:'vp-row'}, h('b',{'data-price-tpl':TXT('course.price.month.b','{month1}')}), h('span',{'data-price-tpl':TXT('course.price.month.s','الشهر — وحدتين، و{twoMonths} للشهرين، و{term1} للترم')})),
     h('div',{class:'vp-row'}, h('b',{'data-price-tpl':TXT('course.price.year.b','{year}')}), h('span',{'data-price-tpl':TXT('course.price.year.s','العام كامل، بيساوي أكتر من ٩ شهور')})),
     h('div',{class:'vp-row'}, h('b',{},TXT('course.price.free.b','مجانًا')), h('span',{},TXT('course.price.free.s','أسبوع تجربة'))),
     cta);
