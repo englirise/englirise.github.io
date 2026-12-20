@@ -4934,52 +4934,6 @@ async function showLessons(courseId, routeToken){
   const placePractice = () => { if (GRADES[c.data.grade] && window.EngPractice && PANES.extra && !PANES.extra.dyn.querySelector('#ux-practice')) PANES.extra.dyn.append(window.EngPractice(c.data.grade)); };
   if (window.EngPractice) placePractice(); else document.addEventListener('DOMContentLoaded', placePractice, {once:true});
   PANES.words.dyn.replaceChildren(vocabBox, mistakesBox || '');
-  /* ترتيب النقاط: أسماء أولى بس، ومين خبّى اسمه مش بيظهر، ومفيش أسماء كاملة ولا صور.
-     والرقم اللي بيشغل الطالب هو الفرق بين نقاطه ونقاط صاحب المركز العشرين. */
-  let rankBusy = false;
-  async function renderRankPane(){
-    if (rankBusy) return;
-    rankBusy = true;
-    const dyn = PANES.rank.dyn;
-    /* آخر ترتيب معروض بيترسم على طول، والقراءة الجديدة بتحدّثه لو اتغير. */
-    if (!paneSnapRestore('rank', dyn)) dyn.replaceChildren(h('p',{class:'pane-empty'},'جارٍ تحميل الترتيب…'));
-    try {
-      const [board, bal] = await Promise.all([db.rpc('grade_points_board', { p_limit: 20 }), db.rpc('my_points_balance')]);
-      const rows = (!board.error && Array.isArray(board.data)) ? board.data : [];
-      const mine = (!bal.error && bal.data) ? Number(bal.data.available) || 0 : null;
-      const kids = [];
-      if (!rows.length) {
-        dyn.replaceChildren(h('p',{class:'pane-empty'},'لسه مفيش نتائج. أول ما الطلاب يبدأوا يجمعوا نقاط هيظهر الترتيب هنا.'));
-        rankBusy = false;
-        return;
-      }
-      if (mine !== null) {
-        const cutoff = Number(rows[Math.min(rows.length - 1, 19)].points) || 0;
-        const need = Math.max(1, cutoff + 1 - mine);
-        const line = h('div',{class:'rank-gap'});
-        if (mine > 0 && mine >= cutoff) {
-          line.append(h('b',{},'إنت في التوب 20 🎉'), h('span',{},' عندك ' + mine + ' نقطة'));
-        } else {
-          line.append(h('b',{},'فاضلك ' + need + ' نقطة تدخل التوب 20'), h('span',{},' عندك ' + mine + ' نقطة'));
-        }
-        kids.push(line);
-      }
-      const ol = h('ol',{class:'rank-list'});
-      rows.slice(0, 20).forEach(function (r) {
-        ol.append(h('li',{class:'rank-row' + (r.is_me ? ' is-me' : '')},
-          h('span',{class:'rank-n'}, String(r.rnk)),
-          h('strong',{}, String(r.first_name || 'طالب')),
-          h('span',{class:'rank-pts'}, String(r.points) + ' نقطة')));
-      });
-      kids.push(ol, h('p',{class:'exam-muted'},'الترتيب بالنقاط: 10 لكل درس خلصته، و20 لكل امتحان + لحد 30 على الدرجة، ونقطة لكل 5 دقايق مذاكرة.'));
-      dyn.replaceChildren(...kids);
-      paneSnapSave('rank', dyn);
-    } catch (e) {
-      dyn.replaceChildren(h('p',{class:'pane-empty'},'تعذر تحميل الترتيب دلوقتي. جرّب تاني بعد شوية.'));
-    }
-    rankBusy = false;
-  }
-
   const tabBar = h('div',{class:(window.EngCourseUnits && window.EngCourseUnits.enabled()) ? 'ctabs tidy' : 'ctabs',role:'tablist','aria-label':'أقسام الكورس'});
   const btns = {};
   /* The fade at the bar's edges only makes sense while it can actually scroll. */
@@ -4996,7 +4950,6 @@ async function showLessons(courseId, routeToken){
     else tabBar.scrollLeft = 0;
     paintTabFade();
     routeWidgets();
-    if (k === 'rank') renderRankPane();
   }
   TABS.forEach(t => {
     const b = h('button',{class:'ctab',type:'button',role:'tab',id:'tab-' + t[0],'aria-controls':'pane-' + t[0],'aria-selected':'false',tabindex:'-1','data-txt':t[2]||('tab.'+t[0])}, t[1]);
@@ -5075,7 +5028,9 @@ async function showLessons(courseId, routeToken){
       Array.prototype.forEach.call(bar.querySelectorAll('.ctab'), function (btn, i) {
         var label = (btn.textContent || '').trim();
         if (PRIMARY.indexOf(label) > -1) return;
-        var srcKey = TABS[i] ? TABS[i][0] : null;
+        /* مبنعتمدش على ترتيب الأزرار في الشريط (الترتيب بيتغير تحت) —
+           بنجيب مفتاح التاب من اسمه في TABS. */
+        var srcKey = (Array.prototype.filter.call(TABS, function (t) { return t[1] === label; })[0] || [])[0] || null;
         var destKey = MOVE[label] || 'tools';
         var src = srcKey ? paneOf(srcKey) : null;
         var dest = paneOf(destKey);
@@ -5083,17 +5038,31 @@ async function showLessons(courseId, routeToken){
         if (!src || !dest || src === dest) return;
         var destBody = dest.querySelector('.pane-dyn') || dest;
         var srcBody = src.querySelector('.pane-dyn') || src;
-        if (!srcBody.firstChild) { src.hidden = true; return; }
+        /* لو الجسم اتنقل قبل كده (تغيير كورس بيعيد الرسم) منعملش قسم تاني */
+        if (srcBody.parentNode && srcBody.parentNode !== src) { src.hidden = true; return; }
+        /* بننقل جسم التاب نفسه مش أولاده: الصفحة بترسم تاني (تغيير كورس،
+           تحميل بيانات)، ولو الجسم فضل جوه التاب المخفي الرسم بيروح مكان
+           محدش شايفه. الجسم الفاضي بيفضل مكانه لحد ما حاجة ترسم فيه. */
         var sub = document.createElement('section');
         sub.className = 'sub-sec';
         var head = document.createElement('h5');
         head.className = 'sub-sec-t';
         head.textContent = label;
         sub.appendChild(head);
-        while (srcBody.firstChild) sub.appendChild(srcBody.firstChild);
+        if (srcBody === src) { while (srcBody.firstChild) sub.appendChild(srcBody.firstChild); }
+        else sub.appendChild(srcBody);
         destBody.appendChild(sub);
         src.hidden = true;
       });
+      /* ترتيب الشريط زي ما كريم طلبه بالحرف: إنجازاتي الأول وبعده الامتحانات.
+         الترتيب في الـDOM هو ترتيب TABS، فبنعيد ترتيب الأزرار الظاهرة. */
+      PRIMARY.forEach(function (label) {
+        var b = Array.prototype.filter.call(bar.querySelectorAll('.ctab'), function (x) {
+          return (x.textContent || '').trim() === label;
+        })[0];
+        if (b) bar.appendChild(b);
+      });
+
       /* أسماء قصيرة تفضل في سطر واحد على ٣٦٠px («واجبات ولايف» كانت بتخرج
          من خانتها وتركب على اللي جنبها). بنعيد تثبيتها بعد أي تحديث نصوص. */
       var SHORT = { 'tab-ach': 'إنجازاتي', 'tab-exams': 'الامتحانات', 'tab-grades': 'درجاتي', 'tab-assign': 'واجبات', 'tab-tools': 'أدواتي' };
@@ -5113,6 +5082,24 @@ async function showLessons(courseId, routeToken){
         if (first) first.click();
       };
       [0, 900, 2200].forEach(function (d) { setTimeout(openVisible, d); });
+
+      /* عنوان قسم من غير محتوى تحتيه ميظهرش (زي «الترتيب» اللي محتواه بقى
+         في درجاتي). بنراقب أجسام التابات لأن الرسم بيوصل متأخر. */
+      var hideEmptySubs = function () {
+        Array.prototype.forEach.call(app.querySelectorAll('.sub-sec'), function (s) {
+          var body = s.querySelector('.pane-dyn') || s;
+          var kids = [].filter.call(body.children, function (e) { return !e.hidden; });
+          var empty = kids.length === 0;
+          if (s.hidden !== empty) s.hidden = empty;
+        });
+      };
+      try {
+        var subObs = new MutationObserver(hideEmptySubs);
+        Array.prototype.forEach.call(app.querySelectorAll('.cpane .pane-dyn'), function (d) {
+          subObs.observe(d, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
+        });
+      } catch (e) {}
+      [0, 900, 2200, 4000].forEach(function (d) { setTimeout(hideEmptySubs, d); });
 
       /* آخر «أدواتي»: صفين صغيرين واضحين */
       var toolsPane = paneOf('tools');
