@@ -87,7 +87,7 @@
       host2.innerHTML = "";
       var listWrap = el("div");
       host2.appendChild(listWrap);
-      client().from("books").select("id,slug,title,description,price,price_text,grade,grade_label,cover_url,available,position").order("position").then(function (r) {
+      client().from("books").select("id,slug,title,description,price,price_text,grade,grade_label,cover_url,gallery,available,position").order("position").then(function (r) {
         listWrap.innerHTML = "";
         var rows = (r && r.data) || [];
         var bar2 = el("div", "adm-bar");
@@ -184,6 +184,51 @@
       });
       var slug = field("المعرّف (اختياري)", b && b.slug, "term1");
 
+      /* معرض صور الكتاب: لحد 6 صور من جوه الكتاب + الغلاف، بتتعرض كسلايدر. */
+      var gallery = (b && Array.isArray(b.gallery)) ? b.gallery.slice(0, 6) : [];
+      s.appendChild(el("label", "adm-sub", "صور من جوه الكتاب (لحد 6)"));
+      var galWrap = el("div", "adm-bar");
+      galWrap.style.cssText = "flex-wrap:wrap;gap:8px;margin:0 0 10px";
+      var galInput = document.createElement("input");
+      galInput.type = "file"; galInput.accept = "image/*"; galInput.multiple = true;
+      function drawGal() {
+        galWrap.innerHTML = "";
+        gallery.forEach(function (u, i) {
+          var box = el("div");
+          box.style.cssText = "position:relative;width:86px;height:64px;border-radius:8px;overflow:hidden;border:1px solid var(--line)";
+          var im = document.createElement("img");
+          im.src = u; im.style.cssText = "width:100%;height:100%;object-fit:cover";
+          box.appendChild(im);
+          var x = document.createElement("button");
+          x.type = "button"; x.textContent = "×";
+          x.style.cssText = "position:absolute;top:2px;inset-inline-end:2px;width:20px;height:20px;border-radius:99px;border:0;background:rgba(0,0,0,.6);color:#fff;cursor:pointer";
+          x.onclick = function () { gallery.splice(i, 1); drawGal(); };
+          box.appendChild(x);
+          galWrap.appendChild(box);
+        });
+        if (gallery.length < 6) galWrap.appendChild(galInput);
+      }
+      drawGal();
+      s.appendChild(galWrap);
+      galInput.addEventListener("change", function () {
+        var files = [].slice.call(galInput.files || []).slice(0, 6 - gallery.length);
+        if (!files.length) return;
+        var base = (String(slug.value || title.value || "book").trim().replace(/[^a-z0-9_-]+/gi, "-").toLowerCase() || "book");
+        Promise.all(files.map(function (f, i) {
+          if (f.size > 1.5 * 1024 * 1024) { toast("صورة كبيرة — خلّيها أقل من 1.5 ميجا", 1); return Promise.resolve(null); }
+          var path = "books/" + base + "-" + Date.now() + "-" + i + ".jpg";
+          return client().storage.from("course-covers").upload(path, f, { contentType: f.type || "image/jpeg", upsert: true }).then(function (u) {
+            if (u && u.error) return null;
+            return client().storage.from("course-covers").getPublicUrl(path).data.publicUrl;
+          });
+        })).then(function (urls) {
+          urls.filter(Boolean).forEach(function (u) { if (gallery.length < 6) gallery.push(u); });
+          galInput.value = "";
+          drawGal();
+          toast("الصور اترفعت — اضغط احفظ");
+        });
+      });
+
       var acts = el("div", "adm-sheet-actions");
       acts.appendChild(U.button("احفظ", "", function () {
         var row = {
@@ -192,6 +237,7 @@
           price: Number(price.value || 0) || 0,
           price_text: String(priceText.value || "").trim() || null,
           cover_url: String(cover.value || "").trim() || null,
+          gallery: gallery.slice(0, 6),
           slug: String(slug.value || "").trim() || null,
           position: pos || 99,
           grade: gradeSel.value === "all" ? null : gradeSel.value,
