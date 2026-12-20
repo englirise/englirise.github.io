@@ -63,6 +63,14 @@
   .adm .msg{font-size:.82rem;color:var(--muted)}
   footer{border-top:1px solid var(--edge);margin-top:28px;padding:16px;text-align:center;font-size:.85rem;color:var(--muted)}
   li{unicode-bidi:plaintext}
+  /* في الوضع الغامق الكارت كان بنفس لون الخلفية فإطاره مايتشافش — بنفتّحه شوية */
+  :root:not([data-theme="light"]) .card{background:rgba(255,255,255,.045);border-color:rgba(255,255,255,.12)}
+  :root:not([data-theme="light"]) .card .sub{color:#A9BECD}
+  /* كل حاجة جوه كارت السعر في النص: العنوان، السعر، «يشمل» والمميزات، والزرار */
+  .card .top,.card .sub,.pricebox,.inc,.inc b,.meta{text-align:center}
+  .pricebox,.meta{justify-content:center}
+  .inc ul{list-style:none;margin:0;padding:0}
+  .inc li{margin-bottom:4px;text-align:center}
   @media(max-width:520px){h1{font-size:1.4rem}.grid{grid-template-columns:1fr}.card .sub{min-height:0}}
   @media(max-width:640px){
     .brand{padding-block:12px;line-height:1.4}

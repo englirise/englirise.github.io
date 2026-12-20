@@ -2144,3 +2144,10 @@ html[data-theme="dark"] .score-model-panel{background:rgba(255,255,255,.04)}
 .model-opt.right{color:var(--success,#17A273);font-weight:700}
 .model-opt.chosen{text-decoration:line-through;opacity:.75}
 .model-num{display:inline-block;min-width:1.6em;margin-inline-end:6px;color:var(--cyan);font-weight:800}
+
+/* مفتاح الوضع الفاتح/الغامق في الصفحة الرئيسية: قمر في الوضع الفاتح وشمس في الغامق */
+#tb{display:inline-flex;align-items:center;justify-content:center;padding:0}
+#tb .th-ico{width:22px;height:22px;display:block;pointer-events:none}
+#tb .th-sun{display:none}
+:root[data-theme="dark"] #tb .th-moon{display:none}
+:root[data-theme="dark"] #tb .th-sun{display:block}
