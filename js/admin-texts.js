@@ -74,7 +74,10 @@
       { k: "writing.fail", label: "رسالة تعذّر تحميل النماذج", type: "lead" },
     ]},
     { id: "certpage", label: "صفحة الشهادة", fields: [
-      { k: "cert.noserial", label: "رسالة «مفيش رقم شهادة في اللينك»", type: "lead" }
+      { k: "cert.noserial", label: "رسالة «مفيش رقم شهادة في اللينك»", type: "lead" },
+      { k: "cert.notfound", label: "رسالة «مفيش شهادة بالرقم ده»", type: "lead" },
+      { k: "cert.void", label: "رسالة «الشهادة دي ملغية»", type: "lead" },
+      { k: "cert.fail", label: "رسالة تعذّر تحميل الشهادة", type: "lead" }
     ]},
     { id: "public", label: "الصفحات العامة (ولي الأمر، الامتحان، الدرس، الكويز، الوحدة، الشهادة، الأرقام، دروس مجانية)", fields: [
       { k: "grade.grade10", label: "اسم صف أولى ثانوي", type: "short" },
