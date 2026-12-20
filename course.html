@@ -5055,9 +5055,12 @@ async function showLessons(courseId, routeToken){
        وعناصر صغيرة (تثبيت التطبيق، تسجيل الخروج) بتقعد في آخر «أدواتي». */
     var bar = app.querySelector('.ctabs');
     if (bar) {
-      var PRIMARY = ['الوحدات', 'الامتحانات', 'درجاتي', 'واجبات ولايف', 'أدواتي'];
+      /* قرار كريم ٢١ ديسمبر: تاب الوحدات اتشال من الشريط (الدروس بتتفتح من
+         «كورساتي» أو من «كمّل من هنا»)، ومكانه خده «إنجازاتي».
+         محتوى الوحدات بيتنقل في آخر «أدواتي» فمفيش حاجة بتضيع. */
+      var PRIMARY = ['إنجازاتي', 'الامتحانات', 'درجاتي', 'واجبات ولايف', 'أدواتي'];
       var MOVE = {
-        'إنجازاتي': 'grades',
+        'الوحدات': 'tools',
         'الترتيب': 'grades',
         'الكلمات والنصوص': 'tools',
         'مجموعاتي': 'tools',
@@ -5089,7 +5092,7 @@ async function showLessons(courseId, routeToken){
       });
       /* أسماء قصيرة تفضل في سطر واحد على ٣٦٠px («واجبات ولايف» كانت بتخرج
          من خانتها وتركب على اللي جنبها). بنعيد تثبيتها بعد أي تحديث نصوص. */
-      var SHORT = { 'tab-lessons': 'الوحدات', 'tab-exams': 'الامتحانات', 'tab-grades': 'درجاتي', 'tab-assign': 'واجبات', 'tab-tools': 'أدواتي' };
+      var SHORT = { 'tab-ach': 'إنجازاتي', 'tab-exams': 'الامتحانات', 'tab-grades': 'درجاتي', 'tab-assign': 'واجبات', 'tab-tools': 'أدواتي' };
       var fixLabels = function () {
         Object.keys(SHORT).forEach(function (id) {
           var b = document.getElementById(id);
@@ -5097,6 +5100,15 @@ async function showLessons(courseId, routeToken){
         });
       };
       [0, 700, 2000, 4200].forEach(function (d) { setTimeout(fixLabels, d); });
+
+      /* التاب المفتوح افتراضيًا كان «الوحدات» — بقى أول تاب ظاهر */
+      var openVisible = function () {
+        var sel = bar.querySelector('.ctab[aria-selected="true"]');
+        if (sel && sel.style.display !== 'none') return;
+        var first = [].filter.call(bar.querySelectorAll('.ctab'), function (b) { return b.style.display !== 'none'; })[0];
+        if (first) first.click();
+      };
+      [0, 900, 2200].forEach(function (d) { setTimeout(openVisible, d); });
 
       /* آخر «أدواتي»: صفين صغيرين واضحين */
       var toolsPane = paneOf('tools');
