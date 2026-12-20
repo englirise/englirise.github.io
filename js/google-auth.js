@@ -70,8 +70,29 @@
         return c.from("profiles").select("id").ilike("contact_email", email).limit(1).then(function (p) {
           var rows = (p && p.data) || [];
           if (rows.length) return;
-          c.auth.signOut().then(function () {
-            note("الجيميل ده مش مربوط بحساب على المنصة. سجّل برقم موبايلك وكلمة السر، أو اعمل حساب جديد الأول.", true);
+          /* مفيش حساب مطابق: بنمسح حساب الـauth اليتيم (دالة على السيرفر
+             بتحذف صاحب الجلسة بس وبشرط إنه من غير بروفايل)، وبعدها خروج
+             فوري ورسالة + زرار إنشاء حساب. */
+          var clean = function () { return c.rpc("drop_orphan_google_account").catch(function () { return null; }); };
+          clean().then(function () { return c.auth.signOut(); }).then(function () {
+            note("مفيش حساب مربوط بالجيميل ده — اعمل حساب جديد برقم موبايلك.", true);
+            var box = document.getElementById("google-note");
+            if (box && !document.getElementById("google-signup-cta")) {
+              var a = document.createElement("a");
+              a.id = "google-signup-cta";
+              a.className = "btn";
+              a.href = "#";
+              a.textContent = "اعمل حساب جديد";
+              a.style.cssText = "display:inline-flex;margin-top:10px";
+              a.addEventListener("click", function (ev) {
+                ev.preventDefault();
+                var tab = document.querySelector('[data-auth-tab="signup"], #tab-signup, [href="#signup"]');
+                if (tab) { tab.click(); return; }
+                var btn = document.getElementById("signup-toggle") || document.querySelector(".auth-tab-signup");
+                if (btn) btn.click();
+              });
+              box.parentNode.insertBefore(a, box.nextSibling);
+            }
           });
         }, function () {});
       });
