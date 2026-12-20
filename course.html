@@ -4458,6 +4458,9 @@ const UNIT_NAMES = {
   grade11: ["Egypt - Africa Cooperation","Startups & Young Entrepreneurs","Sustainable Development Goals (SDGs)","Natural Disasters","Media Manipulation","Soft Skills Vs. Hard Skills"],
   grade12: ["Inside the World of Care","The Power of Machines","Protect Nature, Protect Future","Marine Life","From Muscles to Mindset","Let's Hang Out"]
 };
+/* كروت الشهور (js/courses-cards.js) بتستخدم نفس الأسماء عشان تعرض وحدات
+   الشهر اللي لسه مفيهوش دروس بدل «0 درس». */
+window.engUnitNames = unitNamesFor;
 function unitNamesFor(g){
   /* أسماء الوحدات بقت تيجي من جدول unit_titles (بيعدّلها مستر كريم بنفسه)،
      ولو الجدول لسه ما وصلش بنرجع للأسماء المكتوبة تحت. */
