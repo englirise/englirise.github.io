@@ -58,15 +58,19 @@
     catch (e) { return ""; }
   }
 
-  var ACTIVE_GRADE = "grade10";
-  var GRADES = [["grade10", "أولى ثانوي"], ["grade11", "تانية ثانوي"], ["grade12", "تالتة ثانوي"]];
+  /* تاب واحد للتسميع: كل الدروس في قايمة واحدة، وفوقها فلتر صف بشرايط صغيرة.
+     «all» = كل الصفوف، وهو الافتراضي عشان كريم يشوف كل حاجة مرة واحدة. */
+  var ACTIVE_GRADE = "all";
+  var GRADES = [["all", "كل الصفوف"], ["grade10", "أولى ثانوي"], ["grade11", "تانية ثانوي"], ["grade12", "تالتة ثانوي"]];
 
   function screen(host) {
     host.innerHTML = "";
     host.appendChild(el("p", "adm-hint",
       "التسميع: الكلمات بتتختار من جوه الدرس نفسه (خطوة التسميع ← «احفظ كلمات التسميع»). هنا بتشوف مين سمّع ودرجته، وتسمع تسجيله، ومين لسه ما سمّعش."));
-    /* تابات الصفوف: كل صف لوحده زي باقي اللوحة */
-    var tabs = el("div", "adm-tabs");
+    /* فلتر الصف: شرايط صغيرة فوق القايمة بدل تاب لكل صف */
+    var tabs = el("div", "adm-filter");
+    tabs.setAttribute("role", "group");
+    tabs.setAttribute("aria-label", "فلتر الصف");
     host.appendChild(tabs);
     var list = el("div", "adm-list");
     host.appendChild(list);
@@ -99,8 +103,9 @@
         function drawTabs() {
           tabs.textContent = "";
           GRADES.forEach(function (g) {
-            var b = el("button", "adm-tab" + (g[0] === ACTIVE_GRADE ? " on" : ""), g[1]);
+            var b = el("button", g[0] === ACTIVE_GRADE ? "on" : "", g[1]);
             b.type = "button";
+            b.setAttribute("aria-pressed", g[0] === ACTIVE_GRADE ? "true" : "false");
             b.addEventListener("click", function () { ACTIVE_GRADE = g[0]; drawTabs(); drawList(); });
             tabs.appendChild(b);
           });
@@ -112,7 +117,8 @@
         lessons.forEach(function (l) {
           var words = byLesson[l.id] || [];
           var grade = grades[l.course_id] || "";
-          if (!grade || grade !== ACTIVE_GRADE) return;
+          if (!grade) return;
+          if (ACTIVE_GRADE !== "all" && grade !== ACTIVE_GRADE) return;
           shown++;
           var rows = results.filter(function (x) { return x.lesson_id === l.id; });
           var best = {};

@@ -410,3 +410,14 @@ input.adm-sr{position:absolute; width:1px; height:1px; opacity:0; pointer-events
   .adm-card .adm-card:has(> .adm-card-head) > .adm-chips{flex:0 1 auto}
   .adm-card .adm-card:has(> .adm-card-head) > .adm-actions{flex:0 0 auto; margin-inline-start:auto; justify-content:flex-end}
 }
+
+/* --- فلتر الصف في شاشة التسميع: شرايط صغيرة فوق القايمة (تاب واحد، مش تاب لكل صف) --- */
+.adm-filter{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
+.adm-filter button{
+  font:inherit; font-size:12.5px; line-height:1; padding:8px 13px; border-radius:99px;
+  border:1px solid var(--adm-edge); background:transparent; color:var(--adm-sub);
+  cursor:pointer; min-height:34px;
+}
+.adm-filter button.on{background:var(--accent,#12C8DC); border-color:transparent; color:#04121C; font-weight:800}
+.adm-filter button:focus-visible{outline:2px solid var(--accent,#12C8DC); outline-offset:2px}
+@media (max-width:520px){ .adm-filter button{font-size:12px; padding:7px 11px} }
