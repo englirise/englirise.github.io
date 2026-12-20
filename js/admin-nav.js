@@ -7,7 +7,7 @@
     { id: "content", title: "المحتوى", screens: ["content", "units", "homework", "exams", "transcripts", "quiz", "words", "weekplan", "voice", "recitation"] },
     { id: "skills", title: "كورس المهارات", screens: ["listening", "listeningq", "listenscripts", "grammar", "writing", "skills"] },
     { id: "students", title: "الطلبة", screens: ["students", "assistants", "deviceRequests", "logins", "chat", "messagesHub", "tickets"] },
-    { id: "money", title: "المال والاشتراكات", screens: ["invoices", "prices", "books", "codes", "certificates"] },
+    { id: "money", title: "المال والاشتراكات", screens: ["invoices", "coupons", "prices", "books", "codes", "certificates"] },
     { id: "site", title: "الموقع", screens: ["texts", "covers", "branding", "announcements"] },
     { id: "reports", title: "التقارير", screens: ["numbers", "results", "health", "weekly"] },
     { id: "system", title: "النظام", screens: ["features", "dailyPush", "unlock", "tools", "backup"] }
