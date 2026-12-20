@@ -506,6 +506,9 @@
     if (!open.length && visible.length) weeklyPlanList.prepend(mk("p","weekly-empty",t("ممتاز! أنهيت كل دروس الخطة حتى الآن.","Great work! You have completed all scheduled lessons so far.")));
   }
   async function loadStudentWeeklyPlan(grade, generation, userId) {
+    /* الصفحة دي ممكن تكون مش فيها بلوك خطة الأسبوع (زي صفحة الكورس). قبل كده كان
+       بيكسر هنا ويرمي استثناء في الكونسول مع كل فتحة. */
+    if (!weeklyPlan || !weeklyPlanList) return;
     const isStale = function () { return generation !== undefined && !isCurrentProfile(generation, userId); };
     weeklyPlan.hidden = !grade;
     if (!grade) return;
@@ -696,6 +699,8 @@
   function admBtn(label, cls, fn) { const b = mk("button", cls, label); b.type = "button"; b.addEventListener("click", fn); return b; }
 
   async function loadStudentExams(grade, generation, userId) {
+    /* نفس الحكاية: لو الصفحة مفيهاش بلوك الامتحانات، منكملش بدل ما نرمي استثناء. */
+    if (!studentExams || !examPlayer || !examList) return;
     const isStale = function () { return generation !== undefined && !isCurrentProfile(generation, userId); };
     studentGrade = grade || null;
     studentExams.hidden = !studentGrade;
