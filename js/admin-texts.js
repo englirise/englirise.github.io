@@ -79,6 +79,15 @@
       { k: "cert.void", label: "رسالة «الشهادة دي ملغية»", type: "lead" },
       { k: "cert.fail", label: "رسالة تعذّر تحميل الشهادة", type: "lead" }
     ]},
+    { id: "chat", label: "الدردشة", fields: [
+      { k: "chat.btn", label: "نص زرار «دردش معنا»", type: "short" },
+      { k: "chat.title", label: "عنوان نافذة الشات", type: "short" },
+      { k: "chat.close", label: "زرار إغلاق الشات", type: "short" },
+      { k: "chat.ph", label: "نص خانة الكتابة", type: "short" },
+      { k: "chat.send", label: "زرار الإرسال", type: "short" },
+      { k: "chat.empty", label: "رسالة الشات الفاضي", type: "lead" },
+      { k: "chat.wa.msg", label: "رسالة واتساب الجاهزة للزائر", type: "lead" },
+    ]},
     { id: "public", label: "الصفحات العامة (ولي الأمر، الامتحان، الدرس، الكويز، الوحدة، الشهادة، الأرقام، دروس مجانية)", fields: [
       { k: "grade.grade10", label: "اسم صف أولى ثانوي", type: "short" },
       { k: "grade.grade11", label: "اسم صف تانية ثانوي", type: "short" },
