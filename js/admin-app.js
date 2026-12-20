@@ -19,6 +19,7 @@
 
   function closeMenu() {
     nav.classList.remove("open");
+    document.body.classList.remove("adm-navopen");
     if (menuBtn) menuBtn.setAttribute("aria-expanded", "false");
   }
 
@@ -136,7 +137,9 @@
   if (menuBtn) {
     menuBtn.addEventListener("click", function () {
       var open = nav.classList.toggle("open");
+      document.body.classList.toggle("adm-navopen", open);
       menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      if (open) { try { nav.scrollTop = 0; } catch (e) {} }
     });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeMenu(); });
   }

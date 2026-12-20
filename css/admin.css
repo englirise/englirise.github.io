@@ -54,12 +54,16 @@ body.adm{
 }
 .adm-caret{font-size:.7rem; opacity:.7}
 .adm-nav{
-  position:fixed; top:0; right:0; left:0; z-index:40;
+  /* الموبايل: قايمة الأقسام بتاخد الشاشة كلها لوحدها — مفيش جزء من الصفحة
+     اللي وراها بيبان تحتها. السكرول جوه القايمة نفسها. */
+  position:fixed; inset:0; z-index:40;
   display:none; flex-direction:column; gap:6px;
-  padding:calc(14px + env(safe-area-inset-top,0px)) 12px 14px;
-  background:var(--adm-panel); border-bottom:1px solid var(--adm-edge);
-  max-height:80vh; overflow:auto; box-shadow:0 18px 40px rgba(0,0,0,.18);
+  padding:calc(14px + env(safe-area-inset-top,0px)) 12px calc(18px + env(safe-area-inset-bottom,0px));
+  background:var(--adm-bg,var(--adm-panel)); border:0;
+  height:100dvh; max-height:100dvh; overflow-y:auto; overscroll-behavior:contain;
+  box-shadow:none;
 }
+body.adm-navopen{overflow:hidden}
 .adm-nav.open{display:flex}
 .adm-nav::before{
   content:"الأقسام"; font-weight:700; font-size:.9rem; color:var(--adm-muted); padding:0 4px 6px;
@@ -137,7 +141,7 @@ body.adm{
     min-height:calc(100vh - 60px); max-height:100vh; overflow:auto;
   }
   .adm-navbtn{width:100%; text-align:start; border-radius:12px; white-space:normal}
-  .adm-main{grid-column:2; padding:22px 24px 40px; max-width:100%}
+  .adm-main{grid-column:2; padding:22px 24px 40px; max-width:100%; height:calc(100dvh - 60px); overflow-y:auto; overscroll-behavior:contain}
   #admin-panel #ac-console .ac-btn{flex:0 0 auto; min-width:66px}
   #admin-panel #ac-console .ac-item{flex-wrap:nowrap; align-items:center; gap:8px}
   #admin-panel #ac-console .ac-item .ac-t{flex:1 1 auto; min-width:0}
@@ -146,7 +150,9 @@ body.adm{
 [hidden]{display:none !important}
 
 /* ---------- الشاشات المستقلة (زي شاشة الطلبة) ---------- */
-.adm-screen{display:grid; gap:12px; width:100%}
+.adm-screen{display:grid; gap:12px; width:100%; min-height:calc(100dvh - 60px)}
+body.adm{min-height:100dvh}
+body.adm #admin-panel[hidden], body.adm .adm-gate[hidden]{display:none !important}
 .adm-hint{margin:0; font-size:.9rem; color:var(--adm-muted)}
 .adm-hint.bad{color:var(--adm-warn)}
 .adm-search{
