@@ -367,3 +367,21 @@ input.adm-sr{position:absolute; width:1px; height:1px; opacity:0; pointer-events
   .adm-card > .adm-actions .adm-btn{width:auto; padding:6px 12px; font-size:12.5px; min-height:34px}
   .adm-item .adm-item-t select{max-width:220px}
 }
+
+/* --- tidy pass 2: one frame per group, hairline rows for cards nested in cards --- */
+.adm-card .adm-card{
+  background:transparent; border:0; border-top:1px solid var(--adm-edge);
+  border-radius:0; padding:10px 0 0; gap:8px;
+}
+.adm-card .adm-card:first-child{border-top:0; padding-top:0}
+.adm-card .adm-card:last-child{padding-bottom:2px}
+@media (min-width:760px){
+  .adm-tabs{flex-wrap:wrap; overflow-x:visible; row-gap:8px}
+}
+@media (max-width:759px){
+  .adm-tabs{scroll-snap-type:x proximity; -webkit-overflow-scrolling:touch; padding-bottom:6px}
+  .adm-tab{scroll-snap-align:start}
+}
+.adm-list{gap:14px}
+.adm-card{gap:12px}
+.adm-card-head{gap:6px}
