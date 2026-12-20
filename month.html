@@ -66,6 +66,12 @@
   .mp-exam b{flex:1;min-width:0;font-size:14.5px;font-weight:700;line-height:1.45}
   .mp-exam .mp-score{font-size:12.5px;font-weight:800;color:var(--brand-600,#0A93A6)}
   .mp-note{margin-top:14px;font-size:12.5px;color:var(--muted,#5B7183);text-align:center}
+  .mp-buy{display:flex;align-items:center;gap:12px;margin-top:14px;padding-top:14px;border-top:1px solid var(--edge)}
+  .mp-buy[hidden]{display:none}
+  .mp-price{display:flex;flex-direction:column;gap:2px;min-width:88px}
+  .mp-price b{font-size:20px;line-height:1.2;font-weight:900}
+  .mp-price span{font-size:12px;color:var(--muted,#5B7183)}
+  .mp-cta{flex:1;display:inline-flex;align-items:center;justify-content:center;min-height:52px;border-radius:14px;background:linear-gradient(135deg,#12C8DC,#0A93A6);color:#04222A;text-decoration:none;font-weight:900;font-size:15px;box-shadow:0 10px 24px rgba(10,147,166,.28)}
 </style>
 </head>
 <body>
@@ -83,6 +89,10 @@
       <div class="mp-stat"><b id="mp-done">—</b><span data-txt="month.t3">درس خلصته</span></div>
       <div class="mp-stat"><b id="mp-lessons">—</b><span data-txt="month.t4">درس في الشهر</span></div>
       <div class="mp-stat"><b id="mp-exams">—</b><span data-txt="month.t5">امتحان</span></div>
+    </div>
+    <div class="mp-buy" id="mp-buy" hidden>
+      <div class="mp-price"><b id="mp-price">—</b><span>سعر الشهر</span></div>
+      <a class="mp-cta" id="mp-cta" href="#" target="_blank" rel="noopener">اشترك في الشهر ده</a>
     </div>
   </section>
   <div class="mp-sec"><h2 data-txt="month.t6">دروس الشهر</h2><span id="mp-count"></span></div>
@@ -141,9 +151,10 @@
     chips.className = "mp-chips";
     if (lesson.has_video) chips.appendChild(chip("فيديو", true));
     if (hasFile) chips.appendChild(chip("ملزمة", true));
-    if (hasQuiz) chips.appendChild(chip("كويز", true));
+    if (hasQuiz) chips.appendChild(chip("تدريب", true));
+    if (lesson.dictation) chips.appendChild(chip("تسميع", true));
     if (done) chips.appendChild(chip("خلصته", true));
-    if (lesson.locked) chips.appendChild(chip("🔒 بعد الاشتراك", false));
+    if (lesson.locked) chips.appendChild(chip("🔒 اشترك عشان تفتح", false));
     t.appendChild(chips);
     a.appendChild(t);
     var go = document.createElement("span");
@@ -199,7 +210,7 @@
 
     /* حالة الشهر للطالب: مفعّل ولا لأ، وكام يوم فاضل — من نفس الدالة اللي
        البوابة بتستخدمها، عشان الصفحة تقول نفس الحقيقة اللي المنصة بتطبّقها. */
-    var monthActive = false, daysLeft = null;
+    var monthActive = false, daysLeft = null, fullAccess = false;
     try {
       var ma = await db.rpc("my_month_access", { p_course_id: c.id });
       var rowsMA = (ma && !ma.error && ma.data) || [];
@@ -211,6 +222,14 @@
         }
       }
     } catch (e) {}
+    /* وصول كامل للكورس (اشتراك قديم/تفعيل يدوي) = كل الشهور مفتوحة، زي ما
+       بوابة الدروس نفسها بتعمل. من غير كده الصفحة تقول «مش مفعّل» والمحتوى يفتح. */
+    if (!monthActive) {
+      try {
+        var ca = await db.from("course_access").select("granted_at").eq("course_id", c.id).maybeSingle();
+        if (ca && !ca.error && ca.data) { monthActive = true; fullAccess = true; }
+      } catch (e) {}
+    }
 
     var ls = await db.from("lessons").select("id,title,unit,position,has_video").eq("course_id", c.id).eq("published", true).in("unit", units).order("unit").order("position");
     var lessons = (ls && !ls.error && ls.data) || [];
@@ -229,6 +248,22 @@
       });
       guestView = lessons.length > 0;
     }
+    /* الطالب اللي مش مشترك: عناوين كل دروس الشهر من الدالة العامة (بدون محتوى)،
+       عشان يشوف الشكل والعدد زي الزائر والمقفول يفضل مقفول. */
+    if (!guestView && lessons.length) {
+      try {
+        var ol = await db.rpc("course_outline", { p_grade: c.grade });
+        var rowsOl = (ol && !ol.error && ol.data && ol.data.lessons) || [];
+        var have = {};
+        lessons.forEach(function (l) { have[l.id] = 1; });
+        rowsOl.forEach(function (x) {
+          if (units.indexOf(Number(x.unit)) === -1) return;
+          if (have[x.id]) return;
+          lessons.push({ id: x.id, title: x.title, unit: Number(x.unit), position: x.position, has_video: x.has_video, outline: true });
+        });
+        lessons.sort(function (a, b) { return (a.unit - b.unit) || (a.position - b.position); });
+      } catch (e) {}
+    }
     var ids = lessons.map(function (l) { return l.id; });
 
     var files = {}, quizzes = {}, doneSet = {};
@@ -242,6 +277,42 @@
       if (uid) {
         var pr = await db.from("lesson_progress").select("lesson_id").eq("user_id", uid).in("lesson_id", ids);
         ((pr && pr.data) || []).forEach(function (r) { doneSet[r.lesson_id] = true; });
+      }
+    }
+
+    /* التسميع: الوحدة اللي فيها ٥ كلمات أو أكتر ليها تسميع. */
+    var dictUnits = {};
+    try {
+      var vw = await db.from("vocab_words").select("unit").eq("grade", c.grade).in("unit", units);
+      var counts = {};
+      ((vw && vw.data) || []).forEach(function (w) { counts[w.unit] = (counts[w.unit] || 0) + 1; });
+      Object.keys(counts).forEach(function (u) { if (counts[u] >= 5) dictUnits[u] = true; });
+    } catch (e) {}
+    lessons.forEach(function (l) { l.dictation = !!dictUnits[l.unit]; });
+
+    /* سعر الشهر + زرار الاشتراك: بيظهر للي مش مفعّل عنده الشهر. */
+    var priceText = "";
+    try {
+      var pr = await db.rpc("public_pricing");
+      var rowsPr = (pr && !pr.error && pr.data) || [];
+      if (typeof rowsPr === "string") { try { rowsPr = JSON.parse(rowsPr); } catch (e) { rowsPr = []; } }
+      var slug = "month" + month;
+      (rowsPr || []).forEach(function (row) {
+        if (!row || row.slug !== slug) return;
+        var body = row.body || "";
+        var t2 = "";
+        try { t2 = (String(body).charAt(0) === "{" ? (JSON.parse(body) || {}) : {}).normal || ""; } catch (e) {}
+        priceText = t2 || row.price_text || "";
+      });
+    } catch (e) {}
+    if (!monthActive) {
+      var buy = document.getElementById("mp-buy");
+      if (buy) {
+        document.getElementById("mp-price").textContent = priceText || "حسب الباقة";
+        var msg = "أهلاً، عايز أشترك في " + monthName(month) + " — الوحدتين " + units[0] + " و " + units[1] + (priceText ? " — السعر " + priceText : "");
+        var cta = document.getElementById("mp-cta");
+        cta.href = "https://wa.me/201558582141?text=" + encodeURIComponent(msg);
+        buy.hidden = false;
       }
     }
 
@@ -271,7 +342,7 @@
     var pill = document.getElementById("mp-state");
     if (pill) {
       if (monthActive) {
-        pill.textContent = daysLeft != null ? "مفعّل · فاضل " + daysLeft + " يوم" : "مفعّل";
+        pill.textContent = fullAccess ? "اشتراكك مفعّل · الكورس كله" : (daysLeft != null ? "مفعّل · فاضل " + daysLeft + " يوم" : "مفعّل");
         pill.style.background = "rgba(10,147,166,.14)";
         pill.style.color = "#0A93A6";
         pill.hidden = false;
@@ -321,7 +392,7 @@
       head.appendChild(line);
       list.appendChild(head);
       group.forEach(function (l, i) {
-        list.appendChild(row({ id: l.id, title: l.title, position: i + 1, has_video: l.has_video, locked: !monthActive && !guestView }, files[l.id], quizzes[l.id], doneSet[l.id]));
+        list.appendChild(row({ id: l.id, title: l.title, position: i + 1, has_video: l.has_video, dictation: l.dictation, locked: !monthActive && !guestView }, files[l.id], quizzes[l.id], doneSet[l.id]));
       });
     });
   }

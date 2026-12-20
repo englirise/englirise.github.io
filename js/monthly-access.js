@@ -240,6 +240,8 @@
       ".eg-month-badge{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:99px;padding:4px 9px;font-size:.76rem;font-weight:700;white-space:nowrap}",
       ".eg-month-badge.active,.eg-month-badge.full{color:#16a34a;border-color:rgba(22,163,74,.4)}",
       ".eg-month-locked{color:#b45309}",
+      ".cu-mopen{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);color:inherit;text-decoration:none;font-weight:800;font-size:.92rem}",
+      ".cu-month .cu-body,.cu-month.open .cu-body{display:none}",
       ".eg-month-badge.admin{color:#2563eb;border-color:rgba(37,99,235,.4)}",
       ".eg-month-badge.expired{color:#d97706;border-color:rgba(217,119,6,.4)}",
       ".eg-month-badge.scheduled{color:#2563eb;border-color:rgba(37,99,235,.4)}",
@@ -380,18 +382,13 @@
       monthPreview(host);
       host.appendChild(pricePick(cfg));
     }
-    var open = card.classList.contains("open");
+    /* الشهر بقى له صفحة لوحده: الكارت بيفتح month.html بدل ما المحتوى يتفتح
+       جواه. الزرار هنا لينك مباشر، والكارت كله بيفتح نفس الصفحة. */
+    var monthHref = "month.html?grade=" + encodeURIComponent(pageGrade()) + "&month=" + m.no;
     var actions = el("div", "cu-mactions" + (st.kind === "active" || st.kind === "admin" ? " single" : ""));
-    var more = el("button", "", open ? "إخفاء الدروس" : "عرض التفاصيل");
-    more.type = "button";
-    more.setAttribute("aria-expanded", String(open));
-    more.addEventListener("click", function () {
-      card.classList.toggle("open");
-      card.removeAttribute("data-eg-sig");
-      var isOpen = card.classList.contains("open");
-      more.textContent = isOpen ? "إخفاء الدروس" : "عرض التفاصيل";
-      more.setAttribute("aria-expanded", String(isOpen));
-    });
+    var more = el("a", "cu-mopen", t("course.month.open", "افتح الشهر"));
+    more.href = monthHref;
+    more.addEventListener("click", function (ev) { ev.stopPropagation(); });
     actions.appendChild(more);
     if (st.kind !== "active" && st.kind !== "admin" && st.kind !== "pending" && st.kind !== "full") {
       var price = cfg.normal;
@@ -427,6 +424,16 @@
         var sig = signature(cards[i], m);
         if (cards[i].getAttribute("data-eg-sig") === sig) continue;
         cards[i].setAttribute("data-eg-sig", sig);
+        if (!cards[i].getAttribute("data-eg-href")) {
+          cards[i].setAttribute("data-eg-href", "1");
+          (function (card, no) {
+            card.style.cursor = "pointer";
+            card.addEventListener("click", function (ev) {
+              if (ev.target.closest("a,button,input,select,textarea")) return;
+              location.href = "month.html?grade=" + encodeURIComponent(pageGrade()) + "&month=" + no;
+            });
+          })(cards[i], m.no);
+        }
         applyContent(cards[i], m);
         if (dataReady) drawStatus(cards[i], m);
         drawPlan(cards[i], m);
