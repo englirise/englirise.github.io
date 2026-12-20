@@ -87,12 +87,12 @@
 </div></header>
 
 <main class="wrap">
-  <h1>كتب مستر كريم</h1>
-  <p class="lead">الكتب المطبوعة بنفس شرح المنهج. احجز من هنا، واستلم من السنتر في المنصورة أو خليها توصلك لحد باب البيت في أي محافظة. الدفع كاش أو فودافون كاش عند الاستلام.</p>
-  <span class="hint">📦 توصيل لكل المحافظات · 🏫 استلام من السنتر — المنصورة</span>
+  <h1 data-txt="books.title">كتب مستر كريم</h1>
+  <p class="lead" data-txt="books.lead">الكتب المطبوعة بنفس شرح المنهج. احجز من هنا، واستلم من السنتر في المنصورة أو خليها توصلك لحد باب البيت في أي محافظة. الدفع كاش أو فودافون كاش عند الاستلام.</p>
+  <span class="hint" data-txt="books.hint">📦 توصيل لكل المحافظات · 🏫 استلام من السنتر — المنصورة</span>
   <div class="gtabs" id="gtabs" role="tablist" aria-label="اختيار الصف"></div>
   <div id="books" class="grid"></div>
-  <p id="empty" class="lead" style="display:none">مفيش كتب متاحة للحجز دلوقتي.</p>
+  <p id="empty" class="lead" style="display:none" data-txt="books.empty">مفيش كتب متاحة للحجز دلوقتي.</p>
 </main>
 
 <div class="modal" id="modal">
@@ -300,6 +300,7 @@
   load();
 })();
 </script>
+<script src="js/site-text.js"></script>
 <script src="js/ar-digits.js" defer></script>
 <script src="js/pwa.js" defer></script>
 </body>

@@ -9,6 +9,12 @@
   var PREFIX = "text.";
 
   var GROUPS = [
+    { id: "books", label: "صفحة الكتب", fields: [
+      { k: "books.title", label: "عنوان صفحة الكتب", type: "title" },
+      { k: "books.lead", label: "السطر التعريفي تحت العنوان", type: "lead" },
+      { k: "books.hint", label: "سطر التوصيل والاستلام", type: "lead" },
+      { k: "books.empty", label: "رسالة «مفيش كتب متاحة»", type: "short" },
+    ] },
     { id: "notify", label: "رسايل التنبيهات والترحيب", fields: [
       { k: "notify.label", label: "اسم زرار التنبيهات (قارئ الشاشة)", type: "short" },
       { k: "notify.title", label: "عنوان التنبيهات (يظهر عند المرور بالماوس)", type: "short" },
