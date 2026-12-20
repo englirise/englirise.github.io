@@ -1830,6 +1830,19 @@ function wrapCourseHero(){
     /* نداء واحد للصف بدل سلسلة كورسات -> دروس -> ملفات/كويز/امتحانات/واجب/كلمات.
        لو النداء وقع أو رجّع بيانات ناقصة، grade-bundle.js بيرجع للمسار القديم
        (loadExtras) كامل — الصفحة مابترسمش نص-نص. */
+    /* توحيد شكل اسم الصف: الروابط ممكن تيجي ?grade=12 أو ?grade=grade12.
+       لو الاسم مش بالشكل اللي الداتابيز بتستناه (grade12) الاستعلامات بترجع فاضية
+       وعدّاد الامتحانات يطلع صفر. بنوحّده هنا قبل أي استعلام. */
+    (function normalizeGrade() {
+      var g = opts.grade;
+      if (!g) { try { g = new URLSearchParams(location.search).get("grade"); } catch (e) { g = ""; } }
+      if (!g && window.profile && window.profile.grade) g = window.profile.grade;
+      g = String(g || "").trim();
+      if (/^\d{2}$/.test(g)) g = "grade" + g;
+      else if (/^grade\d{2}$/i.test(g)) g = g.toLowerCase();
+      else if (/^\d{1,2}$/.test(g)) g = "grade" + g;
+      opts.grade = g;
+    })();
     var extrasP = (window.EngGradeBundle && window.EngGradeBundle.enabled())
       ? window.EngGradeBundle.loadExtras(db, opts, state, loadExtras)
       : loadExtras(opts, state);
