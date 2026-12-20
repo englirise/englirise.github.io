@@ -1543,7 +1543,9 @@
   function loadCovers() {
     var sb = client();
     if (!sb) return Promise.resolve();
-    return withTimeout(sb.from("site_images").select("key,url").in("key", ["month1.cover", "month2.cover", "month3.cover"]), 6000)
+    /* أغلفة الشهور بتتقرا من كذا مكان في نفس الصفحة: وعد واحد مشترك. */
+    var shared = window.__engMonthCovers || (window.__engMonthCovers = withTimeout(sb.from("site_images").select("key,url").in("key", ["month1.cover", "month2.cover", "month3.cover"]), 6000));
+    return shared
       .then(function (r) {
         if (!r || r.error) return;
         var got = false;
