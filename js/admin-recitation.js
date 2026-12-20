@@ -71,16 +71,13 @@
       ((wr && !wr.error && wr.data) || []).forEach(function (w) {
         (byLesson[w.lesson_id] = byLesson[w.lesson_id] || []).push(w.word);
       });
-      var ids = Object.keys(byLesson);
       list.innerHTML = "";
-      if (!ids.length) {
-        list.appendChild(el("p", "adm-hint", "مفيش درس فيه كلمات تسميع لسه. افتح أي درس واختار كلماته من خطوة التسميع."));
-        return;
-      }
+      /* بنعرض كل دروس المرحلة (مش الدروس اللي ليها كلمات بس) عشان كريم يقدر
+         يظبط إعدادات التسميع ويضيف الكلمات لأي درس من هنا. */
       Promise.all([
-        api("lessons?select=id,title,unit,course_id&id=in.(" + ids.join(",") + ")&order=unit"),
+        api("lessons?select=id,title,unit,course_id&order=unit&limit=600"),
         api("courses?select=id,grade"),
-        api("lesson_dictation_results?select=user_id,lesson_id,correct,total,pct,created_at&lesson_id=in.(" + ids.join(",") + ")&order=created_at.desc&limit=1000"),
+        api("lesson_dictation_results?select=user_id,lesson_id,correct,total,pct,created_at&order=created_at.desc&limit=1000"),
         api("profiles?select=id,full_name,grade&order=full_name")
       ]).then(function (r) {
         var lessons = (r[0] && !r[0].error && r[0].data) || [];
@@ -95,6 +92,7 @@
         lessons.forEach(function (l) {
           var words = byLesson[l.id] || [];
           var grade = grades[l.course_id] || "";
+          if (!grade) return;
           var rows = results.filter(function (x) { return x.lesson_id === l.id; });
           var best = {};
           rows.forEach(function (x) {
