@@ -3280,6 +3280,15 @@
       const go = document.getElementById("student-go-course"); if (go) { go.hidden = true; go.style.display = "none"; }
       return;
     }
+    /* طالب جديد خلّص تسجيله للتو (عادي أو بجوجل): على كورس صفه على طول.
+       من غير صف: رسالة واضحة إنه يكلّم أ/ كريم يحدد صفه. */
+    let justSignedUp = false;
+    try { justSignedUp = sessionStorage.getItem("eng_just_signup") === "1"; } catch (e) {}
+    if (justSignedUp && !admin) {
+      try { sessionStorage.removeItem("eng_just_signup"); } catch (e) {}
+      if (data.grade) { location.replace("course.html?grade=" + encodeURIComponent(data.grade)); return; }
+      say(t("حسابك اتعمل ✓ — كلّم مستر كريم يحدد صفّك عشان تفتح دروسك.", "Account created ✓ — ask Mr. Kareem to set your grade to open your lessons."), "success");
+    }
     await loadCourses(generation, user.id);
     if (isStale()) return;
     loadStudentWeeklyPlan(data.grade, generation, user.id);
@@ -3588,6 +3597,8 @@
     });
     if (error) return say(arErr(error.message), "error");
     if (data.session) {
+      /* بعد التسجيل بنوديه على كورس صفه على طول (تحت في loadProfile) */
+      try { sessionStorage.setItem("eng_just_signup", "1"); } catch (e) {}
       say("تم إنشاء الحساب. جاري تجهيز ملفك...", "success");
       /* الموافقة بتتسجل على البروفايل (الدالة على السيرفر بتكتبها من الميتاداتا،
          والسطر ده بيأكدها لو الطالب عنده جلسة على طول). */
@@ -3600,6 +3611,9 @@
       if (gPending && gPending.email) {
         try { await client.from("profiles").update({ contact_email: gPending.email }).eq("id", data.user.id); } catch (e) {}
         try { sessionStorage.removeItem("google_pending"); } catch (e) {}
+        /* الرجوع من جوجل صفحة جديدة: الفلاج ده هو اللي بيعرّفنا إنه لسه بيكمّل
+           تسجيل، عشان نوديه على كورس صفه بدل ما يقف على لوحة الحساب. */
+        try { sessionStorage.setItem("eng_just_signup", "1"); } catch (e) {}
         say("حسابك اتعمل ✓ — بنربط جيميلك دلوقتي…", "success");
         try {
           await client.auth.linkIdentity({ provider: "google", options: { redirectTo: location.origin + location.pathname } });
