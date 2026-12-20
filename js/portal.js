@@ -3731,7 +3731,7 @@
     a.href = wa;
     a.target = "_blank";
     a.rel = "noopener";
-    a.textContent = "💬 اطلب كلمة مرور جديدة على واتساب";
+    a.textContent = "اطلب كلمة مرور جديدة على واتساب";
     a.style.cssText = "display:inline-block;margin-top:10px";
     const host = document.getElementById("auth-message") || document.querySelector(".auth-message");
     if (host && host.parentNode) host.parentNode.insertBefore(a, host.nextSibling);
