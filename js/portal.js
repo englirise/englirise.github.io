@@ -3712,8 +3712,30 @@
     }
   });
 
+  /* الطلبة بيسجلوا بالموبايل ومفيش عندهم إيميل، فإعادة التعيين بالإيميل مش حل.
+     بنعرض رسالة واضحة + زرار واتساب برسالة جاهزة فيها رقم الطالب. */
   document.getElementById("forgot-password")?.addEventListener("click", function () {
-    say("لو نسيت كلمة المرور، كلّم الأستاذ على تليجرام أو واتساب وهيغيّرها لك.", "success");
+    const phoneInput = loginForm.querySelector('input[name="phone"]');
+    let phone = phoneInput ? String(phoneInput.value || "").replace(/\D/g, "") : "";
+    if (phone.startsWith("20")) phone = "0" + phone.slice(2);
+    const msg = "السلام عليكم مستر كريم، أنا طالب على Englirise ونسيت كلمة المرور بتاعتي."
+      + (phone ? (" رقم الموبايل بتاعي: " + phone + ".") : "")
+      + " ممكن تعملي كلمة مرور جديدة؟";
+    const wa = "https://wa.me/201558582141?text=" + encodeURIComponent(msg);
+    say("كلمة المرور بتتغير عن طريق مستر كريم. اضغط الزرار تحت وابعتله الرسالة الجاهزة وهو هيغيّرها لك.", "success");
+    const old = document.getElementById("forgot-wa");
+    if (old) old.remove();
+    const a = document.createElement("a");
+    a.id = "forgot-wa";
+    a.className = "btn";
+    a.href = wa;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.textContent = "💬 اطلب كلمة مرور جديدة على واتساب";
+    a.style.cssText = "display:inline-block;margin-top:10px";
+    const host = document.getElementById("auth-message") || document.querySelector(".auth-message");
+    if (host && host.parentNode) host.parentNode.insertBefore(a, host.nextSibling);
+    else if (loginForm) loginForm.appendChild(a);
   });
 
   signoutButton.addEventListener("click", async function () {
