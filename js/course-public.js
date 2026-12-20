@@ -83,7 +83,7 @@
     var feats = (plan && plan.features && plan.features.length) ? plan.features : [
       "شرح فيديو لكل درس في الوحدتين",
       "ملزمة PDF لكل درس",
-      "امتحان على كل وحدة بتصحيح فوري",
+      "امتحانات على المنهج بتصحيح فوري",
       "متابعة تقدمك من حسابك"
     ];
     feats.forEach(function (f) { ul.appendChild(el("li", null, f)); });
