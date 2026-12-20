@@ -157,8 +157,6 @@
     + "#" + PANEL + ".sc-light .wa b{color:#0d7a42}"
     + "#" + PANEL + ".sc-light .wa{background:#e9f9ef;border-color:#bfe9cd;color:#0d7a42}"
     + "#" + PANEL + ".sc-light .wa:hover{background:#ddf5e6;border-color:#9fdcb6}"
-    /* الشات هو الأساس: زرار واتساب العايم بيتشال وهو موجود عشان ما يتركبوش فوق بعض */
-    + "body:has(#" + BTN + ") #wa-float{display:none!important}"
     /* The install tip sits at the bottom of the screen; lift the chat button
        above it instead of letting the two overlap. */
     + "body.pwa-tip-open #" + BTN + "{bottom:calc(188px + env(safe-area-inset-bottom,0px))}"
@@ -563,9 +561,6 @@
         if (r.key === "chat.lang" && String(r.url) === "ar") LANG = "ar";
         if (r.key === "chat.enabled" && String(r.url) === "0") off = true;
       });
-      /* القرار اتحسم: لو الشات مقفول زرار واتساب بيفضل زي ما هو، ولو شغال الشات
-         بياخد مكانه — بنعلّم الصفحة عشان مايبقاش فيه تبديل بين زرارين. */
-      try { document.documentElement.classList.add("sc-ready"); } catch (e) {}
       if (off) return;
       injectCss();
       buildButton();
