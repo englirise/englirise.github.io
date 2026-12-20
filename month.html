@@ -271,8 +271,15 @@
     /* حالة الشهر للطالب: مفعّل ولا لأ، وكام يوم فاضل — من نفس الدالة اللي
        البوابة بتستخدمها، عشان الصفحة تقول نفس الحقيقة اللي المنصة بتطبّقها. */
     var monthActive = false, daysLeft = null, fullAccess = false;
+    /* القراءات المستقلة بتتطلب مع بعض: صلاحية الشهر، صلاحية الكورس، والدروس.
+       قبل كده كانت ورا بعض (٣ رحلات شبكة) وده اللي كان بيخلي الصفحة بطيئة. */
+    var pMA = db.rpc("my_month_access", { p_course_id: c.id });
+    var pCA = db.from("course_access").select("granted_at").eq("course_id", c.id).maybeSingle();
+    var pLS = db.from("lessons").select("id,title,unit,position,has_video").eq("course_id", c.id).eq("published", true).in("unit", units).order("unit").order("position");
+    var pEx = db.from("exams").select("id,title,bank_unit").eq("grade", c.grade).eq("published", true).in("bank_unit", units).order("bank_unit");
+    var pPr = db.rpc("public_pricing");
     try {
-      var ma = await db.rpc("my_month_access", { p_course_id: c.id });
+      var ma = await pMA;
       var rowsMA = (ma && !ma.error && ma.data) || [];
       var mine = rowsMA.filter(function (r) { return Number(r.month_no) === month; })[0];
       if (mine && mine.is_active) {
@@ -286,12 +293,12 @@
        بوابة الدروس نفسها بتعمل. من غير كده الصفحة تقول «مش مفعّل» والمحتوى يفتح. */
     if (!monthActive) {
       try {
-        var ca = await db.from("course_access").select("granted_at").eq("course_id", c.id).maybeSingle();
+        var ca = await pCA;
         if (ca && !ca.error && ca.data) { monthActive = true; fullAccess = true; }
       } catch (e) {}
     }
 
-    var ls = await db.from("lessons").select("id,title,unit,position,has_video").eq("course_id", c.id).eq("published", true).in("unit", units).order("unit").order("position");
+    var ls = await pLS;
     var lessons = (ls && !ls.error && ls.data) || [];
     /* الزائر مش مسموح له يقرا جدول الدروس: بنجيب أسماء الدروس من نفس الدالة
        العامة اللي صفحة المنهج بتستخدمها، والصفوف بتوديه على تسجيل الدخول. */
@@ -353,7 +360,7 @@
     /* سعر الشهر + زرار الاشتراك: بيظهر للي مش مفعّل عنده الشهر. */
     var priceText = "";
     try {
-      var pr = await db.rpc("public_pricing");
+      var pr = await pPr;
       var rowsPr = (pr && !pr.error && pr.data) || [];
       if (typeof rowsPr === "string") { try { rowsPr = JSON.parse(rowsPr); } catch (e) { rowsPr = []; } }
       var slug = "month" + month;
@@ -376,7 +383,7 @@
       }
     }
 
-    var ex = await db.from("exams").select("id,title,bank_unit").eq("grade", c.grade).eq("published", true).in("bank_unit", units).order("bank_unit");
+    var ex = await pEx;
     var exams = (ex && !ex.error && ex.data) || [];
     var examCount = exams.length;
     var scores = {};

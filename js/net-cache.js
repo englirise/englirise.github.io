@@ -279,7 +279,7 @@
   /* المحتوى اللي الأستاذ بيكتبه والتلميذ بيقراه زي ما هو: دروس، كورسات، بنك
      أسئلة، خطط، ملفات، إعدادات. مفيش حاجة فيه بتتغير في ثانية، فنسخة محفوظة
      عمرها أقل من ربع ساعة بتتقدم من غير أي طلب. أسئلة الامتحان ونتائجه مش هنا. */
-  var STABLE_RE = /\/rest\/v1\/(courses|lessons|lesson_files|exam_question_bank|placement_questions|vocab_words|weekly_lesson_plan|course_groups|past_paper_sets|past_papers|app_settings|testimonials|announcements)\b/;
+  var STABLE_RE = /\/rest\/v1\/(courses|lessons|lesson_files|exam_question_bank|placement_questions|vocab_words|weekly_lesson_plan|course_groups|past_paper_sets|past_papers|app_settings|testimonials|announcements|site_images|unit_titles|skill_lessons|listening_scripts)\b/;
   var STABLE_TTL = 900000;
   /* صفوف بتتغير والامتحان شغال: أسئلة، محاولات، إجابات، نتايج. مبتتحفظش. */
   var VOLATILE_RE = /\/rest\/v1\/(exam_questions|exam_attempts|exam_attempt_answers|exam_answers|exam_results|exam_written_answers|mock_results|lesson_quiz_results|lesson_quiz_answers|review_items|tickets|ticket_messages|assignment_submissions)\b/;
@@ -970,6 +970,11 @@
            re-read the same rows. Only the written table's entries go. */
         var written = /\/rest\/v1\/([a-z_]+)/.exec(url);
         var tname = written ? written[1] : "";
+        /* RPC قراءة بس: مش كتابة، فمش لازم يمسح كاش القراءات. قبل كده كل نداء
+           من دول كان بيمسح الكاش كله، فصور الموقع والبروفايل كانت بتتعاد قراءتها
+           عشر مرات في نفس الفتحة. */
+        var RPC_READ_ONLY = /^\/rest\/v1\/rpc\/(read_bundle|read_bundle_rpcs|public_[a-z_]+|my_[a-z_]+|student_[a-z_]+|grade_points_board|course_outline|am_i_admin|current_story|weekly_challenge_board)\b/;
+        if (RPC_READ_ONLY.test(url)) return origFetch(input, init);
         if (!tname || url.indexOf("/rest/v1/rpc/") !== -1) cache.clear();
         else cache.forEach(function (v, k) { if (k.indexOf("/rest/v1/" + tname + "?") === 0) cache.delete(k); });
       }
