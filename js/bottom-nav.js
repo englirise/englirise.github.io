@@ -154,7 +154,17 @@
     setTimeout(measure, 400);
   }
 
+  /* صفحات الدخول والتوثيق مش صفحات طالب: مفيش شريط تابات فيها ولا المساحة
+     اللي بتحت الشريط. (كريم شاف الشريط على صفحة الدخول.) */
+  var NO_TABS = { "login.html": 1, "verify.html": 1, "404.html": 1, "offline.html": 1, "admin.html": 1 };
+  function blockedPage() {
+    var path = (location.pathname || "").toLowerCase();
+    var file = path.substring(path.lastIndexOf("/") + 1) || "index.html";
+    return !!NO_TABS[file];
+  }
+
   function boot() {
+    if (blockedPage()) return;
     if (hasSession()) { mount(); return; }
     /* الجلسة بتيجي بعد الدخول من غير إعادة تحميل، فبنبصّ تاني بهدوء لحد ما
        تظهر (وبنسيب الفحص أول ما الشريط يتركب). */

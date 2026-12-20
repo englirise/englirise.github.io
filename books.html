@@ -56,6 +56,9 @@
   .ok .num{font-size:1.6rem;font-weight:800;color:var(--cyan);letter-spacing:.5px}
   .note{font-size:.8rem;color:var(--muted);margin-top:10px}
   .err{color:#e8453c;font-size:.85rem;margin-top:8px}
+  .gtabs{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 18px}
+  .gtabs button{border:1px solid var(--edge);background:var(--panel);color:var(--ink);border-radius:999px;padding:9px 18px;font:inherit;font-weight:700;cursor:pointer}
+  .gtabs button.on{background:var(--cyan);border-color:var(--cyan);color:#04222a}
 </style>
 </head>
 <body>
@@ -71,6 +74,7 @@
   <h1>كتب مستر كريم</h1>
   <p class="lead">الكتب المطبوعة بنفس شرح المنهج. احجز من هنا، واستلم من السنتر في المنصورة أو خليها توصلك لحد باب البيت في أي محافظة. الدفع كاش أو فودافون كاش عند الاستلام.</p>
   <span class="hint">📦 توصيل لكل المحافظات · 🏫 استلام من السنتر — المنصورة</span>
+  <div class="gtabs" id="gtabs" role="tablist" aria-label="اختيار الصف"></div>
   <div id="books" class="grid"></div>
   <p id="empty" class="lead" style="display:none">مفيش كتب متاحة للحجز دلوقتي.</p>
 </main>
@@ -85,6 +89,8 @@
   var KEY = "sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp";
   var GOVS = ["الدقهلية","القاهرة","الجيزة","الإسكندرية","القليوبية","الشرقية","الغربية","المنوفية","البحيرة","كفر الشيخ","دمياط","بورسعيد","الإسماعيلية","السويس","شمال سيناء","جنوب سيناء","الفيوم","بني سويف","المنيا","أسيوط","سوهاج","قنا","الأقصر","أسوان","البحر الأحمر","الوادي الجديد","مطروح"];
   var books = [], picked = null, method = "center";
+  var GRADES = [["grade10", "أولى ثانوي"], ["grade11", "تانية ثانوي"], ["grade12", "تالتة ثانوي"]];
+  var grade = "grade10";
 
   function el(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
   function session() {
@@ -113,18 +119,39 @@
   }
 
   function load() {
-    rest("books?select=id,slug,title,description,price_text,price,cover_url,available,position&order=position").then(function (r) {
+    var ss = session();
+    var my = ss && ss.user && ss.user.user_metadata && ss.user.user_metadata.grade;
+    if (/^grade1[012]$/.test(my || "")) grade = my;
+    rest("books?select=id,slug,title,description,price_text,price,cover_url,available,position,grade,grade_label&order=position").then(function (r) {
       books = (Array.isArray(r.data) ? r.data : []).filter(function (b) { return b && b.available; });
+      drawTabs();
       draw();
+    });
+  }
+
+  /* تابات الصفوف: الطالب بيبدأ على صفه، ويقدر يشوف كتب الصفوف التانية. */
+  function drawTabs() {
+    var host = document.getElementById("gtabs");
+    host.innerHTML = "";
+    GRADES.forEach(function (g) {
+      var has = books.some(function (b) { return (b.grade || "all") === g[0] || !b.grade; });
+      if (!has) return;
+      var b = el("button", grade === g[0] ? "on" : "", g[1]);
+      b.type = "button";
+      b.setAttribute("role", "tab");
+      b.setAttribute("aria-selected", grade === g[0] ? "true" : "false");
+      b.addEventListener("click", function () { grade = g[0]; drawTabs(); draw(); });
+      host.appendChild(b);
     });
   }
 
   function draw() {
     var host = document.getElementById("books");
     host.innerHTML = "";
-    if (!books.length) { document.getElementById("empty").style.display = ""; return; }
+    var mine = books.filter(function (b) { return !b.grade || b.grade === grade; });
+    if (!mine.length) { document.getElementById("empty").style.display = ""; return; }
     document.getElementById("empty").style.display = "none";
-    books.forEach(function (b) {
+    mine.forEach(function (b) {
       var c = el("div", "card");
       var cov = el("div", "cover");
       if (b.cover_url) { var img = document.createElement("img"); img.src = b.cover_url; img.alt = b.title; cov.innerHTML = ""; cov.appendChild(img); }

@@ -37,7 +37,7 @@
     /* ---------- الكتب ---------- */
     function loadBooks() {
       host2.textContent = "بنجيب الكتب…";
-      client().from("books").select("id,slug,title,description,price,price_text,grade,cover_url,available,position").order("position").then(function (r) {
+      client().from("books").select("id,slug,title,description,price,price_text,grade,grade_label,cover_url,available,position").order("position").then(function (r) {
         host2.innerHTML = "";
         var rows = (r && r.data) || [];
         var bar2 = el("div", "adm-bar");
@@ -49,6 +49,7 @@
           var top = el("div", "adm-row");
           top.appendChild(el("b", null, b.title));
           top.appendChild(U.chip(b.available ? "متاح" : "مخفي", b.available ? "ok" : "off"));
+          top.appendChild(U.chip(b.grade_label || "كل الصفوف", "info"));
           top.appendChild(U.chip(b.price_text || (b.price + " جنيه"), "info"));
           c.appendChild(top);
           if (b.description) c.appendChild(el("p", "adm-sub", String(b.description).slice(0, 110)));
@@ -102,6 +103,16 @@
       }
       var title = field("اسم الكتاب", b && b.title);
       var desc = field("الوصف", b && b.description);
+      s.appendChild(el("label", "adm-sub", "الصف"));
+      var gradeSel = document.createElement("select");
+      [["grade10", "أولى ثانوي"], ["grade11", "تانية ثانوي"], ["grade12", "تالتة ثانوي"], ["all", "كل الصفوف"]].forEach(function (g) {
+        var o = document.createElement("option");
+        o.value = g[0]; o.textContent = g[1];
+        if ((b && b.grade ? b.grade : "grade10") === g[0]) o.selected = true;
+        gradeSel.appendChild(o);
+      });
+      gradeSel.style.cssText = "width:100%;font:inherit;padding:9px 10px;border-radius:9px;border:1px solid var(--line);background:transparent;color:inherit;margin:4px 0 6px";
+      s.appendChild(gradeSel);
       var price = field("السعر (رقم)", b && b.price, "175");
       var priceText = field("السعر كما يظهر للطالب", b && b.price_text, "١٧٥ جنيه");
       var cover = field("لينك صورة الغلاف (اختياري)", b && b.cover_url, "https://…");
@@ -117,6 +128,8 @@
           cover_url: String(cover.value || "").trim() || null,
           slug: String(slug.value || "").trim() || null,
           position: pos || 99,
+          grade: gradeSel.value === "all" ? null : gradeSel.value,
+          grade_label: gradeSel.value === "all" ? null : ({ grade10: "أولى ثانوي", grade11: "تانية ثانوي", grade12: "تالتة ثانوي" })[gradeSel.value],
           updated_at: new Date().toISOString()
         };
         if (!row.title) { toast("اسم الكتاب مطلوب", 1); return; }
