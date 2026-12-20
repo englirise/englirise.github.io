@@ -1,6 +1,7 @@
 /* Englirise: خطة الترم — توزيع دروس الترم على أسابيع لكل صف.
    بتقرا من weekly_lesson_plan (نفس الجدول اللي بيغذّي تقويم الطالب)، وبتظهر
-   في صفحة الكورس جنب خطة الـ30 يوم: الأسبوع الحالي مفتوح، والباقي بيتفتح بالضغط.
+   أول بلوك جوه تاب «خطتي»: الأسبوع الحالي مفتوح، وباقي الأسابيع ورا زرار
+   «كل الأسابيع» — مفيش أي حاجة فوق التابات.
    الخطة نفسها بتتظبط من لوحة التحكم (شاشة «خطة الترم»). */
 (function () {
   "use strict";
@@ -29,19 +30,16 @@
   }
   function mount() {
     if (window.__engReady !== true || gone) return false;
-    /* خطة الترم مكانها أعلى صفحة الكورس، مش على تاب كورساتي (كروت الصفوف بس). */
+    /* مكانها أول بلوك جوه تاب «خطتي» — مش فوق التابات ومش جوه كورساتي. */
     if (!document.querySelector('.ctabs')) return false;
     if (document.getElementById(CARD)) return true;
     var client = sb();
-    var app = document.getElementById("app");
-    if (!client || !app) return false;
+    var pane = document.getElementById("pane-plan");
+    if (!client || !pane) return false;
     var card = el("section", "card");
     card.id = CARD;
-    card.style.cssText = "display:grid;gap:10px;margin:12px 0;padding:14px 14px 6px";
-    /* تتحط بعد كارت خطة الـ30 يوم لو موجود، وإلا في أول الصفحة */
-    var sp = document.getElementById("sp30-card");
-    if (sp && sp.parentNode === app) app.insertBefore(card, sp.nextSibling);
-    else app.insertBefore(card, app.firstChild);
+    card.style.cssText = "display:grid;gap:10px;margin:0 0 14px;padding:14px 14px 8px";
+    pane.insertBefore(card, pane.firstChild);
     load(client, card);
     return true;
   }
@@ -97,12 +95,31 @@
     card.appendChild(el("p", null, "دروس الترم موزّعة على أسابيع — الأسبوع اللي إحنا فيه مفتوح، والباقي اضغط عليه."))
       .style.cssText = "margin:0;color:var(--muted);font-size:.82rem;line-height:1.7";
 
+    /* الافتراضي: الأسبوع الحالي بس. «كل الأسابيع» بيفتح الباقي. */
+    var showAll = false;
+    var more = el("button", null, "كل الأسابيع");
+    more.type = "button";
+    more.style.cssText = "align-self:flex-start;margin:2px 0 4px;padding:7px 14px;border-radius:999px;border:1px solid var(--edge);background:transparent;color:var(--cyan);font:inherit;font-size:.8rem;font-weight:800;cursor:pointer";
+    var boxes = [];
+    more.addEventListener("click", function () {
+      showAll = !showAll;
+      boxes.forEach(function (b) {
+        var w = b.getAttribute("data-week");
+        b.style.display = (!showAll && w !== current) ? "none" : "";
+        if (w === current) b.open = true;
+      });
+      more.textContent = showAll ? "الأسبوع الحالي بس" : "كل الأسابيع";
+    });
+    card.appendChild(more);
+
     order.forEach(function (w) {
       var list = weeks[w];
       var wDone = list.filter(function (r) { return done[r.lesson_id]; }).length;
       var box = document.createElement("details");
+      box.setAttribute("data-week", w);
       box.style.cssText = "border:1px solid var(--edge);border-radius:12px;padding:0 10px;margin:8px 0;background:rgba(255,255,255,.02)";
-      if (w === current) box.open = true;
+      if (w === current) box.open = true; else box.style.display = "none";
+      boxes.push(box);
       var sum = document.createElement("summary");
       sum.style.cssText = "cursor:pointer;padding:10px 2px;display:flex;align-items:center;gap:8px;font-size:.88rem;font-weight:700";
       var nm = el("span", null, "أسبوع " + dayShort(w));
