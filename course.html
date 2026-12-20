@@ -1106,9 +1106,6 @@ function wrapCourseHero(){
 <script src="js/permissions.js"></script>
 <script src="js/net-cache.js"></script>
 <script src="js/view-cache.js"></script>
-<script src="js/consolidation.js"></script>
-<script src="js/unit-names.js"></script>
-<script src="js/lesson-recitation.js"></script>
 <!-- قفل الجهاز: كل حساب على جهاز واحد، والمدرس بيفكّه من اللوحة -->
 <!-- شارات «جديد» على التذاكر + زرار «اسأل عن الدرس» -->
 <!-- تسجيل دقايق المذاكرة في الخلفية: مفيش أي واجهة، كتابة كل 5 دقايق -->
@@ -1119,8 +1116,6 @@ function wrapCourseHero(){
 <script src="js/site-text.js" defer></script>
 <script src="js/site-font.js" defer></script>
 <script>window.ENG_GRADE_BUNDLE=true;</script>
-<script src="js/unit-reviews.js"></script>
-<script src="js/lesson-homework.js"></script>
 <!-- الإملاء القديم اتشال: بقى جزء من خطوة التسميع (js/lesson-recitation.js) -->
 <script>
 /* Englirise: course page v4 — units, weeks, four sections, unit review and a unit-end exam.
@@ -1821,7 +1816,6 @@ function wrapCourseHero(){
 </script>
 <script src="lesson-layout-v2.js" defer></script>
 <!-- صفحة «استكشف المنهج» للزائر: وحدات وأسماء دروس وسعر قبل التسجيل. -->
-<script src="js/curriculum-explore.js"></script>
 <script src="js/config-i18n.js"></script>
 <script>
 const db = (window.__sb && typeof window.__sb.from === 'function') ? window.__sb : supabase.createClient(
@@ -6214,11 +6208,6 @@ function clearSlowBootNote(){ const n = document.getElementById('slow-boot-note'
   }
 })();
 </script>
-<script src="js/skill-analysis.js" defer></script>
-<script src="js/practice-exam.js" defer></script>
-<script src="js/us-lessons-ids.js"></script>
-<script src="js/study-plan-30.js"></script>
-<script src="js/term-plan.js" defer></script>
 
 <script>
 /* polish 2026-12-05: never leave the page on a silent spinner; 2026-12-11: warn calmly instead of wiping the page */
@@ -6267,7 +6256,6 @@ function clearSlowBootNote(){ const n = document.getElementById('slow-boot-note'
   }, 1500);
 })();
 </script>
-<script src="js/course-certificate.js" defer></script>
 <script src="js/bottom-nav.js" defer></script>
 <script src="js/pwa.js" defer></script>
 <!-- سكربتات الأستاذ بس (لوحة الدرجات، أدوات التحرير، تصدير الشهور، تغطية الأسئلة،
@@ -6298,6 +6286,34 @@ function clearSlowBootNote(){ const n = document.getElementById('slow-boot-note'
 
 <script src="js/onboarding.js" defer></script>
 <script src="js/notify-center.js" defer></script>
+<script>
+/* سكربتات صفحة الكورس (وحدات، تسميع، مراجعات، واجبات، خطة، شهادة، مهارات،
+   تدريب امتحان) مش لازمة لتاب «كورساتي». كانت بتتحمّل كلها قبل أول رسم،
+   فالصفحة كانت بتدفع 12 ملف JS مش مستخدمة. بقت تتحمّل أول ما الكورس يتفتح. */
+(function () {
+  var FILES = ["consolidation", "unit-names", "lesson-recitation", "unit-reviews", "lesson-homework", "curriculum-explore", "skill-analysis", "practice-exam", "us-lessons-ids", "study-plan-30", "term-plan", "course-certificate"];
+  var loaded = false;
+  function openCourse() { return /^#(c-|l-|unit-)/.test(location.hash || ""); }
+  function load() {
+    if (loaded) return;
+    loaded = true;
+    FILES.forEach(function (f) {
+      var s = document.createElement("script");
+      s.src = "js/" + f + ".js";
+      s.defer = true;
+      document.body.appendChild(s);
+    });
+  }
+  window.__loadCourseScripts = load;
+  if (openCourse()) load();
+  window.addEventListener("hashchange", function () { if (openCourse()) load(); });
+  /* أول ضغطة على كارت كورس أو درس = فتح الكورس */
+  document.addEventListener("click", function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[href^="#c-"], a[href^="#l-"]') : null;
+    if (a) load();
+  }, true);
+})();
+</script>
 <script src="js/ar-digits.js" defer></script>
 </body>
   </html>
