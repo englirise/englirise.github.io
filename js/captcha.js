@@ -129,7 +129,6 @@
       if (lib && i >= 0 && ids[i] != null) lib.reset(ids[i]);
     } catch (e) {}
   };
-  window.engCaptchaOn = enabled;
   if (enabled()) {
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", render);
     else render();
