@@ -4035,27 +4035,23 @@ async function showCourses(){
   const gradeBar = isAdmin ? h('div',{style:'display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px'},
     h('a',{class:'back',href:'course.html',style:admG?'':'font-weight:700'},'كل الصفوف'),
     ...Object.keys(GRADES).map(k => h('a',{class:'back',href:'course.html?grade='+k,style:k===admG?'font-weight:700':''}, GRADES[k]))) : '';
-  const courseSearch = h('input',{type:'search',class:'course-search',placeholder:'ابحث في كورساتك', 'aria-label':'ابحث في كورساتك'});
   let currentList = null;
-  courseSearch.addEventListener('input', () => {
-    if (!currentList) return;
-    const term = courseSearch.value.trim().toLocaleLowerCase();
-    [...currentList.children].forEach(row => { row.hidden = !String(row.dataset.title || '').toLocaleLowerCase().includes(term); });
-  });
   function rowsFor(rows){
     const list = h('div',{class:'course-list'});
-    rows.forEach(c => list.append(h('a',{class:'row',href:'#c-'+c.id,'data-title':c.title},
+    rows.forEach(c => list.append(h('a',{class:'row',href:'#c-'+c.id,'data-title':c.title,'data-grade':c.grade||''},
       h('span',{},
         h('span',{class:'t'}, isAdmin && !admG && GRADES[c.grade] && GRADES[c.grade] !== c.title ? c.title + ' (' + GRADES[c.grade] + ')' : c.title),
         c.description ? h('span',{class:'d'}, c.description) : ''))));
     return list;
   }
   function paint(rows){
+    /* تاب «كورساتي» كروت الصفوف بس: مفيش بانرات ولا إحصائيات ولا بحث حواليهم.
+       الحاجات الزيادة مكانها جوه صفحة الكورس نفسها. */
     let body;
     if (!rows) { body = skeletonList(3); currentList = null; }
     else if (!rows.length) { body = h('p',{class:'empty'}, isAdmin ? 'مفيش كورسات منشورة في الصف ده لسه.' : 'مفيش كورسات منزلة لصفّك لسه. هيظهروا هنا أول ما ينزلوا.'); currentList = null; }
     else { body = rowsFor(rows); currentList = body; }
-    show(head, gradeBar, sub, extra, rows ? courseSearch : '', body);
+    show(head, gradeBar, body);
   }
 
   // A student with one course never sees this list: hand straight over to the course,
@@ -4089,8 +4085,8 @@ async function showCourses(){
     return msg('حصلت مشكلة في تحميل الكورسات. جرّب تعمل تحديث للصفحة.');
   }
   let rows = (data || []).map(c => ({ id: c.id, title: c.title, description: c.description || '', grade: c.grade }));
-  if (!isAdmin) rows = rows.filter(c => c.grade === profile.grade);
-  else if (admG) rows = rows.filter(c => c.grade === admG);
+  /* كل الكورسات المنشورة بتظهر ككروت، وحالة كل صف (مفعّل/مش مشترك) على الكارت */
+  if (admG) rows = rows.filter(c => c.grade === admG);
   if (!isAdmin) window.__myCourses = rows;
   if (skipIfSingle(rows)) return;
   const sig = JSON.stringify(rows);
@@ -5588,7 +5584,7 @@ function oneCourseStudent(){
 function backToCourses(){
   /* the nav already says الرئيسية, so the back link says رجوع instead of repeating it */
   if (!hasSession()) return {href:'index.html', label:'رجوع'};
-  return oneCourseStudent() ? {href:'index.html', label:'رجوع'} : {href:'#', label:'رجوع لكورساتي'};
+  return {href:'#', label:'رجوع لكورساتي'};
 }
 
 /* مراجعة الوحدة: صفحة قراءة واحدة لكل وحدة، مكتوبة من دروس الوحدة ومن امتحان

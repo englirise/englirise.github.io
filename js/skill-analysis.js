@@ -191,6 +191,8 @@
   function mount() {
     if (window.__engReady !== true) return false;
     if (gone) return false;
+    /* «مهاراتي» جوه صفحة الكورس، مش على تاب كورساتي. */
+    if (!document.querySelector('.ctabs')) return false;
     if (document.getElementById(CARD)) return true;
     var client = sb();
     var parent = document.getElementById("app");

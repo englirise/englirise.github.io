@@ -18,6 +18,8 @@
     return null;
   }
   function host() {
+    /* كارت الأرقام مكانه جوه صفحة الكورس، مش على تاب كورساتي (كروت الصفوف بس). */
+    if (!document.querySelector(".ctabs")) return null;
     var practice = document.getElementById("ux-practice");
     return (practice && practice.parentNode) || document.getElementById("app") || null;
   }
