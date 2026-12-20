@@ -145,6 +145,18 @@
     return { options: opts, answer: opts.indexOf(String(right[field])) };
   }
 
+  /* إعدادات المدرس بتتطبّق على قائمة الأسئلة: النطق الصوتي اختياري،
+     وعدد الأسئلة لو محدد. */
+  function applyCfg(list) {
+    var out = (list || []).slice();
+    var cfg = st.cfg;
+    if (!cfg) return out;
+    if (cfg.voice_required === false) out = out.filter(function (q) { return q.kind !== "dict"; });
+    var n = Number(cfg.question_count) || 0;
+    if (n > 0 && out.length > n) out = out.slice(0, n);
+    return out;
+  }
+
   function buildQuestions(words) {
     var pool = shuffle(words).slice(0, MAX_WORDS);
     var qs = [];
@@ -210,7 +222,7 @@
 
     /* ---------- running ---------- */
     function start() {
-      st.list = buildQuestions(st.words);
+      st.list = applyCfg(buildQuestions(st.words));
       st.idx = 0; st.correct = 0; st.answers = []; st.chosen = -1;
       st.startedAt = Date.now();
       renderQuestion();
@@ -330,7 +342,17 @@
       wrap.appendChild(box);
       container.appendChild(wrap);
 
-      function tick() { timer.textContent = "الوقت " + mmss(Date.now() - st.startedAt); }
+      var limit = Number(st.cfg && st.cfg.seconds_per_question) || 0;
+      function tick() {
+        var spent = Date.now() - st.startedAt;
+        if (limit > 0) {
+          var left = Math.max(0, limit - Math.floor(spent / 1000));
+          timer.textContent = "الوقت " + mmss(left * 1000);
+          if (left <= 0) { stopTick(); submit(); return; }
+        } else {
+          timer.textContent = "الوقت " + mmss(spent);
+        }
+      }
       tick();
       st.tick = setInterval(tick, 1000);
 
@@ -456,15 +478,21 @@
         if (!course || !course.grade) { container.replaceChildren(); return false; }
         return Promise.all([
           c.from("lesson_recitation_words").select("word,meaning,position").eq("lesson_id", lessonId).order("position"),
-          c.from("lesson_dictation_results").select("correct,total,pct").eq("lesson_id", lessonId).order("pct", { ascending: false }).limit(1)
+          c.from("lesson_dictation_results").select("correct,total,pct").eq("lesson_id", lessonId).order("pct", { ascending: false }).limit(1),
+          /* إعدادات التسميع اللي المدرس بيظبطها من اللوحة (تشغيل/إيقاف، عدد
+             الأسئلة، وقت لكل سؤال، والنطق الصوتي). مفيش صف = الافتراضي. */
+          c.from("recitation_settings").select("enabled,question_count,seconds_per_question,voice_required").eq("lesson_id", lessonId).limit(1)
         ]).then(function (r) {
           /* الكلمات بقت باختيار المدرس. لو مختارش كلمات للدرس ده، الطالب مبيشوفش
              خطوة التسميع خالص — والمدرس بيشوف شاشة الاختيار مكانها. */
           var chosen = ((r[0] && !r[0].error && r[0].data) || []).filter(function (w) { return w && w.word; });
           st.best = (r[1] && !r[1].error && r[1].data && r[1].data[0]) || null;
+          st.cfg = (r[2] && !r[2].error && r[2].data && r[2].data[0]) || null;
+          /* المدرس قفل التسميع للدرس ده من اللوحة. */
+          if (st.cfg && st.cfg.enabled === false) { container.replaceChildren(); return false; }
           if (chosen.length >= MIN_WORDS) {
             st.words = chosen;
-            st.list = buildQuestions(chosen);
+            st.list = applyCfg(buildQuestions(chosen));
             if (st.list.length) { idle(); return true; }
           }
           /* المدرس لسه مختارش كلمات للدرس ده: بنعرض للمدرس شاشة الاختيار،
@@ -477,7 +505,7 @@
               if (pool.length < MIN_WORDS) { container.replaceChildren(); return false; }
               var auto = shuffle(pool).slice(0, Math.min(MAX_WORDS, 10));
               st.words = auto;
-              st.list = buildQuestions(auto);
+              st.list = applyCfg(buildQuestions(auto));
               if (!st.list.length) { container.replaceChildren(); return false; }
               idle();
               return true;

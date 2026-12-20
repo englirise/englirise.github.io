@@ -30,6 +30,28 @@
       });
     }).catch(function (e) { return { data: null, error: String(e && e.message || e) }; });
   }
+  /* كتابة على سوبابيز (إعدادات التسميع وكلماتها) — بترجع {data,error} زي api(). */
+  function apiWrite(path, method, body) {
+    var s = session();
+    if (!s) return Promise.resolve({ data: null, error: "signed_out" });
+    return fetch(URL + "/rest/v1/" + path, {
+      method: method || "POST",
+      headers: {
+        "Content-Type": "application/json",
+        apikey: KEY,
+        Authorization: "Bearer " + s.token,
+        Prefer: "return=representation"
+      },
+      body: body ? JSON.stringify(body) : undefined
+    }).then(function (r) {
+      return r.text().then(function (t) {
+        var j = null; try { j = t ? JSON.parse(t) : null; } catch (e) {}
+        if (!r.ok) return { data: null, error: (j && j.message) || ("HTTP " + r.status) };
+        return { data: j, error: null };
+      });
+    }).catch(function (e) { return { data: null, error: String(e && e.message || e) }; });
+  }
+
   function el(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
   function fmt(ts) {
     try { return new Date(ts).toLocaleString("ar-EG", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }); }
@@ -92,6 +114,18 @@
           head.appendChild(chips);
           card.appendChild(head);
 
+          /* إعدادات التسميع لكل درس + تعديل الكلمات من نفس المكان. */
+          var cfgBar = el("div", "adm-bar");
+          var cfgBtn = el("button", "adm-btn ghost", "إعدادات التسميع");
+          cfgBtn.type = "button";
+          cfgBtn.addEventListener("click", function () { settingsSheet(l); });
+          cfgBar.appendChild(cfgBtn);
+          var wordsBtn = el("button", "adm-btn ghost", "تعديل الكلمات (" + words.length + ")");
+          wordsBtn.type = "button";
+          wordsBtn.addEventListener("click", function () { wordsSheet(l, words); });
+          cfgBar.appendChild(wordsBtn);
+          card.appendChild(cfgBar);
+
           var box = el("div", "");
           box.style.cssText = "display:none;margin-top:8px";
           var btn = el("button", "adm-btn ghost", "شوف التفاصيل");
@@ -129,6 +163,158 @@
         });
       });
     });
+  }
+
+  /* كارت إعدادات التسميع لدرس: تشغيل/إيقاف، عدد الأسئلة، وقت لكل سؤال،
+     والنطق الصوتي إجباري ولا اختياري. الافتراضي (لو مفيش صف محفوظ):
+     شغال لكل درس فيه ٥ كلمات أو أكتر، من غير حد لعدد الأسئلة أو وقت، والصوت إجباري. */
+  function settingsSheet(lesson) {
+    var back = el("div", "adm-sheet-back");
+    var box = el("div", "adm-sheet");
+    box.appendChild(el("h3", null, "إعدادات التسميع — " + (lesson.title || "")));
+    var body = el("div");
+    box.appendChild(body);
+    body.textContent = "بنجيب الإعدادات…";
+    back.appendChild(box);
+    back.addEventListener("click", function (e) { if (e.target === back) back.parentNode.removeChild(back); });
+    document.body.appendChild(back);
+
+    api("recitation_settings?select=lesson_id,enabled,question_count,seconds_per_question,voice_required&lesson_id=eq." + lesson.id).then(function (r) {
+      var row = (r && !r.error && Array.isArray(r.data) && r.data[0]) || null;
+      body.innerHTML = "";
+
+      function line(label, node) {
+        var w = el("div");
+        w.style.cssText = "margin:10px 0";
+        w.appendChild(el("label", "adm-sub", label));
+        w.appendChild(node);
+        body.appendChild(w);
+      }
+      function numInput(v, ph) {
+        var i = document.createElement("input");
+        i.type = "number"; i.min = "0"; i.value = v == null ? "" : v; i.placeholder = ph || "";
+        i.style.cssText = "width:100%;font:inherit;padding:9px 10px;border-radius:9px;border:1px solid var(--line);background:transparent;color:inherit";
+        return i;
+      }
+
+      var on = document.createElement("input");
+      on.type = "checkbox";
+      on.checked = row ? !!row.enabled : true;
+      on.style.cssText = "width:20px;height:20px";
+      line("التسميع شغال للدرس ده", on);
+
+      var qc = numInput(row && row.question_count, "سيبه فاضي = كل الكلمات");
+      line("عدد الأسئلة (اختياري)", qc);
+
+      var secs = numInput(row && row.seconds_per_question, "سيبه فاضي = بدون مؤقت");
+      line("وقت لكل سؤال بالثواني (اختياري)", secs);
+
+      var voice = document.createElement("input");
+      voice.type = "checkbox";
+      voice.checked = row ? !!row.voice_required : true;
+      voice.style.cssText = "width:20px;height:20px";
+      line("النطق الصوتي إجباري", voice);
+
+      var msg = el("p", "adm-sub", "");
+      body.appendChild(msg);
+
+      var acts = el("div", "adm-sheet-actions");
+      var save = el("button", "adm-btn", "احفظ");
+      save.type = "button";
+      save.addEventListener("click", function () {
+        var payload = {
+          lesson_id: lesson.id,
+          enabled: !!on.checked,
+          question_count: qc.value ? Math.max(1, parseInt(qc.value, 10) || 0) : null,
+          seconds_per_question: secs.value ? Math.max(5, parseInt(secs.value, 10) || 0) : null,
+          voice_required: !!voice.checked,
+          updated_at: new Date().toISOString()
+        };
+        save.disabled = true;
+        var req = row
+          ? apiWrite("recitation_settings?lesson_id=eq." + lesson.id, "PATCH", payload)
+          : apiWrite("recitation_settings", "POST", payload);
+        req.then(function (res) {
+          save.disabled = false;
+          if (res && res.error) { msg.textContent = "مش اتحفظ: " + res.error; return; }
+          msg.textContent = "اتحفظ ✓";
+          setTimeout(function () { if (back.parentNode) back.parentNode.removeChild(back); }, 700);
+        });
+      });
+      acts.appendChild(save);
+      var close = el("button", "adm-btn ghost", "إغلاق");
+      close.type = "button";
+      close.addEventListener("click", function () { if (back.parentNode) back.parentNode.removeChild(back); });
+      acts.appendChild(close);
+      box.appendChild(acts);
+      box.appendChild(el("p", "adm-hint", "لو مفيش إعدادات محفوظة للدرس: التسميع بيفتح أوتوماتيك لما يكون فيه ٥ كلمات أو أكتر، من غير مؤقت، والنطق الصوتي إجباري."));
+    });
+  }
+
+  /* تعديل كلمات التسميع من اللوحة بدل ما تفتح الدرس. */
+  function wordsSheet(lesson, words) {
+    var back = el("div", "adm-sheet-back");
+    var box = el("div", "adm-sheet");
+    box.appendChild(el("h3", null, "كلمات التسميع — " + (lesson.title || "")));
+    box.appendChild(el("p", "adm-sub", "الكلمات دي اللي بتولّد أسئلة التسميع. الحد الأدنى ٥ كلمات."));
+    var picked = (words || []).slice();
+    var chips = el("div");
+    chips.style.cssText = "display:flex;flex-wrap:wrap;gap:6px;margin:8px 0";
+    box.appendChild(chips);
+    var addRow = el("div", "adm-bar");
+    var inp = document.createElement("input");
+    inp.placeholder = "أضف كلمة (إنجليزي)";
+    inp.style.cssText = "flex:1;font:inherit;padding:9px 10px;border-radius:9px;border:1px solid var(--line);background:transparent;color:inherit";
+    var addBtn = el("button", "adm-btn ghost", "+");
+    addBtn.type = "button";
+    addBtn.addEventListener("click", function () {
+      var w = String(inp.value || "").trim();
+      if (!w) return;
+      if (picked.indexOf(w) < 0) picked.push(w);
+      inp.value = "";
+      paint();
+    });
+    addRow.appendChild(inp); addRow.appendChild(addBtn);
+    box.appendChild(addRow);
+    var msg = el("p", "adm-sub", "");
+    box.appendChild(msg);
+    var acts = el("div", "adm-sheet-actions");
+    var save = el("button", "adm-btn", "احفظ الكلمات");
+    save.type = "button";
+    save.addEventListener("click", function () {
+      if (picked.length < 5) { msg.textContent = "لازم ٥ كلمات على الأقل."; return; }
+      save.disabled = true;
+      apiWrite("lesson_recitation_words?lesson_id=eq." + lesson.id, "DELETE").then(function () {
+        var rows = picked.map(function (w, i) { return { lesson_id: lesson.id, word: w, position: i }; });
+        return apiWrite("lesson_recitation_words", "POST", rows);
+      }).then(function (res) {
+        save.disabled = false;
+        if (res && res.error) { msg.textContent = "مش اتحفظ: " + res.error; return; }
+        msg.textContent = "اتحفظ ✓";
+        setTimeout(function () { if (back.parentNode) back.parentNode.removeChild(back); }, 700);
+      });
+    });
+    acts.appendChild(save);
+    var close = el("button", "adm-btn ghost", "إغلاق");
+    close.type = "button";
+    close.addEventListener("click", function () { if (back.parentNode) back.parentNode.removeChild(back); });
+    acts.appendChild(close);
+    box.appendChild(acts);
+    back.appendChild(box);
+    back.addEventListener("click", function (e) { if (e.target === back) back.parentNode.removeChild(back); });
+    document.body.appendChild(back);
+
+    function paint() {
+      chips.innerHTML = "";
+      picked.forEach(function (w, i) {
+        var c = el("span", "adm-chip", w + " ✕");
+        c.style.cssText = "cursor:pointer";
+        c.addEventListener("click", function () { picked.splice(i, 1); paint(); });
+        chips.appendChild(c);
+      });
+      if (!picked.length) chips.appendChild(el("span", "adm-hint", "مفيش كلمات لسه."));
+    }
+    paint();
   }
 
   function addNav() {
