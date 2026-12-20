@@ -3336,7 +3336,7 @@
     }
     /* جلسة سارية + فاتح صفحة الدخول؟ يروح كورساتي على طول بدل ما يشوف لوحة الحساب.
        بنستثني روابط الاستعادة (فيها hash) عشان شاشة كلمة المرور تشتغل. */
-    if (data.grade && /login\.html$/.test(location.pathname) && !location.hash) {
+    if (!admin && data.grade && /login\.html$/.test(location.pathname) && !location.hash) {
       location.replace("course.html?grade=" + encodeURIComponent(data.grade));
       return;
     }
