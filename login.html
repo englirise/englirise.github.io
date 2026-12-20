@@ -40,6 +40,14 @@
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Montserrat:wght@600;700&display=swap">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Montserrat:wght@600;700&display=swap"></noscript>
 <link rel="stylesheet" href="css/styles.css">
+<style>
+  /* زرار واتساب في صفحة الدخول بنفس شكل زرار الشات في الرئيسية:
+     نفس المقاس والظل والحواف، بس بلون واتساب لأنه واتساب مش شات. */
+  #wa-float{width:52px;height:52px;border-radius:50%;box-shadow:0 10px 26px rgba(0,0,0,.22);transition:transform .16s ease,box-shadow .16s ease}
+  #wa-float:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(0,0,0,.26)}
+  #wa-float svg{width:27px;height:27px}
+  @media(max-width:520px){#wa-float{width:48px;height:48px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);right:14px}}
+</style>
 <link rel="stylesheet" href="css/dark.css">
 </head>
 <body>
