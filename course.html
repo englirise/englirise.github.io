@@ -474,7 +474,12 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
 .vt-out{font-weight:700;margin:10px 0 0}
 @media(max-width:520px){.gate .gate-btn{width:100%;justify-content:center}}
 .row .d{color:var(--muted);font-size:.95rem;display:block}
-.vtools{margin:0 0 16px}.vt-row,.vt-ch{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.vt-l{font-size:.9rem;opacity:.8}.vt-b{background:var(--surface-2,#12222F);color:var(--text,#E8EEF5);border:1px solid var(--line,#2a4058);border-radius:8px;padding:6px 10px;cursor:pointer;font:inherit;font-weight:600;min-width:44px}.vt-b.vt-on{background:#0E7C90;color:#fff;border-color:#0E7C90;font-weight:700}body.quiet header,body.quiet footer,body.quiet .bottom-nav,body.quiet .ls-chips,body.quiet .vt-ch{display:none!important}body.quiet #app{padding-top:10px}
+.vtools{margin:0 0 16px}.vt-row,.vt-ch{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.vt-l{font-size:.9rem;opacity:.8}.vt-b{background:var(--surface-2,#12222F);color:var(--text,#E8EEF5);border:1px solid var(--line,#2a4058);border-radius:8px;padding:6px 10px;cursor:pointer;font:inherit;font-weight:600;min-width:44px}.focus-bar{position:fixed;inset-inline:10px;bottom:14px;z-index:9999;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--surface,#fff);border:1px solid var(--line,#cfe0ea);border-radius:14px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.focus-time{font-size:1.35rem;font-variant-numeric:tabular-nums;min-width:64px;color:var(--text,#0b1a28)}
+.focus-sub{font-size:.78rem;color:var(--muted,#5a6c7c);flex:1 1 120px;min-width:100px}
+.focus-btn{background:#0E7C90;color:#fff;border:0;border-radius:10px;padding:8px 12px;font:inherit;font-weight:700;cursor:pointer;min-height:40px}
+.focus-btn.ghost{background:transparent;color:var(--text,#0b1a28);border:1px solid var(--line,#cfe0ea);font-weight:600}
+.vt-b.vt-on{background:#0E7C90;color:#fff;border-color:#0E7C90;font-weight:700}body.quiet header,body.quiet footer,body.quiet .bottom-nav,body.quiet .ls-chips,body.quiet .vt-ch{display:none!important}body.quiet #app{padding-top:10px}
 .video{width:100%;aspect-ratio:16/9;border:0;border-radius:10px;background:#000;margin:8px 0 24px}
 .body p{margin:0 0 1em;max-width:62ch}
 .files{margin-top:32px;border-top:1px solid var(--line);padding-top:18px}
@@ -5394,6 +5399,128 @@ async function renderVoice(lessonId, target){
   loadList();
 }
 
+
+/* ===== مؤقت المذاكرة (وضع المذاكرة الهادي) =====
+   25 دقيقة تركيز + عدّاد ظاهر + إغلاق كل حاجة غير الدرس، وتسجيل الجلسة في الداتابيز. */
+(function () {
+  "use strict";
+  var MIN = 25, BREAK = 5;
+  var state = { left: MIN * 60, running: false, tick: null, lesson: null, started: null, mode: "focus" };
+  var bar = null, tEl = null, subEl = null, mainBtn = null, statEl = null;
+
+  function fmt(sec) {
+    sec = Math.max(0, Math.round(sec));
+    return String(Math.floor(sec / 60)).padStart(2, "0") + ":" + String(sec % 60).padStart(2, "0");
+  }
+  function build() {
+    if (bar) return bar;
+    bar = document.createElement("div");
+    bar.className = "focus-bar";
+    bar.setAttribute("role", "status");
+    tEl = document.createElement("b"); tEl.className = "focus-time"; tEl.textContent = fmt(state.left);
+    subEl = document.createElement("span"); subEl.className = "focus-sub"; subEl.textContent = "وضع المذاكرة · ٢٥ دقيقة";
+    statEl = document.createElement("span"); statEl.className = "focus-sub";
+    mainBtn = document.createElement("button"); mainBtn.type = "button"; mainBtn.className = "focus-btn";
+    var stopBtn = document.createElement("button"); stopBtn.type = "button"; stopBtn.className = "focus-btn ghost"; stopBtn.textContent = "خلصت";
+    var exitBtn = document.createElement("button"); exitBtn.type = "button"; exitBtn.className = "focus-btn ghost"; exitBtn.textContent = "خروج";
+    mainBtn.addEventListener("click", function () { state.running ? pause() : resume(); });
+    stopBtn.addEventListener("click", function () { finish(false); });
+    exitBtn.addEventListener("click", function () { finish(true); });
+    bar.append(tEl, subEl, mainBtn, stopBtn, exitBtn, statEl);
+    document.body.appendChild(bar);
+    return bar;
+  }
+  function paint() {
+    if (!bar) return;
+    tEl.textContent = fmt(state.left);
+    mainBtn.textContent = state.running ? "وقف مؤقت" : (state.left === MIN * 60 ? "ابدأ" : "كمّل");
+    subEl.textContent = state.mode === "break" ? "بريك ٥ دقايق" : "وضع المذاكرة · ٢٥ دقيقة";
+  }
+  function tick() {
+    if (!state.running) return;
+    state.left -= 1;
+    if (state.left <= 0) { state.left = 0; state.running = false; clearInterval(state.tick); state.tick = null; paint(); done(); return; }
+    paint();
+  }
+  function resume() {
+    if (state.running) return;
+    state.running = true;
+    if (!state.started) state.started = new Date();
+    state.tick = setInterval(tick, 1000);
+    paint();
+  }
+  function pause() { state.running = false; if (state.tick) { clearInterval(state.tick); state.tick = null; } paint(); }
+  function beep() {
+    try {
+      var Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return;
+      var ctx = new Ctx(), o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "sine"; o.frequency.value = 660; g.gain.value = 0.06;
+      o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.35);
+    } catch (e) {}
+  }
+  function done() {
+    beep();
+    if (subEl) subEl.textContent = "خلصت ٢٥ دقيقة تركيز — خد بريك ٥ دقايق";
+    if (mainBtn) { mainBtn.textContent = "خد بريك ٥ دقايق"; mainBtn.onclick = null; mainBtn.addEventListener("click", function () { startBreak(); }, { once: true }); }
+    save(true);
+  }
+  function startBreak() {
+    state.mode = "break"; state.left = BREAK * 60; state.running = true; state.started = null;
+    if (state.tick) clearInterval(state.tick);
+    state.tick = setInterval(tick, 1000);
+    paint();
+  }
+  function save(completed) {
+    var sb = window.__sb || (typeof db !== "undefined" ? db : null);
+    if (!sb || !sb.from) return;
+    var mins = Math.max(0, Math.round((MIN * 60 - state.left) / 60));
+    if (!completed && mins < 1) return;
+    sb.auth.getSession().then(function (r) {
+      var u = r && r.data && r.data.session && r.data.session.user;
+      if (!u) return;
+      sb.from("focus_sessions").insert({
+        user_id: u.id, lesson_id: state.lesson || null,
+        started_at: (state.started || new Date()).toISOString(),
+        ended_at: new Date().toISOString(),
+        minutes: completed ? MIN : mins, completed: !!completed
+      }).then(function () {}, function () {});
+    }, function () {});
+  }
+  function finish(silentExit) {
+    if (state.running) pause();
+    save(false);
+    state.left = MIN * 60; state.mode = "focus"; state.started = null;
+    document.body.classList.remove("quiet");
+    if (bar) bar.remove();
+    bar = null;
+  }
+  function open(lessonId) {
+    state.lesson = lessonId || null;
+    state.left = MIN * 60; state.mode = "focus"; state.started = null; state.running = false;
+    document.body.classList.add("quiet");
+    build(); paint();
+    var tl = document.getElementById("focus-today"); if (tl) today(tl);
+  }
+  function today(el) {
+    var sb = window.__sb || (typeof db !== "undefined" ? db : null);
+    if (!sb || !sb.from || !el) return;
+    var from = new Date(); from.setHours(0, 0, 0, 0);
+    sb.auth.getSession().then(function (r) {
+      var u = r && r.data && r.data.session && r.data.session.user;
+      if (!u) return;
+      sb.from("focus_sessions").select("minutes").eq("user_id", u.id).gte("started_at", from.toISOString())
+        .then(function (res) {
+          var rows = (res && res.data) || [];
+          var m = rows.reduce(function (a, x) { return a + (Number(x.minutes) || 0); }, 0);
+          el.textContent = rows.length
+            ? "جلسات النهاردة: " + rows.length + " · " + m + " دقيقة"
+            : "لسه مفيش جلسات مذاكرة النهاردة — ابدأ ٢٥ دقيقة.";
+        }, function () {});
+    }, function () {});
+  }
+  window.__focus = { open: open, today: today, state: state };
+})();
+
 function renderTools(d, hasVid){
   const box = document.getElementById('vtools'); if (!box) return;
   const row = h('div',{class:'vt-row'});
@@ -5425,13 +5552,12 @@ function renderTools(d, hasVid){
     if (window.__vtRateTimer) clearInterval(window.__vtRateTimer);
     window.__vtRateTimer = setInterval(paintRate, 2000);
   }
-  const qb = h('button',{type:'button',class:'vt-b'},'🧘 وضع المذاكرة الهادي');
-  qb.addEventListener('click', function(){
-    const on = document.body.classList.toggle('quiet');
-    qb.textContent = on ? '↩ خروج من الوضع الهادي' : '🧘 وضع المذاكرة الهادي';
-    if (on) { qb.classList.add('vt-keep'); document.getElementById('vtools').classList.add('vt-keep'); }
-  });
+  const qb = h('button',{type:'button',class:'vt-b'},'⏱ وضع المذاكرة (25 دقيقة)');
+  qb.addEventListener('click', function(){ if (window.__focus) window.__focus.open(d && d.id); });
   row.append(qb);
+  const todayLine = h('p',{class:'vt-l',id:'focus-today',style:'width:100%;margin:6px 0 0'},'');
+  row.append(todayLine);
+  if (window.__focus) window.__focus.today(todayLine);
   box.append(row);
   const lines = String(d.content || '').split('\n');
   const ch = [];
