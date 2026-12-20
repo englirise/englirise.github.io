@@ -87,6 +87,7 @@ h1{margin:0 0 10px;color:var(--ink);font-size:clamp(30px,6vw,48px);line-height:1
 .page-hero h1{max-width:760px;margin-inline:auto}
 .page-hero>p{line-height:2}
 .page-note{backdrop-filter:blur(12px);border-color:rgba(10,147,166,.25)}
+.page-note a{white-space:nowrap}
 .grade-grid{align-items:stretch;gap:20px}
 .grade-card{
   border-color:rgba(10,147,166,.20);
