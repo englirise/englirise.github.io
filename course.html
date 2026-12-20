@@ -1768,7 +1768,16 @@ function wrapCourseHero(){
       }
 
       // exams that belong to the grade but to no single unit
-      var loose = state.exams.filter(function (e) { return !unitOfExam(e); });
+      /* امتحان واحد لكل امتحان: الصفحة بتعيد الرسم أكتر من مرة، وكان كل رسم
+         بيضيف نسخة تانية من نفس الامتحان (شكوى كريم: نفس الامتحان ٨ مرات). */
+      var _seenEx = {};
+      var loose = state.exams.filter(function (e) {
+        if (!e || !e.id) return false;
+        if (unitOfExam(e)) return false;
+        if (_seenEx[e.id]) return false;
+        _seenEx[e.id] = 1;
+        return true;
+      });
       if (loose.length) {
         var ec = el("section", "cu-unit cu-exams");
         var eh = el("div", "cu-uhead cu-uhead-static");
@@ -1782,9 +1791,13 @@ function wrapCourseHero(){
         var eul = el("ul", "cu-items");
         loose.forEach(function (e) {
           var li = document.createElement("li");
+          /* مفتاح ثابت لكل امتحان: بيمنع التكرار لما القائمة تتحرك لكروت الشهور،
+             واللينك بيفتح الامتحان نفسه بدل ما يوديه تاب الامتحانات. */
+          li.setAttribute("data-exam-key", String(e.id));
           li.appendChild(itemRow({
+            href: "exam.html?id=" + encodeURIComponent(e.id),
             title: e.title, sub: (e.duration_minutes ? e.duration_minutes + " دقيقة" : "امتحان") + (e.opens_at ? " · " + new Date(e.opens_at).toLocaleDateString("ar-EG-u-nu-latn") : ""),
-            go: "افتح", onClick: function (ev) { ev.preventDefault(); gotoTab("exams"); }
+            go: "ابدأ", onClick: function (ev) { ev.preventDefault(); location.href = "exam.html?id=" + encodeURIComponent(e.id); }
           }));
           eul.appendChild(li);
         });
