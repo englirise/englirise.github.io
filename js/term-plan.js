@@ -29,6 +29,8 @@
   }
   function mount() {
     if (window.__engReady !== true || gone) return false;
+    /* خطة الترم مكانها أعلى صفحة الكورس، مش على تاب كورساتي (كروت الصفوف بس). */
+    if (!document.querySelector('.ctabs')) return false;
     if (document.getElementById(CARD)) return true;
     var client = sb();
     var app = document.getElementById("app");

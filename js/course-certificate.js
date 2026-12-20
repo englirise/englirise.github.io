@@ -107,10 +107,9 @@
   }
 
   function boot() {
-    var cid = courseId();
-    if (cid) { card(cid); return; }
+    /* الشهادة مكانها جوه الدرس: مابتظهرش على تاب كورساتي (كروت الصفوف بس). */
     var m = location.hash.match(/^#l-([0-9a-f-]{36})/i);
-    if (!m) { byGrade(); return; }
+    if (!m) return;
     client().from("lessons").select("course_id").eq("id", m[1]).maybeSingle().then(function (r) {
       if (r && r.data && r.data.course_id) card(r.data.course_id);
       else setTimeout(boot, 1200);
