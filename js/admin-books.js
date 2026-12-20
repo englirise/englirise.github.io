@@ -25,6 +25,10 @@
 
     var host2 = el("div");
     host.appendChild(host2);
+    /* بانر الكتب فوق التابات، بيظهر في التابين */
+    var bannerHost = el("div");
+    bannerHost.appendChild(bannerCard());
+    host.insertBefore(bannerHost, host2);
 
     render();
 
@@ -35,15 +39,61 @@
     }
 
     /* ---------- الكتب ---------- */
+    /* ---------- صورة بانر الكتب في الرئيسية ---------- */
+    function bannerCard() {
+      var card = el("section", "adm-card");
+      card.appendChild(el("h3", null, "صورة بانر الكتب (الرئيسية)"));
+      card.appendChild(el("p", "adm-hint", "صورة واحدة تظهر في بانر «كتب مستر كريم» في الرئيسية. لو مفيش صورة، بيظهر غلاف أول كتاب، ولو مفيش، بيظهر الشكل الافتراضي."));
+      var img = document.createElement("img");
+      img.alt = "بانر الكتب";
+      img.style.cssText = "max-width:260px;width:100%;border-radius:12px;border:1px solid var(--line);display:none";
+      card.appendChild(img);
+      var inp = document.createElement("input");
+      inp.type = "file"; inp.accept = "image/*";
+      inp.style.cssText = "display:block;margin:10px 0";
+      card.appendChild(inp);
+      var row = el("div", "adm-sheet-actions");
+      var del = U.button("احذف الصورة (رجوع للافتراضي)", "ghost", function () {
+        client().from("site_images").delete().eq("key", "books.banner").then(function () {
+          toast("اتمسحت"); img.style.display = "none";
+        });
+      });
+      row.appendChild(del);
+      card.appendChild(row);
+      client().from("site_images").select("url").eq("key", "books.banner").maybeSingle().then(function (r) {
+        var u = r && r.data && r.data.url;
+        if (u) { img.src = u; img.style.display = "block"; }
+      });
+      inp.addEventListener("change", function () {
+        var f = inp.files && inp.files[0];
+        if (!f) return;
+        if (f.size > 1.5 * 1024 * 1024) { toast("الصورة كبيرة — خلّيها أقل من 1.5 ميجا", 1); inp.value = ""; return; }
+        var path = "books-banner-" + Date.now() + ".jpg";
+        client().storage.from("course-covers").upload(path, f, { contentType: f.type || "image/jpeg", upsert: true }).then(function (u) {
+          if (u && u.error) { toast("مش اترفعت: " + u.error.message, 1); return; }
+          var url = client().storage.from("course-covers").getPublicUrl(path).data.publicUrl;
+          client().from("site_images").upsert({ key: "books.banner", url: url, updated_at: new Date().toISOString() }, { onConflict: "key" }).then(function (w) {
+            if (w && w.error) { toast("اترفعت بس مش اتحفظت: " + w.error.message, 1); return; }
+            img.src = url; img.style.display = "block";
+            toast("اتحفظت — هتظهر في الرئيسية");
+          });
+        });
+      });
+      return card;
+    }
+
     function loadBooks() {
       host2.textContent = "بنجيب الكتب…";
+      host2.innerHTML = "";
+      var listWrap = el("div");
+      host2.appendChild(listWrap);
       client().from("books").select("id,slug,title,description,price,price_text,grade,grade_label,cover_url,available,position").order("position").then(function (r) {
-        host2.innerHTML = "";
+        listWrap.innerHTML = "";
         var rows = (r && r.data) || [];
         var bar2 = el("div", "adm-bar");
         bar2.appendChild(U.button("+ كتاب جديد", "", function () { editBook(null, rows.length + 1); }));
-        host2.appendChild(bar2);
-        if (!rows.length) { host2.appendChild(el("p", "adm-hint", "مفيش كتب لسه.")); return; }
+        listWrap.appendChild(bar2);
+        if (!rows.length) { listWrap.appendChild(el("p", "adm-hint", "مفيش كتب لسه.")); return; }
         rows.forEach(function (b) {
           var c = el("div", "adm-card");
           var top = el("div", "adm-row");
@@ -72,7 +122,7 @@
             } });
           }));
           c.appendChild(acts);
-          host2.appendChild(c);
+          listWrap.appendChild(c);
         });
       }, function () { host2.textContent = "مش قادر أجيب الكتب دلوقتي."; });
     }
@@ -116,6 +166,22 @@
       var price = field("السعر (رقم)", b && b.price, "175");
       var priceText = field("السعر كما يظهر للطالب", b && b.price_text, "175 جنيه");
       var cover = field("لينك صورة الغلاف (اختياري)", b && b.cover_url, "https://…");
+      /* رفع الغلاف من الجهاز — نفس مسار رفع صور الموقع (bucket course-covers). */
+      var coverFile = document.createElement("input");
+      coverFile.type = "file"; coverFile.accept = "image/*";
+      coverFile.style.cssText = "display:block;margin:0 0 10px";
+      s.appendChild(coverFile);
+      coverFile.addEventListener("change", function () {
+        var f = coverFile.files && coverFile.files[0];
+        if (!f) return;
+        if (f.size > 1.5 * 1024 * 1024) { toast("الصورة كبيرة — خلّيها أقل من 1.5 ميجا", 1); coverFile.value = ""; return; }
+        var path = "books/" + (String(slug.value || title.value || "book").trim().replace(/[^a-z0-9_-]+/gi, "-").toLowerCase() || "book") + "-" + Date.now() + ".jpg";
+        client().storage.from("course-covers").upload(path, f, { contentType: f.type || "image/jpeg", upsert: true }).then(function (u) {
+          if (u && u.error) { toast("مش اترفعت: " + u.error.message, 1); return; }
+          cover.value = client().storage.from("course-covers").getPublicUrl(path).data.publicUrl;
+          toast("الغلاف اترفع — اضغط احفظ");
+        });
+      });
       var slug = field("المعرّف (اختياري)", b && b.slug, "term1");
 
       var acts = el("div", "adm-sheet-actions");
