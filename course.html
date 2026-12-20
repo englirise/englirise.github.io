@@ -1840,16 +1840,9 @@ const db = (window.__sb && typeof window.__sb.from === 'function') ? window.__sb
 window.__sb = db;
 const app = document.getElementById('app');
 (function(){
-  const tb = document.getElementById('tb');
-  const root = document.documentElement;
-  function paintThemeBtn(){ const light = root.getAttribute('data-theme') === 'light'; tb.setAttribute('aria-label', light ? 'تفعيل الوضع الداكن' : 'تفعيل الوضع الفاتح'); tb.setAttribute('title', light ? 'الوضع الداكن' : 'الوضع الفاتح'); }
-  paintThemeBtn();
-  tb.addEventListener('click', function(){
-    const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-    root.setAttribute('data-theme', next);
-    try { localStorage.setItem('theme', next); } catch (e) {}
-    paintThemeBtn();
-  });
+  /* زرار الوضع الفاتح/الغامق بيتظبط من js/config-i18n.js لكل الصفحات.
+     كان فيه مستمع تاني هنا، والاتنين كانوا بيشتغلوا مع بعض فبعضهم بيلغي
+     بعض والتغيير ما كانش بيظهر. اتشال المستمع المكرر. */
 })();
 const HUB = {};
 ['student-exams','top-board','class-board','weekly-plan','placement-card','daily-card','assign-card','live-card','course-groups-card','ach-card'].forEach(id => { HUB[id] = document.getElementById(id); });
