@@ -3635,6 +3635,14 @@
     const { data, error } = signIn;
     if (error) return say(arErr(error.message), "error");
     await loadProfile(data.user);
+    /* الدخول من «تسجيل الدخول» كان بيسيب الطالب على صفحة الدخول بلوحة مختلفة،
+       والدخول من «كورساتي» بيروح على course.html — فالشكل كان مختلف. بقى الاتنين
+       يروحوا لنفس الصفحة: كورس صفه. */
+    try {
+      const pr = await client.from("profiles").select("grade").eq("id", data.user.id).maybeSingle();
+      const gr = pr && pr.data && pr.data.grade;
+      if (gr) { location.replace("course.html?grade=" + encodeURIComponent(gr)); return; }
+    } catch (e) {}
   });
 
   /* نسخة سياسة الاشتراك اللي الطالب بيوافق عليها في التسجيل.
