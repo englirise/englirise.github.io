@@ -3338,12 +3338,8 @@
       const go = document.getElementById("student-go-course"); if (go) { go.hidden = true; go.style.display = "none"; }
       return;
     }
-    /* جلسة سارية + فاتح صفحة الدخول؟ يروح كورساتي على طول بدل ما يشوف لوحة الحساب.
-       بنستثني روابط الاستعادة (فيها hash) عشان شاشة كلمة المرور تشتغل. */
-    if (!admin && data.grade && /login\.html$/.test(location.pathname) && !location.hash) {
-      location.replace("course.html?grade=" + encodeURIComponent(data.grade));
-      return;
-    }
+    /* جلسة سارية على صفحة الدخول: بنقف على كارت الحساب. التحويل التلقائي على
+       «كورساتي» اتشال بقرار كريم — هو اللي بيضغط زرار «كورساتي» بنفسه. */
     /* طالب جديد خلّص تسجيله للتو (عادي أو بجوجل): على كورس صفه على طول.
        من غير صف: رسالة واضحة إنه يكلّم أ/ كريم يحدد صفه. */
     let justSignedUp = false;
@@ -3661,14 +3657,7 @@
     const { data, error } = signIn;
     if (error) return say(arErr(error.message), "error");
     await loadProfile(data.user);
-    /* الدخول من «تسجيل الدخول» كان بيسيب الطالب على صفحة الدخول بلوحة مختلفة،
-       والدخول من «كورساتي» بيروح على course.html — فالشكل كان مختلف. بقى الاتنين
-       يروحوا لنفس الصفحة: كورس صفه. */
-    try {
-      const pr = await client.from("profiles").select("grade").eq("id", data.user.id).maybeSingle();
-      const gr = pr && pr.data && pr.data.grade;
-      if (gr) { location.replace("course.html?grade=" + encodeURIComponent(gr)); return; }
-    } catch (e) {}
+    /* بعد الدخول بنفضل على كارت الحساب — مفيش تحويل تلقائي (قرار كريم). */
   });
 
   /* نسخة سياسة الاشتراك اللي الطالب بيوافق عليها في التسجيل.
