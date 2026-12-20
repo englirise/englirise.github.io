@@ -14,7 +14,18 @@
 
   var MAX_WORDS = 18;          /* أقصى عدد كلمات في المهمة */
   var MIN_WORDS = 5;
-  var PASS = 60;
+  var PASS = 70;   /* الافتراضي 70٪ — بيتقرا من إعدادات اللوحة (recitation_pass_pct) */
+  (function loadPassPct(){
+    try {
+      var sb = window.__sb || (typeof db !== "undefined" ? db : null);
+      if (!sb || !sb.from) return;
+      sb.from("app_settings").select("value").eq("key", "recitation_pass_pct").maybeSingle().then(function (r) {
+        var v = r && r.data && r.data.value;
+        var n = Number(String(v).replace(/"/g, ""));
+        if (n >= 1 && n <= 100) PASS = n;
+      }, function () {});
+    } catch (e) {}
+  })();
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);

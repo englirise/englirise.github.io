@@ -1662,8 +1662,9 @@ function wrapCourseHero(){
               lastGrp = g;
             }
             var locked = lockMap.has(x.id);
+            const _lk = locked && lockMap.get(x.id) ? lockMap.get(x.id) : null;
             lecNodes.push(itemRow({
-              href: "#l-" + x.id, num: o.i + 1, title: x.title, locked: locked,
+              href: (_lk && _lk.recitation) ? ("#l-" + _lk.recitation) : ("#l-" + x.id), num: o.i + 1, title: x.title, locked: locked,
               kind: { cls: "k-explain", label: "شرح" },
               ico: x.has_video === false ? "📄" : "🎬",
               lockText: locked && lockMap.get(x.id) ? lockMap.get(x.id).text : "",
@@ -4918,6 +4919,44 @@ async function showLessons(courseId, routeToken){
   const gate = c.data.gate_lessons ? await gateFor(courseId, c.data.grade, l.data || []) : { on:false, locks:new Map(), blocker:null };
   if (isStaleRoute()) return;
   lockMap = gate.locks;
+  /* بوابة التسميع (تالتة ثانوي بس): الدرس اللي بعده مقفول لحد ما يجيب النسبة
+     المطلوبة في تسميع كلمات الدرس. النسبة والتفعيل من app_settings، ومفيش قفل نهائي:
+     الصف المقفول بيفتح الدرس السابق عشان يراجع ويعيد التسميع. */
+  if (c.data.grade === 'grade12') {
+    try {
+      const cfg = await db.from('app_settings').select('key,value').in('key', ['recitation_pass_pct', 'recitation_gate']);
+      const cfgMap = {};
+      ((cfg && cfg.data) || []).forEach(function (r) { cfgMap[r.key] = r.value; });
+      const gateVal = String(cfgMap.recitation_gate === undefined ? 'grade12' : cfgMap.recitation_gate).replace(/"/g, '');
+      const passPct = Number(cfgMap.recitation_pass_pct || 70) || 70;
+      if (gateVal === 'grade12' || gateVal === 'on' || gateVal === 'true') {
+        const seq = (l.data || []).slice().sort(function (a, b) {
+          return ((a.unit || 0) - (b.unit || 0)) || ((a.position || 0) - (b.position || 0));
+        });
+        const ids = seq.map(function (x) { return x.id; });
+        if (ids.length > 1) {
+          const rs = await db.from('lesson_dictation_results').select('lesson_id,pct').in('lesson_id', ids);
+          const best = {};
+          ((rs && rs.data) || []).forEach(function (r) {
+            best[r.lesson_id] = Math.max(best[r.lesson_id] || 0, Number(r.pct) || 0);
+          });
+          const ws = await db.from('lesson_recitation_words').select('lesson_id').in('lesson_id', ids);
+          const hasWords = {};
+          ((ws && ws.data) || []).forEach(function (r) { hasWords[r.lesson_id] = 1; });
+          for (let i = 1; i < seq.length; i++) {
+            const prev = seq[i - 1], cur = seq[i];
+            if (!hasWords[prev.id]) continue;
+            if ((best[prev.id] || 0) >= passPct) continue;
+            if (lockMap.has(cur.id)) continue;
+            lockMap.set(cur.id, {
+              text: 'راجع كلمات الدرس السابق — محتاج ' + passPct + '٪ في التسميع (اضغط لمراجعة الكلمات وإعادة التسميع)',
+              recitation: prev.id
+            });
+          }
+        }
+      }
+    } catch (e) {}
+  }
   /* الدروس اللي جاية من الـ outline (من غير اشتراك) مقفولة برسالة واضحة. */
   (l.data || []).forEach(function (x) {
     if (x.outline_locked) lockMap.set(x.id, { text: TXT('course.month.lockedLesson', 'اشترك عشان تفتح الدرس ده') });
@@ -5738,7 +5777,7 @@ const fileLink = x => { if (!/^storage:/.test(x.url)) return h('a',{class:'file'
   const quizStep = h('section',{class:'ls-step',id:'ls-quiz'},
     stepHead(nQuiz,'تمرين على الدرس','جاوب وشوف نتيجتك على طول'), quizMount);
   const voiceStep = h('section',{class:'ls-step',id:'ls-voice'},
-    stepHead(nVoice,'التسميع','كلمات الوحدة · النجاح من 60٪'), recitMount);
+    stepHead(nVoice,'التسميع','كلمات الوحدة · لازم تعدّي نسبة النجاح عشان تفتح الدرس اللي بعده'), recitMount);
   show(
     h('div',{class:'ls-hero'},
       h('a',{class:'back',href:'#c-'+d.course_id},'رجوع للدروس'),
