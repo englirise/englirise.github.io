@@ -2278,11 +2278,32 @@
         var ul=document.createElement("ul"); ul.className="cu-items"; box.appendChild(ul);
         card.appendChild(box); card.classList.add("has-month-exams");
       }
-      box.querySelector(".cu-items").appendChild(row.closest("li")||row);
+      var ul=box.querySelector(".cu-items");
+      var li=row.closest("li")||row;
+      var key=norm(title);
+      /* الامتحان كان بيتكرر في كارت الشهر لما الصفحة تعيد الرسم: الصف الجديد
+         كان بيتضاف جنب الصف القديم لنفس الامتحان. بنمنع التكرار بالمقارنة بالعنوان. */
+      var dup=false;
+      [].forEach.call(ul.children, function(ex){
+        var k=ex.getAttribute("data-exam-key");
+        if (!k){ k=norm(ex.getAttribute("data-title")||ex.textContent||""); ex.setAttribute("data-exam-key", k); }
+        if (k===key) dup=true;
+      });
+      if (dup) { li.remove(); return; }
+      li.setAttribute("data-exam-key", key);
+      ul.appendChild(li);
       moved++;
     });
     if (sec && !sec.querySelector(".cu-item")) sec.remove();
     [].forEach.call(document.querySelectorAll(".cu-month-exams"), function(b){
+      /* تنضيف أي تكرار قديم موجود بالفعل في الكارت */
+      var seen={};
+      [].forEach.call(b.querySelectorAll(".cu-item"), function(it){
+        var k=it.getAttribute("data-exam-key")||norm(it.getAttribute("data-title")||it.textContent||"");
+        it.setAttribute("data-exam-key", k);
+        if (seen[k]) { it.remove(); return; }
+        seen[k]=1;
+      });
       if (!b.querySelector(".cu-item")){ var c=b.closest(".cu-month"); b.remove(); if(c && !c.querySelector(".cu-month-exams")) c.classList.remove("has-month-exams"); }
     });
     return moved;
