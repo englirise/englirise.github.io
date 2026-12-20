@@ -57,7 +57,7 @@
     var prev = U.el("div", "adm-fontprev");
     var h3 = U.el("h3", null, "Englirise — إنجليزي الثانوي");
     var p1 = U.el("p", null, "دروس بالفيديو، مذكرات وملفات لكل درس، واجبات، وامتحانات بتتصحح فورًا — كل ده بخط واحد واضح ومريح للعين.");
-    var nums = U.el("div", "nums", "١٢٣٤٥٦٧٨٩٠ · 2026 · EK");
+    var nums = U.el("div", "nums", "1234567890 · 2026 · EK");
     var fake = U.el("span", "fake", "اعمل حساب وابدأ");
     prev.appendChild(h3); prev.appendChild(p1); prev.appendChild(nums); prev.appendChild(fake);
 

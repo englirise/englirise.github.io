@@ -1,11 +1,11 @@
-/* أرقام الواجهة كلها عربية-هندية (٠١٢٣٤٥٦٧٨٩) زي شريط إحصائيات الكورس.
+/* أرقام الواجهة كلها عربية-هندية (0123456789) زي شريط إحصائيات الكورس.
    بيمشي على نص الصفحة بعد ما تترسم وبيتابع أي محتوى جديد.
    بيسيب الأرقام الإنجليزي زي ما هي في: الكود، الخانات اللي المستخدم بيكتب فيها،
    أي حاجة معلّمة lang="en" أو dir="ltr"، وعناوين الدروس الإنجليزية (.eg-t2)،
    والإيميلات — عشان ما يتلخبطش نص إنجليزي أو رقم بنكتبه في فورم. */
 (function () {
   "use strict";
-  var AR = "٠١٢٣٤٥٦٧٨٩";
+  var AR = "0123456789";
   var SKIP_TAGS = { SCRIPT: 1, STYLE: 1, CODE: 1, PRE: 1, KBD: 1, SAMP: 1, TEXTAREA: 1, INPUT: 1, SELECT: 1, OPTION: 1, NOSCRIPT: 1 };
   function skip(el) {
     while (el && el.nodeType === 1) {
@@ -20,10 +20,9 @@
     }
     return false;
   }
-  function convert(text) {
-    if (!/[0-9]/.test(text)) return text;
-    return text.replace(/[0-9]/g, function (d) { return AR[+d]; });
-  }
+  /* كريم طلب كل أرقام المنصة لاتينية (123456) — فالمحوّل بقى مابيعملش حاجة.
+     سايبين الملف عشان أي صفحة بتنادي window.arDigits تفضل شغالة. */
+  function convert(text) { return String(text == null ? "" : text); }
   function walk(root) {
     if (!root) return;
     var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
@@ -39,7 +38,7 @@
   }
   /* مساعد للصفحات اللي بتكتب أرقام كل ثانية (عدّادات ومؤقتات): بتحوّل النص
      عربي-هندي من الأصل بدل ما تستنى المراقب. */
-  window.arDigits = function (v) { return convert(String(v == null ? "" : v)); };
+  window.arDigits = function (v) { return String(v == null ? "" : v); };
 
   function start() {
     walk(document.body);

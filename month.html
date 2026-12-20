@@ -301,7 +301,7 @@
       }
     }
 
-    /* التسميع: الوحدة اللي فيها ٥ كلمات أو أكتر ليها تسميع. */
+    /* التسميع: الوحدة اللي فيها 5 كلمات أو أكتر ليها تسميع. */
     var dictUnits = {};
     try {
       var vw = await db.from("vocab_words").select("unit").eq("grade", c.grade).in("unit", units);

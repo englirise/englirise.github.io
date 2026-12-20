@@ -1,6 +1,6 @@
 /* Englirise: خطة الترم — توزيع دروس الترم على أسابيع لكل صف.
    بتقرا من weekly_lesson_plan (نفس الجدول اللي بيغذّي تقويم الطالب)، وبتظهر
-   في صفحة الكورس جنب خطة الـ٣٠ يوم: الأسبوع الحالي مفتوح، والباقي بيتفتح بالضغط.
+   في صفحة الكورس جنب خطة الـ30 يوم: الأسبوع الحالي مفتوح، والباقي بيتفتح بالضغط.
    الخطة نفسها بتتظبط من لوحة التحكم (شاشة «خطة الترم»). */
 (function () {
   "use strict";
@@ -38,7 +38,7 @@
     var card = el("section", "card");
     card.id = CARD;
     card.style.cssText = "display:grid;gap:10px;margin:12px 0;padding:14px 14px 6px";
-    /* تتحط بعد كارت خطة الـ٣٠ يوم لو موجود، وإلا في أول الصفحة */
+    /* تتحط بعد كارت خطة الـ30 يوم لو موجود، وإلا في أول الصفحة */
     var sp = document.getElementById("sp30-card");
     if (sp && sp.parentNode === app) app.insertBefore(card, sp.nextSibling);
     else app.insertBefore(card, app.firstChild);

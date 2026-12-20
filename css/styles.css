@@ -39,8 +39,8 @@ html{scroll-behavior:smooth;scroll-padding-top:90px;background:var(--bg)}
 *{box-sizing:border-box}
 body{margin:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:var(--bg);color:var(--ink);font-family:Cairo,Tahoma,"Segoe UI",sans-serif;line-height:1.85;font-size:16px;overflow-x:hidden}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
-/* الحاوية كانت 960px، فعلى شاشة ١٣٦٦/١٩٢٠ كان بيطلع فراغ كبير على الجنبين
-   وكريم كان بيكبّر المتصفح ١٥٠٪ عشان يختفي. بقت سائلة وبتاخد الشاشة. */
+/* الحاوية كانت 960px، فعلى شاشة 1366/1920 كان بيطلع فراغ كبير على الجنبين
+   وكريم كان بيكبّر المتصفح 150٪ عشان يختفي. بقت سائلة وبتاخد الشاشة. */
 .wrap{max-width:min(1280px,94vw);margin:0 auto;padding:0 20px}
 .bar{position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:40;max-width:560px;margin:8px auto 0;width:calc(100% - 24px);background:var(--panel);border:1px solid var(--edge);border-radius:40px;display:flex;align-items:center;justify-content:space-between;padding:6px 10px;box-shadow:0 0 18px rgba(18,200,220,.18)}
 .bar img{height:34px;width:auto}
@@ -789,7 +789,7 @@ body:has(#pwa-tip.show){padding-bottom:calc(env(safe-area-inset-bottom,0px) + 96
 #courses .grid{align-items:stretch;gap:18px}
 #courses .course.gcard{position:relative;display:flex;flex-direction:column;background:linear-gradient(180deg,rgba(18,200,220,.07),transparent 46%),var(--panel);border:1px solid var(--edge);border-radius:18px;overflow:hidden}
 #courses .course.gcard::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:var(--tone,var(--cyan));opacity:.95}
-/* غلاف الكارت: الصورة بتتعرض كاملة جوه إطار ١٦:٩ ثابت. قبل كده كان الإطار
+/* غلاف الكارت: الصورة بتتعرض كاملة جوه إطار 16:9 ثابت. قبل كده كان الإطار
    بيطول مع الكارت فالصورة كانت بتتكبر وتتقص ويطلع منها حروف مقطوعة. */
 #courses .gcard .gcover{position:relative;display:block;grid-column:1/-1;width:100%;flex:0 0 auto;align-self:start;aspect-ratio:16/9;height:auto;padding-top:0;overflow:hidden;background:#0b1a24}
 #courses .gcard .gcover img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;display:block}
@@ -818,8 +818,8 @@ body:has(#pwa-tip.show){padding-bottom:calc(env(safe-area-inset-bottom,0px) + 96
 }
 #courses .gcard .mine-badge{top:14px;right:auto;left:14px;z-index:3;font-size:11.5px;padding:2px 10px}
 @media(min-width:641px){
-  /* كارت المهارات على الديسكتوب: الغلاف كان بياخد عرض الكارت كله (١٠٨٠×٦٠٨)
-     فالكارت كان بيطول لـ٩٠٠px. بنحدد ارتفاع الغلاف فيبقى بانر قصير. */
+  /* كارت المهارات على الديسكتوب: الغلاف كان بياخد عرض الكارت كله (1080×608)
+     فالكارت كان بيطول لـ900px. بنحدد ارتفاع الغلاف فيبقى بانر قصير. */
   #courses .gcard.skills-card{grid-column:1/-1;flex-direction:row;align-items:stretch;flex-wrap:wrap}
   #courses .gcard.skills-card .gcover{flex:1 1 100%;width:100%;aspect-ratio:auto;height:300px;max-height:300px}
   #courses .gcard.skills-card .gcover img{object-fit:cover;object-position:center 42%}
@@ -1474,7 +1474,7 @@ footer{padding:24px 0;border-top:1px solid var(--edge);color:var(--muted);font-s
   #courses .course.gcard .course-actions{display:flex;flex-direction:column;gap:8px}
   #courses .course.gcard .course-actions .btn{width:100%;min-width:0;min-height:42px;padding:8px 10px;font-size:12px}
   /* كارت عليه غلاف: الغلاف فوق، وبعده صف فيه الشارة والاسم، وبعده المحتوى —
-     بدل عمودين ضيقين (١١٣px) الاسم فيهم بيتقصف. */
+     بدل عمودين ضيقين (113px) الاسم فيهم بيتقصف. */
   #courses .course.gcard.has-cover{grid-template-columns:1fr}
   #courses .course.gcard.has-cover .ghead{flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;padding:14px 16px;border-inline-end:0;border-block-end:1px solid color-mix(in srgb,var(--tone,var(--cyan)) 20%,var(--edge))}
   #courses .course.gcard.has-cover .gtitles h3{font-size:19px}
@@ -2086,7 +2086,7 @@ html[data-lockup="a"] .brand-lockup .bl-word{font-size:.92rem; letter-spacing:.5
 /* لينك «تفاصيل الأسعار» في سطر السعر مايتقسمش على سطرين (2026-12-18) */
 .hero-note a{white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
 
-/* أزرار الهيدر (☰ / EN / ◐) كانت ٤٠px — صغيرة على الإصبع. ٤٤×٤٤ بنفس الشكل
+/* أزرار الهيدر (☰ / EN / ◐) كانت 40px — صغيرة على الإصبع. 44×44 بنفس الشكل
    بالظبط (دايرة، نفس الحدود ونفس حجم الأيقونة)، والمساحة بتتاخد من الهيدر نفسه. */
 .ib{width:44px;height:44px;min-width:44px;flex:0 0 44px}
 

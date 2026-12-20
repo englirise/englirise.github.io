@@ -32,7 +32,7 @@
 
   function digits(v) {
     return String(v == null ? "" : v)
-      .replace(/[٠-٩]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 1632); })
+      .replace(/[0-9]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 1632); })
       .replace(/[۰-۹]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 1776); })
       .replace(/\D/g, "");
   }

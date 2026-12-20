@@ -462,7 +462,7 @@
     addRow.appendChild(addWord);
     addRow.appendChild(addMeaning);
     addRow.appendChild(btn("إضافة كلمة", "go", function () { doAdd(); }));
-    host.appendChild(note("التسميع والاختيارات بتتولد من كلمات الوحدة دي. أقل من ٥ كلمات = الخطوة بتختفي والقفل بيتجاهلها."));
+    host.appendChild(note("التسميع والاختيارات بتتولد من كلمات الوحدة دي. أقل من 5 كلمات = الخطوة بتختفي والقفل بيتجاهلها."));
     var pick = el("div", "ac-row");
     pick.appendChild(gradeSel);
     pick.appendChild(unitSel);
@@ -490,7 +490,7 @@
         if (r.error) return say(status, errText(r), 1);
         var rows = r.data || [];
         counter.textContent = rows.length
-          ? "الوحدة فيها " + rows.length + " كلمة — التسميع هيعمل " + rows.length + " سؤال (اختيارات في الاتجاهين + تسميع مسموع)، والنجاح من ٦٠٪."
+          ? "الوحدة فيها " + rows.length + " كلمة — التسميع هيعمل " + rows.length + " سؤال (اختيارات في الاتجاهين + تسميع مسموع)، والنجاح من 60٪."
           : "الوحدة فاضية — ضيف كلمات عشان التسميع يشتغل.";
         rows.forEach(function (w) {
           var row = el("div", "ac-item");
@@ -931,9 +931,9 @@
       var cards = [
         ["الطلبة", String(profiles.length)],
         ["متفعلين", String(profiles.filter(function (p) { return p.approved; }).length)],
-        ["نشطين آخر ٧ أيام", String(Object.keys(activeIds).length)],
+        ["نشطين آخر 7 أيام", String(Object.keys(activeIds).length)],
         ["بانتظار التفعيل", String(profiles.filter(function (p) { return !p.approved; }).length)],
-        ["محاولات تسميع آخر ٧ أيام", String(dict.length)]
+        ["محاولات تسميع آخر 7 أيام", String(dict.length)]
       ];
       var row = el("div", "ac-row");
       cards.forEach(function (c) {
@@ -954,7 +954,7 @@
       });
       var ids = Object.keys(perLesson);
       if (ids.length) {
-        grid.appendChild(el("p", "ac-note", "متوسط التسميع لكل درس (آخر ٧ أيام):"));
+        grid.appendChild(el("p", "ac-note", "متوسط التسميع لكل درس (آخر 7 أيام):"));
         var tbl = el("table", "ac-tbl");
         var head = el("tr");
         ["الدرس", "محاولات", "المتوسط"].forEach(function (h) { head.appendChild(el("th", null, h)); });
@@ -970,7 +970,7 @@
         grid.appendChild(tbl);
       }
       var stopped = profiles.filter(function (p) { return p.approved && !activeIds[p.id]; }).length;
-      grid.appendChild(note("متفعلين ومش نشطين آخر ٧ أيام: " + stopped + " طالب."));
+      grid.appendChild(note("متفعلين ومش نشطين آخر 7 أيام: " + stopped + " طالب."));
     }).catch(function (e) { say(status, e.message || String(e), 1); });
   }
 

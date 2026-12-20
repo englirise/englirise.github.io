@@ -238,7 +238,7 @@
       if (!ss) { msg.textContent = "لازم تسجل دخول الأول عشان نحفظ الحجز على حسابك."; msg.style.display = ""; setTimeout(function () { location.href = "login.html?next=books.html"; }, 1200); return; }
       var name = String(nameI.value || "").trim(), phone = String(phI.value || "").trim();
       if (name.length < 3) { msg.textContent = "اكتب اسمك."; msg.style.display = ""; return; }
-      if (!/^01[0-9]{9}$/.test(phone)) { msg.textContent = "رقم التليفون لازم يبقى ١١ رقم ويبدأ بـ 01."; msg.style.display = ""; return; }
+      if (!/^01[0-9]{9}$/.test(phone)) { msg.textContent = "رقم التليفون لازم يبقى 11 رقم ويبدأ بـ 01."; msg.style.display = ""; return; }
       var qty = Math.max(1, Math.min(20, parseInt(qI.value, 10) || 1));
       if (method === "delivery" && (!addrBox._addr || String(addrBox._addr.value || "").trim().length < 8)) {
         msg.textContent = "اكتب العنوان بالتفصيل عشان التوصيل."; msg.style.display = ""; return;

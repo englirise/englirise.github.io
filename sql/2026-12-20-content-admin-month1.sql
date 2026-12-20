@@ -18,7 +18,7 @@ $function$;
 
 grant execute on function public.content_admin_ok() to authenticated;
 
--- ١) has_unit_subscription: الأدمن بيفتح كل الوحدات إلا لو content_admin = false
+-- 1) has_unit_subscription: الأدمن بيفتح كل الوحدات إلا لو content_admin = false
 create or replace function public.has_unit_subscription(p_course uuid, p_unit integer)
 returns boolean
 language sql
@@ -39,7 +39,7 @@ as $function$
     );
 $function$;
 
--- ٢) has_active_month_access: نفس الفكرة لبوابة الشهور
+-- 2) has_active_month_access: نفس الفكرة لبوابة الشهور
 create or replace function public.has_active_month_access(p_course_id uuid, p_unit integer)
 returns boolean
 language sql
@@ -74,7 +74,7 @@ as $function$
      );
 $function$;
 
--- ٣) has_exam_subscription
+-- 3) has_exam_subscription
 create or replace function public.has_exam_subscription(p_exam uuid)
 returns boolean
 language sql
@@ -91,7 +91,7 @@ as $function$
   );
 $function$;
 
--- ٤) exam_month_access_allowed
+-- 4) exam_month_access_allowed
 create or replace function public.exam_month_access_allowed(p_exam_id uuid)
 returns boolean
 language sql
@@ -125,7 +125,7 @@ as $function$
      );
 $function$;
 
--- ٥) lesson_video: الفيديو مقفول على الحساب المحدود زي أي طالب
+-- 5) lesson_video: الفيديو مقفول على الحساب المحدود زي أي طالب
 create or replace function public.lesson_video(p_lesson uuid)
 returns text
 language sql
@@ -146,7 +146,7 @@ as $function$
     and l.published;
 $function$;
 
--- ٦) my_lesson_state: البوابة الرئيسية للدرس
+-- 6) my_lesson_state: البوابة الرئيسية للدرس
 create or replace function public.my_lesson_state(p_lesson uuid)
 returns text
 language plpgsql

@@ -95,7 +95,7 @@
     /* lesson basics (new) */
     var basics = mk("div", "adm-form ls-card");
     basics.id = "ls-basics";
-    basics.appendChild(mk("b", "", "١) بيانات الدرس"));
+    basics.appendChild(mk("b", "", "1) بيانات الدرس"));
     ui.course = mk("select", "");
     ui.course.id = "ls-course";
     ui.course.required = true;
@@ -131,7 +131,7 @@
     var pick = mk("div", "adm-form ls-card");
     pick.id = "ls-pick";
     pick.hidden = true;
-    pick.appendChild(mk("b", "", "١) اختار الدرس"));
+    pick.appendChild(mk("b", "", "1) اختار الدرس"));
     ui.pickCourse = mk("select", ""); ui.pickCourse.id = "ls-pick-course";
     pick.appendChild(ui.pickCourse);
     ui.pickLesson = mk("select", ""); ui.pickLesson.id = "ls-pick-lesson";
@@ -160,7 +160,7 @@
 
     /* files */
     var filesCard = mk("div", "adm-form ls-card");
-    filesCard.appendChild(mk("b", "", "٢) الملفات (PDF / ورد / بوربوينت / صور)"));
+    filesCard.appendChild(mk("b", "", "2) الملفات (PDF / ورد / بوربوينت / صور)"));
     ui.fileInput = mk("input", ""); ui.fileInput.type = "file"; ui.fileInput.multiple = true;
     ui.fileInput.accept = ".pdf,.doc,.docx,.ppt,.pptx,.png,.jpg,.jpeg,.xls,.xlsx,.txt,.zip,application/pdf";
     ui.fileInput.style.display = "none";
@@ -186,7 +186,7 @@
 
     /* quiz */
     var quizCard = mk("div", "adm-form ls-card");
-    quizCard.appendChild(mk("b", "", "٣) أسئلة الكويز (اختيار من متعدد)"));
+    quizCard.appendChild(mk("b", "", "3) أسئلة الكويز (اختيار من متعدد)"));
     var help = mk("details", "ls-help");
     help.appendChild(mk("summary", "", "إزاي أكتب الأسئلة؟ (دوس هنا)"));
     help.appendChild(mk("p", "", "كل سؤال في بلوك لوحده، وبين كل سؤال والتاني سطر فاضي. أول سطر هو السؤال، واللي بعده الاختيارات. حط * قبل الاختيار الصح، أو اكتب سطر Answer: B."));

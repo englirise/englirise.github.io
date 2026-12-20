@@ -145,11 +145,11 @@
       var back = el("div", "adm-sheet-back");
       var sheetEl = el("div", "adm-sheet");
       sheetEl.appendChild(el("h3", null, p ? "تحرير الباقة" : "باقة جديدة"));
-      sheetEl.appendChild(el("p", "adm-sub", "السعر نص حر عشان تقدر تكتب «١٢٥ جنيه» أو «مجانًا» أو «من ٢٣٠ لـ ٣٥٠»."));
+      sheetEl.appendChild(el("p", "adm-sub", "السعر نص حر عشان تقدر تكتب «125 جنيه» أو «مجانًا» أو «من 230 لـ 350»."));
 
       var title = U.input({ value: p ? p.title || "" : "", placeholder: "اسم الباقة" });
       var sub = U.input({ value: p ? p.subtitle || "" : "", placeholder: "سطر توضيحي (اختياري)" });
-      var price = U.input({ value: p ? p.price_text || "" : "", placeholder: "السعر — مثال: ١٢٥ جنيه" });
+      var price = U.input({ value: p ? p.price_text || "" : "", placeholder: "السعر — مثال: 125 جنيه" });
       var badge = U.input({ value: p ? p.badge || "" : "", placeholder: "شارة صغيرة — مثال: الأوفر" });
       var pos = U.input({ type: "number", value: String(p && p.position != null ? p.position : 100), min: 0, step: 10 });
       var feats = document.createElement("textarea");

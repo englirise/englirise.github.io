@@ -114,7 +114,7 @@
       gradeSel.style.cssText = "width:100%;font:inherit;padding:9px 10px;border-radius:9px;border:1px solid var(--line);background:transparent;color:inherit;margin:4px 0 6px";
       s.appendChild(gradeSel);
       var price = field("السعر (رقم)", b && b.price, "175");
-      var priceText = field("السعر كما يظهر للطالب", b && b.price_text, "١٧٥ جنيه");
+      var priceText = field("السعر كما يظهر للطالب", b && b.price_text, "175 جنيه");
       var cover = field("لينك صورة الغلاف (اختياري)", b && b.cover_url, "https://…");
       var slug = field("المعرّف (اختياري)", b && b.slug, "term1");
 

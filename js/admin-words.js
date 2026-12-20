@@ -10,7 +10,7 @@
     var say = U.toastHost(host);
     var state = { grade: "grade12", unit: 1 };
 
-    host.appendChild(U.el("p", "adm-hint", "التسميع والاختيارات بتتولد من كلمات الوحدة دي. أقل من ٥ كلمات = الخطوة بتختفي والقفل بيتجاهلها."));
+    host.appendChild(U.el("p", "adm-hint", "التسميع والاختيارات بتتولد من كلمات الوحدة دي. أقل من 5 كلمات = الخطوة بتختفي والقفل بيتجاهلها."));
 
     var bar = U.el("div", "adm-card");
     var grid = U.el("div", "adm-form-grid");
@@ -61,7 +61,7 @@
         if (r.error) { list.appendChild(U.el("p", "adm-hint bad", "مش قادر أجيب الكلمات: " + r.error.message)); return; }
         var rows = r.data || [];
         counter.textContent = rows.length
-          ? "الوحدة فيها " + rows.length + " كلمة — التسميع هيعمل " + rows.length + " سؤال (اختيارات في الاتجاهين + تسميع مسموع)، والنجاح من ٦٠٪."
+          ? "الوحدة فيها " + rows.length + " كلمة — التسميع هيعمل " + rows.length + " سؤال (اختيارات في الاتجاهين + تسميع مسموع)، والنجاح من 60٪."
           : "الوحدة فاضية — ضيف كلمات عشان التسميع يشتغل.";
         if (!rows.length) return;
         rows.forEach(function (w, i) {

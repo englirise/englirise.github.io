@@ -63,10 +63,10 @@ grant update on public.book_orders to authenticated;
 
 insert into public.books(slug,title,description,price,price_text,grade,available,position)
 select * from (values
-  ('term1','كتاب الترم الأول','شرح المنهج كامل، تدريبات، وامتحانات على كل وحدة — نسخة مطبوعة.',175,'١٧٥ جنيه',null::text,true,1),
-  ('term2','كتاب الترم الثاني','شرح المنهج كامل، تدريبات، وامتحانات على كل وحدة — نسخة مطبوعة.',175,'١٧٥ جنيه',null,true,2),
-  ('year','باكدج السنة كاملة','الترم الأول والتاني مع بعض بسعر أوفر.',400,'٤٠٠ جنيه',null,true,3),
-  ('revision','المراجعة النهائية','مراجعة مركزة قبل الامتحان + نماذج امتحانات.',90,'٩٠ جنيه',null,true,4)
+  ('term1','كتاب الترم الأول','شرح المنهج كامل، تدريبات، وامتحانات على كل وحدة — نسخة مطبوعة.',175,'175 جنيه',null::text,true,1),
+  ('term2','كتاب الترم الثاني','شرح المنهج كامل، تدريبات، وامتحانات على كل وحدة — نسخة مطبوعة.',175,'175 جنيه',null,true,2),
+  ('year','باكدج السنة كاملة','الترم الأول والتاني مع بعض بسعر أوفر.',400,'400 جنيه',null,true,3),
+  ('revision','المراجعة النهائية','مراجعة مركزة قبل الامتحان + نماذج امتحانات.',90,'90 جنيه',null,true,4)
 ) v(slug,title,description,price,price_text,grade,available,position)
 where not exists (select 1 from public.books);
 

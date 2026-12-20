@@ -16,7 +16,7 @@
     var ta = el("textarea");
     ta.rows = 4;
     ta.style.cssText = "width:100%;font:inherit;line-height:1.7;padding:10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit;margin:8px 0";
-    ta.placeholder = "مثال: امتحان الوحدة ٣ يوم الخميس الساعة ٨ بالليل.";
+    ta.placeholder = "مثال: امتحان الوحدة 3 يوم الخميس الساعة 8 بالليل.";
     box.appendChild(ta);
     var bar = el("div", "adm-bar");
     var pub = U.button("انشر الإعلان", "", function () {

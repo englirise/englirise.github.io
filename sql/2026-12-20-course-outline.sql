@@ -1,4 +1,4 @@
--- ١) outline عام للكورس: عناوين الوحدات والدروس وعدد الملفات والتدريبات، من غير
+-- 1) outline عام للكورس: عناوين الوحدات والدروس وعدد الملفات والتدريبات، من غير
 --    أي روابط ملفات ولا فيديوهات ولا كلمات. بيتستخدم عشان الطالب اللي مش مشترك
 --    يشوف عناوين كل الدروس وعددها زي الزائر، والمحتوى نفسه يفضل مقفول في الداتابيز.
 create or replace function public.course_outline(p_grade text)
@@ -36,7 +36,7 @@ $function$;
 revoke all on function public.course_outline(text) from public;
 grant execute on function public.course_outline(text) to anon, authenticated;
 
--- ٢) course_grade_bundle كان بيرجّع روابط ملفات كل الدروس وكلمات المنهج لأي حد
+-- 2) course_grade_bundle كان بيرجّع روابط ملفات كل الدروس وكلمات المنهج لأي حد
 --    حتى الزائر (SECURITY DEFINER). اتقفل: بقى outline بس، من غير روابط ولا كلمات،
 --    فأي استخدام قديم ليه يرجع للمسار العادي المقفول بـ RLS.
 create or replace function public.course_grade_bundle(p_grade text)

@@ -1,5 +1,5 @@
 -- إصدار الشهادة تلقائيًا من غير ما الطالب يضغط حاجة.
--- نفس شرط issue_course_certificate (كل الدروس + ٦٠٪ في كل امتحانات الصف)،
+-- نفس شرط issue_course_certificate (كل الدروس + 60٪ في كل امتحانات الصف)،
 -- بس بترجّع سبب بدل ما ترمي exception، عشان الصفحة تقدر تناديها في صمت.
 create or replace function public.maybe_issue_course_certificate(p_course uuid)
 returns jsonb

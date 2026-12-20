@@ -165,7 +165,7 @@
 
   /* كارت إعدادات التسميع لدرس: تشغيل/إيقاف، عدد الأسئلة، وقت لكل سؤال،
      والنطق الصوتي إجباري ولا اختياري. الافتراضي (لو مفيش صف محفوظ):
-     شغال لكل درس فيه ٥ كلمات أو أكتر، من غير حد لعدد الأسئلة أو وقت، والصوت إجباري. */
+     شغال لكل درس فيه 5 كلمات أو أكتر، من غير حد لعدد الأسئلة أو وقت، والصوت إجباري. */
   function settingsSheet(lesson) {
     var back = el("div", "adm-sheet-back");
     var box = el("div", "adm-sheet");
@@ -245,7 +245,7 @@
       close.addEventListener("click", function () { if (back.parentNode) back.parentNode.removeChild(back); });
       acts.appendChild(close);
       box.appendChild(acts);
-      box.appendChild(el("p", "adm-hint", "لو مفيش إعدادات محفوظة للدرس: التسميع بيفتح أوتوماتيك لما يكون فيه ٥ كلمات أو أكتر، من غير مؤقت، والنطق الصوتي إجباري."));
+      box.appendChild(el("p", "adm-hint", "لو مفيش إعدادات محفوظة للدرس: التسميع بيفتح أوتوماتيك لما يكون فيه 5 كلمات أو أكتر، من غير مؤقت، والنطق الصوتي إجباري."));
     });
   }
 
@@ -254,7 +254,7 @@
     var back = el("div", "adm-sheet-back");
     var box = el("div", "adm-sheet");
     box.appendChild(el("h3", null, "كلمات التسميع — " + (lesson.title || "")));
-    box.appendChild(el("p", "adm-sub", "الكلمات دي اللي بتولّد أسئلة التسميع. الحد الأدنى ٥ كلمات."));
+    box.appendChild(el("p", "adm-sub", "الكلمات دي اللي بتولّد أسئلة التسميع. الحد الأدنى 5 كلمات."));
     var picked = (words || []).slice();
     var chips = el("div");
     chips.style.cssText = "display:flex;flex-wrap:wrap;gap:6px;margin:8px 0";
@@ -280,7 +280,7 @@
     var save = el("button", "adm-btn", "احفظ الكلمات");
     save.type = "button";
     save.addEventListener("click", function () {
-      if (picked.length < 5) { msg.textContent = "لازم ٥ كلمات على الأقل."; return; }
+      if (picked.length < 5) { msg.textContent = "لازم 5 كلمات على الأقل."; return; }
       save.disabled = true;
       apiWrite("lesson_recitation_words?lesson_id=eq." + lesson.id, "DELETE").then(function () {
         var rows = picked.map(function (w, i) { return { lesson_id: lesson.id, word: w, position: i }; });

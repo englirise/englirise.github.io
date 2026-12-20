@@ -202,7 +202,7 @@
 
   /* نسخة على الجهاز من آخر رد ناجح لكل قراءة. قاعدة البيانات لما تقع، الصفحة
      بتفتح بآخر بيانات معروفة بدل سكرول لانهائي أو صفحة فاضية، وبعدين تحدّث في
-     الخلفية. المفتاح بياخد آخر ١٠ حروف من التوكن، مش التوكن نفسه. */
+     الخلفية. المفتاح بياخد آخر 10 حروف من التوكن، مش التوكن نفسه. */
   var PERSIST_PREFIX = "eng-read:";
   var PERSIST_MAX = 120;
   var PERSIST_MAX_BYTES = 2 * 1024 * 1024;
@@ -559,7 +559,7 @@
      عشرين موديول كل واحد بيقرأ جدوله. دالة read_bundle على السيرفر بتقرأ
      كل الجداول المطلوبة في نداء واحد (SECURITY INVOKER، يعني RLS بيطبّق زي
      أي قراءة عادية). هنا بنجمع طلبات القراءة اللي بتحصل في نفس اللحظة
-     (٦٠ مللي) ونبعتها مرة واحدة، وكل مستدعي بياخد رده. أي حاجة مش بسيطة
+     (60 مللي) ونبعتها مرة واحدة، وكل مستدعي بياخد رده. أي حاجة مش بسيطة
      (embeds، in.(...)، count=exact، single) بتروح بطريقها العادي، ولو الدالة
      رجّعت أي خطأ كل الطلبات بترجع للطريق العادي ومش بنحاول تاني. */
   var BUNDLE_GAP = 120, BUNDLE_MAX = 10, BUNDLE_TIMEOUT = 12000, BUNDLE_ITEM_TIMEOUT = 6000;
@@ -781,7 +781,7 @@
     if (mem[key] && mem[key].t > now) return Promise.resolve(mem[key].url);
     var failed = window.__engSignFail || (window.__engSignFail = {});
     if (failed[key]) return Promise.resolve(null);
-    /* رابط طويل الأجل (صوت/فيديو، ٧ أيام) بيتخزن في localStorage عشان يفضل
+    /* رابط طويل الأجل (صوت/فيديو، 7 أيام) بيتخزن في localStorage عشان يفضل
        نفسه بين الجلسات والتابات — الرابط المتغير كل مرة معناه تنزيل الملف من
        الأول كل مرة. الروابط القصيرة (pdf) تفضل في sessionStorage زي ما هي. */
     var signStore = (ttl >= 86400) ? window.localStorage : window.sessionStorage;
@@ -809,11 +809,11 @@
   };
 
   /* ---- قراءات مش على أول شاشة بتستنى ----
-     الفتحة بتعمل ~٩٠ قراءة مرة واحدة: الدروس والتقدم جزء صغير منها، والباقي
+     الفتحة بتعمل ~90 قراءة مرة واحدة: الدروس والتقدم جزء صغير منها، والباقي
      كروت تذاكر وآراء وامتحانات سابقة وبرومبتات كتابة وقراءات تانية مش ظاهرة
      على الشاشة الأولى. على شبكة بطيئة الباقي ده بيزاحم اللي الطالب مستنيه على
      نفس الاتصالات، فالمحتوى بيتأخر. القراءات دي بتستنى لحد ما الصفحة ترسم
-     حاجة (أو الطالب يلمس، أو ٢٠ ثانية كسقف) وبعدها بتخرج عادي — مفيش قراءة
+     حاجة (أو الطالب يلمس، أو 20 ثانية كسقف) وبعدها بتخرج عادي — مفيش قراءة
      بتتلغي، ومفيش كتابة بتتأجل. */
   var DEFER_RE = /\/rest\/v1\/(tickets|testimonials|past_papers|past_paper_sets|past_paper_attempts|writing_prompts|writing_submissions|live_sessions|canned_replies|question_voice_replies|audit_log|leaderboard_optout|daily_challenge_results|streak_freezes|vocab_words|saved_words|review_items|mock_results|mistake_notebook|study_plan_tasks|weekly_lesson_plan|my_cards)\b/;
   var deferOpenFlag = false, deferWaiters = [];
@@ -889,7 +889,7 @@
        never send one without a session (that was the 401 storm), and share the
        answer for the whole session. */
     /* ---- قراءات الهوية في مسار واحد ----
-       ~٢٠ نداء rpc/my_* كل واحد مسار مختلف، وكل مسار جديد بيدفع تمن اتصال
+       ~20 نداء rpc/my_* كل واحد مسار مختلف، وكل مسار جديد بيدفع تمن اتصال
        كامل على شبكة بطيئة. الدالة read_bundle_rpcs بتنفّذهم مرة واحدة
        بجلسة الطالب نفسه (security invoker) وبترجّع نتيجة كل واحد بمفتاحه. */
     var IDQ = window.__engIdq || (window.__engIdq = { q: [], timer: null, broken: false });

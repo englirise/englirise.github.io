@@ -1101,7 +1101,7 @@ function wrapCourseHero(){
 <script src="js/ticket-unread.js" defer></script>
 <script src="js/lesson-ask.js" defer></script>
 <script src="js/web-push.js" defer></script>
-<!-- تسجيل دقايق المذاكرة في الخلفية: مفيش أي واجهة، كتابة كل ٥ دقايق -->
+<!-- تسجيل دقايق المذاكرة في الخلفية: مفيش أي واجهة، كتابة كل 5 دقايق -->
 <script src="js/study-minutes.js" defer></script>
 <script src="js/portal.js"></script>
 <script src="js/account-center.js"></script>
@@ -1335,7 +1335,7 @@ function wrapCourseHero(){
     box.appendChild(vid);
     box.appendChild(note);
     /* مش بنوقّع الرابط غير لما الطالب يطلب الفيديو. قبل كده كنا بنوقّع كل
-       فيديوهات الأسابيع مع فتح الصفحة، ولو التوقيع رجع مهلة كنا بنعيد ٣ مرات،
+       فيديوهات الأسابيع مع فتح الصفحة، ولو التوقيع رجع مهلة كنا بنعيد 3 مرات،
        فالسيرفر كان بياخد مئات الطلبات على صفحة واحدة. */
     var armed = false;
     function unavailable() {
@@ -1381,9 +1381,9 @@ function wrapCourseHero(){
   function unitOfExam(e) {
     if (e && e.unit) return Number(e.unit);
     var s = ((e && e.title) || "") + " " + ((e && e.description) || "");
-    var m = s.match(/(?:unit|الوحدة|يونت|وحده)\s*([1-6١-٦])/i);
+    var m = s.match(/(?:unit|الوحدة|يونت|وحده)\s*([1-61-6])/i);
     if (!m) return 0;
-    var map = { "١": 1, "٢": 2, "٣": 3, "٤": 4, "٥": 5, "٦": 6 };
+    var map = { "1": 1, "2": 2, "3": 3, "4": 4, "5": 5, "6": 6 };
     return map[m[1]] || Number(m[1]) || 0;
   }
 
@@ -1928,7 +1928,7 @@ function lsLoadData(){
       /* محاولة تانية بتتخطى الكاش عشان الطلب اللي اتقطع ميتكررش زي ما هو. */
       s.src = 'js/listening-data.js?v=' + LS_DATA_V + (n > 1 ? '&r=' + Date.now() : '');
       s.async = true;
-      /* طلب بيعلّق من غير ما يرد ولا يفشل: بنعتبره فشل بعد ٨ ثواني عشان المحاولة التانية تشتغل. */
+      /* طلب بيعلّق من غير ما يرد ولا يفشل: بنعتبره فشل بعد 8 ثواني عشان المحاولة التانية تشتغل. */
       const t = setTimeout(function () { reject(new Error("listening data timeout")); }, 20000);
       s.onload = function () { clearTimeout(t); if (lsUseData()) resolve(); else reject(new Error('bad listening data')); };
       s.onerror = function () { clearTimeout(t); reject(new Error('listening data failed')); };
@@ -1983,7 +1983,7 @@ function lsMatch(pairs, label, onDone, key){
   const colR = document.createElement('div'); colR.className = 'ls-mcol';
   const st = document.createElement('p'); st.className = 'ls-score';
   let selL = null, selR = null, done = 0;
-  st.textContent = label + ': وصّلت ٠ من ' + pairs.length;
+  st.textContent = label + ': وصّلت 0 من ' + pairs.length;
   function mk(text, idx, side, ltr){
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'ls-mbtn'; b.dataset.i = String(idx); b.dataset.side = side;
@@ -2167,7 +2167,7 @@ function lsLesson(file){
   });
   s3.appendChild(score);
 
-  locked = lsStep('٤–٦', 'السكريبت وكلمات المقطع ومهمتك');
+  locked = lsStep('4–6', 'السكريبت وكلمات المقطع ومهمتك');
   const lh = document.createElement('p'); lh.className = 'ls-hint';
   lh.textContent = 'الجزء ده بيفتح مرة واحدة بعد ما تجاوب الأسئلة كلها: السكريبت اللي سمعته، والكلمات والمصطلحات اللي جوه المقطع، ومهمة صغيرة تتكلم أو تكتب فيها.';
   lockBtn = document.createElement('button');
@@ -2222,7 +2222,7 @@ function lsLesson(file){
   refresh();
   return wrap;
 }
-/* روابط الاستماع: الرابط الموقّع بيعيش ٧ أيام، فبنحفظه في الذاكرة وفي
+/* روابط الاستماع: الرابط الموقّع بيعيش 7 أيام، فبنحفظه في الذاكرة وفي
    sessionStorage — التشغيل التاني لنفس المقطع بيبقى فوري من غير أي انتظار. */
 const LS_URLS = (function () {
   const mem = new Map();
@@ -2269,8 +2269,8 @@ function subGateMsg() {
   try { if (window.engText) { var v = window.engText('course.sub.gate'); if (v) return v; } } catch (e) {}
   return '🔒 المحتوى ده للمشتركين — اشترك من صفحة الأسعار عشان تفتحه.';
 }
-/* تنزيل المقطع مرة واحدة بحفظه في الذاكرة، مع نسبة تحميل. الملفات من ٢٠٠ كيلو
-   لـ٢ ميجا، فالانتظار الساكت هو اللي كان بيخلي المشغّل يبان معلّق. */
+/* تنزيل المقطع مرة واحدة بحفظه في الذاكرة، مع نسبة تحميل. الملفات من 200 كيلو
+   لـ2 ميجا، فالانتظار الساكت هو اللي كان بيخلي المشغّل يبان معلّق. */
 const LS_AUDIO = (function () {
   const blobs = new Map(), inflight = new Map();
   function key(track, file) { return track + ':' + file; }
@@ -2396,7 +2396,7 @@ function lsPlayer(series, p){
   if (LS_IO) { li.__lsFill = fill; LS_IO.observe(li); } else { fill(); }
   return li;
 }
-/* ---- الاستماع البريطاني: ٣٦ مقطع بأكسنت بريطاني، A1 (١٢) وA2 (١٢) وB1 (١٢).
+/* ---- الاستماع البريطاني: 36 مقطع بأكسنت بريطاني، A1 (12) وA2 (12) وB1 (12).
    المقاطع بتشتغل جوه المنصة زي الاستماع الأمريكي بالظبط: الملف في مخزن الدروس تحت
    listening/uk/، والرابط بيتوقّع لحظة التشغيل. مفيش أوراق عمل مستضافة — الصوت بس. */
 const UK_LISTEN = [
@@ -3400,7 +3400,7 @@ function ukCards(level){
   wrap.appendChild(ul);
   return wrap;
 }
-function arDigits(n){ return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+function arDigits(n){ return String(n).replace(/[0-9]/g, function (d) { return '0123456789'[+d]; }); }
 /* levelFilter (اختياري): 'A1'..'C2' — بيفلتر الدروس على المستوى المسجّل في
    بيانات الدرس نفسه (LSLESS[file].level). من غير فلتر بيرجع كل الدروس زي الأول. */
 function listeningCards(levelFilter){
@@ -3948,7 +3948,7 @@ function reviewSession(box, items){
       box.append(
         h('h2',{},'خلصت مراجعة النهاردة ✅'),
         h('p',{},'صح: ' + right + ' من ' + (right + wrong) + (right === items.length ? ' — تحفة، كمّل كده 👏' : ' — اللي غلطت فيه هيرجع لك تاني بعد شوية.')),
-        h('p',{class:'rev-note'},'اللي جاوبته صح هيرجع بعد يوم، وبعدها بعد ٣ أيام، وبعد تالت مرة صح مش هيرجع تاني.'));
+        h('p',{class:'rev-note'},'اللي جاوبته صح هيرجع بعد يوم، وبعدها بعد 3 أيام، وبعد تالت مرة صح مش هيرجع تاني.'));
       return;
     }
     const m = items[i];
@@ -3987,7 +3987,7 @@ function reviewSession(box, items){
 async function renderMistakes(){
   /* review_sync = قراءة تقيلة + كتابة: بتجمع غلطات الطالب من mistake_notebook و
      exam_attempt_answers وتعمل upsert في review_items، وبعدها count. مش محتاجة
-     تشتغل على كل فتحة صفحة: مرة كل ٣٠ دقيقة على الجهاز كفاية، والكارت بيقرا
+     تشتغل على كل فتحة صفحة: مرة كل 30 دقيقة على الجهاز كفاية، والكارت بيقرا
      الطابور زي ما هو. لو النداء فشل مش بنحط الختم، فبتحاول تاني في الفتحة الجاية. */
   try {
     var RS_KEY = 'eg:review-sync-at';
@@ -4098,7 +4098,7 @@ async function showCourses(){
   let rows = (data || []).map(c => ({ id: c.id, title: c.title, description: c.description || '', grade: c.grade }));
   /* كل الكورسات المنشورة بتظهر ككروت، وحالة كل صف (مفعّل/مش مشترك) على الكارت */
   if (admG) rows = rows.filter(c => c.grade === admG);
-  /* تاب كورساتي للطالب = كروت الشهور (٣ شهور، وحدتين لكل شهر) بدل كارت الصف. */
+  /* تاب كورساتي للطالب = كروت الشهور (3 شهور، وحدتين لكل شهر) بدل كارت الصف. */
   if (!isAdmin) {
     const mine = rows.filter(c => c.grade === profile.grade)[0] || rows[0];
     if (mine) {
@@ -4143,7 +4143,7 @@ const ACCENTS = {
   'accent-uk': { get title(){ return TXT('skills.track.uk.title','الأكسنت البريطاني'); }, code:'GB' }
 };
 /* المسار البريطاني فتح: بقى فيه محتوى بريطاني حقيقي من قناة كريم
-   (British) Listening with Mr.Kareem Farrag — ٣٦ مقطع British Council بأكسنت
+   (British) Listening with Mr.Kareem Farrag — 36 مقطع British Council بأكسنت
    بريطاني على A1 وA2 وB1، وكل مقطع معاه ورقة عمل PDF. المسار الأمريكي زي ما هو
    بالستين مقطع بتوعه، فمفيش حاجة بتتعرض تحت أكسنت مش بتاعها. */
 /* المسار البريطاني مفتوح افتراضيًا، وكريم يقدر يخفي/يظهره من البانل:
@@ -4184,7 +4184,7 @@ function skillsHead(extra){
     h('h1',{},TXT('skills.title','مهارات اللغة')),
     h('p',{class:'sub'}, extra || (one
       ? TXT('skills.sub.one','مسار الأكسنت الأمريكي، وفيه المهارات كلها مقسومة على مستويات من A1 لفوق.')
-      : TXT('skills.sub.two','مسارين للأكسنت: الأمريكي فيه ٦٠ مقطع استماع، والبريطاني فيه مقاطع British Council على A1 وA2 وB1.')))];
+      : TXT('skills.sub.two','مسارين للأكسنت: الأمريكي فيه 60 مقطع استماع، والبريطاني فيه مقاطع British Council على A1 وA2 وB1.')))];
 }
 async function showSkills(){
   show(...skillsHead(), skeletonList(2));
@@ -4195,7 +4195,7 @@ async function showSkills(){
       h('span',{class:'trk-code',dir:'ltr'}, a.code),
       h('span',{class:'trk-body'}, h('b',{}, a.title), h('small',{}, k === 'accent-uk'
         ? TXT('skills.track.uk.sub','استماع بأكسنت بريطاني على A1 وA2 وB1، بيتشغل جوه المنصة')
-        : TXT('skills.track.us.sub','استماع · قراءة · كتابة · محادثة · تعبيرات اصطلاحية، على ٦ مستويات'))),
+        : TXT('skills.track.us.sub','استماع · قراءة · كتابة · محادثة · تعبيرات اصطلاحية، على 6 مستويات'))),
       h('span',{class:'trk-go'},'افتح'));
   });
   /* كلام «الدروس نفسها في المسارين» مالوش معنى ومسار واحد ظاهر، فبيظهر بس
@@ -4239,7 +4239,7 @@ function levelChips(track, code){
   return null;
 }
 /* الصفحة بترسم على طول. بيانات الاستماع لو وصلت بعدين (نت بطيء) بنعيد الرسم
-   مكانها. بنسأل لحد ٣٠ ثانية، وبنقف لو المستخدم ساب الصفحة. */
+   مكانها. بنسأل لحد 30 ثانية، وبنقف لو المستخدم ساب الصفحة. */
 function refreshWhenReady(hash, paint){
   let n = 0;
   /* لازم نطلب الملف الأول؛ المراقبة لوحدها مش بتحمّل حاجة. */
@@ -5501,20 +5501,20 @@ const fileLink = x => { if (!/^storage:/.test(x.url)) return h('a',{class:'file'
   const favMount = h('div',{id:'fav-mount'});
   /* درس مالوش فيديو: منعرضش خطوة الفيديو ولا بنرقّمها، والخطوات بتترقّم من أول وجديد. */
   const hasVid = !!vid;
-  const nSheet = hasVid ? '٢' : '١', nQuiz = hasVid ? '٣' : '٢', nVoice = hasVid ? '٤' : '٣';
+  const nSheet = hasVid ? '2' : '1', nQuiz = hasVid ? '3' : '2', nVoice = hasVid ? '4' : '3';
   const quizStep = h('section',{class:'ls-step',id:'ls-quiz'},
     stepHead(nQuiz,'تمرين على الدرس','جاوب وشوف نتيجتك على طول'), quizMount);
   const voiceStep = h('section',{class:'ls-step',id:'ls-voice'},
-    stepHead(nVoice,'التسميع','كلمات الوحدة · النجاح من ٦٠٪'), recitMount);
+    stepHead(nVoice,'التسميع','كلمات الوحدة · النجاح من 60٪'), recitMount);
   show(
     h('div',{class:'ls-hero'},
       h('a',{class:'back',href:'#c-'+d.course_id},'رجوع للدروس'),
       h('div',{class:'ls-hero-top'}, h('h1',{}, titleNodes(d.title)), doneOK ? btn : ''),
       h('nav',{class:'ls-chips','aria-label':'محتويات الدرس'},
-        hasVid ? chip('١','فيديو','ls-video') : '',
+        hasVid ? chip('1','فيديو','ls-video') : '',
         chip(nSheet,'ملزمة','ls-sheet'), chip(nQuiz,'تمرين','ls-quiz'), chip(nVoice,'تسميع','ls-voice'))),
     hasVid ? h('section',{class:'ls-step',id:'ls-video'},
-      stepHead('١','فيديو الدرس',''),
+      stepHead('1','فيديو الدرس',''),
       vidFrame,
       h('p',{class:'resume-note',id:'resume-note',hidden:''},'كمّلنا الفيديو من آخر مكان وقفت عنده ⏯'),
       h('div',{id:'vtools',class:'vtools'})) : '',
@@ -5752,7 +5752,7 @@ function publicPrice(signedIn){
     : h('a',{class:'vp-cta',href:'login.html'},TXT('course.cta.guest','اعمل حسابك وابدأ'));
   const box = h('div',{class:'vp-price'},
     h('div',{class:'vp-row'}, h('b',{'data-price-tpl':TXT('course.price.month.b','{month1}')}), h('span',{'data-price-tpl':TXT('course.price.month.s','الشهر — وحدتين، و{twoMonths} للشهرين، و{term1} للترم')})),
-    h('div',{class:'vp-row'}, h('b',{'data-price-tpl':TXT('course.price.year.b','{year}')}), h('span',{'data-price-tpl':TXT('course.price.year.s','العام كامل، بيساوي أكتر من ٩ شهور')})),
+    h('div',{class:'vp-row'}, h('b',{'data-price-tpl':TXT('course.price.year.b','{year}')}), h('span',{'data-price-tpl':TXT('course.price.year.s','العام كامل، بيساوي أكتر من 9 شهور')})),
     h('div',{class:'vp-row'}, h('b',{},TXT('course.price.free.b','مجانًا')), h('span',{},TXT('course.price.free.s','أسبوع تجربة'))),
     cta);
   fillPrices(box);
@@ -5894,7 +5894,7 @@ async function renderExtraPane(grade){
   if (!pane || !pane.dyn) return;
   const mount = h('div',{class:'egq'});
   pane.dyn.insertBefore(mount, pane.dyn.firstChild || null);
-  /* أسئلة التدريبات ~٣٤ كيلو لكل فتح صفحة، والتاب ده مش مفتوح أصلًا في أول
+  /* أسئلة التدريبات ~34 كيلو لكل فتح صفحة، والتاب ده مش مفتوح أصلًا في أول
      شاشة. بنستنى لحد ما الطالب يفتح التاب (أو يقرب منه) وبعدها بنحمّل. */
   const waitNote = h('p',{class:'egq-note'},'بنجهّز الأسئلة…');
   mount.append(waitNote);
@@ -5939,7 +5939,7 @@ async function renderExtraPane(grade){
     stage.append(h('div',{class:'egq-actions'}, b1, b2), info);
   }
   paintUnits();
-  mount.replaceChildren(h('h2',{class:'egq-h'},'كويز وتدريب'), h('p',{class:'egq-note'},'اختار الوحدة، وبعدها كويز ٥ دقايق أو تدريب من غير وقت.'), picker, stage);
+  mount.replaceChildren(h('h2',{class:'egq-h'},'كويز وتدريب'), h('p',{class:'egq-note'},'اختار الوحدة، وبعدها كويز 5 دقايق أو تدريب من غير وقت.'), picker, stage);
 }
 
 /* بوابة الصف: الزائر مش بيشوف أي حاجة قبل الدخول — لا أسماء وحدات، ولا أسعار،
@@ -5967,7 +5967,7 @@ async function showPublic(opts){
   if (!g || !GRADES[g]) { location.replace('index.html'); return; }
   if (window.EngExplore) {
     /* الوحدات وأسماء الدروس من الداتابيز. عدد وحدات المنهج معروف من UNIT_NAMES
-       حتى لو مفيش دروس منشورة، عشان الصف الفاضي يبان «٦ وحدات ومفيش دروس منشورة»
+       حتى لو مفيش دروس منشورة، عشان الصف الفاضي يبان «6 وحدات ومفيش دروس منشورة»
        مش «صفر وحدة». */
     /* أسماء الوحدات بتيجي من unit_titles بشكل غير متزامن، فبنستنى تحميلها
        (بحد أقصى 1.2 ثانية) وبنقراها بعد ما بيانات الكورس توصل — غير كده
@@ -6037,7 +6037,7 @@ function clearSlowBootNote(){ const n = document.getElementById('slow-boot-note'
 
 (async function init(){
   /* مرحلة الفتح: القراءات بتتشارك، وأي POST (ومعظم الـ rpc هنا قراءة) مابيمسحش
-     الكاش. المرحلة بتخلص أول ما الطالب يلمس الصفحة، أو بعد ٩٠ ثانية كسقف.
+     الكاش. المرحلة بتخلص أول ما الطالب يلمس الصفحة، أو بعد 90 ثانية كسقف.
      الوقت وحده مش مقياس كويس: فتح الصفحة على نت بطيء بيعدّي أي رقم ثابت. */
   window.__bootPhase = true;
   const endBootPhase = function () { window.__bootPhase = false; };
@@ -6216,7 +6216,7 @@ function clearSlowBootNote(){ const n = document.getElementById('slow-boot-note'
 <script src="js/pwa.js" defer></script>
 <!-- سكربتات الأستاذ بس (لوحة الدرجات، أدوات التحرير، تصدير الشهور، تغطية الأسئلة،
      خريطة النواقص) مش محتاجة تتحمّل لأي طالب أو زائر. بتتحمّل بس لما يبان إن
-     الحساب أدمن — وده بيشيل ٧ طلبات من كل فتحة صفحة عادية. -->
+     الحساب أدمن — وده بيشيل 7 طلبات من كل فتحة صفحة عادية. -->
 <script>
 (function () {
   "use strict";

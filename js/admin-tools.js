@@ -600,7 +600,7 @@
   }
 
   function arabicDigits(v) {
-    return String(v).replace(/[٠-٩۰-۹]/g, function (d) {
+    return String(v).replace(/[0-9۰-۹]/g, function (d) {
       var c = d.charCodeAt(0);
       return String(c >= 1776 ? c - 1776 : c - 1632);
     });

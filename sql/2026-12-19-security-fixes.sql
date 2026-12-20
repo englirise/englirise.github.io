@@ -1,8 +1,8 @@
 -- إصلاحات التدقيق:
--- ١) lesson_video: التحقق من الاشتراك جوه الدالة نفسها (مش معتمد على monthly_access_enabled).
+-- 1) lesson_video: التحقق من الاشتراك جوه الدالة نفسها (مش معتمد على monthly_access_enabled).
 --    المجاني بيفضل مفتوح، والمشترك بيفضل بيمر بشرط ترتيب الدروس، وغير المشترك بياخد null.
--- ٢) vocab_words: شرط الاشتراك في سياسة القراءة.
--- ٣) مسح سياسات bucket «library» القديمة (الباكت نفسه اتمسح).
+-- 2) vocab_words: شرط الاشتراك في سياسة القراءة.
+-- 3) مسح سياسات bucket «library» القديمة (الباكت نفسه اتمسح).
 
 create or replace function public.lesson_video(p_lesson uuid)
 returns text

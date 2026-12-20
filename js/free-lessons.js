@@ -16,12 +16,12 @@
       return x.href;
     } catch (e) { return ""; }
   }
-  /* ٣ أسئلة عيّنة من كويز الدرس: السؤال والاختيارات بس — مفيش مفاتيح إجابة
-     ولا باقي الأسئلة، والدالة على السيرفر بترجّع ٣ كحد أقصى. */
+  /* 3 أسئلة عيّنة من كويز الدرس: السؤال والاختيارات بس — مفيش مفاتيح إجابة
+     ولا باقي الأسئلة، والدالة على السيرفر بترجّع 3 كحد أقصى. */
   function samples(list) {
     if (!Array.isArray(list) || !list.length) return null;
     var box = el("div", "free-samples");
-    box.appendChild(el("h3", "", "جرّب ٣ أسئلة من كويز الدرس"));
+    box.appendChild(el("h3", "", "جرّب 3 أسئلة من كويز الدرس"));
     list.slice(0, 3).forEach(function (q, i) {
       var item = el("div", "free-sample");
       item.appendChild(el("p", "free-q", (i + 1) + ". " + String(q.question || "")));

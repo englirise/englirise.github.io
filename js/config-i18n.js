@@ -24,7 +24,7 @@ var CONFIG = {
     "📄 نماذج امتحانات السنين":"📄 Past exam papers",
     "لسه مفيش نماذج مرفوعة. المستر هيرفعها قريب.":"No past papers uploaded yet. Mr Kareem will add them soon.",
     "أخطاء شائعة في الإنجليزي — الغلط، الصح، وليه. راجعها قبل الامتحان.":"Common mistakes in English — what is wrong, what is right, and why. Review them before the exam.",
-    "مجموعة صغيرة من صفّك (٨ كتير) بتتنافسوا على النقاط. الأسماء الأولى بس.":"A small group from your grade (8 at most) compete for points. First names only.",
+    "مجموعة صغيرة من صفّك (8 كتير) بتتنافسوا على النقاط. الأسماء الأولى بس.":"A small group from your grade (8 at most) compete for points. First names only.",
     "لسه مفيش امتحانات على حسابك. أول امتحان تخلصه هتلاقي هنا أعلى درجة، أسرع امتحان، وأحسن أسبوع ليك.":"No exams on your account yet. Once you finish your first exam you will see your best score, your fastest exam and your best week here.",
     /* ---- صفحة الدرس وشريط التابات (v100) ---- */
     "ملف الطالب":"Student profile",
@@ -90,12 +90,12 @@ var CONFIG = {
     "أهم كلمات منهج ثالثة ثانوي أزهر — مراجعة كاملة":"Key vocabulary for the Azhar Grade 12 syllabus — full review",
     "أول درس في الكورس — بتشوفه من غير حساب، وباقي الدروس بعد الاشتراك.":"The first lesson in the course — watch it without an account; the rest come with a subscription.",
     "شاهد الدرس":"Watch the lesson",
-    "الشهر — وحدتين، و٢٠٠ للشهرين، و٢٩٠ للترم":"The month — two units, 200 for two months, 290 for the term",
+    "الشهر — وحدتين، و200 للشهرين، و290 للترم":"The month — two units, 200 for two months, 290 for the term",
     "نزّل الملزمة قبل الحصة. الملف PDF وبيفتح على أي جهاز.":"Download the sheet before class. It is a PDF and opens on any device.",
     "ملف واحد":"One file",
     "مفيش ملزمة مرفوعة للدرس ده لسه.":"No sheet has been uploaded for this lesson yet.",
     "جاوب وشوف نتيجتك على طول":"Answer and see your score right away",
-    "كلمات الوحدة · النجاح من ٦٠٪":"Unit words · 60% to pass",
+    "كلمات الوحدة · النجاح من 60٪":"Unit words · 60% to pass",
     "رأيك في الدرس":"Your feedback on the lesson",
     "دقيقة من وقتك تساعدنا نحسّن الدرس":"A minute of your time helps us improve the lesson",
     "أدوات الدرس: ملاحظاتي، ملخص، أسئلة":"Lesson tools: my notes, summary, questions",
@@ -106,7 +106,7 @@ var CONFIG = {
     "تمرين":"Practice",
     "تسميع":"Recitation",
     "فيديو":"Video",
-    "العام كامل، بيساوي أكتر من ٧ شهور":"The full year, worth more than 7 months",
+    "العام كامل، بيساوي أكتر من 7 شهور":"The full year, worth more than 7 months",
     "أسبوع تجربة":"Trial week",
     "اعمل حسابك وابدأ":"Create your account and start",
     "اختار الشهر":"Choose the month",
@@ -687,7 +687,7 @@ var CONFIG = {
     "تثبيت":"Install"
   });
   Object.assign(arToEn, {
-    "الوحدات المعلّمة «مجاني» متاحة بدون كود تفعيل. الاشتراك ١٢٥ جنيه للشهر (وحدتين)، و٢٠٠ للشهرين، و٢٩٠ للترم، و٧٥٠ للسنة كاملة.":"Units marked “Free” are available without an activation code. A subscription is 125 EGP for a month (two units), 200 for two months, 290 for a term, and 750 for the full year.",
+    "الوحدات المعلّمة «مجاني» متاحة بدون كود تفعيل. الاشتراك 125 جنيه للشهر (وحدتين)، و200 للشهرين، و290 للترم، و750 للسنة كاملة.":"Units marked “Free” are available without an activation code. A subscription is 125 EGP for a month (two units), 200 for two months, 290 for a term, and 750 for the full year.",
     "تفاصيل الأسعار":"See pricing"
   });
   Object.assign(arToEn, {
@@ -749,12 +749,12 @@ var CONFIG = {
     "تدريبات": "practice", "امتحان": "exam", "امتحانات": "exams", "سؤال": "question", "أسئلة": "questions",
     "وحدة": "unit", "وحدات": "units", "جزء": "part", "أجزاء": "parts", "كلمة": "word" };
   function ARD(v) {
-    var map = { "٠": "0", "١": "1", "٢": "2", "٣": "3", "٤": "4", "٥": "5", "٦": "6", "٧": "7", "٨": "8", "٩": "9" };
-    return String(v).replace(/[٠-٩]/g, function (d) { return map[d]; });
+    var map = { "0": "0", "1": "1", "2": "2", "3": "3", "4": "4", "5": "5", "6": "6", "7": "7", "8": "8", "9": "9" };
+    return String(v).replace(/[0-9]/g, function (d) { return map[d]; });
   }
   var EN_DAYS = { "السبت":"Sat", "الأحد":"Sun", "الاثنين":"Mon", "الثلاثاء":"Tue", "الأربعاء":"Wed", "الخميس":"Thu", "الجمعة":"Fri" };
   var EN_MONTHS = { "يناير":"January", "فبراير":"February", "مارس":"March", "أبريل":"April", "مايو":"May", "يونيو":"June", "يوليو":"July", "أغسطس":"August", "سبتمبر":"September", "أكتوبر":"October", "نوفمبر":"November", "ديسمبر":"December" };
-  /* «السبت ١٩ ديسمبر» ← «Sat 19 December» */
+  /* «السبت 19 ديسمبر» ← «Sat 19 December» */
   function weekdayDate(t) {
     var m = t.match(/^(السبت|الأحد|الاثنين|الثلاثاء|الأربعاء|الخميس|الجمعة)\s+(\S+)\s+(\S+)$/);
     if (!m) return null;
@@ -770,12 +770,12 @@ var CONFIG = {
     if ((m = t.match(/^الوحدة\s*(\d+)\s*[—-]\s*(.+)$/))) return "Unit " + m[1] + " — " + m[2];
     if ((m = t.match(/^الشهر\s*(الأول|الثاني|الثالث|الرابع|الخامس|السادس)$/))) return ({ "الأول": "Month one", "الثاني": "Month two", "الثالث": "Month three", "الرابع": "Month four", "الخامس": "Month five", "السادس": "Month six" })[m[1]];
     if ((m = t.match(/^الوحدتان\s*(\d+)\s*و\s*(\d+)$/))) return "Units " + m[1] + " and " + m[2];
-    if ((m = t.match(/^([٠-٩\d]+)\s*دروس في الشهر$/))) return ARD(m[1]) + " lessons a month";
-    if ((m = t.match(/^([٠-٩\d]+)\s*دروس$/))) return ARD(m[1]) + " lessons";
-    if ((m = t.match(/^([٠-٩\d]+)\s*وحدات$/))) return ARD(m[1]) + " units";
-    if ((m = t.match(/^([٠-٩\d]+)\s*سؤالًا$/))) return ARD(m[1]) + " questions";
-    if ((m = t.match(/^([٠-٩\d]+)\s*ملفات$/))) return ARD(m[1]) + " files";
-    if ((m = t.match(/^([٠-٩\d]+)\s*جنيه$/))) return ARD(m[1]) + " EGP";
+    if ((m = t.match(/^([0-9\d]+)\s*دروس في الشهر$/))) return ARD(m[1]) + " lessons a month";
+    if ((m = t.match(/^([0-9\d]+)\s*دروس$/))) return ARD(m[1]) + " lessons";
+    if ((m = t.match(/^([0-9\d]+)\s*وحدات$/))) return ARD(m[1]) + " units";
+    if ((m = t.match(/^([0-9\d]+)\s*سؤالًا$/))) return ARD(m[1]) + " questions";
+    if ((m = t.match(/^([0-9\d]+)\s*ملفات$/))) return ARD(m[1]) + " files";
+    if ((m = t.match(/^([0-9\d]+)\s*جنيه$/))) return ARD(m[1]) + " EGP";
     if ((m = t.match(/^(\d+)\s*(درس|دروس|ملف|ملفات|تدريب|تدريبات|امتحان|امتحانات|سؤال|أسئلة|وحدة|وحدات|جزء|أجزاء)$/))) {
       var w = AR_NOUN[m[2]];
       return w ? (m[1] + " " + w) : null;

@@ -87,7 +87,7 @@
   };
 
   /* ---------- الأسئلة المقالية: نموذجين إجابة ----------
-     صفحة نتيجة الامتحان بتعرض زرارين «نموذج إجابة مقالي ١» و«٢». كل واحد بيفتح
+     صفحة نتيجة الامتحان بتعرض زرارين «نموذج إجابة مقالي 1» و«2». كل واحد بيفتح
      ورقة فيها الأسئلة المقالية، إجابة الطالب ودرجته لو موجودة، والنموذج المطلوب.
      البيانات كلها من جداول الطالب مسموح له يقراها (ewq_read + إجاباته هو). */
   function essayWhichLabel(which) { return which === 2 ? "النموذج الثاني" : "النموذج الأول"; }
@@ -139,7 +139,7 @@
           var b = document.createElement("button");
           b.type = "button";
           b.className = "btn exam-essay-model";
-          b.textContent = (w === 1 ? "📄 نموذج إجابة مقالي ١" : "📄 نموذج إجابة مقالي ٢");
+          b.textContent = (w === 1 ? "📄 نموذج إجابة مقالي 1" : "📄 نموذج إجابة مقالي 2");
           b.addEventListener("click", function () { buildEssay(examId, w); });
           host.appendChild(b);
         });
@@ -152,7 +152,7 @@
 /* ===== exam player: mobile polish + progress HUD (added by Instinct) =====
    1) a small stylesheet for the exam player (tighter answer rows, a properly
       styled cancel button, the progress bar and the fixed submit button);
-   2) a HUD that shows "سؤال ٣ من ١٥" + a progress bar above the questions and
+   2) a HUD that shows "سؤال 3 من 15" + a progress bar above the questions and
       keeps "تسليم الامتحان" reachable while the exam is open. It clicks the
       real submit button, so validation and submission are unchanged. */
 (function () {
@@ -189,7 +189,7 @@ body.exam-hud-open{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 })();
 
 /* ===== exam player HUD: progress + always-reachable submit =====
-   Adds a small sticky bar above the questions ("سؤال ٣ من ١٥" + progress bar)
+   Adds a small sticky bar above the questions ("سؤال 3 من 15" + progress bar)
    and a fixed submit button that stays reachable while the exam is open.
    Additive only: it reads the form portal.js already renders and clicks the
    real submit button, so validation and submission behave exactly as before. */

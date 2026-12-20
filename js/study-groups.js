@@ -73,7 +73,7 @@
   function build(client, card) {
     card.textContent = "";
     card.appendChild(el("b", "", "👥 مجموعات دراسة"));
-    var note = el("p", "muted", "مجموعة صغيرة من صفّك (٨ كتير) بتتنافسوا على النقاط. الأسماء الأولى بس.");
+    var note = el("p", "muted", "مجموعة صغيرة من صفّك (8 كتير) بتتنافسوا على النقاط. الأسماء الأولى بس.");
     note.style.cssText = "font-size:.85rem;margin:0";
     card.appendChild(note);
     var body = el("div");
@@ -131,7 +131,7 @@
     join.appendChild(el("b", "", "عندك كود؟"));
     var codeRow = el("div");
     codeRow.style.cssText = "display:flex;gap:6px;flex-wrap:wrap";
-    var cd = input("الكود (٦ حروف/أرقام)");
+    var cd = input("الكود (6 حروف/أرقام)");
     cd.dir = "ltr";
     cd.style.textTransform = "uppercase";
     codeRow.appendChild(cd);
@@ -156,7 +156,7 @@
   }
   function joinGroup(code, msg) {
     var c = String(code || "").trim().toUpperCase();
-    if (c.length !== 6) { msg.textContent = "الكود ٦ حروف أو أرقام."; return; }
+    if (c.length !== 6) { msg.textContent = "الكود 6 حروف أو أرقام."; return; }
     msg.textContent = "بننضم…";
     S().rpc("join_study_group", { p_code: c }).then(function (r) {
       var d = (r && r.data) || {};

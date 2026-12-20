@@ -117,7 +117,7 @@
   }
   window.addEventListener("resize", function () { if (tip.classList.contains("show")) markHeight(); });
   /* الشريط مش بيظهر أول ما الصفحة تفتح (كان بيغطي أول جزء من المحتوى)؛
-     بيستنى أول تمرير أو ٦ ثواني، أيهما أسرع. */
+     بيستنى أول تمرير أو 6 ثواني، أيهما أسرع. */
   var tipArmed = false;
   function armTip() {
     if (tipArmed) return;

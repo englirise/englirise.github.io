@@ -26,7 +26,7 @@
   .lead{color:var(--muted);margin:0 0 6px;max-width:62ch}
   .hint{display:inline-block;margin:6px 0 16px;font-size:.8rem;color:var(--muted);background:var(--panel);border:1px dashed var(--edge);border-radius:999px;padding:3px 12px}
   #app .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(268px,1fr))}
-  /* ٤ كروت في صف واحد بتطلع ٣ + ١ وكارت لوحده في النص — على الديسكتوب بنخليها ٢×٢ */
+  /* 4 كروت في صف واحد بتطلع 3 + 1 وكارت لوحده في النص — على الديسكتوب بنخليها 2×2 */
   @media(min-width:900px){#app .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}}
   .card{position:relative;background:var(--panel);border:1px solid var(--edge);border-radius:18px;padding:0;display:flex;flex-direction:column;overflow:hidden;transition:box-shadow .18s ease,transform .18s ease}
   .card:hover{box-shadow:0 10px 26px rgba(18,200,220,.16);transform:translateY(-2px)}
@@ -119,14 +119,14 @@
     month1: 125,     // كورس الشهر الأول
     month2: 125,     // كورس الشهر الثاني
     twoMonths: 200,  // باقة الشهرين
-    threeMonths: 400, // باقة ٣ شهور (متخفية)
+    threeMonths: 400, // باقة 3 شهور (متخفية)
     term1: 290,      // الترم الأول كامل
     term2: 290,      // الترم الثاني كامل
     year: 750,       // العام كامل
     revision: 150,   // المراجعة النهائية
     trial: 0         // أسبوع تجربة
   };
-  var PERIOD = { month1: "للشهر", month2: "للشهر", twoMonths: "للشهرين", threeMonths: "لـ٣ شهور", term1: "للترم", term2: "للترم", year: "للسنة", revision: "للمراجعة", trial: "" };
+  var PERIOD = { month1: "للشهر", month2: "للشهر", twoMonths: "للشهرين", threeMonths: "لـ3 شهور", term1: "للترم", term2: "للترم", year: "للسنة", revision: "للمراجعة", trial: "" };
   var CURRENCY = "جنيه";
 
   var COURSES = [
@@ -139,7 +139,7 @@
   var BUNDLES = [
     { slug: "twoMonths", title: "باقة الشهرين", sub: "أول شهرين مع بعض (4 وحدات)، وبتوفر عن الشهر لوحده.",
       inc: ["الشهر الأول والشهر الثاني كاملين", "4 وحدات بكل دروسها وملفاتها", "امتحان على كل وحدة", "مراجعة على الوحدتين قبل امتحان الشهر"] },
-    /* باقة ٣ شهور متخفية: نفس محتوى «الترم الأول» (٦ وحدات) بسعر أقل، فكانت بتلخبط الطالب. */
+    /* باقة 3 شهور متخفية: نفس محتوى «الترم الأول» (6 وحدات) بسعر أقل، فكانت بتلخبط الطالب. */
     { slug: "term1", title: "الترم الأول كامل", sub: "الترم كله من أوله لآخره في باقة واحدة.",
       inc: ["كل وحدات الترم الأول (6 وحدات)", "كل الدروس والملازم PDF", "امتحان على كل وحدة وامتحان شامل", "خطة مذاكرة الترم"] },
     { slug: "term2", title: "الترم الثاني كامل", sub: "نفس الباقة في الترم التاني، لحد آخر درس.",
@@ -147,7 +147,7 @@
   ];
 
   var EXTRAS = [
-    { slug: "year", title: "العام كامل", hl: true, ribbon: "الأوفر", badge: "توفير ٧٥٠ جنيه في السنة", sub: "الترمين مع بعض والمراجعة النهائية قبل الامتحان. السنة كلها بـ٧٥٠ جنيه بدل ١٫٥٠٠ لو دفعتها شهر ورا شهر.",
+    { slug: "year", title: "العام كامل", hl: true, ribbon: "الأوفر", badge: "توفير 750 جنيه في السنة", sub: "الترمين مع بعض والمراجعة النهائية قبل الامتحان. السنة كلها بـ750 جنيه بدل 1٫500 لو دفعتها شهر ورا شهر.",
       inc: ["الترم الأول والترم الثاني كاملين", "خطة المراجعة النهائية (7 أيام)", "بنك الأخطاء الشائعة ونماذج الكتابة", "أولوية في الرد على أسئلتك", "متابعة تقدمك طول السنة"] },
     { slug: "revision", title: "المراجعة النهائية", sub: "لمّ المنهج قبل الامتحان في خطة محددة.",
       inc: ["خطة مراجعة 7 أيام، كل يوم شغل محدد", "بنك الـ30 غلطة الشائعة مع التصحيح", "نماذج إجابة الكتابة ومعايير التصحيح", "امتحان تجريبي بتوقيت الامتحان"] },
@@ -321,7 +321,7 @@
   function adminBox() {
     var box = el("div", "adm");
     box.appendChild(el("h3", null, "تعديل الأسعار (الإدارة)"));
-    var msg = el("div", "msg", "اكتب السعر زي ما عايزه يظهر للطالب، مثال: ٣٥٠ جنيه / الترم. سيب الخانة فاضية لو لسه مش محدد.");
+    var msg = el("div", "msg", "اكتب السعر زي ما عايزه يظهر للطالب، مثال: 350 جنيه / الترم. سيب الخانة فاضية لو لسه مش محدد.");
     ADMIN_SLUGS.forEach(function (s) {
       var r = el("div", "row");
       r.appendChild(el("span", null, s[1]));

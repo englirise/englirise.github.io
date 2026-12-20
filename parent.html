@@ -72,7 +72,7 @@ st(d.lessons_done+(d.lessons_total?" / "+d.lessons_total:""),"دروس مكتم�
 st(d.exams_taken,"امتحانات");
 st(d.avg_score_pct==null?"-":d.avg_score_pct+"%","متوسط الدرجات");
 st(d.streak_days,"أيام مذاكرة متتالية");
-// تقرير الأسبوع: آخر ٧ أيام، عشان ولي الأمر يشوف الطفل عمل إيه الفترة اللي فاتت.
+// تقرير الأسبوع: آخر 7 أيام، عشان ولي الأمر يشوف الطفل عمل إيه الفترة اللي فاتت.
 var kw=card("الأسبوع اللي فات");
 try{
   var wres=await tf(U+"parent_week",{method:"POST",headers:{"Content-Type":"application/json",apikey:K},body:JSON.stringify({p_token:q})});

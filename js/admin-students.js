@@ -177,7 +177,7 @@
       document.body.appendChild(back);
     }
 
-    /* إعداد عدد الأجهزة المسموح للطالب — الافتراضي ٢، والكتابة للأدمن بس في الداتابيز. */
+    /* إعداد عدد الأجهزة المسموح للطالب — الافتراضي 2، والكتابة للأدمن بس في الداتابيز. */
     function deviceLimitCard() {
       var card = el("section", "adm-card");
       var head = el("div", "adm-card-head");
@@ -188,7 +188,7 @@
       var sel = document.createElement("select");
       sel.className = "adm-search";
       sel.style.maxWidth = "220px";
-      [["1", "جهاز واحد"], ["2", "جهازين"], ["3", "٣ أجهزة"], ["unlimited", "مفتوح (من غير حد)"]].forEach(function (o) {
+      [["1", "جهاز واحد"], ["2", "جهازين"], ["3", "3 أجهزة"], ["unlimited", "مفتوح (من غير حد)"]].forEach(function (o) {
         var op = document.createElement("option"); op.value = o[0]; op.textContent = o[1]; sel.appendChild(op);
       });
       bar.appendChild(sel);

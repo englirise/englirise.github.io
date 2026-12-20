@@ -3,8 +3,8 @@
    فيها الدرجة والإجابات.
 
    الأسئلة تلات أنواع في نفس المهمة:
-     • إنجليزي ← عربي: الكلمة بالإنجليزي واختيار المعنى من ٤.
-     • عربي ← إنجليزي: المعنى بالعربي واختيار الكلمة من ٤.
+     • إنجليزي ← عربي: الكلمة بالإنجليزي واختيار المعنى من 4.
+     • عربي ← إنجليزي: المعنى بالعربي واختيار الكلمة من 4.
      • تسميع صوتي: تسمع الكلمة، تسجّل نطقك وتسمعه، وتكتبها.
    الكلمات من بنك كلمات الوحدة (vocab_words)، والنتيجة بتتسجّل في
    lesson_dictation_results — نفس الجدول اللي بوابة فتح الحصة بتقرأ منه. */
@@ -147,9 +147,8 @@
 
   /* إعدادات المدرس بتتطبّق على قائمة الأسئلة: النطق الصوتي اختياري،
      وعدد الأسئلة لو محدد. */
-  function applyCfg(list) {
+  function applyCfg(list, cfg) {
     var out = (list || []).slice();
-    var cfg = st.cfg;
     if (!cfg) return out;
     if (cfg.voice_required === false) out = out.filter(function (q) { return q.kind !== "dict"; });
     var n = Number(cfg.question_count) || 0;
@@ -222,7 +221,7 @@
 
     /* ---------- running ---------- */
     function start() {
-      st.list = applyCfg(buildQuestions(st.words));
+      st.list = applyCfg(buildQuestions(st.words), st.cfg);
       st.idx = 0; st.correct = 0; st.answers = []; st.chosen = -1;
       st.startedAt = Date.now();
       renderQuestion();
@@ -492,7 +491,7 @@
           if (st.cfg && st.cfg.enabled === false) { container.replaceChildren(); return false; }
           if (chosen.length >= MIN_WORDS) {
             st.words = chosen;
-            st.list = applyCfg(buildQuestions(chosen));
+            st.list = applyCfg(buildQuestions(chosen), st.cfg);
             if (st.list.length) { idle(); return true; }
           }
           /* المدرس لسه مختارش كلمات للدرس ده: بنعرض للمدرس شاشة الاختيار،
@@ -505,7 +504,7 @@
               if (pool.length < MIN_WORDS) { container.replaceChildren(); return false; }
               var auto = shuffle(pool).slice(0, Math.min(MAX_WORDS, 10));
               st.words = auto;
-              st.list = applyCfg(buildQuestions(auto));
+              st.list = applyCfg(buildQuestions(auto), st.cfg);
               if (!st.list.length) { container.replaceChildren(); return false; }
               idle();
               return true;

@@ -1,5 +1,5 @@
 /* شاشة «ملخص الأسبوع» — أرقام كل الصفوف في مكان واحد لكريم:
-   طلبة نشطين، دروس مكتملة، امتحانات ومتوسطات، مين غاب ٧ أيام، ودروس محدش عدّاها.
+   طلبة نشطين، دروس مكتملة، امتحانات ومتوسطات، مين غاب 7 أيام، ودروس محدش عدّاها.
    الأرقام من دالة weekly_summary على السيرفر (أدمن بس). الميزة ليها مفتاح
    في تاب «المميزات» (weekly_summary_enabled). */
 (function () {
@@ -16,8 +16,8 @@
     var days = 7;
     var body = el("div");
     var bar = el("div", "adm-actions");
-    var b7 = U.button("آخر ٧ أيام", "go", function () { days = 7; load(); });
-    var b30 = U.button("آخر ٣٠ يوم", "ghost", function () { days = 30; load(); });
+    var b7 = U.button("آخر 7 أيام", "go", function () { days = 7; load(); });
+    var b30 = U.button("آخر 30 يوم", "ghost", function () { days = 30; load(); });
     bar.appendChild(b7); bar.appendChild(b30);
     bar.appendChild(U.button("تحديث", "ghost", load));
     host.appendChild(bar);

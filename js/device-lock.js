@@ -137,7 +137,7 @@
     rpc("my_device_unlock_request", {}).then(function (r) {
       var d = (r && r.data) || {};
       if (d.status === "pending") waiting(d.created_at ? fmt(d.created_at) : "");
-      else if (d.status === "rejected") note.textContent = T("طلبك الأخير اترفض. تقدر تبعت طلب جديد بعد ٢٤ ساعة.", "Your last request was declined. You can ask again in 24 hours.");
+      else if (d.status === "rejected") note.textContent = T("طلبك الأخير اترفض. تقدر تبعت طلب جديد بعد 24 ساعة.", "Your last request was declined. You can ask again in 24 hours.");
     });
 
     ask.addEventListener("click", function () {
@@ -149,7 +149,7 @@
         if (d.ok && d.pending) { waiting(d.since ? fmt(d.since) : ""); return; }
         ask.disabled = false;
         ask.textContent = T("اطلب فتح على الجهاز الجديد", "Request unlock for this device");
-        if (d.reason === "too_soon") note.textContent = T("بعت طلب قبل كده قريب. تقدر تبعت طلب جديد بعد ٢٤ ساعة من آخر طلب.", "You already asked recently. You can ask again 24 hours after your last request.");
+        if (d.reason === "too_soon") note.textContent = T("بعت طلب قبل كده قريب. تقدر تبعت طلب جديد بعد 24 ساعة من آخر طلب.", "You already asked recently. You can ask again 24 hours after your last request.");
         else note.textContent = T("مش قادر أبعت الطلب دلوقتي، جرّب تاني أو كلّم مستر كريم على واتساب.", "Could not send the request. Try again or message your teacher.");
       }, function () {
         ask.disabled = false;

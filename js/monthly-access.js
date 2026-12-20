@@ -180,7 +180,7 @@
       });
     }).catch(function () {}).then(function () {
       loaded = true; dataReady = true; scheduleDecorate();
-      /* حرس أخير: لو التحقق من الاشتراك ما وصلش خلال ١٤ ثانية، الكروت تخرج من
+      /* حرس أخير: لو التحقق من الاشتراك ما وصلش خلال 14 ثانية، الكروت تخرج من
          حالة الانتظار وتعرض «تعذّر التحقق» بدل ما تفضل معلّقة. */
       if (authUser && !accessKnown) {
         window.setTimeout(function () {

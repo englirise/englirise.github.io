@@ -21,7 +21,7 @@
     var card = el("div", "card");
     card.id = CARD;
     card.style.cssText = "display:grid;gap:8px;margin:0 0 16px";
-    card.appendChild(el("b", "", "كويز ٥ دقايق ⏱️"));
+    card.appendChild(el("b", "", "كويز 5 دقايق ⏱️"));
     card.appendChild(el("span", "best", "خمس أسئلة سريعة قبل الحصة. مش بتتحسب عليك ومفيش درجات."));
     var go = el("button", "btn", "يلا نبدأ");
     go.type = "button";

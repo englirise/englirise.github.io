@@ -142,9 +142,9 @@
   function unitOfExam(e) {
     if (e && e.unit) return Number(e.unit);
     var s = ((e && e.title) || "") + " " + ((e && e.description) || "");
-    var m = s.match(/(?:unit|الوحدة|يونت|وحده)\s*([1-6١-٦])/i);
+    var m = s.match(/(?:unit|الوحدة|يونت|وحده)\s*([1-61-6])/i);
     if (!m) return 0;
-    var map = { "١": 1, "٢": 2, "٣": 3, "٤": 4, "٥": 5, "٦": 6 };
+    var map = { "1": 1, "2": 2, "3": 3, "4": 4, "5": 5, "6": 6 };
     return map[m[1]] || Number(m[1]) || 0;
   }
 

@@ -36,7 +36,7 @@
     function search() {
       var term = q.value.trim();
       res.textContent = "";
-      if (term.length < 3) { res.appendChild(el("p", "adm-hint", "اكتب ٣ حروف على الأقل.")); return; }
+      if (term.length < 3) { res.appendChild(el("p", "adm-hint", "اكتب 3 حروف على الأقل.")); return; }
       /* البحث بيشمل رقم الموبايل كمان: الأرقام مش في جدول profiles، فهنستخدم
          admin_student_phones (أدمن بس) ونحوّل الرقم المطابق لصاحبه. */
       var digits = term.replace(/[^0-9]/g, "");

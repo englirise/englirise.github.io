@@ -1,4 +1,4 @@
-/* شاشة الأرقام — نظرة سريعة على الطلبة والنشاط آخر ٧ أيام. */
+/* شاشة الأرقام — نظرة سريعة على الطلبة والنشاط آخر 7 أيام. */
 (function () {
   "use strict";
   var U = window.ADM_UI;
@@ -8,7 +8,7 @@
     var c = window.__sb;
     host.innerHTML = "";
     var say = U.toastHost(host);
-    host.appendChild(U.el("p", "adm-hint", "أرقام آخر ٧ أيام: مين نشط، مين لسه مستني تفعيل، ومتوسط التسميع لكل درس."));
+    host.appendChild(U.el("p", "adm-hint", "أرقام آخر 7 أيام: مين نشط، مين لسه مستني تفعيل، ومتوسط التسميع لكل درس."));
 
     var tiles = U.el("div", "adm-tiles");
     host.appendChild(tiles);
@@ -40,7 +40,7 @@
       [
         [profiles.length, "الطلبة", "c-blue"],
         [approved.length, "متفعلين", "c-green"],
-        [Object.keys(activeIds).length, "نشطين آخر ٧ أيام", "c-teal"],
+        [Object.keys(activeIds).length, "نشطين آخر 7 أيام", "c-teal"],
         [waiting.length, "بانتظار التفعيل", "c-amber"],
         [dict.length, "محاولات تسميع", "c-pink"]
       ].forEach(function (x) {
@@ -60,7 +60,7 @@
       avgHost.innerHTML = "";
       if (!ids.length) {
         avgHost.style.border = "0";
-        avgHost.appendChild(U.el("p", "adm-hint", "مفيش محاولات تسميع في آخر ٧ أيام."));
+        avgHost.appendChild(U.el("p", "adm-hint", "مفيش محاولات تسميع في آخر 7 أيام."));
       } else {
         avgHost.style.border = "";
         var titles = {};
@@ -82,8 +82,8 @@
         avgHost.appendChild(tbl);
       }
       note.textContent = stopped.length
-        ? "متفعلين ومش نشطين آخر ٧ أيام: " + stopped.length + " طالب."
-        : "كل الطلبة المتفعلين نشطين آخر ٧ أيام.";
+        ? "متفعلين ومش نشطين آخر 7 أيام: " + stopped.length + " طالب."
+        : "كل الطلبة المتفعلين نشطين آخر 7 أيام.";
     }).catch(function (e) { tiles.innerHTML = ""; tiles.appendChild(U.el("p", "adm-hint bad", e.message || String(e))); });
   };
 })();

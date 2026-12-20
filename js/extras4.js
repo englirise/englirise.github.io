@@ -26,9 +26,9 @@ function start(){
   box=h("div");box.id="extras4-box";box.setAttribute("data-mode",mode);ap.appendChild(box);adminUI(box);
  });
 }
-/* كان بيشتغل كل ٢.٥ ثانية للأبد: كل تِك بيسأل الجلسة ويعيد بناء الكروت لو
+/* كان بيشتغل كل 2.5 ثانية للأبد: كل تِك بيسأل الجلسة ويعيد بناء الكروت لو
    اختفت، فمع أي إعادة رسم للصفحة بيدخل في حلقة بناء/قراءة. بقى بيحترم إن التاب
-   مخفي، وبيفصل بعد أول ٤٠ تِك، والفاصل ٨ ثواني. */
+   مخفي، وبيفصل بعد أول 40 تِك، والفاصل 8 ثواني. */
 /* Was setInterval(start, 8000): forty rounds of "has the dashboard appeared yet",
    i.e. eight minutes of polling on every visit. The dashboard appearing is a DOM
    change, so watch for it, and re-check once when the tab comes back or after a

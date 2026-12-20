@@ -375,7 +375,7 @@
   function mount() {
     if (window.__engReady !== true) return false;
     if (gone) return false;
-    /* خطة الـ٣٠ يوم جوه صفحة الكورس، مش على تاب كورساتي. */
+    /* خطة الـ30 يوم جوه صفحة الكورس، مش على تاب كورساتي. */
     if (!document.querySelector('.ctabs')) return false;
     if (document.getElementById(CARD)) return true;
     var client = sb();

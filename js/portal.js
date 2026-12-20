@@ -56,7 +56,7 @@
 
   /* navigator.locks: supabase-js بيقفل قفل مشترك حوالين قراءة/تحديث الجلسة، ولو
      القفل ده اتعلق (تبويب اتقفل في نص التحديث) كل نداء بعد كده بيستنى للأبد —
-     ده اللي بيخلي sb.from().select() يعلّق أكتر من ٣٠ ثانية بينما fetch عادي
+     ده اللي بيخلي sb.from().select() يعلّق أكتر من 30 ثانية بينما fetch عادي
      بيرجع في أقل من ثانية. قفل بيمرّر النداء على طول بيشيل التعليق ده. */
   const passthroughLock = function (name, acquireTimeout, fn) { return fn(); };
   window.__engAuthLock = passthroughLock;
@@ -1359,7 +1359,7 @@
     if (typeof examPreviewDialog.close === "function") examPreviewDialog.close(); else examPreviewDialog.removeAttribute("open");
   });
 
-  /* مراجعة الأخطاء بعد التسليم متاحة ١٠ دقايق وبعدها بتختفي للأبد. بنحفظ نسخة
+  /* مراجعة الأخطاء بعد التسليم متاحة 10 دقايق وبعدها بتختفي للأبد. بنحفظ نسخة
      على جهاز الطالب وقت ما تكون متاحة، فيقدر يراجعها في أي وقت من صفحة الامتحانات. */
   const MISTAKES_KEY = "englirise_mistakes_v1";
   function readMistakes() {
@@ -1831,7 +1831,7 @@
     return rows;
   }
   function normalizeCsvDigits(value) {
-    return String(value).replace(/[٠-٩۰-۹]/g, function (digit) {
+    return String(value).replace(/[0-9۰-۹]/g, function (digit) {
       const code = digit.charCodeAt(0);
       return String(code >= 1776 ? code - 1776 : code - 1632);
     });
@@ -2649,7 +2649,7 @@
       const lessonIds = (lessons || []).map(function (l) { return l.id; });
       if (lessonIds.length) {
         /* التحدي محتاج سؤال واحد في اليوم، وكان بيجيب كل أسئلة كل الدروس
-           (~٣٤ كيلو لكل فتح صفحة). عشرين سؤال بترتيب ثابت كفاية، والنهار كله
+           (~34 كيلو لكل فتح صفحة). عشرين سؤال بترتيب ثابت كفاية، والنهار كله
            بيشوف نفس السؤال. */
         const { data: qs } = await client.from("lesson_quiz_questions").select("id, question, options").in("lesson_id", lessonIds).order("id").limit(20);
         if (isStale()) return;
@@ -3409,7 +3409,7 @@
 
   const PHONE_DOMAIN = "gmail.com"; // internal login identity only; no emails are sent to it
   function phoneToEmail(raw) {
-    let d = String(raw).replace(/[٠-٩]/g, function (c) { return c.charCodeAt(0) - 1632; })
+    let d = String(raw).replace(/[0-9]/g, function (c) { return c.charCodeAt(0) - 1632; })
       .replace(/[۰-۹]/g, function (c) { return c.charCodeAt(0) - 1776; }).replace(/\D/g, "");
     if (d.indexOf("0020") === 0) d = d.slice(4);
     if (d.length === 12 && d.indexOf("20") === 0) d = "0" + d.slice(2);
