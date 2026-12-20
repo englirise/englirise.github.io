@@ -27,6 +27,9 @@
   var COURSE = null, coursePromise = null;
   var accessRows = [], lessons = [], doneIds = new Set();
   var authUser = null, isAdmin = false, loaded = false, dataReady = false, accessKnown = false, accessFailed = false;
+  /* وصول كامل للكورس (اشتراك قديم/تفعيل يدوي) = كل الشهور مفتوحة فعلاً، فالشارة
+     لازم تقول كده بدل «مش مفعّل» وهي شايفة المحتوى مفتوح. */
+  var fullAccess = false, outlineRows = [];
   var decorateTimer = null, adminStarted = false, decorating = false;
 
   function client() { return window.__sb || null; }
@@ -148,7 +151,27 @@
         .then(function (r) { lessons = (r && !r.error && r.data) || lessons || []; })
         .catch(function () {});
       var accessP = authUser ? loadAccess(sb, course.id, 3) : Promise.resolve([]);
-      return Promise.all([accessP, lessonsP]).then(function () {
+      var fullP = authUser
+        ? withTimeout(sb.from("course_access").select("course_id").eq("course_id", course.id).maybeSingle(), 6000)
+            .then(function (r) { fullAccess = !!(r && !r.error && r.data); })
+            .catch(function () {})
+        : Promise.resolve();
+      /* عناوين وعدد دروس الكورس من دالة عامة (من غير محتوى): الطالب اللي مش مشترك
+         يشوف الشكل والعدد زي الزائر، والمحتوى نفسه مقفول في الداتابيز. */
+      var outlineP = authUser
+        ? withTimeout(sb.rpc("course_outline", { p_grade: course.grade }), 6000).then(function (r) {
+            outlineRows = (r && !r.error && r.data && r.data.lessons) || [];
+          }).catch(function () { outlineRows = []; })
+        : Promise.resolve();
+      return Promise.all([accessP, lessonsP, fullP, outlineP]).then(function () {
+        /* الدمج بعد ما قراءة الدروس تخلص، وإلا بتتكتب فوقها. */
+        if (outlineRows.length) {
+          var haveIds = {};
+          (lessons || []).forEach(function (l) { haveIds[l.id] = true; });
+          outlineRows.forEach(function (x) {
+            if (!haveIds[x.id]) lessons.push({ id: x.id, unit: x.unit, is_free: !!x.is_free, outline: true });
+          });
+        }
         var ids = (lessons || []).map(function (l) { return l.id; });
         if (!authUser || !ids.length) return null;
         return withTimeout(sb.from("lesson_progress").select("lesson_id").eq("user_id", authUser.id).in("lesson_id", ids), 6000)
@@ -191,9 +214,10 @@
     if (!authUser) return { kind: "guest", label: "" };
     if (!accessKnown) return { kind: "pending", label: "جارٍ التحقق…" };
     if (accessFailed) return { kind: "error", label: "تعذّر التحقق" };
+    if (fullAccess) return { kind: "full", label: t("course.month.fullBadge", "اشتراكك مفعّل") };
     var row = null;
     (accessRows || []).forEach(function (r) { if (Number(r.month_no) === Number(no)) row = r; });
-    if (!row) return { kind: "none", label: "مش مفعّل" };
+    if (!row) return { kind: "none", label: t("course.month.noneBadge", "مش مشترك") };
     var now = Date.now();
     var start = new Date(row.starts_at).getTime();
     var end = new Date(row.expires_at).getTime();
@@ -214,7 +238,8 @@
     s.id = "eg-monthly-css";
     s.textContent = [
       ".eg-month-badge{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:99px;padding:4px 9px;font-size:.76rem;font-weight:700;white-space:nowrap}",
-      ".eg-month-badge.active{color:#16a34a;border-color:rgba(22,163,74,.4)}",
+      ".eg-month-badge.active,.eg-month-badge.full{color:#16a34a;border-color:rgba(22,163,74,.4)}",
+      ".eg-month-locked{color:#b45309}",
       ".eg-month-badge.admin{color:#2563eb;border-color:rgba(37,99,235,.4)}",
       ".eg-month-badge.expired{color:#d97706;border-color:rgba(217,119,6,.4)}",
       ".eg-month-badge.scheduled{color:#2563eb;border-color:rgba(37,99,235,.4)}",
@@ -275,6 +300,7 @@
     if (st.kind === "guest") return;
     host.appendChild(el("span", "eg-month-badge " + st.kind, st.label));
     if (st.kind === "active" && st.row) host.appendChild(el("span", "eg-month-note", "لحد " + dateLabel(st.row.expires_at)));
+    if (st.kind === "full") host.appendChild(el("span", "eg-month-note", t("course.month.fullNote", "الكورس كله مفتوح لك — الدروس والملفات والامتحانات.")));
     var prog = monthProgress(m);
     if (prog.total) host.appendChild(el("span", "eg-month-note", prog.done + "/" + prog.total + " درس"));
   }
@@ -319,6 +345,9 @@
     host.replaceChildren(el("div", "cu-mchoose", "طريقة الاشتراك"));
     if (st.kind === "admin") {
       host.appendChild(el("p", "eg-month-note", "حساب المدير بيفتح كل الشهور من غير اشتراك."));
+    } else if (st.kind === "full") {
+      host.appendChild(el("p", "eg-month-note", t("course.month.fullNote", "الكورس كله مفتوح لك — الدروس والملفات والامتحانات.")));
+      monthPreview(host);
     } else if (st.kind === "guest") {
       host.appendChild(el("p", "eg-month-note", "سجّل دخولك أو اعمل حساب عشان تشترك وتتابع تقدمك في الشهر ده."));
       var whatG = monthWhat(m);
@@ -346,6 +375,7 @@
       host.appendChild(el("p", "eg-month-note", "اشتراكك في " + cfg.title + " نشط لحد " + dateLabel(st.row.expires_at) + "."));
     } else {
       if (st.kind === "expired") host.appendChild(el("p", "eg-month-note", "اشتراكك في الشهر ده انتهى — تقدر تجدده."));
+      host.appendChild(el("p", "eg-month-note eg-month-locked", t("course.month.locked", "اشتراكك في الشهر ده مش مفعّل — كلّم مستر كريم للتفعيل")));
       var what = monthWhat(m);
       if (what) host.appendChild(el("p", "eg-month-note eg-month-what", what));
       monthPreview(host);
@@ -364,11 +394,11 @@
       more.setAttribute("aria-expanded", String(isOpen));
     });
     actions.appendChild(more);
-    if (st.kind !== "active" && st.kind !== "admin" && st.kind !== "pending") {
+    if (st.kind !== "active" && st.kind !== "admin" && st.kind !== "pending" && st.kind !== "full") {
       var price = cfg.normal;
       var msg = "أهلاً، عايز أشترك في " + cfg.title + " — الوحدتين " + m.units[0] + " و" + m.units[1] +
         (gradeName ? " (" + gradeName + ")" : "") + (price ? " — السعر " + price : "");
-      var join = el("a", "cu-mjoin", st.kind === "guest" ? "سجّل دخولك واشترك" : "اشترك الآن");
+      var join = el("a", "cu-mjoin", st.kind === "guest" ? "سجّل دخولك واشترك" : t("course.month.subscribe", "اشترك الآن"));
       join.href = st.kind === "guest" ? "login.html" : WHATSAPP + "?text=" + encodeURIComponent(msg);
       join.target = "_blank";
       join.rel = "noopener";

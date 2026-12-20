@@ -147,6 +147,13 @@
 
     "course.month.what": "هتاخد إيه في الشهر ده: {n} درس في الوحدتين {u1} و{u2} — شرح وملف لكل درس، تدريبات بتصحيح فوري، وامتحان على كل وحدة.",
     "course.month.preview": "👀 اتفرج على درس مجاني من الكورس الأول",
+    "course.month.fullBadge": "اشتراكك مفعّل",
+    "course.month.fullNote": "الكورس كله مفتوح لك — الدروس والملفات والامتحانات.",
+    "course.month.noneBadge": "مش مشترك",
+    "course.month.locked": "اشتراكك في الشهر ده مش مفعّل — كلّم مستر كريم للتفعيل",
+    "course.month.lockedLesson": "اشترك عشان تفتح الدرس ده",
+    "course.month.lockedLessonTitle": "الدرس ده بعد الاشتراك 🔒",
+    "course.month.subscribe": "اشترك الآن",
     "course.mistakes.bar": "عندك {n} في الامتحانات — راجع الدرس قبل ما تكمل.",
     "course.mistakes.btn": "افتح غلطاتك كلها",
     "course.sub.gate": "🔒 المحتوى ده للمشتركين — اشترك من صفحة الأسعار عشان تفتحه.",
