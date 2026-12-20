@@ -3,7 +3,7 @@
 // أي طلب لسوبابيز أو لأي دومين تاني بيعدي على الشبكة زي ما هو — مفيش أي كاش
 // لطلبات الداتابيز ولا لبيانات طالب. الكاش محدود بـ60 ملف بالكتير، وأي إصدار
 // جديد بياخد مكان القديم على طول (skipWaiting + clients.claim).
-var VERSION = "englirise-v295-20261220";
+var VERSION = "englirise-v296-20261220";
 var CACHE = VERSION;
 var MAX_ENTRIES = 60;
 var SHELL = [
@@ -99,7 +99,24 @@ self.addEventListener("fetch", function (e) {
     return;
   }
 
-  /* أصول ثابتة: من الكاش فورًا مع تحديث في الخلفية */
+  /* الكود (js/css) من الشبكة الأول: أي إصلاح بيوصل من أول تحديث للصفحة.
+     لو النت وقع بنرجع للكاش. الصور والخطوط بتفضل من الكاش فورًا للسرعة. */
+  if (/\.(?:js|mjs|css)$/i.test(url.pathname)) {
+    e.respondWith(
+      fetch(req).then(function (res) {
+        if (res && res.status === 200) {
+          var copy = res.clone();
+          caches.open(CACHE).then(function (c) { return c.put(req, copy).then(function () { return trim(c); }); });
+        }
+        return res;
+      }).catch(function () {
+        return caches.match(req).then(function (hit) { return hit || Response.error(); });
+      })
+    );
+    return;
+  }
+
+  /* أصول ثابتة (صور/خطوط): من الكاش فورًا مع تحديث في الخلفية */
   e.respondWith(
     caches.match(req).then(function (hit) {
       var net = fetch(req).then(function (res) {
