@@ -57,6 +57,7 @@
   </section>
 </main>
 <script src="js/site-text.js"></script>
+<script src="js/eg-title.js"></script>
 <script>
 (function () {
   "use strict";
@@ -98,7 +99,7 @@
     var sum = document.getElementById("pl-summary");
     var meta = document.getElementById("pl-meta");
     if (!l || !l.title) { title.textContent = T("exam.notfound","الامتحان مش موجود"); sum.textContent = T("exam.notfound.sub","الامتحان ده مش منشور أو اتحذف."); return; }
-    title.textContent = l.title;
+    if (window.egTitle) window.egTitle(title, l.title); else title.textContent = l.title;
     loadedGrade = l.grade || "";
     document.title = l.seo_title || (l.title + " — " + (GRADES[l.grade] || "") + " | Englirise");
     var desc = l.seo_description || ("امتحان «" + l.title + "» — " + (GRADES[l.grade] || "") + " على منصة Englirise. عدد الأسئلة: " + (l.questions || 0) + ".");

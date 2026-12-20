@@ -116,6 +116,26 @@
     }, 12000);
   }
   window.addEventListener("resize", function () { if (tip.classList.contains("show")) markHeight(); });
+  /* الشريط مش بيظهر أول ما الصفحة تفتح (كان بيغطي أول جزء من المحتوى)؛
+     بيستنى أول تمرير أو ٦ ثواني، أيهما أسرع. */
+  var tipArmed = false;
+  function armTip() {
+    if (tipArmed) return;
+    tipArmed = true;
+    var shown = false;
+    var timer = setTimeout(showTip, 6000);
+    function showTip() {
+      if (shown) return;
+      shown = true;
+      try { clearTimeout(timer); } catch (e) {}
+      window.removeEventListener("scroll", showTip);
+      if (closed()) return;
+      tip.classList.add("show");
+      autoHide();
+      markHeight();
+    }
+    window.addEventListener("scroll", showTip, { passive: true });
+  }
   window.addEventListener("beforeinstallprompt", function (e) {
     e.preventDefault();
     deferred = e;
@@ -123,9 +143,7 @@
     msg.textContent = installMsg();
     btn.textContent = installBtn();
     btn.hidden = false;
-    tip.classList.add("show");
-    autoHide();
-    markHeight();
+    armTip();
   });
   btn.addEventListener("click", function () {
     if (!deferred) return;

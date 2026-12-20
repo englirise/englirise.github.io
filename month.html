@@ -106,6 +106,7 @@
   <p class="mp-note" data-txt="month.t9">الفيديوهات والملفات بتفتح بعد الاشتراك. اضغط على أي درس عشان يفتح.</p>
 </main>
 <script src="vendor/supabase.min.js"></script>
+<script src="js/eg-title.js"></script>
 <script>
 (function () {
   "use strict";
@@ -145,7 +146,7 @@
     var t = document.createElement("div");
     t.className = "mp-t";
     var b = document.createElement("b");
-    b.textContent = esc(lesson.title);
+    if (window.egTitle) window.egTitle(b, lesson.title); else b.textContent = esc(lesson.title);
     t.appendChild(b);
     var chips = document.createElement("div");
     chips.className = "mp-chips";
@@ -371,7 +372,7 @@
         a.href = "course.html#c-" + c.id;
         a.addEventListener("click", function () { try { sessionStorage.setItem("ctab-want", "exams"); } catch (err) {} });
         var b = document.createElement("b");
-        b.textContent = e.title;
+        if (window.egTitle) window.egTitle(b, e.title); else b.textContent = e.title;
         a.appendChild(b);
         var sc = scores[e.id];
         var tag = document.createElement("span");

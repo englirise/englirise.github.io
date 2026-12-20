@@ -57,6 +57,7 @@
   </section>
 </main>
 <script src="js/site-text.js"></script>
+<script src="js/eg-title.js"></script>
 <script>
 (function () {
   "use strict";
@@ -98,7 +99,7 @@
     var sum = document.getElementById("pl-summary");
     var meta = document.getElementById("pl-meta");
     if (!l || !l.title) { title.textContent = T("lesson.notfound","الدرس مش موجود"); sum.textContent = T("lesson.notfound.sub","الدرس ده مش منشور أو اتحذف."); return; }
-    title.textContent = l.title;
+    if (window.egTitle) window.egTitle(title, l.title); else title.textContent = l.title;
     loadedGrade = l.grade || "";
     document.title = l.seo_title || (l.title + " — " + (l.course_title || "Englirise") + " | Englirise");
     var gname = GRADES[l.grade] || "";
