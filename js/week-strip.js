@@ -35,6 +35,21 @@
       var k = ymd(new Date(when));
       if (byKey[k]) byKey[k].exams.push(e.title || "امتحان");
     });
+    /* سطر جلسات المذاكرة النهاردة (focus_sessions) — بيتحسب من الداتابيز */
+    (function todayFocus(){
+      var se = sess();
+      if (!se) return;
+      var start = new Date(); start.setHours(0,0,0,0);
+      api("focus_sessions?select=minutes&started_at=gte." + encodeURIComponent(start.toISOString()), se.access_token).then(function (rows) {
+        if (!Array.isArray(rows) || !rows.length) return;
+        var m = rows.reduce(function (a, x) { return a + (Number(x.minutes) || 0); }, 0);
+        var line = document.createElement("p");
+        line.className = "wk-focus";
+        line.style.cssText = "margin:0 0 10px;font-size:.82rem;color:var(--muted,#5a6c7c)";
+        line.textContent = "⏱ جلسات المذاكرة النهاردة: " + rows.length + " · " + m + " دقيقة";
+        if (host.firstChild) host.insertBefore(line, host.firstChild); else host.appendChild(line);
+      });
+    })();
     var wrap = document.createElement("div");
     wrap.className = "wk-strip";
     wrap.style.cssText = "display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;margin:0 0 10px";
