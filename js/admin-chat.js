@@ -13,9 +13,17 @@
     host.appendChild(el("p", "adm-hint", "كل رسالة من طالب في المنصة بتوصل هنا. ردّك بيظهر للطالب في نفس الشات. الردود الجاهزة بتظهر له فوق خانة الكتابة."));
 
     var bar = el("div", "adm-bar");
+    var cfgCardRef = null;
     var repliesBtn = U.button("الردود الجاهزة", "ghost", function () { repliesSheet(); });
     var refresh = U.button("تحديث", "ghost", function () { load(); });
+    var cfgToggle = U.button("إعدادات الدردشة", "ghost", function () {
+      if (!cfgCardRef) return;
+      var on = cfgCardRef.hidden;
+      cfgCardRef.hidden = !on;
+      cfgToggle.textContent = on ? "إغلاق الإعدادات" : "إعدادات الدردشة";
+    });
     bar.appendChild(repliesBtn);
+    bar.appendChild(cfgToggle);
     bar.appendChild(refresh);
     host.appendChild(bar);
 
@@ -25,12 +33,65 @@
        كلها متخزنة في site_images (مفتاح chat.enabled للظهور، text.chat.* للنصوص،
        و teacher للصورة) فبتتقرا في الويدجت على طول ومن غير أي نص ثابت في الكود. */
     var cfgCard = el("div", "adm-card");
+    cfgCard.hidden = true;
     cfgCard.appendChild(el("b", null, "إعدادات الدردشة"));
     cfgCard.appendChild(el("p", "adm-sub", "الظهور، نصوص الشات، وصورة مستر كريم — من هنا ومن غير كود."));
     var cfgBox = el("div", null);
     cfgCard.appendChild(cfgBox);
+    cfgCardRef = cfgCard;
     host.appendChild(cfgCard);
-    host.appendChild(list);
+
+    /* ---------- بنية الشات ---------- */
+    var wrap = el("div", "ac-wrap");
+    var side = el("div", "ac-side");
+    var search = U.input({ type: "search", placeholder: "دوّر باسم الطالب أو بالرسالة" });
+    side.appendChild(search);
+    var filters = el("div", "ac-filters");
+    [["all", "الكل"], ["unread", "غير مقروء"], ["archived", "المؤرشفة"]].forEach(function (f) {
+      var b = el("button", "ac-filter" + (f[0] === "all" ? " on" : ""), f[1]);
+      b.type = "button";
+      b.addEventListener("click", function () {
+        FILTER = f[0];
+        Array.prototype.forEach.call(filters.children, function (x) { x.classList.toggle("on", x === b); });
+        drawConvs();
+      });
+      filters.appendChild(b);
+    });
+    side.appendChild(filters);
+    var convList = el("div", "ac-convs");
+    side.appendChild(convList);
+    var pane = el("div", "ac-thread");
+    var threadHead = el("div", "ac-th-head");
+    threadHead.appendChild(el("span", "adm-sub", "اختار محادثة من القايمة"));
+    pane.appendChild(threadHead);
+    var msBox = el("div", "ac-msgs");
+    pane.appendChild(msBox);
+    var composer = el("div", "ac-composer");
+    var ta = el("textarea");
+    ta.rows = 2;
+    ta.placeholder = "اكتب ردك…";
+    composer.appendChild(ta);
+    var send = U.button("ابعت", "", function () {
+      var body = String(ta.value || "").trim();
+      if (!OPEN) { toast("اختار محادثة الأول", 1); return; }
+      if (!body) { toast("اكتب الرد الأول", 1); return; }
+      send.disabled = true;
+      client().rpc("support_reply", { p_thread: OPEN.id, p_body: body }).then(function (r) {
+        send.disabled = false;
+        var d = (r && r.data) || {};
+        if (!d.ok) { toast("مش اتبعت: " + (d.reason || "خطأ"), 1); return; }
+        ta.value = "";
+        toast("اتبعت");
+        drawThread();
+        load();
+      }, function () { send.disabled = false; toast("مش اتبعت: مشكلة اتصال", 1); });
+    });
+    composer.appendChild(send);
+    pane.appendChild(composer);
+    wrap.appendChild(side);
+    wrap.appendChild(pane);
+    host.appendChild(wrap);
+    search.addEventListener("input", drawConvs);
 
     var TEXT_FIELDS = [
       { k: "chat.title", label: "اسم الشات في الهيدر" },
@@ -122,13 +183,17 @@
     loadCfg();
     load();
 
+    /* ---------- الشات بشكل ماسنجر: قايمة محادثات + محادثة مفتوحة ---------- */
+    var FILTER = "all";      // all | unread | archived
+    var THREADS = [];
+    var OPEN = null;
+
     function load() {
-      list.textContent = "بنجيب الشاتات…";
+      convList.textContent = "بنجيب المحادثات…";
       client().rpc("support_admin_threads", {}).then(function (r) {
         var d = (r && r.data) || {};
-        list.innerHTML = "";
-        if (!d.ok) { list.appendChild(el("p", "adm-hint", "مش قادر أجيب الشاتات: " + (d.reason || "خطأ"))); return; }
-        /* عدّاد على زرار «الدردشة» في القايمة الجانبية */
+        if (!d.ok) { convList.textContent = "مش قادر أجيب المحادثات: " + (d.reason || "خطأ"); return; }
+        THREADS = d.threads || [];
         try {
           var nb = document.querySelector('.adm-navbtn[data-screen="chat"]');
           if (nb) {
@@ -143,73 +208,137 @@
             }
           }
         } catch (e) {}
-        var rows = d.threads || [];
-        if (!rows.length) { list.appendChild(el("p", "adm-hint", "مفيش رسايل من الطلبة لسه.")); return; }
-        rows.forEach(function (t) {
-          var card = el("div", "adm-card");
-          var top = el("div", "adm-row");
-          top.appendChild(el("b", null, t.name + (t.grade ? " · " + t.grade : "")));
-          if (t.unread) top.appendChild(U.chip(t.unread + " جديد", "warn"));
-          card.appendChild(top);
-          card.appendChild(el("p", "adm-sub", (t.last_sender === "admin" ? "أنت: " : "") + String(t.last || "").slice(0, 90)));
-          var b = el("div", "adm-bar");
-          b.appendChild(U.button("افتح الشات", "", function () { threadSheet(t); }));
-          card.appendChild(b);
-          list.appendChild(card);
-        });
-      }, function () { list.textContent = "مش قادر أجيب الشاتات دلوقتي."; });
+        drawConvs();
+      }, function () { convList.textContent = "مش قادر أجيب المحادثات دلوقتي."; });
     }
 
-    function threadSheet(t) {
-      var back = el("div", "adm-sheet-back");
-      var box = el("div", "adm-sheet");
-      box.style.maxHeight = "86vh";
-      box.appendChild(el("h3", null, "شات " + t.name));
-      var ms = el("div", null);
-      ms.style.cssText = "max-height:46vh;overflow:auto;display:flex;flex-direction:column;gap:8px;margin:8px 0";
-      box.appendChild(ms);
-      var ta = el("textarea");
-      ta.rows = 2;
-      ta.placeholder = "اكتب ردك…";
-      ta.style.cssText = "width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit";
-      box.appendChild(ta);
-      var acts = el("div", "adm-sheet-actions");
-      var send = U.button("ابعت الرد", "", function () {
-        var body = String(ta.value || "").trim();
-        if (!body) { toast("اكتب الرد الأول", 1); return; }
-        send.disabled = true;
-        client().rpc("support_reply", { p_thread: t.id, p_body: body }).then(function (r) {
-          send.disabled = false;
-          var d = (r && r.data) || {};
-          if (!d.ok) { toast("مش اتبعت: " + (d.reason || "خطأ"), 1); return; }
-          ta.value = "";
-          toast("اتبعت");
-          draw();
-          load();
-        }, function () { send.disabled = false; toast("مش اتبعت: مشكلة اتصال", 1); });
-      });
-      acts.appendChild(send);
-      acts.appendChild(U.button("إغلاق", "ghost", close));
-      box.appendChild(acts);
-      back.appendChild(box);
-      back.addEventListener("click", function (e) { if (e.target === back) close(); });
-      host.appendChild(back);
-      function close() { if (back.parentNode) back.parentNode.removeChild(back); }
-      draw();
+    function convTime(ts) {
+      if (!ts) return "";
+      try {
+        var d = new Date(ts), now = new Date();
+        var sameDay = d.toDateString() === now.toDateString();
+        return sameDay
+          ? d.toLocaleTimeString("ar-EG-u-nu-latn", { hour: "2-digit", minute: "2-digit" })
+          : d.toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "short" });
+      } catch (e) { return ""; }
+    }
 
-      function draw() {
-        client().rpc("support_admin_messages", { p_thread: t.id }).then(function (r) {
-          var d = (r && r.data) || {};
-          ms.innerHTML = "";
-          (d.messages || []).forEach(function (m) {
-            var b = el("div", null, m.body);
-            b.style.cssText = "max-width:82%;padding:8px 12px;border-radius:14px;font-size:.9rem;line-height:1.7;white-space:pre-wrap;"
-              + (m.sender === "admin" ? "align-self:flex-end;background:#0a93a6;color:#04222a" : "align-self:flex-start;background:rgba(255,255,255,.06);border:1px solid var(--line)");
-            ms.appendChild(b);
-          });
-          ms.scrollTop = ms.scrollHeight;
-        });
+    function drawConvs() {
+      convList.innerHTML = "";
+      var q = String(search.value || "").trim().toLowerCase();
+      var rows = THREADS.filter(function (t) {
+        if (FILTER === "unread" && !(t.unread > 0)) return false;
+        if (FILTER === "archived" && t.status !== "archived") return false;
+        if (FILTER !== "archived" && t.status === "archived") return false;
+        if (q && (String(t.name || "") + " " + String(t.last || "")).toLowerCase().indexOf(q) < 0) return false;
+        return true;
+      });
+      if (!rows.length) {
+        convList.appendChild(el("p", "adm-hint", THREADS.length ? "مفيش محادثات في الفلتر ده." : "مفيش رسايل من الطلبة لسه."));
+        return;
       }
+      rows.forEach(function (t) {
+        var row = el("button", "ac-conv" + (OPEN && OPEN.id === t.id ? " on" : ""));
+        row.type = "button";
+        var av = el("span", "ac-av", String(t.name || "؟").trim().charAt(0));
+        row.appendChild(av);
+        var mid = el("span", "ac-mid");
+        var top = el("span", "ac-top");
+        top.appendChild(el("b", null, t.name || "طالب"));
+        top.appendChild(el("span", "ac-when", convTime(t.last_at)));
+        mid.appendChild(top);
+        var prev = el("span", "ac-prev", (t.last_sender === "admin" ? "أنت: " : "") + String(t.last || "").slice(0, 70));
+        mid.appendChild(prev);
+        row.appendChild(mid);
+        if (t.unread) row.appendChild(el("span", "ac-badge", t.unread > 9 ? "9+" : String(t.unread)));
+        row.addEventListener("click", function () { openThread(t); });
+        convList.appendChild(row);
+      });
+    }
+
+    function openThread(t) {
+      OPEN = t;
+      drawConvs();
+      wrap.classList.add("thread-open");
+      threadHead.textContent = "";
+      threadHead.appendChild(el("b", null, t.name || "طالب"));
+      if (t.grade) threadHead.appendChild(el("span", "adm-sub", t.grade));
+      var acts = el("div", "ac-th-acts");
+      var back = el("button", "adm-btn ghost", "→ القايمة");
+      back.type = "button";
+      back.addEventListener("click", function () { wrap.classList.remove("thread-open"); OPEN = null; drawConvs(); });
+      acts.appendChild(back);
+      acts.appendChild(U.button(t.status === "archived" ? "رجّعها للوارد" : "أرشفة", "ghost", function () {
+        var next = t.status !== "archived";
+        client().rpc("support_admin_archive_thread", { p_thread: t.id, p_archived: next }).then(function (r) {
+          var d = (r && r.data) || {};
+          if (!d.ok) { toast("مش قادر: " + (d.reason || "خطأ"), 1); return; }
+          toast(next ? "اتأرشفت" : "رجعت للوارد");
+          t.status = next ? "archived" : "open";
+          load();
+          if (next) { wrap.classList.remove("thread-open"); OPEN = null; }
+          else openThread(t);
+        });
+      }));
+      acts.appendChild(U.button("حذف المحادثة", "danger", function () {
+        U.confirm({
+          title: "حذف المحادثة كلها؟",
+          body: "هتتشال المحادثة وكل رسايلها نهائيًا من عندك ومن عند الطالب. لو عايز تخفيها من غير ما تتمسح استخدم «أرشفة».",
+          yesLabel: "امسح المحادثة",
+          onYes: function () {
+            client().rpc("support_admin_delete_thread", { p_thread: t.id }).then(function (r) {
+              var d = (r && r.data) || {};
+              if (!d.ok) { toast("مش قادر: " + (d.reason || "خطأ"), 1); return; }
+              toast("المحادثة اتمسحت");
+              wrap.classList.remove("thread-open");
+              OPEN = null;
+              load();
+            });
+          }
+        });
+      }));
+      threadHead.appendChild(acts);
+      drawThread();
+    }
+
+    function drawThread() {
+      if (!OPEN) return;
+      msBox.textContent = "بنجيب الرسايل…";
+      client().rpc("support_admin_messages", { p_thread: OPEN.id }).then(function (r) {
+        var d = (r && r.data) || {};
+        msBox.innerHTML = "";
+        var list2 = (d.messages || []);
+        if (!list2.length) msBox.appendChild(el("p", "adm-hint", "مفيش رسايل في المحادثة دي."));
+        list2.forEach(function (m) {
+          var line = el("div", "ac-line " + (m.sender === "admin" ? "me" : "them"));
+          var bubble = el("div", "ac-bubble", m.body);
+          line.appendChild(bubble);
+          var meta = el("div", "ac-meta");
+          meta.appendChild(el("span", null, convTime(m.created_at)));
+          var del = el("button", "ac-del", "امسح");
+          del.type = "button";
+          del.addEventListener("click", function () {
+            U.confirm({
+              title: "مسح الرسالة؟",
+              body: "الرسالة هتتشال من المحادثة عندك وعند الطالب.",
+              yesLabel: "امسح",
+              onYes: function () {
+                client().rpc("support_admin_delete_message", { p_id: m.id }).then(function (r2) {
+                  var d2 = (r2 && r2.data) || {};
+                  if (!d2.ok) { toast("مش قادر: " + (d2.reason || "خطأ"), 1); return; }
+                  toast("الرسالة اتمسحت");
+                  drawThread();
+                  load();
+                });
+              }
+            });
+          });
+          meta.appendChild(del);
+          line.appendChild(meta);
+          msBox.appendChild(line);
+        });
+        msBox.scrollTop = msBox.scrollHeight;
+      });
     }
 
     function repliesSheet() {
