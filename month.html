@@ -276,6 +276,12 @@
        قبل كده كانت ورا بعض (٣ رحلات شبكة) وده اللي كان بيخلي الصفحة بطيئة. */
     var pMA = db.rpc("my_month_access", { p_course_id: c.id });
     var pCA = db.from("course_access").select("granted_at").eq("course_id", c.id).maybeSingle();
+    var ordOf = {};
+    var pOrd = db.rpc("public_unit_list", { p_grade: c.grade }).then(function (r) {
+      ((r && r.data) || []).map(function (x) { return Number(x.unit); })
+        .sort(function (a, b) { return a - b; })
+        .forEach(function (u, i) { ordOf[u] = i + 1; });
+    }, function () {});
     var pLS = db.from("lessons").select("id,title,unit,position,has_video").eq("course_id", c.id).eq("published", true).in("unit", units).order("unit").order("position");
     var pEx = db.from("exams").select("id,title,bank_unit").eq("grade", c.grade).eq("published", true).in("bank_unit", units).order("bank_unit");
     var pPr = db.rpc("public_pricing");
@@ -299,6 +305,7 @@
       } catch (e) {}
     }
 
+    await pOrd;
     var ls = await pLS;
     var lessons = (ls && !ls.error && ls.data) || [];
     /* الزائر مش مسموح له يقرا جدول الدروس: بنجيب أسماء الدروس من نفس الدالة
@@ -462,12 +469,12 @@
       if (!group.length) return;
       var head = document.createElement("div");
       head.className = "mp-unit";
-      head.appendChild(document.createTextNode("UNIT " + u));
+      head.appendChild(document.createTextNode("الوحدة " + (ordOf[u] || u)));
       var line = document.createElement("i");
       head.appendChild(line);
       list.appendChild(head);
       group.forEach(function (l, i) {
-        list.appendChild(row({ id: l.id, title: l.title, position: i + 1, has_video: l.has_video, dictation: l.dictation, locked: !monthActive && !guestView }, files[l.id], quizzes[l.id], doneSet[l.id]));
+        list.appendChild(row({ id: l.id, title: String(l.title || "").replace(/^الوحدة\s*\d+\s*[—–\-]\s*/, "").replace(/^Unit\s*\d+\s*[—–\-]\s*/i, ""), position: i + 1, has_video: l.has_video, dictation: l.dictation, locked: !monthActive && !guestView }, files[l.id], quizzes[l.id], doneSet[l.id]));
       });
     });
   }

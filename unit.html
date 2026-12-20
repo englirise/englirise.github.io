@@ -45,6 +45,7 @@
   .grades button{font:inherit;background:#fff;border:1px solid var(--edge);border-radius:999px;
                  padding:7px 16px;cursor:pointer;color:inherit}
   .grades button[aria-pressed="true"]{background:var(--cyan-soft);border-color:var(--cyan);color:var(--cyan);font-weight:700}
+  .u-num{display:inline-block;font:700 12px/1 "Cairo",system-ui;letter-spacing:.4px;color:#0b7f8f;background:rgba(18,200,220,.14);border:1px solid rgba(18,200,220,.35);border-radius:999px;padding:4px 9px;margin-inline-end:8px}
   ul.units{list-style:none;padding:0;margin:0;display:grid;gap:10px}
   ul.units li a{display:flex;justify-content:space-between;gap:12px;align-items:center;
                 background:#fff;border:1px solid var(--edge);border-radius:12px;padding:13px 16px;color:inherit}
@@ -125,8 +126,27 @@
     grade12: ["Inside the World of Care", "The Power of Machines", "Protect Nature, Protect Future", "Marine Life", "From Muscles to Mindset", "Let's Hang Out"]
   };
   var OLD_UNIT_TITLES = ["Personal Identity", "Sports والقراءة", "Used to وقصة الترم", "الحالات الشرطية الأربع", "جرامر الوحدة الثانية", "أهم كلمات المنهج"];
+  var __ordCache = {};
+  function ordinalFor(g, u) {
+    var list = __ordCache[g];
+    if (!list) return "";
+    var i = list.indexOf(Number(u));
+    return i < 0 ? "" : String(i + 1);
+  }
+  function loadOrdinals(g) {
+    if (__ordCache[g]) return Promise.resolve(__ordCache[g]);
+    return sb.rpc("public_unit_list", { p_grade: g }).then(function (r) {
+      var nums = ((r && r.data) || []).map(function (x) { return Number(x.unit); }).sort(function (a, b) { return a - b; });
+      __ordCache[g] = nums;
+      return nums;
+    }, function () { __ordCache[g] = []; return []; });
+  }
+
   function unitTitle(u, title) {
     var t = (title || "").trim();
+    /* اسم الوحدة ممكن يكون مخزّن بـ«الوحدة 1 —» في أوله؛ الرقم بقى ليه ليبل
+       مستقل، فبنشيل البادئة من الاسم المعروض عشان ميتكررش. */
+    t = t.replace(/^الوحدة\s*\d+\s*[—–\-]\s*/, "").replace(/^Unit\s*\d+\s*[—–\-]\s*/i, "").trim();
     /* أسماء الوحدات من الداتابيز لو موجودة (بيعدّلها مستر كريم من اللوحة) */
     if (window.__unitNames && window.__unitNames[grade] && window.__unitNames[grade].length) {
       var live = window.__unitNames[grade][Number(u) - 1];
@@ -173,10 +193,15 @@
         ul.appendChild(el("li", "muted", "مفيش وحدات منشورة للصف ده لسه."));
         return;
       }
+      var ord = {};
+      rows.map(function (x) { return Number(x.unit); }).sort(function (a, b) { return a - b; })
+        .forEach(function (u, i) { ord[u] = i + 1; });
       rows.forEach(function (row) {
         var li = el("li");
         var a = el("a");
         a.href = "?g=" + encodeURIComponent(grade) + "&u=" + row.unit;
+        var num = el("span", "u-num", "الوحدة " + (ord[Number(row.unit)] || ""));
+        a.appendChild(num);
         var nameEl = el("b", null, unitTitle(row.unit, row.title));
         nameEl.dir = "auto";
         a.appendChild(nameEl);
@@ -194,7 +219,9 @@
     var loading = el("div", "card");
     loading.appendChild(el("p", "muted", "جاري التحميل…"));
     app.appendChild(loading);
-    sb.rpc("public_unit", { p_grade: grade, p_unit: Number(unit) }).then(function (r) {
+    var ready = loadOrdinals(grade);
+    Promise.all([ready, sb.rpc("public_unit", { p_grade: grade, p_unit: Number(unit) })]).then(function (all) {
+      var r = all[1];
       app.textContent = "";
       if (r.error || !r.data) {
         var bad = el("div", "card err");
@@ -209,6 +236,7 @@
       var d = r.data;
       var card = el("div", "card");
       card.appendChild(el("p", "muted", gradeName(d.grade) + " · صفحة عامة"));
+      card.appendChild(el("p", "u-num", "\u200F" + "الوحدة " + (ordinalFor(d.grade, d.unit) || "")));
       var unitH1 = el("h1", null, unitTitle(d.unit, d.title));
       unitH1.dir = "auto";
       card.appendChild(unitH1);

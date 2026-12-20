@@ -429,8 +429,16 @@
           if (!p.error && p.data) p.data.forEach(function (x) { done[x.lesson_id] = 1; });
           var unit = me.unit;
           var mates = unit == null ? list : list.filter(function (x) { return x.unit === unit; });
+          /* رقم الوحدة = ترتيبها في الكورس، مش اسمها */
+          var uord = 0;
+          if (unit != null) {
+            var uniq = [];
+            list.forEach(function (x) { if (x.unit != null && uniq.indexOf(x.unit) < 0) uniq.push(x.unit); });
+            uniq.sort(function (a, b) { return a - b; });
+            uord = uniq.indexOf(unit) + 1;
+          }
           var side = el("aside", "cc-side");
-          side.appendChild(el("h4", null, unit == null ? "دروس الكورس" : "دروس الوحدة " + unit));
+          side.appendChild(el("h4", null, unit == null ? "دروس الكورس" : "دروس الوحدة " + (uord || unit)));
           var ul = el("ul", null);
           mates.forEach(function (x, i) {
             var a = el("a", null);

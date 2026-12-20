@@ -259,6 +259,11 @@
       });
       /* كريم عايز الشهور مقلوبة: الأحدث فوق، والشهر الأول آخر الصفحة تحت. */
       order.sort(function (a, b) { return (b === 0 ? -99 : b) - (a === 0 ? -99 : a); });
+      /* رقم الوحدة = ترتيبها في الصف مش اسمها: أول وحدة منشورة 1، اللي بعدها 2 */
+      var ord = {};
+      order.filter(function (x) { return x !== 0; })
+        .slice().sort(function (a, b) { return a - b; })
+        .forEach(function (u, i) { ord[u] = i + 1; });
 
       var totalFiles = 0, totalExams = state.exams.length, totalQuizzes = 0;
       Object.keys(state.files).forEach(function (k) { totalFiles += state.files[k].length; });
@@ -300,10 +305,10 @@
         head.setAttribute("aria-expanded", String(!card.classList.contains("closed")));
         var num = el("span", "cu-unum");
         num.appendChild(el("span", "", u ? "UNIT" : "—"));
-        num.appendChild(el("b", "", u ? String(u) : "•"));
+        num.appendChild(el("b", "", u ? String(ord[u] || u) : "•"));
         head.appendChild(num);
         var tb = el("span", "cu-utitle");
-        tb.appendChild(el("span", "cu-ulabel", u ? "الوحدة " + u : "دروس من غير وحدة"));
+        tb.appendChild(el("span", "cu-ulabel", u ? "الوحدة " + (ord[u] || u) : "دروس من غير وحدة"));
         if (name) { var nm = el("span", "cu-uname", name); nm.lang = "en"; nm.dir = "ltr"; tb.appendChild(nm); }
         head.appendChild(tb);
         var meta = el("span", "cu-umeta");
@@ -438,7 +443,7 @@
         if (reviewLesson) {
           var rv = el("a", "cu-end-row");
           rv.href = "#l-" + reviewLesson.id;
-          rv.appendChild(el("b", "", "مراجعة الوحدة " + (u || "")));
+          rv.appendChild(el("b", "", "مراجعة الوحدة " + (ord[u] || u || "")));
           rv.appendChild(el("span", "", "شاهد"));
           end.appendChild(rv);
         } else {
