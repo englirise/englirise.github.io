@@ -282,7 +282,7 @@
       wrap.setAttribute("data-no-ar", "1");
       var top = el("div", "rc-top");
       var prog = el("span", "rc-chip", "سؤال " + A(st.idx + 1) + " / " + A(st.list.length));
-      var timer = el("span", "rc-chip timer", "الوقت ٠٠:٠٠");
+      var timer = el("span", "rc-chip timer", "الوقت 00:00");
       var kind = el("span", "rc-chip kind", q.label);
       top.appendChild(prog); top.appendChild(kind); top.appendChild(timer);
       wrap.appendChild(top);
