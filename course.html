@@ -356,6 +356,22 @@ a.acc-level.is-empty .acc-go{color:var(--muted);font-weight:400}
 .cpane .btn>span{transform:none!important;display:inline}
 .cpane .btn-outline{background:transparent;color:var(--accent);border:1px solid var(--accent)}
 .cpane *:has(>[data-av]){display:flex;flex-wrap:wrap;gap:8px}
+/* تاب «إنجازاتي»: نظام كروت واحد + هيدر هوية + أقسام واضحة */
+#pane-ach .ap-hero{display:grid;gap:14px;padding:18px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,rgba(18,200,220,.08),transparent 70%);margin:0 0 6px}
+#pane-ach .ap-who{display:flex;align-items:center;gap:12px}
+#pane-ach .ap-av{width:52px;height:52px;flex:0 0 auto;border-radius:50%;display:grid;place-items:center;background:rgba(18,200,220,.16);color:#0e9fb2;font-weight:800;font-size:22px}
+#pane-ach .ap-name{margin:0;font-size:1.15rem;font-weight:800;color:var(--text)}
+#pane-ach .ap-sub{margin:3px 0 0;color:var(--muted);font-size:.85rem}
+#pane-ach .ap-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:8px}
+#pane-ach .ap-stat{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 8px;text-align:center}
+#pane-ach .ap-stat strong{display:block;font-size:1.15rem;line-height:1.2;color:var(--text)}
+#pane-ach .ap-stat span{display:block;margin-top:3px;font-size:.72rem;color:var(--muted)}
+#pane-ach .ap-sec{margin:18px 0 0}
+#pane-ach .ap-sec-t{margin:0 0 10px;font-size:.95rem;font-weight:800;color:var(--text)}
+#pane-ach .ap-grid{display:grid;gap:12px}
+@media(min-width:760px){#pane-ach .ap-grid{grid-template-columns:1fr 1fr}}
+#pane-ach .ap-card{background:var(--surface)!important;border:1px solid var(--line);border-radius:16px;padding:16px;margin:0!important;box-shadow:none}
+#pane-ach .ap-empty{margin:0;padding:14px 16px;border:1px dashed var(--line);border-radius:14px;color:var(--muted);font-size:.85rem;line-height:1.6}
 .cpane .ach-badges{display:flex;flex-wrap:wrap;gap:8px}
 .cpane .ach-badges>*{padding:6px 12px;border:1px solid var(--line);border-radius:99px;background:var(--bg);font-size:.85rem}
 .cpane [data-av]{width:auto!important;min-width:44px;min-height:44px!important;padding:6px 10px!important;font-size:1.3rem!important;background:var(--bg)!important;color:var(--text)!important;border:1px solid var(--line)!important}
@@ -6699,6 +6715,7 @@ function clearSlowBootNote(){ const n = document.getElementById('slow-boot-note'
 })();
 </script>
 <script src="js/ar-digits.js" defer></script>
+<script src="js/ach-profile.js" defer></script>
 </body>
   </html>
 
