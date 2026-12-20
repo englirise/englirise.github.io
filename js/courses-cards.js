@@ -365,7 +365,7 @@
       if (l.parentNode) { sk = skelGrid(3); l.parentNode.insertBefore(sk, l); }
     } catch (e) {}
     function dropSkel() { if (sk && sk.parentNode) sk.parentNode.removeChild(sk); sk = null; }
-    var reveal = setTimeout(function () { dropSkel(); l.classList.remove("cc-pending"); }, 6000);
+    var reveal = setTimeout(function () { dropSkel(); l.classList.remove("cc-pending"); }, 12000);
     paint(l).then(function () {
       clearTimeout(reveal);
       dropSkel();
