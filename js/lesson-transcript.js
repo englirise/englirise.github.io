@@ -8,6 +8,7 @@
   if (!/course\.html$/.test(location.pathname)) return;
 
   var CARD = "lt-card";
+  function AN(v) { return window.arDigits ? window.arDigits(v) : String(v == null ? "" : v); }
 
   function sb() {
     if (window.__sb && window.__sb.from) return window.__sb;
@@ -31,8 +32,8 @@
   function fmt(s) {
     s = Math.max(0, Math.round(s));
     var m = Math.floor(s / 60), r = s % 60;
-    if (m >= 60) return Math.floor(m / 60) + ":" + String(m % 60).padStart(2, "0") + ":" + String(r).padStart(2, "0");
-    return m + ":" + String(r).padStart(2, "0");
+    if (m >= 60) return AN(Math.floor(m / 60)) + ":" + AN(String(m % 60).padStart(2, "0")) + ":" + AN(String(r).padStart(2, "0"));
+    return AN(m) + ":" + AN(String(r).padStart(2, "0"));
   }
 
   /* يحوّل نص ملزوق (SRT / VTT / [mm:ss] سطر / سطر بس) لسطور بثواني */

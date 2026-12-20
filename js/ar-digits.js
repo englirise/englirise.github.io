@@ -37,6 +37,10 @@
       if (next !== node.nodeValue) node.nodeValue = next;
     }
   }
+  /* مساعد للصفحات اللي بتكتب أرقام كل ثانية (عدّادات ومؤقتات): بتحوّل النص
+     عربي-هندي من الأصل بدل ما تستنى المراقب. */
+  window.arDigits = function (v) { return convert(String(v == null ? "" : v)); };
+
   function start() {
     walk(document.body);
     if (!window.MutationObserver) return;

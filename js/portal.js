@@ -4,6 +4,9 @@
   function ghostEl() { return document.createElement("form"); }
 
   "use strict";
+  /* أرقام المؤقتات والترقيم عربي-هندي زي باقي المنصة (ar-digits بيحوّل النص
+     الثابت، ودي للحاجات اللي بتتكتب كل ثانية). */
+  function AN(v) { return window.arDigits ? window.arDigits(v) : String(v == null ? "" : v); }
 
   // Add your Supabase Project URL and anon/publishable key here.
   // Never put the service_role key in a browser page.
@@ -786,7 +789,7 @@
           if (!left) { cd.textContent = t("مفتوح الآن", "Open now"); window.clearInterval(ticker); return; }
           const ts = Math.ceil(left / 1000);
           const d = Math.floor(ts / 86400), h = Math.floor((ts % 86400) / 3600), mi = Math.floor((ts % 3600) / 60), se = ts % 60;
-          cd.textContent = t("يفتح خلال ", "opens in ") + (d ? d + t("ي ", "d ") : "") + h + ":" + String(mi).padStart(2, "0") + ":" + String(se).padStart(2, "0");
+          cd.textContent = t("يفتح خلال ", "opens in ") + (d ? AN(d) + t("ي ", "d ") : "") + AN(h) + ":" + AN(String(mi).padStart(2, "0")) + ":" + AN(String(se).padStart(2, "0"));
         };
         paint();
         var ticker = window.setInterval(paint, 1000);
@@ -922,7 +925,7 @@
       const deadline = new Date(attempt.expires_at).getTime();
       const paintTimer = function () {
         const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
-        timerEl.textContent = t("الوقت المتبقي: ", "Time left: ") + Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0");
+        timerEl.textContent = t("الوقت المتبقي: ", "Time left: ") + AN(Math.floor(left / 60)) + ":" + AN(String(left % 60).padStart(2, "0"));
         if (left === 0 && !submissionStarted) { window.clearInterval(examTimer); autoSubmit = true; form.dispatchEvent(new Event("submit", { cancelable: true })); }
       };
       examTimer = window.setInterval(paintTimer, 500); paintTimer();
@@ -2291,7 +2294,7 @@
     currentAdminQuestions.forEach(function (question, index) {
       const card = mk("article", "exam-question-admin-card");
       const header = mk("div", "exam-question-admin-heading");
-      header.append(mk("span", "exam-question-number", String(index + 1).padStart(2, "0")), mk("strong", "", question.question));
+      header.append(mk("span", "exam-question-number", AN(String(index + 1).padStart(2, "0"))), mk("strong", "", question.question));
       card.appendChild(header);
       const tags = [question.unit ? t("الوحدة ", "Unit ") + question.unit : "", question.difficulty ? t({easy:"سهل",medium:"متوسط",hard:"صعب"}[question.difficulty], question.difficulty) : ""].filter(Boolean);
       if (question.bank_question_id) tags.push(t("محفوظ في البنك ✓", "Saved in bank ✓"));

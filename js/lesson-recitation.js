@@ -46,10 +46,17 @@
       speechSynthesis.speak(u);
     } catch (e) {}
   }
+  /* أرقام التسميع كلها عربي-هندي زي باقي المنصة: العدّاد، ترقيم الأسئلة،
+     ورسائل النتيجة. ar-digits بيمشي على نص الصفحة، بس العدّاد بيتكتب كل
+     ثانية فبنكتبه عربي من الأصل عشان ما يسبقش التحويل. */
+  var ARD = "٠١٢٣٤٥٦٧٨٩";
+  function A(v) {
+    return String(v).replace(/[0-9]/g, function (d) { return ARD[+d]; });
+  }
   function mmss(ms) {
     var s = Math.max(0, Math.floor(ms / 1000)), m = Math.floor(s / 60);
     s = s % 60;
-    return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+    return A((m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s);
   }
 
   function css() {
@@ -172,8 +179,8 @@
       container.replaceChildren();
       var wrap = el("div", "rc-wrap");
       wrap.appendChild(el("p", "rc-lead",
-        "التسميع: " + st.list.length + " سؤال من كلمات الدرس — معنى الكلمة، الكلمة من المعنى، وتسميع صوتي. النجاح من " + PASS + "%."));
-      if (st.best) wrap.appendChild(el("p", "rc-best", "أفضل نتيجة ليك: " + st.best.correct + " من " + st.best.total + " (" + st.best.pct + "%)."));
+        "التسميع: " + A(st.list.length) + " سؤال من كلمات الدرس — معنى الكلمة، الكلمة من المعنى، وتسميع صوتي. النجاح من " + A(PASS) + "%."));
+      if (st.best) wrap.appendChild(el("p", "rc-best", "أفضل نتيجة ليك: " + A(st.best.correct) + " من " + A(st.best.total) + " (" + A(st.best.pct) + "%)."));
       var acts = el("div", "rc-actions");
       var go = btn(st.best ? "سمّع تاني" : "ابدأ التسميع", "primary");
       go.addEventListener("click", confirmStart);
@@ -271,8 +278,8 @@
       var q = st.list[st.idx];
       var wrap = el("div", "rc-wrap");
       var top = el("div", "rc-top");
-      var prog = el("span", "rc-chip", "سؤال " + (st.idx + 1) + " / " + st.list.length);
-      var timer = el("span", "rc-chip timer", "الوقت 00:00");
+      var prog = el("span", "rc-chip", "سؤال " + A(st.idx + 1) + " / " + A(st.list.length));
+      var timer = el("span", "rc-chip timer", "الوقت ٠٠:٠٠");
       var kind = el("span", "rc-chip kind", q.label);
       top.appendChild(prog); top.appendChild(kind); top.appendChild(timer);
       wrap.appendChild(top);
@@ -374,10 +381,10 @@
       var wrap = el("div", "rc-wrap");
       confetti(wrap);
       wrap.appendChild(el("p", "rc-done-title", pct >= PASS ? "عمل رائع! 🎉" : "خلّصت التسميع"));
-      wrap.appendChild(el("p", "rc-score", st.correct + " من " + total));
+      wrap.appendChild(el("p", "rc-score", A(st.correct) + " من " + A(total)));
       wrap.appendChild(el("p", "rc-lead", pct >= PASS
-        ? "عدّيت التسميع (" + pct + "%)، والحصة اللي بعدها بقت مفتوحة."
-        : "النجاح من " + PASS + "%، ونتيجتك " + pct + "%. سمّع تاني وهتعدّي."));
+        ? "عدّيت التسميع (" + A(pct) + "%)، والحصة اللي بعدها بقت مفتوحة."
+        : "النجاح من " + A(PASS) + "%، ونتيجتك " + A(pct) + "%. سمّع تاني وهتعدّي."));
       var acts = el("div", "rc-actions");
       var showAns = btn("عرض الإجابات");
       var retry = btn("إعادة التسميع", "primary");
@@ -418,7 +425,7 @@
       var w = window.open("", "_blank");
       if (!w) return;
       var rows = st.answers.map(function (a, i) {
-        return "<tr><td>" + (i + 1) + "</td><td>" + a.word + "</td><td class='" + (a.ok ? "ok" : "bad") + "'>" +
+        return "<tr><td>" + A(i + 1) + "</td><td>" + a.word + "</td><td class='" + (a.ok ? "ok" : "bad") + "'>" +
           (a.ok ? "✓" : (a.given || "—")) + "</td></tr>";
       }).join("");
       w.document.write("<!doctype html><html lang='ar' dir='rtl'><head><meta charset='utf-8'><title>إجابة التسميع</title><style>" +
@@ -427,7 +434,7 @@
         "table{width:100%;border-collapse:collapse;font-size:13px}th,td{border-bottom:1px solid #DCE7EF;padding:7px 8px;text-align:right}" +
         "td.ok{color:#1d7a4a}td.bad{color:#a33131}" +
         "</style></head><body><h1>إجابة التسميع — " + (st.title || "") + "</h1>" +
-        "<p class='m'>النتيجة: " + st.correct + " من " + total + " (" + pct + "%)</p>" +
+        "<p class='m'>النتيجة: " + A(st.correct) + " من " + A(total) + " (" + pct + "%)</p>" +
         "<table><thead><tr><th>#</th><th>الكلمة</th><th>إجابتك</th></tr></thead><tbody>" + rows + "</tbody></table>" +
         "<scr" + "ipt>window.onload=function(){setTimeout(function(){window.print();},350);}</scr" + "ipt></body></html>");
       w.document.close();
