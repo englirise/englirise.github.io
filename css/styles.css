@@ -2187,6 +2187,7 @@ html[data-theme="dark"] .score-model-panel{background:rgba(255,255,255,.04)}
 .acct-tab{flex:1 1 0;min-width:0;padding:9px 6px;border:0;border-radius:10px;background:transparent;color:var(--muted);font:inherit;font-size:.86rem;font-weight:700;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}
 .acct-tab.is-on{background:var(--panel);color:var(--ink);box-shadow:0 2px 8px rgba(8,30,50,.10)}
 .acct-tab:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.acct-title{margin:2px 0 12px;font-size:14px;font-weight:800;color:var(--muted);letter-spacing:.02em}
 .acct-panel{padding:0 0 4px}
 .acct-panel[hidden]{display:none!important}
 .acct-hint{margin:0 0 10px;color:var(--muted);font-size:.83rem;line-height:1.7}
@@ -2213,6 +2214,6 @@ html[data-theme="dark"] .score-model-panel{background:rgba(255,255,255,.04)}
 @media(max-width:720px){
   .acct-panel .acc-line{flex-wrap:wrap}
   .acct-panel .acc-line input{flex:1 1 100%!important;min-width:0!important}
-  .acct-panel .acc-line .btn{margin-inline-start:auto}
+  .acct-panel .acc-line .btn{margin-inline-start:0}
 }
 @media(max-width:380px){.acct-tab{font-size:.8rem;padding:8px 4px}}
