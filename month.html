@@ -171,12 +171,15 @@
     return s;
   }
 
+  var signedIn = false;
+
   async function run() {
     setNav();
     /* لو الطالب فتح لينك شهر بتاع صف تاني، بنوديه على صفّه هو */
     try {
       var me0 = await db.auth.getUser();
       var uid0 = me0 && me0.data && me0.data.user ? me0.data.user.id : null;
+      signedIn = !!uid0;
       if (uid0) {
         var pr0 = await db.from("profiles").select("grade").eq("id", uid0).maybeSingle();
         var myGrade = pr0 && pr0.data ? pr0.data.grade : null;
@@ -247,7 +250,7 @@
           lessons.push({ id: "", title: title, unit: Number(u.u), position: i + 1, has_video: false });
         });
       });
-      guestView = lessons.length > 0;
+      guestView = lessons.length > 0 && !signedIn;
     }
     /* الطالب اللي مش مشترك: عناوين كل دروس الشهر من الدالة العامة (بدون محتوى)،
        عشان يشوف الشكل والعدد زي الزائر والمقفول يفضل مقفول. */
@@ -338,7 +341,7 @@
     $("mp-lessons").textContent = lessons.length;
     $("mp-done").textContent = doneCount;
     /* الزائر مش مسموح له يقرا جدول الامتحانات، فبنعرض شرطة بدل صفر غلط */
-    $("mp-exams").textContent = guestView ? "—" : examCount;
+    $("mp-exams").textContent = exams.length ? examCount : "—";
     $("mp-fill").style.width = lessons.length ? Math.round(doneCount * 100 / lessons.length) + "%" : "0%";
     var pill = document.getElementById("mp-state");
     if (pill) {
