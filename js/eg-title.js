@@ -26,7 +26,7 @@
     if (parts.length >= 2 && AR.test(parts[0]) && LAT.test(parts[1])) {
       addCss();
       var first = parts.shift();
-      el.innerHTML = '<span class="eg-t1">' + esc(first) + " —</span>" +
+      el.innerHTML = '<span class="eg-t1">' + esc(first) + " — </span>" +
         '<span class="eg-t2">' + esc(parts.join(" — ")) + "</span>";
     } else {
       el.textContent = t;
