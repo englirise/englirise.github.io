@@ -112,14 +112,22 @@
 
     /* ---- توزيع الكروت على أقسام ---- */
     var buckets = {};
+    var haveStats = stats.length > 0;
     kids.forEach(function (c) {
-      var key = sectionFor(titleOf(c)) || "activity";
+      var t = titleOf(c);
+      /* كارت النقاط والمستوى بيكرر أرقام الهيدر — بيتشال (قرار كريم ٢١ ديسمبر)
+         وبيفضل مكانه لو الأرقام ماقريناهاش لأي سبب. */
+      if (haveStats && /نقاطك|مستواك/.test(t)) { c.remove(); return; }
+      var key = sectionFor(t) || "activity";
       (buckets[key] = buckets[key] || []).push(c);
     });
 
     var frag = document.createDocumentFragment();
+    var anyCard = false;
     SECTIONS.forEach(function (s) {
       var list = buckets[s.key] || [];
+      if (!list.length) return; /* قسم فاضي = مفيش عنوان فاضي */
+      anyCard = true;
       var sec = document.createElement("section");
       sec.className = "ap-sec";
       var hd = document.createElement("h4");
@@ -128,20 +136,22 @@
       sec.appendChild(hd);
       var grid = document.createElement("div");
       grid.className = "ap-grid";
-      if (list.length) {
-        list.forEach(function (c) {
-          c.classList.add("ap-card");
-          grid.appendChild(c);
-        });
-      } else {
-        var em = document.createElement("p");
-        em.className = "ap-empty";
-        em.textContent = "لسه مفيش حاجة هنا — أول ما تبدأ تذاكر وتخلّص دروس هتلاقيها.";
-        grid.appendChild(em);
-      }
+      list.forEach(function (c) {
+        c.classList.add("ap-card");
+        grid.appendChild(c);
+      });
       sec.appendChild(grid);
       frag.appendChild(sec);
     });
+    if (!anyCard) {
+      var sec0 = document.createElement("section");
+      sec0.className = "ap-sec";
+      var p0 = document.createElement("p");
+      p0.className = "ap-empty";
+      p0.textContent = "لسه مفيش إنجازات — أول ما تخلّص أول درس وتفتح امتحان، هتلاقي هنا شاراتك ونقاطك وتطورك.";
+      sec0.appendChild(p0);
+      frag.appendChild(sec0);
+    }
     /* أي حاجة مالقيتش لها قسم تفضل في الآخر — مفيش حاجة بتضيع */
     var placed = {};
     SECTIONS.forEach(function (s) { (buckets[s.key] || []).forEach(function (c) { placed[c] = 1; }); });
