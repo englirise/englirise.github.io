@@ -94,7 +94,15 @@
     + "#" + PANEL + " textarea{flex:1;resize:none;min-height:46px;max-height:120px;padding:12px 14px;border-radius:14px;border:1px solid var(--sc-line);background:var(--sc-soft);color:inherit;font:inherit;line-height:1.6}"
     + "#" + PANEL + " .send{flex:0 0 auto;width:46px;height:46px;border:0;border-radius:14px;background:linear-gradient(135deg,#12c8dc,#0a93a6);color:#04222a;display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 14px rgba(10,147,166,.35)}"
     + "#" + PANEL + " .send:disabled{opacity:.55}"
-    + "#" + PANEL + " .note{font-size:.7rem;color:var(--sc-mut);text-align:center;padding:0 14px 10px}";
+    + "#" + PANEL + " .note{font-size:.7rem;color:var(--sc-mut);text-align:center;padding:0 14px 10px}"
+    + "#" + PANEL + " .wa{display:inline-flex;align-self:center;align-items:center;gap:6px;margin:0 auto 12px;padding:0 10px;min-height:36px;border:0;background:transparent;color:var(--sc-mut);font:700 12px/1 'Cairo',system-ui;text-decoration:none;opacity:.9}"
+    + "#" + PANEL + " .wa:hover{color:var(--sc-ink);text-decoration:underline}"
+    /* الشات هو الأساس: زرار واتساب العايم بيتشال وهو موجود عشان ما يتركبوش فوق بعض */
+    + "body:has(#" + BTN + ") #wa-float{display:none!important}"
+    /* The install tip sits at the bottom of the screen; lift the chat button
+       above it instead of letting the two overlap. */
+    + "body.pwa-tip-open #" + BTN + "{bottom:calc(188px + env(safe-area-inset-bottom,0px))}"
+    + "@media(min-width:520px){body.pwa-tip-open #" + BTN + "{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}";
 
   function injectCss() {
     if (document.getElementById("sc-css")) return;
@@ -202,7 +210,12 @@
     });
     ft.appendChild(ta);
     ft.appendChild(send);
+    var wa = el("a", "wa", T("chat.wa.option", "أو كلّم مستر كريم على واتساب"));
+    wa.href = "https://wa.me/" + WA + "?text=" + encodeURIComponent(T("chat.wa.msg", "أهلاً، عايز أسأل عن المنصة"));
+    wa.target = "_blank";
+    wa.rel = "noopener";
     p.appendChild(ft);
+    p.appendChild(wa);
     document.body.appendChild(p);
     syncTheme();
     return p;

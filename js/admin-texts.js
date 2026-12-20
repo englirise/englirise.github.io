@@ -87,6 +87,7 @@
       { k: "chat.send", label: "زرار الإرسال", type: "short" },
       { k: "chat.empty", label: "رسالة الشات الفاضي", type: "lead" },
       { k: "chat.status", label: "وعد وقت الرد في الشات (بيتم الرد عادة خلال…)", type: "short" },
+      { k: "chat.wa.option", label: "لينك واتساب جوه الشات", type: "short" },
       { k: "chat.start", label: "زرار «ابدأ المحادثة» في شاشة الترحيب", type: "short" },
       { k: "chat.wa.msg", label: "رسالة واتساب الجاهزة للزائر", type: "lead" },
     ]},
