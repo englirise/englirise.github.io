@@ -315,6 +315,9 @@
     ".hw-key div:first-child{border-top:0;padding-top:0;margin-top:0}",
     ".hw-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}",
     ".hw-btn{font:inherit;font-size:.82rem;padding:9px 14px;border-radius:10px;border:1px solid rgba(94,224,245,.35);background:rgba(34,184,207,.08);color:var(--text);cursor:pointer;min-height:40px}",
+    ".hw-answer{width:100%;box-sizing:border-box;margin:8px 0 4px;padding:10px 12px;border-radius:10px;border:1px solid var(--line,#22364B);background:var(--surface-2,#12222F);color:var(--text,#E8EEF5);font:inherit;font-size:.85rem;line-height:1.6;resize:vertical;min-height:110px}",
+    ".hw-answer[readonly]{opacity:.85}",
+    ".hw-saved{margin:0;font-size:.74rem;color:var(--muted,#8FA3B8);min-height:14px}",
     ".hw-done{display:flex;align-items:center;gap:8px;font-size:.82rem;color:var(--muted);cursor:pointer}",
     ".hw-done input{width:18px;height:18px}",
     ".hw-note{font-size:.76rem;color:var(--muted);margin:8px 0 0;line-height:1.7}",
@@ -325,6 +328,7 @@
   ].join("\n");
 
   function style() {
+    /* ستايل صندوق الإجابة */
     if (document.getElementById("eng-hw")) return;
     var s = document.createElement("style");
     s.id = "eng-hw";
@@ -364,6 +368,28 @@
     hw.steps.forEach(function (s) { ol.appendChild(el("li", "", s)); });
     card.appendChild(ol);
 
+    var hwKey = "hw-" + (lesson.id || hw.pos);
+    var draftKey = "hw-draft-" + hwKey, subKey = "hw-sub-" + hwKey;
+
+    /* مسودة الطالب: بتتحفظ أول بأول على جهازه وترجع له لما يفتح الدرس تاني */
+    var ta = document.createElement("textarea");
+    ta.className = "hw-answer";
+    ta.rows = 5;
+    ta.placeholder = "اكتب إجابتك هنا… (بتتحفظ لوحدها، تقدر تقفل وترجع تكمّل)";
+    try { ta.value = localStorage.getItem(draftKey) || ""; } catch (e) {}
+    card.appendChild(ta);
+
+    var saved = el("p", "hw-saved", "");
+    card.appendChild(saved);
+    var saveTimer = null;
+    ta.addEventListener("input", function () {
+      if (saveTimer) clearTimeout(saveTimer);
+      saveTimer = setTimeout(function () {
+        try { localStorage.setItem(draftKey, ta.value); } catch (e) {}
+        saved.textContent = "المسودة اتحفظت " + new Date().toLocaleTimeString("ar-EG-u-nu-latn", { hour: "2-digit", minute: "2-digit" });
+      }, 700);
+    });
+
     var key = el("div", "hw-key");
     hw.key.forEach(function (k) { key.appendChild(el("div", "", k)); });
 
@@ -374,22 +400,36 @@
       var on = key.classList.toggle("on");
       btn.textContent = on ? "اخفي نموذج الإجابة" : "شوف نموذج الإجابة";
     });
-    row.appendChild(btn);
 
-    var doneKey = "hw-done-" + (lesson.id || hw.pos);
-    var lab = el("label", "hw-done");
-    var cb = document.createElement("input");
-    cb.type = "checkbox";
-    try { cb.checked = localStorage.getItem(doneKey) === "1"; } catch (e) {}
-    cb.addEventListener("change", function () {
-      try { localStorage.setItem(doneKey, cb.checked ? "1" : "0"); } catch (e) {}
+    var submitBtn = el("button", "hw-btn", "سلّم الواجب");
+    submitBtn.type = "button";
+    var status = el("p", "hw-note", "");
+
+    function paintSubmitted(at) {
+      submitBtn.hidden = true;
+      ta.readOnly = true;
+      key.classList.add("on");
+      btn.hidden = false;
+      status.textContent = "تم تسليم الواجب" + (at ? " · " + at : "") + " — نموذج الإجابة ظاهر تحت.";
+    }
+    var subAt = null;
+    try { subAt = localStorage.getItem(subKey); } catch (e) {}
+    if (subAt) paintSubmitted(subAt);
+    else { btn.hidden = true; }
+
+    submitBtn.addEventListener("click", function () {
+      if (!ta.value.trim()) { status.textContent = "اكتب إجابتك الأول، وبعدها سلّم."; return; }
+      var at = new Date().toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "short" });
+      try { localStorage.setItem(subKey, at); localStorage.setItem(draftKey, ta.value); } catch (e) {}
+      paintSubmitted(at);
     });
-    lab.appendChild(cb);
-    lab.appendChild(el("span", "", "خلصت الواجب"));
-    row.appendChild(lab);
+
+    row.appendChild(submitBtn);
+    row.appendChild(btn);
     card.appendChild(row);
     card.appendChild(key);
-    card.appendChild(el("p", "hw-note", "اكتب الواجب في كراستك. مفيش تسليم على المنصة، ونموذج الإجابة بيظهر لما تحب تتأكد."));
+    card.appendChild(status);
+    card.appendChild(el("p", "hw-note", "نموذج الإجابة بيظهر بعد التسليم بس. إجابتك محفوظة على جهازك — التسليم للمدرس على المنصة لسه مش مفعّل."));
     return card;
   }
 

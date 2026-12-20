@@ -5719,9 +5719,9 @@ const fileLink = x => { if (!/^storage:/.test(x.url)) return h('a',{class:'file'
   const hasHW = !!hwEl;
   let _n = hasVid ? 2 : 1;
   const nSheet = String(_n++);
-  const nHw = hasHW ? String(_n++) : '';
   const nQuiz = String(_n++);
-  const nVoice = String(_n);
+  const nVoice = String(_n++);
+  const nHw = hasHW ? String(_n) : '';   /* واجب البيت آخر خطوة (طلب كريم 20 ديسمبر) */
   const quizStep = h('section',{class:'ls-step',id:'ls-quiz'},
     stepHead(nQuiz,'تمرين على الدرس','جاوب وشوف نتيجتك على طول'), quizMount);
   const voiceStep = h('section',{class:'ls-step',id:'ls-voice'},
@@ -5732,8 +5732,8 @@ const fileLink = x => { if (!/^storage:/.test(x.url)) return h('a',{class:'file'
       h('div',{class:'ls-hero-top'}, h('h1',{}, titleNodes(d.title)), doneOK ? btn : ''),
       h('nav',{class:'ls-chips','aria-label':'محتويات الدرس'},
         hasVid ? chip('1','فيديو','ls-video') : '',
-        chip(nSheet,'ملزمة','ls-sheet'), hasHW ? chip(nHw,'واجب','ls-hw') : '',
-        chip(nQuiz,'تمرين','ls-quiz'), chip(nVoice,'تسميع','ls-voice'))),
+        chip(nSheet,'ملزمة','ls-sheet'), chip(nQuiz,'تمرين','ls-quiz'), chip(nVoice,'تسميع','ls-voice'),
+        hasHW ? chip(nHw,'واجب','ls-hw') : '')),
     hasVid ? h('section',{class:'ls-step',id:'ls-video'},
       stepHead('1','فيديو الدرس',''),
       vidFrame,
@@ -5745,10 +5745,10 @@ const fileLink = x => { if (!/^storage:/.test(x.url)) return h('a',{class:'file'
       paras.length ? h('div',{class:'body'}, paras) : '',
       (!files.length && !paras.length) ? h('p',{class:'ls-empty'},'مفيش ملزمة مرفوعة للدرس ده لسه.') : '',
       ),
-    hasHW ? h('section',{class:'ls-step',id:'ls-hw'},
-      stepHead(nHw,'واجب الدرس','اكتبه في البيت، وبعدها افتح الإجابة النموذجية'), hwEl) : '',
     quizStep,
     voiceStep,
+    hasHW ? h('section',{class:'ls-step',id:'ls-hw'},
+      stepHead(nHw,'واجب البيت','اكتبه، سلّمه، وبعدها شوف الإجابة النموذجية'), hwEl) : '',
     /* التقييم مش مركون تحت مع كل حاجة: بيظهر لما الطالب يخلّص الدرس بس. */
     h('section',{class:'ls-rate',id:'ls-rate',hidden: doneSet.has(d.id) ? null : ''},
       stepHead('✓','رأيك في الدرس','دقيقة من وقتك تساعدنا نحسّن الدرس'),
