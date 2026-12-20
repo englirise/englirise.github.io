@@ -279,6 +279,7 @@
       { k: "student.details", label: "سطر «حسابك جاهز»", type: "lead" },
       { k: "student.signout", label: "زرار تسجيل الخروج", type: "short" },
       { k: "student.courses", label: "عنوان «كورساتي»", type: "short" },
+      { k: "student.account", label: "زرار «بياناتي وإعدادات الحساب»", type: "short" },
       { k: "student.streak", label: "سطر «يوم متتالي مذاكرة»", type: "short" },
       { k: "placement.title", label: "عنوان اختبار تحديد المستوى", type: "short" },
       { k: "placement.note", label: "شرح اختبار تحديد المستوى", type: "lead" },
