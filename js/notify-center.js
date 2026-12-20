@@ -72,7 +72,16 @@
     bell.id = "nc-bell";
     bell.setAttribute("aria-label", NT("notify.label", "التنبيهات"));
     bell.title = NT("notify.title", "تنبيهات: دروس وامتحانات جديدة");
-    bell.appendChild(document.createTextNode("🔔"));
+    /* أيقونة جرص SVG بدل الإيموجي: الإيموجي بيطلع مربع فاضي على أي جهاز مفيهوش خط إيموجي */
+    var bsvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    bsvg.setAttribute("viewBox", "0 0 24 24");
+    bsvg.setAttribute("width", "19"); bsvg.setAttribute("height", "19");
+    bsvg.setAttribute("fill", "none"); bsvg.setAttribute("stroke", "currentColor");
+    bsvg.setAttribute("stroke-width", "1.8"); bsvg.setAttribute("stroke-linecap", "round");
+    bsvg.setAttribute("stroke-linejoin", "round"); bsvg.setAttribute("aria-hidden", "true");
+    bsvg.style.display = "block";
+    bsvg.innerHTML = '<path d="M18 8a6 6 0 1 0-12 0c0 5-2 6.5-2 6.5h16S18 13 18 8"/><path d="M10.3 19a2 2 0 0 0 3.4 0"/>';
+    bell.appendChild(bsvg);
     badge = el("span", null, "position:absolute;top:-4px;inset-inline-end:-4px;min-width:18px;height:18px;border-radius:9px;background:#e5484d;color:#fff;font:700 11px/18px system-ui,Tahoma,sans-serif;text-align:center;padding:0 4px;box-sizing:border-box");
     badge.hidden = true;
     bell.appendChild(badge);
