@@ -19,6 +19,10 @@
 <meta name="twitter:image" content="https://englirise.github.io/og-image.jpg">
 <meta name="keywords" content="كريم فراج, Englirise, انجليزي ثانوية عامة, انجليزي تالتة ثانوي, انجليزي تانية ثانوي, انجليزي اولى ثانوي, مدرس انجليزي">
 <meta name="theme-color" content="var(--navy-900)">
+<style>/* زرار واتساب العايم ميظهرش قبل ما نعرف الشات شغال ولا لأ — عشان مايحصلش
+   تبديل بين زرارين على الشاشة أول ما الصفحة تفتح. support-chat.js بيحط
+   الكلاس sc-ready أول ما يقرر، وفيه مؤقت احتياطي تحت. */
+html:not(.sc-ready) #wa-float{display:none!important}</style>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://muylazfwejossqxfxgis.supabase.co" crossorigin>
 <script src="js/intro.js"></script>
@@ -172,6 +176,10 @@
 <script src="js/site-text.js"></script>
 <script src="js/site-font.js"></script>
 <script src="js/ar-digits.js" defer></script>
+<script>
+/* احتياطي: لو الشات اتأخر أو الشبكة وقعت، زرار واتساب يرجع يبان بدل ما الصفحة تفضل من غير أي وسيلة تواصل. */
+setTimeout(function () { try { document.documentElement.classList.add("sc-ready"); } catch (e) {} }, 2200);
+</script>
 <script src="js/support-chat.js" defer></script>
 <script src="js/pwa.js"></script>
 <script src="js/notify-center.js" defer></script>

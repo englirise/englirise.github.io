@@ -563,6 +563,9 @@
         if (r.key === "chat.lang" && String(r.url) === "ar") LANG = "ar";
         if (r.key === "chat.enabled" && String(r.url) === "0") off = true;
       });
+      /* القرار اتحسم: لو الشات مقفول زرار واتساب بيفضل زي ما هو، ولو شغال الشات
+         بياخد مكانه — بنعلّم الصفحة عشان مايبقاش فيه تبديل بين زرارين. */
+      try { document.documentElement.classList.add("sc-ready"); } catch (e) {}
       if (off) return;
       injectCss();
       buildButton();
