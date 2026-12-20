@@ -275,9 +275,16 @@
          زرار «بياناتي وإعدادات الحساب» بيروح على course.html#tab-more،
          فمفيش داعي لكارت تاني يتحط تحت كارت الحساب. */
       var pane = document.querySelector("#pane-more .pane-dyn") || document.querySelector("#pane-more");
+      var inline = document.getElementById("acct-inline");
       if (pane) {
         card.style.margin = "12px 0 0";
         pane.appendChild(card);
+      } else if (inline) {
+        /* صفحة الدخول: «بياناتي» تاب جوه كارت الحساب نفسه — مفيش تحويل لصفحة تانية. */
+        inline.textContent = "";
+        card.style.margin = "0";
+        inline.appendChild(card);
+        try { card.open = true; } catch (e) {}
       }
     }
 

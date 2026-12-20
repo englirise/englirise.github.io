@@ -119,27 +119,35 @@
         </form>
         <p class="auth-message" id="auth-message" role="status" aria-live="polite"></p>
       </div>
-      <div class="acct-card" id="student-dashboard" hidden>
+            <div class="acct-card" id="student-dashboard" hidden>
         <div class="acct-head">
           <h3 id="student-welcome">أهلًا بك</h3>
           <p class="acct-phone" id="student-details"></p>
         </div>
-        <div class="acct-actions">
-          <a class="acct-row" id="student-go-course" href="course.html" data-fixed-label="1">
-            <span class="acct-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg></span>
-            <span class="acct-t" data-txt="student.courses">كورساتي</span>
-            <span class="acct-arrow" aria-hidden="true">‹</span>
-          </a>
-          <a class="acct-row" id="student-go-account" href="course.html#tab-more">
-            <span class="acct-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.2" r="3.2"/><path d="M4.9 20a7.1 7.1 0 0 1 14.2 0"/></svg></span>
-            <span class="acct-t" data-txt="student.account">بياناتي وإعدادات الحساب</span>
-            <span class="acct-arrow" aria-hidden="true">‹</span>
-          </a>
-          <button class="acct-row acct-row-out" id="signout-button" type="button">
-            <span class="acct-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v7.2"/><path d="M7.6 6.7a7 7 0 1 0 8.8 0"/></svg></span>
-            <span class="acct-t" data-txt="student.signout">تسجيل الخروج</span>
-          </button>
+        <div class="acct-tabs" role="tablist" aria-label="أقسام الحساب">
+          <button class="acct-tab is-on" type="button" role="tab" aria-selected="true" data-acct-tab="me">بياناتي</button>
+          <button class="acct-tab" type="button" role="tab" aria-selected="false" data-acct-tab="courses">كورساتي</button>
+          <button class="acct-tab" type="button" role="tab" aria-selected="false" data-acct-tab="settings">الإعدادات</button>
         </div>
+        <section class="acct-panel" data-acct-panel="me" role="tabpanel" aria-label="بياناتي">
+          <div id="acct-inline"><p class="acct-hint">بنجهّز بياناتك…</p></div>
+        </section>
+        <section class="acct-panel" data-acct-panel="courses" role="tabpanel" aria-label="كورساتي" hidden>
+          <a class="acct-go" id="student-go-course" href="course.html" data-fixed-label="1">
+            <span class="acct-go-t" data-txt="student.courses">كورساتي</span>
+            <span class="acct-go-s">دروس صفّك وامتحاناته في مكان واحد</span>
+            <span class="acct-arrow" aria-hidden="true">‹</span>
+          </a>
+        </section>
+        <section class="acct-panel" data-acct-panel="settings" role="tabpanel" aria-label="الإعدادات" hidden>
+          <label class="acct-switch"><input type="checkbox" id="acct-theme"> <span>الوضع الداكن</span></label>
+          <label class="acct-switch"><input type="checkbox" id="exam-notification-toggle"> <span>إشعارات الامتحانات</span></label>
+          <div class="acct-links"><a href="privacy.html">سياسة الخصوصية</a><a href="terms.html">شروط الاستخدام</a></div>
+        </section>
+        <button class="acct-row acct-row-out" id="signout-button" type="button">
+          <span class="acct-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v7.2"/><path d="M7.6 6.7a7 7 0 1 0 8.8 0"/></svg></span>
+          <span class="acct-t" data-txt="student.signout">تسجيل الخروج</span>
+        </button>
       </div>
       <div id="login-courses-holder" hidden>
       <div class="my-courses" id="my-courses" hidden>
