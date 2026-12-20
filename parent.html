@@ -62,7 +62,7 @@ function tf(url,opts,ms){return Promise.race([fetch(url,opts),new Promise(functi
 try{
  var r=await tf(U+"parent_detail",{method:"POST",headers:{"Content-Type":"application/json",apikey:K},body:JSON.stringify({p_token:q})});
  var a=r.ok?await r.json():null;
- if(!a||!a.length){window.engTextBind(T,"parent.invalid","الرابط غير صالح أو تم إلغاؤه");return;}
+ if(!a||!a.length){window.engTextBind(T,"parent.invalid","الرابط ده انتهت صلاحيته أو اتلغى. اطلب من مستر كريم لينك جديد.");return;}
 var d=a[0];
 T.textContent=tx("parent.progress","تقدم")+" "+(d.first_name||"الطالب");
 var gl={"grade10":"أولى ثانوي","grade11":"تانية ثانوي","grade12":"تالتة ثانوي"};
