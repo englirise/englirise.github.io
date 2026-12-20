@@ -3734,7 +3734,11 @@ function routeWidgets(){
       const title = ((head && head.textContent) || w.textContent || '').trim().slice(0, 60);
       let key = 'more';
       for (const r of ROUTES) { if (r[1].some(s => title.includes(s))) { key = r[0]; break; } }
-      if (key === 'lessons') { putIn('extra', w); } else putIn(key, w);
+      /* التابات الملغية مخفية: أي ودجت بيتوجّه لتاب مش ظاهر بيتحط في
+         التاب اللي بيستقبل محتواه، وإلا يفضل مستخبي ومحدش يشوفه. */
+      if (key === 'lessons') { putIn('extra', w); }
+      else if (key === 'more') { putIn('tools', w); }
+      else putIn(key, w);
     });
   });
   TABS.forEach(t => { const p = PANES[t[0]]; p.note.hidden = [...p.sec.children].some(e => e !== p.note && !e.hidden && e.offsetHeight > 0); });
