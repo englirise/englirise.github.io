@@ -321,7 +321,7 @@ input.adm-sr{position:absolute; width:1px; height:1px; opacity:0; pointer-events
 .grade-sel{flex:1 1 130px;min-width:120px}
 
 /* ---------- شاشة الدردشة (شكل ماسنجر) ---------- */
-.ac-wrap{display:grid;grid-template-columns:320px minmax(0,1fr);gap:12px;height:min(760px,calc(100dvh - 210px));min-height:420px}
+.ac-wrap{display:grid;grid-template-columns:320px minmax(0,1fr);gap:12px;height:min(720px,calc(100dvh - 240px));min-height:380px}
 .ac-side{background:var(--adm-panel);border:1px solid var(--adm-edge);border-radius:var(--adm-radius);padding:10px;display:flex;flex-direction:column;gap:8px;min-height:0}
 .ac-filters{display:flex;gap:6px;flex-wrap:wrap}
 .ac-filter{border:1px solid var(--adm-edge);background:transparent;color:inherit;border-radius:999px;padding:6px 12px;font:600 .82rem/1 inherit;cursor:pointer}
@@ -354,6 +354,6 @@ input.adm-sr{position:absolute; width:1px; height:1px; opacity:0; pointer-events
   .ac-wrap{grid-template-columns:1fr}
   .ac-thread{display:none}
   .ac-wrap.thread-open .ac-side{display:none}
-  .ac-wrap.thread-open .ac-thread{display:flex;height:min(760px,calc(100dvh - 210px));min-height:420px}
+  .ac-wrap.thread-open .ac-thread{display:flex;height:min(720px,calc(100dvh - 240px));min-height:380px}
   .ac-line{max-width:88%}
 }
