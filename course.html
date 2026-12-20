@@ -474,7 +474,7 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
 .vt-out{font-weight:700;margin:10px 0 0}
 @media(max-width:520px){.gate .gate-btn{width:100%;justify-content:center}}
 .row .d{color:var(--muted);font-size:.95rem;display:block}
-.vtools{margin:0 0 16px}.vt-row,.vt-ch{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.vt-l{font-size:.9rem;opacity:.8}.vt-b{background:var(--surface-2,#12222F);color:var(--text,#E8EEF5);border:1px solid var(--line,#2a4058);border-radius:8px;padding:6px 10px;cursor:pointer;font:inherit;font-weight:600;min-width:44px}body.quiet header,body.quiet footer,body.quiet #app>*:not(h1):not(.video):not(.body):not(.vtools){display:none!important}body.quiet #app>.vtools .vt-ch,body.quiet #app>.vtools .vt-row .vt-b:not(.vt-keep){display:none}body.quiet #app>.vtools{display:block!important}
+.vtools{margin:0 0 16px}.vt-row,.vt-ch{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.vt-l{font-size:.9rem;opacity:.8}.vt-b{background:var(--surface-2,#12222F);color:var(--text,#E8EEF5);border:1px solid var(--line,#2a4058);border-radius:8px;padding:6px 10px;cursor:pointer;font:inherit;font-weight:600;min-width:44px}.vt-b.vt-on{background:var(--accent);color:var(--accent-ink,#04222A);border-color:var(--accent)}body.quiet header,body.quiet footer,body.quiet #app>*:not(h1):not(.video):not(.body):not(.vtools){display:none!important}body.quiet #app>.vtools .vt-ch,body.quiet #app>.vtools .vt-row .vt-b:not(.vt-keep){display:none}body.quiet #app>.vtools{display:block!important}
 .video{width:100%;aspect-ratio:16/9;border:0;border-radius:10px;background:#000;margin:8px 0 24px}
 .body p{margin:0 0 1em;max-width:62ch}
 .files{margin-top:32px;border-top:1px solid var(--line);padding-top:18px}
@@ -5198,21 +5198,45 @@ async function showLessons(courseId, routeToken){
 let ytApiPromise = null;
 let ytTimer = null;
 function loadYtApi(){
+  /* لو الـAPI محمّل خلاص (التنقل بين الدروس من غير ريفريش) الحدث
+     onYouTubeIframeAPIReady مش بيتنادى تاني، والوعد القديم كان بيفضل معلّق
+     للأبد — فالمشغّل مايتعملش وأزرار السرعة تبقى ميتة. */
+  if (window.YT && window.YT.Player) return Promise.resolve();
   if (!ytApiPromise) ytApiPromise = new Promise(function(res){
+    let done = false;
+    const fin = function(){ if (done) return; done = true; res(); };
     const s = document.createElement('script');
     s.src = 'https://www.youtube.com/iframe_api';
     const prev = window.onYouTubeIframeAPIReady;
-    window.onYouTubeIframeAPIReady = function(){ if (prev) prev(); res(); };
+    window.onYouTubeIframeAPIReady = function(){ if (prev) prev(); fin(); };
     document.head.appendChild(s);
+    /* احتياطي: لو السكربت اتمنع (وضع توفير البيانات) أو اتأخر، منعلّقش الوعد */
+    const iv = setInterval(function(){ if (window.YT && window.YT.Player) { clearInterval(iv); fin(); } }, 400);
+    setTimeout(function(){ clearInterval(iv); fin(); }, 12000);
   });
   return ytApiPromise;
+}
+/* السرعة المطلوبة بتتحفظ هنا لحد ما المشغّل يجهز، وبعدها بتتطبق عليه. */
+window.__ytRate = window.__ytRate || null;
+function applyRate(r){
+  window.__ytRate = r;
+  const p = window.__ytp;
+  if (p && p.setPlaybackRate) { try { p.setPlaybackRate(r); return true; } catch (e) {} }
+  let n = 0;
+  const iv = setInterval(function(){
+    try { if (window.__ytp && window.__ytp.setPlaybackRate) { window.__ytp.setPlaybackRate(r); clearInterval(iv); } } catch (e) {}
+    if (++n > 20) clearInterval(iv);
+  }, 500);
+  return false;
 }
 function attachResume(frame, lessonId){
   const key = 'ytpos-' + lessonId;
   loadYtApi().then(function(){
+    if (!window.YT || !window.YT.Player || !frame) return;
     const player = new YT.Player(frame, { events: {
       onReady: function(e){
         window.__ytp = e.target;
+        if (window.__ytRate) { try { e.target.setPlaybackRate(window.__ytRate); } catch (_) {} }
         let saved = null;
         try { saved = JSON.parse(localStorage.getItem(key) || 'null'); } catch (_) {}
         if (saved && saved.t > 15 && (!saved.d || saved.t < saved.d - 30)) {
@@ -5372,15 +5396,31 @@ async function renderVoice(lessonId, target){
 
 function renderTools(d, hasVid){
   const box = document.getElementById('vtools'); if (!box) return;
-  window.__ytp = null;
   const row = h('div',{class:'vt-row'});
   if (hasVid) {
     row.append(h('span',{class:'vt-l'},'السرعة:'));
-    [0.75,1,1.25,1.5,2].forEach(function(r){
+    /* نفس السرعات المسموحة في يوتيوب */
+    const rates = [0.25,0.5,0.75,1,1.25,1.5,1.75,2];
+    const btns = [];
+    const paintRate = function(){
+      let cur = null;
+      try { cur = window.__ytp && window.__ytp.getPlaybackRate ? window.__ytp.getPlaybackRate() : window.__ytRate; } catch (e) { cur = window.__ytRate; }
+      btns.forEach(function(b){
+        const on = cur != null && Math.abs(Number(b.dataset.rate) - Number(cur)) < 0.01;
+        b.classList.toggle('vt-on', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    };
+    rates.forEach(function(r){
       const b = h('button',{type:'button',class:'vt-b'}, r + 'x');
-      b.addEventListener('click', function(){ try { if (window.__ytp) window.__ytp.setPlaybackRate(r); } catch(e){} });
+      b.dataset.rate = String(r);
+      b.setAttribute('aria-pressed','false');
+      b.addEventListener('click', function(){ applyRate(r); paintRate(); setTimeout(paintRate, 400); });
+      btns.push(b);
       row.append(b);
     });
+    window.__paintRate = paintRate;
+    setTimeout(paintRate, 800);
   }
   const qb = h('button',{type:'button',class:'vt-b'},'🧘 وضع المذاكرة الهادي');
   qb.addEventListener('click', function(){
