@@ -49,10 +49,11 @@
   /* أرقام التسميع كلها عربي-هندي زي باقي المنصة: العدّاد، ترقيم الأسئلة،
      ورسائل النتيجة. ar-digits بيمشي على نص الصفحة، بس العدّاد بيتكتب كل
      ثانية فبنكتبه عربي من الأصل عشان ما يسبقش التحويل. */
-  var ARD = "٠١٢٣٤٥٦٧٨٩";
-  function A(v) {
-    return String(v).replace(/[0-9]/g, function (d) { return ARD[+d]; });
-  }
+  /* كريم طلب شاشة التسميع كلها بأرقام لاتينية (العدّاد، ترقيم الأسئلة،
+     النتيجة) زي ما هي، وباقي المنصة عربي-هندي. عشان كده بنكتب الأرقام هنا
+     لاتيني وبنسيب الشاشة معلّمة data-no-ar عشان ar-digits ما يحوّلهاش،
+     فمافيش رقم بيظهر بصيغتين. */
+  function A(v) { return String(v == null ? "" : v); }
   function mmss(ms) {
     var s = Math.max(0, Math.floor(ms / 1000)), m = Math.floor(s / 60);
     s = s % 60;
@@ -178,6 +179,7 @@
       stopTick();
       container.replaceChildren();
       var wrap = el("div", "rc-wrap");
+      wrap.setAttribute("data-no-ar", "1");
       wrap.appendChild(el("p", "rc-lead",
         "التسميع: " + A(st.list.length) + " سؤال من كلمات الدرس — معنى الكلمة، الكلمة من المعنى، وتسميع صوتي. النجاح من " + A(PASS) + "%."));
       if (st.best) wrap.appendChild(el("p", "rc-best", "أفضل نتيجة ليك: " + A(st.best.correct) + " من " + A(st.best.total) + " (" + A(st.best.pct) + "%)."));
@@ -277,6 +279,7 @@
       container.replaceChildren();
       var q = st.list[st.idx];
       var wrap = el("div", "rc-wrap");
+      wrap.setAttribute("data-no-ar", "1");
       var top = el("div", "rc-top");
       var prog = el("span", "rc-chip", "سؤال " + A(st.idx + 1) + " / " + A(st.list.length));
       var timer = el("span", "rc-chip timer", "الوقت ٠٠:٠٠");
@@ -379,6 +382,7 @@
     function results(total, pct) {
       container.replaceChildren();
       var wrap = el("div", "rc-wrap");
+      wrap.setAttribute("data-no-ar", "1");
       confetti(wrap);
       wrap.appendChild(el("p", "rc-done-title", pct >= PASS ? "عمل رائع! 🎉" : "خلّصت التسميع"));
       wrap.appendChild(el("p", "rc-score", A(st.correct) + " من " + A(total)));
@@ -403,6 +407,7 @@
     function answers() {
       container.replaceChildren();
       var wrap = el("div", "rc-wrap");
+      wrap.setAttribute("data-no-ar", "1");
       wrap.appendChild(el("p", "rc-lead", "إجاباتك في التسميع ده:"));
       var ul = el("ul", "rc-ans");
       st.answers.forEach(function (a) {
