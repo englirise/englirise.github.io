@@ -15,8 +15,44 @@
   var BTN = "sc-btn", PANEL = "sc-panel";
   var pollTimer = null, open = false, unread = 0, avatarUrl = null;
 
+  /* لغة الشات: إنجليزي افتراضي، وكريم يقدر يرجّعها عربي من لوحة التحكم
+     (site_images مفتاح chat.lang = "ar"). النصوص المحفوظة من «نصوص الموقع»
+     ليها الأولوية، وبعدها نصوص اللغة، وبعدها الافتراضي في الكود. */
+  var LANG = "en";
+  var STR = {
+    en: {
+      "chat.btn": "Chat with us",
+      "chat.title": "Chat with Mr. Kareem",
+      "chat.status": "We usually reply within a few minutes",
+      "chat.close": "Close",
+      "chat.ph": "Type your message…",
+      "chat.send": "Send",
+      "chat.wa.msg": "Hi, I'd like to ask about the platform",
+      "chat.wa.option": "Or message Mr. Kareem on WhatsApp",
+      "chat.empty": "Hi! Send us a message and we'll reply as soon as we can.",
+      "chat.start": "Start the chat",
+      "chat.typing": "typing…",
+      "chat.moreq": "More questions"
+    },
+    ar: {
+      "chat.btn": "دردش معنا",
+      "chat.title": "دردشة مع مستر كريم",
+      "chat.status": "",
+      "chat.close": "إغلاق",
+      "chat.ph": "اكتب رسالتك هنا…",
+      "chat.send": "ابعت",
+      "chat.wa.msg": "أهلاً، عايز أسأل عن المنصة",
+      "chat.wa.option": "أو كلّم مستر كريم على واتساب",
+      "chat.empty": "أهلاً بيك، ابعت لنا رسالتك وهنرد عليك في أقرب وقت.",
+      "chat.start": "ابدأ المحادثة",
+      "chat.typing": "بيكتب…",
+      "chat.moreq": "أسئلة تانية"
+    }
+  };
   function T(k, f) {
-    try { return (window.engText && window.engText(k)) || f; } catch (e) { return f; }
+    try { var v = window.engText && window.engText(k); if (v) return v; } catch (e) {}
+    var L = STR[LANG] || STR.en;
+    return L[k] || f;
   }
   function session() {
     try {
@@ -517,11 +553,12 @@
   function boot() {
     /* تشغيل/إيقاف الويدجت من اللوحة: site_images مفتاح chat.enabled = 0 يخفيه.
        الأفاتار لوجو EK — بيتغيّر من «صور الموقع» مفتاح logo، والنصوص من «نصوص الموقع». */
-    rest("site_images?select=key,url&key=in.(logo,chat.enabled)").then(function (rows) {
+    rest("site_images?select=key,url&key=in.(logo,chat.enabled,chat.lang)").then(function (rows) {
       var off = false;
       (Array.isArray(rows) ? rows : []).forEach(function (r) {
         if (!r) return;
         if (r.key === "logo" && r.url) avatarUrl = r.url;
+        if (r.key === "chat.lang" && String(r.url) === "ar") LANG = "ar";
         if (r.key === "chat.enabled" && String(r.url) === "0") off = true;
       });
       if (off) return;
