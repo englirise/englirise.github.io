@@ -53,6 +53,10 @@
     ".cc-bar{height:7px;border-radius:99px;background:var(--line);overflow:hidden}",
     ".cc-bar i{display:block;height:100%;background:var(--accent);border-radius:99px}",
     ".cc-pct{font-size:.78rem;color:var(--muted)}",
+    ".cc-units{margin:0;font-size:.86rem;line-height:1.55;color:var(--text);font-weight:600}",
+    ".cc-note{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;color:var(--muted)}",
+    ".cc-note:before{content:'';width:6px;height:6px;border-radius:50%;background:var(--accent);opacity:.7}",
+    ".cc-card.is-off .cc-note:before{background:var(--muted)}",
     ".cc-go{margin-top:2px;display:inline-flex;justify-content:center;align-items:center;gap:6px;padding:11px 14px;border-radius:13px;background:var(--accent);color:#04121C;font-weight:800;font-size:.92rem}",
     ".cc-go.ghost{background:transparent;color:var(--muted);border:1px solid var(--line);font-weight:700}"
   ].join("");
@@ -119,6 +123,9 @@
 
   function buildMonthsGrid(list, rows, d) {
     var lessons = d.lessons || [];
+    /* مفيش ولا درس في الصف كله ومعانا جلسة: أغلب الظن القراءة نفسها فشلت،
+       مش إن المنهج فاضي — بنقولها بصراحة بدل ما نكتب «0 درس» على كل شهر. */
+    var readFailed = !lessons.length && !!d.failed;
     var done = d.done || {};
     var activeMonths = d.activeMonths || {};
     var full = !!d.full;
@@ -165,25 +172,45 @@
 
       var body = document.createElement("div");
       body.className = "cc-body";
-      var meta = document.createElement("div");
-      meta.className = "cc-meta";
-      meta.appendChild(bold(txt(total), " درس"));
-      if (dcount) meta.appendChild(bold(txt(dcount), " خلصتهم"));
-      body.appendChild(meta);
-      var bar = document.createElement("div");
-      bar.className = "cc-bar";
-      var fill = document.createElement("i");
-      fill.style.width = pct + "%";
-      bar.appendChild(fill);
-      body.appendChild(bar);
-      var p2 = document.createElement("span");
-      p2.className = "cc-pct";
-      p2.textContent = "مكتمل " + pct + "٪";
-      body.appendChild(p2);
-      var go = document.createElement("span");
-      go.className = "cc-go" + (active || unknown ? "" : " ghost");
-      go.textContent = active || unknown ? "افتح الشهر" : "اشترك وابدأ";
-      body.appendChild(go);
+      if (!total) {
+        /* شهر مفيهوش دروس لسه: «0 درس · مكتمل 0٪» شكل فاضي. بنعرض أسماء
+           وحداته، وبنسيب سطر واحد يقول حالته بدل شريط تقدّم على صفر. */
+        var names = [];
+        try {
+          var all = (window.engUnitNames && window.engUnitNames(row.getAttribute("data-grade") || "")) || [];
+          names = [all[units[0] - 1], all[units[1] - 1]].filter(Boolean);
+        } catch (e) { names = []; }
+        var un = document.createElement("p");
+        un.className = "cc-units";
+        un.lang = "en"; un.dir = "ltr";
+        un.textContent = names.length ? names.join(" · ") : ("الوحدتان " + units[0] + " و " + units[1]);
+        body.appendChild(un);
+        var note = document.createElement("span");
+        note.className = "cc-note";
+        note.textContent = readFailed ? "مش قادرين نحمّل دروس الشهور دلوقتي — حدّث الصفحة"
+          : (active ? "الدروس هتنزل قريب" : "محتاج اشتراك");
+        body.appendChild(note);
+      } else {
+        var meta = document.createElement("div");
+        meta.className = "cc-meta";
+        meta.appendChild(bold(txt(total), " درس"));
+        if (dcount) meta.appendChild(bold(txt(dcount), " خلصتهم"));
+        body.appendChild(meta);
+        var bar = document.createElement("div");
+        bar.className = "cc-bar";
+        var fill = document.createElement("i");
+        fill.style.width = pct + "%";
+        bar.appendChild(fill);
+        body.appendChild(bar);
+        var p2 = document.createElement("span");
+        p2.className = "cc-pct";
+        p2.textContent = "مكتمل " + pct + "٪";
+        body.appendChild(p2);
+        var go = document.createElement("span");
+        go.className = "cc-go" + (active || unknown ? "" : " ghost");
+        go.textContent = active || unknown ? "افتح الشهر" : "اشترك وابدأ";
+        body.appendChild(go);
+      }
       card.appendChild(body);
       grid.appendChild(card);
     });
@@ -379,7 +406,9 @@
       done: done,
       activeMonths: activeMonths,
       full: !!(out[3] && out[3].length),
-      accessKnown: !!(out[2] || out[3])
+      accessKnown: !!(out[2] || out[3]),
+      /* القراءة فشلت خالص (مش رجعت بيانات ولا حتى فاضية) */
+      failed: !out[0] && !out[1] && !out[2] && !out[3]
     };
     var hadCache = !!(cached && cached.d);
     if (hadCache && JSON.stringify(cached.d) === JSON.stringify(d)) return;   /* نفس اللي على الشاشة */
