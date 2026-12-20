@@ -467,3 +467,6 @@ html[data-theme="light"] #app .cu-mbody .cu-unit{
 #app .cpane .sub-sec:first-child{padding-top:0;border-top:0}
 #app .cpane .sub-sec-t{margin:0;font-size:.92rem;font-weight:800;color:var(--muted)}
 #app .cpane .sub-foot{margin-top:4px}
+
+/* التابات الخمسة: النص مايخرجش من خانته أبدًا */
+#app .ctabs .ctab{letter-spacing:0!important;text-overflow:ellipsis!important;overflow:hidden!important}

@@ -1774,7 +1774,7 @@ const app = document.getElementById('app');
 })();
 const HUB = {};
 ['student-exams','top-board','class-board','weekly-plan','placement-card','daily-card','assign-card','live-card','course-groups-card','ach-card'].forEach(id => { HUB[id] = document.getElementById(id); });
-const TABS = [['lessons','الوحدات','tab.lessons'],['plan','خطتي','tab.plan'],['exams','الامتحانات','tab.exams'],['grades','درجاتي','tab.grades'],['assign','واجبات ولايف','tab.assign'],['ach','إنجازاتي','tab.ach'],['tools','أدواتي','tab.tools'],['words','الكلمات والنصوص','tab.words'],['rank','الترتيب','tab.rank'],['groups','مجموعاتي','tab.groups'],['extra','تدريب وإضافات','tab.extra'],['more','المزيد','tab.more']];
+const TABS = [['lessons','الوحدات','tab.lessons'],['plan','خطتي','tab.plan'],['exams','الامتحانات','tab.exams'],['grades','درجاتي','tab.grades'],['assign','واجبات','tab.assign'],['ach','إنجازاتي','tab.ach'],['tools','أدواتي','tab.tools'],['words','الكلمات والنصوص','tab.words'],['rank','الترتيب','tab.rank'],['groups','مجموعاتي','tab.groups'],['extra','تدريب وإضافات','tab.extra'],['more','المزيد','tab.more']];
 const PANES = {};
 TABS.forEach(t => {
   const note = document.createElement('p'); note.className = 'pane-empty'; note.hidden = true; note.textContent = 'مفيش حاجة هنا لسه.'; note.setAttribute('data-txt', 'empty.pane');
@@ -5087,6 +5087,17 @@ async function showLessons(courseId, routeToken){
         destBody.appendChild(sub);
         src.hidden = true;
       });
+      /* أسماء قصيرة تفضل في سطر واحد على ٣٦٠px («واجبات ولايف» كانت بتخرج
+         من خانتها وتركب على اللي جنبها). بنعيد تثبيتها بعد أي تحديث نصوص. */
+      var SHORT = { 'tab-lessons': 'الوحدات', 'tab-exams': 'الامتحانات', 'tab-grades': 'درجاتي', 'tab-assign': 'واجبات', 'tab-tools': 'أدواتي' };
+      var fixLabels = function () {
+        Object.keys(SHORT).forEach(function (id) {
+          var b = document.getElementById(id);
+          if (b && b.textContent.trim() !== SHORT[id]) b.textContent = SHORT[id];
+        });
+      };
+      [0, 700, 2000, 4200].forEach(function (d) { setTimeout(fixLabels, d); });
+
       /* آخر «أدواتي»: صفين صغيرين واضحين */
       var toolsPane = paneOf('tools');
       if (toolsPane && !toolsPane.querySelector('.more-list')) {
