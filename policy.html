@@ -125,10 +125,10 @@
     </p>
     <table id="pol-prices">
       <tr><th>الباقة</th><th>المدة</th><th>السعر</th></tr>
-      <tr><td>كورس الشهر</td><td>شهر (وحدتين)</td><td>125 جنيه</td></tr>
-      <tr><td>باقة الشهرين</td><td>شهرين (4 وحدات)</td><td>200 جنيه</td></tr>
-            <tr><td>الترم كامل</td><td>الترم</td><td>290 جنيه</td></tr>
-      <tr><td>السنة كاملة</td><td>سنة</td><td>750 جنيه</td></tr>
+      <tr><td>كورس الشهر</td><td>شهر (وحدتين)</td><td data-price-tpl="{month1}"></td></tr>
+      <tr><td>باقة الشهرين</td><td>شهرين (4 وحدات)</td><td data-price-tpl="{twoMonths}"></td></tr>
+            <tr><td>الترم كامل</td><td>الترم</td><td data-price-tpl="{term1}"></td></tr>
+      <tr><td>السنة كاملة</td><td>سنة</td><td data-price-tpl="{year}"></td></tr>
     </table>
     <p data-txt="policy.p4">
       المدة بتبدأ من يوم ما كود التفعيل يشتغل على حسابك. تفاصيل كل باقة ووحداتها في
@@ -199,6 +199,7 @@
 </script>
 <script src="js/theme.js"></script>
 <script src="js/site-text.js"></script>
+<script src="js/home-prices.js" defer></script>
 <script src="js/site-font.js"></script>
 <script src="js/ar-digits.js" defer></script>
 <script src="js/pwa.js" defer></script>

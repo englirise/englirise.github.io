@@ -18,7 +18,20 @@
 
   function line() { return document.querySelector("[data-price-line]"); }
 
+  /* أي عنصر في أي صفحة فيه data-price-tpl بيمتلي من نفس أرقام الداتابيز،
+     فمفيش سعر مكتوب بالإيد في صفحة تانية. */
+  function fillTemplates(prices) {
+    var nodes = document.querySelectorAll("[data-price-tpl]");
+    for (var i = 0; i < nodes.length; i++) {
+      var tpl = nodes[i].getAttribute("data-price-tpl") || "";
+      nodes[i].textContent = tpl.replace(/\{([a-z0-9_]+)\}/gi, function (m, slug) {
+        return (prices && prices[slug]) || FALLBACK[slug] || "";
+      });
+    }
+  }
+
   function render(prices) {
+    fillTemplates(prices);
     var box = line();
     if (!box) return;
     box.style.visibility = "";
