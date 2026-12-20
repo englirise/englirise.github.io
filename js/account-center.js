@@ -347,8 +347,6 @@
   // that pane appears, and keep it there across repaints.
   if (window.engOnChange) window.engOnChange(relocate); else relocate();
 
-  window.EngliriseAccount = { showForgot: showForgot, hideForgot: hideForgot, resetEnabled: RESET_ENABLED };
-
   if (!RESET_ENABLED) {
     var forget = document.getElementById("forgot-password");
     if (forget) forget.style.display = "none";
