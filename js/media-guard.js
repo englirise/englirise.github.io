@@ -27,5 +27,33 @@
   try {
     new MutationObserver(scan).observe(document.documentElement, { childList: true, subtree: true });
   } catch (e) {}
+
+  /* منع نسخ نص الدرس من غير ما نلمس الفورمات: بنمنع النسخ بس لو التحديد
+     جوه محتوى الدرس، وأي input/textarea/محرر محتوى يفضل شغال عادي. */
+  var GUARDED = ".cu-body,.read-body,.cu-sec,.cu-uhead";
+  function editable(node) {
+    var el = node && (node.nodeType === 1 ? node : node.parentElement);
+    if (!el || !el.closest) return false;
+    return !!el.closest("input,textarea,select,[contenteditable=''],[contenteditable='true']");
+  }
+  function guarded(node) {
+    var el = node && (node.nodeType === 1 ? node : node.parentElement);
+    if (!el || !el.closest) return false;
+    return !!el.closest(GUARDED);
+  }
+  function blockCopy(e) {
+    var sel = document.getSelection && document.getSelection();
+    var node = sel && (sel.anchorNode || sel.focusNode);
+    if (!node) return;
+    if (editable(node)) return;
+    if (guarded(node)) { e.preventDefault(); }
+  }
+  document.addEventListener("copy", blockCopy, true);
+  document.addEventListener("cut", blockCopy, true);
+  var st = document.createElement("style");
+  st.textContent = GUARDED.split(",").map(function (sel) {
+    return sel + "{ -webkit-user-select:none; user-select:none; }";
+  }).join("");
+  (document.head || document.documentElement).appendChild(st);
   window.engGuardVideo = guard;
 })();
