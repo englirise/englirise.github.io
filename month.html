@@ -232,31 +232,32 @@
   async function run() {
     setNav();
     /* لو الطالب فتح لينك شهر بتاع صف تاني، بنوديه على صفّه هو */
-    try {
-      var me0 = await db.auth.getUser();
-      var uid0 = me0 && me0.data && me0.data.user ? me0.data.user.id : null;
-      signedIn = !!uid0;
-      if (uid0) {
-        var pr0 = await db.from("profiles").select("grade").eq("id", uid0).maybeSingle();
-        var myGrade = pr0 && pr0.data ? pr0.data.grade : null;
-        if (myGrade && grade && myGrade !== grade) {
-          location.replace("month.html?grade=" + encodeURIComponent(myGrade) + "&month=" + month);
-          return;
-        }
+    /* الجلسة من الجهاز (مش نداء شبكة)، وقراءة الصف والكورس مع بعض بدل ما يكونوا
+       ورا بعض. قبل كده الصفحة كانت بتعمل ٤ رحلات متسلسلة قبل أي محتوى. */
+    var sess = null;
+    try { sess = (await db.auth.getSession()).data.session; } catch (e) {}
+    var uid0 = sess && sess.user ? sess.user.id : null;
+    signedIn = !!uid0;
+    var pGrade = uid0 ? db.from("profiles").select("grade").eq("id", uid0).maybeSingle() : Promise.resolve(null);
+    var pCourse = courseId
+      ? db.from("courses").select("id,title,grade").eq("id", courseId).maybeSingle()
+      : (grade ? db.from("courses").select("id,title,grade").eq("grade", grade).eq("published", true).limit(1).maybeSingle() : Promise.resolve(null));
+    var both = await Promise.all([pGrade, pCourse]);
+    var pr0 = both[0], course = both[1];
+    if (uid0) {
+      var myGrade = pr0 && pr0.data ? pr0.data.grade : null;
+      if (myGrade && grade && myGrade !== grade) {
+        location.replace("month.html?grade=" + encodeURIComponent(myGrade) + "&month=" + month);
+        return;
       }
-    } catch (e) {}
-
-    if (!courseId && grade) {
-      var byGrade = await db.from("courses").select("id").eq("grade", grade).eq("published", true).limit(1).maybeSingle();
-      if (byGrade && byGrade.data) courseId = byGrade.data.id;
     }
+    if (!courseId && course && course.data) courseId = course.data.id;
     if (!courseId) {
       $("mp-title").textContent = "الشهر مش محدد";
       $("mp-sub").textContent = "ارجع للكورس واختار الشهر من هناك.";
       $("mp-list").innerHTML = '<p class="mp-empty">مفيش كورس محدد في اللينك.</p>';
       return;
     }
-    var course = await db.from("courses").select("id,title,grade").eq("id", courseId).maybeSingle();
     var c = course && course.data;
     if (!c) {
       $("mp-title").textContent = "الكورس مش موجود";
@@ -333,28 +334,24 @@
     }
     var ids = lessons.map(function (l) { return l.id; });
 
-    var files = {}, quizzes = {}, doneSet = {};
+    var files = {}, quizzes = {}, doneSet = {}, dictUnits = {};
     if (ids.length) {
-      var f = await db.from("lesson_files").select("lesson_id").in("lesson_id", ids);
-      ((f && f.data) || []).forEach(function (r) { files[r.lesson_id] = true; });
-      var z = await db.from("lesson_quiz_questions").select("lesson_id").in("lesson_id", ids);
-      ((z && z.data) || []).forEach(function (r) { quizzes[r.lesson_id] = true; });
-      var me = await db.auth.getUser();
-      var uid = me && me.data && me.data.user ? me.data.user.id : null;
-      if (uid) {
-        var pr = await db.from("lesson_progress").select("lesson_id").eq("user_id", uid).in("lesson_id", ids);
-        ((pr && pr.data) || []).forEach(function (r) { doneSet[r.lesson_id] = true; });
-      }
+      /* الملفات والتدريبات والتقدّم والتسميع: ٤ قراءات مستقلة بتتطلب مع بعض. */
+      var uid = uid0;
+      var pF = db.from("lesson_files").select("lesson_id").in("lesson_id", ids);
+      var pZ = db.from("lesson_quiz_questions").select("lesson_id").in("lesson_id", ids);
+      var pP = uid ? db.from("lesson_progress").select("lesson_id").eq("user_id", uid).in("lesson_id", ids) : Promise.resolve(null);
+      var pV = db.from("vocab_words").select("unit").eq("grade", c.grade).in("unit", units);
+      var grp = await Promise.all([pF, pZ, pP, pV]);
+      ((grp[0] && grp[0].data) || []).forEach(function (r) { files[r.lesson_id] = true; });
+      ((grp[1] && grp[1].data) || []).forEach(function (r) { quizzes[r.lesson_id] = true; });
+      ((grp[2] && grp[2].data) || []).forEach(function (r) { doneSet[r.lesson_id] = true; });
+      var counts = {};
+      ((grp[3] && grp[3].data) || []).forEach(function (w) { counts[w.unit] = (counts[w.unit] || 0) + 1; });
+      Object.keys(counts).forEach(function (u) { if (counts[u] >= 5) dictUnits[u] = true; });
     }
 
-    /* التسميع: الوحدة اللي فيها 5 كلمات أو أكتر ليها تسميع. */
-    var dictUnits = {};
-    try {
-      var vw = await db.from("vocab_words").select("unit").eq("grade", c.grade).in("unit", units);
-      var counts = {};
-      ((vw && vw.data) || []).forEach(function (w) { counts[w.unit] = (counts[w.unit] || 0) + 1; });
-      Object.keys(counts).forEach(function (u) { if (counts[u] >= 5) dictUnits[u] = true; });
-    } catch (e) {}
+    /* التسميع: الوحدة اللي فيها 5 كلمات أو أكتر ليها تسميع (العدّ اتجاب فوق). */
     lessons.forEach(function (l) { l.dictation = !!dictUnits[l.unit]; });
 
     /* سعر الشهر + زرار الاشتراك: بيظهر للي مش مفعّل عنده الشهر. */
