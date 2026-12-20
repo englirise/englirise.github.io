@@ -30,14 +30,6 @@
   .card{background:var(--panel);border:1px solid var(--edge);border-radius:18px;display:flex;flex-direction:column;overflow:hidden}
   .cover{aspect-ratio:4/3;background:linear-gradient(140deg,#0a93a6,#0b2230);display:grid;place-items:center;color:#eafcff;font-weight:800;font-size:1.05rem;text-align:center;padding:12px}
   .cover img{width:100%;height:100%;object-fit:cover;display:block}
-  .cover.gal{position:relative;padding:0;display:block}
-  .gal-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
-  .gal-track::-webkit-scrollbar{display:none}
-  .gal-slide{flex:0 0 100%;scroll-snap-align:center;aspect-ratio:4/3;background:#0b1a24}
-  .gal-slide img{width:100%;height:100%;object-fit:cover;display:block}
-  .gal-dots{position:absolute;bottom:8px;left:0;right:0;display:flex;gap:5px;justify-content:center;pointer-events:none}
-  .gal-dots i{width:6px;height:6px;border-radius:99px;background:rgba(255,255,255,.55)}
-  .gal-dots i.on{background:#12C8DC;width:16px}
   .card .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
   .card h2{font-size:1.02rem;margin:0}
   .card .desc{margin:0;font-size:.84rem;color:var(--muted)}
@@ -130,7 +122,7 @@
     var ss = session();
     var my = ss && ss.user && ss.user.user_metadata && ss.user.user_metadata.grade;
     if (/^grade1[012]$/.test(my || "")) grade = my;
-    rest("books?select=id,slug,title,description,price_text,price,cover_url,gallery,available,position,grade,grade_label&order=position").then(function (r) {
+    rest("books?select=id,slug,title,description,price_text,price,cover_url,available,position,grade,grade_label&order=position").then(function (r) {
       books = (Array.isArray(r.data) ? r.data : []).filter(function (b) { return b && b.available; });
       drawTabs();
       draw();
@@ -162,29 +154,7 @@
     mine.forEach(function (b) {
       var c = el("div", "card");
       var cov = el("div", "cover");
-      var shots = [].concat(b.cover_url ? [b.cover_url] : [], Array.isArray(b.gallery) ? b.gallery : []).filter(Boolean);
-      if (shots.length > 1) {
-        /* معرض صور الكتاب: سحب أفقي بنقاط، صورة لكل شريحة */
-        cov.classList.add("gal");
-        cov.innerHTML = "";
-        var track = el("div", "gal-track");
-        shots.forEach(function (u) {
-          var fig = el("div", "gal-slide");
-          var im = document.createElement("img"); im.src = u; im.alt = b.title; im.loading = "lazy";
-          fig.appendChild(im); track.appendChild(fig);
-        });
-        cov.appendChild(track);
-        var dots = el("div", "gal-dots");
-        shots.forEach(function (_, i) {
-          var d = el("i"); if (!i) d.className = "on"; dots.appendChild(d);
-        });
-        cov.appendChild(dots);
-        track.addEventListener("scroll", function () {
-          var w = track.clientWidth || 1;
-          var i = Math.round(track.scrollLeft / w);
-          [].forEach.call(dots.children, function (d, j) { d.className = j === i ? "on" : ""; });
-        }, { passive: true });
-      } else if (b.cover_url) { var img = document.createElement("img"); img.src = b.cover_url; img.alt = b.title; cov.innerHTML = ""; cov.appendChild(img); }
+      if (b.cover_url) { var img = document.createElement("img"); img.src = b.cover_url; img.alt = b.title; cov.innerHTML = ""; cov.appendChild(img); }
       else cov.textContent = b.title;
       c.appendChild(cov);
       var body = el("div", "body");
