@@ -58,10 +58,16 @@
     catch (e) { return ""; }
   }
 
+  var ACTIVE_GRADE = "grade10";
+  var GRADES = [["grade10", "أولى ثانوي"], ["grade11", "تانية ثانوي"], ["grade12", "تالتة ثانوي"]];
+
   function screen(host) {
     host.innerHTML = "";
     host.appendChild(el("p", "adm-hint",
-      "التسميع: الكلمات بتتختار من جوه الدرس نفسه (خطوة التسميع ← «احفظ كلمات التسميع»). هنا بتشوف مين سمّع ودرجته، ومين لسه."));
+      "التسميع: الكلمات بتتختار من جوه الدرس نفسه (خطوة التسميع ← «احفظ كلمات التسميع»). هنا بتشوف مين سمّع ودرجته، وتسمع تسجيله، ومين لسه ما سمّعش."));
+    /* تابات الصفوف: كل صف لوحده زي باقي اللوحة */
+    var tabs = el("div", "adm-tabs");
+    host.appendChild(tabs);
     var list = el("div", "adm-list");
     host.appendChild(list);
     list.appendChild(el("p", "adm-hint", "بنجيب الدروس…"));
@@ -78,21 +84,36 @@
         api("lessons?select=id,title,unit,course_id&order=unit&limit=600"),
         api("courses?select=id,grade"),
         api("lesson_dictation_results?select=user_id,lesson_id,correct,total,pct,created_at&order=created_at.desc&limit=1000"),
-        api("profiles?select=id,full_name,grade&order=full_name")
+        api("profiles?select=id,full_name,grade&order=full_name"),
+        api("recitation_recordings?select=user_id,lesson_id,word,storage_path,seconds,created_at&order=created_at.desc&limit=1000")
       ]).then(function (r) {
         var lessons = (r[0] && !r[0].error && r[0].data) || [];
         var grades = {};
         ((r[1] && !r[1].error && r[1].data) || []).forEach(function (c) { grades[c.id] = c.grade; });
         var results = (r[2] && !r[2].error && r[2].data) || [];
         var students = (r[3] && !r[3].error && r[3].data) || [];
+        var recs = (r[4] && !r[4].error && r[4].data) || [];
         var byStudent = {};
         students.forEach(function (p) { byStudent[p.id] = p; });
 
+        function drawTabs() {
+          tabs.textContent = "";
+          GRADES.forEach(function (g) {
+            var b = el("button", "adm-tab" + (g[0] === ACTIVE_GRADE ? " on" : ""), g[1]);
+            b.type = "button";
+            b.addEventListener("click", function () { ACTIVE_GRADE = g[0]; drawTabs(); drawList(); });
+            tabs.appendChild(b);
+          });
+        }
+
+        function drawList() {
         list.innerHTML = "";
+        var shown = 0;
         lessons.forEach(function (l) {
           var words = byLesson[l.id] || [];
           var grade = grades[l.course_id] || "";
-          if (!grade) return;
+          if (!grade || grade !== ACTIVE_GRADE) return;
+          shown++;
           var rows = results.filter(function (x) { return x.lesson_id === l.id; });
           var best = {};
           rows.forEach(function (x) {
@@ -143,10 +164,42 @@
             box.appendChild(el("p", "adm-hint", "الكلمات: " + words.join(" · ")));
             if (done.length) {
               box.appendChild(el("p", "adm-hint", "سمّعوا:"));
+              var player = el("audio", "");
+              player.controls = true;
+              player.preload = "none";
+              player.style.cssText = "display:none;width:100%;margin:6px 0 10px";
+              box.appendChild(player);
               done.sort(function (a, b) { return best[b].pct - best[a].pct; }).forEach(function (uid) {
                 var x = best[uid], p = byStudent[uid];
-                box.appendChild(el("p", "adm-sub",
-                  (p ? p.full_name : "طالب") + " — " + x.correct + "/" + x.total + " (" + x.pct + "%) — " + fmt(x.created_at)));
+                var row = el("div", "adm-row");
+                row.style.cssText = "align-items:center;gap:8px;flex-wrap:wrap;padding:6px 0;border-bottom:1px dashed var(--adm-edge)";
+                var nm = el("b", null, (p ? p.full_name : "طالب") + " — " + x.correct + "/" + x.total + " (" + x.pct + "%)");
+                row.appendChild(nm);
+                row.appendChild(el("span", "adm-sub", fmt(x.created_at)));
+                /* تسجيلات الطالب في الدرس ده — زرار لكل كلمة/سؤال */
+                var mine = recs.filter(function (r2) { return r2.user_id === uid && r2.lesson_id === l.id; });
+                if (!mine.length) {
+                  row.appendChild(el("span", "adm-chip off", "من غير تسجيل صوتي"));
+                } else {
+                  mine.forEach(function (r2) {
+                    var pb = el("button", "adm-btn ghost", "▶ " + (r2.word || "تسجيل") + (r2.seconds ? " (" + r2.seconds + "ث)" : ""));
+                    pb.type = "button";
+                    pb.addEventListener("click", function () {
+                      var c2 = window.__sb;
+                      if (!c2) return;
+                      pb.disabled = true;
+                      c2.storage.from("voice-recordings").createSignedUrl(r2.storage_path, 3600).then(function (u) {
+                        pb.disabled = false;
+                        if (u.error) { pb.textContent = "مقدرتش أفتح التسجيل"; return; }
+                        player.src = u.data.signedUrl;
+                        player.style.display = "block";
+                        player.play().catch(function () {});
+                      }, function () { pb.disabled = false; });
+                    });
+                    row.appendChild(pb);
+                  });
+                }
+                box.appendChild(row);
               });
             } else {
               box.appendChild(el("p", "adm-hint", "محدش سمّع الدرس ده لسه."));
@@ -159,6 +212,10 @@
           btn.addEventListener("click", paint);
           list.appendChild(card);
         });
+        if (!shown) list.appendChild(el("p", "adm-hint", "مفيش دروس للصف ده لسه."));
+        }
+        drawTabs();
+        drawList();
       });
     });
   }
