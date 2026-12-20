@@ -79,13 +79,15 @@
           }
         });
         var wrap = el("div", "adm-card");
+        wrap.style.cssText = "display:block;padding:10px 14px";
         var head = el("div", "adm-card-head");
+        head.style.cssText = "display:flex;align-items:center;gap:8px;margin:0 0 4px";
         head.appendChild(el("strong", null, "آخر " + rows.length + " دخول"));
         wrap.appendChild(head);
         rows.forEach(function (x) {
           var p = names[x.user_id] || {};
           var row = el("div", "adm-row");
-          row.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--adm-edge)";
+          row.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 0;margin:0;border-bottom:1px solid var(--adm-edge)";
           row.appendChild(el("b", null, p.full_name || "طالب"));
           row.appendChild(U.chip(U.grade(p.grade)));
           row.appendChild(el("span", "adm-sub", U.shortDate(x.at)));
