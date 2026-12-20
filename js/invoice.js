@@ -50,6 +50,57 @@
       steps.appendChild(who);
       steps.appendChild(el("li", null, "بعد التحويل اكتب رقم العملية اللي جالك في الرسالة، واضغط «تم التحويل»."));
       card.appendChild(steps);
+      /* كوبون الخصم: الطالب بيكتبه هنا، والتحقق النهائي على السيرفر (coupon_check)
+         والخصم بيتخزن على الفاتورة نفسها. */
+      var cpBox = el("div", "inv-coupon");
+      cpBox.style.cssText = "margin:10px 0 4px;padding:10px 12px;border:1px dashed var(--line);border-radius:12px";
+      var cpLabel = el("p", "inv-note", "عندك كود خصم؟");
+      cpLabel.style.margin = "0 0 6px";
+      cpBox.appendChild(cpLabel);
+      var cpRow = el("div", "");
+      cpRow.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;align-items:center";
+      var cpInp = document.createElement("input");
+      cpInp.type = "text";
+      cpInp.placeholder = "كود الخصم";
+      cpInp.className = "inv-input";
+      cpInp.autocomplete = "off";
+      cpInp.style.flex = "1 1 140px";
+      if (inv.coupon_code) { cpInp.value = inv.coupon_code; cpInp.disabled = true; }
+      cpRow.appendChild(cpInp);
+      var cpBtn = el("button", "inv-btn", inv.coupon_code ? "شيل الكود" : "طبّق");
+      cpBtn.type = "button";
+      cpBtn.style.cssText = "width:auto;padding:10px 16px";
+      cpRow.appendChild(cpBtn);
+      cpBox.appendChild(cpRow);
+      var cpMsg = el("p", "inv-note", "");
+      cpMsg.style.margin = "6px 0 0";
+      cpBox.appendChild(cpMsg);
+      var baseNum = Number(String(inv.amount_text || "").replace(/[^0-9.]/g, "")) || 0;
+      if (inv.coupon_code && Number(inv.coupon_discount || 0) > 0) {
+        cpMsg.textContent = "خصم " + inv.coupon_discount + " جنيه — المطلوب تحويله " + Math.max(baseNum - Number(inv.coupon_discount), 0) + " جنيه";
+      }
+      cpBtn.addEventListener("click", function () {
+        var sb = window.__sb;
+        if (!sb) return;
+        cpBtn.disabled = true;
+        var done = function (r) {
+          cpBtn.disabled = false;
+          var d = (r && r.data) || null;
+          if (!d || !d.ok) {
+            var map = { not_found: "الكود مش موجود", expired: "الكود انتهت مدته", used_up: "الكود وصل للحد الأقصى", inactive: "الكود موقوف", empty: "اكتب الكود الأول", no_amount: "مش قادرين نحسب الخصم" };
+            cpMsg.textContent = map[(d && d.error) || ""] || "مش قادرين نطبق الكود دلوقتي";
+            return;
+          }
+          inv.coupon_code = d.code; inv.coupon_discount = d.discount;
+          render(root, inv, pay, null);
+        };
+        if (inv.coupon_code) {
+          sb.rpc("invoice_clear_coupon", { p_code: inv.code }).then(done, function () { cpBtn.disabled = false; });
+        } else {
+          sb.rpc("invoice_apply_coupon", { p_code: inv.code, p_coupon: cpInp.value, p_amount: baseNum }).then(done, function () { cpBtn.disabled = false; });
+        }
+      });
+      card.appendChild(cpBox);
       if (extra && extra.error) card.appendChild(el("p", "inv-bad", extra.error));
       var form = el("div", "inv-form");
       var inp = document.createElement("input");
