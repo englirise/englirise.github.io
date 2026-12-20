@@ -2537,6 +2537,18 @@
       p_explanation: String(values.get("explanation") || "").trim() || null,
       p_save_to_bank: (document.getElementById("exam-save-to-bank") || ghostEl()).checked
     });
+    /* درجة السؤال والقسم بيتحفظوا بعد إنشاء السؤال (الدالة القديمة مش بتاخدهم) */
+    if (!error && insertedQuestionId) {
+      const marksEl = document.getElementById("exam-question-marks");
+      const secEl = document.getElementById("exam-question-section");
+      const patch = {};
+      const mv = marksEl ? Number(marksEl.value) : 1;
+      if (mv && mv >= 1 && mv <= 10) patch.marks = mv;
+      if (secEl && secEl.value.trim()) patch.section = secEl.value.trim();
+      if (Object.keys(patch).length) {
+        try { await client.from("exam_questions").update(patch).eq("id", insertedQuestionId); } catch (e) {}
+      }
+    }
     if (error) {
       submit.disabled = false;
       const notInstalled = error.code === "PGRST202" || error.code === "42883";

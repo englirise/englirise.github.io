@@ -315,6 +315,12 @@
                 <label for="exam-question-difficulty">مستوى الصعوبة (اختياري)</label>
                 <select id="exam-question-difficulty" name="difficulty"><option value="">بدون تحديد</option><option value="easy">سهل</option><option value="medium">متوسط</option><option value="hard">صعب</option></select>
               </div>
+              <div class="exam-question-tags">
+                <label for="exam-question-marks">درجة السؤال</label>
+                <select id="exam-question-marks" name="marks"><option value="1" selected>1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="10">10</option></select>
+                <label for="exam-question-section">القسم (اختياري)</label>
+                <input id="exam-question-section" name="section" type="text" maxlength="60" placeholder="مثال: اختيار من متعدد">
+              </div>
               <label class="chk exam-save-to-bank"><input id="exam-save-to-bank" name="save_to_bank" type="checkbox"> احفظ السؤال في بنك الأسئلة لاستخدامه لاحقًا</label>
               <button class="btn" type="submit"><span>حفظ السؤال</span></button>
             </form>
