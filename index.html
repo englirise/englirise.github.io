@@ -135,6 +135,40 @@
     <div class="actions" id="actions"></div>
   </div>
 </section>
+</section>
+
+<!-- شريط الكتب: بانر واحد قصير قبل الفوتر — غلاف + عنوان + سطر قيمة + زرار.
+     الستايل inline عن قصد عشان مايتكسرش لو الـCSS جاء من كاش قديم. -->
+<section class="books-band" id="books-band" aria-labelledby="bb-title">
+  <style>
+    #books-band{padding:6px 0 26px}
+    #books-band .bb-in{max-width:1120px;margin:0 auto;padding:0 16px}
+    #books-band .bb-card{display:flex;align-items:center;gap:16px;padding:16px;border:1px solid var(--line,#CFE0EA);border-radius:18px;background:linear-gradient(120deg,rgba(18,200,220,.10),rgba(18,200,220,0) 62%),var(--panel,#fff)}
+    #books-band .bb-cover{flex:0 0 auto;width:74px;height:100px;border-radius:8px;background:linear-gradient(140deg,#0A93A6,#0B2230);color:#EAFcFF;display:grid;place-items:center;text-align:center;padding:6px;font-size:.62rem;font-weight:800;line-height:1.35;box-shadow:0 8px 20px rgba(9,26,40,.18)}
+    #books-band .bb-cover span{display:block;max-width:100%;overflow:hidden}
+    #books-band .bb-body{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px;text-align:start}
+    #books-band .bb-title{margin:0;font-size:1.02rem;font-weight:800}
+    #books-band .bb-line{margin:0;font-size:.84rem;line-height:1.6;color:var(--muted,#496075)}
+    #books-band .bb-cta{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;padding:11px 16px;border-radius:12px;background:var(--brand-600,#0A93A6);color:#fff;font-weight:800;font-size:.9rem;text-decoration:none;white-space:nowrap}
+    @media(max-width:560px){
+      #books-band .bb-card{flex-wrap:wrap;gap:12px;padding:14px}
+      #books-band .bb-cover{width:60px;height:82px}
+      #books-band .bb-cta{width:100%;padding:12px 16px}
+    }
+    [data-theme="dark"] #books-band .bb-card{background:linear-gradient(120deg,rgba(18,200,220,.14),rgba(18,200,220,0) 62%),rgba(255,255,255,.03);border-color:rgba(255,255,255,.10)}
+    [data-theme="dark"] #books-band .bb-line{color:#9DB0C2}
+  </style>
+  <div class="bb-in">
+    <div class="bb-card">
+      <div class="bb-cover" aria-hidden="true"><span>Englirise<br>Books</span></div>
+      <div class="bb-body">
+        <h2 class="bb-title" id="bb-title" data-txt="home.books.band.title">كتب مستر كريم</h2>
+        <p class="bb-line" data-txt="home.books.band.line">شرح المنهج كامل، تدريبات وامتحانات، نسخة مطبوعة — استلام من السنتر أو توصيل لكل المحافظات.</p>
+      </div>
+      <a class="bb-cta" href="books.html" data-txt="home.books.band.cta">اعرف التفاصيل واحجز</a>
+    </div>
+  </div>
+</section>
 </main>
 
 <dialog id="exam-preview-dialog" class="exam-preview-dialog" aria-labelledby="exam-preview-title">
@@ -143,6 +177,8 @@
     <div id="exam-preview-body" class="exam-preview-body"></div>
   </div>
 </dialog>
+
+
 
 <footer>
   <div class="wrap">
