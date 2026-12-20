@@ -88,10 +88,9 @@
           <div class="cap-slot" data-cap-slot></div>
           <button class="btn auth-submit" type="submit"><span data-txt="login.submit">دخول</span></button>
           <button class="text-action" id="forgot-password" type="button" data-txt="login.forgot">نسيت كلمة المرور؟</button>
-          <div class="auth-or"><span data-txt="login.or">أو</span></div>
-          <button class="btn btn-outline auth-google" id="google-signin" type="button"><span data-txt="login.google">الدخول بحساب جوجل</span></button>
-          <p class="auth-google-note" data-txt="login.google.hint" style="margin:8px 0 0;font-size:12px;opacity:.8">الدخول بجوجل بيتفعّل بعد ما تربط جوجل بحسابك من صفحة الملف الشخصي.</p>
-          <p class="auth-google-note" id="google-note"></p>
+          <!-- زرار «الدخول بجوجل» متشال بقرار كريم (9 ديسمبر «مش دلوقتي»):
+               الدخول بجوجل بيعمل حساب طالب جديد منفصل بدل ما يربط بحساب موجود.
+               كود الربط (linkIdentity) موجود في js/google-auth.js ومش متحمّل هنا. -->
         </form>
         <form id="signup-form" class="auth-form" hidden>
           <div class="prog" aria-hidden="true"><i id="prog-bar"></i></div><p class="step-note" id="step-note">الخطوة 1 من 2</p><div id="su1"><label for="signup-name">الاسم بالكامل</label>
@@ -620,6 +619,5 @@
 })();
 </script>
 <script src="js/pw-eye.js" defer></script>
-<script src="js/google-auth.js" defer></script>
 </body>
 </html>
