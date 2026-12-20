@@ -335,7 +335,7 @@
   function monthWhat(m) {
     var n = monthLessons(m).length;
     if (!n) return "";
-    return t("course.month.what", "هتاخد إيه في الشهر ده: {n} درس في الوحدتين {u1} و{u2} — شرح وملف لكل درس، تدريبات بتصحيح فوري، وامتحان على كل وحدة.")
+    return t("course.month.what", "هتاخد إيه في الشهر ده: {n} درس في الوحدتين {u1} و{u2} — شرح وملف لكل درس، تدريبات بتصحيح فوري، وامتحانات على المنهج.")
       .replace("{n}", n).replace("{u1}", m.units[0]).replace("{u2}", m.units[1]);
   }
   function monthPreview(host) {
