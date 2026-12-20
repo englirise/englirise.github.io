@@ -86,7 +86,7 @@
   function clock(iso) {
     try {
       var d = new Date(iso);
-      return d.toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+      return d.toLocaleTimeString("ar-EG-u-nu-latn", { hour: "2-digit", minute: "2-digit" });
     } catch (e) { return ""; }
   }
 

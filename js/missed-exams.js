@@ -27,7 +27,7 @@
   function cairoDay(iso) {
     var d = new Date(iso);
     if (isNaN(d.getTime())) return "";
-    return d.toLocaleDateString("ar-EG", { timeZone: "Africa/Cairo", day: "numeric", month: "long" });
+    return d.toLocaleDateString("ar-EG-u-nu-latn", { timeZone: "Africa/Cairo", day: "numeric", month: "long" });
   }
   async function all(client, table, cols) {
     var out = [], from = 0;

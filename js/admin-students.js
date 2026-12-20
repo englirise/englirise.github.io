@@ -8,7 +8,7 @@
 
   function el(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
   function client() { return window.__sb; }
-  function shortDate(ts) { try { return new Date(ts).toLocaleDateString("ar-EG", { day: "numeric", month: "short" }); } catch (e) { return ""; } }
+  function shortDate(ts) { try { return new Date(ts).toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "short" }); } catch (e) { return ""; } }
 
   window.ADM_SCREENS.students = function (host) {
     var c = client();

@@ -63,7 +63,7 @@
       .then(function (j) { if (typeof j === "string") { try { j = JSON.parse(j); } catch (e) { j = null; } } return j; });
   }
 
-  function txt(n) { try { return Number(n || 0).toLocaleString("ar-EG"); } catch (e) { return String(n || 0); } }
+  function txt(n) { try { return Number(n || 0).toLocaleString("ar-EG-u-nu-latn"); } catch (e) { return String(n || 0); } }
 
   function el(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
 

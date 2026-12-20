@@ -269,7 +269,7 @@
       if (!rows.length) return say("مفيش نتايج تتصدّر", 1);
       var lines = [["الطالب", "عدد الأسئلة", "الدرجة", "النتيجة %", "الأسئلة المحلولة", "الصحيحة", "التاريخ", "الدرس/الامتحان"].join(",")];
       rows.forEach(function (r, i) {
-        lines.push(['"' + disp(r) + '"', r.total, '"' + r.score + " من " + r.total + '"', r.pct + "%", r.answered, r.score, new Date(r.date).toLocaleDateString("ar-EG"), '"' + (r.item || "") + '"'].join(","));
+        lines.push(['"' + disp(r) + '"', r.total, '"' + r.score + " من " + r.total + '"', r.pct + "%", r.answered, r.score, new Date(r.date).toLocaleDateString("ar-EG-u-nu-latn"), '"' + (r.item || "") + '"'].join(","));
       });
       var blob = new Blob(["\ufeff" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
       save(blob, "englirise-results-" + isoDay(new Date()) + ".csv");

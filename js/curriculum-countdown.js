@@ -23,7 +23,7 @@
     var m = /#c-([0-9a-fA-F-]{20,})/.exec(location.hash || "");
     return m ? m[1] : "";
   }
-  function arDate(iso) { try { return new Date(iso).toLocaleDateString("ar-EG", { day: "numeric", month: "long" }); } catch (e) { return ""; } }
+  function arDate(iso) { try { return new Date(iso).toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "long" }); } catch (e) { return ""; } }
   function line(label, value, sub) {
     var r = el("div");
     r.style.cssText = "display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;padding-top:6px;border-top:1px solid var(--edge,#22323f)";

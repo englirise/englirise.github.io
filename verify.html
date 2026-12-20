@@ -66,7 +66,7 @@ a{color:var(--ds-brand)}
   var inp = document.getElementById("s"), btn = document.getElementById("b"), out = document.getElementById("r");
   function esc(t){ return String(t == null ? "" : t).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
   function show(ok, html){ out.className = "res show " + (ok ? "ok" : "bad"); out.innerHTML = html; }
-  function fmtDate(v){ try { return new Date(v).toLocaleDateString("ar-EG", {year:"numeric", month:"long", day:"numeric"}); } catch (e) { return ""; } }
+  function fmtDate(v){ try { return new Date(v).toLocaleDateString("ar-EG-u-nu-latn", {year:"numeric", month:"long", day:"numeric"}); } catch (e) { return ""; } }
   async function check(){
     var v = inp.value.trim();
     if (v.length < 4) { show(false, "اكتب رقم الشهادة كامل."); return; }

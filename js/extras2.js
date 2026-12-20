@@ -246,7 +246,7 @@ function adminUI(ap){
    if(!rows.length){if(!ghOff)ghb.textContent="مفيش تصحيحات من مساعدين لسه.";return;}
    rows.forEach(function(x){
     var d=h("div");d.style.cssText="border-top:1px solid var(--navy-800);padding:8px 0;font-size:.92rem";
-    var when="";try{when=new Date(x.at).toLocaleString("ar-EG",{timeZone:"Africa/Cairo"});}catch(e){when=x.at;}
+    var when="";try{when=new Date(x.at).toLocaleString("ar-EG-u-nu-latn",{timeZone:"Africa/Cairo"});}catch(e){when=x.at;}
     if(x.kind==="revert"){
      d.appendChild(h("b",{text:"↩️ رجوع عن تصحيح"}));
      d.appendChild(h("span",{text:" • "+(x.student_name||"طالب")+" • "+(x.assignment_title||"")+" • "+when}));
@@ -290,7 +290,7 @@ function adminUI(ap){
     if(seen[key]){seen[key].n++;return;}
     var d=h("div");d.style.cssText="border-top:1px solid var(--navy-800);padding:6px 0;font-size:.92rem";
     seen[key]={n:1,node:d};order.push(seen[key]);
-    var when="";try{when=new Date(x.at).toLocaleString("ar-EG",{timeZone:"Africa/Cairo"});}catch(e){when=x.at;}
+    var when="";try{when=new Date(x.at).toLocaleString("ar-EG-u-nu-latn",{timeZone:"Africa/Cairo"});}catch(e){when=x.at;}
     var act={insert:"إضافة",update:"تعديل",delete:"حذف",grant:"منح صلاحية",revoke:"سحب صلاحية",grant_grade:"منح صف",revoke_grade:"سحب صف",revert_grade:"تراجع عن تصحيح"}[x.action]||x.action;
     var ar={lessons:"الدروس",exams:"الامتحانات",homework:"الواجبات",students:"الطلاب",reports:"التقارير",access:"الصلاحيات"}[x.area]||x.area;
     d.appendChild(h("b",{text:act+" — "+ar}));

@@ -649,7 +649,7 @@
           rows.forEach(function (x) {
             attemptsBox.appendChild(el("p", "rc-best",
               (names[x.user_id] || "طالب") + " — " + x.correct + "/" + x.total + " (" + x.pct + "%) — " +
-              new Date(x.created_at).toLocaleString("ar-EG", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })));
+              new Date(x.created_at).toLocaleString("ar-EG-u-nu-latn", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })));
           });
         });
       });

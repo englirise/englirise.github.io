@@ -24,7 +24,7 @@
     return n;
   }
   function fmt(d) {
-    try { return new Date(d).toLocaleDateString("ar-EG", { day: "numeric", month: "long" }); } catch (e) { return ""; }
+    try { return new Date(d).toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "long" }); } catch (e) { return ""; }
   }
 
   var seenKey = "", items = [], panel = null, bell = null, badge = null;

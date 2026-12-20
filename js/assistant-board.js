@@ -28,7 +28,7 @@
   }
   function dayLabel(iso) {
     if (!iso) return "";
-    try { return new Date(iso).toLocaleDateString("ar-EG", { day: "numeric", month: "long" }); } catch (e) { return ""; }
+    try { return new Date(iso).toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "long" }); } catch (e) { return ""; }
   }
   function statusOf(t) {
     if (t.done_at) return { text: "خلص ✅", color: "var(--cyan,var(--brand-500))" };

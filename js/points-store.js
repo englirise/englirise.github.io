@@ -94,7 +94,7 @@
         var row = el("div", "gr-row");
         var left = el("div");
         left.appendChild(el("b", "", m.title || "جائزة"));
-        left.appendChild(el("small", "", new Date(m.created_at).toLocaleDateString("ar-EG") + " · " + m.cost + " نقطة"));
+        left.appendChild(el("small", "", new Date(m.created_at).toLocaleDateString("ar-EG-u-nu-latn") + " · " + m.cost + " نقطة"));
         var chip = el("span", "gr-chip " + (m.status === "delivered" ? "ok" : m.status === "cancelled" ? "no" : ""),
           m.status === "delivered" ? "تم التسليم" : m.status === "cancelled" ? "ملغي" : "مستني الأستاذ");
         var right = el("div");
@@ -273,7 +273,7 @@
           var row = el("div", "gr-row");
           var left = el("div");
           left.appendChild(el("b", "", (x.rewards && x.rewards.title) || "جائزة"));
-          left.appendChild(el("small", "", x.cost + " نقطة · " + new Date(x.created_at).toLocaleDateString("ar-EG") + " · " + x.status));
+          left.appendChild(el("small", "", x.cost + " نقطة · " + new Date(x.created_at).toLocaleDateString("ar-EG-u-nu-latn") + " · " + x.status));
           var right = el("div");
           if (x.status === "pending") {
             var note = el("input"); note.placeholder = "الكود اللي يظهر للطالب"; note.style.cssText = "min-height:38px;margin:0 0 6px";

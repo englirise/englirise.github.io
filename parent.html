@@ -85,7 +85,7 @@ try{
     wst((wd.exams&&wd.exams.length)||0,"امتحانات");
     wst((wd.attendance&&wd.attendance.present)||0,"حضور");
     wst(wd.review_due||0,"مراجعة مستنية");
-    (wd.exams||[]).forEach(function(x){var row=el("div","r",null,kw);var l=el("div",null,null,row);el("div",null,x.title||"امتحان",l);el("i",null,new Date(x.date).toLocaleDateString("ar-EG"),l);el("b",null,x.score+" / "+x.total+"  ("+(x.percent==null?"-":x.percent)+"%)",row);});
+    (wd.exams||[]).forEach(function(x){var row=el("div","r",null,kw);var l=el("div",null,null,row);el("div",null,x.title||"امتحان",l);el("i",null,new Date(x.date).toLocaleDateString("ar-EG-u-nu-latn"),l);el("b",null,x.score+" / "+x.total+"  ("+(x.percent==null?"-":x.percent)+"%)",row);});
     if(wd.wrong_questions)el("div","sub","أسئلة غلط فيها الأسبوع ده: "+wd.wrong_questions+" — المراجعة بتعيدها عليه لحد ما تثبت.",kw);
     else el("div","sub","مفيش أسئلة غلط اتسجلت الأسبوع ده.",kw);
   }
@@ -110,7 +110,7 @@ d.units.forEach(function(u){var w=el("div","u",null,k3);var t=el("div","t",null,
      function ast(v,l){var x=el("div","s",null,sg);el("b",null,v,x);el("span",null,l,x);}
      ast(ad.present_count||0,"حضور");ast(ad.absent_count||0,"غياب");ast(ad.excused_count||0,"بعذر");
      if(!ad.sessions.length)el("div","sub","لم يُسجل حضور للحصص حتى الآن.",k4);
-     else ad.sessions.forEach(function(x){var row=el("div","att-row",null,k4);var info=el("div",null,null,row);el("div",null,x.title||"حصة",info);el("i","sub",new Date(x.starts_at).toLocaleDateString("ar-EG"),info);var labels={present:"حاضر",absent:"غائب",excused:"بعذر"};el("span","att-status "+x.status,labels[x.status]||"-",row);});
+     else ad.sessions.forEach(function(x){var row=el("div","att-row",null,k4);var info=el("div",null,null,row);el("div",null,x.title||"حصة",info);el("i","sub",new Date(x.starts_at).toLocaleDateString("ar-EG-u-nu-latn"),info);var labels={present:"حاضر",absent:"غائب",excused:"بعذر"};el("span","att-status "+x.status,labels[x.status]||"-",row);});
    }
  }catch(e){el("div","sub","تعذر تحميل الحضور حاليًا.",k4);}
  }catch(e){T.textContent="تعذر تحميل الصفحة دلوقتي";S.textContent="الرابط صحيح، بس السيرفر مش بيرد. جرّب تحديث الصفحة بعد شوية.";}

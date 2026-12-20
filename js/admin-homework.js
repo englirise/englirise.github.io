@@ -19,7 +19,7 @@
   function whenText(ts) {
     if (!ts) return "من غير ميعاد";
     try {
-      return new Date(ts).toLocaleString("ar-EG", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+      return new Date(ts).toLocaleString("ar-EG-u-nu-latn", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
     } catch (e) { return ""; }
   }
 

@@ -18,7 +18,7 @@
   function client() { return window.__sb; }
   function short(ts) {
     if (!ts) return "";
-    try { return new Date(ts).toLocaleDateString("ar-EG", { day: "numeric", month: "short" }); } catch (e) { return ""; }
+    try { return new Date(ts).toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "short" }); } catch (e) { return ""; }
   }
 
   window.ADM_SCREENS.exams = function (host) {

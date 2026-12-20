@@ -24,7 +24,7 @@
     return (practice && practice.parentNode) || document.getElementById("app") || null;
   }
   function pct(c, t) { return t > 0 ? Math.round(c / t * 100) : 0; }
-  function arDate(iso) { try { return new Date(iso).toLocaleDateString("ar-EG", { day: "numeric", month: "long" }); } catch (e) { return ""; } }
+  function arDate(iso) { try { return new Date(iso).toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "long" }); } catch (e) { return ""; } }
   function span(seconds) {
     var m = Math.floor(seconds / 60), s = seconds % 60;
     if (m <= 0) return s + " ثانية";

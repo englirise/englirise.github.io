@@ -101,7 +101,7 @@
   }
   function shortDate(ts) {
     if (!ts) return "";
-    try { return new Date(ts).toLocaleDateString("ar-EG", { day: "numeric", month: "short" }); }
+    try { return new Date(ts).toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "short" }); }
     catch (e) { return String(ts).slice(0, 10); }
   }
   /* رسائل قاعدة البيانات بتيجي إنجليزي خام، واللوحة دي بيتستخدمها مدرس مش مبرمج.

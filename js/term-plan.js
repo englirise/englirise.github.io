@@ -24,7 +24,7 @@
   }
   function iso(d) { return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
   function dayShort(v) {
-    try { return new Date(v + "T00:00:00").toLocaleDateString("ar-EG", { day: "numeric", month: "short" }); }
+    try { return new Date(v + "T00:00:00").toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "short" }); }
     catch (e) { return v; }
   }
   function mount() {

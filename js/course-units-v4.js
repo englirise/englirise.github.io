@@ -412,7 +412,7 @@
             if (a.unit && Number(a.unit) !== u) return;
             if (a.week && Number(a.week) !== wi + 1) return;
             if (!a.unit) return;
-            hw.push(itemRow({ title: a.title, sub: a.due_at ? "التسليم: " + new Date(a.due_at).toLocaleDateString("ar-EG") : "", go: "افتح", onClick: function (ev) { ev.preventDefault(); gotoTab("assign"); } }));
+            hw.push(itemRow({ title: a.title, sub: a.due_at ? "التسليم: " + new Date(a.due_at).toLocaleDateString("ar-EG-u-nu-latn") : "", go: "افتح", onClick: function (ev) { ev.preventDefault(); gotoTab("assign"); } }));
           });
           wk.appendChild(section("u" + u + "w" + wi + "-hw", "📝", "حل الواجب", hw));
 
@@ -500,7 +500,7 @@
         loose.forEach(function (e) {
           var li = document.createElement("li");
           li.appendChild(itemRow({
-            title: e.title, sub: (e.duration_minutes ? e.duration_minutes + " دقيقة" : "امتحان") + (e.opens_at ? " · " + new Date(e.opens_at).toLocaleDateString("ar-EG") : ""),
+            title: e.title, sub: (e.duration_minutes ? e.duration_minutes + " دقيقة" : "امتحان") + (e.opens_at ? " · " + new Date(e.opens_at).toLocaleDateString("ar-EG-u-nu-latn") : ""),
             go: "افتح", onClick: function (ev) { ev.preventDefault(); gotoTab("exams"); }
           }));
           eul.appendChild(li);

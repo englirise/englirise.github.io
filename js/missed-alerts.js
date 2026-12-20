@@ -27,7 +27,7 @@
     if (!v) return "";
     var d = new Date(v);
     if (isNaN(d.getTime())) return "";
-    return d.toLocaleDateString("ar-EG", { day: "numeric", month: "long" });
+    return d.toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "long" });
   }
 
   function render(card, groups, closedCount) {

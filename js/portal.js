@@ -726,7 +726,7 @@
       const bestPct = results.length ? Math.max.apply(null, results.map(pctOf)) : null;
       const qCount = qCountByExam[exam.id] || 0;
       const done = results[0] || null;
-      const locale = document.documentElement.lang === "en" ? "en-US" : "ar-EG";
+      const locale = document.documentElement.lang === "en" ? "en-US" : "ar-EG-u-nu-latn";
       const opensMs = exam.opens_at ? new Date(exam.opens_at).getTime() : 0;
       const closesMs = exam.closes_at ? new Date(exam.closes_at).getTime() : 0;
       const isUpcoming = opensMs > Date.now();
@@ -1399,7 +1399,7 @@
       const head = mk("div", "mistakes-head");
       const title = known[entry.examId] || entry.title || t("امتحان", "Exam");
       head.appendChild(mk("span", "mistakes-name", title));
-      const when = entry.at ? new Date(entry.at).toLocaleDateString(document.documentElement.lang === "en" ? "en-GB" : "ar-EG") : "";
+      const when = entry.at ? new Date(entry.at).toLocaleDateString(document.documentElement.lang === "en" ? "en-GB" : "ar-EG-u-nu-latn") : "";
       head.appendChild(mk("span", "mistakes-meta", entry.items.length + " " + t("غلطة", "wrong") + (when ? " · " + when : "")));
       const toggle = mk("button", "btn exam-act mistakes-toggle", t("راجع", "Review"));
       toggle.type = "button";
@@ -2119,7 +2119,7 @@
       const score = Number(result.score), total = Number(result.total);
       return { score: score, total: total, percentage: total > 0 ? (score / total) * 100 : NaN };
     }).filter(function (result) { return Number.isFinite(result.percentage); });
-    const locale = document.documentElement.lang === "en" ? "en-US" : "ar-EG";
+    const locale = document.documentElement.lang === "en" ? "en-US" : "ar-EG-u-nu-latn";
     function formatPercent(value) {
       return new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(value) + "%";
     }
@@ -2191,7 +2191,7 @@
       profiles.forEach(function (profile) { profileById[profile.id] = profile; });
       const examById = {};
       adminExamRecords.forEach(function (exam) { examById[exam.id] = exam; });
-      const locale = document.documentElement.lang === "en" ? "en-US" : "ar-EG";
+      const locale = document.documentElement.lang === "en" ? "en-US" : "ar-EG-u-nu-latn";
       examAdminResultsList.textContent = "";
       if (results.length) renderAdminExamResultsSummary(results);
       const exportRows = [];
@@ -2818,7 +2818,7 @@
       if (a.due_at) {
         const due = new Date(a.due_at);
         const late = due.getTime() < Date.now();
-        item.appendChild(mk("span", "adm-tag" + (late ? " warn" : ""), "التسليم: " + due.toLocaleString("ar-EG") + (late ? " (فات)" : "")));
+        item.appendChild(mk("span", "adm-tag" + (late ? " warn" : ""), "التسليم: " + due.toLocaleString("ar-EG-u-nu-latn") + (late ? " (فات)" : "")));
       }
       if (a.description) {
         /* المطلوب الطويل كان بياخد الشاشة كلها ويبعّد زراير التسليم، فبنطويه
@@ -2926,7 +2926,7 @@
     for (const s of rows) {
       const item = mk("div", "assign-item");
       item.appendChild(mk("strong", "", s.title));
-      item.appendChild(mk("p", "exam-muted", new Date(s.starts_at).toLocaleString("ar-EG") + (s.duration_minutes ? " — " + s.duration_minutes + " دقيقة" : "")));
+      item.appendChild(mk("p", "exam-muted", new Date(s.starts_at).toLocaleString("ar-EG-u-nu-latn") + (s.duration_minutes ? " — " + s.duration_minutes + " دقيقة" : "")));
       if (s.description) item.appendChild(mk("p", "exam-muted", s.description));
       const { data: seats } = await client.rpc("live_session_seats", { p_session_id: s.id });
       if (isStale()) return;

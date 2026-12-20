@@ -3,7 +3,7 @@
   var app = document.getElementById("app");
   if (!app || typeof db === "undefined") return;
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
-  function fmt(d) { try { return new Date(d).toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "long" }); } catch (e) { return ""; } }
+  function fmt(d) { try { return new Date(d).toLocaleDateString("ar-EG-u-nu-latn", { weekday: "long", day: "numeric", month: "long" }); } catch (e) { return ""; } }
   var building = false;
 
   function mistakesQuiz(box, rows) {

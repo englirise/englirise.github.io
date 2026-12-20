@@ -115,7 +115,7 @@
         if (!thin.length) ok(l5, "كل الوحدات فيها كلمات كفاية للتسميع.");
         thin.forEach(function (t) { line(l5, t, true); });
 
-        status.textContent = "الفحص خلص: " + new Date().toLocaleString("ar-EG");
+        status.textContent = "الفحص خلص: " + new Date().toLocaleString("ar-EG-u-nu-latn");
         runBtn.disabled = false;
       }, function () {
         status.textContent = "مش قادر أقرا البيانات دلوقتي. جرّب تاني.";

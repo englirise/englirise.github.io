@@ -70,7 +70,7 @@
   function fmt(d) {
     if (!d) return "";
     try {
-      return new Date(d).toLocaleString("ar-EG", { day: "numeric", month: "long", hour: "numeric", minute: "2-digit" });
+      return new Date(d).toLocaleString("ar-EG-u-nu-latn", { day: "numeric", month: "long", hour: "numeric", minute: "2-digit" });
     } catch (e) { return String(d); }
   }
 

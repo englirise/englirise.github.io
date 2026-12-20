@@ -29,7 +29,7 @@
     return new Date(d.getFullYear(), d.getMonth(), 1);
   }
   function monthLabel() {
-    try { return monthStart().toLocaleDateString("ar-EG", { month: "long", year: "numeric" }); } catch (e) { return ""; }
+    try { return monthStart().toLocaleDateString("ar-EG-u-nu-latn", { month: "long", year: "numeric" }); } catch (e) { return ""; }
   }
 
   function draw(card, rows, gradeOf) {

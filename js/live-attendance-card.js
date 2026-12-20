@@ -26,7 +26,7 @@
     return h ? { node: h, before: h.firstChild } : null;
   }
   function arDate(iso) {
-    try { return new Date(iso).toLocaleDateString("ar-EG", { day: "numeric", month: "long" }); } catch (e) { return ""; }
+    try { return new Date(iso).toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "long" }); } catch (e) { return ""; }
   }
   function statusWord(s) {
     if (s === "present") return "حضرت";

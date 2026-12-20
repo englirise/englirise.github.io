@@ -191,7 +191,7 @@ function studentUI(box,user){
   (a[3].data||[]).forEach(function(x){ev.push({d:new Date(x.due_at),tx:t("تسليم واجب: ")+x.title});});
   ev=ev.filter(function(e){return e.d>=new Date(now.getTime()-7*864e5)&&e.d<=lim;}).sort(function(x,y){return x.d-y.d;});
   if(!ev.length){cl.textContent=t("مفيش مواعيد قادمة.");return;}
-  ev.forEach(function(e){cl.appendChild(h("p",{text:"📌 "+e.d.toLocaleDateString(lang()==="en"?"en-GB":"ar-EG")+(e.allDay?"":" "+e.d.toLocaleTimeString(lang()==="en"?"en-GB":"ar-EG",{hour:"2-digit",minute:"2-digit"}))+" — "+e.tx}));});
+  ev.forEach(function(e){cl.appendChild(h("p",{text:"📌 "+e.d.toLocaleDateString(lang()==="en"?"en-GB":"ar-EG-u-nu-latn")+(e.allDay?"":" "+e.d.toLocaleTimeString(lang()==="en"?"en-GB":"ar-EG-u-nu-latn",{hour:"2-digit",minute:"2-digit"}))+" — "+e.tx}));});
   cc.appendChild(btn("تنزيل ملف التقويم (.ics)",function(){function z(n){return("0"+n).slice(-2);}function ds(d){return d.getUTCFullYear()+z(d.getUTCMonth()+1)+z(d.getUTCDate())+"T"+z(d.getUTCHours())+z(d.getUTCMinutes())+"00Z";}
    var L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Englirise//AR"];ev.forEach(function(e,i){L.push("BEGIN:VEVENT","UID:eng-"+i+"-"+e.d.getTime()+"@englirise","DTSTAMP:"+ds(new Date()));if(e.allDay)L.push("DTSTART;VALUE=DATE:"+e.d.getFullYear()+z(e.d.getMonth()+1)+z(e.d.getDate()));else L.push("DTSTART:"+ds(e.d));L.push("SUMMARY:"+e.tx.replace(/[\r\n,;]/g," "),"END:VEVENT");});L.push("END:VCALENDAR");
    var bl=new Blob([L.join("\r\n")],{type:"text/calendar"});var a2=h("a",{href:URL.createObjectURL(bl),download:"englirise.ics"});document.body.appendChild(a2);a2.click();a2.remove();}));

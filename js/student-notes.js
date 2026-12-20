@@ -23,7 +23,7 @@
     return n;
   }
   function when(ts) {
-    try { return new Date(ts).toLocaleString("ar-EG", { dateStyle: "short", timeStyle: "short" }); }
+    try { return new Date(ts).toLocaleString("ar-EG-u-nu-latn", { dateStyle: "short", timeStyle: "short" }); }
     catch (e) { return String(ts || ""); }
   }
 

@@ -75,7 +75,7 @@
       .then(function (r) { return r.ok ? r.json() : null; });
   }
 
-  function txt(n) { try { return Number(n || 0).toLocaleString("ar-EG"); } catch (e) { return String(n || 0); } }
+  function txt(n) { try { return Number(n || 0).toLocaleString("ar-EG-u-nu-latn"); } catch (e) { return String(n || 0); } }
 
   function chip(label, kind) {
     var s = document.createElement("span");

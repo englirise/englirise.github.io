@@ -168,7 +168,7 @@
       var original = String(msg.body || "").replace(/\s+/g, " ").trim();
       if (original.length > 300) original = original.slice(0, 300) + "…";
       var subject = "رد على رسالة مستر كريم — " +
-        new Date(msg.created_at).toLocaleDateString("ar-EG", { day: "numeric", month: "short" });
+        new Date(msg.created_at).toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "short" });
       api("tickets", {
         method: "POST", body: { subject: subject.slice(0, 120) }, prefer: "return=representation"
       }).then(function (r) {
@@ -239,7 +239,7 @@
         row.style.cssText = "border:1px solid var(--edge);border-radius:12px;padding:10px 12px;" + (m.read_at ? "" : "background:rgba(18,200,220,.07);border-color:rgba(18,200,220,.35)");
         var b = el("p", "", m.body);
         b.style.cssText = "margin:0;font-size:.9rem;line-height:1.75;white-space:pre-wrap";
-        var t = el("div", "", new Date(m.created_at).toLocaleString("ar-EG", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }));
+        var t = el("div", "", new Date(m.created_at).toLocaleString("ar-EG-u-nu-latn", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }));
         t.style.cssText = "font-size:.7rem;color:var(--muted);margin-top:4px";
         var acts = el("div", "");
         acts.style.cssText = "display:flex;justify-content:flex-start;margin-top:6px";

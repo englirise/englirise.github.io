@@ -54,7 +54,7 @@
         client().from(t[0]).select("*", { count: "exact", head: true }).then(function (r) {
           bits.push(t[1] + ": " + (r && r.count != null ? r.count : "—"));
           if (--left === 0) {
-            status.textContent = "آخر قراءة: " + new Date().toLocaleString("ar-EG");
+            status.textContent = "آخر قراءة: " + new Date().toLocaleString("ar-EG-u-nu-latn");
             list.textContent = "";
             var p = el("p", "adm-note", bits.join(" · "));
             list.appendChild(p);
@@ -89,7 +89,7 @@
           a.click();
           a.remove();
           setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-          status.textContent = "النسخة نزلت ✓ (" + new Date().toLocaleString("ar-EG") + ")";
+          status.textContent = "النسخة نزلت ✓ (" + new Date().toLocaleString("ar-EG-u-nu-latn") + ")";
         } catch (e) {
           status.textContent = "تعذر تنزيل الملف. جرّب تاني.";
         }

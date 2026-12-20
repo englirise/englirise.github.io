@@ -181,7 +181,7 @@
   function shortDate(iso) {
     try {
       var d = new Date(iso);
-      return d.toLocaleDateString("ar-EG", { day: "numeric", month: "short" });
+      return d.toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "short" });
     } catch (e) { return ""; }
   }
 

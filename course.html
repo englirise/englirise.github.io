@@ -1106,16 +1106,9 @@ function wrapCourseHero(){
 <script src="js/portal.js"></script>
 <script src="js/account-center.js"></script>
 <script src="js/student-admin.js" defer></script>
-<script src="js/extras.js" defer></script>
-<script src="js/extras2.js" defer></script>
-<script src="js/extras3.js" defer></script>
-<script src="js/extras4.js" defer></script>
-<script src="js/extras5.js" defer></script>
-<script src="js/extras6.js" defer></script>
-<script src="js/ux1.js" defer></script>
+<script src="js/layers.js" defer></script>
 <script src="js/site-text.js" defer></script>
 <script src="js/site-font.js" defer></script>
-<script src="js/ux2.js" defer></script>
 <script src="js/review-bar.js" defer></script>
 <script>window.ENG_GRADE_BUNDLE=true;</script>
 <script src="js/grade-bundle.js" defer></script>
@@ -1668,7 +1661,7 @@ function wrapCourseHero(){
             if (a.unit && Number(a.unit) !== u) return;
             if (a.week && Number(a.week) !== wi + 1) return;
             if (!a.unit) return;
-            hw.push(itemRow({ title: a.title, sub: a.due_at ? "التسليم: " + new Date(a.due_at).toLocaleDateString("ar-EG") : "", kind: { cls: "k-task", label: "واجب" }, ico: "📝", go: "افتح", onClick: function (ev) { ev.preventDefault(); gotoTab("assign"); } }));
+            hw.push(itemRow({ title: a.title, sub: a.due_at ? "التسليم: " + new Date(a.due_at).toLocaleDateString("ar-EG-u-nu-latn") : "", kind: { cls: "k-task", label: "واجب" }, ico: "📝", go: "افتح", onClick: function (ev) { ev.preventDefault(); gotoTab("assign"); } }));
           });
           wk.appendChild(section("u" + u + "w" + wi + "-hw", "📝", "حل الواجب", hw));
 
@@ -1771,7 +1764,7 @@ function wrapCourseHero(){
         loose.forEach(function (e) {
           var li = document.createElement("li");
           li.appendChild(itemRow({
-            title: e.title, sub: (e.duration_minutes ? e.duration_minutes + " دقيقة" : "امتحان") + (e.opens_at ? " · " + new Date(e.opens_at).toLocaleDateString("ar-EG") : ""),
+            title: e.title, sub: (e.duration_minutes ? e.duration_minutes + " دقيقة" : "امتحان") + (e.opens_at ? " · " + new Date(e.opens_at).toLocaleDateString("ar-EG-u-nu-latn") : ""),
             go: "افتح", onClick: function (ev) { ev.preventDefault(); gotoTab("exams"); }
           }));
           eul.appendChild(li);

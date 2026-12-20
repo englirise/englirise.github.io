@@ -898,7 +898,7 @@
           var chips = U.el("div", "adm-chips");
           chips.appendChild(U.el("span", "adm-chip", U.grade(a.grade)));
           chips.appendChild(U.el("span", "adm-chip " + (a.published ? "ok" : "off"), a.published ? "منشور" : "مخفي"));
-          if (a.due_at) chips.appendChild(U.el("span", "adm-chip", "التسليم: " + new Date(a.due_at).toLocaleString("ar-EG")));
+          if (a.due_at) chips.appendChild(U.el("span", "adm-chip", "التسليم: " + new Date(a.due_at).toLocaleString("ar-EG-u-nu-latn")));
           head.appendChild(chips);
           c.appendChild(head);
           var acts = U.el("div", "adm-actions");
@@ -960,7 +960,7 @@
             var c = U.el("div", "adm-card");
             var head = U.el("div", "adm-card-head");
             head.appendChild(U.el("strong", null, names[s.user_id] || "طالب"));
-            if (s.submitted_at) head.appendChild(U.el("p", "adm-sub", new Date(s.submitted_at).toLocaleString("ar-EG")));
+            if (s.submitted_at) head.appendChild(U.el("p", "adm-sub", new Date(s.submitted_at).toLocaleString("ar-EG-u-nu-latn")));
             c.appendChild(head);
             if (s.answer_text) c.appendChild(U.el("p", "adm-sub", s.answer_text));
             if (s.storage_path) {
@@ -1073,7 +1073,7 @@
           var chips = U.el("div", "adm-chips");
           chips.appendChild(U.el("span", "adm-chip", U.grade(s.grade)));
           chips.appendChild(U.el("span", "adm-chip " + (s.published ? "ok" : "off"), s.published ? "منشورة" : "مخفية"));
-          chips.appendChild(U.el("span", "adm-chip", new Date(s.starts_at).toLocaleString("ar-EG")));
+          chips.appendChild(U.el("span", "adm-chip", new Date(s.starts_at).toLocaleString("ar-EG-u-nu-latn")));
           chips.appendChild(U.el("span", "adm-chip", (s.duration_minutes || 60) + " دقيقة"));
           head.appendChild(chips);
           c.appendChild(head);
@@ -1622,7 +1622,7 @@
       out.setAttribute("data-phone", phoneRow && phoneRow.parent_phone ? phoneRow.parent_phone : "");
       out.appendChild(U.el("p", "adm-sub", phoneRow && phoneRow.parent_phone ? "رقم ولي الأمر: " + phoneRow.parent_phone : "مفيش رقم ولي أمر مسجل للطالب ده."));
       var sent = (data.log || []).filter(function (x) { return x.student_id === prof.id && x.week_start === ws; })[0];
-      out.appendChild(U.el("p", "adm-sub", sent ? "الأسبوع ده متسجل إنه اتبعت في " + new Date(sent.sent_at).toLocaleString("ar-EG") : "لسه مفيش تسجيل إن الأسبوع ده اتبعت."));
+      out.appendChild(U.el("p", "adm-sub", sent ? "الأسبوع ده متسجل إنه اتبعت في " + new Date(sent.sent_at).toLocaleString("ar-EG-u-nu-latn") : "لسه مفيش تسجيل إن الأسبوع ده اتبعت."));
       var ta = document.createElement("textarea");
       ta.className = "adm-search"; ta.rows = 10; ta.value = L.join("\n");
       out.appendChild(ta);

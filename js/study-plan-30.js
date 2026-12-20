@@ -36,10 +36,10 @@
   }
   function addDays(d, n) { var x = new Date(d.getTime()); x.setDate(x.getDate() + n); return x; }
   function dayName(d) {
-    try { return d.toLocaleDateString("ar-EG", { weekday: "long" }); } catch (e) { return ""; }
+    try { return d.toLocaleDateString("ar-EG-u-nu-latn", { weekday: "long" }); } catch (e) { return ""; }
   }
   function dayShort(d) {
-    try { return d.toLocaleDateString("ar-EG", { day: "numeric", month: "short" }); } catch (e) { return iso(d); }
+    try { return d.toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "short" }); } catch (e) { return iso(d); }
   }
 
   var gone = false, tries = 0;

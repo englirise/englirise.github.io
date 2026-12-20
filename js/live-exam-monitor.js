@@ -78,7 +78,7 @@
   }
   function hm(date) {
     try {
-      return date.toLocaleTimeString("ar-EG", { hour: "numeric", minute: "2-digit" });
+      return date.toLocaleTimeString("ar-EG-u-nu-latn", { hour: "numeric", minute: "2-digit" });
     } catch (e) {
       return pad(date.getHours()) + ":" + pad(date.getMinutes());
     }

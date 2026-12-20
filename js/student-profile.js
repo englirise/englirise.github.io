@@ -22,12 +22,12 @@
     if (!iso) return "";
     var d = new Date(iso);
     if (isNaN(d)) return "";
-    try { return d.toLocaleDateString("ar-EG", { day: "numeric", month: "short", year: "numeric" }); }
+    try { return d.toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "short", year: "numeric" }); }
     catch (e) { return d.toISOString().slice(0, 10); }
   }
   function num(n) {
     n = Number(n) || 0;
-    try { return n.toLocaleString("ar-EG"); } catch (e) { return String(n); }
+    try { return n.toLocaleString("ar-EG-u-nu-latn"); } catch (e) { return String(n); }
   }
   function client() {
     if (window.__sb && typeof window.__sb.rpc === "function") return window.__sb;

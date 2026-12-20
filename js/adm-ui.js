@@ -6,7 +6,7 @@
 
   U.grade = function (g) { return GRADE[g] || g || ""; };
   U.el = function (t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; };
-  U.shortDate = function (ts) { try { return new Date(ts).toLocaleDateString("ar-EG", { day: "numeric", month: "short" }); } catch (e) { return ""; } };
+  U.shortDate = function (ts) { try { return new Date(ts).toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "short" }); } catch (e) { return ""; } };
 
   U.chip = function (text, kind) {
     return U.el("span", "adm-chip" + (kind ? " " + kind : ""), text);

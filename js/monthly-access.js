@@ -53,7 +53,7 @@
     if (!v) return "—";
     var d = new Date(v);
     if (isNaN(d.getTime())) return "—";
-    try { return d.toLocaleDateString("ar-EG", { year: "numeric", month: "short", day: "numeric" }); }
+    try { return d.toLocaleDateString("ar-EG-u-nu-latn", { year: "numeric", month: "short", day: "numeric" }); }
     catch (e) { return d.toLocaleDateString(); }
   }
   function pageGrade() {
