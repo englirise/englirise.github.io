@@ -72,29 +72,16 @@
           /* مربوط فعلاً = فيه بروفايل مسجّل بنفس الإيميل ده في «إيميل التواصل».
              البروفايل اللي بيتعمل تلقائيًا مع تسجيل جوجل مش ربط. */
           if (rows.length) return;
-          /* مفيش حساب مطابق: بنمسح حساب الـauth اليتيم (دالة على السيرفر
-             بتحذف صاحب الجلسة بس وبشرط إنه من غير بروفايل)، وبعدها خروج
-             فوري ورسالة + زرار إنشاء حساب. */
+          /* مفيش حساب مطابق: بناخد بيانات جوجل (الاسم والإيميل)، بنمسح حساب
+             الـauth اليتيم، وبنوديه على صفحة إنشاء حساب وبياناته متعبّاة عشان
+             يكمّل رقمه وصفه ويعمل الحساب، وبعدها الجيميل يتربط أوتوماتيك. */
+          var nm = (s.user.user_metadata && (s.user.user_metadata.full_name || s.user.user_metadata.name)) || "";
+          try {
+            sessionStorage.setItem("google_pending", JSON.stringify({ email: email, name: nm }));
+          } catch (e) {}
           var clean = function () { return c.rpc("drop_orphan_google_account").catch(function () { return null; }); };
           clean().then(function () { return c.auth.signOut(); }).then(function () {
-            note("مفيش حساب مربوط بالجيميل ده — اعمل حساب جديد برقم موبايلك.", true);
-            var box = document.getElementById("google-note");
-            if (box && !document.getElementById("google-signup-cta")) {
-              var a = document.createElement("a");
-              a.id = "google-signup-cta";
-              a.className = "btn";
-              a.href = "#";
-              a.textContent = "اعمل حساب جديد";
-              a.style.cssText = "display:inline-flex;margin-top:10px";
-              a.addEventListener("click", function (ev) {
-                ev.preventDefault();
-                var tab = document.querySelector('[data-auth-tab="signup"], #tab-signup, [href="#signup"]');
-                if (tab) { tab.click(); return; }
-                var btn = document.getElementById("signup-toggle") || document.querySelector(".auth-tab-signup");
-                if (btn) btn.click();
-              });
-              box.parentNode.insertBefore(a, box.nextSibling);
-            }
+            location.replace("login.html?google=1");
           });
         }, function () {});
       });

@@ -46,6 +46,35 @@
     signupTab.setAttribute("aria-selected", String(signup));
     say("");
   }
+  /* رحلة جوجل: جيميل مش مربوط بحساب → بنوديه على إنشاء حساب وبياناته متعبّاة،
+     وبعد ما يعمل الحساب بنربط جيميله أوتوماتيك. */
+  function pendingGoogle() {
+    try { var raw = sessionStorage.getItem("google_pending"); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
+  }
+  function startGoogleSignup() {
+    var g = pendingGoogle();
+    var viaUrl = /[?&]google=1/.test(location.search);
+    if (!g && !viaUrl) return;
+    try { showTab("signup"); } catch (e) {}
+    var nameInp = document.getElementById("signup-name");
+    if (g && g.name && nameInp && !nameInp.value) nameInp.value = String(g.name).slice(0, 80);
+    var form = document.getElementById("signup-form");
+    var note = document.getElementById("google-signup-note");
+    if (!note && form) {
+      note = document.createElement("p");
+      note.id = "google-signup-note";
+      note.className = "auth-google-note";
+      note.style.cssText = "margin:10px 0 0;font-size:13px;line-height:1.8;padding:10px 12px;border-radius:10px;background:rgba(18,200,220,.10)";
+      form.insertBefore(note, form.firstChild);
+    }
+    if (note) {
+      note.textContent = (g && g.email)
+        ? "بنكمّل حسابك: جيميل " + g.email + " هيتحوّل لحساب جوجل مربوط بعد ما تخلّص. كمّل رقم الموبايل والصف وكلمة السر."
+        : "كمّل بياناتك (رقم الموبايل + الصف + كلمة السر)، وبعدها جيميلك هيتحوّل لحساب مربوط.";
+    }
+  }
+  setTimeout(startGoogleSignup, 900);
+  window.addEventListener("load", function () { setTimeout(startGoogleSignup, 400); });
   loginTab.addEventListener("click", function () { showTab("login"); });
   signupTab.addEventListener("click", function () { showTab("signup"); });
 
@@ -3556,6 +3585,19 @@
       try {
         await client.from("profiles").update({ policy_version: POLICY_VERSION, policy_accepted_at: new Date().toISOString() }).eq("id", data.user.id);
       } catch (e) {}
+      /* لو الحساب ده جاي من جوجل: بنحفظ الإيميل (ده اللي بيعرّف الحساب كـ«مربوط»)
+         وبنبدأ ربط جوجل على طول. */
+      const gPending = pendingGoogle();
+      if (gPending && gPending.email) {
+        try { await client.from("profiles").update({ contact_email: gPending.email }).eq("id", data.user.id); } catch (e) {}
+        try { sessionStorage.removeItem("google_pending"); } catch (e) {}
+        say("حسابك اتعمل ✓ — بنربط جيميلك دلوقتي…", "success");
+        try {
+          await client.auth.linkIdentity({ provider: "google", options: { redirectTo: location.origin + location.pathname } });
+          return;
+        } catch (e) {}
+        say("حسابك اتعمل ✓ — اربط جيميلك من صفحة الملف الشخصي في أي وقت.", "success");
+      }
       await loadProfile(data.user);
     } else {
       showTab("login");
