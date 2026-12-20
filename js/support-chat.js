@@ -18,7 +18,12 @@
   /* لغة الشات: إنجليزي افتراضي، وكريم يقدر يرجّعها عربي من لوحة التحكم
      (site_images مفتاح chat.lang = "ar"). النصوص المحفوظة من «نصوص الموقع»
      ليها الأولوية، وبعدها نصوص اللغة، وبعدها الافتراضي في الكود. */
-  var LANG = "en";
+  /* لغة الشات = لغة المنصة نفسها (نفس مفتاح site-language اللي زرار EN بيغيّره).
+     الافتراضي عربي؛ ولما الطالب يحوّل الموقع إنجليزي الشات بيتحول معاه. */
+  function siteLang() {
+    try { return localStorage.getItem("site-language") === "en" ? "en" : "ar"; } catch (e) { return "ar"; }
+  }
+  var LANG = siteLang();
   var STR = {
     en: {
       "chat.btn": "Chat with us",
@@ -472,18 +477,24 @@
     }, delay || (700 + Math.round(Math.random() * 500)));
   }
 
+  /* السؤال والجواب بلغة المنصة: عربي افتراضي، وإنجليزي لما الموقع يتحوّل.
+     لو الترجمة ناقصة بنرجع للنسخة الموجودة بدل ما نخلي خانة فاضية. */
+  function qKey(r) { return r.id || r.label || r.label_ar; }
+  function qLabel(r) { return LANG === "ar" ? (r.label_ar || r.label || "") : (r.label || r.label_ar || ""); }
+  function qBody(r) { return LANG === "ar" ? (r.body_ar || r.body || "") : (r.body || r.body_ar || ""); }
+
   function ask(row) {
     if (busy) return;
-    USED[row.label] = 1;
-    pushBubble("s", row.label);
-    answer(row.body);
+    USED[qKey(row)] = 1;
+    pushBubble("s", qLabel(row));
+    answer(qBody(row));
   }
 
   function renderQuick(expanded) {
     var q = document.getElementById("sc-q");
     if (!q) return;
     q.innerHTML = "";
-    var left = QUICK.filter(function (r) { return !USED[r.label]; });
+    var left = QUICK.filter(function (r) { return !USED[qKey(r)]; });
     if (!left.length) { q.style.display = "none"; return; }
     q.style.display = "";
     var anyUsed = Object.keys(USED).length > 0;
@@ -495,7 +506,7 @@
       return;
     }
     left.forEach(function (r) {
-      var b = el("button", null, r.label);
+      var b = el("button", null, qLabel(r));
       b.type = "button";
       b.addEventListener("click", function () { ask(r); });
       q.appendChild(b);
@@ -508,7 +519,7 @@
   function autoAnswer(text) {
     var row = bestReply(text);
     if (!row) return false;
-    USED[row.label] = 1;
+    USED[qKey(row)] = 1;
     answer(row.body);
     return true;
   }
@@ -516,9 +527,9 @@
   function loadQuick() {
     var s = session();
     if (!s) return;
-    rest("support_replies?select=label,body&published=eq.true&order=position", s.token).then(function (rows) {
+    rest("support_replies?select=id,label,body,label_ar,body_ar&published=eq.true&order=position", s.token).then(function (rows) {
       if (!Array.isArray(rows)) return;
-      QUICK = rows.filter(function (r) { return r && r.label && r.body; });
+      QUICK = rows.filter(function (r) { return r && (r.label || r.label_ar); });
       renderQuick(false);
     });
   }
@@ -550,21 +561,42 @@
     } catch (e) {}
   }
 
+  /* زرار EN/عربي في الهيدر بيغيّر lang الموقع؛ الشات بيلحق التغيير فورًا:
+     الأسئلة الجاهزة والجواب اللي جاي بلغة المنصة الجديدة. */
+  function applyLang() {
+    var next = siteLang();
+    if (next === LANG) return;
+    LANG = next;
+    USED = {};
+    var p = document.getElementById(PANEL);
+    var wasOpen = !!(p && p.classList.contains("on"));
+    if (p && p.parentNode) p.parentNode.removeChild(p);
+    if (wasOpen) { buildPanel(); var np = document.getElementById(PANEL); if (np) np.classList.add("on"); }
+    renderQuick(false);
+  }
+  function watchLang() {
+    try {
+      window.addEventListener("storage", function (e) { if (!e || e.key === "site-language" || e.key === null) applyLang(); });
+      document.addEventListener("eng:lang", applyLang);
+      new MutationObserver(applyLang).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+    } catch (e) {}
+  }
+
   function boot() {
     /* تشغيل/إيقاف الويدجت من اللوحة: site_images مفتاح chat.enabled = 0 يخفيه.
        الأفاتار لوجو EK — بيتغيّر من «صور الموقع» مفتاح logo، والنصوص من «نصوص الموقع». */
-    rest("site_images?select=key,url&key=in.(logo,chat.enabled,chat.lang)").then(function (rows) {
+    rest("site_images?select=key,url&key=in.(logo,chat.enabled)").then(function (rows) {
       var off = false;
       (Array.isArray(rows) ? rows : []).forEach(function (r) {
         if (!r) return;
         if (r.key === "logo" && r.url) avatarUrl = r.url;
-        if (r.key === "chat.lang" && String(r.url) === "ar") LANG = "ar";
         if (r.key === "chat.enabled" && String(r.url) === "0") off = true;
       });
       if (off) return;
       injectCss();
       buildButton();
       watchTheme();
+      watchLang();
       var s = session();
       if (!s) return;
       /* الأسئلة الجاهزة بتتحمّل بدري عشان تبقى ظاهرة أول ما الشات يتفتح. */

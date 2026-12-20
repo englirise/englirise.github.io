@@ -181,7 +181,7 @@
     var c = client();
     if (!c || !lessonId || !container) return Promise.resolve(false);
 
-    var st = { words: [], best: null, list: [], idx: 0, correct: 0, answers: [], startedAt: 0, tick: null, title: "", chosen: -1 };
+    var st = { words: [], best: null, list: [], idx: 0, correct: 0, answers: [], startedAt: 0, tick: null, title: "", chosen: -1, voiceDone: {}, micBlocked: false, voiceSkipped: [] };
 
     function stopTick() { if (st.tick) { clearInterval(st.tick); st.tick = null; } }
 
@@ -227,7 +227,7 @@
       renderQuestion();
     }
 
-    function recordRow(box) {
+    function recordRow(box, q) {
       var row = el("div", "rc-actions");
       var recBtn = btn("🎙 سجّل نطقك", "ghost");
       var recPlay = btn("▶ اسمع تسجيلك", "ghost");
@@ -261,9 +261,12 @@
                   sb.storage.from("voice-recordings").upload(path, blob, { contentType: "audio/webm", upsert: false }).then(function (up) {
                     if (up && up.error) { note.textContent = "سجّلت محليًا، بس الرفع مقدرش يكمل."; return; }
                     sb.from("recitation_recordings").insert({
-                      user_id: uid, lesson_id: lessonId || null, word: null,
+                      user_id: uid, lesson_id: lessonId || null,
+                      /* الكلمة مربوطة بالتسجيل عشان المدرس يعرف يصحح أنهي كلمة */
+                      word: (q && q.word) || null,
                       storage_path: path, seconds: null
                     }).then(function () {
+                      if (q && q.word) st.voiceDone[q.word] = true;
                       note.textContent = "اترفع ✓ المدرس يقدر يسمعك. اسمع نفسك كمان.";
                     }, function () {
                       note.textContent = "اترفع، بس السجل مقدرش يتكتب.";
@@ -277,7 +280,14 @@
           recBtn.textContent = "⏹ وقّف التسجيل";
           note.textContent = "بنسجّل… قول الكلمة بصوت واضح.";
           setTimeout(function () { if (rec && rec.state === "recording") rec.stop(); }, 8000);
-        }, function () { note.textContent = "الميكروفون مش متاح. اسمح للمتصفح يستخدمه وجرّب تاني."; });
+        }, function () {
+          /* المايك مقفول أو مش متاح: رسالة واضحة + زرار إعادة محاولة،
+             والطالب يقدر يكمّل باقي الأسئلة عادي (مايتعلقش). */
+          st.micBlocked = true;
+          note.textContent = "الميكروفون مش متاح. من أيقونة القفل جنب عنوان الموقع اسمح بالميكروفون، وبعدين اضغط «جرّب تاني».";
+          recBtn.textContent = "🎙 جرّب تاني";
+          recBtn.disabled = false;
+        });
       });
       row.appendChild(recBtn);
       row.appendChild(recPlay);
@@ -313,7 +323,7 @@
         input.placeholder = "اكتب الكلمة بالإنجليزي";
         input.autocomplete = "off"; input.spellcheck = false;
         box.appendChild(input);
-        recordRow(box);
+        recordRow(box, q);
       } else {
         var pr = el("p", "rc-prompt" + (q.promptEn ? " en" : ""), q.prompt);
         box.appendChild(pr);
@@ -358,6 +368,14 @@
       function submit() {
         var ok = false, given = "";
         if (q.kind === "dict") {
+          /* الصوت إجباري: مفيش «التالي» قبل ما التسجيل يترفع. لو المايك مقفول
+             بعد المحاولة، بنسمح بالمرور وبنعلّم إنه عدّى من غير تسجيل. */
+          if (!st.voiceDone[q.word] && !st.micBlocked) {
+            var hint = container.querySelector(".rc-hint");
+            if (hint) hint.textContent = "سجّل نطقك الأول (زرار «سجّل نطقك»)، وبعد ما يترفع اضغط التالي.";
+            return;
+          }
+          if (!st.voiceDone[q.word] && st.micBlocked) st.voiceSkipped.push(q.word);
           given = input ? input.value.trim() : "";
           ok = norm(given) === norm(q.word);
         } else {
@@ -394,9 +412,11 @@
         var uid = u && u.data && u.data.user ? u.data.user.id : null;
         if (!uid) return;
         /* pct عمود محسوب في الداتابيز — إدخاله في الـ insert بيرجّع خطأ */
-        c2.from("lesson_dictation_results").insert({
-          user_id: uid, lesson_id: lessonId, correct: st.correct, total: total
-        }).then(function () {}, function () {});
+        var payload = { user_id: uid, lesson_id: lessonId, correct: st.correct, total: total };
+        c2.from("lesson_dictation_results").insert(payload).then(function () {}, function () {
+          /* لو الأعمدة الإضافية مش موجودة بعد، بنسجّل النتيجة الأساسية على الأقل */
+          c2.from("lesson_dictation_results").insert({ user_id: uid, lesson_id: lessonId, correct: st.correct, total: total }).then(function () {}, function () {});
+        });
       }, function () {});
     }
 
