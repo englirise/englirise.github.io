@@ -6,6 +6,8 @@
 var VERSION = "englirise-v301-20261220";
 var CACHE = VERSION;
 var MAX_ENTRIES = 60;
+var MEDIA = "media-" + VERSION;
+var MEDIA_MAX = 80;
 var SHELL = [
   "./", "./index.html", "./offline.html", "./manifest.json",
   "./css/styles.css", "./icon-192.png", "./icon-512.png", "./favicon.ico"
@@ -72,13 +74,41 @@ function trim(cache) {
 
 /* الأصول اللي بنكاشها: ملفات ثابتة بس. مفيش mp3/mp4 هنا لأن الوسائط على
    سوبابيز أصلًا وبتعدي على الشبكة. */
-var STATIC_RE = /\.(?:css|js|mjs|png|jpe?g|webp|avif|gif|svg|ico|woff2?|ttf|otf)$/i;
+var STATIC_RE = /\.(?:css|js|mjs|png|jpe?g|webp|avif|gif|svg|ico|woff2?|ttf|otf|mp3|m4a|mp4|webm|ogg|pdf)$/i;
 
 self.addEventListener("fetch", function (e) {
   var req = e.request;
   if (req.method !== "GET") return;
   var url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;   // سوبابيز وأي دومين تاني: مفيش تدخل
+  /* سوبابيز: بنتدخّل في ملفات الستوريج بس (كاش للوسائط)، وأي طلب تاني بيعدي زي ما هو */
+  var isStorage = url.pathname.indexOf("/storage/v1/object/") > -1;
+  if (url.origin !== self.location.origin && !isStorage) return;
+  /* ملفات الستوريج (mp3/pdf/صور) من سوباباس: بنكاشها محليًا عشان تتفتح من
+     غير ما تتحمّل تاني، وده بيقلل الـegress على المشروع. */
+  if (url.pathname.indexOf("/storage/v1/object/") > -1) {
+    e.respondWith(
+      caches.open(MEDIA).then(function (c) {
+        return c.match(req).then(function (hit) {
+          if (hit) return hit;
+          return fetch(req).then(function (res) {
+            if (res && (res.status === 200 || res.status === 206)) {
+              var copy = res.clone();
+              c.put(req, copy).then(function () {
+                c.keys().then(function (keys) {
+                  if (keys.length > MEDIA_MAX) {
+                    return Promise.all(keys.slice(0, keys.length - MEDIA_MAX).map(function (k) { return c.delete(k); }));
+                  }
+                });
+              });
+            }
+            return res;
+          });
+        });
+      })
+    );
+    return;
+  }
+
   var isStatic = STATIC_RE.test(url.pathname);
   var isNav = req.mode === "navigate";
   if (!isStatic && !isNav) return;

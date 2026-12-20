@@ -69,6 +69,8 @@
         if (a && a.data) return;
         return c.from("profiles").select("id").ilike("contact_email", email).limit(1).then(function (p) {
           var rows = (p && p.data) || [];
+          /* مربوط فعلاً = فيه بروفايل مسجّل بنفس الإيميل ده في «إيميل التواصل».
+             البروفايل اللي بيتعمل تلقائيًا مع تسجيل جوجل مش ربط. */
           if (rows.length) return;
           /* مفيش حساب مطابق: بنمسح حساب الـauth اليتيم (دالة على السيرفر
              بتحذف صاحب الجلسة بس وبشرط إنه من غير بروفايل)، وبعدها خروج
