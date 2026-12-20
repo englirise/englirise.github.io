@@ -1105,6 +1105,7 @@ function wrapCourseHero(){
 <script>window.__reopenCourse=function(id){try{return showLessons(id);}catch(e){}};</script>
 <script src="js/permissions.js"></script>
 <script src="js/net-cache.js"></script>
+<script src="js/view-cache.js"></script>
 <script src="js/consolidation.js"></script>
 <script src="js/unit-names.js"></script>
 <script src="js/lesson-recitation.js"></script>
@@ -3823,6 +3824,8 @@ function helpRow(){
 }
 async function loadMyGrades(){
   const dyn = PANES.grades.dyn;
+  /* درجاتي بتترسم من آخر نسخة محفوظة، والقراءة الجديدة بتحل مكانها لو اتغيرت. */
+  paneSnapRestore('grades', dyn);
   const [an, rk] = await Promise.all([db.rpc('student_exam_analytics'), db.rpc('my_grade_rank')]);
   let hist = (!an.error && an.data && Array.isArray(an.data.history)) ? an.data.history : [];
   if (!hist.length) {
@@ -3871,6 +3874,7 @@ async function loadMyGrades(){
   });
   kids.push(helpRow());
   dyn.replaceChildren(...kids);
+  paneSnapSave('grades', dyn);
 }
 const GRADES = { grade10: 'أولى ثانوي', grade11: 'تانية ثانوي', grade12: 'تالتة ثانوي' };
 
@@ -4007,6 +4011,18 @@ async function renderMistakes(){
   return sec;
 }
 
+/* كاش شاشة تاب: آخر نسخة معروضة بترسم فورًا، والقراءة بتحل مكانها لو اتغيرت. */
+function paneSnapRestore(key, dyn){
+  try {
+    const c = window.EngVC && window.EngVC.get('pane:' + key);
+    if (c && c.d && c.d.html && dyn) { dyn.innerHTML = c.d.html; return true; }
+  } catch (e) {}
+  return false;
+}
+function paneSnapSave(key, dyn){
+  try { if (window.EngVC && dyn && dyn.innerHTML && dyn.innerHTML.length > 60) window.EngVC.set('pane:' + key, { html: dyn.innerHTML }); } catch (e) {}
+}
+
 const VIEW_CACHE = 'eg:view-cache:v2';   /* v2: الدروس بقت فيها مجموعة (grp) — الكاش القديم ميفضلش يمنعها */
 function readViewCache(){ try { return JSON.parse(localStorage.getItem(VIEW_CACHE) || '{}') || {}; } catch (e) { return {}; } }
 function writeViewCache(key, val){ try { const c = readViewCache(); c[key] = val; localStorage.setItem(VIEW_CACHE, JSON.stringify(c)); } catch (e) {} }
@@ -4026,6 +4042,28 @@ function skeletonList(n){
   return box;
 }
 
+/* قايمة الكورسات/الشهور الخام: بتتولد مخفية (cc-pending) لحد ما الكروت تترسم،
+   عشان مفيش شكل قديم يظهر لحظة قبل الجديد. */
+function courseRowsNode(rows, admG){
+  const list = h('div',{class:'course-list cc-pending'});
+  rows.forEach(c => {
+    /* كروت الشهور: كل شهر بيودي على صفحة الشهر بتاعته. */
+    if (c.month) {
+      list.append(h('a',{class:'row','data-month':String(c.month),'data-course':c.id,'data-title':c.title,'data-grade':c.grade||'',
+        href:'month.html?grade=' + encodeURIComponent(c.grade||'') + '&month=' + c.month},
+        h('span',{},
+          h('span',{class:'t'}, c.title),
+          h('span',{class:'d'}, c.description || ''))));
+      return;
+    }
+    list.append(h('a',{class:'row',href:'#c-'+c.id,'data-title':c.title,'data-grade':c.grade||''},
+    h('span',{},
+      h('span',{class:'t'}, isAdmin && !admG && GRADES[c.grade] && GRADES[c.grade] !== c.title ? c.title + ' (' + GRADES[c.grade] + ')' : c.title),
+      c.description ? h('span',{class:'d'}, c.description) : '')));
+  });
+  return list;
+}
+
 async function showCourses(){
   const gq = new URLSearchParams(location.search).get('grade');
   const admG = isAdmin && GRADES[gq] ? gq : null;
@@ -4038,27 +4076,7 @@ async function showCourses(){
     h('a',{class:'back',href:'course.html',style:admG?'':'font-weight:700'},'كل الصفوف'),
     ...Object.keys(GRADES).map(k => h('a',{class:'back',href:'course.html?grade='+k,style:k===admG?'font-weight:700':''}, GRADES[k]))) : '';
   let currentList = null;
-  function rowsFor(rows){
-    /* القايمة الخام بتتولد مخفية (cc-pending) لحد ما كروت الشهور تترسم،
-       فمفيش شكل قديم بيظهر لحظة قبل الجديد. */
-    const list = h('div',{class:'course-list cc-pending'});
-    rows.forEach(c => {
-      /* كروت الشهور: كل شهر بيودي على صفحة الشهر بتاعته. */
-      if (c.month) {
-        list.append(h('a',{class:'row','data-month':String(c.month),'data-course':c.id,'data-title':c.title,'data-grade':c.grade||'',
-          href:'month.html?grade=' + encodeURIComponent(c.grade||'') + '&month=' + c.month},
-          h('span',{},
-            h('span',{class:'t'}, c.title),
-            h('span',{class:'d'}, c.description || ''))));
-        return;
-      }
-      list.append(h('a',{class:'row',href:'#c-'+c.id,'data-title':c.title,'data-grade':c.grade||''},
-      h('span',{},
-        h('span',{class:'t'}, isAdmin && !admG && GRADES[c.grade] && GRADES[c.grade] !== c.title ? c.title + ' (' + GRADES[c.grade] + ')' : c.title),
-        c.description ? h('span',{class:'d'}, c.description) : '')));
-    });
-    return list;
-  }
+  function rowsFor(rows){ return courseRowsNode(rows, admG); }
   function paint(rows){
     /* تاب «كورساتي» كروت الصفوف بس: مفيش بانرات ولا إحصائيات ولا بحث حواليهم.
        الحاجات الزيادة مكانها جوه صفحة الكورس نفسها. */
@@ -4117,6 +4135,12 @@ async function showCourses(){
   if (!isAdmin) window.__myCourses = rows;
   if (skipIfSingle(rows)) return;
   const sig = JSON.stringify(rows);
+  if (window.__earlyCoursesSig && window.__earlyCoursesSig === sig && document.querySelector('.cc-card')) {
+    /* الرسم المبكر من الكاش طابق اللي جاي من السيرفر: مفيش داعي نعيد الرسم. */
+    window.__earlyCoursesSig = null;
+    if (extra.childNodes.length) { const appEl = document.getElementById('app'); if (appEl) appEl.append(extra); }
+    return;
+  }
   if (!cached || cached.sig !== sig) { paint(rows); writeViewCache(viewKey, { rows: rows, sig: sig }); }
 
   // Slow extras stay off the first paint: they fill in when they arrive.
@@ -4937,7 +4961,8 @@ async function showLessons(courseId, routeToken){
     if (rankBusy) return;
     rankBusy = true;
     const dyn = PANES.rank.dyn;
-    dyn.replaceChildren(h('p',{class:'pane-empty'},'جارٍ تحميل الترتيب…'));
+    /* آخر ترتيب معروض بيترسم على طول، والقراءة الجديدة بتحدّثه لو اتغير. */
+    if (!paneSnapRestore('rank', dyn)) dyn.replaceChildren(h('p',{class:'pane-empty'},'جارٍ تحميل الترتيب…'));
     try {
       const [board, bal] = await Promise.all([db.rpc('grade_points_board', { p_limit: 20 }), db.rpc('my_points_balance')]);
       const rows = (!board.error && Array.isArray(board.data)) ? board.data : [];
@@ -4968,6 +4993,7 @@ async function showLessons(courseId, routeToken){
       });
       kids.push(ol, h('p',{class:'exam-muted'},'الترتيب بالنقاط: 10 لكل درس خلصته، و20 لكل امتحان + لحد 30 على الدرجة، ونقطة لكل 5 دقايق مذاكرة.'));
       dyn.replaceChildren(...kids);
+      paneSnapSave('rank', dyn);
     } catch (e) {
       dyn.replaceChildren(h('p',{class:'pane-empty'},'تعذر تحميل الترتيب دلوقتي. جرّب تاني بعد شوية.'));
     }
@@ -6005,6 +6031,23 @@ async function showPublic(opts){
 const BOOT_CACHE = 'eg:boot:v1';
 function readBoot(){ try { return JSON.parse(localStorage.getItem(BOOT_CACHE) || 'null') || {}; } catch (e) { return {}; } }
 function writeBoot(p){ try { localStorage.setItem(BOOT_CACHE, JSON.stringify({ grade: (p && p.grade) || null, name: (p && p.full_name) || '' })); } catch (e) {} }
+/* رسم «كورساتي» من آخر نسخة محفوظة، قبل أي انتظار شبكة (البروفايل والكورسات).
+   الكروت بتتحوّل من السطور في courses-cards.js فورًا، والشاشة مابتقفش على هيكل. */
+function paintCoursesEarly(){
+  try {
+    if (isAdmin || profile) return false;
+    if (location.hash && location.hash !== '#') return false;
+    const b = readBoot() || {};
+    if (!b.grade) return false;
+    const c = readViewCache()['courses:' + b.grade];
+    if (!c || !Array.isArray(c.rows) || !c.rows.length) return false;
+    show(h('h1',{},'كورساتي'),
+         h('p',{class:'sub'}, b.name ? 'أهلاً يا ' + b.name : 'اختار كورس وكمّل مذاكرتك'),
+         courseRowsNode(c.rows, null));
+    window.__earlyCoursesSig = c.sig || JSON.stringify(c.rows);
+    return true;
+  } catch (e) { return false; }
+}
 function firstCachedView(){ const c = readViewCache(); for (const k in c) { if (c[k] && Array.isArray(c[k].rows) && c[k].rows.length) return c[k]; } return null; }
 
 /* بوابات الفتح (الموافقة، الصف، لينك صف تاني) في مكان واحد، عشان مسار الفتح
@@ -6058,6 +6101,8 @@ function clearSlowBootNote(){ const n = document.getElementById('slow-boot-note'
     if (h0 === 'skills' || h0 === 'listen' || h0 === 'idioms' || h0.indexOf('level-') === 0 || ACCENTS[h0]) { lsGuest = true; window.addEventListener('hashchange', route); return route(); }
     return showPublic();
   }
+  /* قبل ما نستنى البروفايل: آخر نسخة محفوظة من كورساتي تترسم على طول. */
+  paintCoursesEarly();
   // Start the courses query now so it runs alongside the profile/admin lookups
   // instead of after them. showCourses() picks it up.
   try { window.__coursesPrefetch = db.from('courses').select('id,title,description,position,grade').eq('published', true).order('grade').order('position'); } catch (e) {}

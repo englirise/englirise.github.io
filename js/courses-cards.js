@@ -108,25 +108,22 @@
   }
 
   /* ===== كروت الشهور: تاب كورساتي بيعرض شهور الصف (وحدتين لكل شهر) ===== */
-  async function paintMonths(list, rows) {
-    if (list.dataset.ccDone) return;
-    var courseId = rows[0].getAttribute("data-course") || "";
-    var grade = (rows[0].getAttribute("data-grade") || "").toLowerCase();
-    var tok = token(), uid = userId();
-    var out = await Promise.all([
-      (uid && tok) ? withTimeout(q("lessons?select=id,unit&published=eq.true&course_id=eq." + courseId, tok), 8000) : Promise.resolve(null),
-      (uid && tok) ? withTimeout(q("lesson_progress?select=lesson_id&user_id=eq." + uid, tok), 8000) : Promise.resolve(null),
-      (uid && tok) ? withTimeout(rpc("my_month_access", { p_course_id: courseId }, tok), 8000) : Promise.resolve(null),
-      (uid && tok) ? withTimeout(q("course_access?select=course_id&course_id=eq." + courseId, tok), 8000) : Promise.resolve(null)
-    ]);
-    var lessons = out[0] || [];
-    var done = {};
-    (out[1] || []).forEach(function (p) { done[p.lesson_id] = true; });
-    var activeMonths = {};
-    (out[2] || []).forEach(function (r) { if (r && r.is_active) activeMonths[Number(r.month_no)] = true; });
-    var full = !!(out[3] && out[3].length);
-    var accessKnown = !!(out[2] || out[3]);
+  /* آخر نسخة ناجحة من بيانات الشهور: الكروت بتترسم منها على طول، والقراءة
+     الجديدة بتحل مكانها بس لو الأرقام اتغيرت. الهيكل بيظهر أول زيارة بس. */
+  function readMonthCache(courseId) {
+    try { return window.EngVC ? window.EngVC.get("ccm:" + courseId) : null; } catch (e) { return null; }
+  }
+  function writeMonthCache(courseId, d) {
+    try { if (window.EngVC) window.EngVC.set("ccm:" + courseId, d); } catch (e) {}
+  }
 
+  function buildMonthsGrid(list, rows, d) {
+    var lessons = d.lessons || [];
+    var done = d.done || {};
+    var activeMonths = d.activeMonths || {};
+    var full = !!d.full;
+    var accessKnown = !!d.accessKnown;
+    var uid = userId();
     var grid = document.createElement("div");
     grid.className = "cc-grid";
     rows.forEach(function (row) {
@@ -314,9 +311,56 @@
       grid.appendChild(card);
     });
 
+    return grid;
+  }
+
+  async function paintMonths(list, rows) {
+    if (list.dataset.ccDone) return;
+    var courseId = rows[0].getAttribute("data-course") || "";
+    var tok = token(), uid = userId();
+    var host = list.parentNode;
+    var cached = readMonthCache(courseId);
+    var current = list;
+    if (cached && cached.d && cached.d.lessons) {
+      /* نسخة محفوظة: كروت حقيقية فورًا، من غير هيكل ولا انتظار. */
+      try {
+        var early = buildMonthsGrid(list, rows, cached.d);
+        list.dataset.ccDone = "1";
+        if (host) host.replaceChild(early, list);
+        current = early;
+      } catch (e) {}
+    }
+    var out = await Promise.all([
+      (uid && tok) ? withTimeout(q("lessons?select=id,unit&published=eq.true&course_id=eq." + courseId, tok), 8000) : Promise.resolve(null),
+      (uid && tok) ? withTimeout(q("lesson_progress?select=lesson_id&user_id=eq." + uid, tok), 8000) : Promise.resolve(null),
+      (uid && tok) ? withTimeout(rpc("my_month_access", { p_course_id: courseId }, tok), 8000) : Promise.resolve(null),
+      (uid && tok) ? withTimeout(q("course_access?select=course_id&course_id=eq." + courseId, tok), 8000) : Promise.resolve(null)
+    ]);
+    var done = {};
+    (out[1] || []).forEach(function (p) { done[p.lesson_id] = true; });
+    var activeMonths = {};
+    (out[2] || []).forEach(function (r) { if (r && r.is_active) activeMonths[Number(r.month_no)] = true; });
+    var d = {
+      lessons: out[0] || [],
+      done: done,
+      activeMonths: activeMonths,
+      full: !!(out[3] && out[3].length),
+      accessKnown: !!(out[2] || out[3])
+    };
+    var hadCache = !!(cached && cached.d);
+    if (hadCache && JSON.stringify(cached.d) === JSON.stringify(d)) return;   /* نفس اللي على الشاشة */
+    var grid = buildMonthsGrid(list, rows, d);
     list.dataset.ccDone = "1";
-    if (!list.parentNode) return;
-    list.parentNode.replaceChild(grid, list);
+    /* بنحفظ الأول: حتى لو الصفحة أعادت الرسم في النص، النسخة الجديدة بتفضل
+       محفوظة للزيارة الجاية. */
+    writeMonthCache(courseId, d);
+    /* الصفحة بترسم #app أكتر من مرة، فالقايمة الأصلية ممكن تكون اتشالت قبل ما
+       القراءة ترد. بندوّر على الكروت المعروضة نفسها ونستبدلها، وإلا نرجع للقايمة. */
+    try {
+      var shown = document.querySelector(".cc-grid:not(.cc-skel)");
+      if (shown && shown.parentNode) shown.parentNode.replaceChild(grid, shown);
+      else if (current && current.parentNode) current.parentNode.replaceChild(grid, current);
+    } catch (e) {}
   }
 
   function bold(num, label) {
@@ -362,7 +406,9 @@
     l.classList.add("cc-pending");
     var sk = null;
     try {
-      if (l.parentNode) { sk = skelGrid(3); l.parentNode.insertBefore(sk, l); }
+      var row0 = l.querySelector("a.row[data-course]");
+      var haveCache = !!(row0 && readMonthCache(row0.getAttribute("data-course") || ""));
+      if (l.parentNode && !haveCache) { sk = skelGrid(3); l.parentNode.insertBefore(sk, l); }
     } catch (e) {}
     function dropSkel() { if (sk && sk.parentNode) sk.parentNode.removeChild(sk); sk = null; }
     var reveal = setTimeout(function () { dropSkel(); l.classList.remove("cc-pending"); }, 12000);

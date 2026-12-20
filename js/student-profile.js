@@ -237,13 +237,30 @@
     });
   }
 
+  /* آخر نسخة ناجحة من ملف الطالب: بتترسم على طول، والقراءة الجديدة بتحل
+     مكانها بس لو حصل فرق. الهيكل بيظهر أول زيارة بس. */
+  var CACHE_KEY = "profile:bundle";
+  function paintAll(d) {
+    drawIdentity(d.me);
+    drawPoints(d.points);
+    drawRank(d.rank);
+    drawRankBar(d.rank);
+    drawExams(d.exams);
+    drawLessons(d.lessons);
+    drawLedger(d.ledger);
+  }
+
   async function start() {
     var db = client();
     if (!db) { failAll("الصفحة مش قادرة تحمّل دلوقتي. جرّب تحديث الصفحة."); return; }
+    var cached = null;
+    try { cached = window.EngVC ? window.EngVC.get(CACHE_KEY) : null; } catch (e) { cached = null; }
+    if (cached && cached.d) { try { paintAll(cached.d); } catch (e) {} }
     var session = null;
     try {
-      var s = await db.auth.getSession();
-      session = s && s.data && s.data.session;
+      session = window.engSessionReady
+        ? await window.engSessionReady()
+        : (await db.auth.getSession()).data.session;
     } catch (e) {}
     if (!session) {
       location.replace("course.html");
@@ -253,17 +270,14 @@
     try { r = await db.rpc("student_profile_bundle"); }
     catch (e) { r = null; }
     if (!r || r.error || !r.data) {
+      if (cached && cached.d) return;   /* عندنا نسخة معروضة: مابنقلبش الصفحة لرسالة خطأ */
       failAll("مش قادرين نحمّل ملفك دلوقتي. جرّب تحديث الصفحة بعد شوية.");
       return;
     }
     var d = r.data;
-    drawIdentity(d.me);
-    drawPoints(d.points);
-    drawRank(d.rank);
-    drawRankBar(d.rank);
-    drawExams(d.exams);
-    drawLessons(d.lessons);
-    drawLedger(d.ledger);
+    var sig = window.EngVC ? window.EngVC.sig(d) : JSON.stringify(d);
+    if (!cached || (window.EngVC && window.EngVC.sig(cached.d) !== sig)) paintAll(d);
+    try { if (window.EngVC) window.EngVC.set(CACHE_KEY, d); } catch (e) {}
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
