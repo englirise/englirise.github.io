@@ -23,6 +23,16 @@
 
   function sb() { return window.__sb || null; }
 
+  /* رسايل الأخطاء التقنية (JWT، فشل شبكة، صلاحيات) مش مفهومة للطالب —
+     بنحوّلها لجملة عربية واضحة، وأي رسالة تانية بتفضل زي ما هي. */
+  function friendly(msg) {
+    var m = String(msg == null ? "" : msg);
+    if (/JWT|Failed to fetch|NetworkError|Load failed|fetch failed|timeout|timed out|ETIMEDOUT|ECONNRESET/i.test(m)) return "تعذر الاتصال بالسيرفر. جرّب تاني بعد لحظة.";
+    if (/permission denied|row-level security|42501|insufficient/i.test(m)) return "مش مسموح بتعديل الحقل ده. كلّم أ/ كريم.";
+    if (/duplicate key|already exists/i.test(m)) return "القيمة دي محفوظة عند حساب تاني.";
+    return m;
+  }
+
   function h(tag, cls, text) {
     var e = document.createElement(tag);
     if (cls) e.className = cls;
@@ -139,7 +149,7 @@
       try { r = await client.from("profiles").update({ full_name: v }).eq("id", user.id); }
       catch (e) { nameBtn.disabled = false; return say("تعذر الاتصال. الاسم ما اتحفظش؛ جرّب تاني."); }
       nameBtn.disabled = false;
-      if (r.error) return say("ماحفظش الاسم: " + r.error.message);
+      if (r.error) return say("ماحفظش الاسم: " + friendly(r.error.message));
       client.auth.updateUser({ data: { full_name: v } }).catch(function () {});
       var welcome = document.getElementById("student-welcome");
       if (welcome) welcome.textContent = "أهلًا، " + (v.split(/\s+/)[0] || v);
@@ -164,7 +174,7 @@
         var m = String(r.error.message || "");
         if (m.indexOf("phone_taken") !== -1) return say("الرقم ده مستخدم على حساب تاني. جرّب رقم غيره أو كلّم أ/ كريم.");
         if (m.indexOf("invalid_phone") !== -1) return say("الرقم مش مظبوط (11 رقم يبدأ بـ 01).");
-        return say("ماتغيرش: " + m);
+        return say("ماتغيرش: " + friendly(m));
       }
       phoneIn.value = v;
       client.auth.refreshSession().catch(function () {});
@@ -185,7 +195,7 @@
       try { r = await client.from("profiles").update({ contact_email: v }).eq("id", user.id); }
       catch (e) { mailBtn.disabled = false; return say("تعذر الاتصال. الإيميل ما اتحفظش؛ جرّب تاني."); }
       mailBtn.disabled = false;
-      if (r.error) return say("ماحفظش الإيميل: " + r.error.message);
+      if (r.error) return say("ماحفظش الإيميل: " + friendly(r.error.message));
       profile.contact_email = v;
       say("اتحفظ إيميلك ✓", true);
     });
@@ -215,7 +225,7 @@
       if (upd.error) {
         var m = String(upd.error.message || "");
         if (/password should be|weak/i.test(m)) return say("كلمة المرور ضعيفة. جرّب واحدة أقوى (8 أحرف على الأقل).");
-        return say("ماتغيرتش: " + m);
+        return say("ماتغيرتش: " + friendly(m));
       }
       curIn.value = ""; newIn.value = "";
       say("اتغيرت كلمة المرور ✓", true);
