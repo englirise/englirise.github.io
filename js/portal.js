@@ -3525,9 +3525,11 @@
     let signIn = null;
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
+        var capTok = window.engCaptchaToken ? await window.engCaptchaToken() : null;
         signIn = await withTimeout(client.auth.signInWithPassword({
           email: id.email,
-          password: String(form.get("password"))
+          password: String(form.get("password")),
+          options: capTok ? { captchaToken: capTok } : undefined
         }), "auth_timeout", 45000);
       } catch (e) {
         signIn = null;
@@ -3575,10 +3577,12 @@
       if (!parentId) return say("رقم ولي الأمر مش مظبوط (11 رقم يبدأ بـ 01). سيبه فاضي لو مش عايز تكتبه.", "error");
       if (parentId.phone === id.phone) return say("رقم ولي الأمر لازم يكون غير رقم موبايلك.", "error");
     }
+    const capTokUp = window.engCaptchaToken ? await window.engCaptchaToken() : null;
     const { data, error } = await client.auth.signUp({
       email: id.email,
       password: password,
       options: {
+        captchaToken: capTokUp || undefined,
         data: { full_name: fullName, grade: grade, phone: id.phone, student_type: (stype === "center" || stype === "online") ? stype : undefined, parent_phone: parentId ? parentId.phone : undefined, policy_version: POLICY_VERSION }
       }
     });
