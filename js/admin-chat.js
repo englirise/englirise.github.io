@@ -20,8 +20,104 @@
     host.appendChild(bar);
 
     var list = el("div", "adm-list");
+
+    /* إعدادات الشات: الظهور، نصوص الهيدر والزرار والترحيب، وصورة مستر كريم.
+       كلها متخزنة في site_images (مفتاح chat.enabled للظهور، text.chat.* للنصوص،
+       و teacher للصورة) فبتتقرا في الويدجت على طول ومن غير أي نص ثابت في الكود. */
+    var cfgCard = el("div", "adm-card");
+    cfgCard.appendChild(el("b", null, "إعدادات الدردشة"));
+    cfgCard.appendChild(el("p", "adm-sub", "الظهور، نصوص الشات، وصورة مستر كريم — من هنا ومن غير كود."));
+    var cfgBox = el("div", null);
+    cfgCard.appendChild(cfgBox);
+    host.appendChild(cfgCard);
     host.appendChild(list);
 
+    var TEXT_FIELDS = [
+      { k: "chat.title", label: "اسم الشات في الهيدر" },
+      { k: "chat.status", label: "وعد وقت الرد (بيتم الرد عادة خلال…)" },
+      { k: "chat.btn", label: "نص الزرار العائم" },
+      { k: "chat.empty", label: "رسالة الترحيب جوه الشات" }
+    ];
+
+    function loadCfg() {
+      cfgBox.textContent = "بنجيب الإعدادات…";
+      client().from("site_images").select("key,url").or("key.eq.chat.enabled,key.eq.teacher,key.like.text.chat.%")
+        .then(function (r) {
+          var saved = {}, teacher = "", enabled = true;
+          ((r && r.data) || []).forEach(function (x) {
+            if (x.key === "teacher") teacher = x.url || "";
+            else if (x.key === "chat.enabled") enabled = String(x.url) !== "0";
+            else if (String(x.key).indexOf("text.") === 0) saved[String(x.key).slice(5)] = x.url;
+          });
+          draw(enabled, saved, teacher);
+        }, function () { cfgBox.textContent = "مش قادر أجيب الإعدادات دلوقتي."; });
+    }
+
+    function draw(enabled, saved, teacher) {
+      cfgBox.innerHTML = "";
+      var on = el("button", "", enabled ? "ظاهر في الموقع ✓" : "مخفي من الموقع");
+      on.type = "button";
+      on.style.cssText = "min-height:40px;padding:8px 14px;border-radius:9px;font:inherit;font-weight:700;cursor:pointer;"
+        + (enabled ? "background:#16a34a;color:#fff;border:1px solid #16a34a" : "background:transparent;color:inherit;border:1px solid var(--line)");
+      var state = enabled;
+      on.addEventListener("click", function () {
+        var next = state ? "0" : "1";
+        client().from("site_images").upsert([{ key: "chat.enabled", url: next, updated_at: new Date().toISOString() }], { onConflict: "key" })
+          .then(function (res) {
+            if (res && res.error) { toast("مش اتحفظ: " + res.error.message, 1); return; }
+            state = !state; enabled = state; toast(state ? "الشات ظاهر" : "الشات اتخفي"); draw(enabled, saved, teacher);
+          });
+      });
+      var row0 = el("div", "adm-row");
+      row0.appendChild(on);
+      cfgBox.appendChild(row0);
+
+      var inputs = {};
+      TEXT_FIELDS.forEach(function (f) {
+        var lab = el("label", null, f.label);
+        lab.style.cssText = "display:block;font-size:.85rem;margin:10px 0 4px";
+        var inp = document.createElement("textarea");
+        inp.rows = 1;
+        inp.value = saved[f.k] != null ? saved[f.k] : "";
+        inp.placeholder = "سيبه فاضي لترجع للنص الأصلي";
+        inp.style.cssText = "width:100%;font:inherit;padding:9px 10px;border-radius:9px;border:1px solid var(--line);background:transparent;color:inherit";
+        inputs[f.k] = inp;
+        cfgBox.appendChild(lab);
+        cfgBox.appendChild(inp);
+      });
+
+      var photoRow = el("div", "adm-row");
+      photoRow.style.cssText = "margin-top:12px;display:flex;align-items:center;gap:10px";
+      var av = el("div", null, teacher ? "" : "MK");
+      av.style.cssText = "width:44px;height:44px;border-radius:50%;background:#0a93a6;color:#04222a;display:grid;place-items:center;font-weight:800;background-size:cover;background-position:center"
+        + (teacher ? ";background-image:url('" + teacher + "')" : "");
+      photoRow.appendChild(av);
+      photoRow.appendChild(el("span", "adm-sub", teacher ? "صورة مستر كريم" : "مفيش صورة — بيظهر الحرفين MK"));
+      var ph = U.button("غيّر الصورة", "ghost", function () {
+        var b = document.querySelector('.adm-navbtn[data-screen="images"]') || document.querySelector('.adm-navbtn[data-screen="site"]');
+        if (b) b.click(); else toast("الصورة بتتغير من «صور الموقع»", 1);
+      });
+      photoRow.appendChild(ph);
+      cfgBox.appendChild(photoRow);
+
+      var saveRow = el("div", "adm-bar");
+      saveRow.appendChild(U.button("احفظ الإعدادات", "", function () {
+        var rows = [];
+        Object.keys(inputs).forEach(function (k) {
+          var v = String(inputs[k].value || "").trim();
+          rows.push({ key: "text." + k, url: v, updated_at: new Date().toISOString() });
+        });
+        client().from("site_images").upsert(rows, { onConflict: "key" }).then(function (res) {
+          if (res && res.error) { toast("مش اتحفظ: " + res.error.message, 1); return; }
+          toast("اتحفظ");
+          try { if (window.engTextReload) window.engTextReload(); } catch (e) {}
+          loadCfg();
+        });
+      }));
+      cfgBox.appendChild(saveRow);
+    }
+
+    loadCfg();
     load();
 
     function load() {
@@ -138,12 +234,15 @@
           list2.innerHTML = "";
           ((r && r.data) || []).forEach(function (q) {
             var row = el("div", "adm-card");
+            row.setAttribute("data-id", q.id);
             var top = el("div", "adm-row");
             top.appendChild(el("b", null, q.label));
             top.appendChild(U.chip(q.published ? "ظاهر" : "مخفي", q.published ? "ok" : "off"));
             row.appendChild(top);
             row.appendChild(el("p", "adm-sub", String(q.body || "").slice(0, 90)));
             var b = el("div", "adm-bar");
+            b.appendChild(U.button("▲", "ghost", function () { move(q, -1); }));
+            b.appendChild(U.button("▼", "ghost", function () { move(q, 1); }));
             b.appendChild(U.button("عدّل", "ghost", function () { editReply(q); }));
             b.appendChild(U.button("امسح", "ghost", function () {
               U.confirm({ title: "مسح الرد؟", yesLabel: "امسح", onYes: function () {
@@ -154,6 +253,25 @@
             list2.appendChild(row);
           });
         });
+      }
+
+      /* ترتيب الردود الجاهزة: بيتبدّل مكان الرد مع اللي قبله/بعده وبيتكتب
+         position لكل الصفوف بالترتيب الجديد. */
+      function move(q, dir) {
+        var rows = [].slice.call(list2.querySelectorAll(".adm-card"));
+        var idx = -1;
+        rows.forEach(function (n, i) { if (n.getAttribute("data-id") === String(q.id)) idx = i; });
+        var target = idx + dir;
+        if (idx < 0 || target < 0 || target >= rows.length) return;
+        var order = rows.map(function (n) { return n.getAttribute("data-id"); });
+        var tmp = order[idx]; order[idx] = order[target]; order[target] = tmp;
+        var chain = Promise.resolve();
+        order.forEach(function (id, i) {
+          chain = chain.then(function () {
+            return client().from("support_replies").update({ position: i + 1 }).eq("id", id);
+          });
+        });
+        chain.then(function () { draw(); });
       }
 
       function editReply(q) {

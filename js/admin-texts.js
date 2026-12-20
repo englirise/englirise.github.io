@@ -86,6 +86,7 @@
       { k: "chat.ph", label: "نص خانة الكتابة", type: "short" },
       { k: "chat.send", label: "زرار الإرسال", type: "short" },
       { k: "chat.empty", label: "رسالة الشات الفاضي", type: "lead" },
+      { k: "chat.start", label: "زرار «ابدأ المحادثة» في شاشة الترحيب", type: "short" },
       { k: "chat.wa.msg", label: "رسالة واتساب الجاهزة للزائر", type: "lead" },
     ]},
     { id: "public", label: "الصفحات العامة (ولي الأمر، الامتحان، الدرس، الكويز، الوحدة، الشهادة، الأرقام، دروس مجانية)", fields: [
@@ -149,6 +150,7 @@
       { k: "course.month.lockedLesson", label: "رسالة قفل الدرس لغير المشترك", type: "lead" },
       { k: "course.month.lockedLessonTitle", label: "عنوان صفحة الدرس المقفول", type: "short" },
       { k: "course.month.subscribe", label: "زرار «اشترك»", type: "short" },
+      { k: "course.month.open", label: "زرار «افتح الشهر» على كارت الشهر", type: "short" },
       { k: "course.mistakes.bar", label: "شريط «راجع غلطاتك» — {n} بيتحوّل للعدد بالصيغة الصح (3 غلطات / غلطة واحدة)", type: "lead" },
       { k: "course.mistakes.btn", label: "زرار «افتح غلطاتك كلها»", type: "short" },
       { k: "course.sub.gate", label: "رسالة قفل المحتوى للمشتركين (صوت الليسننج وفيديو خطة الأسبوع)", type: "lead" },
