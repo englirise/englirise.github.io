@@ -128,22 +128,109 @@
       document.body.appendChild(back);
     }
 
+    /* شاشة أجهزة الطالب: كل جهاز لوحده + فصل جهاز أو فصل الكل. */
+    function deviceSheet(p, devs) {
+      var back = el("div", "adm-sheet-back");
+      var sheet = el("div", "adm-sheet");
+      sheet.appendChild(el("h3", null, "أجهزة " + (p.full_name || "الطالب")));
+      devs.forEach(function (d) {
+        var row = el("div", "adm-row");
+        var who = el("div", "grade-who");
+        who.appendChild(el("b", null, d.label || "جهاز"));
+        who.appendChild(el("span", "adm-sub", "اتربط " + (d.created_at ? String(d.created_at).slice(0, 10) : "")));
+        row.appendChild(who);
+        var rm = el("button", "adm-btn ghost", "افصل");
+        rm.type = "button";
+        rm.addEventListener("click", function () {
+          rm.disabled = true;
+          c.rpc("admin_remove_device", { p_user_id: p.id, p_device_id: d.device_id }).then(function (x) {
+            rm.disabled = false;
+            if (x.error) return say("مقدرتش أفصل الجهاز: " + x.error.message, 1);
+            say("الجهاز اتفصل ✓");
+            back.remove();
+            draw();
+          });
+        });
+        row.appendChild(rm);
+        sheet.appendChild(row);
+      });
+      var acts = el("div", "adm-sheet-actions");
+      var all = el("button", "adm-btn danger", "افصل كل الأجهزة");
+      all.type = "button";
+      all.addEventListener("click", function () {
+        all.disabled = true;
+        c.rpc("admin_reset_device", { p_user_id: p.id }).then(function (x) {
+          all.disabled = false;
+          if (x.error) return say("مقدرتش أفصل: " + x.error.message, 1);
+          say("كل الأجهزة اتفصلت ✓");
+          back.remove();
+          draw();
+        });
+      });
+      var close = el("button", "adm-btn ghost", "إغلاق");
+      close.type = "button";
+      close.addEventListener("click", function () { back.remove(); });
+      acts.appendChild(all); acts.appendChild(close);
+      sheet.appendChild(acts);
+      back.appendChild(sheet);
+      back.addEventListener("click", function (e) { if (e.target === back) back.remove(); });
+      document.body.appendChild(back);
+    }
+
+    /* إعداد عدد الأجهزة المسموح للطالب — الافتراضي ٢، والكتابة للأدمن بس في الداتابيز. */
+    function deviceLimitCard() {
+      var card = el("section", "adm-card");
+      var head = el("div", "adm-card-head");
+      head.appendChild(el("strong", null, "عدد الأجهزة المسموح للطالب"));
+      card.appendChild(head);
+      card.appendChild(el("p", "adm-hint", "الطالب يقدر يدخل من العدد ده من الأجهزة. لو زاد، بتظهرله شاشة «الحساب مفتوح على جهاز تاني» ويطلب فتح منك. الأدمن مش بيتقفل."));
+      var bar = el("div", "adm-bar");
+      var sel = document.createElement("select");
+      sel.className = "adm-search";
+      sel.style.maxWidth = "220px";
+      [["1", "جهاز واحد"], ["2", "جهازين"], ["3", "٣ أجهزة"], ["unlimited", "مفتوح (من غير حد)"]].forEach(function (o) {
+        var op = document.createElement("option"); op.value = o[0]; op.textContent = o[1]; sel.appendChild(op);
+      });
+      bar.appendChild(sel);
+      var save = el("button", "adm-btn", "احفظ");
+      save.type = "button";
+      bar.appendChild(save);
+      card.appendChild(bar);
+      c.rpc("device_limit").then(function (r) {
+        var v = (r && r.data);
+        if (v === 0) sel.value = "unlimited"; else sel.value = String(v || 2);
+      });
+      save.addEventListener("click", function () {
+        save.disabled = true;
+        c.rpc("admin_set_device_limit", { p_limit: sel.value }).then(function (r) {
+          save.disabled = false;
+          var d = (r && r.data) || {};
+          if (r && r.error) return say("مش اتحفظ: " + r.error.message, 1);
+          if (!d.ok) return say("مش اتحفظ: " + (d.reason || "خطأ"), 1);
+          say("اتحفظ — " + (d.limit === 0 ? "من غير حد" : d.limit + " جهاز") + " ✓");
+        }, function () { save.disabled = false; say("مش اتحفظ: مشكلة اتصال", 1); });
+      });
+      return card;
+    }
+
     function draw() {
       var q = (search.value || "").trim().toLowerCase();
       list.innerHTML = "";
       list.appendChild(el("p", "adm-hint", "بنجيب الطلبة…"));
       var devices = {}, optout = {}, access = {};
-      c.from("student_devices").select("user_id,label,created_at,last_seen_at").limit(1000).then(function (dr) {
-        ((dr && dr.data) || []).forEach(function (d) { devices[d.user_id] = d; });
-      });
+      /* بنستنى الأجهزة الأول عشان كارت الطالب يطلع وفيه عدد أجهزته من أول رسم. */
+      var devReady = c.from("student_devices").select("user_id,label,created_at,last_seen_at").limit(1000).then(function (dr) {
+        ((dr && dr.data) || []).forEach(function (d) { (devices[d.user_id] = devices[d.user_id] || []).push(d); });
+      }, function () {});
       c.from("leaderboard_optout").select("student_id").limit(2000).then(function (or) {
         ((or && or.data) || []).forEach(function (o) { optout[o.student_id] = true; });
       });
       c.from("course_access").select("user_id,course_id,granted_at").limit(2000).then(function (ar) {
         ((ar && ar.data) || []).forEach(function (a) { access[a.user_id + "|" + a.course_id] = a.granted_at; });
       });
-      c.from("profiles").select("id,full_name,grade,approved,contact_email,created_at").order("created_at", { ascending: false }).limit(500).then(function (r) {
+      devReady.then(function () { return c.from("profiles").select("id,full_name,grade,approved,contact_email,created_at").order("created_at", { ascending: false }).limit(500); }).then(function (r) {
         list.innerHTML = "";
+        list.appendChild(deviceLimitCard());
         if (r.error) { list.appendChild(el("p", "adm-hint bad", "مش قادر أجيب الطلبة: " + r.error.message)); return; }
         var rows = (r.data || []).filter(function (p) {
           if (!q) return true;
@@ -221,22 +308,14 @@
             });
             acts.appendChild(on);
           }
-          /* قفل الجهاز: بنوضّح الجهاز المربوط ونعطي المدرس زرار فك الربط. */
-          var dev = devices[p.id];
-          if (dev) {
-            chips.appendChild(el("span", "adm-chip ok", "جهاز: " + (dev.label || "مربوط")));
-            var reset = el("button", "adm-btn ghost", "إعادة تعيين الجهاز");
-            reset.type = "button";
-            reset.addEventListener("click", function () {
-              reset.disabled = true;
-              c.rpc("admin_reset_device", { p_user_id: p.id }).then(function (x) {
-                reset.disabled = false;
-                if (x.error) return say("مقدرتش أفتح الجهاز: " + x.error.message, 1);
-                say("الجهاز اتفك — الطالب يدخل من أي جهاز دلوقتي ✓");
-                draw();
-              });
-            });
-            acts.appendChild(reset);
+          /* الأجهزة المرتبطة: بنعدّهم، والمدرس يشوف كل جهاز ويفصله لوحده. */
+          var devs = devices[p.id] || [];
+          if (devs.length) {
+            chips.appendChild(el("span", "adm-chip ok", devs.length === 1 ? "جهاز واحد" : devs.length + " أجهزة"));
+            var devBtn = el("button", "adm-btn ghost", "الأجهزة (" + devs.length + ")");
+            devBtn.type = "button";
+            devBtn.addEventListener("click", function () { deviceSheet(p, devs); });
+            acts.appendChild(devBtn);
           }
 
           /* إيقاف/إرجاع الحساب: approved = false بيمنع الدخول بصلاحيات المنصة نفسها. */
