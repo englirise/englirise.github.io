@@ -360,6 +360,8 @@
       { k: "privacy.p5", label: "قاعدة البيانات والملفات بتتخزن عند", type: "lead" },
       { k: "privacy.p6", label: "فيه نسخ احتياطي دوري لقاعدة البيان", type: "lead" },
       { k: "privacy.p7", label: "بنحفظ بياناتك طول ما حسابك موجود. ", type: "lead" },
+      { k: "privacy.p7b", label: "فيه كمان سجل دخول: إيه اللي بيتسجل ومين بيشوفه", type: "lead" },
+      { k: "privacy.p7c", label: "سجل الدخول بيتمسح تلقائيًا بعد 90 يوم", type: "lead" },
       { k: "privacy.p8", label: "كلمات المرور بتتخزن مشفرة، والوصول", type: "lead" },
       { k: "privacy.p9", label: "المنصة معمولة لطلاب المرحلة الثانو", type: "lead" },
       { k: "privacy.p10", label: "لو السياسة اتغيرت، هنحدّث التاريخ ", type: "lead" },

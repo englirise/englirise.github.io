@@ -64,7 +64,8 @@
         students.forEach(function (p) { names[p.id] = p; });
         list.textContent = "";
         if (!rows.length) { list.appendChild(el("p", "adm-hint", "مفيش دخول في الفترة دي.")); return; }
-        /* علامة «دخل من مكانين»: نفس الطالب، جهازين مختلفين، أقل من نص ساعة */
+        /* علامة «أكتر من جهاز»: نفس الطالب، جهازين مختلفين، أقل من نص ساعة —
+           إشارة للمراجعة بس، مش دليل إن حد تاني دخل الحساب. */
         var flagged = {};
         var byUser = {};
         rows.forEach(function (x) { (byUser[x.user_id] = byUser[x.user_id] || []).push(x); });
@@ -84,6 +85,7 @@
         head.style.cssText = "display:flex;align-items:center;gap:8px;margin:0 0 4px";
         head.appendChild(el("strong", null, "آخر " + rows.length + " دخول"));
         wrap.appendChild(head);
+        wrap.appendChild(el("p", "adm-hint", "علامة «أكتر من جهاز» إشارة للمراجعة بس — مش دليل إن حد تاني دخل الحساب. السجل بيتمسح تلقائيًا بعد 90 يوم."));
         rows.forEach(function (x) {
           var p = names[x.user_id] || {};
           var row = el("div", "adm-row");
@@ -93,7 +95,7 @@
           row.appendChild(el("span", "adm-sub", U.shortDate(x.at)));
           row.appendChild(U.chip(x.label || "جهاز", "ok"));
           if (x.tz) row.appendChild(el("span", "adm-sub", x.tz));
-          if (flagged[x.user_id]) row.appendChild(U.chip("دخل من أكتر من جهاز", "bad"));
+          if (flagged[x.user_id]) row.appendChild(U.chip("أكتر من جهاز في نفس الوقت", "warn"));
           wrap.appendChild(row);
         });
         list.appendChild(wrap);
