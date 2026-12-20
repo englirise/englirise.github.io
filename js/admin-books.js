@@ -1,0 +1,203 @@
+/* شاشة «الكتب» في لوحة التحكم: إدارة الكتب (إضافة/تعديل سعر/إخفاء/ترتيب)
+   وإدارة طلبات الحجز (تأكيد، شحن، تسليم، إلغاء) وتصدير الأوردرات CSV.
+   كل حاجة من هنا — مفيش حاجة محتاجة كود. */
+(function () {
+  "use strict";
+  window.ADM_SCREENS = window.ADM_SCREENS || {};
+  function client() { return window.__sb; }
+
+  var STATUS = { new: "جديد", confirmed: "مؤكد", shipped: "اتشحن", delivered: "اتسلّم", canceled: "ملغي" };
+  var STATUS_COLOR = { new: "#0a93a6", confirmed: "#16a34a", shipped: "#2563eb", delivered: "#0f766e", canceled: "#e8453c" };
+
+  window.ADM_SCREENS.books = function (host) {
+    var U = window.ADM_UI, el = U.el;
+    host.innerHTML = "";
+    var toast = U.toastHost(host);
+    var tab = "orders";
+
+    var bar = el("div", "adm-bar");
+    var bOrders = U.button("الطلبات", "", function () { tab = "orders"; render(); });
+    var bBooks = U.button("الكتب", "ghost", function () { tab = "books"; render(); });
+    var bExport = U.button("تصدير الأوردرات CSV", "ghost", exportCsv);
+    var bRefresh = U.button("تحديث", "ghost", render);
+    bar.appendChild(bOrders); bar.appendChild(bBooks); bar.appendChild(bExport); bar.appendChild(bRefresh);
+    host.appendChild(bar);
+
+    var host2 = el("div");
+    host.appendChild(host2);
+
+    render();
+
+    function render() {
+      bOrders.className = "adm-btn"; bBooks.className = "adm-btn ghost";
+      if (tab === "orders") { bOrders.className = "adm-btn"; bBooks.className = "adm-btn ghost"; loadOrders(); }
+      else { bBooks.className = "adm-btn"; bOrders.className = "adm-btn ghost"; loadBooks(); }
+    }
+
+    /* ---------- الكتب ---------- */
+    function loadBooks() {
+      host2.textContent = "بنجيب الكتب…";
+      client().from("books").select("id,slug,title,description,price,price_text,grade,cover_url,available,position").order("position").then(function (r) {
+        host2.innerHTML = "";
+        var rows = (r && r.data) || [];
+        var bar2 = el("div", "adm-bar");
+        bar2.appendChild(U.button("+ كتاب جديد", "", function () { editBook(null, rows.length + 1); }));
+        host2.appendChild(bar2);
+        if (!rows.length) { host2.appendChild(el("p", "adm-hint", "مفيش كتب لسه.")); return; }
+        rows.forEach(function (b) {
+          var c = el("div", "adm-card");
+          var top = el("div", "adm-row");
+          top.appendChild(el("b", null, b.title));
+          top.appendChild(U.chip(b.available ? "متاح" : "مخفي", b.available ? "ok" : "off"));
+          top.appendChild(U.chip(b.price_text || (b.price + " جنيه"), "info"));
+          c.appendChild(top);
+          if (b.description) c.appendChild(el("p", "adm-sub", String(b.description).slice(0, 110)));
+          var acts = el("div", "adm-bar");
+          acts.appendChild(U.button("عدّل", "ghost", function () { editBook(b, b.position); }));
+          acts.appendChild(U.button(b.available ? "اخفي" : "اظهر", "ghost", function () {
+            client().from("books").update({ available: !b.available, updated_at: new Date().toISOString() }).eq("id", b.id).then(function (res) {
+              if (res && res.error) { toast("مش اتحفظ: " + res.error.message, 1); return; }
+              toast(b.available ? "الكتاب اتخفي" : "الكتاب ظهر"); loadBooks();
+            });
+          }));
+          acts.appendChild(U.button("▲", "ghost", function () { move(b, rows, -1); }));
+          acts.appendChild(U.button("▼", "ghost", function () { move(b, rows, 1); }));
+          acts.appendChild(U.button("امسح", "ghost", function () {
+            U.confirm({ title: "مسح الكتاب؟", yesLabel: "امسح", onYes: function () {
+              client().from("books").delete().eq("id", b.id).then(function (res) {
+                if (res && res.error) { toast("مش اتمسح: " + res.error.message, 1); return; }
+                toast("اتمسح"); loadBooks();
+              });
+            } });
+          }));
+          c.appendChild(acts);
+          host2.appendChild(c);
+        });
+      }, function () { host2.textContent = "مش قادر أجيب الكتب دلوقتي."; });
+    }
+
+    function move(b, rows, dir) {
+      var i = -1;
+      rows.forEach(function (x, k) { if (x.id === b.id) i = k; });
+      var j = i + dir;
+      if (i < 0 || j < 0 || j >= rows.length) return;
+      var a = rows[i], c = rows[j];
+      var chain = client().from("books").update({ position: j + 1 }).eq("id", a.id);
+      chain.then(function () { return client().from("books").update({ position: i + 1 }).eq("id", c.id); })
+        .then(function () { loadBooks(); });
+    }
+
+    function editBook(b, pos) {
+      var back = el("div", "adm-sheet-back");
+      var s = el("div", "adm-sheet");
+      s.appendChild(el("h3", null, b ? "تعديل كتاب" : "كتاب جديد"));
+      function field(label, value, ph) {
+        s.appendChild(el("label", "adm-sub", label));
+        var inp = document.createElement("input");
+        inp.value = value == null ? "" : value;
+        inp.placeholder = ph || "";
+        inp.style.cssText = "width:100%;font:inherit;padding:9px 10px;border-radius:9px;border:1px solid var(--line);background:transparent;color:inherit;margin:4px 0 6px";
+        s.appendChild(inp);
+        return inp;
+      }
+      var title = field("اسم الكتاب", b && b.title);
+      var desc = field("الوصف", b && b.description);
+      var price = field("السعر (رقم)", b && b.price, "175");
+      var priceText = field("السعر كما يظهر للطالب", b && b.price_text, "١٧٥ جنيه");
+      var cover = field("لينك صورة الغلاف (اختياري)", b && b.cover_url, "https://…");
+      var slug = field("المعرّف (اختياري)", b && b.slug, "term1");
+
+      var acts = el("div", "adm-sheet-actions");
+      acts.appendChild(U.button("احفظ", "", function () {
+        var row = {
+          title: String(title.value || "").trim(),
+          description: String(desc.value || "").trim() || null,
+          price: Number(price.value || 0) || 0,
+          price_text: String(priceText.value || "").trim() || null,
+          cover_url: String(cover.value || "").trim() || null,
+          slug: String(slug.value || "").trim() || null,
+          position: pos || 99,
+          updated_at: new Date().toISOString()
+        };
+        if (!row.title) { toast("اسم الكتاب مطلوب", 1); return; }
+        var q = b ? client().from("books").update(row).eq("id", b.id) : client().from("books").insert(row);
+        q.then(function (res) {
+          if (res && res.error) { toast("مش اتحفظ: " + res.error.message, 1); return; }
+          toast("اتحفظ");
+          if (back.parentNode) back.parentNode.removeChild(back);
+          loadBooks();
+        });
+      }));
+      acts.appendChild(U.button("إلغاء", "ghost", function () { if (back.parentNode) back.parentNode.removeChild(back); }));
+      s.appendChild(acts);
+      back.appendChild(s);
+      back.addEventListener("click", function (e) { if (e.target === back) back.parentNode.removeChild(back); });
+      host.appendChild(back);
+    }
+
+    /* ---------- الطلبات ---------- */
+    var lastOrders = [];
+    function loadOrders() {
+      host2.textContent = "بنجيب الطلبات…";
+      client().from("book_orders")
+        .select("id,order_no,user_id,book_id,qty,method,full_name,phone,governorate,address,notes,status,unit_price,total,created_at,books(title,price_text)")
+        .order("created_at", { ascending: false }).limit(200)
+        .then(function (r) {
+          host2.innerHTML = "";
+          if (r && r.error) { host2.appendChild(el("p", "adm-hint", "مش قادر أجيب الطلبات: " + r.error.message)); return; }
+          lastOrders = (r && r.data) || [];
+          var counts = {};
+          lastOrders.forEach(function (o) { counts[o.status] = (counts[o.status] || 0) + 1; });
+          var sum = el("div", "adm-bar");
+          Object.keys(STATUS).forEach(function (k) {
+            sum.appendChild(U.chip(STATUS[k] + " · " + (counts[k] || 0), k === "canceled" ? "off" : "info"));
+          });
+          host2.appendChild(sum);
+          if (!lastOrders.length) { host2.appendChild(el("p", "adm-hint", "مفيش طلبات لسه.")); return; }
+          lastOrders.forEach(function (o) {
+            var c = el("div", "adm-card");
+            var top = el("div", "adm-row");
+            top.appendChild(el("b", null, o.order_no || "—"));
+            var st = el("span", null, STATUS[o.status] || o.status);
+            st.style.cssText = "font-size:.75rem;font-weight:700;color:#fff;background:" + (STATUS_COLOR[o.status] || "#555") + ";border-radius:999px;padding:1px 9px";
+            top.appendChild(st);
+            top.appendChild(U.chip((o.books && o.books.title) || "كتاب", "info"));
+            c.appendChild(top);
+            var line = (o.full_name || "") + " · " + (o.phone || "");
+            c.appendChild(el("p", "adm-sub", line));
+            c.appendChild(el("p", "adm-sub", (o.method === "delivery" ? "توصيل — " + (o.governorate || "") + " · " + (o.address || "") : "استلام من السنتر") + " · كمية " + o.qty + " · " + (o.total || 0) + " جنيه"));
+            var acts = el("div", "adm-bar");
+            [["confirmed", "تأكيد"], ["shipped", "شحن"], ["delivered", "اتسلّم"], ["canceled", "إلغاء"]].forEach(function (p) {
+              if (o.status === p[0]) return;
+              acts.appendChild(U.button(p[1], "ghost", function () { setStatus(o, p[0]); }));
+            });
+            c.appendChild(acts);
+            host2.appendChild(c);
+          });
+        }, function () { host2.textContent = "مش قادر أجيب الطلبات دلوقتي."; });
+    }
+
+    function setStatus(o, st) {
+      client().from("book_orders").update({ status: st, updated_at: new Date().toISOString() }).eq("id", o.id).then(function (res) {
+        if (res && res.error) { toast("مش اتحفظ: " + res.error.message, 1); return; }
+        toast("الطلب بقى " + STATUS[st]); loadOrders();
+      });
+    }
+
+    function exportCsv() {
+      if (!lastOrders.length) { toast("مفيش طلبات تتصدّر", 1); return; }
+      var head = ["order_no", "date", "book", "qty", "total", "method", "name", "phone", "governorate", "address", "status"];
+      var lines = [head.join(",")];
+      lastOrders.forEach(function (o) {
+        var row = [o.order_no, (o.created_at || "").slice(0, 19), (o.books && o.books.title) || "", o.qty, o.total, o.method, o.full_name, o.phone, o.governorate || "", (o.address || "").replace(/[\r\n]+/g, " "), o.status];
+        lines.push(row.map(function (v) { return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"'; }).join(","));
+      });
+      var blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "book-orders-" + new Date().toISOString().slice(0, 10) + ".csv";
+      document.body.appendChild(a); a.click(); a.remove();
+      toast("اتصدّر");
+    }
+  };
+})();

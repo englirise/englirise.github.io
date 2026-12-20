@@ -69,3 +69,5 @@ select * from (values
   ('revision','المراجعة النهائية','مراجعة مركزة قبل الامتحان + نماذج امتحانات.',90,'٩٠ جنيه',null,true,4)
 ) v(slug,title,description,price,price_text,grade,available,position)
 where not exists (select 1 from public.books);
+
+grant usage, select on sequence public.book_orders_seq to authenticated;
