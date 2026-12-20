@@ -311,6 +311,18 @@
       grid.appendChild(card);
     });
 
+    /* الكروت لازم تتحط في الصفحة: المسار ده (كروت الصفوف في لوحة المدرس، وأي
+       صف مالوش كارت شهور) كان بيبني الشبكة ويرجّعها من غير ما يعرضها، فالصفحة
+       كانت بتفضل على الهيكل/الفراغ. بنستبدل القايمة الخام بالشبكة زي مسار
+       الشهور، وبنرجّع للشبكة المعروضة لو الصفحة أعادت الرسم في النص. */
+    list.dataset.ccDone = "1";
+    try {
+      if (list.parentNode) list.parentNode.replaceChild(grid, list);
+      else {
+        var shownNow = document.querySelector(".cc-grid:not(.cc-skel)");
+        if (shownNow && shownNow.parentNode) shownNow.parentNode.replaceChild(grid, shownNow);
+      }
+    } catch (e) {}
     return grid;
   }
 
@@ -432,6 +444,8 @@
     paint(l).then(function () {
       clearTimeout(reveal);
       dropSkel();
+      /* شبكة أمان: لو القايمة الخام فضلت معروضة لأي سبب، منسيبهاش مخفية. */
+      l.classList.remove("cc-pending");
       if (painting === l) painting = null;
     }, function () {
       clearTimeout(reveal);
