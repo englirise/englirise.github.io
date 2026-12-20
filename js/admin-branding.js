@@ -83,7 +83,7 @@
         card.appendChild(prev);
         card.appendChild(U.el("p", "adm-hint", it.hint));
 
-        var picker = U.fileField({ accept: "image/*", label: "اختار صورة" });
+        var picker = U.fileField({ accept: "image/*", label: "اختار صورة (المقاس المطلوب: " + it.w + "×" + it.h + ")" });
         card.appendChild(picker.wrap);
 
         var acts = U.el("div", "adm-actions");

@@ -67,7 +67,7 @@
         paint(course.cover_url);
         card.appendChild(prev);
 
-        var picker = U.fileField({ accept: "image/*", label: "اختار صورة" });
+        var picker = U.fileField({ accept: "image/*", label: "اختار صورة (المقاس المطلوب: 1200×675 بكسل — بتتقص تلقائيًا للنسبة دي)" });
         card.appendChild(picker.wrap);
 
         var acts = U.el("div", "adm-actions");

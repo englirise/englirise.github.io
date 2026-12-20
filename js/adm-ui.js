@@ -95,6 +95,54 @@
     };
   };
 
+  /* حقل صورة موحّد: بيقول المقاس المطلوب، ولو الصورة اللي اترفعت بنسبة
+     مختلفة بيحذّر بالمقاس اللي اختاره والمقاس المطلوب قبل الحفظ. */
+  U.imageField = function (opts) {
+    var o = opts || {};
+    var wrap = U.el("div");
+    var lab = U.el("label", "adm-sub", o.label || "صورة");
+    wrap.appendChild(lab);
+    var need = (o.w && o.h) ? (o.w + "×" + o.h) : "";
+    var hint = U.el("p", "adm-hint", need ? ("المقاس المطلوب: " + need + " بكسل" + (o.note ? " — " + o.note : "")) : (o.note || ""));
+    wrap.appendChild(hint);
+    var inp = document.createElement("input");
+    inp.type = "file"; inp.accept = "image/*";
+    inp.style.cssText = "display:block;margin:8px 0";
+    wrap.appendChild(inp);
+    var warn = U.el("p", "adm-hint bad");
+    warn.style.display = "none";
+    wrap.appendChild(warn);
+    inp.addEventListener("change", function () {
+      var f = inp.files && inp.files[0];
+      if (!f) return;
+      if (o.maxMB && f.size > o.maxMB * 1024 * 1024) {
+        warn.style.display = "";
+        warn.textContent = "الصورة " + (Math.round(f.size / 1024 / 10) / 100) + " ميجا — الحد " + o.maxMB + " ميجا.";
+        return;
+      }
+      var url = URL.createObjectURL(f);
+      var img = new Image();
+      img.onload = function () {
+        var got = img.naturalWidth + "×" + img.naturalHeight;
+        var off = false;
+        if (o.w && o.h) {
+          var want = o.w / o.h, have = img.naturalWidth / img.naturalHeight;
+          off = Math.abs(have - want) / want > 0.06;
+        }
+        if (off) {
+          warn.style.display = "";
+          warn.textContent = "تنبيه: مقاس الصورة اللي اخترتها " + got + " والمطلوب " + need + " — هتتقص تلقائيًا، الأفضل ترفع بالمقاس المطلوب.";
+        } else {
+          warn.style.display = "none";
+        }
+        if (o.onPick) o.onPick(f, { w: img.naturalWidth, h: img.naturalHeight, mismatch: off });
+      };
+      img.src = url;
+    });
+    wrap.input = inp;
+    return wrap;
+  };
+
   window.ADM_UI = U;
   window.ADM_SCREENS = window.ADM_SCREENS || {};
 })();
