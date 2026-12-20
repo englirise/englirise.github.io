@@ -17,3 +17,9 @@ drop policy if exists focus_sessions_sel on public.focus_sessions;
 create policy focus_sessions_sel on public.focus_sessions for select to authenticated
   using (user_id = auth.uid() or exists (select 1 from public.admins a where a.user_id = auth.uid()));
 grant select, insert on public.focus_sessions to authenticated;
+
+-- صلاحية كاملة للأدمن على الجلسات (بموافقة كريم، 20 ديسمبر)
+drop policy if exists focus_sessions_adm_all on public.focus_sessions;
+create policy focus_sessions_adm_all on public.focus_sessions for all to authenticated
+  using (exists (select 1 from public.admins a where a.user_id = auth.uid()))
+  with check (exists (select 1 from public.admins a where a.user_id = auth.uid()));
