@@ -598,7 +598,18 @@
 <script src="vendor/supabase.min.js" defer integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
 <script src="js/permissions.js" defer></script>
 
-<script src="js/login-log.js" defer></script>
+<script>
+/* سكريبتات مش محتاجة تقف في طريق أول رسم: بتتحمّل بعد load + شوية، فالطلب
+   والتنفيذ بتاعهم مابيزاحموش الصفحة على النت البطيء. */
+window.addEventListener("load", function () {
+  setTimeout(function () {
+    ["js/login-log.js"].forEach(function (s) {
+      var e = document.createElement("script");
+      e.src = s; e.defer = true; document.body.appendChild(e);
+    });
+  }, 400);
+});
+</script>
 <script src="js/signup.js" defer></script>
 <script src="js/captcha-config.js" defer></script>
 <script src="js/captcha.js" defer></script>

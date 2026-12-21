@@ -258,9 +258,20 @@
 <script src="js/site-text.js"></script>
 <script src="js/site-font.js"></script>
 <script src="js/ar-digits.js" defer></script>
-<script src="js/support-chat.js" defer></script>
+<script>
+/* سكريبتات مش محتاجة تقف في طريق أول رسم: بتتحمّل بعد load + شوية، فالطلب
+   والتنفيذ بتاعهم مابيزاحموش الصفحة على النت البطيء. */
+window.addEventListener("load", function () {
+  setTimeout(function () {
+    ["js/support-chat.js", "js/notify-center.js"].forEach(function (s) {
+      var e = document.createElement("script");
+      e.src = s; e.defer = true; document.body.appendChild(e);
+    });
+  }, 400);
+});
+</script>
 <script src="js/pwa.js"></script>
-<script src="js/notify-center.js" defer></script>
+
 <script src="js/public-auth.js" defer></script>
 <script src="js/nav-compact.js" defer></script>
 </body>
