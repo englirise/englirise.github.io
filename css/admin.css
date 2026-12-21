@@ -431,6 +431,13 @@ input.adm-sr{position:absolute; width:1px; height:1px; opacity:0; pointer-events
 .sub-log{font-size:.85rem; color:var(--adm-muted); padding:8px 12px}
 
 .sub-log{display:flex; align-items:center; gap:8px}
+.adm-phone-row{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:2px 0 4px}
+.adm-phone-num{font:700 .95rem/1 ui-monospace,Menlo,Consolas,monospace; letter-spacing:.6px; direction:ltr; color:var(--adm-ink)}
+.adm-phone-btn{display:inline-flex; align-items:center; justify-content:center; min-height:32px; padding:0 12px; border-radius:10px; border:1px solid var(--adm-edge); background:transparent; color:var(--adm-cyan); font:inherit; font-size:.8rem; font-weight:700; text-decoration:none; cursor:pointer}
+.adm-phone-btn:hover{border-color:var(--adm-cyan)}
+.adm-phone-btn.wa{color:#1a9c62; border-color:rgba(26,156,98,.45)}
+.adm-phone-btn.wa:hover{border-color:#1a9c62}
+
 .sub-log-txt{flex:1 1 auto; min-width:0}
 .sub-log-x{flex:0 0 auto; width:32px; height:32px; border-radius:10px; border:1px solid var(--adm-edge); background:transparent; color:var(--adm-ink); opacity:.55; font-size:19px; font-weight:600; line-height:1; cursor:pointer; padding:0; transition:opacity .15s, color .15s, border-color .15s}
 .sub-log-x:hover,.sub-log-x:active{opacity:1; color:var(--adm-warn); border-color:var(--adm-warn)}

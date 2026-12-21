@@ -411,11 +411,45 @@
       return card;
     }
 
+    /* رقم الطالب: الرقم ظاهر بنفسه، وجنبه اتصال وواتساب بضغطة واحدة. */
+    function phoneDigits(raw) {
+      var d = String(raw || "").replace(/\D/g, "");
+      if (!d) return "";
+      if (d.indexOf("0020") === 0) d = "0" + d.slice(4);
+      else if (d.length === 12 && d.indexOf("20") === 0) d = "0" + d.slice(2);
+      else if (d.length === 10 && d.charAt(0) === "1") d = "0" + d;
+      return d;
+    }
+    function phoneRow(raw) {
+      var local = phoneDigits(raw);
+      var intl = local.charAt(0) === "0" ? "20" + local.slice(1) : local;
+      var row = el("div", "adm-phone-row");
+      row.appendChild(el("span", "adm-phone-num", local || raw));
+      var call = document.createElement("a");
+      call.className = "adm-phone-btn";
+      call.href = "tel:+" + intl;
+      call.textContent = "اتصال";
+      row.appendChild(call);
+      var wa = document.createElement("a");
+      wa.className = "adm-phone-btn wa";
+      wa.href = "https://wa.me/" + intl;
+      wa.target = "_blank";
+      wa.rel = "noopener";
+      wa.textContent = "واتساب";
+      row.appendChild(wa);
+      return row;
+    }
+
     function draw() {
       var q = (search.value || "").trim().toLowerCase();
       list.innerHTML = "";
       list.appendChild(el("p", "adm-hint", "بنجيب الطلبة…"));
       var devices = {}, optout = {}, access = {};
+      /* أرقام الطلبة: دالة الأدمن بترجّع صفر صفوف لأي حد مش أدمن، فالأرقام
+         مش بتوصل للطالب حتى لو نادى الدالة بنفسه. */
+      var phones = {}, phonesReady = c.rpc("admin_student_phones").then(function (pr) {
+        ((pr && pr.data) || []).forEach(function (x) { if (x && x.user_id && x.phone) phones[x.user_id] = x.phone; });
+      }, function () {});
       /* بنستنى الأجهزة الأول عشان كارت الطالب يطلع وفيه عدد أجهزته من أول رسم. */
       var devReady = c.from("student_devices").select("user_id,label,created_at,last_seen_at").limit(1000).then(function (dr) {
         ((dr && dr.data) || []).forEach(function (d) { (devices[d.user_id] = devices[d.user_id] || []).push(d); });
@@ -426,13 +460,13 @@
       c.from("course_access").select("user_id,course_id,granted_at").limit(2000).then(function (ar) {
         ((ar && ar.data) || []).forEach(function (a) { access[a.user_id + "|" + a.course_id] = a.granted_at; });
       });
-      devReady.then(function () { return c.from("profiles").select("id,full_name,grade,approved,contact_email,created_at").order("created_at", { ascending: false }).limit(500); }).then(function (r) {
+      Promise.all([devReady, phonesReady]).then(function () { return c.from("profiles").select("id,full_name,grade,approved,contact_email,created_at").order("created_at", { ascending: false }).limit(500); }).then(function (r) {
         list.innerHTML = "";
         list.appendChild(deviceLimitCard());
         if (r.error) { list.appendChild(el("p", "adm-hint bad", "مش قادر أجيب الطلبة: " + r.error.message)); return; }
         var rows = (r.data || []).filter(function (p) {
           if (!q) return true;
-          return ((p.full_name || "") + " " + (p.contact_email || "")).toLowerCase().indexOf(q) >= 0;
+          return ((p.full_name || "") + " " + (p.contact_email || "") + " " + (phones[p.id] || "")).toLowerCase().indexOf(q) >= 0;
         });
         /* قسم «طلاب من غير صف» فوق: الطالب اللي سجّل من غير صف (أو بصف غلط)
            كان بيتظبط من الداتابيز، دلوقتي من هنا باختيار الصف وزرار واحد. */
@@ -487,6 +521,7 @@
           head.appendChild(chips);
           card.appendChild(head);
           if (p.contact_email) card.appendChild(el("p", "adm-sub", p.contact_email));
+          if (phones[p.id]) card.appendChild(phoneRow(phones[p.id]));
 
           var acts = el("div", "adm-actions");
           /* تغيير صف طالب موجود: بيتأكد الأول لأنه بيغيّر اللي الطالب بيشوفه. */
