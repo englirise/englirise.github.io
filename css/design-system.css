@@ -253,22 +253,6 @@ body{
 .cu-item .cu-tag.new{ background:var(--ds-brand-soft); color:var(--ds-brand); }
 .cu-item .cu-tag.lock{ background:var(--ds-warn-soft); color:var(--ds-warn); }
 
-/* ---------- شريط التنقّل السفلي ---------- */
-.ds-tabbar{
-  position:fixed; inset-inline:0; bottom:0; z-index:55;
-  display:flex; justify-content:space-around; align-items:stretch;
-  padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px));
-  background:var(--ds-card); border-top:1px solid var(--ds-line);
-  box-shadow:0 -6px 20px rgba(12,27,43,.06);
-}
-.ds-tabbar button{
-  flex:1 1 0; display:grid; gap:3px; justify-items:center;
-  background:none; border:0; padding:6px 2px; font:inherit; cursor:pointer;
-  color:var(--ds-faint); font-size:.68rem; font-weight:700;
-}
-.ds-tabbar button .ds-ic{ font-size:1.15rem; line-height:1; }
-.ds-tabbar button[aria-selected="true"]{ color:var(--ds-brand); }
-@media (min-width:700px){ .ds-tabbar{ display:none; } }
 body.has-ds-tabbar{ padding-bottom:calc(70px + env(safe-area-inset-bottom,0px)); }
 
 /* ---------- كروت الشهور (course cards v3) في النظام الفاتح ---------- */
@@ -310,15 +294,7 @@ body.has-ds-tabbar{ padding-bottom:calc(70px + env(safe-area-inset-bottom,0px));
 }
 .pair-list .row + .row{ margin-top:8px; }
 .pair-list .row:hover{ border-color:var(--ds-brand-line); }
-.ds-row-ic{
-  flex:none; display:grid; place-items:center; width:30px; height:30px;
-  border-radius:10px; background:var(--ds-card); border:1px solid var(--ds-line);
-  color:var(--ds-brand); font-size:.8rem; font-weight:800;
-}
-.ds-row-chip{
-  margin-inline-start:auto; flex:none; font-size:.7rem; font-weight:700;
-  border-radius:var(--ds-r-chip); padding:4px 10px; border:1px solid transparent;
-}
+
 .ds-row-chip.todo{ background:var(--ds-card); color:var(--ds-muted); border-color:var(--ds-line); }
 .ds-row-chip.ok{ background:var(--ds-ok-soft); color:var(--ds-ok); }
 .ds-row-chip.lock{ background:var(--ds-warn-soft); color:var(--ds-warn); }

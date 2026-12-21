@@ -97,11 +97,6 @@
       });
     }
 
-    function gradeLessons() {
-      /* دروس الصف: بنجيب كورس الصف وندور على دروسه من جدول الدروس */
-      return lessons;
-    }
-
     function auto() {
       var start = String(startInp.value || "").trim() || nextSaturday();
       var n = Math.max(1, Number(perWeek.value) || 2);

@@ -13,15 +13,6 @@
     return null;
   }
 
-  function cardTitle() {
-    var all = document.querySelectorAll("b, strong, h1, h2, h3, h4, p, div, span");
-    for (var i = 0; i < all.length; i++) {
-      var t = (all[i].textContent || "").trim();
-      if (t.indexOf("نقاطك ومستواك") === 0 && t.length < 40) return all[i];
-    }
-    return null;
-  }
-
   function lineEl() {
     var ps = document.querySelectorAll("p");
     for (var i = 0; i < ps.length; i++) {

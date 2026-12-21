@@ -73,14 +73,6 @@
   // The platform uses phone-derived internal Auth emails. A safe reset flow
   // needs a server-side recovery endpoint and a configured transactional mailer.
   // Do not restore the old client-side email-match RPC flow.
-  function showForgot() {
-    authSay("استرجاع كلمة المرور غير متاح حاليًا. تواصل مع أ/ كريم للمساعدة.", "error");
-  }
-
-  function hideForgot() {
-    authSay("");
-  }
-
   /* ---------- 2) the student's own account ---------- */
 
   function row(label, input, button, hintText) {
