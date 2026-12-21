@@ -82,7 +82,7 @@
           <button type="button" class="auth-tab active" id="show-login" role="tab" aria-selected="true" data-txt="login.tab.login">تسجيل الدخول</button>
           <button type="button" class="auth-tab" id="show-signup" role="tab" aria-selected="false" data-txt="login.tab.signup">حساب جديد</button>
         </div>
-        <form id="login-form" class="auth-form">
+        <form id="login-form" class="auth-form" method="post" onsubmit="return false">
           <label for="login-phone" data-txt="login.phone.label">رقم الموبايل</label> <input id="login-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" required placeholder="01xxxxxxxxx">
           <label for="login-password" data-txt="login.password.label">كلمة المرور</label>
           <input id="login-password" name="password" type="password" autocomplete="current-password" minlength="8" required placeholder="8 أحرف على الأقل" data-txt-ph="login.password.ph">
