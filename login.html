@@ -93,7 +93,7 @@
                الدخول بجوجل بيعمل حساب طالب جديد منفصل بدل ما يربط بحساب موجود.
                كود الربط (linkIdentity) موجود في js/google-auth.js ومش متحمّل هنا. -->
         </form>
-        <form id="signup-form" class="auth-form" hidden>
+        <form id="signup-form" class="auth-form" hidden method="post" onsubmit="return false">
           <div class="prog" aria-hidden="true"><i id="prog-bar"></i></div><p class="step-note" id="step-note">الخطوة 1 من 2</p><div id="su1"><label for="signup-name">الاسم بالكامل</label>
           <input id="signup-name" name="full_name" type="text" autocomplete="name" maxlength="80" required placeholder="اسم الطالب" data-txt-ph="signup.name.ph">
           <label for="signup-grade" data-txt="signup.grade.label">الصف الدراسي</label>
@@ -111,7 +111,7 @@
           <label class="auth-policy"><input type="checkbox" id="signup-policy" name="policy" required> <span>أوافق على <a href="terms.html" target="_blank" rel="noopener">شروط الاستخدام</a> و<a href="privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a> و<a href="policy.html" target="_blank" rel="noopener">سياسة الاشتراك</a> — الاسترداد خلال 5 أيام قبل فتح الدروس، وحساب واحد على جهاز واحد.</span></label>
           <div class="cap-slot" data-cap-slot></div><button class="btn btn-outline" type="button" id="su-back"><span data-txt="signup.back">رجوع</span></button> <button class="btn auth-submit" type="submit"><span>إنشاء الحساب</span></button></div>
         </form>
-        <form id="recovery-form" class="auth-form" hidden>
+        <form id="recovery-form" class="auth-form" hidden method="post" onsubmit="return false">
           <label for="recovery-password" data-txt="recovery.password.label">كلمة المرور الجديدة</label>
           <input id="recovery-password" name="password" type="password" autocomplete="new-password" minlength="8" required placeholder="8 أحرف على الأقل" data-txt-ph="recovery.password.ph">
           <button class="btn auth-submit" type="submit"><span>حفظ كلمة المرور</span></button>

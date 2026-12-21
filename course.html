@@ -805,7 +805,7 @@ function wrapCourseHero(){
           <button class="btn auth-submit" type="submit"><span>دخول</span></button>
           <button class="text-action" id="forgot-password" type="button">نسيت كلمة المرور؟</button>
         </form>
-        <form id="signup-form" class="auth-form" hidden>
+        <form id="signup-form" class="auth-form" hidden method="post" onsubmit="return false">
           <div class="prog" aria-hidden="true"><i id="prog-bar"></i></div><p class="step-note" id="step-note">الخطوة 1 من 2</p><div id="su1"><label for="signup-name">الاسم بالكامل</label>
           <input id="signup-name" name="full_name" type="text" autocomplete="name" maxlength="80" required placeholder="اسم الطالب">
           <label for="signup-grade">الصف الدراسي</label>
@@ -822,7 +822,7 @@ function wrapCourseHero(){
           <input id="signup-password" name="password" type="password" autocomplete="new-password" minlength="8" required placeholder="8 أحرف على الأقل">
           <button class="btn btn-outline" type="button" id="su-back"><span>رجوع</span></button> <button class="btn auth-submit" type="submit"><span>إنشاء الحساب</span></button></div>
         </form>
-        <form id="recovery-form" class="auth-form" hidden>
+        <form id="recovery-form" class="auth-form" hidden method="post" onsubmit="return false">
           <label for="recovery-password">كلمة المرور الجديدة</label>
           <input id="recovery-password" name="password" type="password" autocomplete="new-password" minlength="8" required placeholder="8 أحرف على الأقل">
           <button class="btn auth-submit" type="submit"><span>حفظ كلمة المرور</span></button>
