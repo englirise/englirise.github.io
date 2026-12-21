@@ -235,15 +235,18 @@
 
       /* قفل الفتح الكامل: بيشيل صف course_access، فالطالب يفضل على شهوره بس. */
       function closeFull() {
+        /* key هنا محلي: كان مستخدم من نطاق render وكان بيعمل ReferenceError بعد
+           ما الحذف ينجح، فالشيت ماكانش بيتحدث والزرار يبان كأنه ماعملش حاجة. */
+        var fkey = p.id + "|" + course.id;
         confirmSheet("قفل الفتح الكامل",
           "هيشيل فتح الكورس كامل، والطالب هيرجع يشوف الشهور المتفعلة بس. اللي مش متفعل هيتقفل. تقدّمه مابيتأثرش.",
           function () {
             c.from("course_access").delete().eq("user_id", p.id).eq("course_id", course.id).then(function (x) {
               if (x.error) { say("مقدرتش أقفل: " + x.error.message, 1); return; }
-              delete access[key];
+              delete access[fkey];
               say("الفتح الكامل اتقفل — بقى على الشهور بس ✓");
               load();
-            });
+            }, function () { say("مشكلة اتصال — جرّب تاني", 1); });
           }, "اقفل الفتح الكامل");
       }
 
