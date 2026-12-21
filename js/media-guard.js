@@ -55,5 +55,4 @@
     return sel + "{ -webkit-user-select:none; user-select:none; }";
   }).join("");
   (document.head || document.documentElement).appendChild(st);
-  window.engGuardVideo = guard;
 })();

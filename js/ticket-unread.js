@@ -300,17 +300,6 @@
       else b.removeAttribute("data-eg-unread");
     }
   }
-  function messagesNav() {
-    var direct = document.getElementById("adm-nav-tickets");
-    if (direct) return direct;
-    var nav = document.getElementById("adm-nav");
-    if (!nav) return null;
-    var btns = nav.querySelectorAll("button");
-    for (var i = 0; i < btns.length; i++) {
-      if ((btns[i].textContent || "").trim().indexOf("أسئلة الطلبة") === 0) return btns[i];
-    }
-    return null;
-  }
   function adminRefresh() {
     var s = session();
     if (!s) return;

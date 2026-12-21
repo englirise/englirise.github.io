@@ -82,6 +82,18 @@ h2.pf-h::after{display:none}
 .pf-pts{color:var(--accent);font-weight:700;white-space:nowrap}
 .pf-empty{margin:0;color:var(--muted);font-size:.9rem;background:var(--bg);border:1px dashed var(--line);border-radius:12px;padding:14px}
 .pf-skel{height:14px;border-radius:6px;background:var(--line);opacity:.5;margin:8px 0}
+  /* كارت الكود بقى جزء من الصفحة من أول رسمة، فمش بيتزقّ تحت باقي الكروت بعد التحميل */
+  #rc-code .rc-row{display:flex;gap:8px;flex-wrap:wrap}
+  #rc-code input{flex:1 1 190px;min-width:0;min-height:44px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:.95rem;letter-spacing:1px;text-transform:uppercase}
+  #rc-code button{min-height:44px;padding:11px 18px;border-radius:12px;border:1px solid var(--accent);background:var(--accent);color:#fff;font:inherit;font-weight:700;font-size:.9rem;cursor:pointer}
+  #rc-code button:disabled{opacity:.6;cursor:default}
+  #rc-code .rc-msg{margin:0;font-size:.86rem;min-height:1.35em}
+  #rc-code .rc-msg.bad{color:var(--bad)}
+  #rc-code .rc-msg.good{color:var(--good)}
+  /* ارتفاع محجوز للكروت اللي بتكبر لما بياناتها توصل — نفس فكرة الرئيسية */
+  #pf-id[aria-busy="true"]{min-height:113px}
+  #pf-google-state{min-height:1.5em}
+  #pf-push[data-state="loading"]{min-height:249px}
 .pf-src{margin:4px 0 0;font-size:.72rem;color:var(--muted)}
 @media(min-width:720px){#pf-id .pf-id{justify-content:center;text-align:center}#pf-id .pf-id .pf-grade{margin-inline:auto}}
 .pf-note{margin:10px 0 0;font-size:.88rem;line-height:1.7;color:var(--muted,#6b7280)}
@@ -100,6 +112,15 @@ h2.pf-h::after{display:none}
 </head>
 <body>
 <main class="pf-wrap" id="pf">
+  <section class="pf-card" id="rc-code">
+    <h2 class="pf-h" data-txt="profile.code.title">عندك كود فاتورة؟</h2>
+    <p class="pf-note" style="margin-top:0" data-txt="profile.code.intro">لو دفعت بفودافون كاش ووصلك كود، اكتبه هنا وهيتفتح لك اللي دفعته عليه على طول، من غير ما تستنى حد.</p>
+    <div class="rc-row">
+      <input id="rc-code-input" type="text" placeholder="VF-XXXXXXXX" autocomplete="off" dir="ltr" maxlength="40" aria-label="كود الفاتورة">
+      <button id="rc-code-btn" type="button">فعّل الكود</button>
+    </div>
+    <p class="rc-msg" id="rc-code-msg" role="status"></p>
+  </section>
   <section class="pf-card" id="pf-id" aria-busy="true">
     <div class="pf-skel" style="width:40%"></div>
     <div class="pf-skel" style="width:60%"></div>

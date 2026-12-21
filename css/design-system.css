@@ -106,7 +106,7 @@ body{
 .cu-item:hover{ border-color:var(--ds-brand-line); }
 
 /* ---------- كروت الدرس ---------- */
-.ls-step, .ls-card, .ls-block{
+.ls-step, .ls-card{
   background:var(--ds-card);
   border:1px solid var(--ds-line);
   border-radius:var(--ds-r-card);
@@ -114,7 +114,7 @@ body{
 }
 
 /* ---------- شرائح الحالة ---------- */
-.cu-chip, .ls-chip, .lvl-trk, .trk-code{
+.ls-chip, .trk-code{
   border-radius:var(--ds-r-chip);
   font-size:var(--ds-t-chip);
 }
@@ -127,7 +127,7 @@ body{
 }
 
 /* ---------- الأزرار في التطبيق: هادية ومدورة (بدون الميل التسويقي) ---------- */
-.btn, .cu-item .btn, .ls-btn, .back{
+.btn, .cu-item .btn, .back{
   transform:none;
   border-radius:var(--ds-r-item);
   font-weight:700;
@@ -252,8 +252,6 @@ body{
 .cu-item .cu-tag.ok{ background:var(--ds-ok-soft); color:var(--ds-ok); }
 .cu-item .cu-tag.new{ background:var(--ds-brand-soft); color:var(--ds-brand); }
 .cu-item .cu-tag.lock{ background:var(--ds-warn-soft); color:var(--ds-warn); }
-
-body.has-ds-tabbar{ padding-bottom:calc(70px + env(safe-area-inset-bottom,0px)); }
 
 /* ---------- كروت الشهور (course cards v3) في النظام الفاتح ---------- */
 .pair-card.cc3, .pair-card{

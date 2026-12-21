@@ -307,7 +307,9 @@
       { k: "profile.points", label: "عنوان قسم النقاط", type: "short" },
       { k: "profile.certs", label: "عنوان قسم الشهادات", type: "short" },
       { k: "profile.push.title", label: "عنوان كارت الإشعارات", type: "short" },
-      { k: "profile.push.intro", label: "شرح كارت الإشعارات", type: "lead" }
+      { k: "profile.push.intro", label: "شرح كارت الإشعارات", type: "lead" },
+      { k: "profile.code.title", label: "عنوان كارت كود الفاتورة", type: "short" },
+      { k: "profile.code.intro", label: "شرح كارت كود الفاتورة", type: "lead" }
     ]},
     { id: "contact", label: "التواصل", fields: [
       { k: "contact.whatsapp", label: "رقم واتساب (أرقام بس، بكود الدولة)", type: "short" },
