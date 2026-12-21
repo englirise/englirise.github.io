@@ -215,8 +215,13 @@
         body.appendChild(el("b", null, "آخر التجديدات"));
         if (!log.length) body.appendChild(el("p", "adm-hint", "مفيش تجديدات متسجلة للطالب ده لسه."));
         else log.forEach(function (l) {
-          body.appendChild(el("div", "adm-row sub-log",
-            dateOf(l.renewed_at) + " · " + (l.days || 0) + " يوم · لحد " + dateOf(l.new_granted_at)));
+          var txt = dateOf(l.renewed_at) + " · ";
+          if (l.action === "revoke") {
+            txt += "إلغاء الشهر " + (MONTH_NAME[Number(l.month_no) - 1] || "") + (l.previous_granted_at ? " (كان لحد " + dateOf(l.previous_granted_at) + ")" : "");
+          } else {
+            txt += "تجديد الشهر " + (MONTH_NAME[Number(l.month_no) - 1] || "") + " · " + (l.days || 0) + " يوم · لحد " + dateOf(l.new_granted_at);
+          }
+          body.appendChild(el("div", "adm-row sub-log", txt));
         });
       }
 
@@ -250,7 +255,7 @@
           if (!course) { render(); return; }
           Promise.all([
             c.rpc("admin_month_access", { p_user_id: p.id, p_course_id: course.id }),
-            c.from("access_renewals").select("days,previous_granted_at,new_granted_at,renewed_at").eq("user_id", p.id).order("renewed_at", { ascending: false }).limit(8)
+            c.from("access_renewals").select("days,previous_granted_at,new_granted_at,renewed_at,month_no,action").eq("user_id", p.id).order("renewed_at", { ascending: false }).limit(8)
           ]).then(function (res) {
             months = (res[0] && res[0].data) || [];
             log = (res[1] && res[1].data) || [];
