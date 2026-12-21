@@ -83,12 +83,27 @@ a{color:var(--ds-brand)}
   function esc(t){ return String(t == null ? "" : t).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
   function show(ok, html){ out.className = "res show " + (ok ? "ok" : "bad"); out.innerHTML = html; }
   function fmtDate(v){ try { return new Date(v).toLocaleDateString("ar-EG-u-nu-latn", {year:"numeric", month:"long", day:"numeric"}); } catch (e) { return ""; } }
+  var lastCheckAt = 0, lastSerial = "";
   async function check(){
     var v = inp.value.trim();
     if (v.length < 4) { show(false, "اكتب رقم الشهادة كامل."); return; }
+    var normalized = v.toUpperCase().replace(/\s+/g, "");
+    /* Existing six-hex serials stay valid; new certificates may use twelve hex
+       characters. This is input hygiene only — authorization remains server-side. */
+    if (!/^EG-[0-9]{2}-[A-F0-9]{6}(?:[A-F0-9]{6})?$/.test(normalized)) {
+      show(false, "صيغة رقم الشهادة غير صحيحة. اكتب الرقم كما هو ظاهر على الشهادة.");
+      return;
+    }
+    var now = Date.now();
+    if (now - lastCheckAt < 1500 && normalized === lastSerial) {
+      show(false, "استنى لحظة وجرب تاني.");
+      return;
+    }
+    lastCheckAt = now; lastSerial = normalized;
+    inp.value = normalized;
     btn.disabled = true; btn.textContent = "بنتأكد…";
     try {
-      var r = await fetch(U, {method:"POST", headers:{"Content-Type":"application/json", apikey:K}, body: JSON.stringify({p_serial: v})});
+      var r = await fetch(U, {method:"POST", headers:{"Content-Type":"application/json", apikey:K}, body: JSON.stringify({p_serial: normalized})});
       var d = r.ok ? await r.json() : null;
       if (!d || d.found !== true) { show(false, "مفيش شهادة بالرقم ده. اتأكد من الرقم زي ما هو مكتوب على الشهادة."); return; }
       if (d.valid === false) { show(false, "الشهادة دي رقمها صحيح لكنها ملغية. كلّم الأكاديمية لو محتاج توضيح."); return; }
