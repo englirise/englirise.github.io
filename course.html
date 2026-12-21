@@ -798,7 +798,7 @@ function wrapCourseHero(){
           <button type="button" class="auth-tab active" id="show-login" role="tab" aria-selected="true">تسجيل الدخول</button>
           <button type="button" class="auth-tab" id="show-signup" role="tab" aria-selected="false">حساب جديد</button>
         </div>
-        <form id="login-form" class="auth-form">
+        <form id="login-form" class="auth-form" method="post" onsubmit="return false">
           <label for="login-phone">رقم الموبايل</label> <input id="login-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" required placeholder="01xxxxxxxxx">
           <label for="login-password">كلمة المرور</label>
           <input id="login-password" name="password" type="password" autocomplete="current-password" minlength="8" required placeholder="8 أحرف على الأقل">
