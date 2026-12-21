@@ -52,15 +52,15 @@
     })();
     var wrap = document.createElement("div");
     wrap.className = "wk-strip";
-    wrap.style.cssText = "display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;margin:0 0 10px";
+    wrap.style.cssText = "display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;overflow:visible;padding:4px 2px 10px;margin:0 0 10px";
     days.forEach(function (x, i) {
       var cell = document.createElement("div");
       var has = x.exams.length > 0;
-      cell.style.cssText = "flex:0 0 auto;min-width:64px;text-align:center;border:1px solid var(--line);border-radius:14px;padding:8px 6px;" +
+      cell.style.cssText = "min-width:0;box-sizing:border-box;text-align:center;border:1px solid var(--line);border-radius:14px;padding:8px 2px;white-space:nowrap;" +
         (has ? "border-color:rgba(18,200,220,.55);background:rgba(18,200,220,.10)" : "");
       cell.title = has ? x.exams.join(" · ") : "";
       var top = document.createElement("div");
-      top.style.cssText = "font-size:11px;color:var(--muted)";
+      top.style.cssText = "font-size:9px;color:var(--muted);white-space:nowrap";
       top.textContent = i === 0 ? "النهاردة" : DAY[x.d.getDay()];
       var num = document.createElement("div");
       num.style.cssText = "font-weight:800;font-size:15px";

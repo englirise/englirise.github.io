@@ -111,9 +111,8 @@
   function measure() {
     if (!nav) return;
     var h = nav.getBoundingClientRect().height || 64;
-    var wide = window.matchMedia("(min-width:900px)").matches;
-    /* مساحة أوسع من ارتفاع الشريط، وإلا آخر سطر في الصفحة بيقعد تحته */
-    var pad = Math.round(h + (wide ? 40 : 22));
+    /* Leave room beyond the fixed navigation bar so the last item can scroll clear of it. */
+    var pad = Math.round(h + 48);
     document.documentElement.style.setProperty("--ek-tab-pad", pad + "px");
   }
 

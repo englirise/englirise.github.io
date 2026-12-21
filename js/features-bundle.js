@@ -2657,9 +2657,11 @@
     var practice = document.getElementById("ux-practice");
     return (practice && practice.parentNode) || document.getElementById("app") || null;
   }
+  function videoRoute() { return /^#l-/i.test(location.hash || ""); }
   function courseId() {
     var m = /#c-([0-9a-fA-F-]{20,})/.exec(location.hash || "");
-    return m ? m[1] : "";
+    if (m) return m[1];
+    return videoRoute() ? String(window.__lastCourseId || "") : "";
   }
   function arDate(iso) { try { return new Date(iso).toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "long" }); } catch (e) { return ""; } }
   function line(label, value, sub) {
@@ -2706,12 +2708,19 @@
   }
 
   function load() {
+    if (!videoRoute()) {
+      var old = document.getElementById(ID);
+      if (old) old.remove();
+      built = false;
+      return;
+    }
     if (window.__engReady !== true || built) return;
     if (document.getElementById(ID)) { built = true; return; }
-    built = true;
-    if (window.__engReady !== true) return;
+    var cid = courseId();
+    if (!cid) return;
     var client = sb(), h = host();
     if (!client || !h || document.getElementById(ID)) return;
+    built = true;
     var card = el("section", "card");
     card.id = ID;
     card.style.cssText = "display:grid;gap:8px;margin:0 0 16px";
@@ -2719,7 +2728,6 @@
     var note = el("p", "best", "بنجهّز العداد...");
     card.appendChild(note);
     h.insertBefore(card, h.firstChild);
-    var cid = courseId();
     if (!Q || (Qcid !== null && Qcid !== cid)) { Q = Promise.all([
       cid ? client.from("lessons").select("id,title").eq("course_id", cid).limit(500) : Promise.resolve({ data: [] }),
       client.from("lesson_progress").select("lesson_id"),
@@ -2734,14 +2742,39 @@
 
   var tries = 0;
   var __engStarted = false;
-  var __engStart = function () { if (__engStarted) return; __engStarted = true; (function wait() {
-    if (window.__engNoSession) return;
+  var __engStart = function () { if (__engStarted || !videoRoute()) return; __engStarted = true; (function wait() {
+    if (!videoRoute() || window.__engNoSession) return;
     if (document.getElementById("ux-practice") || document.getElementById("app")) { load(); }
     if (++tries > 40) return;
     setTimeout(function () { if (!document.getElementById(ID)) wait(); }, 400);
   })(); };
   if (window.engSignedIn) window.engSignedIn(function (ok) { if (ok) __engStart(); }); else __engStart();
-  try { new MutationObserver(function () { if (document.getElementById(ID)) return; clearTimeout(window.__mtd_curriculum_countdown); window.__mtd_curriculum_countdown = setTimeout(function () { if (!document.getElementById(ID)) load(); }, 250); }).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+  window.addEventListener("hashchange", function () {
+    var card = document.getElementById(ID);
+    if (!videoRoute()) {
+      if (card) card.remove();
+      built = false;
+      __engStarted = false;
+      return;
+    }
+    if (card) card.remove();
+    built = false;
+    __engStarted = false;
+    tries = 0;
+    __engStart();
+  });
+  try { new MutationObserver(function () {
+    if (!videoRoute()) {
+      var stale = document.getElementById(ID);
+      if (stale) stale.remove();
+      built = false;
+      return;
+    }
+    if (document.getElementById(ID)) return;
+    built = false;
+    clearTimeout(window.__mtd_curriculum_countdown);
+    window.__mtd_curriculum_countdown = setTimeout(function () { if (!document.getElementById(ID)) load(); }, 250);
+  }).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
 })();
 
 /* ==== js/streak-freeze.js ==== */
