@@ -221,7 +221,28 @@
           } else {
             txt += "تجديد الشهر " + (MONTH_NAME[Number(l.month_no) - 1] || "") + " · " + (l.days || 0) + " يوم · لحد " + dateOf(l.new_granted_at);
           }
-          body.appendChild(el("div", "adm-row sub-log", txt));
+          var line = el("div", "adm-row sub-log");
+          line.appendChild(el("span", "sub-log-txt", txt));
+          var x = el("button", "sub-log-x", "×");
+          x.type = "button";
+          x.title = "شيل السطر من السجل";
+          x.setAttribute("aria-label", "شيل السطر من السجل");
+          x.addEventListener("click", function () {
+            confirmSheet("شيل السطر من السجل",
+              "هيتشال من سجل التجديدات بس. الاشتراك نفسه مابيتأثرش — لو عايز تلغي اشتراك، استخدم «إلغاء» جنب الشهر فوق.",
+              function () {
+                c.from("access_renewals").delete().eq("id", l.id).eq("user_id", p.id).then(function (x2) {
+                  if (x2 && x2.error) { say("مقدرتش أشيله: " + x2.error.message, 1); return; }
+                  var keep = body.scrollTop;
+                  log = log.filter(function (z) { return z.id !== l.id; });
+                  render();
+                  body.scrollTop = keep;
+                  say("السطر اتشال من السجل ✓");
+                }, function () { say("مشكلة اتصال — جرّب تاني", 1); });
+              }, "شيل السطر");
+          });
+          line.appendChild(x);
+          body.appendChild(line);
         });
       }
 
@@ -258,7 +279,7 @@
           if (!course) { render(); return; }
           Promise.all([
             c.rpc("admin_month_access", { p_user_id: p.id, p_course_id: course.id }),
-            c.from("access_renewals").select("days,previous_granted_at,new_granted_at,renewed_at,month_no,action").eq("user_id", p.id).order("renewed_at", { ascending: false }).limit(8)
+            c.from("access_renewals").select("id,days,previous_granted_at,new_granted_at,renewed_at,month_no,action").eq("user_id", p.id).order("renewed_at", { ascending: false }).limit(8)
           ]).then(function (res) {
             months = (res[0] && res[0].data) || [];
             log = (res[1] && res[1].data) || [];

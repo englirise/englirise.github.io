@@ -152,3 +152,12 @@ revoke all on function public.admin_grant_month_access(uuid, uuid, smallint, int
 revoke all on function public.admin_revoke_month_access(uuid, uuid, smallint) from public, anon;
 grant execute on function public.admin_grant_month_access(uuid, uuid, smallint, integer) to authenticated;
 grant execute on function public.admin_revoke_month_access(uuid, uuid, smallint) to authenticated;
+
+-- ---------- حذف سطر من السجل (الأدمن بس) ----------
+-- السجل كان للقراءة بس. الأدمن بقى يقدر يشيل سطر من الشاشة، والحذف ده
+-- مالوش أي علاقة بالاشتراك نفسه: بيشيل السطر من access_renewals وبس.
+drop policy if exists "Admins delete access renewals" on public.access_renewals;
+create policy "Admins delete access renewals" on public.access_renewals
+  for delete to authenticated using (public.is_admin());
+
+grant delete on public.access_renewals to authenticated;
