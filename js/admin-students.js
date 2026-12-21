@@ -17,7 +17,7 @@
     var toast = el("div", "adm-toast");
     var search = el("input", "adm-search");
     search.type = "search";
-    search.placeholder = "دوّر باسم الطالب أو الإيميل";
+    search.placeholder = "دوّر بالاسم أو الموبايل أو الإيميل";
     var list = el("div", "adm-list");
 
     host.appendChild(el("p", "adm-hint", "تفعيل الحساب بيفتح له المنصة. الحذف بيشيل حسابه وكل تقدّمه نهائيًا."));
