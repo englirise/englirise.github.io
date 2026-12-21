@@ -730,6 +730,11 @@ body nav.ek-tabs{background:var(--surface);border-top:1px solid var(--line)}
 body nav.ek-tabs a,body nav.ek-tabs button{color:var(--muted)}
 body nav.ek-tabs a[aria-current="page"],body nav.ek-tabs .active{color:var(--accent)}
 
+/* قايمة الكورسات الخام بتتولد مخفية (cc-pending) لحد ما كروت الشهور تترسم. القاعدة
+   هنا مش في courses-cards.js عن قصد: الملف ده بيتحمّل بعد أول رسم، وكانت القايمة
+   الخام بتظهر لحظة بشكل ليستة قبل ما الكروت تحل مكانها. */
+.course-list.cc-pending{opacity:0;pointer-events:none;min-height:190px}
+
 </style>
 <script id="eng-course-refresh-js">
 /* ---- presentation only: groups the course header into one card ---- */
@@ -954,6 +959,7 @@ function wrapCourseHero(){
 <script>window.__reopenCourse=function(id){try{return showLessons(id);}catch(e){}};</script>
 <script src="js/media-guard.js"></script>
 <script src="js/login-log.js"></script>
+<script src="js/streak-freeze.js"></script>
 <script src="js/week-strip.js"></script>
 <script src="js/permissions.js"></script>
 <script src="js/net-cache.js"></script>
@@ -968,6 +974,16 @@ function wrapCourseHero(){
   s.src = "js/courses-cards.js";
   s.defer = true;
   document.head.appendChild(s);
+  /* شبكة أمان: لو الملف ماجاش لأي سبب، القايمة الخام تبان بدل ما التاب يفضل فاضي. */
+  setTimeout(function () {
+    if (document.querySelector(".cc-card")) return;
+    Array.prototype.forEach.call(document.querySelectorAll(".course-list.cc-pending"), function (l) { l.classList.remove("cc-pending"); });
+  }, 6000);
+  /* الكروت بتتحوّل في نفس فريم الرسم: القايمة الخام مستخبية، فلو استنينا
+     مراقب الـDOM كان فيه فريم فاضي تحت «كورساتي». */
+  (window.__engAfterRender = window.__engAfterRender || []).push(function () {
+    if (window.__ccTick) { try { window.__ccTick(); } catch (e) {} }
+  });
 })();
 </script>
 <!-- قفل الجهاز: كل حساب على جهاز واحد، والمدرس بيفكّه من اللوحة -->
@@ -3818,7 +3834,16 @@ function h(tag, props, ...kids){
   kids.flat().forEach(k => e.append(k));
   return e;
 }
-function show(...nodes){ if (ytTimer) { clearInterval(ytTimer); ytTimer = null; } app.replaceChildren(...nodes); window.scrollTo(0,0); }
+function show(...nodes){
+  if (ytTimer) { clearInterval(ytTimer); ytTimer = null; }
+  app.replaceChildren(...nodes);
+  window.scrollTo(0,0);
+  /* خطافات الرسم: أي حاجة بتتحط جوه #app وبتتمسح مع كل رسم (شريط الأيام،
+     كارت تجميد السلسلة) بترجع تتحط هنا في نفس اللحظة — قبل ما المتصفح يرسم
+     الفريم — فمفيش ظهور متأخر ولا اختفاء ولا قفزة في المحتوى. */
+  var hooks = window.__engAfterRender;
+  if (hooks) for (var hi = 0; hi < hooks.length; hi++) { try { hooks[hi](); } catch (e) {} }
+}
 function msg(text, link){
   const box = h('div',{class:'msg'}, h('p',{style:'margin:0 0 '+(link?'12px':'0')}, text));
   if (link) box.append(h('a',{href:link.href}, link.label));
@@ -4030,7 +4055,14 @@ async function showCourses(){
   if (!isAdmin && cached && Array.isArray(cached.rows) && skipIfSingle(cached.rows)) return;
 
   // Paint immediately: the cached list on a repeat visit, a skeleton on the first one.
-  if (cached && Array.isArray(cached.rows)) paint(cached.rows);
+  /* لو الرسم المبكر (قبل أي انتظار شبكة) طابق نفس الصفوف اللي على الشاشة،
+     مانعيدش الرسم: إعادة الرسم بتشيل الكروت وتحط مكانها قايمة مستخبية لحظة،
+     وده كان الفراغ اللي بيبان تحت «كورساتي» والكروت بترجع بعده. */
+  const earlySame = !!(window.__earlyCoursesSig && cached && Array.isArray(cached.rows)
+    && (cached.sig || JSON.stringify(cached.rows)) === window.__earlyCoursesSig
+    && document.querySelector('.cc-card'));
+  if (earlySame) { window.__earlyCoursesSig = null; }
+  else if (cached && Array.isArray(cached.rows)) paint(cached.rows);
   else paint(null);
 
   let q;

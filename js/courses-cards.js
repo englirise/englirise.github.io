@@ -372,6 +372,7 @@
         list.dataset.ccDone = "1";
         if (host) host.replaceChild(early, list);
         current = early;
+        if (list.__dropSkel) list.__dropSkel();
       } catch (e) {}
     }
     /* نداء واحد بيجيب كل حاجة الكروت محتاجاها (بدل ٤ رحلات). الدالة بتشتغل
@@ -469,11 +470,14 @@
     l.classList.add("cc-pending");
     var sk = null;
     try {
-      var row0 = l.querySelector("a.row[data-course]");
-      var haveCache = !!(row0 && readMonthCache(row0.getAttribute("data-course") || ""));
-      if (l.parentNode && !haveCache) { sk = skelGrid(3); l.parentNode.insertBefore(sk, l); }
+      /* هيكل بنفس مساحة الكروت بيتحط دايمًا وهو بيرسم: القايمة الخام مستخبية
+         (cc-pending)، فمن غير الهيكل كانت الصفحة تفضل فاضية لحد ما الكروت توصل. */
+      if (l.parentNode) { sk = skelGrid(3); l.parentNode.insertBefore(sk, l); }
     } catch (e) {}
     function dropSkel() { if (sk && sk.parentNode) sk.parentNode.removeChild(sk); sk = null; }
+    /* المسار اللي بيرسم من الكاش بيرجّع الكروت في نفس اللحظة: بيقفل الهيكل
+       فورًا بدل ما يستنى الشبكة. */
+    l.__dropSkel = dropSkel;
     var reveal = setTimeout(function () { dropSkel(); l.classList.remove("cc-pending"); }, 12000);
     paint(l).then(function () {
       clearTimeout(reveal);
@@ -490,6 +494,9 @@
   }
   function boot() {
     injectCss();
+    /* الصفحة بتنادي tick في نفس فريم الرسم (__engAfterRender) عشان الهيكل يتحط
+       قبل ما المتصفح يرسم، مش بعدها. */
+    window.__ccTick = tick;
     tick();
     try {
       new MutationObserver(tick).observe(document.body, { childList: true, subtree: true });
