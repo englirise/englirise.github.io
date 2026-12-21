@@ -376,7 +376,6 @@
     });
     return wrap;
   }
-  window.EngLessonsV3 = { enabled: on, build: build };
   window.EngLessonsV2 = {
     enabled: function () { var r = base.enabled(); if (on()) { document.documentElement.classList.add("layout-v3"); css(); } return r; },
     build: function (opts) { return on() ? build(opts) : base.build(opts); }

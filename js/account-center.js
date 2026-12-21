@@ -62,13 +62,6 @@
     return x ? x[1] : "";
   }
 
-  function authSay(text, kind) {
-    var m = document.getElementById("auth-message");
-    if (!m) return;
-    m.textContent = text;
-    m.className = "auth-message" + (kind ? " " + kind : "");
-  }
-
   /* ---------- password recovery is intentionally disabled ---------- */
   // The platform uses phone-derived internal Auth emails. A safe reset flow
   // needs a server-side recovery endpoint and a configured transactional mailer.

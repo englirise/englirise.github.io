@@ -236,7 +236,6 @@ body.adm #admin-panel[hidden], body.adm .adm-gate[hidden]{display:none !importan
 }
 .adm-cover img{width:100%; height:100%; object-fit:cover; display:none}
 .adm-cover-empty{font-size:.85rem; color:var(--adm-muted); padding:0 12px; text-align:center}
-.adm-file{width:100%; padding:8px; border-radius:10px; border:1px solid var(--adm-edge); background:var(--adm-panel); color:inherit; font:inherit; font-size:.85rem; min-height:46px}
 
 /* حقل ملف عربي مصمم بدل الشكل الافتراضي */
 .adm-filewrap{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
@@ -257,7 +256,6 @@ input.adm-sr{position:absolute; width:1px; height:1px; opacity:0; pointer-events
 .adm-tbl th{background:rgba(14,143,163,.14); color:var(--adm-ink); font-weight:700; padding:10px 8px; text-align:center; white-space:nowrap}
 .adm-tbl td{padding:10px 8px; text-align:center; border-top:1px solid var(--adm-edge); color:var(--adm-ink); white-space:nowrap}
 .adm-tbl .adm-td-name{font-weight:700}
-.adm-cb{width:22px; height:22px; accent-color:var(--adm-cyan); cursor:pointer}
 
 /* زرار صغير جوه الجدول + شيت الإجابات */
 .adm-mini{min-height:40px; padding:6px 12px; font-size:.8rem; font-weight:700}

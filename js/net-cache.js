@@ -42,12 +42,6 @@
       return s && s.user ? s : null;
     } catch (e) { return null; }
   };
-  window.engSessionFresh = function (s) {
-    s = s || window.engStoredSession();
-    if (!s || !s.user) return null;
-    if (s.expires_at && s.expires_at * 1000 <= Date.now() + 60000) return null;
-    return s;
-  };
   /* وعد واحد للجلسة بحد زمني: المتخزنة الأول، وبعدها getSession كتحقق. */
   window.engSessionReady = function () {
     var stored = window.engStoredSession();

@@ -34,7 +34,6 @@
 :root[data-theme="dark"] a{color:#6FDCE8}
 :root[data-theme="dark"] a.btn:not(.ghost),
 :root[data-theme="dark"] a.cont-btn,
-:root[data-theme="dark"] a.social-icon,
 :root[data-theme="dark"] a.cu-mjoin,
 :root[data-theme="dark"] a[class*="-btn"],
 :root[data-theme="dark"] a[class*="cta"]{color:var(--onc,#04121C)}

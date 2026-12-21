@@ -68,24 +68,6 @@
     });
   }
 
-  /* لو الصفحة مفتوحة على صف من غير كورس في الهاش، بنجيب كورس صف الطالب. */
-  function byGrade() {
-    var c = client();
-    if (!c) { setTimeout(boot, 900); return; }
-    c.auth.getUser().then(function (u) {
-      var uid = u && u.data && u.data.user && u.data.user.id;
-      if (!uid) return;
-      c.from("profiles").select("grade").eq("id", uid).maybeSingle().then(function (pr) {
-        var g = pr && pr.data && pr.data.grade;
-        if (!g) return;
-        c.from("courses").select("id").eq("grade", g).eq("published", true).limit(1).then(function (cr) {
-          var row = cr && cr.data && cr.data[0];
-          if (row && row.id) card(row.id);
-        });
-      });
-    }).catch(function () {});
-  }
-
   function ready(serial, issued) {
     var box = document.getElementById("cert-card");
     if (!box) return;

@@ -42,30 +42,44 @@
 
   function build() {
     var host = document.getElementById("pf");
-    if (!host || document.getElementById("rc-code")) return;
-    var client = sb();
-    if (!client) return;
-    var style = document.getElementById("rc-code-css");
-    if (!style) { style = el("style"); style.id = "rc-code-css"; style.textContent = CSS; document.head.appendChild(style); }
-
-    var card = el("section");
-    card.id = "rc-code";
-    card.appendChild(el("h3", null, "عندك كود فاتورة؟"));
-    card.appendChild(el("p", null, "لو دفعت بفودافون كاش ووصلك كود، اكتبه هنا وهيتفتح لك اللي دفعته عليه على طول، من غير ما تستنى حد."));
-    var row = el("div", "rc-row");
-    var input = el("input");
-    input.placeholder = "VF-XXXXXXXX";
-    input.setAttribute("autocomplete", "off");
-    input.setAttribute("dir", "ltr");
-    input.setAttribute("maxlength", "40");
-    var btn = el("button", null, "فعّل الكود");
-    btn.type = "button";
-    row.appendChild(input);
-    row.appendChild(btn);
-    card.appendChild(row);
-    var msg = el("p", "rc-msg");
-    card.appendChild(msg);
-    host.insertBefore(card, host.firstChild);
+    if (!host) return;
+    var card = document.getElementById("rc-code");
+    var input, btn, msg;
+    if (card) {
+      /* الكارت بقى مكتوب في profile.html من الأول (عشان الصفحة ما تقفزش)،
+         هنا بنربط عناصره بس. */
+      input = document.getElementById("rc-code-input");
+      btn = document.getElementById("rc-code-btn");
+      msg = document.getElementById("rc-code-msg");
+      if (!input || !btn || !msg) return;
+    } else {
+      var client = sb();
+      if (!client) return;
+      var style = document.getElementById("rc-code-css");
+      if (!style) { style = el("style"); style.id = "rc-code-css"; style.textContent = CSS; document.head.appendChild(style); }
+      card = el("section");
+      card.id = "rc-code";
+      card.appendChild(el("h3", null, "عندك كود فاتورة؟"));
+      card.appendChild(el("p", null, "لو دفعت بفودافون كاش ووصلك كود، اكتبه هنا وهيتفتح لك اللي دفعته عليه على طول، من غير ما تستنى حد."));
+      var row = el("div", "rc-row");
+      input = el("input");
+      input.placeholder = "VF-XXXXXXXX";
+      input.setAttribute("autocomplete", "off");
+      input.setAttribute("dir", "ltr");
+      input.setAttribute("maxlength", "40");
+      btn = el("button", null, "فعّل الكود");
+      btn.type = "button";
+      row.appendChild(input);
+      row.appendChild(btn);
+      card.appendChild(row);
+      msg = el("p", "rc-msg");
+      card.appendChild(msg);
+      host.insertBefore(card, host.firstChild);
+    }
+    if (card.__rcBound) return;
+    card.__rcBound = 1;
+    var client2 = sb();
+    if (!client2) { card.__rcBound = 0; setTimeout(build, 600); return; }
 
     function say(text, bad) {
       msg.textContent = text || "";
@@ -77,7 +91,7 @@
       if (code.length < 4) return say("اكتب الكود كامل.", 1);
       btn.disabled = true;
       say("بنتأكد من الكود…");
-      client.rpc("redeem_payment_code", { p_code: code }).then(function (r) {
+      client2.rpc("redeem_payment_code", { p_code: code }).then(function (r) {
         btn.disabled = false;
         if (r.error) return say("حصلت مشكلة، جرّب تاني بعد شوية.", 1);
         var d = r.data || {};
