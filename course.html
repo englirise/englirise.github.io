@@ -6097,8 +6097,25 @@ async function renderExtraPane(grade){
 /* بوابة الصف: الزائر مش بيشوف أي حاجة قبل الدخول — لا أسماء وحدات، ولا أسعار،
    ولا أرقام. الصفحة بتطلب تسجيل الدخول أو حساب جديد، وبعد الدخول الطالب
    بيرجع على نفس الصف (login.html بتاخد ?grade= وبتودّيه على course.html). */
-function gradeGate(g){
+function gradeGate(g, opts){
+  opts = opts || {};
   const to = 'login.html?grade=' + encodeURIComponent(g);
+  /* الرسالة بتفرق: «سجّل دخولك» لغير المسجّل بس. المسجّل اللي بيفتح صف تاني
+     كان بيشوف نفس رسالة الزائر، فيتهيأله إنه مش مسجّل. */
+  if (opts.signedIn) {
+    /* المسجّل مايشوفش «سجّل دخولك» أبدًا. لو ملف عرض المنهج ماجاش لأي سبب،
+       بنقول الحقيقة بهدوء بدل ما نطلب منه تسجيل دخول تاني. */
+    show(
+      h('a',{class:'back',href:'index.html'},'الرئيسية'),
+      h('h1',{}, GRADES[g]),
+      h('div',{class:'msg'},
+        h('p',{style:'margin:0 0 14px'}, 'بنجهّز عرض منهج «' + GRADES[g] + '»… لو مظهرش، اعمل تحديث للصفحة.'),
+        h('a',{class:'gate-cta',href:'course.html'},'روح لكورساتي'),
+        h('a',{class:'gate-cta ghost',href:'index.html'},'الرئيسية')
+      )
+    );
+    return;
+  }
   show(
     h('a',{class:'back',href:'index.html'},'الرئيسية'),
     h('h1',{}, GRADES[g]),
@@ -6117,6 +6134,23 @@ async function showPublic(opts){
   const q = new URLSearchParams(location.search);
   const g = q.get('grade');
   if (!g || !GRADES[g]) { location.replace('index.html'); return; }
+  /* الأدمن بيفتح أي صف من غير أي بوابة. */
+  if (isAdmin) { return showCourses(); }
+  /* صفحة الاستكشاف في ملف بيتحمّل عند الحاجة؛ لو لسه ماجاش بنجيبه بدل ما نرجع
+     لبوابة «سجّل دخولك» — دي كانت بتطلع لطالب مسجّل بس مش متحمّل عنده الملف. */
+  if (!window.EngExplore) {
+    await new Promise(function (res) {
+      var have = document.getElementById('curriculum-explore-js');
+      if (have) { res(); return; }
+      var sc = document.createElement('script');
+      sc.id = 'curriculum-explore-js';
+      sc.src = 'js/curriculum-explore.js';
+      sc.async = false;
+      sc.onload = res; sc.onerror = res;
+      document.head.appendChild(sc);
+      setTimeout(res, 4000);
+    });
+  }
   if (window.EngExplore) {
     /* الوحدات وأسماء الدروس من الداتابيز. عدد وحدات المنهج معروف من UNIT_NAMES
        حتى لو مفيش دروس منشورة، عشان الصف الفاضي يبان «6 وحدات ومفيش دروس منشورة»
@@ -6145,7 +6179,7 @@ async function showPublic(opts){
     }));
     return;
   }
-  gradeGate(g);
+  gradeGate(g, { signedIn: !!opts.signedIn });
 }
 /* بيانات العرض اللي بنحفظها عشان الصفحة تفتح لو السيرفر وقع.
    الصف والاسم بس — مفيش isAdmin ولا approved هنا، والحاجات دي مابتتقريش

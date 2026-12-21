@@ -421,3 +421,13 @@ input.adm-sr{position:absolute; width:1px; height:1px; opacity:0; pointer-events
 .adm-filter button.on{background:var(--accent,#12C8DC); border-color:transparent; color:#04121C; font-weight:800}
 .adm-filter button:focus-visible{outline:2px solid var(--accent,#12C8DC); outline-offset:2px}
 @media (max-width:520px){ .adm-filter button{font-size:12px; padding:7px 11px} }
+
+/* شيت الاشتراك: الشهور + التجديد + الإلغاء + السجل */
+.adm-sub-body{display:grid; gap:10px; max-height:66vh; overflow:auto; padding-inline-end:2px}
+.adm-sub-body > b{font-size:.95rem; margin-top:6px}
+.adm-row{display:grid; grid-template-columns:1fr auto; align-items:center; gap:8px 10px; padding:10px 12px; border:1px solid var(--adm-edge); border-radius:12px}
+.adm-row-acts{grid-column:1/-1; display:flex; gap:6px; flex-wrap:wrap}
+.adm-row-acts .adm-btn{padding:8px 14px; min-height:40px; width:auto; justify-self:start; font-size:.85rem}
+.sub-form{display:grid; gap:8px}
+.sub-preview{font-weight:700; color:var(--adm-ink)}
+.sub-log{font-size:.85rem; color:var(--adm-muted); padding:8px 12px}

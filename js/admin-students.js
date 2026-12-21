@@ -50,47 +50,221 @@
       document.body.appendChild(back);
     }
 
-    /* شيت التجديد: بيمد تاريخ الاشتراك في كورس الصف. */
-    function renewSheet(p, access) {
+    /* شيت الاشتراك: تجديد شهر محدد / إلغاء شهر / مدّ الكورس كامل + سجل.
+       الشهور بتتقرأ من admin_month_access والكتابة من admin_grant_month_access
+       وadmin_revoke_month_access — نفس الدوال اللي المنصة بتستخدمها في القفل. */
+    var MONTH_NAME = ["الأول", "الثاني", "الثالث"];
+    var MONTH_UNITS = ["وحدات 1 و2", "وحدات 3 و4", "وحدات 5 و6"];
+
+    function dateOf(ts) {
+      try { return new Date(ts).toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "long", year: "numeric" }); } catch (e) { return ""; }
+    }
+
+    function subSheet(p, access) {
       var back = el("div", "adm-sheet-back");
       var sheet = el("div", "adm-sheet");
-      sheet.appendChild(el("h3", null, "تجديد اشتراك «" + (p.full_name || "الطالب") + "»"));
-      var days = document.createElement("input");
-      days.type = "number"; days.min = "1"; days.max = "400"; days.value = "30";
-      days.className = "adm-search";
-      sheet.appendChild(el("p", "adm-hint", "عدد الأيام اللي هتتضاف على اشتراكه في كورس صفه. لو اشتراكه لسه شغال، الأيام بتتضاف على آخر تاريخ."));
-      var f1 = el("label", "adm-field"); f1.appendChild(el("span", "adm-label", "الأيام")); f1.appendChild(days);
-      sheet.appendChild(f1);
-      var row = el("div", "adm-sheet-actions");
-      row.appendChild(el("button", "adm-btn ghost", "إلغاء")).addEventListener("click", function () { back.remove(); });
-      var go = el("button", "adm-btn go", "جدّد");
-      go.type = "button";
-      row.appendChild(go);
-      sheet.appendChild(row);
+      sheet.appendChild(el("h3", null, "اشتراك «" + (p.full_name || "الطالب") + "»"));
+      sheet.appendChild(el("p", "adm-hint", "الشهور بتفتح وحدات الشهر بس. الإلغاء بيقفل المحتوى فورًا — الطالب وحسابه ودرجاته مابيتأثروش."));
+      var body = el("div", "adm-sub-body");
+      sheet.appendChild(body);
+      var row0 = el("div", "adm-sheet-actions");
+      row0.style.gridTemplateColumns = "1fr";
+      var close = el("button", "adm-btn ghost", "إغلاق");
+      close.type = "button";
+      close.addEventListener("click", function () { back.remove(); });
+      row0.appendChild(close);
+      sheet.appendChild(row0);
       back.appendChild(sheet);
       back.addEventListener("click", function (e) { if (e.target === back) back.remove(); });
       document.body.appendChild(back);
 
-      go.addEventListener("click", function () {
-        var n = Number(days.value);
-        if (!n || n < 1) { say("اكتب عدد أيام صحيح", 1); return; }
-        go.disabled = true;
-        c.from("courses").select("id").eq("grade", p.grade).limit(1).then(function (cr) {
-          var course = ((cr && cr.data) || [])[0];
-          if (!course) { go.disabled = false; say("مفيش كورس للصف ده", 1); return; }
-          var key = p.id + "|" + course.id;
-          var current = access[key] ? new Date(access[key]).getTime() : 0;
-          var base = Math.max(Date.now(), current);
-          var next = new Date(base + n * 864e5).toISOString();
-          c.from("course_access").upsert({ user_id: p.id, course_id: course.id, granted_at: next }, { onConflict: "user_id,course_id" }).then(function (x) {
-            go.disabled = false;
-            if (x.error) { say("مقدرتش أجدّد: " + x.error.message, 1); return; }
-            back.remove();
-            say("الاشتراك اتجدّد لـ " + n + " يوم ✓");
-            draw();
-          });
+      var course = null, months = [], log = [];
+
+      function monthRow(n) {
+        for (var i = 0; i < months.length; i++) { if (Number(months[i].month_no) === n) return months[i]; }
+        return null;
+      }
+
+      function render() {
+        body.innerHTML = "";
+        if (!course) { body.appendChild(el("p", "adm-hint bad", "مفيش كورس منشور للصف ده.")); return; }
+
+        body.appendChild(el("b", null, "الشهور"));
+        for (var n = 1; n <= 3; n++) {
+          (function (n) {
+            var m = monthRow(n);
+            var row = el("div", "adm-row sub-row");
+            var who = el("div", "grade-who");
+            who.appendChild(el("b", null, "الشهر " + MONTH_NAME[n - 1]));
+            who.appendChild(el("span", "adm-sub", MONTH_UNITS[n - 1]));
+            row.appendChild(who);
+            var chip;
+            if (!m) chip = el("span", "adm-chip", "مش مفعّل");
+            else if (m.is_active) chip = el("span", "adm-chip ok", "نشط لحد " + dateOf(m.expires_at));
+            else chip = el("span", "adm-chip off", "منتهي " + dateOf(m.expires_at));
+            row.appendChild(chip);
+            var acts = el("div", "adm-row-acts");
+            var rn = el("button", "adm-btn go", m ? "جدّد شهر " + MONTH_NAME[n - 1] : "فعّل شهر " + MONTH_NAME[n - 1]);
+            rn.type = "button";
+            rn.addEventListener("click", function () { renewForm(n); });
+            acts.appendChild(rn);
+            if (m) {
+              var off = el("button", "adm-btn ghost", "إلغاء");
+              off.type = "button";
+              off.addEventListener("click", function () {
+                confirmSheet("إلغاء اشتراك «الشهر " + MONTH_NAME[n - 1] + "»",
+                  "هيقفل محتوى الشهر " + MONTH_NAME[n - 1] + " للطالب فورًا. حسابه ودرجاته وتقدّمه مابيتأثروش — ده إلغاء اشتراك، مش حذف طالب.",
+                  function () {
+                    c.rpc("admin_revoke_month_access", { p_user_id: p.id, p_course_id: course.id, p_month_no: n }).then(function (r) {
+                      if (r && r.error) { say("مقدرتش ألغي: " + r.error.message, 1); return; }
+                      var d = (r && r.data) || {};
+                      say(d.revoked ? ("اشتراك الشهر " + MONTH_NAME[n - 1] + " اتلغى") : "مفيش اشتراك متسجل للشهر ده");
+                      load();
+                    }, function () { say("مشكلة اتصال", 1); });
+                  }, "ألغِ الاشتراك");
+              });
+              acts.appendChild(off);
+            }
+            row.appendChild(acts);
+            body.appendChild(row);
+          })(n);
+        }
+
+        body.appendChild(el("b", null, "تجديد شهر"));
+        var form = el("div", "sub-form");
+        var sel = document.createElement("select");
+        sel.className = "adm-search";
+        for (var k = 1; k <= 3; k++) {
+          var o = document.createElement("option"); o.value = String(k); o.textContent = "الشهر " + MONTH_NAME[k - 1] + " · " + MONTH_UNITS[k - 1];
+          sel.appendChild(o);
+        }
+        var days = document.createElement("input");
+        days.type = "number"; days.min = "1"; days.max = "365"; days.value = "30";
+        days.className = "adm-search";
+        var preview = el("p", "adm-hint sub-preview", "");
+        function paintPreview() {
+          var n = Number(sel.value), d = Number(days.value) || 0;
+          var m = monthRow(n);
+          var base = (m && m.is_active) ? new Date(m.expires_at).getTime() : Date.now();
+          if (!d) { preview.textContent = ""; return; }
+          preview.textContent = (m && m.is_active)
+            ? "هيتضاف على آخر تاريخ (" + dateOf(m.expires_at) + ") ويخلص " + dateOf(new Date(base + d * 864e5))
+            : "هيبدأ من النهاردة ويخلص " + dateOf(new Date(base + d * 864e5));
+        }
+        sel.addEventListener("change", paintPreview);
+        days.addEventListener("input", paintPreview);
+        var f1 = el("label", "adm-field"); f1.appendChild(el("span", "adm-label", "الشهر")); f1.appendChild(sel);
+        var f2 = el("label", "adm-field"); f2.appendChild(el("span", "adm-label", "المدة (أيام)")); f2.appendChild(days);
+        var presets = el("div", "adm-chips");
+        [30, 60, 90].forEach(function (d) {
+          var b = el("button", "adm-btn ghost", d + " يوم");
+          b.type = "button";
+          b.addEventListener("click", function () { days.value = String(d); paintPreview(); });
+          presets.appendChild(b);
         });
-      });
+        var go = el("button", "adm-btn go", "جدّد الشهر");
+        go.type = "button";
+        form.appendChild(f1); form.appendChild(f2); form.appendChild(presets); form.appendChild(preview); form.appendChild(go);
+        body.appendChild(form);
+        paintPreview();
+
+        go.addEventListener("click", function () {
+          var n = Number(sel.value), d = Number(days.value);
+          if (!d || d < 1 || d > 365) { say("المدة لازم تكون بين 1 و365 يوم", 1); return; }
+          var m = monthRow(n);
+          var base = (m && m.is_active) ? new Date(m.expires_at).getTime() : Date.now();
+          confirmSheet("تجديد «الشهر " + MONTH_NAME[n - 1] + "»",
+            "هيتفتح للطالب من " + ((m && m.is_active) ? dateOf(m.expires_at) : dateOf(new Date())) + " لحد " + dateOf(new Date(base + d * 864e5)) + ".",
+            function () {
+              go.disabled = true;
+              c.rpc("admin_grant_month_access", { p_user_id: p.id, p_course_id: course.id, p_month_no: n, p_days: d }).then(function (r) {
+                go.disabled = false;
+                if (r && r.error) {
+                  var msg = (r.error && r.error.message) || "";
+                  if (/grade12|not_configured/.test(msg)) say("الشهور مفعّلة لتالتة ثانوي بس حاليًا. استخدم «الكورس كامل» تحت.", 1);
+                  else if (/both_published_units/.test(msg)) say("الشهر ده مش جاهز: لازم تكون وحداته الاتنين منشورة.", 1);
+                  else say("مش قادر أجدّد: " + msg, 1);
+                  return;
+                }
+                var d2 = (r && r.data) || {};
+                say("الشهر " + MONTH_NAME[n - 1] + " اتجدّد لحد " + dateOf(d2.expires_at) + " ✓");
+                load();
+              }, function () { go.disabled = false; say("مشكلة اتصال", 1); });
+            }, "جدّد");
+        });
+
+        /* فتح الكورس كامل (course_access) بيفتح كل الشهور — ده اللي كان بيخلي
+           التفعيل يفتح الشهور كلها. هنا بنعرضه لو موجود قديم، وبنقدر نقفله بس. */
+        var key = p.id + "|" + course.id;
+        var granted = access[key];
+        if (granted) {
+          body.appendChild(el("b", null, "فتح الكورس كامل (قديم)"));
+          var fullRow = el("div", "adm-row sub-row");
+          var fullWho = el("div", "grade-who");
+          fullWho.appendChild(el("b", null, "مفعّل لحد " + dateOf(granted)));
+          fullWho.appendChild(el("span", "adm-sub", "ده بيفتح كل الشهور، مش شهر واحد."));
+          fullRow.appendChild(fullWho);
+          fullRow.appendChild(el("span", "adm-chip off", "بيفتح كل الشهور"));
+          var fullBtn = el("button", "adm-btn ghost", "اقفل الفتح الكامل");
+          fullBtn.type = "button";
+          fullBtn.addEventListener("click", function () { closeFull(); });
+          fullRow.appendChild(fullBtn);
+          body.appendChild(fullRow);
+        }
+
+        body.appendChild(el("b", null, "آخر التجديدات"));
+        if (!log.length) body.appendChild(el("p", "adm-hint", "مفيش تجديدات متسجلة للطالب ده لسه."));
+        else log.forEach(function (l) {
+          var txt = dateOf(l.renewed_at) + " · ";
+          if (l.action === "revoke") {
+            txt += "إلغاء الشهر " + (MONTH_NAME[Number(l.month_no) - 1] || "") + (l.previous_granted_at ? " (كان لحد " + dateOf(l.previous_granted_at) + ")" : "");
+          } else {
+            txt += "تجديد الشهر " + (MONTH_NAME[Number(l.month_no) - 1] || "") + " · " + (l.days || 0) + " يوم · لحد " + dateOf(l.new_granted_at);
+          }
+          body.appendChild(el("div", "adm-row sub-log", txt));
+        });
+      }
+
+      function renewForm(n) {
+        var form = body.querySelector(".sub-form");
+        if (!form) return;
+        var sel = form.querySelector("select");
+        if (sel) { sel.value = String(n); sel.dispatchEvent(new Event("change")); }
+        try { form.scrollIntoView({ block: "center" }); } catch (e) {}
+      }
+
+      /* قفل الفتح الكامل: بيشيل صف course_access، فالطالب يفضل على شهوره بس. */
+      function closeFull() {
+        confirmSheet("قفل الفتح الكامل",
+          "هيشيل فتح الكورس كامل، والطالب هيرجع يشوف الشهور المتفعلة بس. اللي مش متفعل هيتقفل. تقدّمه مابيتأثرش.",
+          function () {
+            c.from("course_access").delete().eq("user_id", p.id).eq("course_id", course.id).then(function (x) {
+              if (x.error) { say("مقدرتش أقفل: " + x.error.message, 1); return; }
+              delete access[key];
+              say("الفتح الكامل اتقفل — بقى على الشهور بس ✓");
+              load();
+            });
+          }, "اقفل الفتح الكامل");
+      }
+
+      function load() {
+        body.innerHTML = "";
+        body.appendChild(el("p", "adm-hint", "بنجهّز بيانات الاشتراك…"));
+        c.from("courses").select("id,title,grade,monthly_access_enabled").eq("grade", p.grade).eq("published", true).limit(1).then(function (cr) {
+          course = ((cr && cr.data) || [])[0] || null;
+          if (!course) { render(); return; }
+          Promise.all([
+            c.rpc("admin_month_access", { p_user_id: p.id, p_course_id: course.id }),
+            c.from("access_renewals").select("days,previous_granted_at,new_granted_at,renewed_at,month_no,action").eq("user_id", p.id).order("renewed_at", { ascending: false }).limit(8)
+          ]).then(function (res) {
+            months = (res[0] && res[0].data) || [];
+            log = (res[1] && res[1].data) || [];
+            render();
+          }, function () { months = []; log = []; render(); });
+        });
+      }
+
+      load();
     }
 
     function gradeSheet(p) {
@@ -337,9 +511,9 @@
           }
 
           /* تجديد الاشتراك: بيمدّ granted_at للكورس بتاع صفه. */
-          var renew = el("button", "adm-btn ghost", "تجديد الاشتراك");
+          var renew = el("button", "adm-btn ghost", "الاشتراك");
           renew.type = "button";
-          renew.addEventListener("click", function () { renewSheet(p, access); });
+          renew.addEventListener("click", function () { subSheet(p, access); });
           acts.appendChild(renew);
 
           /* إخفاء/إرجاع الاسم في لوحة الشرف */
