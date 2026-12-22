@@ -198,6 +198,11 @@
 .cpane [data-av][style*="outline"],.cpane [data-av].on{border-color:var(--accent)!important}
 @media(max-width:520px){.cpane .btn,.cpane button.btn{width:100%;justify-self:stretch}}
 .themebtn{background:none;border:1px solid var(--line);border-radius:8px;color:var(--text);font:inherit;font-size:.95rem;cursor:pointer;padding:4px 10px;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+/* أيقونة الشمس/القمر زي الرئيسية بدل الرمز النصي ◐ */
+#tb.themebtn .th-ico{width:20px;height:20px;display:none}
+#tb.themebtn .th-moon{display:block}
+:root[data-theme="dark"] #tb.themebtn .th-moon{display:none}
+:root[data-theme="dark"] #tb.themebtn .th-sun{display:block}
 .new-badge{display:inline-block;background:var(--warn);color:#04121C;font-size:.72rem;font-weight:700;border-radius:99px;padding:0 8px;margin-inline-start:8px;vertical-align:middle}
 .resume-note{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:0 0 16px;font-size:.95rem}
 .vocab{margin:0 0 24px}
@@ -221,6 +226,9 @@
 .quiz .q p{margin:0 0 8px;font-weight:700}
 .quiz label{display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:8px;cursor:pointer}
 .quiz label:hover{background:var(--bg)}
+/* أسطر اختيارات «تمرين على الدرس» كانت بعرض الصفحة كله (1276px): النص في طرف
+   والدائرة في الطرف التاني وفراغ كبير بينهم. بنحدد عرض السطر نفسه. */
+.quiz fieldset.q label{max-width:760px}
 .best{color:var(--muted);font-size:.9rem;margin:0 0 8px}
 .quiz .result{font-weight:700;color:var(--accent);margin:12px 0 0}
 .qa{margin:0 0 24px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
@@ -768,7 +776,7 @@ function wrapCourseHero(){
   <span class="brand">Engli<span>rise</span></span>
   <a class="home" href="index.html" aria-label="رجوع للصفحة الرئيسية"><span class="chev" aria-hidden="true">›</span>الرئيسية</a>
   <div class="hdr-tools">
-    <button class="themebtn" id="tb" type="button" aria-label="تفعيل الوضع الفاتح" title="الوضع الفاتح">◐</button>
+    <button class="themebtn" id="tb" type="button" aria-label="تفعيل الوضع الفاتح" title="الوضع الفاتح"><svg class="th-ico th-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><svg class="th-ico th-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.6v2.2M12 19.2v2.2M4.4 4.4l1.6 1.6M18 18l1.6 1.6M2.6 12h2.2M19.2 12h2.2M4.4 19.6 6 18M18 6l1.6-1.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
     <button class="themebtn" id="langButton" type="button" aria-label="EN — Switch to English" title="English">EN</button>
   </div>
 </header>
@@ -1401,7 +1409,18 @@ function wrapCourseHero(){
       nums.lastChild.innerHTML = "<b>" + lessons.length + "</b> درس";
       var n2 = el("span", ""); n2.innerHTML = "<b>" + totalFiles + "</b> ملف"; nums.appendChild(n2);
       var n3 = el("span", ""); n3.innerHTML = "<b>" + totalQuizzes + "</b> تدريب"; nums.appendChild(n3);
-      var n4 = el("span", ""); n4.innerHTML = "<b>" + totalExams + "</b> امتحان"; nums.appendChild(n4);
+      /* «امتحان» كان بيعدّ جدول exams بس، والجدول فاضي لتالتة ثانوي فكان بيطلع
+         صفر مع إن فيه أسئلة وتدريبات. لو مفيش امتحانات مجدولة بنعدّ الأسئلة
+         المتاحة فعلاً في بنك أسئلة الصف. */
+      var n4 = el("span", ""); nums.appendChild(n4);
+      if (totalExams) n4.innerHTML = "<b>" + totalExams + "</b> امتحان";
+      else if (opts.grade && typeof db !== "undefined") {
+        db.from("exam_question_bank").select("id", { count: "exact", head: true }).eq("grade", opts.grade)
+          .then(function (r) {
+            var n = (r && !r.error && r.count) || 0;
+            n4.innerHTML = n ? ("<b>" + n + "</b> سؤال متاح") : "";
+          }, function () { n4.innerHTML = ""; });
+      }
       var prog = el("div", "cu-sum-prog");
       var bar = el("div", "cu-sum-bar"); var fill = el("i"); fill.style.width = pctAll + "%"; bar.appendChild(fill);
       prog.appendChild(bar);

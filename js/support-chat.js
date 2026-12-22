@@ -166,6 +166,9 @@
        above it instead of letting the two overlap. */
     + "body.pwa-tip-open #" + BTN + "{bottom:calc(188px + env(safe-area-inset-bottom,0px))}"
     + "@media(min-width:520px){body.pwa-tip-open #" + BTN + "{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}"
+    /* على الموبايل الزرار العايم كان بيقف فوق زرار «اعمل حساب وابدأ» في أول
+       الصفحة. بنخفيه طول ما الزرار الأساسي ظاهر، ويرجع أول ما الطالب ينزل. */
+    + "@media(max-width:899px){body.sc-cta-in-view #" + BTN + "{opacity:0;pointer-events:none;transform:translateY(10px)}}";
     /* الزرار بيختفي وهو بيتسكرول عشان ما يغطّيش كارت أو زرار، ويرجع أول ما الوقوف. */
     + "#" + BTN + ".sc-hide{opacity:0;transform:translateY(14px) scale(.92);pointer-events:none}"
     /* الشات المفتوح ليه زرار قفل في الهيدر، فمش محتاجين الزرار العايم يبان تحته. */
@@ -612,4 +615,18 @@
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
+
+  /* ---------- الزرار العايم ما يغطّيش زرار التسجيل في الرئيسية ----------
+     بنراقب زرار «اعمل حساب وابدأ»: طول ما هو في الشاشة، الزرار العايم بيتخبى
+     (CSS تحت 900px بس)، وأول ما الطالب ينزل تحته بيرجع. */
+  try {
+    var heroCta = document.querySelector("header.hero .btn, .hero .btn");
+    if (heroCta && window.IntersectionObserver) {
+      new IntersectionObserver(function (list) {
+        for (var i = 0; i < list.length; i++) {
+          document.body.classList.toggle("sc-cta-in-view", list[i].isIntersecting);
+        }
+      }, { threshold: 0.5 }).observe(heroCta);
+    }
+  } catch (e) {}
 })();

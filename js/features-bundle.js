@@ -2667,13 +2667,17 @@
 
     if (total) {
       card.appendChild(line("باقي من المنهج", left + " درس", "خلصت " + finished + " من " + total));
-      var bar = el("div");
-      bar.style.cssText = "height:8px;border-radius:99px;background:var(--bg,#08131b);overflow:hidden";
-      var fill = el("div");
       var p = total ? Math.round(finished / total * 100) : 0;
-      fill.style.cssText = "height:100%;width:" + p + "%;background:" + (p === 100 ? "#2ecc71" : "var(--brand-500)");
-      bar.appendChild(fill);
-      card.appendChild(bar);
+      /* شريط فاضي عند 0% كان بيبان كشريط رمادي بعرض الصفحة من غير أي معنى —
+         بنرسمه بس لما يبقى فيه تقدم فعلي. */
+      if (p > 0) {
+        var bar = el("div");
+        bar.style.cssText = "height:8px;border-radius:99px;background:var(--bg,#08131b);overflow:hidden";
+        var fill = el("div");
+        fill.style.cssText = "height:100%;width:" + p + "%;background:" + (p === 100 ? "#2ecc71" : "var(--brand-500)");
+        bar.appendChild(fill);
+        card.appendChild(bar);
+      }
       if (left === 0) card.appendChild(el("p", "best", "خلّصت المنهج كله ✓ راجع بس اللي محتاج مراجعة."));
     }
 
