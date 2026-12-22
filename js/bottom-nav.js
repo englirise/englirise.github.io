@@ -52,7 +52,10 @@
     ".ek-tab.is-on{background:rgba(18,200,220,.14)}" +
     ".ek-tabs[data-tone=light] .ek-tab.is-on{background:rgba(10,147,166,.12)}"+
     ".ek-tabs[data-tone=light]{box-shadow:0 -8px 24px rgba(11,26,40,.16)}" +
-    ".ek-tab.is-on::before{display:none}}";
+    ".ek-tab.is-on::before{display:none}}\n"+
+    /* على الديسكتوب الشريط العايم ده كان بيقف فوق آخر كارت من المحتوى. الهيدر
+       فيه التنقل خلاص، فبيتشال على الشاشات الكبيرة. */
+    "@media(min-width:900px){.ek-tabs{display:none!important}body.ek-has-tabs{padding-bottom:0!important}}";
 
   function hasSession() {
     try {

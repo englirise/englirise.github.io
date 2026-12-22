@@ -1600,12 +1600,15 @@
     if (!sb) return Promise.resolve();
     return withTimeout(sb.auth.getUser(), 6000).then(function (a) {
       authUser = a && a.data && a.data.user ? a.data.user : null;
-      if (!authUser) return null;
-      return withTimeout(sb.from("admins").select("user_id").eq("user_id", authUser.id).maybeSingle(), 6000)
-        .then(function (r) { isAdmin = !!(r && !r.error && r.data); })
-        .catch(function () { isAdmin = false; });
     }).catch(function () { authUser = null; }).then(function () {
-      return withTimeout(loadCourse(), 6000);
+      /* فحص الأدمن مش محتاج يسبق الكورس: بنشغّله مع بعض عشان نقلل الطلبات
+         اللي بتتنفذ قبل ما كروت الشهور ترسم. */
+      var admP = authUser
+        ? withTimeout(sb.from("admins").select("user_id").eq("user_id", authUser.id).maybeSingle(), 6000)
+            .then(function (r) { isAdmin = !!(r && !r.error && r.data); })
+            .catch(function () { isAdmin = false; })
+        : Promise.resolve();
+      return Promise.all([withTimeout(loadCourse(), 6000), admP]).then(function (a) { return a[0]; });
     }).then(function (course) {
       if (!course) return null;
       var lessonsP = withTimeout(sb.from("lessons").select("id,unit,is_free").eq("course_id", course.id).eq("published", true), 8000)
@@ -2162,15 +2165,51 @@
     else panel.insertBefore(section, panel.firstChild);
   }
 
+  /* ---------- كاش العرض ----------
+     آخر نسخة محفوظة من دروس الكورس وحالة الاشتراك بتترسم فورًا قبل أي طلب
+     شبكة، فكروت الشهور مابتفضلش فاضية على النت البطيء. أول ما بيانات الشبكة
+     توصل بترسم فوقها. */
+  var VIEW_KEY = "eng_month_view_v1";
+  function readViewCache(g) {
+    try {
+      var all = JSON.parse(localStorage.getItem(VIEW_KEY) || "null");
+      var c = all && all[g];
+      return (c && c.lessons && c.lessons.length) ? c : null;
+    } catch (e) { return null; }
+  }
+  function writeViewCache(g) {
+    if (!g || !lessons || !lessons.length) return;
+    try {
+      var all = JSON.parse(localStorage.getItem(VIEW_KEY) || "{}") || {};
+      all[g] = { lessons: lessons, done: Array.from(doneIds), access: accessRows, full: !!fullAccess, at: Date.now() };
+      localStorage.setItem(VIEW_KEY, JSON.stringify(all));
+    } catch (e) {}
+  }
+  function applyViewCache() {
+    if (dataReady || loaded) return false;
+    var c = readViewCache(pageGrade());
+    if (!c) return false;
+    lessons = c.lessons || [];
+    try { doneIds = new Set(c.done || []); } catch (e) {}
+    /* حالة الاشتراك (الشارة) مابتتقريش من الكاش: دي معلومة مالية لازم تيجي من
+       السيرفر. الكاش بيرسم الدروس والعدد بس، والشارة بتستنى الحقيقة. */
+    accessRows = [];
+    fullAccess = false;
+    return true;
+  }
+
   /* ---------- start ---------- */
   function start() {
     addStyles();
     var sb = client();
     if (!sb) return;
+    /* الرسم من آخر نسخة محفوظة قبل أي طلب شبكة */
+    if (applyViewCache()) decorate();
     withTimeout(loadConfig(), 5000).then(function () {
       decorate();
       return loadStudentData();
     }).then(function () {
+      writeViewCache(pageGrade());
       decorate();
       if (isAdmin) mountAdmin();
       if (typeof MutationObserver !== "undefined") {
@@ -2667,13 +2706,17 @@
 
     if (total) {
       card.appendChild(line("باقي من المنهج", left + " درس", "خلصت " + finished + " من " + total));
-      var bar = el("div");
-      bar.style.cssText = "height:8px;border-radius:99px;background:var(--bg,#08131b);overflow:hidden";
-      var fill = el("div");
       var p = total ? Math.round(finished / total * 100) : 0;
-      fill.style.cssText = "height:100%;width:" + p + "%;background:" + (p === 100 ? "#2ecc71" : "var(--brand-500)");
-      bar.appendChild(fill);
-      card.appendChild(bar);
+      /* شريط فاضي عند 0% كان بيبان كشريط رمادي بعرض الصفحة من غير أي معنى —
+         بنرسمه بس لما يبقى فيه تقدم فعلي. */
+      if (p > 0) {
+        var bar = el("div");
+        bar.style.cssText = "height:8px;border-radius:99px;background:var(--bg,#08131b);overflow:hidden";
+        var fill = el("div");
+        fill.style.cssText = "height:100%;width:" + p + "%;background:" + (p === 100 ? "#2ecc71" : "var(--brand-500)");
+        bar.appendChild(fill);
+        card.appendChild(bar);
+      }
       if (left === 0) card.appendChild(el("p", "best", "خلّصت المنهج كله ✓ راجع بس اللي محتاج مراجعة."));
     }
 

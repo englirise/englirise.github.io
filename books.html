@@ -58,6 +58,8 @@
   .err{color:#e8453c;font-size:.85rem;margin-top:8px}
   .gtabs{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 18px}
   .gtabs button{border:1px solid var(--edge);background:var(--panel);color:var(--ink);border-radius:999px;padding:9px 18px;font:inherit;font-weight:700;cursor:pointer}
+  /* على الموبايل شرايح الصفوف كانت بتتكسر ٢ + ١. بنخليها تقسم السطر بالتساوي. */
+  @media (max-width:460px){.gtabs{flex-wrap:nowrap;gap:6px}.gtabs button{flex:1 1 0;min-width:0;padding:9px 6px;font-size:.86rem;text-align:center}}
   .gtabs button.on{background:var(--cyan);border-color:var(--cyan);color:#04222a}
   .hint .hico{width:18px;height:18px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;vertical-align:-3px;margin-inline-end:6px}
 </style>

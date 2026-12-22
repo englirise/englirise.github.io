@@ -138,10 +138,14 @@ body.adm-navopen{overflow:hidden}
     position:sticky; top:0; align-self:start; display:flex;
     display:flex; flex-direction:column; flex-wrap:nowrap; gap:6px;
     padding:16px 12px; border-bottom:0; border-inline-start:1px solid var(--adm-edge);
-    min-height:calc(100vh - 60px); max-height:100vh; overflow:auto;
+    min-height:0; max-height:calc(100dvh - 60px); overflow:auto; overscroll-behavior:contain;
   }
   .adm-navbtn{width:100%; text-align:start; border-radius:12px; white-space:normal}
-  .adm-main{grid-column:2; padding:22px 24px 40px; max-width:100%; height:calc(100dvh - 60px); overflow-y:auto; overscroll-behavior:contain}
+  /* العمود كان ضيق (٨٤٠px على شاشة ١٤٤٠) والسكرول كان جوه العمود وجوه السايدبار
+     كمان، فبقى فيه سكرولين. بقى سكرول واحد للصفحة، والسايدبار ثابت، والعمود
+     بياخد كل المساحة الفاضية. */
+  body.adm{grid-template-columns:260px minmax(0,1fr); max-width:none; width:100%; align-items:start}
+  .adm-main{grid-column:2; padding:22px 24px 40px; max-width:none; width:100%; height:auto; min-height:calc(100dvh - 60px); overflow:visible; overscroll-behavior:auto}
   #admin-panel #ac-console .ac-btn{flex:0 0 auto; min-width:66px}
   #admin-panel #ac-console .ac-item{flex-wrap:nowrap; align-items:center; gap:8px}
   #admin-panel #ac-console .ac-item .ac-t{flex:1 1 auto; min-width:0}

@@ -42,7 +42,7 @@
     });
     var withGaps = rows.filter(function (r) { return r.gaps.length; });
     note.textContent = withGaps.length
-      ? (withGaps.length + " من " + lessons.length + " درس فيهم حاجة ناقصة، وفوق")
+      ? (withGaps.length + " من " + lessons.length + " درس فيهم حاجة ناقصة")
       : ("كل " + lessons.length + " درس كامل ✓");
 
     var wrap = el("div");
