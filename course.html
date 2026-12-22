@@ -4833,11 +4833,24 @@ async function showLessons(courseId, routeToken){
     /* مسجّل دخول بس مش مشترك (أو الصف مش متطابق): رسالة الاشتراك الصريحة */
     return subscriberGate('الدروس');
   }
+  /* كل الطلبات المستقلة بتتبعت مع بعض بدل ما كل واحد يستنى اللي قبله: صفحة
+     الكورس كانت بتاخد ~7 ثواني عشان 9 طلبات متسلسلة. */
+  const idsEarly = ((l && l.data) || []).map(function (x) { return x.id; });
+  const pOutline = (hasSession() && c.data && c.data.grade)
+    ? db.rpc('course_outline', { p_grade: c.data.grade }) : Promise.resolve(null);
+  const pAccessRow = (c.data && c.data.access_days)
+    ? db.from('course_access').select('granted_at').eq('course_id', courseId).maybeSingle() : Promise.resolve(null);
+  const pG12 = (c.data && c.data.grade === 'grade12') ? Promise.all([
+    db.from('app_settings').select('key,value').in('key', ['recitation_pass_pct', 'recitation_gate']),
+    idsEarly.length > 1 ? db.from('lesson_dictation_results').select('lesson_id,pct').in('lesson_id', idsEarly) : Promise.resolve(null),
+    idsEarly.length > 1 ? db.from('lesson_recitation_words').select('lesson_id').in('lesson_id', idsEarly) : Promise.resolve(null)
+  ]) : Promise.resolve(null);
+
   /* الطالب المسجّل من غير اشتراك: بيشوف عناوين كل دروس الكورس وعددها زي الزائر،
      والمقفول منها بيتقفل برسالة وزرار اشتراك. المحتوى نفسه محمي في الداتابيز. */
   if (hasSession() && c.data && c.data.grade) {
     try {
-      const outline = await db.rpc('course_outline', { p_grade: c.data.grade });
+      const outline = await pOutline;
       if (isStaleRoute()) return;
       const rows = (outline && !outline.error && outline.data && outline.data.lessons) || [];
       if (rows.length) {
@@ -4852,7 +4865,7 @@ async function showLessons(courseId, routeToken){
   }
   let accessBanner = '';
   if (c.data.access_days) {
-    const ar = await db.from('course_access').select('granted_at').eq('course_id', courseId).maybeSingle();
+    const ar = await pAccessRow;
     if (isStaleRoute()) return;
     if (ar.data && ar.data.granted_at) {
       const left = Math.ceil((new Date(ar.data.granted_at).getTime() + c.data.access_days * 864e5 - Date.now()) / 864e5);
@@ -4877,7 +4890,8 @@ async function showLessons(courseId, routeToken){
      الصف المقفول بيفتح الدرس السابق عشان يراجع ويعيد التسميع. */
   if (c.data.grade === 'grade12') {
     try {
-      const cfg = await db.from('app_settings').select('key,value').in('key', ['recitation_pass_pct', 'recitation_gate']);
+      const g12 = await pG12;
+      const cfg = g12 ? g12[0] : null;
       const cfgMap = {};
       ((cfg && cfg.data) || []).forEach(function (r) { cfgMap[r.key] = r.value; });
       const gateVal = String(cfgMap.recitation_gate === undefined ? 'grade12' : cfgMap.recitation_gate).replace(/"/g, '');
@@ -4888,12 +4902,12 @@ async function showLessons(courseId, routeToken){
         });
         const ids = seq.map(function (x) { return x.id; });
         if (ids.length > 1) {
-          const rs = await db.from('lesson_dictation_results').select('lesson_id,pct').in('lesson_id', ids);
+          const rs = g12 ? g12[1] : null;
           const best = {};
           ((rs && rs.data) || []).forEach(function (r) {
             best[r.lesson_id] = Math.max(best[r.lesson_id] || 0, Number(r.pct) || 0);
           });
-          const ws = await db.from('lesson_recitation_words').select('lesson_id').in('lesson_id', ids);
+          const ws = g12 ? g12[2] : null;
           const hasWords = {};
           ((ws && ws.data) || []).forEach(function (r) { hasWords[r.lesson_id] = 1; });
           for (let i = 1; i < seq.length; i++) {
