@@ -3,7 +3,8 @@
    submitted answers and lets the teacher put or change a mark on each one
    (mark / marked_by / marked_at on exam_written_answers). It also lets an
    admin add written questions to an exam. Purely additive: it reads and
-   writes only exam_written_questions and exam_written_answers, and it never
+   writes only exam_written_questions and exam_written_answers (the model
+   answers are read through written_model_answers, not from the table), and it never
    touches exam_questions, exam_answers, exam_results or submit_exam. */
 (function () {
   "use strict";
@@ -46,6 +47,12 @@
         return { data: body, error: null };
       });
     }).catch(function (e) { return { data: null, error: String(e && e.message || e) }; });
+  }
+
+  /* النموذجين مش متاحين للقراءة من الجدول (صلاحية العمود مسحوبة)، فبنقراهم
+     من الدالة اللي بتسمح للأدمن والمساعد صاحب صلاحية الامتحانات. */
+  function rpc(name, args, expectedUid) {
+    return api("rpc/" + name, { method: "POST", body: args || {} }, expectedUid);
   }
 
   function el(tag, cls, text) {
@@ -95,8 +102,8 @@
         "#exam-marking-block input,#exam-marking-block textarea{background:#fff !important;color:#101828 !important}" +
         "#exam-marking-block button{color:#fff !important}" +
         "#exam-marking-block .em-of,#exam-marking-block .em-state{color:#667085 !important}" +
-        "#exam-marking-block > .em-head{color:#e8eef5 !important}" +
-        "#exam-marking-block > .em-sub{color:#98a2b3 !important}";
+        "#exam-marking-block > .em-head{color:#101828 !important}" +
+        "#exam-marking-block > .em-sub{color:#667085 !important}";
       document.head.appendChild(css);
     }
     return b;
@@ -163,6 +170,17 @@
     if (ex.error) return { error: ex.error };
     var exams = {};
     (ex.data || []).forEach(function (e) { exams[e.id] = e.title; });
+    var models = {};
+    for (var mi = 0; mi < examIds.length; mi++) {
+      var mr = await rpc("written_model_answers", { p_exam_id: examIds[mi] }, expectedUid);
+      if (!mr.error && Array.isArray(mr.data)) {
+        mr.data.forEach(function (m) { if (m && m.id) models[m.id] = m; });
+      }
+    }
+    questions.forEach(function (q) {
+      var m = models[q.id];
+      if (m) { q.model_answer_1 = m.model_answer_1; q.model_answer_2 = m.model_answer_2; }
+    });
     var qIds = questions.map(function (q) { return q.id; });
     var an = await apiAllByIds("exam_written_answers", "id,question_id,user_id,answer_text,submitted_at,mark,matched_keywords,auto_mark,mark_source", "question_id", qIds, "&order=submitted_at.asc,id.asc", expectedUid);
     if (an.error) return { error: an.error };
@@ -365,7 +383,7 @@
       if (isCurrent && !isCurrent()) { btn.disabled = false; return; }
       var addSession = session();
       if (!addSession || (expectedUid && addSession.uid !== expectedUid) || (isCurrent && !isCurrent())) { btn.disabled = false; return; }
-      var r = await api("exam_written_questions", {
+      var r = await api("exam_written_questions?select=id,position,question,max_mark,keywords", {
         method: "POST",
         body: {
           exam_id: examId, question: q, max_mark: maxMark, position: nextPosition || 1,
@@ -463,7 +481,7 @@
             if (!ss) return;
             saveKw.disabled = true;
             var arr = box.value.split(/[,\u060C]/).map(function (x) { return x.trim(); }).filter(Boolean);
-            var r = await api("exam_written_questions?id=eq." + encodeURIComponent(q.id), {
+            var r = await api("exam_written_questions?id=eq." + encodeURIComponent(q.id) + "&select=id,keywords", {
               method: "PATCH", body: { keywords: arr }, prefer: "return=representation"
             }, ss.uid);
             saveKw.disabled = false;
@@ -506,7 +524,7 @@
             var ss2 = session();
             if (!ss2) return;
             saveMa.disabled = true;
-            var r = await api("exam_written_questions?id=eq." + encodeURIComponent(q.id), {
+            var r = await api("exam_written_questions?id=eq." + encodeURIComponent(q.id) + "&select=id", {
               method: "PATCH",
               body: {
                 model_answer_1: String(t1.value || "").trim() || null,
@@ -521,7 +539,7 @@
             hasModel = !!((q.model_answer_1 || "") || (q.model_answer_2 || ""));
             maSpan.textContent = hasModel ? T("فيه نماذج إجابة", "model answers set") : T("مفيش نماذج إجابة", "no model answers");
             t1.remove(); t2.remove(); saveMa.remove();
-            note(c, T("تم حفظ النموذجين — الطالب بيشوفهم في صفحة النتيجة.", "Model answers saved — the student sees them on the result page."));
+            note(c, T("تم حفظ النموذجين — الطالب بيشوفهم في صفحة النتيجة بعد ما يسلّم الامتحان.", "Model answers saved — the student sees them on the result page after submitting."));
           });
           maLine.appendChild(t1); maLine.appendChild(t2); maLine.appendChild(saveMa);
         });

@@ -2859,7 +2859,8 @@
   /* ---------- الأسئلة المقالية: نموذجين إجابة ----------
      صفحة نتيجة الامتحان بتعرض زرارين «نموذج إجابة مقالي 1» و«2». كل واحد بيفتح
      ورقة فيها الأسئلة المقالية، إجابة الطالب ودرجته لو موجودة، والنموذج المطلوب.
-     البيانات كلها من جداول الطالب مسموح له يقراها (ewq_read + إجاباته هو). */
+     نص السؤال من الجدول (ewq_student_read + بوابة الاشتراك)، والنموذجين من
+     written_model_answers اللي بترجعهم للطالب بعد التسليم بس. */
   function essayWhichLabel(which) { return which === 2 ? "النموذج الثاني" : "النموذج الأول"; }
 
   function buildEssay(examId, which) {
@@ -2868,10 +2869,16 @@
     var w = which === 2 ? 2 : 1;
     return Promise.all([
       c.from("exams").select("id,title,grade").eq("id", examId).maybeSingle(),
-      c.from("exam_written_questions").select("id,position,question,max_mark,model_answer_1,model_answer_2").eq("exam_id", examId).order("position"),
-      c.from("exam_written_answers").select("question_id,answer_text,mark").eq("exam_id", examId).order("question_id")
+      /* نص السؤال والدرجة بس. النموذجين مقفولين على مستوى العمود في الجدول،
+         وبيوصلوا من الدالة written_model_answers اللي بتتأكد إن الطالب سلّم. */
+      c.from("exam_written_questions").select("id,position,question,max_mark").eq("exam_id", examId).order("position"),
+      c.from("exam_written_answers").select("question_id,answer_text,mark").eq("exam_id", examId).order("question_id"),
+      c.rpc("written_model_answers", { p_exam_id: examId })
     ]).then(function (r) {
       var exam = r[0].data, qs = r[1].data || [], mine = r[2].data || [];
+      var models = {};
+      var unlocked = !!(r[3] && !r[3].error && Array.isArray(r[3].data) && r[3].data.length);
+      if (unlocked) r[3].data.forEach(function (m) { if (m && m.id) models[m.id] = m; });
       var byQ = {};
       mine.forEach(function (a) { byQ[a.question_id] = a; });
       if (!exam || !qs.length) {
@@ -2879,7 +2886,8 @@
           '<p class="empty">مفيش أسئلة مقالية في الامتحان ده.</p>'));
       }
       var rows = qs.map(function (q, i) {
-        var model = String((w === 2 ? q.model_answer_2 : q.model_answer_1) || "").trim();
+        var mm = models[q.id] || {};
+        var model = String((w === 2 ? mm.model_answer_2 : mm.model_answer_1) || "").trim();
         var a = byQ[q.id];
         var mineLine = a && a.answer_text
           ? '<p class="mine">إجابتك: ' + esc(a.answer_text) + "</p>" +
@@ -2888,7 +2896,9 @@
         var modelBlock = model
           ? '<p class="right">' + essayWhichLabel(w) + ":</p>" +
             '<p class="why" style="white-space:pre-wrap">' + esc(model) + "</p>"
-          : '<p class="why">مستر كريم لسه مكتبش ' + essayWhichLabel(w) + " للسؤال ده.</p>";
+          : (unlocked
+              ? '<p class="why">مستر كريم لسه مكتبش ' + essayWhichLabel(w) + " للسؤال ده.</p>"
+              : '<p class="why">' + essayWhichLabel(w) + " بيظهر بعد ما تسلّم الامتحان.</p>");
         return '<div class="q"><div class="qtext">' + (i + 1) + ". " + esc(q.question) + "</div>" +
           '<p class="why">الدرجة: ' + esc(q.max_mark) + "</p>" + mineLine + modelBlock + "</div>";
       }).join("");
