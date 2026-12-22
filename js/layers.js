@@ -37,7 +37,13 @@ function studentUI(u,box){
   if(r.error||!r.data||!r.data.length)return;r.data.forEach(function(a){var p=h("p",{text:a.body});p.style.whiteSpace="pre-wrap";ann.appendChild(p);});ann.hidden=false;});
  var sc=card("🔎 بحث في الدروس والمفردات");var q=inp("اكتب كلمة للبحث...");var res=h("div");sc.appendChild(q);sc.appendChild(res);box.appendChild(sc);
  var cache=null;
- function load(){if(cache)return Promise.resolve(cache);return Promise.all([db.from("lessons").select("id,title"),db.from("vocab_words").select("id,word,meaning")]).then(function(a){cache={l:a[0].data||[],v:a[1].data||[]};return cache;});}
+ function load(){if(cache)return Promise.resolve(cache);
+  return db.from("profiles").select("grade").eq("id",u.id).limit(1).then(function(p){
+   var g=p&&p.data&&p.data[0]&&p.data[0].grade;
+   var vq=db.from("vocab_words").select("id,word,meaning");
+   if(g)vq=vq.eq("grade",g);
+   return Promise.all([db.from("lessons").select("id,title"),vq]).then(function(a){cache={l:a[0].data||[],v:a[1].data||[]};return cache;});
+  });}
  var tm;q.addEventListener("input",function(){clearTimeout(tm);tm=setTimeout(function(){var t=q.value.trim().toLowerCase();res.textContent="";if(t.length<2)return;load().then(function(c){
   var n=0;c.l.filter(function(x){return(x.title||"").toLowerCase().indexOf(t)>=0;}).slice(0,10).forEach(function(x){n++;var a=h("a",{href:"course.html#l-"+x.id,text:"📘 "+x.title});a.style.display="block";a.style.margin="6px 0";res.appendChild(a);});
   c.v.filter(function(x){return((x.word||"")+" "+(x.meaning||"")).toLowerCase().indexOf(t)>=0;}).slice(0,10).forEach(function(x){n++;res.appendChild(h("p",{text:"🔤 "+x.word+" = "+x.meaning}));});
