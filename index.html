@@ -153,6 +153,15 @@
     #books-band .bb-cover.has-img{background-size:cover;background-position:center;box-shadow:0 10px 24px rgba(9,26,40,.22)}
     #books-band .bb-cover.has-img span{display:none}
     [data-theme="dark"] #books-band .bb-line{color:#9DB0C2}
+    /* غلاف الكتاب أكبر: ديسكتوب أفقي بغلاف أوضح، وموبايل عمودي بغلاف بارز في النص */
+    #books-band .bb-cover{width:96px;height:130px;border-radius:9px}
+    @media(max-width:560px){
+      #books-band .bb-card{flex-direction:column;align-items:center;gap:14px;padding:20px 16px}
+      #books-band .bb-cover{width:132px;height:176px;border-radius:10px;padding:8px;font-size:.72rem}
+      #books-band .bb-body{align-items:center;text-align:center}
+      #books-band .bb-title{font-size:1.12rem}
+      #books-band .bb-cta{width:100%;padding:13px 16px;margin-top:2px}
+    }
   </style>
   <div class="bb-in">
     <div class="bb-card">
