@@ -263,10 +263,28 @@
    والتنفيذ بتاعهم مابيزاحموش الصفحة على النت البطيء. */
 window.addEventListener("load", function () {
   setTimeout(function () {
-    ["js/support-chat.js", "js/notify-center.js", "js/snow.js"].forEach(function (s) {
+    ["js/support-chat.js", "js/notify-center.js"].forEach(function (s) {
       var e = document.createElement("script");
       e.src = s; e.defer = true; document.body.appendChild(e);
     });
+    /* تلج الرئيسية: بيتحمّل بس لو مفتاح «تلج الصفحة الرئيسية» شغال في الإعدادات.
+       لو مقفول، السكربت نفسه مش بيتحمّل (مفيش كانفس ولا طلبات). */
+    function snow() {
+      var e = document.createElement("script");
+      e.src = "js/snow.js"; e.defer = true; document.body.appendChild(e);
+    }
+    try {
+      var sb = window.__sb;
+      if (sb && sb.rpc) {
+        sb.rpc("feature_flags").then(function (r) {
+          var v = (r && !r.error && r.data) ? r.data.snow : undefined;
+          if (v === false || v === "false") return;
+          snow();
+        }, function () { snow(); });
+        return;
+      }
+    } catch (e) {}
+    snow();
   }, 400);
 });
 </script>
