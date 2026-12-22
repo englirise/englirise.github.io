@@ -311,8 +311,11 @@
   /* النصوص المحفوظة من البانل بتوصل بعد رسم الصفحة، فبنعيد الرسم مرة واحدة. */
   document.addEventListener("eng-text-ready", function () {
     if (!lastOpts || !lastRoot || !lastRoot.parentNode) return;
+    /* render() بيعيّن lastRoot للعقدة الجديدة اللي لسه مش في الصفحة، فبنحفظ
+       القديمة قبل الرسم — غير كده replaceChild بيتنادى على null. */
+    var oldRoot = lastRoot;
     var fresh = render(lastOpts);
-    lastRoot.parentNode.replaceChild(fresh, lastRoot);
+    if (oldRoot.parentNode) oldRoot.parentNode.replaceChild(fresh, oldRoot);
   });
   window.EngExplore = { render: render };
 })();
