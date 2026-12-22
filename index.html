@@ -267,26 +267,53 @@ window.addEventListener("load", function () {
       var e = document.createElement("script");
       e.src = s; e.defer = true; document.body.appendChild(e);
     });
-    /* تلج الرئيسية: بيتحمّل بس لو مفتاح «تلج الصفحة الرئيسية» شغال في الإعدادات.
-       لو مقفول، السكربت نفسه مش بيتحمّل (مفيش كانفس ولا طلبات). */
-    function snow() {
+  }, 400);
+});
+/* تلج الرئيسية: بيتحمّل بس لو مفتاح «تلج الصفحة الرئيسية» شغال في الإعدادات.
+   عشان يبدأ فور ما الصفحة تظهر، بناخد آخر قيمة معروفة للمفتاح من المتصفح:
+   - لو آخر قيمة «مقفول» → مفيش كانفس ولا سكربت خالص.
+   - لو «شغال» أو لسه ما اتعرفش → بنبدأ التلج على طول (أول لحظة فاضية، بحد
+     أقصى 100ms) وبنسأل الإعدادات في الخلفية: لو رجعت «مقفول» بنشيل التلج
+     وبنحفظ القيمة، فالمرة الجاية مفيش تحميل أصلاً. */
+(function () {
+  var KEY = "eng_snow";
+  function cached() { try { return window.localStorage.getItem(KEY); } catch (e) { return null; } }
+  function save(v) { try { window.localStorage.setItem(KEY, v ? "1" : "0"); } catch (e) {} }
+  function soon(fn) {
+    if (window.requestIdleCallback) window.requestIdleCallback(fn, { timeout: 100 });
+    else setTimeout(fn, 0);
+  }
+  function snow() {
+    if (document.querySelector('script[src*="snow.js"]')) return;
+    soon(function () {
       var e = document.createElement("script");
       e.src = "js/snow.js"; e.defer = true; document.body.appendChild(e);
-    }
+    });
+  }
+  function off() {
+    var cv = document.getElementById("eng-snow");
+    if (cv && cv.parentNode) cv.parentNode.removeChild(cv);
+    try { window.dispatchEvent(new Event("eng-snow-off")); } catch (e) {}
+  }
+  function check() {
+    var c = cached();
+    if (c !== "0") snow();
     try {
       var sb = window.__sb;
       if (sb && sb.rpc) {
         sb.rpc("feature_flags").then(function (r) {
           var v = (r && !r.error && r.data) ? r.data.snow : undefined;
-          if (v === false || v === "false") return;
-          snow();
-        }, function () { snow(); });
-        return;
+          if (v === undefined) return;
+          var on = !(v === false || v === "false");
+          save(on);
+          if (!on) off();
+        }, function () {});
       }
     } catch (e) {}
-    snow();
-  }, 400);
-});
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", check);
+  else check();
+})();
 </script>
 <script src="js/pwa.js"></script>
 

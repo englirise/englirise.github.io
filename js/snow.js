@@ -27,7 +27,7 @@
     var cv = document.createElement("canvas");
     cv.id = "eng-snow";
     cv.setAttribute("aria-hidden", "true");
-    cv.style.cssText = "position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:3;opacity:.9";
+    cv.style.cssText = "position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:3;opacity:0;transition:opacity .35s ease";
     (document.body || document.documentElement).appendChild(cv);
 
     var ctx = cv.getContext("2d", { alpha: true });
@@ -170,6 +170,11 @@
       mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     } catch (e) {}
 
+    /* fade-in قصير أول ما أول فريم يترسم: ما بيظهرش فجأة ومش بيأثر على أول رسم للصفحة. */
+    function fadeIn() {
+      window.requestAnimationFrame(function () { cv.style.opacity = "0.9"; });
+    }
+
     if (mq && mq.addEventListener) {
       mq.addEventListener("change", function (e) {
         if (e.matches) { pause(); cv.style.display = "none"; }
@@ -178,9 +183,20 @@
     }
 
     play();
+    fadeIn();
+
+    /* لو المفتاح اتقفل والإعدادات رجعت «مقفول» بعد ما التلج بدأ: نقف ونشيله. */
+    window.addEventListener("eng-snow-off", function () {
+      pause();
+      if (cv.parentNode) cv.parentNode.removeChild(cv);
+    });
   }
 
-  /* بعد load + شوية: مش بيزاحم أول رسم ولا تحميل الصفحة. */
-  if (document.readyState === "complete") setTimeout(build, 600);
-  else window.addEventListener("load", function () { setTimeout(build, 600); });
+  /* أول لحظة فاضية بعد ما الصفحة تبقى جاهزة (بحد أقصى 100ms) — مش بعد load + 600ms: مش بيزاحم أول رسم ولا تحميل الصفحة. */
+  function boot() {
+    if (window.requestIdleCallback) window.requestIdleCallback(build, { timeout: 100 });
+    else setTimeout(build, 0);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
 })();
