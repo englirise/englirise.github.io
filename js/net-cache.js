@@ -273,12 +273,12 @@
      exams, questions, word lists, files. Ten minutes is fresh enough for a study
      session and saves re-reading the same rows on every screen. */
   var CONTENT_RE = /\/rest\/v1\/(courses|lessons|exams|exam_questions|lesson_quiz_questions|placement_questions|vocab_words|lesson_files|weekly_lesson_plan|course_groups)\b/;
-  var CONTENT_TTL = 600000;
+  var CONTENT_TTL = 1200000;   // 20 min: content tables are served from the saved copy, no request
   /* المحتوى اللي الأستاذ بيكتبه والتلميذ بيقراه زي ما هو: دروس، كورسات، بنك
      أسئلة، خطط، ملفات، إعدادات. مفيش حاجة فيه بتتغير في ثانية، فنسخة محفوظة
      عمرها أقل من ربع ساعة بتتقدم من غير أي طلب. أسئلة الامتحان ونتائجه مش هنا. */
   var STABLE_RE = /\/rest\/v1\/(courses|lessons|lesson_files|exam_question_bank|placement_questions|vocab_words|weekly_lesson_plan|course_groups|past_paper_sets|past_papers|app_settings|testimonials|announcements|site_images|unit_titles|skill_lessons|listening_scripts)\b/;
-  var STABLE_TTL = 900000;
+  var STABLE_TTL = 1800000;
   /* صفوف بتتغير والامتحان شغال: أسئلة، محاولات، إجابات، نتايج. مبتتحفظش. */
   var VOLATILE_RE = /\/rest\/v1\/(exam_questions|exam_attempts|exam_attempt_answers|exam_answers|exam_results|exam_written_answers|mock_results|lesson_quiz_results|lesson_quiz_answers|review_items|tickets|ticket_messages|assignment_submissions)\b/;
   function identityEmpty() {
@@ -993,8 +993,13 @@
     var ttl = isDir ? DIRECTORY_TTL : (isStable ? STABLE_TTL : (CONTENT_RE.test(url) ? CONTENT_TTL : TTL));
     var saved = loadRead(pk);
     if (saved && !covers(saved.sel, want)) saved = null;
-    /* دليل الأسماء والمحتوى الثابت: نسخة محفوظة طازة = صفر طلب. */
-    if (saved && now - saved.t < ttl && (isDir || isStable)) return Promise.resolve(rebuild(saved));
+    /* دليل الأسماء والمحتوى: نسخة محفوظة طازة = صفر طلب. المحتوى اللي الأستاذ
+       بيحرره (كورسات، دروس، ملفات، كلمات، خطة أسبوع) بقى داخل معاهم: النسخة
+       المحفوظة عمرها أقل من TTL بتتقدم من غير أي طلب شبكة، وأي كتابة من
+       اللوحة بتمسح المحفوظ كله (clearSaved) فالطالب بيشوف التعديل الجديد.
+       أسئلة الامتحانات مش بتتحفظ أصلاً (VOLATILE). */
+    var isContent = CONTENT_RE.test(url);
+    if (saved && now - saved.t < ttl && (isDir || isStable || isContent)) return Promise.resolve(rebuild(saved));
     var hit = cache.get(key);
     if (hit && now - hit.t < ttl && covers(hit.sel, want)) return hit.p.then(function (r) { return r.clone(); });
 
