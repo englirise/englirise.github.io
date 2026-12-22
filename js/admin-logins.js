@@ -32,15 +32,40 @@
       btn.style.cssText = "width:auto;min-height:38px;padding:6px 16px;font-size:13px";
       bar.appendChild(btn);
     });
+    /* مسح الكل: بيمسح السطور المعروضة (لو فيه فلتر طالب/تاريخ بيلتزم بيه). */
+    var clearAll = U.button("مسح الكل", "danger", function () {
+      var scope = sel.value ? "سطور الطالب المختار" : ((from.value || to.value) ? "سطور الفترة المحددة" : "كل سجل الدخول");
+      U.confirm({
+        title: "مسح سجل الدخول",
+        body: "هيتمسح " + scope + " نهائيًا من الداتابيز — مفيش رجوع. حسابات الطلبة ودرجاتهم مابيتأثروش، السجل للمراجعة بس.",
+        yesLabel: "امسح",
+        onYes: function () {
+          var dq = client().from("login_events").delete();
+          if (sel.value) dq = dq.eq("user_id", sel.value);
+          if (from.value) dq = dq.gte("at", from.value + "T00:00:00");
+          if (to.value) dq = dq.lte("at", to.value + "T23:59:59");
+          if (!sel.value && !from.value && !to.value) dq = dq.not("id", "is", null);
+          dq.select("id").then(function (r2) {
+            if (r2 && r2.error) return toast("مش قادر أمسح: " + r2.error.message, 1);
+            toast("اتمسح " + (((r2 && r2.data) || []).length) + " سطر ✓");
+            load(byIdMap);
+          }, function () { toast("مشكلة اتصال — جرّب تاني", 1); });
+        }
+      });
+    });
+    clearAll.style.cssText = "width:auto;min-height:38px;padding:6px 16px;font-size:13px";
+    bar.appendChild(clearAll);
     host.appendChild(bar);
 
     var list = el("div", "adm-list");
     host.appendChild(list);
     var students = [];
+    var byIdMap = {};
 
     client().from("profiles").select("id,full_name,grade").order("full_name").limit(2000).then(function (r) {
       students = (r && r.data) || [];
       var byId = {};
+      byIdMap = byId;
       students.forEach(function (p) {
         byId[p.id] = p;
         var o = document.createElement("option");
@@ -53,7 +78,7 @@
     function load(byId) {
       list.textContent = "";
       list.appendChild(el("p", "adm-hint", "بنجيب السجل…"));
-      var q = client().from("login_events").select("user_id,at,label,tz,lang,device_id").order("at", { ascending: false }).limit(400);
+      var q = client().from("login_events").select("id,user_id,at,label,tz,lang,device_id").order("at", { ascending: false }).limit(400);
       if (sel.value) q = q.eq("user_id", sel.value);
       if (from.value) q = q.gte("at", from.value + "T00:00:00");
       if (to.value) q = q.lte("at", to.value + "T23:59:59");
@@ -83,19 +108,44 @@
         wrap.style.cssText = "display:block;padding:10px 14px";
         var head = el("div", "adm-card-head");
         head.style.cssText = "display:flex;align-items:center;gap:8px;margin:0 0 4px";
-        head.appendChild(el("strong", null, "آخر " + rows.length + " دخول"));
+        var countEl = el("strong", null, "آخر " + rows.length + " دخول");
+        head.appendChild(countEl);
         wrap.appendChild(head);
         wrap.appendChild(el("p", "adm-hint", "علامة «أكتر من جهاز» إشارة للمراجعة بس — مش دليل إن حد تاني دخل الحساب. السجل بيتمسح تلقائيًا بعد 90 يوم."));
         rows.forEach(function (x) {
           var p = names[x.user_id] || {};
           var row = el("div", "adm-row");
-          row.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 0;margin:0;border-bottom:1px solid var(--adm-edge)";
-          row.appendChild(el("b", null, p.full_name || "طالب"));
-          row.appendChild(U.chip(U.grade(p.grade)));
-          row.appendChild(el("span", "adm-sub", U.shortDate(x.at)));
-          row.appendChild(U.chip(x.label || "جهاز", "ok"));
-          if (x.tz) row.appendChild(el("span", "adm-sub", x.tz));
-          if (flagged[x.user_id]) row.appendChild(U.chip("أكتر من جهاز في نفس الوقت", "warn"));
+          row.style.cssText = "display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:8px 0;margin:0;border-bottom:1px solid var(--adm-edge)";
+          var info = el("div", "adm-login-info");
+          info.style.cssText = "display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;min-width:0";
+          info.appendChild(el("b", null, p.full_name || "طالب"));
+          info.appendChild(U.chip(U.grade(p.grade)));
+          info.appendChild(el("span", "adm-sub", U.shortDate(x.at)));
+          info.appendChild(U.chip(x.label || "جهاز", "ok"));
+          if (x.tz) info.appendChild(el("span", "adm-sub", x.tz));
+          if (flagged[x.user_id]) info.appendChild(U.chip("أكتر من جهاز في نفس الوقت", "warn"));
+          row.appendChild(info);
+          var del = el("button", "adm-mini adm-row-x", "×");
+          del.type = "button";
+          del.title = "شيل السطر من السجل";
+          del.setAttribute("aria-label", "شيل السطر من السجل");
+          del.style.cssText = "width:30px;height:30px;padding:0;border-radius:9px;font-size:16px;font-weight:700;line-height:1;align-self:center;color:var(--adm-ink);opacity:.6";
+          del.addEventListener("click", function () {
+            U.confirm({
+              title: "شيل السطر من السجل",
+              body: (p.full_name || "الطالب") + " — " + U.shortDate(x.at) + " · " + (x.label || "جهاز") + ". هيتشال من الداتابيز نهائيًا، والطالب مابيتأثرش.",
+              yesLabel: "شيل السطر",
+              onYes: function () {
+                client().from("login_events").delete().eq("id", x.id).then(function (r2) {
+                  if (r2 && r2.error) return toast("مش قادر أشيله: " + r2.error.message, 1);
+                  row.remove();
+                  countEl.textContent = "آخر " + wrap.querySelectorAll(".adm-row").length + " دخول";
+                  toast("السطر اتشال ✓");
+                }, function () { toast("مشكلة اتصال — جرّب تاني", 1); });
+              }
+            });
+          });
+          row.appendChild(del);
           wrap.appendChild(row);
         });
         list.appendChild(wrap);
