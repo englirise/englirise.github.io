@@ -137,6 +137,7 @@
 </main>
 <script src="vendor/supabase.min.js"></script>
 <script src="js/eg-title.js"></script>
+<script src="js/unit-names.js"></script>
 <script src="js/view-cache.js"></script>
 <script>
 (function () {
@@ -477,7 +478,8 @@
       if (!group.length) return;
       var head = document.createElement("div");
       head.className = "mp-unit";
-      head.appendChild(document.createTextNode("الوحدة " + (ordOf[u] || u) + (nameOf[u] ? " — " + nameOf[u] : "")));
+      var uName = nameOf[u] || ((window.__unitNames && window.__unitNames[c.grade] || [])[u - 1]) || "";
+      head.appendChild(document.createTextNode("الوحدة " + (ordOf[u] || u) + (uName ? " — " + uName : "")));
       var line = document.createElement("i");
       head.appendChild(line);
       list.appendChild(head);
