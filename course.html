@@ -1506,7 +1506,11 @@ function wrapCourseHero(){
         num.appendChild(el("b", "", u ? String(u) : "•"));
         head.appendChild(num);
         var tb = el("span", "cu-utitle");
-        tb.appendChild(el("span", "cu-ulabel", u ? "الوحدة " + u : "دروس من غير وحدة"));
+        /* الدروس اللي مش في وحدة: لو كلها قصة، الكارت بيتسمى «القصة» بدل
+           «دروس من غير وحدة» — نفس تقسيمة «قصة» اللي جوه الوحدات. */
+        var looseLabel = "دروس من غير وحدة";
+        if (!u && g.length && g.every(function (x) { return x.grp === "story"; })) looseLabel = "القصة";
+        tb.appendChild(el("span", "cu-ulabel", u ? "الوحدة " + u : looseLabel));
         if (name) { var nm = el("span", "cu-uname", name); nm.lang = "en"; nm.dir = "ltr"; tb.appendChild(nm); }
         head.appendChild(tb);
         var meta = el("span", "cu-umeta");

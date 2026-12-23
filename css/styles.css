@@ -834,6 +834,8 @@ body:has(#pwa-tip.show){padding-bottom:calc(env(safe-area-inset-bottom,0px) + 96
   .auth-panel{max-width:1080px;margin-inline:auto}
   /* the three grade cards stay three across, just roomier */
   #courses .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  /* أربع كروت صفوف: 2×2 متوازنة بدل 3 + واحد معلّق */
+  #courses .grid:has(> .course:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
 /* Englirise visual refresh — preview branch, December 2026
