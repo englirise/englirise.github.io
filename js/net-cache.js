@@ -778,7 +778,10 @@
     var now = Date.now();
     if (mem[key] && mem[key].t > now) return Promise.resolve(mem[key].url);
     var failed = window.__engSignFail || (window.__engSignFail = {});
-    if (failed[key]) return Promise.resolve(null);
+    /* فشل التوقيع بيتفتكر 20 ثانية بس مش للجلسة كلها: لو الشبكة قطعتها لحظة
+       أو الجلسة اتجددت، الطالب مش لازم يفضل من غير الملف لحد ما يقفل الصفحة. */
+    if (failed[key] && failed[key] > now) return Promise.resolve(null);
+    if (failed[key]) delete failed[key];
     /* رابط طويل الأجل (صوت/فيديو، 7 أيام) بيتخزن في localStorage عشان يفضل
        نفسه بين الجلسات والتابات — الرابط المتغير كل مرة معناه تنزيل الملف من
        الأول كل مرة. الروابط القصيرة (pdf) تفضل في sessionStorage زي ما هي. */
@@ -796,15 +799,129 @@
     var p = client.storage.from(bucket).createSignedUrl(path, ttl, opts).then(function (r) {
       delete inflight[key];
       var url = r && r.data && r.data.signedUrl;
-      if (!url) { failed[key] = 1; return null; }
+      if (!url) { failed[key] = Date.now() + 20000; return null; }
       var rec = { url: url, t: Date.now() + Math.max(60, ttl - 120) * 1000 };
       mem[key] = rec;
       try { signStore.setItem(key, JSON.stringify(rec)); } catch (e) {}
       return url;
-    }, function () { delete inflight[key]; failed[key] = 1; return null; });
+    }, function () { delete inflight[key]; failed[key] = Date.now() + 20000; return null; });
     inflight[key] = p;
     return p;
   };
+
+  /* الملف نفسه مش الرابط بس: التوقيع بيتكرر، لكن رد سوبابيز على ملف الستوريج
+     مش متكاش، فالمتصفح كان بيعيد تنزيل نفس الـmp3/الـmp4 مع كل فتحة درس.
+     هنا الملف بيتحفظ في Cache Storage بمفتاح ثابت (اسم الـbucket + مسار الملف)
+     فأي فتحة تانية بتاخده من الكاش من غير أي طلب شبكة. لو الطلب رجّع
+     400/402/403 (رابط انتهى أو اتلغى) بنطلب رابط جديد ونكمل من غير ما الطالب
+     يحس. مفيش أي تغيير في الصلاحيات: التوقيع لسه من السيرفر وبيفشل لغير
+     المشتركين زي ما هو. */
+  window.engSignForget = function (bucket, path) {
+    var key = "eng-sign:" + bucket + "/" + path;
+    try { delete (window.__engSign || {})[key]; } catch (e) {}
+    try { delete (window.__engSignFail || {})[key]; } catch (e) {}
+    try { window.localStorage.removeItem(key); } catch (e) {}
+    try { window.sessionStorage.removeItem(key); } catch (e) {}
+  };
+  window.engMediaCache = (function () {
+    var NAME = "eng-media-v1";
+    var MAX_FILES = 60;
+    var mem = window.__engMediaBlobs || (window.__engMediaBlobs = {});
+    var inflight = window.__engMediaP || (window.__engMediaP = {});
+    function supported() { return typeof caches !== "undefined" && !!caches.open; }
+    function keyFor(bucket, path) { return location.origin + "/__engmedia/" + bucket + "/" + path; }
+    function openCache() {
+      if (!supported()) return Promise.resolve(null);
+      try { return caches.open(NAME); } catch (e) { return Promise.resolve(null); }
+    }
+    function prune(c) {
+      try {
+        c.keys().then(function (keys) {
+          if (!keys || keys.length <= MAX_FILES) return;
+          keys.slice(0, keys.length - MAX_FILES).forEach(function (k) { c.delete(k); });
+        }, function () {});
+      } catch (e) {}
+    }
+    function readAll(res, onProgress) {
+      var total = 0;
+      try { total = Number(res.headers.get("content-length") || 0); } catch (e) {}
+      var type = "";
+      try { type = res.headers.get("content-type") || ""; } catch (e) {}
+      if (!onProgress || !res.body || !total || !res.body.getReader) return res.blob();
+      var reader = res.body.getReader(), parts = [], got = 0;
+      return (function pump() {
+        return reader.read().then(function (r) {
+          if (r.done) return new Blob(parts, { type: type });
+          parts.push(r.value); got += r.value.length;
+          try { onProgress(Math.min(1, got / total)); } catch (e) {}
+          return pump();
+        });
+      })();
+    }
+    function ask(client, bucket, path, ttl) {
+      if (window.engSignedUrl) return window.engSignedUrl(client, bucket, path, ttl);
+      if (!client || !client.storage) return Promise.resolve(null);
+      return client.storage.from(bucket).createSignedUrl(path, ttl).then(function (r) {
+        return (r && r.data && r.data.signedUrl) || null;
+      }, function () { return null; });
+    }
+    function fetchSigned(bucket, path, ttl, onProgress, client) {
+      var who = client || window.__sb;
+      function attempt(retried) {
+        return ask(who, bucket, path, ttl).then(function (url) {
+          if (!url) return null;
+          return fetch(url, { credentials: "omit" }).then(function (res) {
+            if (res && (res.status === 400 || res.status === 402 || res.status === 403)) {
+              if (retried) return null;
+              window.engSignForget(bucket, path);
+              return attempt(true);
+            }
+            if (!res || !res.ok) return null;
+            return readAll(res, onProgress);
+          }, function () { return null; });
+        });
+      }
+      return attempt(false);
+    }
+    function store(c, bucket, path, b) {
+      try {
+        c.put(keyFor(bucket, path), new Response(b)).then(function () { prune(c); }, function () {});
+      } catch (e) {}
+    }
+    function blob(bucket, path, ttl, onProgress, client) {
+      ttl = ttl || 604800;
+      var k = bucket + "/" + path;
+      if (mem[k]) { try { if (onProgress) onProgress(1); } catch (e) {} return Promise.resolve(mem[k]); }
+      if (inflight[k]) return inflight[k];
+      var p = openCache().then(function (c) {
+        if (!c) return null;
+        return c.match(keyFor(bucket, path)).then(function (hit) { return hit || null; }, function () { return null; })
+          .then(function (hit) {
+            if (!hit) return null;
+            return hit.blob().then(function (b) { return (b && b.size) ? b : null; }, function () { return null; });
+          })
+          .then(function (hitBlob) {
+            if (hitBlob) return hitBlob;
+            return fetchSigned(bucket, path, ttl, onProgress, client).then(function (b) {
+              if (b && b.size) store(c, bucket, path, b);
+              return b;
+            });
+          });
+      }).then(function (b) {
+        delete inflight[k];
+        if (b && b.size) mem[k] = b;
+        return b || null;
+      }, function () { delete inflight[k]; return null; });
+      inflight[k] = p;
+      return p;
+    }
+    function forget(bucket, path) {
+      var k = bucket + "/" + path;
+      delete mem[k];
+      openCache().then(function (c) { if (c) { try { c.delete(keyFor(bucket, path)); } catch (e) {} } }, function () {});
+    }
+    return { blob: blob, forget: forget };
+  })();
 
   /* ---- قراءات مش على أول شاشة بتستنى ----
      الفتحة بتعمل ~90 قراءة مرة واحدة: الدروس والتقدم جزء صغير منها، والباقي
