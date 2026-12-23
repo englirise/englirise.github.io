@@ -267,7 +267,7 @@
     }
     $("mp-back").href = "course.html#c-" + c.id;
     $("mp-title").textContent = monthName(month) + " — " + c.title;
-    $("mp-sub").textContent = "الوحدتان " + units[0] + " و " + units[1] + " · " + (c.grade === "grade10" ? "أولى ثانوي" : c.grade === "grade11" ? "تانية ثانوي" : c.grade === "grade12" ? "تالتة ثانوي" : "كورس");
+    $("mp-sub").textContent = "الوحدتان " + units[0] + " و " + units[1] + " · " + (c.grade === "grade9" ? "تالتة إعدادي" : c.grade === "grade10" ? "أولى ثانوي" : c.grade === "grade11" ? "تانية ثانوي" : c.grade === "grade12" ? "تالتة ثانوي" : "كورس");
     document.title = monthName(month) + " — " + c.title + " | Englirise";
 
     /* حالة الشهر للطالب: مفعّل ولا لأ، وكام يوم فاضل — من نفس الدالة اللي
