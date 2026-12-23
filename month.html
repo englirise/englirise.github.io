@@ -283,7 +283,9 @@
     var pMA = db.rpc("my_month_access", { p_course_id: c.id });
     var pCA = db.from("course_access").select("granted_at").eq("course_id", c.id).maybeSingle();
     var ordOf = {};
+    var nameOf = {};
     var pOrd = db.rpc("public_unit_list", { p_grade: c.grade }).then(function (r) {
+      ((r && r.data) || []).forEach(function (x) { if (x && x.unit && x.title) nameOf[Number(x.unit)] = x.title; });
       ((r && r.data) || []).map(function (x) { return Number(x.unit); })
         .sort(function (a, b) { return a - b; })
         .forEach(function (u, i) { ordOf[u] = i + 1; });
@@ -475,7 +477,7 @@
       if (!group.length) return;
       var head = document.createElement("div");
       head.className = "mp-unit";
-      head.appendChild(document.createTextNode("الوحدة " + (ordOf[u] || u)));
+      head.appendChild(document.createTextNode("الوحدة " + (ordOf[u] || u) + (nameOf[u] ? " — " + nameOf[u] : "")));
       var line = document.createElement("i");
       head.appendChild(line);
       list.appendChild(head);

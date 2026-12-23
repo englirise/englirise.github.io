@@ -109,6 +109,7 @@
     var desc = l.seo_description || ("درس «" + l.title + "» " + extra + " على منصة Englirise — شرح وملف وتدريب بتصحيح فوري.");
     setMeta(desc);
     if (l.course_title && l.course_title !== (GRADES[l.grade] || "")) meta.appendChild(span(l.course_title));
+    if (l.unit_title) meta.appendChild(span("الوحدة " + (l.unit || "") + " — " + l.unit_title));
     if (l.grade) meta.appendChild(span(GRADES[l.grade] || l.grade));
     if (l.is_free) meta.appendChild(span("درس مجاني"));
     sum.textContent = l.summary || "الدرس ده جوه المنصة: شرح وملف وتدريب بتصحيح فوري. سجّل دخولك وافتحه من كورس صفك.";
