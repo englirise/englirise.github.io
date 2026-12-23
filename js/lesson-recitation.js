@@ -48,14 +48,116 @@
     }
     return a;
   }
+  /* ---------- الصوت: نطق صح + تقييم نطق ----------
+     التقييم بالتعرف على الكلام اللي جوه المتصفح (Web Speech API) — مفيش أي
+     API مدفوع ومفيش أي رفع للصوت لأي خدمة تانية غير التسجيل اللي بيروح
+     للـbucket بتاعنا زي الأول. الدرجة تقريبية، ومش داخلة في درجة النجاح. */
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+
+  /* لغة الكلمة: عربي لو فيها حروف عربية، وإنجليزي غير كده. */
+  function langOf(text) {
+    return /[\u0600-\u06FF]/.test(String(text == null ? "" : text)) ? "ar-EG" : "en-US";
+  }
+
   function speak(text) {
     try {
       if (!window.speechSynthesis) return;
       speechSynthesis.cancel();
       var u = new SpeechSynthesisUtterance(String(text));
-      u.lang = "en-US"; u.rate = 0.85;
+      var lang = langOf(text);
+      u.lang = lang; u.rate = 0.85;
+      try {
+        var vs = speechSynthesis.getVoices() || [];
+        for (var i = 0; i < vs.length; i++) {
+          if (vs[i] && vs[i].lang && vs[i].lang.toLowerCase().indexOf(lang.slice(0, 2)) === 0) { u.voice = vs[i]; break; }
+        }
+      } catch (e) {}
       speechSynthesis.speak(u);
     } catch (e) {}
+  }
+
+  /* مقارنة اللي الطالب قاله بالكلمة المطلوبة.
+     الكلمة ممكن تكون أكتر من كلمة واحدة، فبنحاذي كلمات المطلوب مع كلمات
+     اللي اتسمع (بنفس الترتيب) وكل كلمة بتاخد نسبة تشابه من 0 لـ1.
+     التشابه حرف-بحرف (Levenshtein)، فـ«thuh» و«the» قريبين مش غلط تمامًا. */
+  function tokenize(s) {
+    return String(s == null ? "" : s).toLowerCase()
+      .replace(/[\u2018\u2019\u02bc\u02bb]/g, "'")
+      .replace(/[^a-z0-9'\u0600-\u06FF\s]/g, " ")
+      .split(/\s+/)
+      .filter(function (x) { return !!x; });
+  }
+  function lev(a, b) {
+    a = String(a); b = String(b);
+    var n = a.length, m = b.length;
+    if (!n) return m; if (!m) return n;
+    var prev = [], cur = [], i, j;
+    for (j = 0; j <= m; j++) prev[j] = j;
+    for (i = 1; i <= n; i++) {
+      cur[0] = i;
+      for (j = 1; j <= m; j++) {
+        var cost = a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1;
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
+      }
+      prev = cur.slice();
+    }
+    return prev[m];
+  }
+  function sim(a, b) {
+    if (!a && !b) return 1;
+    if (!a || !b) return 0;
+    var d = lev(a, b), L = Math.max(a.length, b.length, 1);
+    return Math.max(0, 1 - d / L);
+  }
+  /* محاذاة كلمات المطلوب مع كلمات اللي اتسمع: بترجع نسبة لكل كلمة مطلوبة. */
+  function alignTokens(target, heard) {
+    var n = target.length, m = heard.length, i, j;
+    var dp = [], bt = [];
+    for (i = 0; i <= n; i++) {
+      dp.push([]); bt.push([]);
+      for (j = 0; j <= m; j++) { dp[i][j] = 0; bt[i][j] = 0; }
+    }
+    for (i = 1; i <= n; i++) {
+      for (j = 1; j <= m; j++) {
+        var s = sim(target[i - 1], heard[j - 1]);
+        var diag = dp[i - 1][j - 1] + s, up = dp[i - 1][j], left = dp[i][j - 1];
+        if (diag >= up && diag >= left) { dp[i][j] = diag; bt[i][j] = 1; }
+        else if (up >= left) { dp[i][j] = up; bt[i][j] = 2; }
+        else { dp[i][j] = left; bt[i][j] = 3; }
+      }
+    }
+    var out = [];
+    for (i = 0; i < n; i++) out.push(0);
+    i = n; j = m;
+    while (i > 0 && j > 0) {
+      if (bt[i][j] === 1) { out[i - 1] = sim(target[i - 1], heard[j - 1]); i--; j--; }
+      else if (bt[i][j] === 2) { i--; }
+      else { j--; }
+    }
+    return out;
+  }
+  /* درجة النطق من 0 لـ100 + حالة كل كلمة (صح / قريب / غلط). */
+  function pronScore(target, heardText) {
+    var tw = tokenize(target), hw = tokenize(heardText);
+    if (!tw.length) return null;
+    if (!hw.length) return { pct: 0, tokens: tw.map(function (t) { return { t: t, s: 0 }; }), heard: "", none: true };
+    var sc = alignTokens(tw, hw);
+    var sum = 0;
+    var tokens = tw.map(function (t, i) { sum += sc[i]; return { t: t, s: sc[i] }; });
+    return { pct: Math.round(sum * 100 / tw.length), tokens: tokens, heard: String(heardText || "").trim() };
+  }
+  function tokClass(s) { return s >= 0.8 ? "ok" : (s >= 0.5 ? "close" : "bad"); }
+  /* كلمة واحدة: بنلوّن حروفها (زي محركات النطق) بدل ما نلوّن كلمة واحدة. */
+  function letterChips(target, heardText) {
+    var t = String(target || "").trim(), h = tokenize(heardText)[0] || "";
+    var wrap = el("span", "rc-letters");
+    for (var i = 0; i < t.length; i++) {
+      var ch = t.charAt(i);
+      var s = ch === " " ? 1 : sim(ch.toLowerCase(), h.charAt(i) || "");
+      var c = el("span", "rc-lt " + tokClass(s), ch === " " ? "\u00a0" : ch);
+      wrap.appendChild(c);
+    }
+    return wrap;
   }
   /* أرقام التسميع كلها عربي-هندي زي باقي المنصة: العدّاد، ترقيم الأسئلة،
      ورسائل النتيجة. ar-digits بيمشي على نص الصفحة، بس العدّاد بيتكتب كل
@@ -117,6 +219,29 @@
       ".rc-ans .rc-mark{font-weight:800}",
       ".rc-ans li.ok .rc-mark{color:#2fbf71}",
       ".rc-ans li.bad .rc-mark{color:#e05b5b}",
+      /* ---------- تقييم النطق ---------- */
+      ".rc-verdict{display:grid;gap:10px;justify-items:center;margin-top:4px;padding:14px;border-radius:14px;border:1px dashed var(--line);background:var(--surface-2);max-width:460px;width:100%}",
+      ".rc-pron{display:flex;align-items:baseline;gap:8px}",
+      ".rc-pron-num{font-size:1.9rem;font-weight:800;color:var(--brand-300);font-variant-numeric:tabular-nums}",
+      ".rc-pron-lbl{color:var(--muted);font-size:.85rem}",
+      ".rc-pron.good .rc-pron-num{color:#2fbf71}",
+      ".rc-pron.mid .rc-pron-num{color:#e0a33a}",
+      ".rc-pron.low .rc-pron-num{color:#e05b5b}",
+      ".rc-toks{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;direction:ltr}",
+      ".rc-tok{font-size:1.15rem;font-weight:700;padding:2px 6px;border-radius:8px}",
+      ".rc-tok.ok{color:#2fbf71;background:rgba(47,191,113,.12)}",
+      ".rc-tok.close{color:#e0a33a;background:rgba(224,163,58,.12)}",
+      ".rc-tok.bad{color:#e05b5b;background:rgba(224,91,91,.12);text-decoration:line-through}",
+      ".rc-tok.plain{color:var(--text);background:var(--surface);border:1px solid var(--line)}",
+      ".rc-letters{display:inline-flex;gap:2px;direction:ltr;font-size:1.5rem;font-weight:800}",
+      ".rc-lt{display:inline-block;padding:0 1px}",
+      ".rc-lt.ok{color:#2fbf71}",
+      ".rc-lt.close{color:#e0a33a}",
+      ".rc-lt.bad{color:#e05b5b}",
+      ".rc-heard{margin:0;color:var(--muted);font-size:.85rem;text-align:center;direction:ltr;word-break:break-word}",
+      ".rc-vhint{margin:0;color:var(--muted);font-size:.82rem;text-align:center;line-height:1.7}",
+      ".rc-legend{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;font-size:.75rem;color:var(--muted)}",
+      ".rc-legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-end:4px}",
       ".rc-confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none}",
       ".rc-confetti i{position:absolute;top:-12px;width:8px;height:12px;border-radius:2px;opacity:.9;animation:rc-fall linear forwards}",
       "@keyframes rc-fall{to{transform:translateY(320px) rotate(540deg);opacity:0}}",
@@ -192,7 +317,7 @@
     var c = client();
     if (!c || !lessonId || !container) return Promise.resolve(false);
 
-    var st = { words: [], best: null, list: [], idx: 0, correct: 0, answers: [], startedAt: 0, tick: null, title: "", chosen: -1, voiceDone: {}, micBlocked: false, voiceSkipped: [] };
+    var st = { words: [], best: null, list: [], idx: 0, correct: 0, answers: [], startedAt: 0, tick: null, title: "", chosen: -1, voiceDone: {}, micBlocked: false, voiceSkipped: [], pron: {} };
 
     function stopTick() { if (st.tick) { clearInterval(st.tick); st.tick = null; } }
 
@@ -238,27 +363,136 @@
       renderQuestion();
     }
 
-    function recordRow(box, q) {
-      var row = el("div", "rc-actions");
+    function recordRow(box, q, row) {
+      row = row || el("div", "rc-actions");
       var recBtn = btn("🎙 سجّل نطقك", "ghost");
-      var recPlay = btn("▶ اسمع تسجيلك", "ghost");
+      var recPlay = btn("▶ اسمع نفسك", "ghost");
       var note = el("p", "rc-hint", "");
       recPlay.style.display = "none";
-      var rec = null, chunks = [];
+      var rec = null, chunks = [], lastUrl = null;
       if (!navigator.mediaDevices || !window.MediaRecorder) recBtn.style.display = "none";
+      if (!row.parentNode) box.appendChild(row);
+      row.appendChild(recBtn);
+      row.appendChild(recPlay);
+      box.appendChild(note);
+      var verdict = el("div", "rc-verdict");
+      verdict.style.display = "none";
+      box.appendChild(verdict);
+      if (!SR) {
+        note.textContent = "المتصفح ده مش بيدعم تقييم النطق. سجّل صوتك واسمع نفسك، والتسجيل بيروح للمدرس يسمعه.";
+      }
+
+      /* التعرف على الكلام بيشتغل مع التسجيل في نفس الوقت: الطالب بيقول الكلمة
+         مرة واحدة، وإحنا بنسجلها وبنسمعها. مفيش أي حاجة بتترفع للتعرف على
+         الكلام غير الصوت اللي المتصفح بيبعته لمحركه هو. */
+      var heard = "", srErr = "", srDone = true, recog = null;
+      function startSR() {
+        if (!SR) return;
+        heard = ""; srErr = ""; srDone = false;
+        try {
+          recog = new SR();
+          recog.lang = langOf(q.word);
+          recog.interimResults = true;
+          recog.continuous = false;
+          recog.maxAlternatives = 1;
+          recog.onresult = function (e) {
+            var txt = "";
+            for (var i = 0; i < e.results.length; i++) {
+              if (e.results[i] && e.results[i][0]) txt += " " + e.results[i][0].transcript;
+            }
+            heard = txt.trim();
+          };
+          recog.onerror = function (e) { srErr = (e && e.error) ? String(e.error) : "error"; srDone = true; };
+          recog.onend = function () { srDone = true; };
+          recog.start();
+        } catch (e) { srErr = "start"; srDone = true; }
+      }
+      function stopSR() { try { if (recog && recog.stop) recog.stop(); } catch (e) {} }
+
+      function srMessage() {
+        if (srErr === "not-allowed" || srErr === "service-not-allowed") return "المتصفح مش مسموح له يستخدم المايك في تقييم النطق. اسمح بالميكروفون وجرّب تاني.";
+        if (srErr === "no-speech") return "مسِمعناش صوت واضح. قرّب من المايك وجرّب تاني.";
+        if (srErr === "audio-capture") return "مفيش مايك شغال المتصفح قدر يقرا منه. وصّل مايك أو جرّب من الموبايل.";
+        if (srErr === "language-not-supported") return "اللغة دي مش مدعومة في تقييم النطق على المتصفح ده.";
+        if (srErr === "network") return "تقييم النطق محتاج نت، والاتصال مش راضي يشتغل. جرّب تاني بعد شوية.";
+        if (srErr === "aborted") return "التقييم اتوقف. جرّب تاني.";
+        return "مقدرناش نقيّم النطق المرة دي. جرّب تاني.";
+      }
+
+      function renderVerdict() {
+        verdict.replaceChildren();
+        verdict.style.display = "";
+        if (!SR) {
+          verdict.appendChild(el("p", "rc-vhint", "من غير درجة: المتصفح ده مش بيدعم التعرف على الكلام. اسمع تسجيلك وقارن بالنطق الصح."));
+          return;
+        }
+        if (srErr) { verdict.appendChild(el("p", "rc-vhint", srMessage())); return; }
+        var res = pronScore(q.word, heard);
+        if (!res || res.none) {
+          verdict.appendChild(el("p", "rc-vhint", "مسِمعناش الكلمة. قرّب من المايك وجرّب تاني — أو اسمع تسجيلك وكمّل."));
+          return;
+        }
+        st.pron[q.word] = res.pct;
+        var cls = res.pct >= 80 ? "good" : (res.pct >= 55 ? "mid" : "low");
+        var pr = el("div", "rc-pron " + cls);
+        pr.appendChild(el("span", "rc-pron-num", A(res.pct) + "%"));
+        pr.appendChild(el("span", "rc-pron-lbl", "درجة النطق"));
+        verdict.appendChild(pr);
+        if (res.tokens.length === 1 && res.pct >= 50) {
+          /* كلمة واحدة ونطقها قريب: بنلوّن الحروف زي محركات النطق. */
+          verdict.appendChild(letterChips(q.word, heard));
+        } else if (res.tokens.length === 1) {
+          /* كلمة واحدة بس اللي اتسمع حاجة تانية خالص: تلوين الحروف هنا بيبقى
+             مضلّل (حروف بتبان صح لمجرد إنها في نفس المكان)، فبنكتب الكلمة
+             بلون عادي والدرجة هي اللي بتقول النتيجة. */
+          var oneTok = el("div", "rc-toks");
+          oneTok.appendChild(el("span", "rc-tok plain", q.word));
+          verdict.appendChild(oneTok);
+        } else {
+          var toks = el("div", "rc-toks");
+          res.tokens.forEach(function (t) { toks.appendChild(el("span", "rc-tok " + tokClass(t.s), t.t)); });
+          verdict.appendChild(toks);
+        }
+        verdict.appendChild(el("p", "rc-heard", "اللي اتسمع: \"" + (res.heard || "—") + "\""));
+        var lg = el("div", "rc-legend");
+        [["#2fbf71", "صح"], ["#e0a33a", "قريب"], ["#e05b5b", "غلط"]].forEach(function (p) {
+          var s = el("span", "", p[1]);
+          var dot = document.createElement("i");
+          dot.style.background = p[0];
+          s.insertBefore(dot, s.firstChild);
+          lg.appendChild(s);
+        });
+        verdict.appendChild(lg);
+        verdict.appendChild(el("p", "rc-vhint", res.pct >= 80
+          ? "نطقك كويس. جرّب تسجّل تاني وتشوف لو تطلع أعلى."
+          : "اسمع النطق الصح وكرّر وراه، وبعدين سجّل تاني."));
+      }
+
       recBtn.addEventListener("click", function () {
         if (rec && rec.state === "recording") { rec.stop(); return; }
+        verdict.replaceChildren();
+        verdict.style.display = "none";
         navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
           chunks = [];
           rec = new MediaRecorder(stream);
           rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
           rec.onstop = function () {
             try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+            stopSR();
             var blob = new Blob(chunks, { type: chunks[0] ? chunks[0].type : "audio/webm" });
-            recPlay.onclick = function () { new Audio(URL.createObjectURL(blob)).play(); };
+            if (lastUrl) { try { URL.revokeObjectURL(lastUrl); } catch (e) {} }
+            lastUrl = URL.createObjectURL(blob);
+            recPlay.onclick = function () { try { new Audio(lastUrl).play(); } catch (e) {} };
             recPlay.style.display = "";
             recBtn.textContent = "🎙 سجّل تاني";
             note.textContent = "سجّلت. اسمع نفسك وقارن بالنطق الصح.";
+            /* بنستنى نتيجة التعرف شوية قبل ما نعرض الدرجة (بيسيب نتيجة بعد
+               ما التسجيل يقف بشوية)، وما نعلّقش الصفحة لو ما جاشش حاجة. */
+            var t0 = Date.now();
+            (function waitSR() {
+              if (srDone || Date.now() - t0 > 2500) { renderVerdict(); return; }
+              setTimeout(waitSR, 150);
+            })();
             /* بنرفع التسجيل للسيرفر عشان المدرس يسمعه من لوحته (bucket خاص:
                كل طالب في فولدره، والأدمن بس اللي بيقرا الكل). */
             try {
@@ -288,6 +522,7 @@
             } catch (e) {}
           };
           rec.start();
+          startSR();
           recBtn.textContent = "⏹ وقّف التسجيل";
           note.textContent = "بنسجّل… قول الكلمة بصوت واضح.";
           setTimeout(function () { if (rec && rec.state === "recording") rec.stop(); }, 8000);
@@ -300,10 +535,6 @@
           recBtn.disabled = false;
         });
       });
-      row.appendChild(recBtn);
-      row.appendChild(recPlay);
-      box.appendChild(row);
-      box.appendChild(note);
     }
 
     function renderQuestion() {
@@ -324,9 +555,11 @@
       var input = null;
 
       if (q.kind === "dict") {
-        var hear = btn("🔊 اسمع الكلمة", "primary");
+        var voiceRow = el("div", "rc-actions");
+        var hear = btn("🔊 اسمع النطق الصح", "primary");
         hear.addEventListener("click", function () { speak(q.word); });
-        box.appendChild(hear);
+        voiceRow.appendChild(hear);
+        box.appendChild(voiceRow);
         setTimeout(function () { speak(q.word); }, 350);
         input = document.createElement("input");
         input.className = "rc-input";
@@ -334,7 +567,7 @@
         input.placeholder = "اكتب الكلمة بالإنجليزي";
         input.autocomplete = "off"; input.spellcheck = false;
         box.appendChild(input);
-        recordRow(box, q);
+        recordRow(box, q, voiceRow);
       } else {
         var pr = el("p", "rc-prompt" + (q.promptEn ? " en" : ""), q.prompt);
         box.appendChild(pr);
@@ -441,6 +674,14 @@
       wrap.appendChild(el("p", "rc-lead", pct >= PASS
         ? "عدّيت التسميع (" + A(pct) + "%)، والحصة اللي بعدها بقت مفتوحة."
         : "النجاح من " + A(PASS) + "%، ونتيجتك " + A(pct) + "%. سمّع تاني وهتعدّي."));
+      /* درجة النطق: معلومة للطالب بس، مش داخلة في درجة التسميع ولا في حد النجاح. */
+      var pronKeys = Object.keys(st.pron || {});
+      if (pronKeys.length) {
+        var sumP = 0;
+        pronKeys.forEach(function (k) { sumP += Number(st.pron[k]) || 0; });
+        var avgP = Math.round(sumP / pronKeys.length);
+        wrap.appendChild(el("p", "rc-best", "متوسط درجة النطق: " + A(avgP) + "% (تقييم تقريبي، مش داخل في درجة التسميع)."));
+      }
       var acts = el("div", "rc-actions");
       var showAns = btn("عرض الإجابات");
       var retry = btn("إعادة التسميع", "primary");
@@ -466,7 +707,9 @@
         var li = el("li", a.ok ? "ok" : "bad");
         li.appendChild(el("span", "rc-mark", a.ok ? "✓" : "✗"));
         li.appendChild(el("span", "rc-w", a.word));
-        li.appendChild(el("span", "rc-a", a.ok ? "صح" : "إجابتك: " + (a.given || "فاضية")));
+        var extra = a.ok ? "صح" : "إجابتك: " + (a.given || "فاضية");
+        if (st.pron && st.pron[a.word] != null) extra += " · نطق " + A(st.pron[a.word]) + "%";
+        li.appendChild(el("span", "rc-a", extra));
         ul.appendChild(li);
       });
       wrap.appendChild(ul);
