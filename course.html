@@ -819,6 +819,7 @@ function wrapCourseHero(){
           <label for="signup-grade">الصف الدراسي</label>
           <select id="signup-grade" name="grade" required>
             <option value="">اختر الصف</option>
+            <option value="grade9">تالتة إعدادي</option>
             <option value="grade10">أولى ثانوي</option>
             <option value="grade11">تانية ثانوي</option>
             <option value="grade12">تالتة ثانوي</option>
@@ -1399,7 +1400,7 @@ function wrapCourseHero(){
       lessons.sort(function (a, b) { return (a.position || 0) - (b.position || 0); });
       var groups = {}, order = [];
       lessons.forEach(function (x) {
-        var u = (x.unit >= 1 && x.unit <= 6) ? Number(x.unit) : 0;
+        var u = (x.unit >= 1 && x.unit <= 12) ? Number(x.unit) : 0;
         if (!groups[u]) { groups[u] = []; order.push(u); }
         groups[u].push(x);
       });
@@ -1505,7 +1506,11 @@ function wrapCourseHero(){
         num.appendChild(el("b", "", u ? String(u) : "•"));
         head.appendChild(num);
         var tb = el("span", "cu-utitle");
-        tb.appendChild(el("span", "cu-ulabel", u ? "الوحدة " + u : "دروس من غير وحدة"));
+        /* الدروس اللي مش في وحدة: لو كلها قصة، الكارت بيتسمى «القصة» بدل
+           «دروس من غير وحدة» — نفس تقسيمة «قصة» اللي جوه الوحدات. */
+        var looseLabel = "دروس من غير وحدة";
+        if (!u && g.length && g.every(function (x) { return x.grp === "story"; })) looseLabel = "القصة";
+        tb.appendChild(el("span", "cu-ulabel", u ? "الوحدة " + u : looseLabel));
         if (name) { var nm = el("span", "cu-uname", name); nm.lang = "en"; nm.dir = "ltr"; tb.appendChild(nm); }
         head.appendChild(tb);
         var meta = el("span", "cu-umeta");
@@ -3864,7 +3869,7 @@ async function loadMyGrades(){
   dyn.replaceChildren(...kids);
   paneSnapSave('grades', dyn);
 }
-const GRADES = { grade10: 'أولى ثانوي', grade11: 'تانية ثانوي', grade12: 'تالتة ثانوي' };
+const GRADES = { grade9: 'تالتة إعدادي', grade10: 'أولى ثانوي', grade11: 'تانية ثانوي', grade12: 'تالتة ثانوي' };
 
 function h(tag, props, ...kids){
   const e = document.createElement(tag);
