@@ -38,6 +38,8 @@
   .mp-kicker{display:inline-flex;align-items:center;gap:6px;padding:3px 12px;border-radius:999px;background:rgba(18,200,220,.12);color:var(--brand-600,#0A93A6);font-size:12.5px;font-weight:800}
   .mp-head h1{margin:10px 0 2px;font-size:23px;line-height:1.35}
   .mp-sub{margin:0;color:var(--muted,#5B7183);font-size:14px}
+  /* زر «كل الوحدات»: يوصل لكارت أي وحدة مش داخلة في شهور الترم (زي الوحدة 7) */
+  .mp-units{border-color:rgba(18,200,220,.55)!important;color:var(--brand-600,#0A93A6);font-weight:800}
   .mp-bar{margin-top:14px;height:10px;border-radius:999px;background:rgba(10,147,166,.14);overflow:hidden}
   .mp-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#12C8DC,#0A93A6)}
   .mp-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
@@ -89,6 +91,7 @@
 <main class="mp" id="mp">
   <div class="mp-top">
     <a class="mp-back" id="mp-back" href="course.html">رجوع للكورس</a>
+    <a class="mp-back mp-units" id="mp-units" href="course.html">كل الوحدات</a>
     <span class="mp-kicker" id="mp-kicker">الشهر</span>
   </div>
   <section class="mp-head">
@@ -266,6 +269,8 @@
       return;
     }
     $("mp-back").href = "course.html#c-" + c.id;
+    /* كل وحدات الكورس، ومنها أي وحدة برّه الشهور (الوحدة 7 مثلًا) */
+    $("mp-units").href = "course.html#c-" + c.id;
     $("mp-title").textContent = monthName(month) + " — " + c.title;
     $("mp-sub").textContent = "الوحدتان " + units[0] + " و " + units[1] + " · " + (c.grade === "grade9" ? "تالتة إعدادي" : c.grade === "grade10" ? "أولى ثانوي" : c.grade === "grade11" ? "تانية ثانوي" : c.grade === "grade12" ? "تالتة ثانوي" : "كورس");
     document.title = monthName(month) + " — " + c.title + " | Englirise";
