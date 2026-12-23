@@ -80,7 +80,7 @@
     var gradeTxt = "";
     try {
       var g = (window.__engProfile && window.__engProfile.grade) || "";
-      gradeTxt = ({ grade10: "أولى ثانوي", grade11: "تانية ثانوي", grade12: "تالتة ثانوي" })[g] || "";
+      gradeTxt = ({ grade10: "أولى ثانوي", grade11: "تانية ثانوي", grade12: "تالتة ثانوي", azhar3: "ثالثة ثانوي أزهر" })[g] || "";
     } catch (e) {}
     sub.textContent = gradeTxt ? ("الصف " + gradeTxt) : "ملفك الدراسي";
     id.appendChild(h); id.appendChild(sub);

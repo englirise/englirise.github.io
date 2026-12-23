@@ -5,7 +5,7 @@
    No data or save-logic changes; everything degrades to the old layout on error. */
 (function () {
   "use strict";
-  var GRADES = [["grade10", "أولى ثانوي"], ["grade11", "تانية ثانوي"], ["grade12", "تالتة ثانوي"]];
+  var GRADES = [["grade10", "أولى ثانوي"], ["grade11", "تانية ثانوي"], ["grade12", "تالتة ثانوي"], ["azhar3", "ثالثة ثانوي أزهر"]];
   var NAMES = GRADES.map(function (g) { return g[1]; });
   var TABS = [["content", "📚 المحتوى"], ["exams", "📝 الامتحانات"], ["asg", "📋 الواجبات والحصص"], ["students", "👥 الطلاب"], ["billing", "💳 الاشتراك الشهري"], ["access", "🧑‍🏫 المساعدون"]];
   var STATIC = {

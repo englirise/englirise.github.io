@@ -6,7 +6,7 @@
   var U = window.ADM_UI;
   if (!U) return;
 
-  var GRADES = [["grade10", "أولى ثانوي"], ["grade11", "تانية ثانوي"], ["grade12", "تالتة ثانوي"], ["skills", "مهارات اللغة (مسار مستقل)"]];
+  var GRADES = [["grade10", "أولى ثانوي"], ["grade11", "تانية ثانوي"], ["grade12", "تالتة ثانوي"], ["azhar3", "ثالثة ثانوي أزهر"], ["skills", "مهارات اللغة (مسار مستقل)"]];
   var SKILLS = [["listening", "استماع"], ["reading", "قراءة"], ["writing", "كتابة"], ["speaking", "محادثة"]];
 
   function select(opts, className) {

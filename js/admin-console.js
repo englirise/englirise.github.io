@@ -13,8 +13,8 @@
   if (window.__acConsoleLoaded) return;
   window.__acConsoleLoaded = 1;
 
-  var GRADES = [["grade10", "أولى ثانوي"], ["grade11", "تانية ثانوي"], ["grade12", "تالتة ثانوي"]];
-  var GRADE_NAME = { grade10: "أولى ثانوي", grade11: "تانية ثانوي", grade12: "تالتة ثانوي", skills: "مهارات" };
+  var GRADES = [["grade10", "أولى ثانوي"], ["grade11", "تانية ثانوي"], ["grade12", "تالتة ثانوي"], ["azhar3", "ثالثة ثانوي أزهر"]];
+  var GRADE_NAME = { grade10: "أولى ثانوي", grade11: "تانية ثانوي", grade12: "تالتة ثانوي", azhar3: "ثالثة ثانوي أزهر", skills: "مهارات" };
   var TABS = [
     ["lessons", "الدروس"],
     ["covers", "صور الكورسات"],

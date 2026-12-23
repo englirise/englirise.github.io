@@ -823,6 +823,7 @@ function wrapCourseHero(){
             <option value="grade10">أولى ثانوي</option>
             <option value="grade11">تانية ثانوي</option>
             <option value="grade12">تالتة ثانوي</option>
+            <option value="azhar3">ثالثة ثانوي أزهر</option>
           </select>
           <button class="btn" type="button" id="su-next"><span>التالي</span></button></div><div id="su2" hidden><label for="signup-phone">رقم الموبايل</label> <input id="signup-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" required placeholder="01xxxxxxxxx">
           <label for="signup-parent">رقم ولي الأمر (اختياري)</label>
@@ -3922,7 +3923,7 @@ async function loadMyGrades(){
   dyn.replaceChildren(...kids);
   paneSnapSave('grades', dyn);
 }
-const GRADES = { grade9: 'تالتة إعدادي', grade10: 'أولى ثانوي', grade11: 'تانية ثانوي', grade12: 'تالتة ثانوي' };
+const GRADES = { grade9: 'تالتة إعدادي', grade10: 'أولى ثانوي', grade11: 'تانية ثانوي', grade12: 'تالتة ثانوي', azhar3: 'ثالثة ثانوي أزهر' };
 
 function h(tag, props, ...kids){
   const e = document.createElement(tag);

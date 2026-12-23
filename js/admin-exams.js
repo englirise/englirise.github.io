@@ -6,7 +6,7 @@
   "use strict";
   window.ADM_SCREENS = window.ADM_SCREENS || {};
 
-  var GRADES = [["grade10", "أولى ثانوي"], ["grade11", "تانية ثانوي"], ["grade12", "تالتة ثانوي"]];
+  var GRADES = [["grade10", "أولى ثانوي"], ["grade11", "تانية ثانوي"], ["grade12", "تالتة ثانوي"], ["azhar3", "ثالثة ثانوي أزهر"]];
   /* المساعد بيشوف صفوفه المفعّلة بس — الأدمن بيشوف الكل. */
   function shownGrades() {
     var A = window.ADM_ACCESS;

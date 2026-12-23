@@ -1,7 +1,7 @@
 /* أدوات مشتركة لشاشات لوحة التحكم المستقلة: عناصر، توست، شيت تأكيد، شارات. */
 (function () {
   "use strict";
-  var GRADE = { grade10: "أولى ثانوي", grade11: "تانية ثانوي", grade12: "تالتة ثانوي", skills: "مهارات" };
+  var GRADE = { grade10: "أولى ثانوي", grade11: "تانية ثانوي", grade12: "تالتة ثانوي", azhar3: "ثالثة ثانوي أزهر", skills: "مهارات" };
   var U = {};
 
   U.grade = function (g) { return GRADE[g] || g || ""; };

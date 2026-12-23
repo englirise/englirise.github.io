@@ -65,7 +65,7 @@
       var names = state.areas.map(function (a) { return AREA_NAMES[a] || a; }).join(" · ");
       bar.textContent = "داخل كمساعد — الأقسام المتاحة لك: " + (names || "مفيش") +
         (state.grades.length ? " (صفوف: " + state.grades.map(function (g) {
-          return g === "grade10" ? "أولى" : g === "grade11" ? "تانية" : g === "grade12" ? "تالتة" : g;
+          return g === "grade10" ? "أولى" : g === "grade11" ? "تانية" : g === "grade12" ? "تالتة" : g === "azhar3" ? "أزهر" : g;
         }).join(" · ") + ")" : "");
       host.parentNode.insertBefore(bar, host.nextSibling);
     }

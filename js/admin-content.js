@@ -31,7 +31,7 @@ window.engDeleteLessonFiles = function (c, lessonId) {
     grade11: ["Egypt - Africa Cooperation", "Startups & Young Entrepreneurs", "Sustainable Development Goals (SDGs)", "Natural Disasters", "Media Manipulation", "Soft Skills Vs. Hard Skills"],
     grade12: ["Inside the World of Care", "The Power of Machines", "Protect Nature, Protect Future", "Marine Life", "From Muscles to Mindset", "Let's Hang Out"]
   };
-  var GRADES = [["grade10", "أولى ثانوي"], ["grade11", "تانية ثانوي"], ["grade12", "تالتة ثانوي"]];
+  var GRADES = [["grade10", "أولى ثانوي"], ["grade11", "تانية ثانوي"], ["grade12", "تالتة ثانوي"], ["azhar3", "ثالثة ثانوي أزهر"]];
   /* المساعد بيشوف صفوفه المفعّلة بس (assistant_grades) — الأدمن بيشوف الكل. */
   function shownGrades() {
     var A = window.ADM_ACCESS;

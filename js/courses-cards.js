@@ -11,7 +11,7 @@
 
   var SUPABASE_URL = "https://muylazfwejossqxfxgis.supabase.co";
   var SUPABASE_ANON = "sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp";
-  var GRADES = { grade9: "تالتة إعدادي", grade10: "أولى ثانوي", grade11: "تانية ثانوي", grade12: "تالتة ثانوي", skills: "مهارات اللغة" };
+  var GRADES = { grade9: "تالتة إعدادي", grade10: "أولى ثانوي", grade11: "تانية ثانوي", grade12: "تالتة ثانوي", azhar3: "ثالثة ثانوي أزهر", skills: "مهارات اللغة" };
 
   var CSS = [
     ".cc-grid{display:grid;grid-template-columns:1fr;gap:14px;margin:0 auto 18px;max-width:1120px}",

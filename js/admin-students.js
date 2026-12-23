@@ -3,7 +3,7 @@
    قبل الحذف ورسالة نجاح بعد كل عملية. */
 (function () {
   "use strict";
-  var GRADE = { grade10: "أولى ثانوي", grade11: "تانية ثانوي", grade12: "تالتة ثانوي", skills: "مهارات" };
+  var GRADE = { grade10: "أولى ثانوي", grade11: "تانية ثانوي", grade12: "تالتة ثانوي", azhar3: "ثالثة ثانوي أزهر", skills: "مهارات" };
   window.ADM_SCREENS = window.ADM_SCREENS || {};
 
   function el(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
