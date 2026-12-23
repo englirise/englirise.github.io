@@ -1219,14 +1219,23 @@ function wrapCourseHero(){
       var c = client();
       if (!c) { unavailable(); return; }
       note.textContent = "بنجهّز الفيديو…";
-      var ask = window.engSignedUrl
-        ? window.engSignedUrl(c, "lesson-files", wpPath(vfile), 604800)
-        : c.storage.from("lesson-files").createSignedUrl(wpPath(vfile), 604800).then(function (r) { return r && r.data ? r.data.signedUrl : null; }, function () { return null; });
-      ask.then(function (url) {
+      function useUrl(url) {
         if (!url) { unavailable(); return; }
         vid.src = url;
         note.remove();
-      });
+      }
+      var ask = window.engSignedUrl
+        ? window.engSignedUrl(c, "lesson-files", wpPath(vfile), 604800)
+        : c.storage.from("lesson-files").createSignedUrl(wpPath(vfile), 604800).then(function (r) { return r && r.data ? r.data.signedUrl : null; }, function () { return null; });
+      /* الفيديو بيتحفظ في كاش المتصفح، فإعادة تشغيله مش بتنزّله تاني. */
+      if (window.engMediaCache) {
+        window.engMediaCache.blob("lesson-files", wpPath(vfile), 604800, null, db).then(function (b) {
+          if (b) { useUrl(URL.createObjectURL(b)); return; }
+          ask.then(useUrl);
+        }, function () { ask.then(useUrl); });
+        return;
+      }
+      ask.then(useUrl);
     }
     function arm() {
       if (armed) return;
@@ -2231,12 +2240,18 @@ const LS_AUDIO = (function () {
   function key(track, file) { return track + ':' + file; }
   function pathOf(track, file) { return 'listening/' + (track === 'uk' ? 'uk/' : '') + file + '.mp3'; }
   function get(track, file) { return blobs.get(key(track, file)) || null; }
-  function load(track, file, onProgress) {
-    const k = key(track, file), have = blobs.get(k);
-    if (have) { if (onProgress) onProgress(1); return Promise.resolve(have); }
-    if (inflight.has(k)) return inflight.get(k);
-    const cacheKey = track === 'uk' ? 'uk:' + file : file;
-    const p = lsSignPath(pathOf(track, file), cacheKey, 10000).then(function (url) {
+  function lsFetchBlob(path, cacheKey, onProgress) {
+    /* الملف بيتحفظ في كاش المتصفح (Cache Storage) فإعادة فتح نفس الدرس مش
+       بتنزّله تاني؛ ولو الكاش مش مدعوم أو فشل، الطريق القديم زي ما هو. */
+    if (window.engMediaCache) {
+      return window.engMediaCache.blob('lesson-files', path, 604800, onProgress, db).then(function (b) {
+        return b || legacy(path, cacheKey, onProgress);
+      }, function () { return legacy(path, cacheKey, onProgress); });
+    }
+    return legacy(path, cacheKey, onProgress);
+  }
+  function legacy(path, cacheKey, onProgress) {
+    return lsSignPath(path, cacheKey, 10000).then(function (url) {
       if (!url) return null;
       return fetch(url, { credentials: 'omit' }).then(function (res) {
         if (!res.ok) { LS_URLS.drop(cacheKey); return null; }
@@ -2252,12 +2267,19 @@ const LS_AUDIO = (function () {
             return pump();
           });
         })();
-      }).then(function (b) {
-        if (!b) return null;
-        const u = URL.createObjectURL(b);
-        blobs.set(k, u);
-        return u;
       }, function () { return null; });
+    }, function () { return null; });
+  }
+  function load(track, file, onProgress) {
+    const k = key(track, file), have = blobs.get(k);
+    if (have) { if (onProgress) onProgress(1); return Promise.resolve(have); }
+    if (inflight.has(k)) return inflight.get(k);
+    const cacheKey = track === 'uk' ? 'uk:' + file : file;
+    const p = lsFetchBlob(pathOf(track, file), cacheKey, onProgress).then(function (b) {
+      if (!b) return null;
+      const u = URL.createObjectURL(b);
+      blobs.set(k, u);
+      return u;
     }).then(function (u) { inflight.delete(k); return u; }, function () { inflight.delete(k); return null; });
     inflight.set(k, p);
     return p;
