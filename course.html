@@ -1400,7 +1400,7 @@ function wrapCourseHero(){
       lessons.sort(function (a, b) { return (a.position || 0) - (b.position || 0); });
       var groups = {}, order = [];
       lessons.forEach(function (x) {
-        var u = (x.unit >= 1 && x.unit <= 6) ? Number(x.unit) : 0;
+        var u = (x.unit >= 1 && x.unit <= 12) ? Number(x.unit) : 0;
         if (!groups[u]) { groups[u] = []; order.push(u); }
         groups[u].push(x);
       });
