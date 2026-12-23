@@ -4448,6 +4448,7 @@ window.engUnitNames = unitNamesFor;
 function unitNamesFor(g){
   /* أسماء الوحدات بقت تيجي من جدول unit_titles (بيعدّلها مستر كريم بنفسه)،
      ولو الجدول لسه ما وصلش بنرجع للأسماء المكتوبة تحت. */
+  try { if (g) window.__unitNamesGrade = g; } catch (e) {}
   var o = window.__unitNames && window.__unitNames[g];
   return (o && o.length) ? o : (UNIT_NAMES[g] || []);
 }
@@ -4876,7 +4877,7 @@ document.addEventListener('unitnames', function () {
   var map = (window.__unitNames || {});
   var g = null;
   try { g = new URLSearchParams(location.search).get('grade'); } catch (e) {}
-  var names = g && map[g];
+  var names = (g && map[g]) || (window.__unitNamesGrade && map[window.__unitNamesGrade]);
   if (!names) return;
   /* كروت الطالب */
   Array.prototype.forEach.call(document.querySelectorAll('[data-cu-unit]'), function (card) {
