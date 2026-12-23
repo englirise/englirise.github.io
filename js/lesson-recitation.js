@@ -147,15 +147,41 @@
     return { pct: Math.round(sum * 100 / tw.length), tokens: tokens, heard: String(heardText || "").trim() };
   }
   function tokClass(s) { return s >= 0.8 ? "ok" : (s >= 0.5 ? "close" : "bad"); }
+  /* محاذاة حرف-بحرف: كل حرف في الكلمة المطلوبة بياخد حالة:
+     ok = اتقال صح، close = اتقال قريب منه (حرف مكان حرف)، bad = ناقص. */
+  function alignChars(t, h) {
+    var n = t.length, m = h.length, i, j;
+    var dp = [];
+    for (i = 0; i <= n; i++) {
+      dp.push([]);
+      for (j = 0; j <= m; j++) dp[i][j] = i === 0 ? j : (j === 0 ? i : 0);
+    }
+    for (i = 1; i <= n; i++) {
+      for (j = 1; j <= m; j++) {
+        var c = t.charAt(i - 1) === h.charAt(j - 1) ? 0 : 1;
+        dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + c);
+      }
+    }
+    var st = [];
+    for (i = 0; i < n; i++) st.push("bad");
+    i = n; j = m;
+    while (i > 0 && j > 0) {
+      var cc = t.charAt(i - 1) === h.charAt(j - 1) ? 0 : 1;
+      if (dp[i][j] === dp[i - 1][j - 1] + cc) { st[i - 1] = cc === 0 ? "ok" : "close"; i--; j--; }
+      else if (dp[i][j] === dp[i - 1][j] + 1) { st[i - 1] = "bad"; i--; }
+      else { j--; }
+    }
+    return st;
+  }
   /* كلمة واحدة: بنلوّن حروفها (زي محركات النطق) بدل ما نلوّن كلمة واحدة. */
   function letterChips(target, heardText) {
     var t = String(target || "").trim(), h = tokenize(heardText)[0] || "";
+    var st = alignChars(t.toLowerCase(), h);
     var wrap = el("span", "rc-letters");
     for (var i = 0; i < t.length; i++) {
       var ch = t.charAt(i);
-      var s = ch === " " ? 1 : sim(ch.toLowerCase(), h.charAt(i) || "");
-      var c = el("span", "rc-lt " + tokClass(s), ch === " " ? "\u00a0" : ch);
-      wrap.appendChild(c);
+      var cls = ch === " " ? "ok" : st[i];
+      wrap.appendChild(el("span", "rc-lt " + cls, ch === " " ? "\u00a0" : ch));
     }
     return wrap;
   }
@@ -232,7 +258,15 @@
       ".rc-tok.ok{color:#2fbf71;background:rgba(47,191,113,.12)}",
       ".rc-tok.close{color:#e0a33a;background:rgba(224,163,58,.12)}",
       ".rc-tok.bad{color:#e05b5b;background:rgba(224,91,91,.12);text-decoration:line-through}",
-      ".rc-tok.plain{color:var(--text);background:var(--surface);border:1px solid var(--line)}",
+      ".rc-tok.plain{color:var(--text);background:transparent;border:1px solid var(--line)}",
+      /* الوضع الفاتح: نفس الألوان دي بتبقى باهتة على أبيض، فبنغمّقها.
+         (كانت الكلمة في حالة «غلط» بتطلع أبيض على أبيض لأن الخلفية كانت --surface) */
+      ":root[data-theme=\"light\"] .rc-tok.ok,:root[data-theme=\"light\"] .rc-lt.ok{color:#0f7a48}",
+      ":root[data-theme=\"light\"] .rc-tok.close,:root[data-theme=\"light\"] .rc-lt.close{color:#8a5a00}",
+      ":root[data-theme=\"light\"] .rc-tok.bad,:root[data-theme=\"light\"] .rc-lt.bad{color:#b42336}",
+      ":root[data-theme=\"light\"] .rc-pron.good .rc-pron-num{color:#0f7a48}",
+      ":root[data-theme=\"light\"] .rc-pron.mid .rc-pron-num{color:#8a5a00}",
+      ":root[data-theme=\"light\"] .rc-pron.low .rc-pron-num{color:#b42336}",
       ".rc-letters{display:inline-flex;gap:2px;direction:ltr;font-size:1.5rem;font-weight:800}",
       ".rc-lt{display:inline-block;padding:0 1px}",
       ".rc-lt.ok{color:#2fbf71}",
