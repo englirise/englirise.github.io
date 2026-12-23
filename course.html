@@ -3624,11 +3624,12 @@ function showListening(){
 }
 
 
-/* ---- مهارات اللغة ← التعبيرات الاصطلاحية ----
-   فيديوهات أ/ كريم عن الإيديومز على يوتيوب (شورتس)، متجمّعة على ثيمات مش على
-   تاريخ النشر. المقطع بيفتح جوه المنصة في فريم 9:16، من غير ما الصفحة تسيبها.
-   المحتوى مفتوح لكل الصفوف ومن غير اشتراك: المسجّل بيشغّل على طول، والزائر
-   بيشوف الأسماء والصور وبيتقاله يسجّل دخول عشان يشغّل — زي الاستماع. */
+/* ---- مهارات اللغة ← كلمات وتعبيرات ----
+   شورتس أ/ كريم على يوتيوب: إيديومز ونطق واختصارات وكلمات بتتقال كل يوم،
+   متجمّعة على ثيمات مش على تاريخ النشر. المقطع بيفتح جوه المنصة في مشغّل 9:16
+   (youtube-nocookie) فوق الصفحة، من غير ما الطالب يسيب المنصة.
+   مفيش أقفال ولا امتحانات ولا تسلسل: المقاطع مفتوحة لكل الصفوف من غير اشتراك.
+   العنصر الرابع في أي مقطع اختياري: 'ar' لما العنوان الأساسي عربي. */
 const IDIOMS = [
   { t:'بتوصف شخص', level:'A2', rows:[
     ['wJkSlL5af1M','Class Clown','بهلوان الفصل'],
@@ -3644,7 +3645,7 @@ const IDIOMS = [
   ]},
   { t:'فلوس ووقت', level:'B1', rows:[
     ['QYlCd6M9hQU','Bread and Butter','مصدر رزقك'],
-    ['7rQpn45zyww','Big Bucks','فلوس كتير'],
+    ['7rQpn45zyww','Big Bucks','فلوس كتير — بدل Big Money'],
     ['-ScGw-5F2t4','Once in a Blue Moon','كل فين وفين'],
     ['3hHX9wPaB8Y','When Pigs Fly','في المشمش — عمرو ما يحصل']
   ]},
@@ -3654,16 +3655,88 @@ const IDIOMS = [
     ['NDFiFpIJu9E','You Crack Me Up','بتضحكني'],
     ['Om-rERv5220',"Don't Sass Me",'متتكلمش وقح معايا'],
     ['Is_eeRCh5is','Eeny, Meeny, Miny, Moe','عدّاد الأطفال']
+  ]},
+  { t:'كلمات ومفردات', level:'A2', rows:[
+    ['L_GatIS38zI','Hungry · Famished · Starving','درجات الجوع'],
+    ['FCO0OX-cGZw','Hypocrite','إزاي تقول منافق'],
+    ['bUtAr7AQduw','Surrounded by Idiots','هل انت محاط بـ idiots؟'],
+    ['O2K6P_6SKwE',"Where's My Phone?",'مشهد قصير: فين تليفوني؟']
+  ]},
+  { t:'النطق', level:'A2', rows:[
+    ['1ClIfTWq188','Quarter','النطق الصح: كوورتر'],
+    ['YYP7i3Y4J-k','Common Mispronunciations','كلمات كلنا بنغلط في نطقها'],
+    ['j4M0PA0GDVY','Today · Tonight · Together · Tomorrow','اتحداك تنطقهم صح'],
+    ['OKtKk3CQJLs','Homophones','كلمات نفس النطق ومعاني مختلفة']
+  ]},
+  { t:'اختصارات ومصطلحات', level:'A2', rows:[
+    ['6IawUYscYsA','English Contractions','أهم اختصارات الإنجليزي'],
+    ['Rd6GdbzPfOg','Lemme','ليه بيقولوا lemme بدل let me'],
+    ['woNrAuJYTZE','Wanna','ليه بيقولوا wanna بدل want to']
+  ]},
+  { t:'أمثال', level:'B1', rows:[
+    ['NFsPTGV8wps','English Proverbs','أمثال لازم تكون في حصيلتك']
+  ]},
+  { t:'مراجعة ليلة الامتحان', level:null, rows:[
+    ['kGt_-E8lenk','مراجعة ليلة الامتحان','إنجليزي ثالثة ثانوي أزهر','ar'],
+    ['qusUP1xSrv4','حل أهم أسئلة الكلمات','ليلة الامتحان — ثالثة ثانوي أزهر','ar']
   ]}
 ];
 const IDIOM_COUNT = IDIOMS.reduce(function (n, g) { return n + g.rows.length; }, 0);
-function idiomCard(r, open){
-  const id = r[0], en = r[1], ar = r[2];
+/* مشغّل الشورت: طبقة فوق الصفحة بمقاس 9:16، بيتقفل بـ Esc أو بالضغط برّه.
+   المقطع بيتشال من الصفحة عند القفل، فالصوت بيقف على طول. */
+let idModalEl = null, idModalReturn = null;
+function idModal(){
+  if (idModalEl) return idModalEl;
+  const ov = document.createElement('div');
+  ov.className = 'id-modal'; ov.id = 'id-modal'; ov.hidden = true;
+  ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
+  const box = document.createElement('div'); box.className = 'id-modal-in';
+  const top = document.createElement('div'); top.className = 'id-modal-top';
+  const ttl = document.createElement('b'); ttl.className = 'id-modal-title';
+  const close = document.createElement('button');
+  close.type = 'button'; close.className = 'id-close';
+  close.setAttribute('aria-label', 'اقفل الفيديو'); close.textContent = '✕';
+  top.append(ttl, close);
+  const fr = document.createElement('div'); fr.className = 'id-modal-frame';
+  const yt = document.createElement('a');
+  yt.className = 'id-yt2'; yt.target = '_blank'; yt.rel = 'noopener noreferrer';
+  yt.textContent = 'افتحه على يوتيوب ↗';
+  box.append(top, fr, yt); ov.appendChild(box); document.body.appendChild(ov);
+  ov.addEventListener('click', function (e) { if (e.target === ov || e.target === close) closeIdVideo(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !ov.hidden) closeIdVideo(); });
+  idModalEl = { ov: ov, frame: fr, title: ttl, yt: yt, close: close };
+  return idModalEl;
+}
+function closeIdVideo(){
+  if (!idModalEl || idModalEl.ov.hidden) return;
+  idModalEl.ov.hidden = true;
+  idModalEl.frame.replaceChildren();
+  document.documentElement.classList.remove('id-modal-open');
+  if (idModalReturn && idModalReturn.focus) { try { idModalReturn.focus(); } catch (e) {} }
+  idModalReturn = null;
+}
+function openIdVideo(id, title, from){
+  const m = idModal();
+  m.title.textContent = title;
+  m.yt.href = 'https://www.youtube.com/shorts/' + id;
+  const f = document.createElement('iframe');
+  f.className = 'id-frame';
+  f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?rel=0&playsinline=1&autoplay=1';
+  f.title = title;
+  f.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture');
+  f.setAttribute('allowfullscreen', '');
+  m.frame.replaceChildren(f);
+  m.ov.hidden = false;
+  document.documentElement.classList.add('id-modal-open');
+  idModalReturn = from || null;
+  try { m.close.focus(); } catch (e) {}
+}
+function idiomCard(r){
+  const id = r[0], main = r[1], sub = r[2], isAr = r[3] === 'ar';
   const card = document.createElement('article'); card.className = 'id-card';
   const btn = document.createElement('button');
   btn.type = 'button'; btn.className = 'id-thumb';
-  btn.setAttribute('aria-label', 'شغّل المقطع: ' + en);
-  btn.setAttribute('aria-expanded', 'false');
+  btn.setAttribute('aria-label', 'شغّل المقطع: ' + main);
   const img = document.createElement('img');
   img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
   /* مش كل مقطع عنده oardefault: فيه مقاطع oar2 بس. بننزل في السلسلة لحد ما صورة تفتح. */
@@ -3678,11 +3751,13 @@ function idiomCard(r, open){
   play.className = 'id-play'; play.setAttribute('aria-hidden', 'true'); play.textContent = '▶';
   btn.append(img, play);
   const meta = document.createElement('div'); meta.className = 'id-meta';
-  const b = document.createElement('b'); b.lang = 'en'; b.dir = 'ltr'; b.textContent = en;
-  const sp = document.createElement('span'); sp.textContent = ar;
+  const b = document.createElement('b');
+  b.lang = isAr ? 'ar' : 'en'; b.dir = isAr ? 'rtl' : 'ltr'; b.textContent = main;
+  const sp = document.createElement('span');
+  sp.dir = 'auto'; sp.textContent = sub;
   meta.append(b, sp);
-  let opened = false;
   btn.addEventListener('click', function () {
+    /* الزائر بيشوف العناوين والصور، والتشغيل بعد تسجيل الدخول — زي الاستماع. */
     if (lsGuest) {
       if (!meta.querySelector('.id-lock')) {
         const a = document.createElement('a');
@@ -3692,25 +3767,7 @@ function idiomCard(r, open){
       }
       return;
     }
-    if (opened) return;
-    opened = true;
-    /* مقطع واحد شغال في نفس الوقت: اللي قبله بيتقفل. */
-    if (open.frame && open.frame.parentNode) open.frame.parentNode.removeChild(open.frame);
-    const f = document.createElement('iframe');
-    f.className = 'id-frame';
-    f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?rel=0&playsinline=1&autoplay=1';
-    f.title = en;
-    f.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture');
-    f.setAttribute('allowfullscreen', '');
-    btn.replaceChildren(f);
-    btn.setAttribute('aria-expanded', 'true');
-    card.classList.add('is-open');
-    open.frame = f;
-    const yt = document.createElement('a');
-    yt.className = 'id-yt'; yt.href = 'https://www.youtube.com/shorts/' + id;
-    yt.target = '_blank'; yt.rel = 'noopener noreferrer';
-    yt.textContent = 'افتحه على يوتيوب ↗';
-    meta.appendChild(yt);
+    openIdVideo(id, main, btn);
   });
   card.append(btn, meta);
   return card;
@@ -3755,12 +3812,12 @@ function showIdioms(){
   });
   wrap.append(bar, ...secs);
   const note = document.createElement('p'); note.className = 'id-note';
-  note.textContent = 'المقاطع شغالة جوه المنصة، مفيش داعي تفتح يوتيوب. وكلها مفتوحة لكل الصفوف من غير اشتراك.';
+  note.textContent = 'المقاطع شغالة جوه المنصة، مفيش داعي تفتح يوتيوب. وكلها مفتوحة لكل الصفوف من غير اشتراك، ومفيش ترتيب ولا امتحانات.';
   wrap.appendChild(note);
   show(
     h('a',{class:'back',href:'#skills'},'مهارات اللغة'),
-    h('h1',{},'التعبيرات الاصطلاحية'),
-    h('p',{class:'sub'},'إيديومز حقيقية زي اللي بتتقال في الأفلام والامتحانات، بشرح أ/ كريم.'),
+    h('h1',{},'كلمات وتعبيرات'),
+    h('p',{class:'sub'},'إيديومز ونطق واختصارات وكلمات بتتقال كل يوم، بشرح أ/ كريم. كلها مقاطع قصيرة بتشتغل هنا على طول.'),
     wrap
   );
 }
@@ -4169,7 +4226,7 @@ async function showCourses(){
   renderMistakes().then(box => { if (box) extra.append(box); }).catch(() => {});
 }
 
-const SKILLS = [['listening','استماع','🎧','افهم الإنجليزي وهو بيتقال'],['reading','قراءة','📖','نصوص وأسئلة فهم'],['writing','كتابة','✍️','اكتب جُمل وفقرات صح'],['speaking','محادثة','🎤','انطق وتكلم بثقة'],['idioms','التعبيرات الاصطلاحية','💬','إيديومز من فيديوهات أ/ كريم'],['accent-us','الأكسنت الأمريكي','US','نطق أمريكي'],['accent-uk','الأكسنت البريطاني','GB','نطق بريطاني']];
+const SKILLS = [['listening','استماع','🎧','افهم الإنجليزي وهو بيتقال'],['reading','قراءة','📖','نصوص وأسئلة فهم'],['writing','كتابة','✍️','اكتب جُمل وفقرات صح'],['speaking','محادثة','🎤','انطق وتكلم بثقة'],['idioms','كلمات وتعبيرات','💬','إيديومز ونطق واختصارات من فيديوهات أ/ كريم'],['accent-us','الأكسنت الأمريكي','US','نطق أمريكي'],['accent-uk','الأكسنت البريطاني','GB','نطق بريطاني']];
 /* ---- مهارات اللغة: مسارين للأكسنت (أمريكي/بريطاني)، وكل مسار فيه نفس المهارات
    مقسومة على مستويات CEFR من A1 لـ C2. المحتوى نفسه في المسارين: الاستماع من
    بيانات الدروس المسجّلة، والإيديومز من فيديوهات القناة، وكل واحد على مستواه.
@@ -4241,6 +4298,16 @@ async function showSkills(){
     ? h('p',{class:'id-note'},TXT('skills.note','اختار مسارك وابدأ من مستواك.'))
     : null;
   show(...skillsHead(), ...[note].filter(Boolean), h('div',{class:'trk-grid' + (tracks.length < 2 ? ' is-one' : '')}, tracks),
+    /* كلمات وتعبيرات: شورتس أ/ كريم — إيديومز ونطق واختصارات. مفتوحة للكل،
+       من غير أقفال ولا امتحانات ولا تسلسل. */
+    h('section',{class:'read-block'},
+      h('h2',{class:'read-h'},TXT('skills.words.h','كلمات وتعبيرات')),
+      h('a',{class:'read-card', href:'#idioms'},
+        h('span',{class:'read-code',dir:'ltr'},arDigits(IDIOM_COUNT)),
+        h('span',{class:'read-body'},
+          h('b',{},TXT('skills.words.title','كلمات وتعبيرات')),
+          h('small',{},TXT('skills.words.sub','إيديومز ونطق واختصارات وكلمات بتتقال كل يوم — مقاطع قصيرة بتشتغل جوه المنصة.'))),
+        h('span',{class:'read-go'},'افتح'))),
     /* القراءة اليومية: قناة تيليجرام كريم — قصة قصيرة كل يوم. */
     h('section',{class:'read-block'},
       h('h2',{class:'read-h'},TXT('skills.reading.h','القراءة')),
@@ -4314,7 +4381,7 @@ function showLevel(track, code){
     const grid = h('div',{class:'id-grid'});
     g.rows.forEach(function (r) { grid.appendChild(idiomCard(r, open)); });
     kids.push(h('div',{class:'lvl-sec'},
-      h('h3',{class:'id-sech'}, h('b',{},'تعبيرات اصطلاحية · ' + g.t), h('small',{}, arDigits(g.rows.length) + ' مقاطع')),
+      h('h3',{class:'id-sech'}, h('b',{},'كلمات وتعبيرات · ' + g.t), h('small',{}, arDigits(g.rows.length) + ' مقاطع')),
       grid));
   });
   kids.push(h('div',{class:'lvl-sec'},

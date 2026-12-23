@@ -4174,3 +4174,80 @@ html[data-theme="dark"] .score-model-panel{background:rgba(255,255,255,.04)}
 .pl-next{margin-top:4px;background:var(--brand-600);color:#fff;border-color:var(--brand-600);font-weight:800}
 .pl-next:hover{background:var(--brand-600);color:#fff}
 .pl-next[hidden]{display:none}
+
+/* ===== مهارات اللغة ← كلمات وتعبيرات (شورتس أ/ كريم) =====
+   كروت 9:16 زي الشورتس نفسها، شبكة بتتوسّع لوحدها على الديسكتوب وبعمودين على
+   الموبايل. المشغّل طبقة فوق الصفحة عشان المقطع الرأسي يبان كبير على التليفون. */
+.id-wrap{display:grid;gap:var(--ds-s5,24px);min-width:0}
+.id-lead{margin:0;color:var(--ds-muted,#5A7183);font-size:var(--ds-t-body,.95rem);line-height:1.7}
+.id-bar{display:flex;flex-wrap:wrap;gap:8px}
+.id-sec{display:grid;gap:12px;min-width:0}
+.id-sech{display:flex;align-items:baseline;gap:10px;margin:0;font-size:1rem;color:var(--ds-ink,#0E2130)}
+.id-sech small{font-size:var(--ds-t-small,.82rem);color:var(--ds-faint,#8CA0AE);font-weight:400}
+.id-grid{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;min-width:0}
+.id-card{flex:0 1 172px;background:var(--ds-card,#fff);border:1px solid var(--ds-line,#E4EDF2);border-radius:var(--ds-r-card,20px);
+  box-shadow:var(--ds-shadow-sm,0 2px 8px rgba(12,27,43,.05));overflow:hidden;display:grid;grid-template-rows:auto 1fr;min-width:0}
+.id-thumb{position:relative;display:block;width:100%;padding:0;border:0;margin:0;background:#0B1B2B;
+  aspect-ratio:9/16;cursor:pointer;overflow:hidden;font:inherit}
+.id-thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .25s ease}
+.id-thumb:hover img{transform:scale(1.04)}
+.id-thumb:focus-visible{outline:3px solid var(--ds-brand-line,rgba(18,200,220,.35));outline-offset:-3px}
+.id-play{position:absolute;inset:0;margin:auto;width:46px;height:46px;border-radius:50%;
+  background:rgba(6,16,26,.55);color:#fff;display:grid;place-items:center;font-size:14px;
+  padding-inline-start:3px;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.id-meta{padding:10px 12px 13px;display:grid;gap:3px;min-width:0}
+.id-meta b{font-size:.92rem;line-height:1.35;color:var(--ds-ink,#0E2130);overflow-wrap:anywhere}
+.id-meta span{font-size:.8rem;line-height:1.55;color:var(--ds-muted,#5A7183);overflow-wrap:anywhere}
+.id-lock{display:inline-block;margin-top:6px;font-size:.78rem;font-weight:700;color:var(--ds-brand,#0A93A6);text-decoration:none}
+.id-note{margin:0;color:var(--ds-faint,#8CA0AE);font-size:var(--ds-t-small,.82rem);line-height:1.7}
+
+/* المشغّل */
+html.id-modal-open{overflow:hidden}
+.id-modal{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:14px;
+  background:rgba(6,16,26,.74);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.id-modal[hidden]{display:none}
+.id-modal-in{width:min(400px,100%);max-height:calc(100dvh - 28px);display:grid;gap:10px;
+  background:var(--ds-card,#fff);border-radius:20px;padding:12px;
+  box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.id-modal-top{display:flex;align-items:center;gap:10px;justify-content:space-between;min-width:0}
+.id-modal-title{font-size:.92rem;line-height:1.4;color:var(--ds-ink,#0E2130);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.id-close{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--ds-line,#E4EDF2);
+  background:var(--ds-card-2,#F2F7F9);color:var(--ds-ink,#0E2130);font-size:14px;line-height:1;cursor:pointer}
+.id-close:hover{border-color:var(--ds-brand-line,rgba(18,200,220,.35))}
+.id-modal-frame{justify-self:center;height:min(74dvh,620px);aspect-ratio:9/16;max-width:100%;
+  border-radius:14px;overflow:hidden;background:#000}
+.id-modal-frame iframe,.id-frame{width:100%;height:100%;border:0;display:block}
+.id-yt2{justify-self:center;font-size:.8rem;font-weight:700;color:var(--ds-brand,#0A93A6);text-decoration:none;padding:2px 4px}
+.id-yt2:hover{text-decoration:underline}
+
+@media (max-width:560px){
+  .id-grid{gap:10px}
+  .id-card{flex:1 1 calc(50% - 5px);max-width:calc(50% - 5px)}
+  .id-meta{padding:8px 10px 11px}
+  .id-meta b{font-size:.86rem}
+  .id-meta span{font-size:.76rem}
+  .id-play{width:40px;height:40px;font-size:12px}
+  .id-modal{padding:10px}
+  .id-modal-in{padding:10px;border-radius:16px}
+  .id-modal-frame{height:min(70dvh,560px)}
+}
+
+/* ===== مسار المهارات: كروت المسارين =====
+   كانت من غير تنسيق خالص، واللينكات (inline) كانت بتتراكب فوق بعضها على الموبايل. */
+.trk-grid{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr));margin:0 0 10px;min-width:0}
+.trk-grid.is-one{grid-template-columns:minmax(0,1fr);max-width:520px;margin-inline:auto}
+.trk-card{display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit;min-width:0;
+  transition:border-color .2s ease, transform .2s ease}
+.trk-card:hover{border-color:var(--ds-brand-line,rgba(18,200,220,.35));transform:translateY(-1px)}
+.trk-code{flex:none;display:grid;place-items:center;min-width:46px;height:46px;padding:0 10px;
+  background:var(--ds-brand-soft,rgba(18,200,220,.12));color:var(--ds-brand,#0A93A6);font-weight:800;font-size:.9rem;letter-spacing:.5px}
+.trk-body{display:grid;gap:3px;min-width:0;flex:1}
+.trk-body b{font-size:1rem;line-height:1.4;color:var(--ds-ink,#0E2130)}
+.trk-body small{font-size:.82rem;line-height:1.6;color:var(--ds-muted,#5A7183)}
+.trk-go{flex:none;font-size:.82rem;font-weight:800;color:var(--ds-brand,#0A93A6);white-space:nowrap}
+@media (max-width:700px){
+  .trk-grid{grid-template-columns:minmax(0,1fr);gap:10px}
+  .trk-card{gap:12px}
+  .trk-body b{font-size:.95rem}
+}
+@media (min-width:701px){ .id-sech{justify-content:center} }
