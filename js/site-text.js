@@ -680,4 +680,16 @@
   apply();
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", load);
   else load();
+
+  /* تحكم الترم (الترم الأول/التاني) ملف مستقل: بيتحمّل من هنا لأنه لازم يشتغل
+     في كل صفحة بتعرض وحدات أو كروت شهور، وصفحة الكورس كبيرة فمش بنلمسها. */
+  try {
+    if (!document.querySelector("script[data-term-gate]")) {
+      var tg = document.createElement("script");
+      tg.src = "/js/term-gate.js";
+      tg.defer = true;
+      tg.setAttribute("data-term-gate", "1");
+      document.head.appendChild(tg);
+    }
+  } catch (e) {}
 })();

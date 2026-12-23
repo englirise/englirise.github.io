@@ -133,9 +133,51 @@
     var uid = userId();
     var grid = document.createElement("div");
     grid.className = "cc-grid";
-    rows.forEach(function (row) {
+
+    /* الترم: لو المستر قافل ترم، بنعرض شهور الترم الظاهر بس، وبنحط عنوان فوق
+       شهور كل ترم. لو الترم الظاهر مفيهوش دروس خالص، كارت واحد واضح أحسن من
+       تلات كروت فاضية. كورس لسه فاضي بالكامل بيفضل زي ما هو. */
+    var tGrade = (rows[0] && rows[0].getAttribute("data-grade")) || "";
+    var tState = (window.engTerm && tGrade) ? window.engTerm.grade(tGrade) : null;
+    var visibleRows = rows;
+    if (tState && tState.visible) {
+      var inTerm = rows.filter(function (r) {
+        return window.engTerm.monthVisible(tGrade, Number(r.getAttribute("data-month")));
+      });
+      var withContent = inTerm.filter(function (r) {
+        var mm = Number(r.getAttribute("data-month"));
+        return lessons.some(function (l) { var u = Number(l.unit); return u === mm * 2 - 1 || u === mm * 2; });
+      });
+      if (!lessons.length) visibleRows = rows;
+      else if (!withContent.length) {
+        var panel = document.createElement("div");
+        panel.className = "tg-grid-empty";
+        panel.innerHTML = "<h3>محتوى " + window.engTerm.termName(tState.visible) + " لسه بينزل</h3>" +
+          "<p>أول ما الدروس تتنزّل هتلاقيها هنا. لو محتاج حاجة من الترم اللي فات، كلّم مستر كريم.</p>" +
+          '<a href="https://wa.me/201558582141" target="_blank" rel="noopener noreferrer">كلّم مستر كريم</a>';
+        grid.appendChild(panel);
+        list.dataset.ccDone = "1";
+        if (list.parentNode) list.parentNode.replaceChild(grid, list);
+        return grid;
+      } else visibleRows = withContent;
+    }
+    var lastTerm = 0;
+    visibleRows.forEach(function (row) {
       var m = Number(row.getAttribute("data-month"));
       var units = [m * 2 - 1, m * 2];
+      if (window.engTerm && tGrade) {
+        var tm = window.engTerm.monthTerm(tGrade, m);
+        if (tm && tm !== lastTerm) {
+          var th = document.createElement("div");
+          th.className = "tg-grid-h";
+          var nMonths = visibleRows.filter(function (r2) {
+            return window.engTerm.monthTerm(tGrade, Number(r2.getAttribute("data-month"))) === tm;
+          }).length;
+          th.innerHTML = "<b>" + window.engTerm.termName(tm) + "</b><span>" + nMonths + " شهور</span><i></i>";
+          grid.appendChild(th);
+          lastTerm = tm;
+        }
+      }
       var mine = lessons.filter(function (l) { return units.indexOf(Number(l.unit)) !== -1; });
       var total = mine.length;
       var dcount = mine.filter(function (l) { return done[l.id]; }).length;
@@ -166,7 +208,9 @@
       cover.appendChild(top);
       var nm = document.createElement("p");
       nm.className = "cc-name";
-      nm.textContent = ((row.querySelector(".t") || {}).textContent || "").trim();
+      nm.textContent = (window.engTerm && tGrade)
+        ? window.engTerm.monthLabel(m)
+        : ((row.querySelector(".t") || {}).textContent || "").trim();
       cover.appendChild(nm);
       card.appendChild(cover);
 
@@ -360,6 +404,15 @@
 
   async function paintMonths(list, rows) {
     if (list.dataset.ccDone) return;
+    /* إعداد الترم لازم يكون معروف قبل رسم الشهور — الكاش بيرجّعه فورًا.
+       الملف بيتحمّل من site-text.js بشكل غير متزامن، فبنستناه لو لسه مجاش. */
+    if (!window.engTerm) {
+      await new Promise(function (res) {
+        var t = setTimeout(res, 1800);
+        document.addEventListener("termready", function () { clearTimeout(t); res(); }, { once: true });
+      });
+    }
+    if (window.engTerm) { try { await window.engTerm.ready; } catch (e) {} }
     var courseId = rows[0].getAttribute("data-course") || "";
     var tok = token(), uid = userId();
     var host = list.parentNode;
@@ -412,6 +465,13 @@
       failed: !out[0] && !out[1] && !out[2] && !out[3]
     };
     var hadCache = !!(cached && cached.d);
+    /* إعداد الترم جزء من المقارنة: لو المستر غيّر الترم لازم الكروت تترسم تاني. */
+    var termSig = "";
+    try {
+      var tG = rows[0].getAttribute("data-grade") || "";
+      termSig = (window.engTerm && tG) ? JSON.stringify(window.engTerm.grade(tG)) : "";
+    } catch (e) {}
+    d.term = termSig;
     if (hadCache && JSON.stringify(cached.d) === JSON.stringify(d)) return;   /* نفس اللي على الشاشة */
     var grid = buildMonthsGrid(list, rows, d);
     list.dataset.ccDone = "1";

@@ -4,7 +4,7 @@
 (function () {
   "use strict";
   var SECTIONS = [
-    { id: "content", title: "المحتوى", screens: ["content", "units", "homework", "exams", "transcripts", "quiz", "words", "weekplan", "voice", "recitation"] },
+    { id: "content", title: "المحتوى", screens: ["content", "terms", "units", "homework", "exams", "transcripts", "quiz", "words", "weekplan", "voice", "recitation"] },
     { id: "skills", title: "كورس المهارات", screens: ["listening", "listeningq", "listenscripts", "grammar", "writing", "skills"] },
     { id: "students", title: "الطلبة", screens: ["students", "deviceRequests", "logins", "chat", "messagesHub", "tickets"] },
     /* المساعدون والصلاحيات قسم لوحده: كريم كان بيدوّر عليهم جوه «الطلبة» وبيتلخبط.
