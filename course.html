@@ -5778,11 +5778,19 @@ const fileLink = x => { if (!/^storage:/.test(x.url)) return h('a',{class:'file'
   /* واجب البيت بقى خطوة لوحده في الدرس (فيديو ← ملزمة ← واجب ← تمرين ← تسميع)
      زي ما نير طلب: كل حاجة تخص الدرس في شاشة واحدة. */
   const hwEl = (window.EngLessonHW ? window.EngLessonHW.build(d) : null) || null;
+  /* درجة الكورس: الصفحة مش دايمًا بتبقى محمّلة الكورس لما الدرس يتفتح من لينك
+     مباشر، فبنسأل الداتابيز قبل ما نرسم شكل الدرس. */
+  if (!window.__bizGrade && d.course_id) {
+    try {
+      const cg = await db.from('courses').select('grade').eq('id', d.course_id).maybeSingle();
+      window.__bizGrade = (cg && cg.data && cg.data.grade) || '';
+    } catch (e) { window.__bizGrade = ''; }
+  }
   const hasHW = !!hwEl;
   /* Business English: دروس الكورس لسه من غير محتوى، فبنعرض الست خانات (فيديو،
      كلمات، استماع، تدريب صوتي، ملزمة، كويز) بدل خطوات فاضية مكررة. أول ما ينزل
      فيديو أو ملف أو ملزمة، الخطوات بترجع تظهر عادي زي باقي الكورسات. */
-  const isBiz = String((window.__courseGrade || (window.profile && window.profile.grade) || '')) === 'business';
+  const isBiz = String(window.__bizGrade || '') === 'business';
   /* كورس Business English بيتعرض كست خانات: فيديو، كلمات، استماع، تدريب صوتي،
      ملزمة، كويز. المحتوى بييجي من جدول lesson_slots + أسئلة الدرس، وأي خانة لسه
      فاضية بتفضل ظاهرة بـ«لم يُضف بعد» بدل ما تختفي. */
