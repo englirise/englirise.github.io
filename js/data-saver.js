@@ -49,12 +49,10 @@
     }
     pill.textContent = label;
   }
-  /* The "data saver" pill and the admin "grade tools" pill share the same corner,
-     so the pill steps up whenever the admin pill is on the page. */
+  /* مكان ثابت للزراير العائمة فوق شريط التابات. */
   function placePill() {
     if (!pill) return;
-    var hasFab = !!document.querySelector(".ag-fab");
-    pill.style.bottom = "calc(env(safe-area-inset-bottom,0px) + " + (hasFab ? 78 : 16) + "px)";
+    pill.style.bottom = "calc(env(safe-area-inset-bottom,0px) + 16px)";
   }
   /* The toggle lives in the header next to the theme and notification buttons,
      so it never floats over the lesson cards. Falls back to the old floating
