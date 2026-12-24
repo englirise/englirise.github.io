@@ -358,7 +358,7 @@ window.addEventListener("load", function () {
 (function(){var b=document.querySelector('[data-soon="business"]');if(!b)return;
 var U='https://muylazfwejossqxfxgis.supabase.co',K='sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp';
 fetch(U+'/rest/v1/rpc/public_curriculum',{method:'POST',headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json'},body:JSON.stringify({p_grade:'business'})})
-.then(function(r){return r.ok?r.json():null}).then(function(d){if(!d)return;if(d.first||(d.files||0)>0||(d.questions||0)>0)b.remove();}).catch(function(){});
+.then(function(r){return r.ok?r.json():null}).then(function(d){if(!d)return;if(d.first)b.remove();}).catch(function(){});
 })();
 </script>
 </body>
