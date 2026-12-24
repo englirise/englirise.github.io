@@ -36,7 +36,9 @@
       if (!u) return;
       return sb.from("admins").select("user_id").eq("user_id", u.id).maybeSingle().then(function (a) {
         if (!a || a.error || !a.data) return;
-        addLink();
+        /* كريم طلب (24 ديسمبر) إن «لوحة التحكم» تتشال من قائمة الهامبرجر ومن
+           شريط الموقع. اللوحة بقت متاحة من «أدوات الصف» جوه الصفوف بس. */
+        return;
       });
     }).catch(function () {});
   } catch (e) {}

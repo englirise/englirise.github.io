@@ -131,8 +131,8 @@
   function mount() {
     var old = document.getElementById(ID);
     if (!sess()) { if (old && old.parentNode) old.parentNode.removeChild(old); return; }
-    /* مكانه بقى تاب «إضافات» جنب «الترتيب» — صفحة كورساتي بقت كورسات بس. */
-    var hub = document.querySelector('#pane-hub .pane-dyn');
+    /* مكانه صفحة «إضافات» الجديدة — صفحة كورساتي بقت كورسات بس. */
+    var hub = document.getElementById('streak-host');
     if (!hub) { if (old && old.parentNode) old.parentNode.removeChild(old); return; }
     var card = old;
     if (!card) {

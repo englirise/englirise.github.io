@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>إضافات | Englirise</title>
+<meta name="description" content="أدوات إضافية لطالب Englirise: الشادوينج، مسارك الكامل، القراءة، وتجميد السلسلة.">
+<meta name="robots" content="noindex,follow">
+<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="css/styles.css">
+<style>
+  [hidden]{display:none!important}
+  .ex-wrap{max-width:760px;margin:0 auto;padding:18px 16px 90px}
+  .ex-h1{font-size:1.6rem;margin:6px 0 6px}
+  .ex-lead{margin:0 0 18px;line-height:1.9;color:var(--muted,#5A7288)}
+  .ex-grid{display:grid;gap:12px;margin-bottom:18px}
+  .ex-card{display:flex;align-items:center;gap:14px;background:var(--panel,#fff);border:1px solid var(--line,#DCE7EF);border-radius:16px;padding:16px;text-decoration:none;color:inherit}
+  .ex-ico{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:1.4rem;background:rgba(18,200,220,.14);flex:0 0 auto}
+  .ex-t{flex:1;min-width:0}
+  .ex-t b{display:block;font-size:1rem;margin-bottom:3px}
+  .ex-t small{color:var(--muted,#5A7288);font-size:.82rem;line-height:1.6}
+  .ex-arrow{color:var(--muted,#5A7288);font-weight:700}
+</style>
+<link rel="stylesheet" href="css/dark.css">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-title" content="Englirise">
+<meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+<main class="ex-wrap" id="app">
+  <h1 class="ex-h1">إضافات</h1>
+  <p class="ex-lead">كل اللي مش كورس في مكان واحد: تدريبات زيادة، مسارك، القراءة، وتجميد السلسلة.</p>
+
+  <div class="ex-grid">
+    <a class="ex-card" href="shadow.html">
+      <span class="ex-ico">🎧</span>
+      <span class="ex-t"><b>الشادوينج</b><small>اسمع الجملة، ركّب كلماتها، قولها، واسمع نفسك جانب المتحدث.</small></span>
+      <span class="ex-arrow">‹</span>
+    </a>
+    <a class="ex-card" href="path.html">
+      <span class="ex-ico">🗺️</span>
+      <span class="ex-t"><b>مسارك الكامل</b><small>كل الدروس من A1 لـ C1 في مسار واحد، وتعرف إنت واقف فين.</small></span>
+      <span class="ex-arrow">‹</span>
+    </a>
+    <a class="ex-card" href="read.html">
+      <span class="ex-ico">📚</span>
+      <span class="ex-t"><b>القراءة</b><small>كتب بمستواك، وكل فصل بعده كلماته وتمرينه.</small></span>
+      <span class="ex-arrow">‹</span>
+    </a>
+  </div>
+
+  <div id="streak-host"></div>
+</main>
+
+<script src="js/theme.js"></script>
+<script src="vendor/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
+<script src="js/sb-public.js"></script>
+<script src="js/streak-freeze.js"></script>
+<script src="js/site-text.js"></script>
+<script src="js/site-font.js"></script>
+<script src="js/ar-digits.js" defer></script>
+<script src="js/pwa.js" defer></script>
+<script src="js/public-auth.js" defer></script>
+<script src="js/bottom-nav.js" defer></script>
+<script src="js/nav-compact.js" defer></script>
+</body>
+</html>

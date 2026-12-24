@@ -1893,7 +1893,7 @@ const app = document.getElementById('app');
 })();
 const HUB = {};
 ['student-exams','top-board','class-board','weekly-plan','placement-card','daily-card','assign-card','live-card','course-groups-card','ach-card'].forEach(id => { HUB[id] = document.getElementById(id); });
-const TABS = [['lessons','الوحدات','tab.lessons'],['plan','خطتي','tab.plan'],['exams','الامتحانات','tab.exams'],['grades','درجاتي','tab.grades'],['assign','واجبات','tab.assign'],['ach','إنجازاتي','tab.ach'],['tools','أدواتي','tab.tools'],['words','الكلمات والنصوص','tab.words'],['rank','الترتيب','tab.rank'],['hub','إضافات','tab.hub'],['groups','مجموعاتي','tab.groups'],['extra','تدريب وإضافات','tab.extra'],['more','المزيد','tab.more']];
+const TABS = [['lessons','الوحدات','tab.lessons'],['plan','خطتي','tab.plan'],['exams','الامتحانات','tab.exams'],['grades','درجاتي','tab.grades'],['assign','واجبات','tab.assign'],['ach','إنجازاتي','tab.ach'],['tools','أدواتي','tab.tools'],['words','الكلمات والنصوص','tab.words'],['rank','الترتيب','tab.rank'],['groups','مجموعاتي','tab.groups'],['extra','تدريب وإضافات','tab.extra'],['more','المزيد','tab.more']];
 const PANES = {};
 TABS.forEach(t => {
   const note = document.createElement('p'); note.className = 'pane-empty'; note.hidden = true; note.textContent = 'مفيش حاجة هنا لسه.'; note.setAttribute('data-txt', 'empty.pane');
@@ -4196,26 +4196,6 @@ function courseRowsNode(rows, admG){
   return list;
 }
 
-/* تاب «إضافات»: كل اللي مش كورس بيتجمع هنا. اللوحة بتترسم مرة واحدة
-   والحاجات اللي بتوصل متأخر بتتحط جواها من غير ما تعيد رسم الصفحة. */
-function mountCoursesExtra(node){
-  const pane = PANES.hub;
-  if (!pane || !pane.dyn) return;
-  if (node.parentNode !== pane.dyn) pane.dyn.appendChild(node);
-  pane.note.hidden = true;
-}
-function renderHubPane(){
-  const pane = PANES.hub;
-  if (!pane || !pane.dyn) return;
-  if (!pane.dyn.querySelector('.sh-entry')) {
-    pane.dyn.appendChild(h('div',{class:'sh-entry',style:'display:flex;flex-wrap:wrap;gap:8px'},
-      h('a',{class:'btn',href:'shadow.html'},'🎧 الشادوينج'),
-      h('a',{class:'btn',href:'path.html'},'🗺️ مسارك الكامل'),
-      h('a',{class:'btn',href:'read.html'},'📚 القراءة')));
-  }
-  if (window.__coursesExtra && window.__coursesExtra.childNodes.length) mountCoursesExtra(window.__coursesExtra);
-}
-
 async function showCourses(){
   const gq = new URLSearchParams(location.search).get('grade');
   const admG = isAdmin && GRADES[gq] ? gq : null;
@@ -4299,7 +4279,7 @@ async function showCourses(){
   if (window.__earlyCoursesSig && window.__earlyCoursesSig === sig && document.querySelector('.cc-card')) {
     /* الرسم المبكر من الكاش طابق اللي جاي من السيرفر: مفيش داعي نعيد الرسم. */
     window.__earlyCoursesSig = null;
-    if (extra.childNodes.length) mountCoursesExtra(extra);
+    /* صفحة كورساتي كورسات بس — الإضافات مكانها صفحة «إضافات» من الشريط. */
     return;
   }
   if (!cached || cached.sig !== sig) { paint(rows); writeViewCache(viewKey, { rows: rows, sig: sig }); }
@@ -5299,7 +5279,6 @@ async function showLessons(courseId, routeToken){
     TABS.forEach(t => { const active = t[0] === k; btns[t[0]].setAttribute('aria-selected', String(active)); btns[t[0]].tabIndex = active ? 0 : -1; PANES[t[0]].sec.hidden = !active; });
     if (fromUser || k !== TABS[0][0]) btns[k].scrollIntoView({inline:'center',block:'nearest'});
     else tabBar.scrollLeft = 0;
-    if (k === 'hub') { try { renderHubPane(); } catch (e) {} }
     paintTabFade();
     routeWidgets();
   }

@@ -22,6 +22,7 @@
     { key: "courses", label: "كورساتي", textKey: "nav.tab.courses", href: "course.html", icon: "M5 4.5h8.5A3.5 3.5 0 0 1 17 8v12H8.5A3.5 3.5 0 0 1 5 16.5zM17 8h2v12h-2" },
     { key: "plans", label: "الباقات", textKey: "nav.tab.plans", href: "pricing.html", icon: "M4 8.5 8.5 4h7L20 8.5V20H4zM8.5 4v4.5h7V4M9.5 14h5" },
     { key: "rank", label: "الترتيب", textKey: "nav.tab.rank", href: "course.html#tab-rank", icon: "M4 20h4v-6H4zM10 20h4V7h-4zM16 20h4v-9h-4z" },
+    { key: "extras", label: "إضافات", textKey: "nav.tab.extras", href: "extras.html", icon: "M12 3.5v4M12 16.5v4M3.5 12h4M16.5 12h4M6.5 6.5l2.8 2.8M14.7 14.7l2.8 2.8M17.5 6.5l-2.8 2.8M9.3 14.7l-2.8 2.8" },
     { key: "search", label: "بحث", textKey: "nav.tab.search", href: "search.html", icon: "M10.5 4a6.5 6.5 0 1 1-4.6 11.1l-3.2 3.2 1.4 1.4 3.2-3.2A6.5 6.5 0 0 1 10.5 4m0 2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9" }
   ];
 
