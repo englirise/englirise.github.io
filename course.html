@@ -6627,6 +6627,7 @@ function clearSlowBootNote(){ const n = document.getElementById('slow-boot-note'
      بالتوازي مع البروفايل. */
   try { window.__ccBoard = db.rpc('student_month_board'); } catch (e) {}
   let bootFailed = false;
+  let bootAdminRpc = false;
   let p = { data: null }, adm = { data: null, error: true };
   let slowBoot = false;
   let boot = null;
@@ -6643,7 +6644,10 @@ function clearSlowBootNote(){ const n = document.getElementById('slow-boot-note'
     boot = Promise.all([
       db.from('profiles').select('full_name,grade,approved').eq('id', session.user.id).maybeSingle(),
       db.from('admins').select('user_id').eq('user_id', session.user.id).maybeSingle(),
-      permP
+      permP,
+      /* تأكيد تاني للصلاحية من الدالة المحمية: لو قراءة صف الأدمن نفسها فشلت
+         لأي سبب، الحساب مايتعاملش كطالب ويتحطّ في فلتر صف واحد. */
+      db.rpc('am_i_admin').then(function (r) { return !r.error && r.data === true; }, function () { return false; })
     ]);
     boot.catch(function () {});   // لو رفضت بعد ما سبنا الانتظار، مفيش رفض من غير معالج
     const r = await Promise.race([
@@ -6651,7 +6655,7 @@ function clearSlowBootNote(){ const n = document.getElementById('slow-boot-note'
       new Promise(function (res) { setTimeout(function () { res(null); }, BOOT_CEILING_MS); })
     ]);
     if (r) {
-      p = r[0]; adm = r[1];
+      p = r[0]; adm = r[1]; bootAdminRpc = r[3] === true;
       if (p.error) bootFailed = true;   // السيرفر رد بخطأ: مفيش بروفايل نتكأ عليه
     } else {
       slowBoot = true;
@@ -6685,7 +6689,7 @@ function clearSlowBootNote(){ const n = document.getElementById('slow-boot-note'
     boot.then(function (r) {
       if (!r || !r[0] || r[0].error) return;   // لسه مفيش بروفايل حقيقي: نسيب الكاش زي ما هو
       const real = r[0].data || { full_name: '', grade: null };
-      const realAdmin = !!(r[1] && r[1].data && !r[1].error);
+      const realAdmin = !!(r[1] && r[1].data && !r[1].error) || r[3] === true;
       const changed = realAdmin !== isAdmin ||
         (real.grade || null) !== (profile.grade || null) ||
         (real.full_name || '') !== (profile.full_name || '') ||
@@ -6700,7 +6704,7 @@ function clearSlowBootNote(){ const n = document.getElementById('slow-boot-note'
     return;
   }
   profile = p.data;
-  isAdmin = !!(adm.data && !adm.error);
+  isAdmin = !!(adm.data && !adm.error) || (bootAdminRpc === true);
   writeBoot(profile);
   /* الصلاحيات بتحمّل في الخلفية: مش شرط ترسم الشاشة. كانت بتأخّر أول رسم
      رحلة شبكة كاملة بعد البروفايل. */
