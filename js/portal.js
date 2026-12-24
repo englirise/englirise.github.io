@@ -709,9 +709,13 @@
     examList.textContent = "";
     const loading = mk("p", "exam-muted", t("جارٍ تحميل الامتحانات...", "Loading exams..."));
     examList.appendChild(loading);
-    const { data: exams, error } = await client.from("exams")
+    /* الأدمن بيشوف امتحانات كل الصفوف مش صفه بس — حساب المدرس مش مربوط بصف. */
+    const adminView = window.__engIsAdmin === true;
+    let examsQuery = client.from("exams")
       .select("id, grade, title, description, position, created_at, opens_at, closes_at, duration_minutes, shuffle_questions, shuffle_options, bank_draw_count, pass_pct")
-      .eq("published", true).eq("grade", studentGrade).order("position");
+      .eq("published", true);
+    if (!adminView) examsQuery = examsQuery.eq("grade", studentGrade);
+    const { data: exams, error } = await examsQuery.order("position");
     if (isStale()) return;
     examList.textContent = "";
     if (error) {
