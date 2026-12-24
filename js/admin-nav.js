@@ -4,14 +4,14 @@
 (function () {
   "use strict";
   var SECTIONS = [
-    { id: "content", title: "المحتوى", screens: ["content", "slots", "shadowing", "reading", "terms", "units", "homework", "exams", "transcripts", "quiz", "words", "weekplan", "voice", "recitation"] },
+    { id: "content", title: "المحتوى", screens: ["content", "slots", "shadowing", "reading", "terms", "units", "homework", "exams", "transcripts", "quiz", "words", "weekplan", "voice", "recitation", "termplan"] },
     { id: "skills", title: "كورس المهارات", screens: ["listening", "listeningq", "listenscripts", "grammar", "writing", "skills"] },
     { id: "students", title: "الطلبة", screens: ["students", "deviceRequests", "logins", "chat", "messagesHub", "tickets"] },
     /* المساعدون والصلاحيات قسم لوحده: كريم كان بيدوّر عليهم جوه «الطلبة» وبيتلخبط.
        الفصل في التنقل بس — نفس الشاشة ونفس الأذونات (admin-access). */
     { id: "staff", title: "المساعدون والصلاحيات", screens: ["assistants"] },
     { id: "money", title: "المال والاشتراكات", screens: ["invoices", "coupons", "prices", "books", "codes", "certificates"] },
-    { id: "site", title: "الموقع", screens: ["texts", "covers", "branding", "announcements"] },
+    { id: "site", title: "الموقع", screens: ["texts", "covers", "branding", "announcements", "font"] },
     { id: "reports", title: "التقارير", screens: ["numbers", "results", "health", "weekly"] },
     { id: "system", title: "النظام", screens: ["features", "dailyPush", "unlock", "tools", "backup"] }
   ];
@@ -78,7 +78,8 @@
         count++;
       });
       if (!count) return;
-      var isOpen = opened ? opened.indexOf(sec.id) >= 0 : sec.screens.indexOf(activeScreen) >= 0 || sec.id === "content";
+      /* مفيش اختيار محفوظ؟ كل الأقسام مفتوحة — عشان محدش يحس إن تاب اختفى. */
+      var isOpen = opened ? (opened.length ? opened.indexOf(sec.id) >= 0 : true) : true;
       if (isOpen) box.classList.add("open");
       head.addEventListener("click", function () {
         box.classList.toggle("open");
