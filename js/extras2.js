@@ -75,6 +75,9 @@ function start(){
   if(mode===cur)return;
   if(box)box.remove();
   if(mode==="none")return;
+  /* كريم (24 ديسمبر): الكروت الشخصية مكانها ملف الطالب بس — مش صفحة الكورس
+     ولا صفحة الشهر، ولا جوّا تاب «أدواتي». */
+  if(/course\.html$|month\.html$/.test(location.pathname)) return;
   box=h("div");box.id="extras2-box";box.setAttribute("data-mode",mode);
   if(mode==="admin"){ap.appendChild(box);adminUI(box);return;}
   /* في صفحة الكورس: الطالب اللي مش مشترك ميشوفش كروت شخصية (نقاط/مستوى/استبدال).

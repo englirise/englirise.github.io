@@ -824,7 +824,6 @@ function wrapCourseHero(){
 </script>
 <link rel="stylesheet" href="css/design-system.css">
 <link rel="stylesheet" href="css/dark.css">
-<link rel="stylesheet" href="css/video-fs.css">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-title" content="Englirise">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1060,7 +1059,6 @@ function wrapCourseHero(){
 <!-- تسجيل دقايق المذاكرة في الخلفية: مفيش أي واجهة، كتابة كل 5 دقايق -->
 <script src="js/account-center.js"></script>
 <script src="js/site-text.js" defer></script>
-<script src="js/video-fs.js" defer></script>
 <script src="js/home-prices.js" defer></script>
 <script src="js/site-font.js" defer></script>
 <script>window.ENG_GRADE_BUNDLE=true;</script>
@@ -3620,12 +3618,8 @@ function dockTools(){
   const app = document.getElementById('app');
   if (!app) return;
   const loose = Array.prototype.filter.call(app.children, function (n) {
-    /* صناديق الأدوات الشخصية (نقاطي ومستواي / استبدل نقاطك …) مكانها تاب
-       «أدواتي» بس. قبل كده كانت بتقع في واجهة الكورس لأن تركيبها جنب
-       #my-courses، ومحدش كان بيحوّلها للتاب. */
-    var DOCK_EXTRA = ['extras-box', 'extras2-box', 'extras3-box', 'extras4-box', 'extras5-box', 'extras6-box'];
     return n.classList && n.classList.contains('card') && n.id && !n.closest('.cpane') &&
-      (TOOL_LABELS.some(function (t) { return t[0] === n.id; }) || DOCK_EXTRA.indexOf(n.id) >= 0);
+      TOOL_LABELS.some(function (t) { return t[0] === n.id; });
   });
   /* A visitor has no أدواتي pane, so these cards used to stay stacked above the
      grade title and push the units thousands of pixels down. Hide them instead. */
