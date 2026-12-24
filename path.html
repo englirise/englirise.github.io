@@ -83,22 +83,33 @@
   var LEVEL_NAMES = { A1: "أساسيات", A2: "تواصل يومي", B1: "اجتماعات وإيميلات", B2: "عروض وخدمة عملاء", C1: "مقابلات ومسار مهني" };
   var list = document.getElementById('pt-list');
   var state = { courses: [], lessons: [], levels: [], done: {}, user: null };
+  state.lessons = [];
 
   function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
 
   function load() {
     return Promise.all([
       db.from('courses').select('id,title,grade,position').eq('published', true).order('position'),
-      db.from('lessons').select('id,course_id,title,unit,position,youtube_url').eq('published', true).order('unit').order('position'),
       db.from('course_levels').select('grade,code,title,unit_from,unit_to,position,published').order('position'),
       db.from('lesson_progress').select('lesson_id,completed_at')
     ]).then(function (r) {
       state.courses = (r[0] && r[0].data) || [];
-      state.lessons = (r[1] && r[1].data) || [];
-      state.levels = ((r[2] && r[2].data) || []).filter(function (l) { return l.published !== false; });
+      state.levels = ((r[1] && r[1].data) || []).filter(function (l) { return l.published !== false; });
       state.done = {};
-      ((r[3] && r[3].data) || []).forEach(function (p) { state.done[p.lesson_id] = 1; });
-      draw();
+      ((r[2] && r[2].data) || []).forEach(function (p) { state.done[p.lesson_id] = 1; });
+      /* المسار لازم يبان كامل حتى لو الطالب لسه مشتركش في كل الوحدات،
+         فبنقرا الفهرسة من course_outline (بترجع كل الدروس المنشورة للصف). */
+      var grades = state.courses.map(function (c) { return c.grade; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
+      return Promise.all(grades.map(function (g) {
+        return db.rpc('course_outline', { p_grade: g }).then(function (o) {
+          var d = (o && o.data) || {};
+          var lessons = Array.isArray(d.lessons) ? d.lessons : [];
+          var courseId = (d.courses && d.courses[0] && d.courses[0].id) || null;
+          lessons.forEach(function (l) {
+            state.lessons.push({ id: l.id, course_id: l.course_id || courseId, title: l.title, unit: l.unit, position: l.position, youtube_url: l.has_video ? 'y' : null });
+          });
+        }, function () {});
+      })).then(draw);
     });
   }
 
