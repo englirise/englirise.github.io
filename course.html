@@ -1360,13 +1360,36 @@ function wrapCourseHero(){
      القراءة بتشترط opens_at <= now())، فقبل ٣ يناير تالتة ثانوي كانت شايفة صفر
      امتحان. الدالة my_grade_exams() بترجّع نفس البيانات + open_now/closed/allowed
      من غير أي أسئلة. لو الدالة مش موجودة لأي سبب بنرجع للقراءة القديمة زي ما هي. */
+  /* امتحان واحد لكل وحدة: أي نسخ مكررة بنفس العنوان (أو نفس الوحدة بنفس العنوان)
+     بتتشال قبل أي رسم، فالتاب والعدّاد وكروت الشهور كلهم بيشوفوا نفس الليستة
+     النضيفة — مش كل واحد بيعدّ حاجة لوحده. */
+  function dedupeExams(rows) {
+    var seen = {}, out = [];
+    (rows || []).forEach(function (e) {
+      if (!e || !e.id) return;
+      var t = String(e.title || "").trim().toLowerCase().replace(/\s+/g, " ");
+      var u = Number(e.bank_unit) || 0;
+      var key = u ? (u + "|" + t) : ("|" + t);
+      if (t && seen[t]) return;
+      if (seen[key]) return;
+      if (t) seen[t] = 1;
+      seen[key] = 1;
+      out.push(e);
+    });
+    return out;
+  }
+
   function fetchGradeExams(d, grade) {
     if (!grade) return Promise.resolve({ data: [] });
+    var finish = function (r) {
+      if (r && Array.isArray(r.data)) r.data = dedupeExams(r.data);
+      return r;
+    };
     return d.rpc("my_grade_exams", { p_grade: grade }).then(function (r) {
-      if (r && !r.error && Array.isArray(r.data)) return { data: r.data };
-      return d.from("exams").select("id,title,published,opens_at,closes_at,duration_minutes,description,bank_unit").eq("grade", grade).eq("published", true);
+      if (r && !r.error && Array.isArray(r.data)) return finish({ data: r.data });
+      return d.from("exams").select("id,title,published,opens_at,closes_at,duration_minutes,description,bank_unit").eq("grade", grade).eq("published", true).then(finish);
     }, function () {
-      return d.from("exams").select("id,title,published,opens_at,closes_at,duration_minutes,description,bank_unit").eq("grade", grade).eq("published", true);
+      return d.from("exams").select("id,title,published,opens_at,closes_at,duration_minutes,description,bank_unit").eq("grade", grade).eq("published", true).then(finish);
     });
   }
 
