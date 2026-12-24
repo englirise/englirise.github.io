@@ -103,6 +103,12 @@ h2.pf-h::after{display:none}
 #pf-push[data-state="off"] .pf-btn{background:var(--accent);border-color:var(--accent);color:#fff}
 .pf-chip::before{content:"";width:7px;height:7px;border-radius:50%;background:#14a08c;display:inline-block}
 #pf-push[data-state="on"] .pf-btn{margin-top:12px}
+.pf-anchor{display:none}
+#pf-widget-host .my-courses{background:var(--panel,#fff);border:1px solid var(--line,#DCE7EF);border-radius:16px;padding:14px;margin:0 0 12px}
+#pf-widget-host .my-courses h4{margin:0 0 8px;font-size:1rem}
+#pf-widget-host .card{background:var(--panel,#fff);border:1px solid var(--line,#DCE7EF);border-radius:16px;padding:14px;margin:0 0 12px}
+#pf-widget-host input,#pf-widget-host select,#pf-widget-host textarea{font:inherit;width:100%;max-width:100%;padding:9px 11px;border-radius:10px;border:1px solid var(--line,#DCE7EF);background:var(--bg,#F7FAFC);color:inherit;margin:4px 0}
+#pf-widget-host button.btn{font:inherit;font-weight:700;padding:9px 16px;border-radius:10px;border:1px solid var(--line,#DCE7EF);background:var(--accent,#12C8DC);color:#04121C;cursor:pointer;margin-top:6px}
 .pf-links{display:grid;gap:8px;margin-top:10px}
 .pf-link{display:block;padding:11px 14px;border:1px solid var(--line,#DCE7EF);border-radius:12px;text-decoration:none;color:inherit;font-size:.92rem;font-weight:600}
 .pf-link:hover{border-color:var(--accent,#12C8DC)}
@@ -138,13 +144,9 @@ h2.pf-h::after{display:none}
 
   <section class="pf-card" id="pf-personal">
     <h2 class="pf-h">أدواتك الشخصية</h2>
-    <div class="pf-links">
-      <a class="pf-link" href="course.html#tab-ach">🙋 ملفي الشخصي</a>
-      <a class="pf-link" href="course.html#tab-ach">⭐ نقاطي</a>
-      <a class="pf-link" href="course.html#tab-ach">📈 مستواك</a>
-      <a class="pf-link" href="course.html#tab-ach">🎖️ شارتي</a>
-      <a class="pf-link" href="course.html#tab-ach">📜 شهادات الوحدات</a>
-      <a class="pf-link" href="course.html#tab-ach">🤝 ادعُ صاحبك</a>
+    <div id="pf-widget-host">
+      <div id="student-dashboard"></div>
+      <div id="my-courses" class="pf-anchor"></div>
     </div>
     <div id="streak-host"></div>
   </section>
@@ -183,6 +185,8 @@ h2.pf-h::after{display:none}
 <script src="js/code-redeem.js" defer></script>
 <script src="js/bottom-nav.js" defer></script>
 <script src="js/streak-freeze.js"></script>
+<script src="js/layers.js" defer></script>
+<script src="js/points-store.js" defer></script>
 <script src="js/pwa.js" defer></script>
 <script src="js/site-text.js" defer></script>
 <script src="js/site-font.js" defer></script>
