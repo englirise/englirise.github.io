@@ -62,7 +62,10 @@
     sp.className = "ag-fab-tx";
     btn.appendChild(ico);
     btn.appendChild(sp);
-    btn.addEventListener("click", function () { setOpen(!open); });
+    btn.addEventListener("click", function () {
+      if (!pRef) { location.href = "admin.html"; return; }
+      setOpen(!open);
+    });
     document.body.appendChild(btn);
     mount = document.createElement("div");
     mount.className = "ag-collapse";
@@ -78,15 +81,19 @@
       var p = document.getElementById("admin-panel");
       if (p) { pRef = p; home = { parent: p.parentNode, next: p.nextSibling }; }
     }
-    var ok = !!(app && isAdm() && pRef);
+    /* اللوحة نفسها بقت في admin.html، فمفيش #admin-panel هنا. لو مش موجود،
+       الزرار يفضل ظاهر للأدمن ويفتح لوحة التحكم بدل ما يختفي. */
+    var ok = !!(app && isAdm());
     var lesson = location.hash.indexOf("#l-") === 0;
     if (!btn) { if (ok) build(); else return; }
     var show = ok && !lesson;
     btn.style.display = show ? "" : "none";
     document.body.classList.toggle("ag-has-fab", show);
     if (!show) { if (open) setOpen(false); return; }
-    if (mount.parentNode !== app) app.appendChild(mount);
-    if (open && pRef.parentNode !== inner) { inner.appendChild(pRef); pRef.hidden = false; }
+    if (pRef) {
+      if (mount.parentNode !== app) app.appendChild(mount);
+      if (open && pRef.parentNode !== inner) { inner.appendChild(pRef); pRef.hidden = false; }
+    }
   }
 
   // On a phone the button floats over the cards; get it out of the way while
