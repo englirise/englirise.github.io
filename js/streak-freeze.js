@@ -129,16 +129,17 @@
   }
 
   function mount() {
-    var host = homeHost();
     var old = document.getElementById(ID);
-    if (!host || !sess()) { if (old && old.parentNode) old.parentNode.removeChild(old); return; }
+    if (!sess()) { if (old && old.parentNode) old.parentNode.removeChild(old); return; }
+    /* مكانه بقى تاب «إضافات» جنب «الترتيب» — صفحة كورساتي بقت كورسات بس. */
+    var hub = document.querySelector('#pane-hub .pane-dyn');
+    if (!hub) { if (old && old.parentNode) old.parentNode.removeChild(old); return; }
     var card = old;
     if (!card) {
       card = build();
-      /* مكانه فوق عنوان «كورساتي» (تحت شريط الأيام)، مش جوه قسم الكورسات. */
-      var anchor = host.querySelector("h1");
-      if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(card, anchor);
-      else host.appendChild(card);
+      hub.insertBefore(card, hub.firstChild || null);
+    } else if (card.parentNode !== hub) {
+      hub.insertBefore(card, hub.firstChild || null);
     }
     paint(card);
   }
