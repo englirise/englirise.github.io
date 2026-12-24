@@ -446,3 +446,8 @@ input.adm-sr{position:absolute; width:1px; height:1px; opacity:0; pointer-events
 .sub-log-x{flex:0 0 auto; width:32px; height:32px; border-radius:10px; border:1px solid var(--adm-edge); background:transparent; color:var(--adm-ink); opacity:.55; font-size:19px; font-weight:600; line-height:1; cursor:pointer; padding:0; transition:opacity .15s, color .15s, border-color .15s}
 .sub-log-x:hover,.sub-log-x:active{opacity:1; color:var(--adm-warn); border-color:var(--adm-warn)}
 .sub-log-txt{line-height:1.45}
+
+/* شاشة «تقرير المتابعة»: عناوين الأقسام جوه الكارت */
+.adm-head2{margin:4px 0 10px; display:grid; gap:4px}
+.adm-head2 b{font-size:.95rem; color:var(--adm-ink)}
+.adm-head2 .adm-sub{margin:0}

@@ -12,7 +12,7 @@
     { id: "staff", title: "المساعدون والصلاحيات", screens: ["assistants"] },
     { id: "money", title: "المال والاشتراكات", screens: ["invoices", "coupons", "prices", "books", "codes", "certificates"] },
     { id: "site", title: "الموقع", screens: ["texts", "covers", "branding", "announcements", "font"] },
-    { id: "reports", title: "التقارير", screens: ["numbers", "results", "health", "weekly"] },
+    { id: "reports", title: "التقارير", screens: ["numbers", "results", "report", "health", "weekly"] },
     { id: "system", title: "النظام", screens: ["features", "dailyPush", "unlock", "tools", "backup"] }
   ];
   var STORE = "adm-nav-open";

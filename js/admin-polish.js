@@ -134,7 +134,6 @@
      إدارية وملهاش لازمة على جهاز الطالب. */
   function loadAdminModules() {
     add("adm-console-script", "js/admin-console.js");
-    add("tr-report-script", "js/teacher-report.js");
     add("gx-xlsx-script", "js/xlsx-lite.js");
     add("gx-export-script", "js/grades-export.js");
     add("ba-admin-script", "js/bank-admin.js");
