@@ -177,6 +177,12 @@
   }
 
   function tickStudent() {
+    /* كريم شال «استبدل نقاطك» من صفحة الكورس في v486 (24 ديسمبر) والأدوات
+       الشخصية بقت في ملف الطالب. الكارت كان لسه بيرجع لأنه بيتركّب مباشرة في
+       #pane-ach، ومش بيعدّي على routeWidgets اللي فيه أمر الشيل. خلاص مش
+       بيتركّب هنا خالص. */
+    return;
+    /* eslint-disable no-unreachable */
     if (!isCourse) return;
     var pane = document.getElementById("pane-ach");
     if (!pane || pane.hidden) return;
