@@ -32,7 +32,7 @@
         if (r.error) { list.textContent = ""; list.appendChild(el("p", "adm-hint bad", "مش قادر أجيب الدروس: " + r.error.message)); return; }
         state.lessons = r.data || [];
         if (!state.lessons.length) { draw(); return; }
-        c.from("shadowing_lines").select("id,lesson_id,position,text,ipa,audio_url").order("position").then(function (lr) {
+        c.from("shadowing_lines").select("id,lesson_id,position,text,ipa,ipa_ar,audio_url").order("position").then(function (lr) {
           state.lines = {};
           ((lr && lr.data) || []).forEach(function (x) { (state.lines[x.lesson_id] = state.lines[x.lesson_id] || []).push(x); });
           draw();
@@ -154,6 +154,10 @@
         ipa.value = ln.ipa || ""; ipa.dir = "ltr";
         card.appendChild(U.field("النطق (IPA) — اختياري", ipa));
 
+        var ipaAr = U.input({ placeholder: "النطق بالحروف العربية (اختياري)" });
+        ipaAr.value = ln.ipa_ar || "";
+        card.appendChild(U.field("النطق بالعربي", ipaAr));
+
         var url = U.input({ placeholder: "رابط صوت السطر (اختياري)" });
         url.value = /^https?:/i.test(ln.audio_url || "") ? ln.audio_url : "";
         url.dir = "ltr";
@@ -167,7 +171,7 @@
         var save = U.button("احفظ السطر", "go", function () {
           var f = file.input.files && file.input.files[0];
           var apply = function (audioUrl) {
-            var patch = { text: text.value.trim(), ipa: ipa.value.trim() || null, audio_url: audioUrl };
+            var patch = { text: text.value.trim(), ipa: ipa.value.trim() || null, ipa_ar: ipaAr.value.trim() || null, audio_url: audioUrl };
             client().from("shadowing_lines").update(patch).eq("id", ln.id).then(function (r) {
               if (r.error) { toast("مش قادر أحفظ: " + r.error.message, 1); return; }
               toast("السطر اتحفظ ✓"); load();
