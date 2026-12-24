@@ -103,6 +103,9 @@ h2.pf-h::after{display:none}
 #pf-push[data-state="off"] .pf-btn{background:var(--accent);border-color:var(--accent);color:#fff}
 .pf-chip::before{content:"";width:7px;height:7px;border-radius:50%;background:#14a08c;display:inline-block}
 #pf-push[data-state="on"] .pf-btn{margin-top:12px}
+.pf-links{display:grid;gap:8px;margin-top:10px}
+.pf-link{display:block;padding:11px 14px;border:1px solid var(--line,#DCE7EF);border-radius:12px;text-decoration:none;color:inherit;font-size:.92rem;font-weight:600}
+.pf-link:hover{border-color:var(--accent,#12C8DC)}
 .pf-back{display:inline-flex;align-items:center;gap:6px;margin:2px 0 10px;font-size:.88rem;font-weight:600;color:var(--accent);text-decoration:none}
 .pf-back:hover{text-decoration:underline}
 .pf-card.pf-minor{background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 2px 4px;margin-top:-4px}
@@ -131,6 +134,16 @@ h2.pf-h::after{display:none}
       <button id="rc-code-btn" type="button">فعّل الكود</button>
     </div>
     <p class="rc-msg" id="rc-code-msg" role="status"></p>
+  </section>
+
+  <section class="pf-card" id="pf-personal">
+    <h2 class="pf-h">أدواتك الشخصية</h2>
+    <div class="pf-links">
+      <a class="pf-link" href="course.html#tab-ach">🙋 ملفي الشخصي</a>
+      <a class="pf-link" href="course.html#tab-ach">⭐ نقاطي واستبدالها</a>
+      <a class="pf-link" href="course.html#tab-ach">📈 مستواك</a>
+      <a class="pf-link" href="course.html#tab-ach">🎖️ شارتي</a>
+    </div>
   </section>
 
   <section class="pf-card" id="pf-google">
