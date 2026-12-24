@@ -104,13 +104,45 @@
     return b;
   }
 
+  /* ---------- كارت «بياناتي»: صفوف معلومات هادية، والتعديل في بانل بيتفتح ---------- */
+  var GRADE_NAMES = { grade9: "تالتة إعدادي", grade10: "أولى ثانوي", grade11: "تانية ثانوي", grade12: "تالتة ثانوي", azhar3: "ثالثة ثانوي أزهر", skills: "مهارات اللغة", business: "Business English" };
+
+  function ensureCss() {
+    if (document.getElementById("acc-css")) return;
+    var st = document.createElement("style");
+    st.id = "acc-css";
+    st.textContent = [
+      ".acc2{display:grid;grid-template-columns:minmax(0,1fr);gap:0;margin-top:4px}",
+      ".acc2-row{display:flex;align-items:center;gap:10px;padding:13px 2px;border-bottom:1px solid var(--line,#243b53);min-height:52px;min-width:0}",
+      ".acc2-row:last-of-type{border-bottom:0}",
+      ".acc2-k{flex:0 0 auto;min-width:92px;font-size:.84rem;color:var(--muted,#8aa0b4);font-weight:600}",
+      ".acc2-v{flex:1 1 auto;min-width:0;font-weight:700;font-size:.97rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+      ".acc2-v.dim{color:var(--muted,#8aa0b4);font-weight:600;letter-spacing:.12em}",
+      ".acc2-btn{flex:0 0 auto;padding:8px 15px;border-radius:11px;border:1px solid var(--line,#243b53);background:transparent;color:inherit;font:inherit;font-weight:700;font-size:.84rem;cursor:pointer;transition:border-color .15s,background .15s}",
+      ".acc2-btn:hover{border-color:var(--cyan,#12C8DC)}",
+      ".acc2-btn.primary{background:var(--brand-500,#12C8DC);border-color:transparent;color:#04121C}",
+      ".acc2-btn.primary:hover{filter:brightness(1.05)}",
+      ".acc2-panel{margin:2px 0 14px;padding:14px;border-radius:14px;border:1px solid var(--line,#243b53);background:rgba(18,200,220,.07);display:grid;gap:10px}",
+      ".acc2-panel[hidden]{display:none}",
+      ".acc2-panel .fld{display:grid;gap:5px}",
+      ".acc2-panel label{font-size:.8rem;font-weight:700;color:var(--muted,#8aa0b4)}",
+      ".acc2-panel input{width:100%;box-sizing:border-box;padding:11px 12px;border-radius:11px;border:1px solid var(--line,#243b53);background:var(--surface,#fff);color:inherit;font:inherit}",
+      ".acc2-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}",
+      ".acc2-actions .acc2-btn{flex:1 1 auto;min-width:118px;padding:11px 16px}",
+      "@media(max-width:480px){.acc2-k{min-width:76px;font-size:.79rem}.acc2-v{font-size:.93rem}.acc2-btn{padding:8px 12px}}"
+    ].join("");
+    document.head.appendChild(st);
+  }
+
   function buildAccount(user, profile) {
     var client = sb();
+    ensureCss();
+
     var details = h("details", "acc-card");
     details.id = "account-card";
-    details.style.cssText = "margin:14px 0;padding:14px 16px;border-radius:14px;border:1px solid var(--line,#243b53)";
+    details.style.cssText = "margin:14px 0;padding:14px 16px;border-radius:16px;border:1px solid var(--line,#243b53)";
     var summary = h("summary", "", "بياناتي وإعدادات الحساب");
-    summary.style.cssText = "cursor:pointer;font-weight:700";
+    summary.style.cssText = "cursor:pointer;font-weight:700;padding:2px 0";
     details.appendChild(summary);
 
     var status = h("p", "exam-muted", "");
@@ -120,112 +152,199 @@
       status.style.color = ok ? "var(--cyan,#3ecfcf)" : (text ? "#e58b8b" : "");
     }
 
-    var body = h("div", "");
-    body.style.cssText = "margin-top:12px";
+    var body = h("div", "acc2");
+    details.appendChild(body);
 
-    /* name */
-    /* الاسم من البروفايل، ولو لسه ما وصلش (أو القراءة فشلت) من الجلسة نفسها —
-       عشان الخانة تبقى مليانة زي الهيدر بالظبط، مش فاضية. */
     var sessionName = (user && user.user_metadata && user.user_metadata.full_name) || "";
-    var nameIn = field("acc-name", "text", profile.full_name || sessionName || "", "اسمك بالكامل", { maxlength: "80" });
-    var nameBtn = action("حفظ الاسم");
-    nameBtn.addEventListener("click", async function () {
-      var v = String(nameIn.value || "").trim();
-      if (v.length < 3) return say("اكتب اسمك بالكامل (3 حروف على الأقل).");
-      nameBtn.disabled = true;
-      var r;
-      try { r = await client.from("profiles").update({ full_name: v }).eq("id", user.id); }
-      catch (e) { nameBtn.disabled = false; return say("تعذر الاتصال. الاسم ما اتحفظش؛ جرّب تاني."); }
-      nameBtn.disabled = false;
-      if (r.error) return say("ماحفظش الاسم: " + friendly(r.error.message));
-      client.auth.updateUser({ data: { full_name: v } }).catch(function () {});
-      var welcome = document.getElementById("student-welcome");
-      if (welcome) welcome.textContent = "أهلًا، " + (v.split(/\s+/)[0] || v);
-      say("اتحفظ اسمك ✓", true);
-    });
-    body.appendChild(row("الاسم", nameIn, nameBtn));
+    var name = String(profile.full_name || sessionName || "").trim();
+    var phone = phoneOf(user);
+    var email = String(profile.contact_email || "").trim();
+    var gradeName = GRADE_NAMES[String(profile.grade || "").toLowerCase()] || "";
 
-    /* phone */
-    var phoneIn = field("acc-phone", "tel", phoneOf(user), "01xxxxxxxxx", { inputmode: "numeric" });
-    var phoneBtn = action("حفظ الرقم");
-    phoneBtn.addEventListener("click", async function () {
-      var v = egPhone(phoneIn.value);
-      if (!v) return say("اكتب رقم موبايل مصري صحيح (11 رقم يبدأ بـ 01).");
-      if (v === phoneOf(user)) return say("الرقم ده هو رقمك الحالي.", true);
-      phoneBtn.disabled = true;
-      say("بغيّر الرقم...");
-      var r;
-      try { r = await client.rpc("change_my_phone", { p_new_phone: v }); }
-      catch (e) { phoneBtn.disabled = false; return say("تعذر الاتصال. الرقم ما اتغيرش؛ جرّب تاني."); }
-      phoneBtn.disabled = false;
-      if (r.error) {
-        var m = String(r.error.message || "");
-        if (m.indexOf("phone_taken") !== -1) return say("الرقم ده مستخدم على حساب تاني. جرّب رقم غيره أو كلّم أ/ كريم.");
-        if (m.indexOf("invalid_phone") !== -1) return say("الرقم مش مظبوط (11 رقم يبدأ بـ 01).");
-        return say("ماتغيرش: " + friendly(m));
+    function btn(text, primary) {
+      var b = h("button", "acc2-btn" + (primary ? " primary" : ""));
+      b.type = "button";
+      b.textContent = text;
+      return b;
+    }
+    function input(type, value, ph, extra) {
+      var i = h("input", "");
+      i.type = type || "text";
+      i.value = value == null ? "" : value;
+      if (ph) i.placeholder = ph;
+      if (extra) for (var k in extra) i.setAttribute(k, extra[k]);
+      return i;
+    }
+    function fld(labelText, el) {
+      var w = h("div", "fld");
+      var l = h("label", "", labelText);
+      w.append(l, el);
+      return w;
+    }
+    /* كل صف: عنوان + قيمة كنص + زرار. البانل بيتفتح تحته وبيقفل أي بانل تاني. */
+    var openPanel = null;
+    function infoRow(key, valueText, btnText, onOpen, dim, ltr) {
+      var rowEl = h("div", "acc2-row");
+      var k = h("div", "acc2-k", key);
+      var v = h("div", "acc2-v" + (dim ? " dim" : ""));
+      if (ltr) { v.dir = "ltr"; v.style.textAlign = "start"; }
+      v.textContent = valueText;
+      rowEl.append(k, v);
+      if (btnText) {
+        var b = btn(btnText);
+        b.addEventListener("click", function () { onOpen(rowEl, v); });
+        rowEl.appendChild(b);
       }
-      phoneIn.value = v;
-      client.auth.refreshSession().catch(function () {});
-      var det = document.getElementById("student-details");
-      if (det) det.textContent = det.textContent.replace(/01\d{9}/, v);
-      say("اتغيّر رقمك. سجّل دخولك بالرقم الجديد من المرة الجاية ✓", true);
-    });
-    body.appendChild(row("رقم الموبايل (رقم الدخول)", phoneIn, phoneBtn, "لو غيّرته، هتدخل بالرقم الجديد من المرة الجاية."));
+      body.appendChild(rowEl);
+      return { row: rowEl, value: v };
+    }
+    function panelFor(rowEl, build) {
+      if (openPanel) { openPanel.remove(); openPanel = null; }
+      var p = h("div", "acc2-panel");
+      build(p);
+      rowEl.after(p);
+      openPanel = p;
+      return p;
+    }
+    function closePanel() {
+      if (openPanel) { openPanel.remove(); openPanel = null; }
+    }
 
-    /* contact email */
-    var mailIn = field("acc-email", "email", profile.contact_email || "", "example@gmail.com", { autocomplete: "email" });
-    var mailBtn = action("حفظ الإيميل");
-    mailBtn.addEventListener("click", async function () {
-      var v = String(mailIn.value || "").trim().toLowerCase();
-      if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(v)) return say("اكتب إيميل صحيح.");
-      mailBtn.disabled = true;
-      var r;
-      try { r = await client.from("profiles").update({ contact_email: v }).eq("id", user.id); }
-      catch (e) { mailBtn.disabled = false; return say("تعذر الاتصال. الإيميل ما اتحفظش؛ جرّب تاني."); }
-      mailBtn.disabled = false;
-      if (r.error) return say("ماحفظش الإيميل: " + friendly(r.error.message));
-      profile.contact_email = v;
-      say("اتحفظ إيميلك ✓", true);
+    /* ---- الاسم ---- */
+    infoRow("الاسم", name || "—", "تعديل", function (rowEl, vEl) {
+      panelFor(rowEl, function (p) {
+        var i = input("text", name, "اسمك بالكامل", { maxlength: "80" });
+        var save = btn("حفظ", true), cancel = btn("إلغاء");
+        var acts = h("div", "acc2-actions"); acts.append(save, cancel);
+        p.append(fld("اسمك بالكامل", i), acts);
+        i.focus();
+        cancel.addEventListener("click", closePanel);
+        save.addEventListener("click", async function () {
+          var v = String(i.value || "").trim();
+          if (v.length < 3) return say("اكتب اسمك بالكامل (3 حروف على الأقل).");
+          save.disabled = true;
+          var r;
+          try { r = await client.from("profiles").update({ full_name: v }).eq("id", user.id); }
+          catch (e) { save.disabled = false; return say("تعذر الاتصال. الاسم ما اتحفظش؛ جرّب تاني."); }
+          save.disabled = false;
+          if (r.error) return say("ماحفظش الاسم: " + friendly(r.error.message));
+          name = v;
+          vEl.textContent = v;
+          client.auth.updateUser({ data: { full_name: v } }).catch(function () {});
+          var welcome = document.getElementById("student-welcome");
+          if (welcome) welcome.textContent = "أهلًا، " + (v.split(/\s+/)[0] || v);
+          closePanel();
+          say("اتحفظ اسمك ✓", true);
+        });
+      });
     });
-    body.appendChild(row("الإيميل للتواصل (اختياري)", mailIn, mailBtn, "ده إيميل للتواصل معاك؛ استرجاع كلمة المرور مش متاح تلقائيًا حاليًا."));
 
-    /* password */
-    var curIn = field("acc-cur", "password", "", "كلمة المرور الحالية", { autocomplete: "current-password" });
-    var newIn = field("acc-new", "password", "", "كلمة المرور الجديدة (8 أحرف+)", { autocomplete: "new-password", minlength: "8" });
-    var passBtn = action("تغيير كلمة المرور");
-    passBtn.addEventListener("click", async function () {
-      var cur = String(curIn.value || "");
-      var next = String(newIn.value || "");
-      if (cur.length < 1) return say("اكتب كلمة المرور الحالية الأول.");
-      if (next.length < 8) return say("كلمة المرور الجديدة لازم 8 أحرف على الأقل.");
-      if (next === cur) return say("كلمة المرور الجديدة هي نفسها القديمة.");
-      passBtn.disabled = true;
-      say("بتأكد من كلمة المرور الحالية...");
-      var email = (user.email || "");
-      var check;
-      try { check = await client.auth.signInWithPassword({ email: email, password: cur }); }
-      catch (e) { passBtn.disabled = false; return say("تعذر الاتصال أثناء التحقق. جرّب تاني."); }
-      if (check.error) { passBtn.disabled = false; return say("كلمة المرور الحالية غلط."); }
-      var upd;
-      try { upd = await client.auth.updateUser({ password: next }); }
-      catch (e) { passBtn.disabled = false; return say("تعذر الاتصال. كلمة المرور ما اتغيرتش؛ جرّب تاني."); }
-      passBtn.disabled = false;
-      if (upd.error) {
-        var m = String(upd.error.message || "");
-        if (/password should be|weak/i.test(m)) return say("كلمة المرور ضعيفة. جرّب واحدة أقوى (8 أحرف على الأقل).");
-        return say("ماتغيرتش: " + friendly(m));
-      }
-      curIn.value = ""; newIn.value = "";
-      say("اتغيرت كلمة المرور ✓", true);
+    /* ---- رقم الموبايل ---- */
+    infoRow("رقم الموبايل", phone || "—", "تعديل", function (rowEl, vEl) {
+      panelFor(rowEl, function (p) {
+        var i = input("tel", phone, "01xxxxxxxxx", { inputmode: "numeric" });
+        var save = btn("حفظ", true), cancel = btn("إلغاء");
+        var acts = h("div", "acc2-actions"); acts.append(save, cancel);
+        p.append(fld("رقم الدخول — هتدخل بيه من المرة الجاية", i), acts);
+        i.focus();
+        cancel.addEventListener("click", closePanel);
+        save.addEventListener("click", async function () {
+          var v = egPhone(i.value);
+          if (!v) return say("اكتب رقم موبايل مصري صحيح (11 رقم يبدأ بـ 01).");
+          if (v === phone) return say("الرقم ده هو رقمك الحالي.", true);
+          save.disabled = true;
+          say("بغيّر الرقم...");
+          var r;
+          try { r = await client.rpc("change_my_phone", { p_new_phone: v }); }
+          catch (e) { save.disabled = false; return say("تعذر الاتصال. الرقم ما اتغيرش؛ جرّب تاني."); }
+          save.disabled = false;
+          if (r.error) {
+            var m = String(r.error.message || "");
+            if (m.indexOf("phone_taken") !== -1) return say("الرقم ده مستخدم على حساب تاني. جرّب رقم غيره أو كلّم أ/ كريم.");
+            if (m.indexOf("invalid_phone") !== -1) return say("الرقم مش مظبوط (11 رقم يبدأ بـ 01).");
+            return say("ماتغيرش: " + friendly(m));
+          }
+          phone = v;
+          vEl.textContent = v;
+          client.auth.refreshSession().catch(function () {});
+          var det = document.getElementById("student-details");
+          if (det) det.textContent = det.textContent.replace(/01\d{9}/, v);
+          closePanel();
+          say("اتغيّر رقمك. سجّل دخولك بالرقم الجديد من المرة الجاية ✓", true);
+        });
+      });
+    }, false, true);
+
+    /* ---- الصف (معلومة، بيتغير من مستر كريم) ---- */
+    if (gradeName) infoRow("الصف", gradeName, "");
+
+    /* ---- الإيميل للتواصل ---- */
+    infoRow("الإيميل", email || "مش مضاف", "تعديل", function (rowEl, vEl) {
+      panelFor(rowEl, function (p) {
+        var i = input("email", email, "example@gmail.com", { autocomplete: "email" });
+        var save = btn("حفظ", true), cancel = btn("إلغاء");
+        var acts = h("div", "acc2-actions"); acts.append(save, cancel);
+        p.append(fld("إيميل للتواصل معاك (اختياري)", i), acts);
+        i.focus();
+        cancel.addEventListener("click", closePanel);
+        save.addEventListener("click", async function () {
+          var v = String(i.value || "").trim().toLowerCase();
+          if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(v)) return say("اكتب إيميل صحيح.");
+          save.disabled = true;
+          var r;
+          try { r = await client.from("profiles").update({ contact_email: v }).eq("id", user.id); }
+          catch (e) { save.disabled = false; return say("تعذر الاتصال. الإيميل ما اتحفظش؛ جرّب تاني."); }
+          save.disabled = false;
+          if (r.error) return say("ماحفظش الإيميل: " + friendly(r.error.message));
+          email = v;
+          vEl.textContent = v;
+          closePanel();
+          say("اتحفظ إيميلك ✓", true);
+        });
+      });
+    }, false, true);
+
+    /* ---- كلمة المرور: مفيش خانات ظاهرة، بس زرار بيفتح الفورم ---- */
+    infoRow("كلمة المرور", "••••••••", "تغيير", function (rowEl) {
+      panelFor(rowEl, function (p) {
+        var curIn = input("password", "", "كلمة المرور الحالية", { autocomplete: "current-password" });
+        var newIn = input("password", "", "كلمة المرور الجديدة (8 أحرف+)", { autocomplete: "new-password", minlength: "8" });
+        var confIn = input("password", "", "أكّد كلمة المرور الجديدة", { autocomplete: "new-password", minlength: "8" });
+        var save = btn("حفظ", true), cancel = btn("إلغاء");
+        var acts = h("div", "acc2-actions"); acts.append(save, cancel);
+        p.append(fld("كلمة المرور الحالية", curIn), fld("كلمة المرور الجديدة", newIn), fld("تأكيد كلمة المرور", confIn), acts);
+        curIn.focus();
+        cancel.addEventListener("click", closePanel);
+        save.addEventListener("click", async function () {
+          var cur = String(curIn.value || "");
+          var next = String(newIn.value || "");
+          var conf = String(confIn.value || "");
+          if (cur.length < 1) return say("اكتب كلمة المرور الحالية الأول.");
+          if (next.length < 8) return say("كلمة المرور الجديدة لازم 8 أحرف على الأقل.");
+          if (next !== conf) return say("تأكيد كلمة المرور مش مطابق.");
+          if (next === cur) return say("كلمة المرور الجديدة هي نفسها القديمة.");
+          save.disabled = true;
+          say("بتأكد من كلمة المرور الحالية...");
+          var emailLogin = (user.email || "");
+          var check;
+          try { check = await client.auth.signInWithPassword({ email: emailLogin, password: cur }); }
+          catch (e) { save.disabled = false; return say("تعذر الاتصال أثناء التحقق. جرّب تاني."); }
+          if (check.error) { save.disabled = false; return say("كلمة المرور الحالية غلط."); }
+          var upd;
+          try { upd = await client.auth.updateUser({ password: next }); }
+          catch (e) { save.disabled = false; return say("تعذر الاتصال. كلمة المرور ما اتغيرتش؛ جرّب تاني."); }
+          save.disabled = false;
+          if (upd.error) {
+            var m = String(upd.error.message || "");
+            if (/password should be|weak/i.test(m)) return say("كلمة المرور ضعيفة. جرّب واحدة أقوى (8 أحرف على الأقل).");
+            return say("ماتغيرتش: " + friendly(m));
+          }
+          curIn.value = ""; newIn.value = ""; confIn.value = "";
+          closePanel();
+          say("اتغيرت كلمة المرور ✓", true);
+        });
+      });
     });
-    var passRow = h("div", "acc-row");
-    passRow.style.cssText = "display:grid;gap:6px;margin:0 0 12px";
-    passRow.appendChild(h("label", "", "كلمة المرور")).style.fontWeight = "600";
-    var passLine = h("div", "");
-    passLine.style.cssText = "display:flex;gap:8px;align-items:center;flex-wrap:wrap";
-    passLine.append(curIn, newIn, passBtn);
-    passRow.appendChild(passLine);
-    body.appendChild(passRow);
 
     details.append(body, status);
     return details;
@@ -290,7 +409,7 @@
     function loadProfile() {
       var thisRequest = request;
       Promise.resolve().then(function () {
-        return client.from("profiles").select("full_name, contact_email").eq("id", user.id).maybeSingle();
+        return client.from("profiles").select("full_name, contact_email, grade").eq("id", user.id).maybeSingle();
       }).then(function (r) {
         if (thisRequest !== mountRequest || mountedFor !== user.id) return;
         placeCard((r && r.data) || {}, !!(r && r.error));
