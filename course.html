@@ -423,20 +423,7 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
    بتتخفي على شاشة الكورسات، وكل واحدة ليها تابها جوه الكورس. */
 /* أقسام صفحة الكورس بعد شيل شريط التابات */
 .course-sec-h{margin:26px 0 10px;font-size:1.05rem;font-weight:800;color:var(--ink,#0E2130)}
-.course-actions{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 8px}
-.course-actions .btn{flex:1 1 auto;min-width:120px;min-height:48px;display:inline-flex;align-items:center;justify-content:center;border-radius:14px;font-weight:800}
-.course-actions .btn.ghost{background:transparent;border:1px solid var(--line,#E5EEF4);color:var(--ink,#0E2130)}
-.course-personal{margin:18px 0 0;border:1px solid var(--line,#E5EEF4);border-radius:16px;background:var(--surface,#fff)}
-.course-personal>summary{padding:14px 16px;cursor:pointer;font-weight:700;font-size:.9rem;color:var(--muted,#5A7183);list-style:none}
-.course-personal>summary::-webkit-details-marker{display:none}
-.course-personal>summary::after{content:'▾';float:inline-end;opacity:.6}
-.course-personal[open]>summary{border-bottom:1px solid var(--line,#E5EEF4)}
-.course-personal-body{padding:8px 16px 16px;display:grid;gap:6px}
-.course-personal-body .tool-tabs{display:none!important}
-.course-personal-body .tool-box>.card{display:block!important}
-.course-personal-body .tool-box>.card+.card{margin-top:12px}
 
-.course-personal-sec>.course-sec-h{margin:14px 0 6px;font-size:.95rem}
 /* DOCK_EXTRA_GUARD: صناديق الأدوات الشخصية مكانها تاب «أدواتي» بس،
    فمابتظهرش وهي لسه في واجهة الكورس (dockTools بينقلها للتاب). */
 body #app>#extras-box,body #app>#extras2-box,body #app>#extras3-box,body #app>#extras4-box,body #app>#extras5-box,body #app>#extras6-box{display:none!important}
@@ -923,29 +910,12 @@ function wrapCourseHero(){
       <div class="my-courses" id="my-courses" hidden>
         <h4>كورساتي</h4>
         <div class="overall" id="overall" hidden></div>
-        <div class="ach-card" id="ach-card" hidden>
-          <div class="ach-streak"><span id="ach-streak-num">0</span> <span>يوم متتالي مذاكرة</span></div>
-          <p class="exam-muted" id="ach-streak-note"></p>
-          <div class="ach-cal" id="ach-cal" aria-hidden="true"></div>
-          <div class="ach-badges" id="ach-badges"></div>
-        </div>
+        
         <div class="lesson-player" id="lesson-player" hidden></div>
         <button class="btn" id="lesson-done" type="button" hidden><span></span></button>
-        <div class="ach-card" id="placement-card" hidden>
-          <h5>اختبار تحديد المستوى 🎯</h5>
-          <p class="exam-muted" id="placement-note">جاوب على شوية أسئلة سريعة ونعرف أنسب مستوى تبدأ منه.</p>
-          <button class="btn" type="button" id="placement-start"><span>ابدأ الاختبار</span></button>
-          <div id="placement-body"></div>
-        </div>
-        <div class="ach-card" id="daily-card" hidden>
-          <h5>تحدي النهاردة ⚡</h5>
-          <div id="daily-body"><p class="exam-muted">جارٍ التحميل...</p></div>
-        </div>
-        <div class="exam-area top-board" id="class-board" hidden>
-          <h5>لوحة شرف الصف 🏆</h5>
-          <ol id="class-board-list" class="top-board-list"></ol>
-          <label class="top-board-opt"><input type="checkbox" id="class-board-optin"> <span>ظهّر اسمي في لوحة الشرف</span></label>
-        </div>
+        
+        
+        
         <div class="ach-card" id="assign-card" hidden>
           <h5>الواجبات 📝</h5>
           <p class="exam-muted">هنا هتلاقي الواجبات اللي عليك ومواعيد تسليمها، والحصص اللايف القادمة مع تنبيه قبلها.</p>
@@ -956,60 +926,9 @@ function wrapCourseHero(){
           <p class="exam-muted" id="live-countdown"></p>
           <div id="live-body"></div>
         </div>
-        <div class="ach-card" id="course-groups-card" hidden>
-          <h5>مجموعات الكورسات</h5>
-          <p class="exam-muted">احجز مكانك في مجموعة الكورس. الحجز لا يتضمن دفعًا إلكترونيًا، ويلزم أن يكون الكورس متاحًا لحسابك.</p>
-          <div id="course-groups-body"></div>
-        </div>
+        
         <div id="courses-list"></div>
-        <section class="weekly-plan" id="weekly-plan" aria-labelledby="weekly-plan-title" hidden>
-          <div class="weekly-plan-heading">
-            <span class="weekly-plan-icon" aria-hidden="true">✓</span>
-            <div class="weekly-plan-heading-copy">
-              <h4 id="weekly-plan-title">خطتك الأسبوعية</h4>
-              <p class="weekly-plan-note" id="weekly-plan-note">تابع دروس الأسبوع وابدأ بالمهام المتأخرة أولًا.</p>
-            </div>
-          </div>
-          <div class="weekly-continue" id="weekly-continue" hidden>
-            <span class="weekly-continue-icon" aria-hidden="true">▶</span>
-            <div class="weekly-continue-copy" role="status" aria-live="polite" aria-atomic="true">
-              <strong>كمّل من هنا</strong>
-              <p id="weekly-continue-note"></p>
-              <p class="weekly-continue-lesson">درسك الجاي: <b id="weekly-continue-lesson"></b></p>
-            </div>
-            <button class="btn btn-outline weekly-continue-action" id="weekly-continue-action" type="button"><span>افتح الدرس</span></button>
-          </div>
-          <label class="weekly-haptics-option" id="weekly-haptics-option" hidden>
-            <input id="weekly-haptics-toggle" type="checkbox">
-            <span>اهتزاز عند إكمال المتأخرات</span>
-          </label>
-          <label class="weekly-haptics-option" id="weekly-daily-reminder-option" hidden>
-            <input id="weekly-daily-reminder-toggle" type="checkbox">
-            <span>تذكير يومي بالدروس المتأخرة</span>
-          </label>
-          <p class="weekly-daily-reminder-note" id="weekly-daily-reminder-note" hidden>يظهر إشعار مرة واحدة يوميًا عند فتح المنصة إذا كانت لديك دروس متأخرة، ولا يعمل أثناء إغلاقها.</p>
-          <div class="weekly-overdue-reminder" id="weekly-overdue-reminder" hidden>
-            <span class="weekly-overdue-icon" aria-hidden="true">!</span>
-            <div class="weekly-overdue-copy" role="status" aria-live="polite" aria-atomic="true">
-              <strong>عندك دروس متأخرة</strong>
-              <p><span class="weekly-overdue-count" id="weekly-overdue-count">0</span> دروس متأخرة في خطتك</p>
-              <p>ابدأ بالأقدم، وسيختفي التنبيه بعد إتمامها.</p>
-            </div>
-            <button class="btn btn-outline weekly-overdue-action" id="weekly-overdue-action" type="button"><span>ابدأ بأقدم درس</span></button>
-          </div>
-          <div class="weekly-overdue-celebration" id="weekly-overdue-celebration" hidden role="status" aria-live="polite" aria-atomic="true">
-            <span class="weekly-celebration-icon" aria-hidden="true">✓</span>
-            <strong>أحسنت! أنهيت كل الدروس المتأخرة.</strong>
-            <span class="weekly-celebration-spark" aria-hidden="true">✦ ✧</span>
-            <span class="weekly-confetti-layer" id="weekly-overdue-confetti" aria-hidden="true"></span>
-          </div>
-          <div class="weekly-progress">
-            <div class="weekly-progress-meta"><span>إنجاز الخطة حتى الآن</span><strong id="weekly-progress-value">0%</strong></div>
-            <div class="weekly-progress-track" id="weekly-progress-track" role="progressbar" aria-label="إنجاز الخطة الأسبوعية" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="weekly-progress-fill"></span></div>
-          </div>
-          <div id="weekly-plan-summary" class="weekly-summary"></div>
-          <div id="weekly-plan-list" class="weekly-group"></div>
-        </section>
+        
         <section class="exam-area" id="student-exams" aria-labelledby="student-exams-title" hidden>
           <h4 id="student-exams-title">امتحانات صفك</h4>
           <p class="exam-muted" id="exam-list-note">اختر امتحانًا منشورًا لصفك وابدأ الحل.</p>
@@ -1022,12 +941,7 @@ function wrapCourseHero(){
             <div id="exam-results-list" class="exam-grid"></div>
             <section id="student-exam-insights" class="student-exam-insights" hidden aria-live="polite"></section>
           </div>
-          <div class="exam-area top-board" id="top-board" hidden>
-            <h5>أوائل الأسبوع</h5>
-            <p class="exam-muted">أعلى 5 في صفك آخر 7 أيام (الاسم الأول والنسبة فقط).</p>
-            <ol id="top-board-list" class="top-board-list"></ol>
-            <label class="top-board-opt"><input type="checkbox" id="top-board-optout"> <span>لا تُظهر اسمي في اللوحة</span></label>
-          </div>
+          
         </section>
       </div>
     </div>
@@ -1943,7 +1857,7 @@ const app = document.getElementById('app');
      بعض والتغيير ما كانش بيظهر. اتشال المستمع المكرر. */
 })();
 const HUB = {};
-['student-exams','top-board','class-board','weekly-plan','placement-card','daily-card','assign-card','live-card','course-groups-card','ach-card'].forEach(id => { HUB[id] = document.getElementById(id); });
+['student-exams','assign-card','live-card'].forEach(id => { HUB[id] = document.getElementById(id); });
 const TABS = [['lessons','الوحدات','tab.lessons'],['plan','خطتي','tab.plan'],['exams','الامتحانات','tab.exams'],['grades','درجاتي','tab.grades'],['assign','واجبات','tab.assign'],['ach','إنجازاتي','tab.ach'],['tools','أدواتي','tab.tools'],['words','الكلمات والنصوص','tab.words'],['rank','الترتيب','tab.rank'],['groups','مجموعاتي','tab.groups'],['extra','تدريب وإضافات','tab.extra'],['more','المزيد','tab.more']];
 const PANES = {};
 TABS.forEach(t => {
@@ -5373,16 +5287,6 @@ async function showLessons(courseId, routeToken){
   ['lessons','exams','assign'].forEach(function (k) {
     if (PANES[k]) { PANES[k].sec.hidden = false; PANES[k].sec.setAttribute('data-course-section', k); }
   });
-  /* شريط الترتيب (تاب «الترتيب» في الشريط السفلي) لسه بيوصل هنا بالهاش #tab-rank */
-  const rankBox = h('details',{class:'course-personal',id:'sec-rank-box'},
-    h('summary',{},'الترتيب'),
-    h('div',{class:'course-personal-body'}, (function(){ PANES.rank.sec.hidden=false; return PANES.rank.sec; })())
-  );
-  const courseActions = h('div',{class:'course-actions'},
-    h('a',{class:'btn',href:'#sec-exams'},'الامتحانات'),
-    h('a',{class:'btn ghost',href:'#sec-assign'},'واجبات'),
-    h('a',{class:'btn ghost',href:'profile.html'},'درجاتي')
-  );
   /* pick() فضلت عشان أي لينك قديم (#tab-x / ctab-want) يفضل يشتغل: بتفتح البلوك
      المناسب وتنزّل عليه بدل ما تخفي الأقسام التانية. */
   function pick(k){
@@ -5403,9 +5307,19 @@ async function showLessons(courseId, routeToken){
     secHead('lessons'), PANES.lessons.sec,
     secHead('exams'), PANES.exams.sec,
     secHead('assign'), PANES.assign.sec,
-    courseActions,
-    rankBox
+    /* الترتيب مالوش بلوك في الصفحة؛ بيظهر كقسم لوحده لما الشريط السفلي
+       يفتح #tab-rank، عشان التاب يفضل شغال من غير ما يزحم الصفحة. */
+    (/#tab-rank\b/.test(location.hash) ? [secHead('rank'), (PANES.rank.sec.hidden = false, PANES.rank.sec)] : [])
   );
+  /* نفس الصفحة بهاش مختلف مابتعملش reload، فبنعيد الرسم لما حد يفتح الترتيب. */
+  if (!window.__courseRankHash) {
+    window.__courseRankHash = true;
+    window.addEventListener('hashchange', function () {
+      if (!/#tab-rank\b/.test(location.hash)) return;
+      if (document.getElementById('sec-rank')) return;
+      try { showLessons(courseId); } catch (e) {}
+    });
+  }
   try { wrapCourseHero(); } catch (e) {}
   /* ---- أول شاشة زي مور إنجليش: أرقام + تابات، والكروت الجانبية جوه التابات ----
      الكروت (نماذج امتحانات، مجموعات دراسة، أخطاء شائعة، مهارات، خطة اليوم) كانت

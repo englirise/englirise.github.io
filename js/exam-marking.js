@@ -79,6 +79,8 @@
   }
 
   function mount() {
+    /* أداة تصحيح المدرس: مالهاش لازمة في واجهة الطالب. بتظهر للأدمن بس. */
+    if (window.__engIsAdmin !== true) return null;
     var b = document.getElementById(BLOCK_ID);
     if (b) return b;
     b = el("section", "exam-marking-wrap");
