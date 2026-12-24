@@ -76,7 +76,25 @@ function start(){
   if(box)box.remove();
   if(mode==="none")return;
   box=h("div");box.id="extras2-box";box.setAttribute("data-mode",mode);
-  if(mode==="admin"){ap.appendChild(box);adminUI(box);}else{anchor.parentNode.insertBefore(box,anchor);studentUI(box);}
+  if(mode==="admin"){ap.appendChild(box);adminUI(box);return;}
+  /* في صفحة الكورس: الطالب اللي مش مشترك ميشوفش كروت شخصية (نقاط/مستوى/استبدال).
+     ولما يبقى مشترك، الصندوق بيتحوّل لتاب «أدواتي» بدل ما يقع في واجهة الكورس. */
+  var onCoursePage=/course\.html$/.test(location.pathname);
+  function mount(){
+    if(onCoursePage) box.className="card";
+    anchor.parentNode.insertBefore(box,anchor);
+    studentUI(box);
+  }
+  if(/course\.html$|month\.html$/.test(location.pathname)){
+    try{
+      db.rpc("is_subscriber").then(function(r){
+        if(r&&!r.error&&r.data!==true) return;
+        mount();
+      }, mount);
+    }catch(e){ mount(); }
+    return;
+  }
+  mount();
  });
 }
 if (window.engOnChange) window.engOnChange(start); else start();

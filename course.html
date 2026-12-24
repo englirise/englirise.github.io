@@ -421,6 +421,9 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
 @keyframes skelPulse{0%{background-position:0 0}100%{background-position:-200% 0}}
 /* كورساتي = كروت الكورسات بس: صناديق الحاجات الشخصية والتقارير (extras)
    بتتخفي على شاشة الكورسات، وكل واحدة ليها تابها جوه الكورس. */
+/* DOCK_EXTRA_GUARD: صناديق الأدوات الشخصية مكانها تاب «أدواتي» بس،
+   فمابتظهرش وهي لسه في واجهة الكورس (dockTools بينقلها للتاب). */
+body #app>#extras-box,body #app>#extras2-box,body #app>#extras3-box,body #app>#extras4-box,body #app>#extras5-box,body #app>#extras6-box{display:none!important}
 body.on-courses #extras-box,body.on-courses #extras2-box,body.on-courses #extras3-box,body.on-courses #extras4-box,body.on-courses #extras5-box,body.on-courses #extras6-box,body.on-courses .my-courses,body.on-courses #student-dashboard{display:none!important}
 .courses-extra:empty{display:none}
 .ctabs{box-shadow:0 10px 18px -12px rgba(0,0,0,.9)}
@@ -821,6 +824,7 @@ function wrapCourseHero(){
 </script>
 <link rel="stylesheet" href="css/design-system.css">
 <link rel="stylesheet" href="css/dark.css">
+<link rel="stylesheet" href="css/video-fs.css">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-title" content="Englirise">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1056,6 +1060,7 @@ function wrapCourseHero(){
 <!-- تسجيل دقايق المذاكرة في الخلفية: مفيش أي واجهة، كتابة كل 5 دقايق -->
 <script src="js/account-center.js"></script>
 <script src="js/site-text.js" defer></script>
+<script src="js/video-fs.js" defer></script>
 <script src="js/home-prices.js" defer></script>
 <script src="js/site-font.js" defer></script>
 <script>window.ENG_GRADE_BUNDLE=true;</script>
@@ -3615,8 +3620,12 @@ function dockTools(){
   const app = document.getElementById('app');
   if (!app) return;
   const loose = Array.prototype.filter.call(app.children, function (n) {
+    /* صناديق الأدوات الشخصية (نقاطي ومستواي / استبدل نقاطك …) مكانها تاب
+       «أدواتي» بس. قبل كده كانت بتقع في واجهة الكورس لأن تركيبها جنب
+       #my-courses، ومحدش كان بيحوّلها للتاب. */
+    var DOCK_EXTRA = ['extras-box', 'extras2-box', 'extras3-box', 'extras4-box', 'extras5-box', 'extras6-box'];
     return n.classList && n.classList.contains('card') && n.id && !n.closest('.cpane') &&
-      TOOL_LABELS.some(function (t) { return t[0] === n.id; });
+      (TOOL_LABELS.some(function (t) { return t[0] === n.id; }) || DOCK_EXTRA.indexOf(n.id) >= 0);
   });
   /* A visitor has no أدواتي pane, so these cards used to stay stacked above the
      grade title and push the units thousands of pixels down. Hide them instead. */
