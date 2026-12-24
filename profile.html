@@ -125,6 +125,27 @@ h2.pf-h::after{display:none}
 .pf-card.pf-minor .pf-note{font-size:.78rem;opacity:.85}
 .pf-card.pf-minor .rc-row{margin-top:6px}
 @media(min-width:1200px){.pf-wrap{max-width:1040px}}
+
+  /* أقسام الطالب في ملف الطالب (js/student-hub.js) */
+  .hub-host{display:grid;gap:14px;margin:0 0 14px}
+  .hub-sec{padding:18px!important}
+  .hub-body{display:grid;gap:12px;margin-top:6px}
+  .hub-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .hub-tile{background:var(--su-card-2,#F4F9FB);border:1px solid var(--su-line,#E5EEF4);border-radius:14px;padding:12px;display:grid;gap:2px;text-align:center}
+  .hub-tile b{font-size:1.15rem;font-weight:800;color:var(--su-ink,#0E2130)}
+  .hub-tile span{font-size:.74rem;color:var(--su-muted,#5A7183)}
+  .hub-rows{display:grid;gap:8px}
+  .hub-row{display:flex;align-items:center;gap:10px;justify-content:space-between;background:var(--su-card-2,#F4F9FB);border:1px solid var(--su-line,#E5EEF4);border-radius:12px;padding:10px 12px}
+  .hub-row-t{font-weight:700;font-size:.9rem;color:var(--su-ink,#0E2130)}
+  .hub-row-t.en{direction:ltr}
+  .hub-row-s{font-size:.8rem;color:var(--su-muted,#5A7183)}
+  .hub-chip{font-size:.72rem;font-weight:700;border-radius:999px;padding:3px 10px;border:1px solid var(--su-line,#E5EEF4);color:var(--su-muted,#5A7183)}
+  .hub-chip.ok{background:rgba(23,162,115,.12);color:#17A273;border-color:transparent}
+  .hub-badges{display:flex;flex-wrap:wrap;gap:8px}
+  .hub-badge{font-size:.74rem;font-weight:700;border-radius:999px;padding:5px 11px;border:1px dashed var(--su-line,#E5EEF4);color:var(--su-muted,#8CA0AE)}
+  .hub-badge.on{background:rgba(18,200,220,.12);border-style:solid;border-color:rgba(18,200,220,.4);color:#0A93A6}
+  .hub-links{display:grid;gap:8px;margin-top:6px}
+  .hub-link{display:flex;align-items:center;min-height:46px;padding:0 14px;border-radius:12px;border:1px solid var(--su-line,#E5EEF4);background:var(--su-card-2,#F4F9FB);color:var(--su-ink,#0E2130);font-weight:700;font-size:.9rem;text-decoration:none}
 </style>
 <link rel="stylesheet" href="css/dark.css">
 <link rel="manifest" href="manifest.json">
@@ -149,6 +170,7 @@ h2.pf-h::after{display:none}
   </section>
 
   <section class="pf-card" id="pf-personal">
+    <div id="hub-host" class="hub-host"></div>
     <h2 class="pf-h">أدواتك الشخصية</h2>
     <!-- الكروت الشخصية (نقاطك ومستواك · مفردات · استبدل نقاطك) مكانها هنا في
          ملف الطالب. js/layers.js بيدوّر على #student-dashboard و#my-courses،
@@ -189,6 +211,7 @@ h2.pf-h::after{display:none}
 <script src="js/bottom-nav.js" defer></script>
 <script src="js/streak-freeze.js"></script>
 <script src="js/layers.js" defer></script>
+<script src="js/student-hub.js" defer></script>
 <script src="js/points-store.js" defer></script>
 <script>
 /* صفحة الملف الشخصي: بنعرض بس الأدوات الشخصية اللي كريم طلبها (ملفي، نقاطي،

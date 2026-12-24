@@ -3947,10 +3947,7 @@ function showIdioms(){
 }
 function putIn(key, node){ if (node) PANES[key].sec.insertBefore(node, PANES[key].note); }
 putIn('exams', HUB['student-exams']);
-putIn('plan', HUB['weekly-plan']); putIn('plan', HUB['placement-card']); putIn('plan', HUB['daily-card']);
 putIn('assign', HUB['assign-card']); putIn('assign', HUB['live-card']);
-putIn('groups', HUB['course-groups-card']);
-putIn('ach', HUB['ach-card']); putIn('ach', HUB['top-board']); putIn('ach', HUB['class-board']);
 const ROUTES = [
   ['assign', ['إعلانات','تنبيهات الدروس','تصحيح الواجبات','جدولة نشر درس أو واجب']],
   ['exams', ['سنين سابقة','بنك أسئلة','امتحان تجريبي','غلطاتي في الامتحانات','تحدي الأسبوع','تحليل صعوبة الأسئلة']],
@@ -5371,21 +5368,11 @@ async function showLessons(courseId, routeToken){
      الأقسام الشخصية (خطتي · إنجازاتي · الكلمات والنصوص · مجموعاتي · تدريب
      وإضافات · أدواتي) مكانها ملف الطالب؛ لحد ما تتنقل هناك بتتعرض في بلوك
      «أقسامك» مقفول تحت، عشان مفيش محتوى يضيع. */
-  const PERSONAL = ['plan','ach','words','groups','extra','more','tools','rank'];
   function secTitle(k){ const t = TABS.find(x => x[0] === k); return t ? t[1] : ''; }
   function secHead(k){ return h('h2',{class:'course-sec-h',id:'sec-' + k}, secTitle(k)); }
   ['lessons','exams','assign'].forEach(function (k) {
     if (PANES[k]) { PANES[k].sec.hidden = false; PANES[k].sec.setAttribute('data-course-section', k); }
   });
-  const personalBox = h('details',{class:'course-personal'},
-    h('summary',{},'أقسامك: ' + PERSONAL.filter(function (k) { return k !== 'rank'; }).map(secTitle).join(' · ')),
-    h('div',{class:'course-personal-body'},
-      PERSONAL.filter(function (k) { return PANES[k] && k !== 'rank'; }).map(function (k) {
-        PANES[k].sec.hidden = false;
-        return h('section',{class:'course-personal-sec'}, secHead(k), PANES[k].sec);
-      })
-    )
-  );
   /* شريط الترتيب (تاب «الترتيب» في الشريط السفلي) لسه بيوصل هنا بالهاش #tab-rank */
   const rankBox = h('details',{class:'course-personal',id:'sec-rank-box'},
     h('summary',{},'الترتيب'),
@@ -5417,7 +5404,6 @@ async function showLessons(courseId, routeToken){
     secHead('exams'), PANES.exams.sec,
     secHead('assign'), PANES.assign.sec,
     courseActions,
-    personalBox,
     rankBox
   );
   try { wrapCourseHero(); } catch (e) {}
