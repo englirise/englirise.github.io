@@ -99,7 +99,9 @@
       ((r[2] && r[2].data) || []).forEach(function (p) { state.done[p.lesson_id] = 1; });
       /* المسار لازم يبان كامل حتى لو الطالب لسه مشتركش في كل الوحدات،
          فبنقرا الفهرسة من course_outline (بترجع كل الدروس المنشورة للصف). */
-      var grades = state.courses.map(function (c) { return c.grade; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
+      /* قايمة الصفوف ثابتة: قايمة الكورسات المتاحة للطالب مش بترجع غير كورس صفه،
+         والمسار لازم يبان كامل لكل الكورسات المنشورة. */
+      var grades = ['grade9', 'grade10', 'grade11', 'grade12', 'azhar3', 'skills', 'business'];
       return Promise.all(grades.map(function (g) {
         return db.rpc('course_outline', { p_grade: g }).then(function (o) {
           var d = (o && o.data) || {};
@@ -128,7 +130,7 @@
   /* مسار المستويات: كورس البيزنس عنده مستويات A1..C1 مربوطة بالوحدات */
   function levelSections() {
     var out = [];
-    var biz = state.courses.filter(function (c) { return c.grade === 'business'; })[0];
+    var biz = state.courses.filter(function (c) { return c.grade === 'business'; })[0] || { id: null, grade: 'business' };
     if (biz) {
       state.levels.filter(function (l) { return l.grade === 'business'; }).forEach(function (lv) {
         var ls = lessonsOf(biz).filter(function (l) { return l.unit >= lv.unit_from && l.unit <= lv.unit_to; });
@@ -140,8 +142,10 @@
 
   /* باقي الكورسات: قسم لكل كورس بالترتيب */
   function otherSections() {
-    return state.courses.filter(function (c) { return c.grade !== 'business'; }).map(function (c) {
-      return { key: c.grade, label: GRADES[c.grade] || c.title || c.grade, lessons: lessonsOf(c), course: c };
+    var grades = ['grade9', 'grade10', 'grade11', 'grade12', 'azhar3', 'skills'];
+    return grades.map(function (g) {
+      return { key: g, label: GRADES[g] || g, lessons: state.lessons.filter(function (l) { return l.grade === g; })
+        .sort(function (a, b) { return (Number(a.unit) || 0) - (Number(b.unit) || 0) || (Number(a.position) || 0) - (Number(b.position) || 0); }), course: null };
     }).filter(function (s) { return s.lessons.length; });
   }
 
