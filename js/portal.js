@@ -3280,27 +3280,6 @@
   }
 
 
-  /* رابط لوحة التحكم للمدرّس على صفحات الطالب (بعد ما اللوحة القديمة اتشالت). */
-  function showAdminPanelLink() {
-    if (document.getElementById("admin-panel-link")) return;
-    var host = document.querySelector("header");
-    var box = document.createElement("div");
-    box.id = "admin-panel-link";
-    box.style.cssText = "margin:14px 0;padding:14px;border:1px solid var(--line,#dce3ea);border-radius:14px;background:var(--surface,#f6f9fb);text-align:center";
-    var p = document.createElement("p");
-    p.style.cssText = "margin:0 0 10px;font-size:.95rem";
-    p.textContent = "أدوات المدرّس بقت في لوحة التحكم — من هنا.";
-    var a = document.createElement("a");
-    a.className = "btn";
-    a.href = "admin.html";
-    a.textContent = "افتح لوحة التحكم";
-    box.appendChild(p); box.appendChild(a);
-    // بعد قائمة الكورسات، مش جواها (عشان شبكة الكروت تفضل زي ما هي)
-    // تحت الهيدر على طول، مكان باين دايمًا
-    if (host && host.parentNode) host.parentNode.insertBefore(box, host.nextSibling);
-    else document.body.insertBefore(box, document.body.firstChild);
-  }
-
   var courseFormEl = (document.getElementById("course-form") || ghostEl());
   if (courseFormEl) courseFormEl.addEventListener("submit", async function (e) {
     e.preventDefault();
