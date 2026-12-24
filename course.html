@@ -1100,6 +1100,28 @@ function wrapCourseHero(){
     ".ls-slot b{font-size:.95rem;font-weight:800}",
     ".ls-slot-en{font-size:.74rem;color:var(--muted);direction:ltr;unicode-bidi:isolate}",
     ".ls-slot-soon{margin-top:7px;font-size:.72rem;font-weight:700;color:var(--muted);background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:99px;padding:2px 9px}",
+    ".ls-slot.is-on{border-style:solid;border-color:rgba(18,200,220,.45);background:rgba(18,200,220,.06);cursor:pointer}",
+    ".ls-slot.is-on .ls-slot-soon{color:var(--accent);border-color:rgba(18,200,220,.45);background:rgba(18,200,220,.1)}",
+    ".ls-slot-sections{display:grid;gap:14px;margin-top:16px}",
+    ".ls-slot-sec{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--surface)}",
+    ".ls-slot-h{margin:0 0 10px;font-size:1rem;font-weight:800}",
+    ".ls-words{width:100%;border-collapse:collapse;font-size:.92rem}",
+    ".ls-words th,.ls-words td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:right}",
+    ".ls-words th{color:var(--muted);font-size:.78rem;font-weight:700}",
+    ".ls-words td.en{font-weight:700}",
+    ".ls-words tr:last-child td{border-bottom:0}",
+    ".ls-audio{width:100%;margin:2px 0 10px}",
+    ".ls-script summary{cursor:pointer;color:var(--accent);font-weight:700;font-size:.86rem}",
+    ".ls-script-body{margin-top:8px;display:grid;gap:6px}",
+    ".ls-line{margin:0;font-size:.9rem;line-height:1.6}",
+    ".ls-line b{color:var(--accent)}",
+    ".ls-speak{margin:6px 0 0;padding-inline-start:20px;display:grid;gap:8px}",
+    ".ls-speak .en{font-weight:700}",
+    ".ls-speak small{color:var(--muted)}",
+    ".ls-handout{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:11px 18px;border-radius:12px;background:var(--accent);color:#04121C;font-weight:800;text-decoration:none}",
+    ".ls-hint{margin:0 0 8px;color:var(--muted);font-size:.88rem}",
+    ".ls-video-box{position:relative;width:100%;aspect-ratio:16/9}",
+    ".ls-video-box iframe{width:100%;height:100%;border:0;border-radius:12px}",
     ":root[data-theme='light'] .ls-slot{background:#F7FBFD}",
     ".cu-empty{margin:0;padding:8px 12px 12px;color:var(--muted);font-size:.8rem}",
     ".cu-month{background:linear-gradient(180deg,#0C1B2A,var(--navy-900));border:1px solid #1B2D42;border-radius:20px;overflow:hidden;margin:0}",
@@ -5761,17 +5783,13 @@ const fileLink = x => { if (!/^storage:/.test(x.url)) return h('a',{class:'file'
      كلمات، استماع، تدريب صوتي، ملزمة، كويز) بدل خطوات فاضية مكررة. أول ما ينزل
      فيديو أو ملف أو ملزمة، الخطوات بترجع تظهر عادي زي باقي الكورسات. */
   const isBiz = String((window.__courseGrade || (window.profile && window.profile.grade) || '')) === 'business';
-  const bizEmpty = isBiz && !hasVid && !files.length && !paras.length && !hasHW;
-  const BIZ_SLOTS = [['🎬','فيديو','Video'],['🔤','كلمات وتعبيرات','Words & Expressions'],['🎧','استماع','Listening'],['🎙️','تدريب صوتي','Speaking Practice'],['📄','ملزمة PDF','PDF Handout'],['✅','كويز','Quiz']];
+  /* كورس Business English بيتعرض كست خانات: فيديو، كلمات، استماع، تدريب صوتي،
+     ملزمة، كويز. المحتوى بييجي من جدول lesson_slots + أسئلة الدرس، وأي خانة لسه
+     فاضية بتفضل ظاهرة بـ«لم يُضف بعد» بدل ما تختفي. */
+  const bizBox = h('div',{class:'ls-slots-body'}, h('p',{class:'ls-empty ls-loading'},'بنجهّز محتوى الدرس…'));
   const bizSlots = h('section',{class:'ls-step ls-slots',id:'ls-slots'},
     stepHead('1','محتويات الدرس','كل خانة بتتفتح لما محتواها ينزل'),
-    h('div',{class:'ls-slot-grid'}, BIZ_SLOTS.map(function (sp) {
-      return h('div',{class:'ls-slot'},
-        h('span',{class:'ls-slot-ico'},sp[0]),
-        h('b',{},sp[1]),
-        h('span',{class:'ls-slot-en'},sp[2]),
-        h('span',{class:'ls-slot-soon'},'لم يُضف بعد'));
-    })));
+    bizBox);
   let _n = hasVid ? 2 : 1;
   const nSheet = String(_n++);
   const nQuiz = String(_n++);
@@ -5786,24 +5804,24 @@ const fileLink = x => { if (!/^storage:/.test(x.url)) return h('a',{class:'file'
       h('a',{class:'back',href:'#c-'+d.course_id},'رجوع للدروس'),
       h('div',{class:'ls-hero-top'}, h('h1',{}, titleNodes(d.title)), doneOK ? btn : ''),
       h('nav',{class:'ls-chips','aria-label':'محتويات الدرس'},
-        bizEmpty ? '' : (hasVid ? chip('1','فيديو','ls-video') : ''),
-        bizEmpty ? '' : chip(nSheet,'ملزمة','ls-sheet'), bizEmpty ? '' : chip(nQuiz,'تمرين','ls-quiz'), bizEmpty ? '' : chip(nVoice,'تسميع','ls-voice'),
-        bizEmpty ? '' : (hasHW ? chip(nHw,'واجب','ls-hw') : ''))),
-    bizEmpty ? bizSlots : '',
-    (hasVid && !bizEmpty) ? h('section',{class:'ls-step',id:'ls-video'},
+        isBiz ? '' : (hasVid ? chip('1','فيديو','ls-video') : ''),
+        isBiz ? '' : chip(nSheet,'ملزمة','ls-sheet'), isBiz ? '' : chip(nQuiz,'تمرين','ls-quiz'), isBiz ? '' : chip(nVoice,'تسميع','ls-voice'),
+        isBiz ? '' : (hasHW ? chip(nHw,'واجب','ls-hw') : ''))),
+    isBiz ? bizSlots : '',
+    (hasVid && !isBiz) ? h('section',{class:'ls-step',id:'ls-video'},
       stepHead('1','فيديو الدرس',''),
       vidFrame,
       h('p',{class:'resume-note',id:'resume-note',hidden:''},'كمّلنا الفيديو من آخر مكان وقفت عنده ⏯'),
       h('div',{id:'vtools',class:'vtools'})) : '',
-    bizEmpty ? '' : h('section',{class:'ls-step',id:'ls-sheet'},
+    isBiz ? '' : h('section',{class:'ls-step',id:'ls-sheet'},
       stepHead(nSheet,'ملزمة الدرس', files.length ? (files.length === 1 ? 'ملف واحد' : files.length + ' ملفات') : ''),
       files.length ? h('div',{class:'files'}, files.map(fileLink)) : '',
       paras.length ? h('div',{class:'body'}, paras) : '',
       (!files.length && !paras.length) ? h('p',{class:'ls-empty'},'مفيش ملزمة مرفوعة للدرس ده لسه.') : '',
       ),
-    bizEmpty ? '' : quizStep,
-    bizEmpty ? '' : voiceStep,
-    (hasHW && !bizEmpty) ? h('section',{class:'ls-step',id:'ls-hw'},
+    isBiz ? '' : quizStep,
+    isBiz ? '' : voiceStep,
+    (hasHW && !isBiz) ? h('section',{class:'ls-step',id:'ls-hw'},
       stepHead(nHw,'واجب البيت','اكتبه، سلّمه، وبعدها شوف الإجابة النموذجية'), hwEl) : '',
     /* التقييم مش مركون تحت مع كل حاجة: بيظهر لما الطالب يخلّص الدرس بس. */
     h('section',{class:'ls-rate',id:'ls-rate',hidden: doneSet.has(d.id) ? null : ''},
@@ -5820,6 +5838,77 @@ const fileLink = x => { if (!/^storage:/.test(x.url)) return h('a',{class:'file'
       stepHead('→','الدرس اللي بعده','كمّل من غير ما ترجع لقايمة الدروس'),
       nextMount)
   );
+  /* ست خانات الدرس: بنجيب محتواها مرة واحدة، وأي خانة ناقصة بتفضل ظاهرة
+     «لم يُضف بعد» (الفيديو مثلًا لحد ما مستر كريم يسجله). */
+  if (isBiz) (function renderBizSlots(){
+    const DEFS = [['video','🎬','فيديو','Video'],['words','🔤','كلمات وتعبيرات','Words & Expressions'],['listening','🎧','استماع','Listening'],['speaking','🎙️','تدريب صوتي','Speaking Practice'],['handout','📄','ملزمة PDF','PDF Handout'],['quiz','✅','كويز','Quiz']];
+    db.from('lesson_slots').select('kind,title,body,url,position').eq('lesson_id', d.id).eq('published', true)
+      .then(function (r) {
+        const rows = (!r.error && r.data) || [];
+        const by = {};
+        rows.forEach(function (x) { by[x.kind] = x; });
+        const grid = h('div',{class:'ls-slot-grid'});
+        const body = h('div',{class:'ls-slot-sections'});
+        DEFS.forEach(function (def) {
+          const kind = def[0], row = by[kind] || null;
+          let content = null, note = '';
+          if (kind === 'video') {
+            if (hasVid) content = h('div',{class:'ls-video-box'}, vidFrame);
+            note = hasVid ? 'الفيديو جاهز' : 'مستني تسجيل الفيديو';
+          } else if (kind === 'words') {
+            const items = (row && row.body && row.body.items) || [];
+            if (items.length) content = h('table',{class:'ls-words'},
+              h('thead',{}, h('tr',{}, h('th',{},'Expression'), h('th',{},'المعنى'))),
+              h('tbody',{}, items.map(function (it) {
+                return h('tr',{}, h('td',{class:'en',dir:'ltr'}, it.en), h('td',{}, it.ar));
+              })));
+            note = items.length ? (items.length + ' تعبير') : '';
+          } else if (kind === 'listening') {
+            if (row && row.url) {
+              const lines = (row.body && row.body.lines) || [];
+              content = h('div',{},
+                h('audio',{class:'ls-audio',controls:'',preload:'none',src:row.url}),
+                lines.length ? h('details',{class:'ls-script'}, h('summary',{},'نص الحوار'),
+                  h('div',{class:'ls-script-body'}, lines.map(function (l) {
+                    return h('p',{class:'ls-line'}, h('b',{}, l.who + ': '), h('span',{class:'en',dir:'ltr'}, l.text));
+                  }))) : '');
+              note = 'حوار Interviewer + Candidate';
+            }
+          } else if (kind === 'speaking') {
+            const qs = (row && row.body && row.body.questions) || [];
+            if (qs.length) content = h('div',{},
+              (row.body && row.body.prompt) ? h('p',{class:'ls-hint'}, row.body.prompt) : '',
+              h('ol',{class:'ls-speak'}, qs.map(function (q) {
+                return h('li',{}, h('span',{class:'en',dir:'ltr'}, q.en), q.ar ? h('small',{}, ' — ' + q.ar) : '');
+              })));
+            note = qs.length ? (qs.length + ' أسئلة') : '';
+          } else if (kind === 'handout') {
+            if (row && row.url) content = h('a',{class:'ls-handout',href:row.url,target:'_blank',rel:'noopener'}, 'افتح الملزمة PDF');
+            note = (row && row.body && row.body.note) || '';
+          } else if (kind === 'quiz') {
+            content = quizMount;
+            note = 'أسئلة بتصحيح فوري';
+          }
+          const ready = !!content;
+          const card = h('div',{class:'ls-slot' + (ready ? ' is-on' : '')},
+            h('span',{class:'ls-slot-ico'},def[1]),
+            h('b',{},def[2]),
+            h('span',{class:'ls-slot-en'},def[3]),
+            h('span',{class:'ls-slot-soon'}, ready ? (note || 'متاح') : 'لم يُضف بعد'));
+          if (ready) {
+            const sid = 'ls-slot-' + kind;
+            card.addEventListener('click', function () {
+              const t = document.getElementById(sid);
+              if (t) t.scrollIntoView({behavior:'smooth', block:'start'});
+            });
+            body.appendChild(h('section',{class:'ls-slot-sec',id:sid},
+              h('h3',{class:'ls-slot-h'}, def[1] + ' ' + def[2]), content));
+          }
+          grid.appendChild(card);
+        });
+        bizBox.replaceChildren(grid, body);
+      }, function () { bizBox.textContent = ''; });
+  })();
   /* الدرس اللي بعده: بنجيب دروس الكورس مرة واحدة (الكاش بيلمّ النداء لو اتكرر)
      وبنعرض الخطوة الجاية. لو الدرس الجاي مقفول بنقول السبب ونوديه للمراجعة. */
   (function fillNextLesson(){
