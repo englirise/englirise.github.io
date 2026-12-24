@@ -5913,7 +5913,11 @@ const fileLink = x => { if (!/^storage:/.test(x.url)) return h('a',{class:'file'
                   h('div',{class:'ls-script-body'}, lines.map(function (l) {
                     return h('p',{class:'ls-line'}, h('b',{}, l.who + ': '), h('span',{class:'en',dir:'ltr'}, l.text));
                   }))) : '');
-              note = 'حوار Interviewer + Candidate';
+              /* اسم المتحدثين من الحوار نفسه، مش مكتوب في الكود — كل درس
+                 له شخصياته (مقابلة عمل، زميلين…). */
+              note = lines.length
+                ? ('حوار ' + lines[0].who + (lines[1] ? ' + ' + lines[1].who : ''))
+                : 'حوار';
             }
           } else if (kind === 'speaking') {
             const qs = (row && row.body && row.body.questions) || [];
