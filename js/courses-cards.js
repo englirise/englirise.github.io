@@ -335,13 +335,16 @@
       top.className = "cc-top";
       var kicker = document.createElement("span");
       kicker.className = "cc-kicker";
-      kicker.textContent = grade === "skills" ? "مهارات" : "كورس الصف";
+      /* الكورسات المستقلة (إنجليزي الشغل، مهارات اللغة) مش كورسات صفوف،
+         فمينفعش يتكتب عليها «كورس الصف» ولا «صف تاني». */
+      var isGradeCourse = /^grade\d+$/.test(grade) || grade === "azhar3";
+      kicker.textContent = grade === "skills" ? "مهارات" : (isGradeCourse ? "كورس الصف" : (grade === "business" ? "إنجليزي الشغل" : "كورس مستقل"));
       kicker.style.cssText = "position:relative;font-size:.74rem;font-weight:700;color:rgba(255,255,255,.66)";
       top.appendChild(kicker);
       top.appendChild(chip(
         state === "on" ? "اشتراكك مفعّل"
           : unknown ? "بنحدّث حالتك…"
-          : (isSkills ? "مفتوح للكل" : (state === "off" ? "مش مشترك" : "صف تاني")),
+          : (isSkills ? "مفتوح للكل" : (state === "off" ? "مش مشترك" : (isGradeCourse ? "صف تاني" : "متاح للاشتراك"))),
         state === "on" ? "on" : (state === "off" ? "off" : "muted")
       ));
       cover.appendChild(top);
@@ -381,7 +384,9 @@
 
       var go = document.createElement("span");
       go.className = "cc-go" + (state === "muted" ? " ghost" : "");
-      go.textContent = (state === "on" || unknown) ? "ادخل الكورس" : (state === "off" ? "اشترك وابدأ" : (isSkills ? "افتح المهارات" : "الكورس لصف تاني"));
+      go.textContent = (state === "on" || unknown) ? "ادخل الكورس"
+        : (state === "off" ? "اشترك وابدأ"
+          : (isSkills ? "افتح المهارات" : (isGradeCourse ? "الكورس لصف تاني" : "افتح الكورس")));
       body.appendChild(go);
       card.appendChild(body);
       grid.appendChild(card);
