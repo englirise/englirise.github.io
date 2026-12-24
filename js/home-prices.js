@@ -10,10 +10,10 @@
 
   /* نفس الأرقام اللي في صفحة الأسعار — بتتستخدم لو الباقة ملهاش سعر مكتوب في اللوحة */
   var FALLBACK = {
-    month1: "125 جنيه",
-    twoMonths: "200 جنيه",
-    term1: "290 جنيه",
-    year: "750 جنيه"
+    month1: "149 جنيه",
+    twoMonths: "249 جنيه",
+    term1: "399 جنيه",
+    year: "749 جنيه"
   };
 
   function line() { return document.querySelector("[data-price-line]"); }
