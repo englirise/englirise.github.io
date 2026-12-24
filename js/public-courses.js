@@ -2,6 +2,24 @@
   var lists = document.querySelectorAll(".pub-list");
   function en() { return document.documentElement.lang === "en"; }
   var loadVersion = 0;
+  /* مجموعات كروت الصفوف: أي مجموعة ملهاش ولا كورس منزّل بتختفي هي وكروتها.
+     لو القراءة نفسها فشلت بنسيب كل حاجة ظاهرة — الاختفاء مش رسالة خطأ. */
+  function groups(by, failed) {
+    if (failed) return;
+    var heads = document.querySelectorAll(".grade-group-h[data-group]");
+    Array.prototype.forEach.call(heads, function (h) {
+      var g = h.getAttribute("data-group");
+      var cards = document.querySelectorAll('#courses .gcard[data-group="' + g + '"]');
+      var has = false;
+      Array.prototype.forEach.call(cards, function (c) {
+        var box = c.querySelector(".pub-list[data-grade]");
+        var grade = box && box.getAttribute("data-grade");
+        if (grade && (by[grade] || []).length) has = true;
+      });
+      h.hidden = !has;
+      Array.prototype.forEach.call(cards, function (c) { c.hidden = !has; });
+    });
+  }
   function fill(by, failed) {
     Array.prototype.forEach.call(lists, function (box) {
       var items = by[box.getAttribute("data-grade")] || [];
@@ -36,7 +54,7 @@
         }
       }
     } catch (e) { failed = true; }
-    if (version === loadVersion) fill(by, failed);
+    if (version === loadVersion) { fill(by, failed); groups(by, failed); }
   }
   load();
   if (window.__sb) window.__sb.auth.onAuthStateChange(function () { setTimeout(load, 0); });

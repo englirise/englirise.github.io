@@ -14,6 +14,11 @@ h1{margin:0 0 10px;color:var(--ink);font-size:clamp(30px,6vw,48px);line-height:1
 .page-hero>p{max-width:680px;margin:10px auto;color:var(--muted);font-size:clamp(15px,2.3vw,18px)}
 .page-note{margin:18px auto 0;padding:12px 16px;border:1px solid rgba(18,200,220,.25);border-radius:16px;background:rgba(18,200,220,.06);color:var(--muted);font-size:14px;text-align:start}
 .grade-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:24px 0 34px}
+/* مجموعات كروت الصفوف: عنوان المجموعة بياخد صف كامل، والمجموعة الفاضية بتختفي */
+.grade-grid .grade-group-h{grid-column:1/-1;display:flex;align-items:center;gap:10px;margin:8px 0 -4px;font-size:18px;font-weight:800;color:var(--ink,#0B1A28);letter-spacing:0}
+.grade-grid .grade-group-h:before{content:"";width:6px;height:22px;border-radius:99px;background:var(--cyan,#12C8DC);flex:none}
+.grade-grid .grade-group-h[hidden]{display:none}
+@media(max-width:760px){.grade-grid .grade-group-h{font-size:16px;margin:6px 0 -2px}}
 .grade-card{position:relative;display:flex;flex-direction:column;min-width:0;overflow:hidden;border:1px solid var(--edge);border-radius:22px;background:linear-gradient(155deg,rgba(18,200,220,.065),transparent 45%),var(--panel);box-shadow:0 12px 30px rgba(10,60,90,.10);transition:transform .2s,border-color .2s,box-shadow .2s}
 .grade-card:hover{transform:translateY(-4px);border-color:rgba(18,200,220,.6);box-shadow:0 18px 40px rgba(10,60,90,.16)}
 .grade-head{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:102px;padding:20px 22px;background:linear-gradient(115deg,#0b4966,#078ca7 62%,var(--brand-500))}

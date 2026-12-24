@@ -734,6 +734,11 @@ body:has(#pwa-tip.show){padding-bottom:calc(env(safe-area-inset-bottom,0px) + 96
 
 /* ---- بطاقات الصفوف + بطاقة مهارات اللغة (الرئيسية) ---- */
 #courses .grid{align-items:stretch;gap:18px}
+/* مجموعات كروت الصفوف على الرئيسية: عنوان المجموعة بياخد صف كامل في الشبكة */
+#courses .grade-group-h{grid-column:1/-1;display:flex;align-items:center;gap:10px;margin:14px 0 -2px;font-size:1.05rem;font-weight:800;color:var(--text);letter-spacing:0}
+#courses .grade-group-h:before{content:"";width:6px;height:22px;border-radius:99px;background:var(--brand-500,#12C8DC);flex:none}
+#courses .grade-group-h[hidden]{display:none}
+@media (max-width:560px){#courses .grade-group-h{font-size:.98rem;margin:10px 0 -2px}}
 #courses .course.gcard{position:relative;display:flex;flex-direction:column;background:linear-gradient(180deg,rgba(18,200,220,.07),transparent 46%),var(--panel);border:1px solid var(--edge);border-radius:18px;overflow:hidden}
 #courses .course.gcard::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:var(--tone,var(--cyan));opacity:.95}
 /* غلاف الكارت: الصورة بتتعرض كاملة جوه إطار 16:9 ثابت. قبل كده كان الإطار
