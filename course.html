@@ -4219,9 +4219,20 @@ async function showCourses(){
   /* الصف لازم يبان للطالب في كورساتي: بادج جنب الترحيب، وبانر لو صفه مش محدد. */
   const myGradeName = (!isAdmin && profile && GRADES[profile.grade]) ? GRADES[profile.grade] : '';
   const head = h('h1',{}, admG ? GRADES[admG] : 'كورساتي');
-  const sub = h('p',{class:'sub'},
-    profile.full_name ? 'أهلاً يا ' + profile.full_name : 'اختار كورس وكمّل مذاكرتك',
-    myGradeName ? h('span',{class:'sub-grade'},'صفك: ' + myGradeName) : '');
+  /* تحت «كورساتي» على طول: «تالتة ثانوي — الترم الأول». الترم بيوصل مع ملف
+     site-text، فبنحدّث السطر لما يجهز بدل ما نستناه قبل أول رسم. */
+  const sub = h('p',{class:'sub'}, isAdmin
+    ? (profile.full_name ? 'أهلاً يا ' + profile.full_name : 'اختار كورس وكمّل مذاكرتك')
+    : (myGradeName || 'صفك مش محدد'));
+  if (!isAdmin && myGradeName) {
+    const paintGradeLine = () => {
+      let tl = '';
+      try { const st = window.engTerm && window.engTerm.grade(profile.grade); tl = (st && st.visible) ? window.engTerm.termName(st.visible) : ''; } catch (e) { tl = ''; }
+      sub.textContent = myGradeName + (tl ? ' — ' + tl : '');
+    };
+    paintGradeLine();
+    document.addEventListener('termready', paintGradeLine, { once: true });
+  }
   const noGradeBar = (!isAdmin && !myGradeName) ? h('div',{class:'cc-nograde',role:'status'},
     h('b',{},'صفك مش محدد'),
     h('span',{},'— كلّم مستر كريم يظبط صفك، وبعدها كورسات صفّك هتظهر هنا.'),

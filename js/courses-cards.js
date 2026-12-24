@@ -59,7 +59,8 @@
     ".cc-card.is-off .cc-note:before{background:var(--muted)}",
     ".cc-go{margin-top:2px;display:inline-flex;justify-content:center;align-items:center;gap:6px;padding:11px 14px;border-radius:13px;background:var(--accent);color:#04121C;font-weight:800;font-size:.92rem}",
     ".cc-go.ghost{background:transparent;color:var(--muted);border:1px solid var(--line);font-weight:700}",
-    ".cc-grade{align-self:flex-start;display:inline-flex;align-items:center;font-size:.76rem;font-weight:800;color:var(--brand-600,#0f766e);background:rgba(18,200,220,.12);border:1px solid rgba(18,200,220,.38);border-radius:99px;padding:2px 10px}"
+    ".cc-namerow{position:relative;display:flex;align-items:center;gap:8px;flex-wrap:wrap}",
+    ".cc-grade{display:inline-flex;align-items:center;font-size:.74rem;font-weight:800;color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.34);border-radius:99px;padding:3px 10px;white-space:nowrap}"
   ].join("");
 
   function injectCss() {
@@ -207,24 +208,27 @@
       top.appendChild(kicker);
       top.appendChild(chip(active ? "اشتراكك مفعّل" : (unknown ? "بنحدّث حالتك…" : "مش مشترك"), active ? "on" : (unknown ? "muted" : "off")));
       cover.appendChild(top);
+      /* اسم الشهر وجنبه اسم الصف صريح — «الشهر الأول · تالتة ثانوي». */
+      var gLabel = GRADES[(tGrade || "").toLowerCase()] || "";
+      var nmRow = document.createElement("div");
+      nmRow.className = "cc-namerow";
       var nm = document.createElement("p");
       nm.className = "cc-name";
       nm.textContent = (window.engTerm && tGrade)
         ? window.engTerm.monthLabel(m)
         : ((row.querySelector(".t") || {}).textContent || "").trim();
-      cover.appendChild(nm);
+      nmRow.appendChild(nm);
+      if (gLabel) {
+        var gChip = document.createElement("span");
+        gChip.className = "cc-grade on-cover";
+        gChip.textContent = gLabel;
+        nmRow.appendChild(gChip);
+      }
+      cover.appendChild(nmRow);
       card.appendChild(cover);
 
       var body = document.createElement("div");
       body.className = "cc-body";
-      /* اسم الصف مكتوب صريح على الكارت، مش اسم الشهر بس. */
-      var gLabel = GRADES[(tGrade || "").toLowerCase()] || "";
-      if (gLabel) {
-        var gChip = document.createElement("span");
-        gChip.className = "cc-grade";
-        gChip.textContent = "الصف: " + gLabel;
-        body.appendChild(gChip);
-      }
       if (!total) {
         /* شهر مفيهوش دروس لسه: «0 درس · مكتمل 0٪» شكل فاضي. بنعرض أسماء
            وحداته، وبنسيب سطر واحد يقول حالته بدل شريط تقدّم على صفر. */
