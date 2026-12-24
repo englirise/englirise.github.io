@@ -4219,20 +4219,10 @@ async function showCourses(){
   /* الصف لازم يبان للطالب في كورساتي: بادج جنب الترحيب، وبانر لو صفه مش محدد. */
   const myGradeName = (!isAdmin && profile && GRADES[profile.grade]) ? GRADES[profile.grade] : '';
   const head = h('h1',{}, admG ? GRADES[admG] : 'كورساتي');
-  /* تحت «كورساتي» على طول: «تالتة ثانوي — الترم الأول». الترم بيوصل مع ملف
-     site-text، فبنحدّث السطر لما يجهز بدل ما نستناه قبل أول رسم. */
-  const sub = h('p',{class:'sub'}, isAdmin
-    ? (profile.full_name ? 'أهلاً يا ' + profile.full_name : 'اختار كورس وكمّل مذاكرتك')
-    : (myGradeName || 'صفك مش محدد'));
-  if (!isAdmin && myGradeName) {
-    const paintGradeLine = () => {
-      let tl = '';
-      try { const st = window.engTerm && window.engTerm.grade(profile.grade); tl = (st && st.visible) ? window.engTerm.termName(st.visible) : ''; } catch (e) { tl = ''; }
-      sub.textContent = myGradeName + (tl ? ' — ' + tl : '');
-    };
-    paintGradeLine();
-    document.addEventListener('termready', paintGradeLine, { once: true });
-  }
+  /* تحت «كورساتي» على طول: «تالتة ثانوي — الترم الأول». */
+  const sub = isAdmin
+    ? h('p',{class:'sub'}, profile.full_name ? 'أهلاً يا ' + profile.full_name : 'اختار كورس وكمّل مذاكرتك')
+    : gradeSubLine(profile.grade);
   const noGradeBar = (!isAdmin && !myGradeName) ? h('div',{class:'cc-nograde',role:'status'},
     h('b',{},'صفك مش محدد'),
     h('span',{},'— كلّم مستر كريم يظبط صفك، وبعدها كورسات صفّك هتظهر هنا.'),
@@ -4250,7 +4240,7 @@ async function showCourses(){
     else if (!rows) { body = skeletonList(3); currentList = null; }
     else if (!rows.length) { body = h('p',{class:'empty'}, isAdmin ? 'مفيش كورسات منشورة في الصف ده لسه.' : 'مفيش كورسات منزلة لصفّك لسه. هيظهروا هنا أول ما ينزلوا.'); currentList = null; }
     else { body = rowsFor(rows); currentList = body; }
-    show(head, gradeBar, noGradeBar, body);
+    show(head, sub, gradeBar, noGradeBar, body);
   }
 
   // A student with one course never sees this list: hand straight over to the course,
@@ -6662,6 +6652,22 @@ function readBoot(){ try { return JSON.parse(localStorage.getItem(BOOT_CACHE) ||
 function writeBoot(p){ try { localStorage.setItem(BOOT_CACHE, JSON.stringify({ grade: (p && p.grade) || null, name: (p && p.full_name) || '' })); } catch (e) {} }
 /* رسم «كورساتي» من آخر نسخة محفوظة، قبل أي انتظار شبكة (البروفايل والكورسات).
    الكروت بتتحوّل من السطور في courses-cards.js فورًا، والشاشة مابتقفش على هيكل. */
+/* سطر الصف تحت «كورساتي»: «تالتة ثانوي — الترم الأول». ملف site-text بيوصل
+   متأخر، فبنكتب الصف على طول وبنزوّد الترم أول ما يجهز. */
+function gradeSubLine(grade){
+  const gname = GRADES[grade] || '';
+  const p = h('p',{class:'sub'}, gname || 'صفك مش محدد');
+  if (!gname) return p;
+  const paint = () => {
+    let tl = '';
+    try { const st = window.engTerm && window.engTerm.grade(grade); tl = (st && st.visible) ? window.engTerm.termName(st.visible) : ''; } catch (e) { tl = ''; }
+    p.textContent = gname + (tl ? ' — ' + tl : '');
+  };
+  paint();
+  document.addEventListener('termready', paint, { once: true });
+  setTimeout(paint, 2500);
+  return p;
+}
 function paintCoursesEarly(){
   try {
     if (isAdmin || profile) return false;
@@ -6671,7 +6677,7 @@ function paintCoursesEarly(){
     const c = readViewCache()['courses:' + b.grade];
     if (!c || !Array.isArray(c.rows) || !c.rows.length) return false;
     show(h('h1',{},'كورساتي'),
-         h('p',{class:'sub'}, b.name ? 'أهلاً يا ' + b.name : 'اختار كورس وكمّل مذاكرتك'),
+         gradeSubLine(b.grade),
          courseRowsNode(c.rows, null));
     window.__earlyCoursesSig = c.sig || JSON.stringify(c.rows);
     return true;
