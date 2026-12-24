@@ -187,6 +187,28 @@ h2.pf-h::after{display:none}
 <script src="js/streak-freeze.js"></script>
 <script src="js/layers.js" defer></script>
 <script src="js/points-store.js" defer></script>
+<script>
+/* صفحة الملف الشخصي: بنعرض بس الأدوات الشخصية اللي كريم طلبها، وأي كارت
+   تاني جاي مع حزمة الويدجتس بيتشال — الصفحة تفضل نضيفة. */
+(function () {
+  "use strict";
+  var KEEP = /ملفي الشخصي|نقاطك|نقاطي|مستواي|مستواك|شارتي|شاراتي|شهادات الوحدات|ادعُ صاحبك|تجميد السلسلة/;
+  function sweep() {
+    var host = document.getElementById('pf-widget-host');
+    if (!host) return;
+    Array.prototype.forEach.call(host.querySelectorAll('.my-courses,.card'), function (c) {
+      var head = c.querySelector('h2,h3,h4,h5,b,strong');
+      var t = ((head && head.textContent) || '').trim();
+      if (!t) return;
+      if (!KEEP.test(t)) { try { c.remove(); } catch (e) {} }
+    });
+  }
+  var n = 0;
+  var timer = setInterval(function () { sweep(); if (++n > 30) clearInterval(timer); }, 400);
+  document.addEventListener('DOMContentLoaded', sweep);
+  try { new MutationObserver(sweep).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+})();
+</script>
 <script src="js/pwa.js" defer></script>
 <script src="js/site-text.js" defer></script>
 <script src="js/site-font.js" defer></script>
