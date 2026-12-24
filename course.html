@@ -6700,7 +6700,13 @@ function firstCachedView(){ const c = readViewCache(); for (const k in c) { if (
 function bootGate(){
   if (!profile) profile = { full_name: '', grade: null };
   if (!isAdmin && profile.approved === false) { msg('حسابك اتسجّل وفي انتظار موافقة الأستاذ. أول ما يفعّله هتقدر تفتح الدروس. لو اتأخر كلّم أ/ كريم على واتساب أو تليجرام.'); return true; }
-  if (!isAdmin && !profile.grade) { msg('لسه ماتحددش صفّك الدراسي. كلّم أ/ كريم عشان يفعّل حسابك.'); return true; }
+  /* طالب صفه مش محدد: بيفتح تاب كورساتي عادي ومعاه بانر «صفك مش محدد» — بدل
+     ما الصفحة كلها تقف على رسالة. أي مسار تاني (درس/كورس بلينك صف) بيفضل واقف. */
+  if (!isAdmin && !profile.grade) {
+    const askedG = new URLSearchParams(location.search).get('grade');
+    if (!askedG && (!location.hash || location.hash === '#')) { showCourses(); return true; }
+    msg('لسه ماتحددش صفّك الدراسي. كلّم أ/ كريم عشان يفعّل حسابك.'); return true;
+  }
   const asked = new URLSearchParams(location.search).get('grade');
   if (!isAdmin && asked && GRADES[asked] && asked !== profile.grade) {
     /* صف تاني غير صفّه: صفحة الاستكشاف بدل بوابة «الكورسات دي لطلاب…».
