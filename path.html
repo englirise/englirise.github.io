@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مسارك الكامل — من A1 لـ C1 | Englirise</title>
+<meta name="description" content="مسار واحد يوريك كل فيديوهات المنصة بالترتيب من A1 لـ C1، وتعرف إنت واقف فين والخطوة الجاية.">
+<link rel="canonical" href="https://englirise.github.io/path.html">
+<meta name="robots" content="noindex,follow">
+<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="css/styles.css">
+<style>
+  [hidden]{display:none!important}
+  .pt-wrap{max-width:900px;margin:0 auto;padding:18px 16px 70px}
+  .pt-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+  .pt-top a{font-size:.9rem;text-decoration:none;opacity:.85}
+  .pt-h1{font-size:1.65rem;margin:6px 0 6px}
+  .pt-lead{margin:0 0 18px;line-height:1.9;color:var(--muted,#5A7288)}
+  .pt-here{background:var(--panel,#fff);border:1px solid var(--line,#DCE7EF);border-radius:18px;padding:16px;margin-bottom:18px}
+  .pt-here h2{margin:0 0 6px;font-size:1.05rem}
+  .pt-here p{margin:0 0 12px;color:var(--muted,#5A7288);line-height:1.8;font-size:.92rem}
+  .pt-here .pt-btn{display:inline-block;font-weight:700;padding:11px 18px;border-radius:12px;background:var(--accent,#12C8DC);color:#04121C;text-decoration:none}
+  .pt-sec{margin:0 0 8px}
+  .pt-lv{display:flex;align-items:center;gap:10px;margin:22px 0 10px}
+  .pt-lv b{font-size:1.1rem}
+  .pt-lv span{font-size:.82rem;color:var(--muted,#5A7288)}
+  .pt-bar{height:6px;border-radius:999px;background:rgba(18,200,220,.14);flex:1;overflow:hidden}
+  .pt-bar>i{display:block;height:100%;background:var(--accent,#12C8DC);width:0}
+  .pt-row{display:flex;align-items:center;gap:12px;background:var(--panel,#fff);border:1px solid var(--line,#DCE7EF);border-radius:14px;padding:11px 14px;margin-bottom:8px;text-decoration:none;color:inherit}
+  .pt-row[data-here="1"]{border-color:var(--accent,#12C8DC);box-shadow:0 0 0 2px rgba(18,200,220,.18)}
+  .pt-row[data-done="1"]{opacity:.75}
+  .pt-mark{width:26px;height:26px;border-radius:50%;border:2px solid var(--line,#DCE7EF);display:flex;align-items:center;justify-content:center;font-size:.8rem;flex:0 0 auto}
+  .pt-row[data-done="1"] .pt-mark{background:#e6f7ef;border-color:#9ad9bb;color:#1d7a4a}
+  .pt-row[data-here="1"] .pt-mark{border-color:var(--accent,#12C8DC)}
+  .pt-t{flex:1;min-width:0}
+  .pt-t b{display:block;font-size:.95rem;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pt-t small{color:var(--muted,#5A7288);font-size:.78rem}
+  .pt-note{margin:10px 0;font-size:.85rem;color:var(--muted,#5A7288)}
+  .pt-gate{background:var(--panel,#fff);border:1px solid var(--line,#DCE7EF);border-radius:16px;padding:22px;text-align:center}
+</style>
+<link rel="stylesheet" href="css/dark.css">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-title" content="Englirise">
+<meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+<main class="pt-wrap">
+  <div class="pt-top">
+    <a href="course.html">→ رجوع للكورسات</a>
+    <a href="index.html">Englirise</a>
+  </div>
+  <h1 class="pt-h1">مسارك الكامل</h1>
+  <p class="pt-lead">كل فيديوهات المنصة في مسار واحد، مرتّبة من A1 لـ C1. تعرف إنت واقف فين، وإيه الخطوة اللي بعدها.</p>
+
+  <section class="pt-here" id="pt-here" hidden>
+    <h2 id="pt-here-h">إنت هنا</h2>
+    <p id="pt-here-p"></p>
+    <a class="pt-btn" id="pt-here-btn" href="#">ابدأ الخطوة الجاية</a>
+  </section>
+
+  <section class="pt-gate" id="pt-gate" hidden>
+    <h2>محتاج تسجيل دخول</h2>
+    <p class="pt-note">المسار بيعرض تقدمك، فمحتاج تدخل بحسابك.</p>
+    <p><a class="pt-btn" href="login.html">تسجيل الدخول</a></p>
+  </section>
+
+  <div id="pt-list"></div>
+</main>
+
+<script src="js/theme.js"></script>
+<script src="vendor/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
+<script src="js/sb-public.js"></script>
+<script>
+(function () {
+  "use strict";
+  var db = window.__sb;
+  var GRADES = { grade9: "تالتة إعدادي", grade10: "أولى ثانوي", grade11: "تانية ثانوي", grade12: "تالتة ثانوي", azhar3: "ثالثة ثانوي أزهر", skills: "مهارات اللغة", business: "Business English" };
+  var LEVEL_NAMES = { A1: "أساسيات", A2: "تواصل يومي", B1: "اجتماعات وإيميلات", B2: "عروض وخدمة عملاء", C1: "مقابلات ومسار مهني" };
+  var list = document.getElementById('pt-list');
+  var state = { courses: [], lessons: [], levels: [], done: {}, user: null };
+
+  function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+
+  function load() {
+    return Promise.all([
+      db.from('courses').select('id,title,grade,position').eq('published', true).order('position'),
+      db.from('lessons').select('id,course_id,title,unit,position,youtube_url').eq('published', true).order('unit').order('position'),
+      db.from('course_levels').select('grade,code,title,unit_from,unit_to,position,published').order('position'),
+      db.from('lesson_progress').select('lesson_id,completed_at')
+    ]).then(function (r) {
+      state.courses = (r[0] && r[0].data) || [];
+      state.lessons = (r[1] && r[1].data) || [];
+      state.levels = ((r[2] && r[2].data) || []).filter(function (l) { return l.published !== false; });
+      state.done = {};
+      ((r[3] && r[3].data) || []).forEach(function (p) { state.done[p.lesson_id] = 1; });
+      draw();
+    });
+  }
+
+  function courseOf(id) { return state.courses.filter(function (c) { return c.id === id; })[0]; }
+  function lessonsOf(courseId) { return state.lessons.filter(function (l) { return l.course_id === courseId; }); }
+
+  /* مسار المستويات: كورس البيزنس عنده مستويات A1..C1 مربوطة بالوحدات */
+  function levelSections() {
+    var out = [];
+    var biz = state.courses.filter(function (c) { return c.grade === 'business'; })[0];
+    if (biz) {
+      state.levels.filter(function (l) { return l.grade === 'business'; }).forEach(function (lv) {
+        var ls = lessonsOf(biz.id).filter(function (l) { return l.unit >= lv.unit_from && l.unit <= lv.unit_to; });
+        if (ls.length) out.push({ key: lv.code, label: lv.code + ' · ' + (lv.title || LEVEL_NAMES[lv.code] || ''), lessons: ls, course: biz });
+      });
+    }
+    return out;
+  }
+
+  /* باقي الكورسات: قسم لكل كورس بالترتيب */
+  function otherSections() {
+    return state.courses.filter(function (c) { return c.grade !== 'business'; }).map(function (c) {
+      return { key: c.grade, label: GRADES[c.grade] || c.title || c.grade, lessons: lessonsOf(c.id), course: c };
+    }).filter(function (s) { return s.lessons.length; });
+  }
+
+  function draw() {
+    var sections = levelSections().concat(otherSections());
+    var all = [];
+    sections.forEach(function (s) { s.lessons.forEach(function (l) { all.push({ l: l, s: s }); }); });
+    var next = all.filter(function (x) { return !state.done[x.l.id]; })[0];
+    var here = document.getElementById('pt-here');
+    if (next) {
+      here.hidden = false;
+      var doneCount = all.filter(function (x) { return state.done[x.l.id]; }).length;
+      document.getElementById('pt-here-h').textContent = 'إنت في ' + next.s.label + ' — درس ' + (next.l.position || '') + ' من ' + next.s.lessons.length;
+      document.getElementById('pt-here-p').textContent = 'خلصت ' + doneCount + ' من ' + all.length + ' درس في المسار. الخطوة الجاية: «' + (next.l.title || 'الدرس') + '».';
+      var btn = document.getElementById('pt-here-btn');
+      btn.href = 'course.html#l-' + next.l.id;
+      btn.textContent = 'افتح «' + (next.l.title || 'الدرس') + '»';
+    } else if (all.length) {
+      here.hidden = false;
+      document.getElementById('pt-here-h').textContent = 'خلصت المسار كله 🎉';
+      document.getElementById('pt-here-p').textContent = 'كل الدروس في المسار خلصتها. راجع أي درس تحب من تحت.';
+      document.getElementById('pt-here-btn').style.display = 'none';
+    }
+
+    list.textContent = '';
+    if (!sections.length) { list.appendChild(el('p', 'pt-note', 'مفيش دروس منشورة لسه.')); return; }
+    sections.forEach(function (s) {
+      var done = s.lessons.filter(function (l) { return state.done[l.id]; }).length;
+      var pct = s.lessons.length ? Math.round(done * 100 / s.lessons.length) : 0;
+      var head = el('div', 'pt-lv');
+      head.appendChild(el('b', null, s.label));
+      head.appendChild(el('span', null, done + '/' + s.lessons.length));
+      var bar = el('div', 'pt-bar');
+      var fill = document.createElement('i');
+      fill.style.width = pct + '%';
+      bar.appendChild(fill);
+      head.appendChild(bar);
+      list.appendChild(head);
+      s.lessons.forEach(function (l) {
+        var row = document.createElement('a');
+        row.className = 'pt-row';
+        row.href = 'course.html#l-' + l.id;
+        row.dataset.done = state.done[l.id] ? '1' : '0';
+        row.dataset.here = (next && next.l.id === l.id) ? '1' : '0';
+        var mark = el('span', 'pt-mark', state.done[l.id] ? '✓' : (next && next.l.id === l.id ? '▶' : ''));
+        row.appendChild(mark);
+        var t = el('div', 'pt-t');
+        t.appendChild(el('b', null, l.title || 'درس'));
+        t.appendChild(el('small', null, 'وحدة ' + (l.unit == null ? '—' : l.unit) + ' · درس ' + (l.position == null ? '' : l.position) + (l.youtube_url ? ' · فيديو' : '')));
+        row.appendChild(t);
+        list.appendChild(row);
+      });
+    });
+  }
+
+  db.auth.getSession().then(function (r) {
+    var s = r && r.data && r.data.session;
+    if (!s) { document.getElementById('pt-gate').hidden = false; return; }
+    state.user = s.user;
+    load();
+  }, function () { document.getElementById('pt-gate').hidden = false; });
+})();
+</script>
+<script src="js/site-text.js"></script>
+<script src="js/site-font.js"></script>
+<script src="js/ar-digits.js" defer></script>
+<script src="js/pwa.js" defer></script>
+<script src="js/public-auth.js" defer></script>
+<script src="js/nav-compact.js" defer></script>
+</body>
+</html>
