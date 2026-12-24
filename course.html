@@ -6659,13 +6659,22 @@ function gradeSubLine(grade){
   const p = h('p',{class:'sub'}, gname || 'صفك مش محدد');
   if (!gname) return p;
   const paint = () => {
+    /* الترم اللي شهور الصف بتقع فيه: الترم الأول/التاني، أو الاتنين لو مقسومين. */
     let tl = '';
-    try { const st = window.engTerm && window.engTerm.grade(grade); tl = (st && st.visible) ? window.engTerm.termName(st.visible) : ''; } catch (e) { tl = ''; }
+    try {
+      if (window.engTerm) {
+        const seen = {};
+        [1, 2, 3].forEach(m => { const t = window.engTerm.monthTerm(grade, m); if (t) seen[t] = 1; });
+        const ks = Object.keys(seen).map(Number).sort();
+        if (ks.length === 1) tl = window.engTerm.termName(ks[0]);
+        else if (ks.length > 1) tl = ks.map(k => window.engTerm.termName(k)).join(' و ');
+      }
+    } catch (e) { tl = ''; }
     p.textContent = gname + (tl ? ' — ' + tl : '');
   };
   paint();
   document.addEventListener('termready', paint, { once: true });
-  setTimeout(paint, 2500);
+  [600, 1600, 3200, 6000].forEach(t => setTimeout(paint, t));
   return p;
 }
 function paintCoursesEarly(){
