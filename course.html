@@ -231,6 +231,9 @@
 .quiz fieldset.q label{max-width:760px}
 .best{color:var(--muted);font-size:.9rem;margin:0 0 8px}
 .quiz .result{font-weight:700;color:var(--accent);margin:12px 0 0}
+.ls-practice{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+.ls-practice-h{margin:0 0 6px;font-size:.95rem}
+.ls-practice .chip{margin:4px 6px 0 0}
 .quiz-review{display:grid;gap:10px;margin:14px 0 4px}
 .quiz-review .qr-sum{margin:0;font-weight:700;font-size:.95rem}
 .quiz-review .qr-item{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg)}
@@ -4784,6 +4787,57 @@ async function renderQuizReview(mount, lessonId, questions, answers){
   mount.insertBefore(h('p',{class:'qr-sum'}, 'صح ' + right + ' · غلط ' + wrong + (wrong ? ' — تحت كل غلطة الإجابة الصح وسببها.' : ' — كله صح 🎉')), head.nextSibling);
 }
 
+/* تمرين الكلمات: بيتولّد من كلمات الدرس نفسها (اختيار المعنى الصح).
+   كل سؤال ٤ اختيارات مبعترة، والتصحيح فوري مع تكرار الكلمة الغلط في الآخر. */
+function wordsPractice(items){
+  const box = h('div',{class:'ls-practice'});
+  if (!Array.isArray(items) || items.length < 2) return box;
+  const head = h('h4',{class:'ls-practice-h'},'تمرين سريع على كلمات الدرس');
+  const note = h('p',{class:'ls-hint'},'اختار المعنى الصح لكل كلمة. النتيجة بتظهر آخر التمرين.');
+  const start = h('button',{class:'done-btn',type:'button'},'ابدأ التمرين');
+  box.append(head, note, start);
+  start.addEventListener('click', () => {
+    start.remove(); note.remove();
+    const pool = items.slice().sort(() => Math.random() - .5);
+    const wrong = [];
+    let right = 0, i = 0;
+    const stage = h('div',{});
+    box.append(stage);
+    function step(){
+      stage.textContent = '';
+      if (i >= pool.length) {
+        const msg = h('p',{class:'best'}, 'خلصت التمرين: ' + right + ' من ' + pool.length + ' صح' + (wrong.length ? ' — راجع: ' + wrong.join(' · ') : ' 🎉'));
+        stage.append(msg);
+        const again = h('button',{class:'done-btn',type:'button'},'جرّب تاني');
+        again.addEventListener('click', () => { right = 0; i = 0; wrong.length = 0; step(); });
+        stage.append(again);
+        return;
+      }
+      const it = pool[i];
+      const others = items.filter(x => x !== it && x.ar !== it.ar).sort(() => Math.random() - .5).slice(0, 3);
+      const opts = [it].concat(others).sort(() => Math.random() - .5);
+      stage.append(h('p',{class:'best'}, 'كلمة ' + (i + 1) + ' من ' + pool.length + ' — اختار المعنى الصح:'));
+      stage.append(h('p',{class:'en',dir:'ltr',style:'font-weight:700;font-size:1.1rem;margin:2px 0 10px'}, it.en));
+      const fb = h('p',{class:'best',role:'status'});
+      opts.forEach(o => {
+        const b = h('button',{class:'chip smart-opt',type:'button'}, o.ar);
+        b.addEventListener('click', () => {
+          stage.querySelectorAll('.smart-opt').forEach(x => { x.disabled = true; });
+          const ok = o === it;
+          if (ok) right++; else wrong.push(it.en);
+          fb.textContent = ok ? 'صح ✓' : ('غلط — الصح: ' + it.ar);
+          i++;
+          setTimeout(step, 850);
+        });
+        stage.append(b);
+      });
+      stage.append(fb);
+    }
+    step();
+  });
+  return box;
+}
+
 async function renderQuiz(lessonId, target){
   const qr = await db.from('lesson_quiz_questions').select('id,question,options,position').eq('lesson_id', lessonId).order('position');
   const questions = (!qr.error && qr.data) || [];
@@ -5949,11 +6003,16 @@ const fileLink = x => { if (!/^storage:/.test(x.url)) return h('a',{class:'file'
             note = hasVid ? 'الفيديو جاهز' : 'مستني تسجيل الفيديو';
           } else if (kind === 'words') {
             const items = (row && row.body && row.body.items) || [];
-            if (items.length) content = h('table',{class:'ls-words'},
-              h('thead',{}, h('tr',{}, h('th',{},'Expression'), h('th',{},'المعنى'))),
-              h('tbody',{}, items.map(function (it) {
-                return h('tr',{}, h('td',{class:'en',dir:'ltr'}, it.en), h('td',{}, it.ar));
-              })));
+            if (items.length) content = h('div',{},
+              h('table',{class:'ls-words'},
+                h('thead',{}, h('tr',{}, h('th',{},'Expression'), h('th',{},'المعنى'))),
+                h('tbody',{}, items.map(function (it) {
+                  return h('tr',{}, h('td',{class:'en',dir:'ltr'}, it.en), h('td',{}, it.ar));
+                }))),
+              /* تمرين مرتبط بالكلمات نفسها: بعد ما يقراها بيختبر نفسه عليها
+                 على طول، والنتيجة بتظهر له سطر بسطر. المحتوى هو نفسه الكلمات،
+                 فمفيش حاجة إضافية الأستاذ بيكتبها. */
+              wordsPractice(items));
             note = items.length ? (items.length + ' تعبير') : '';
           } else if (kind === 'listening') {
             if (row && row.url) {
