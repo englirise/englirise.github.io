@@ -103,6 +103,10 @@ h2.pf-h::after{display:none}
 #pf-push[data-state="off"] .pf-btn{background:var(--accent);border-color:var(--accent);color:#fff}
 .pf-chip::before{content:"";width:7px;height:7px;border-radius:50%;background:#14a08c;display:inline-block}
 #pf-push[data-state="on"] .pf-btn{margin-top:12px}
+.pf-card.pf-minor{background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 2px 4px;margin-top:-4px}
+.pf-card.pf-minor .pf-h{font-size:.82rem;font-weight:600;color:var(--muted,#6b7280);margin:0 0 4px}
+.pf-card.pf-minor .pf-note{font-size:.78rem;opacity:.85}
+.pf-card.pf-minor .rc-row{margin-top:6px}
 @media(min-width:1200px){.pf-wrap{max-width:1040px}}
 </style>
 <link rel="stylesheet" href="css/dark.css">
@@ -112,7 +116,11 @@ h2.pf-h::after{display:none}
 </head>
 <body>
 <main class="pf-wrap" id="pf">
-  <section class="pf-card" id="rc-code">
+  <section class="pf-card" id="pf-id" aria-busy="true">
+    <div class="pf-skel" style="width:40%"></div>
+    <div class="pf-skel" style="width:60%"></div>
+  </section>
+  <section class="pf-card pf-minor" id="rc-code">
     <h2 class="pf-h" data-txt="profile.code.title">عندك كود فاتورة؟</h2>
     <p class="pf-note" style="margin-top:0" data-txt="profile.code.intro">لو دفعت بفودافون كاش ووصلك كود، اكتبه هنا وهيتفتح لك اللي دفعته عليه على طول، من غير ما تستنى حد.</p>
     <div class="rc-row">
@@ -120,10 +128,6 @@ h2.pf-h::after{display:none}
       <button id="rc-code-btn" type="button">فعّل الكود</button>
     </div>
     <p class="rc-msg" id="rc-code-msg" role="status"></p>
-  </section>
-  <section class="pf-card" id="pf-id" aria-busy="true">
-    <div class="pf-skel" style="width:40%"></div>
-    <div class="pf-skel" style="width:60%"></div>
   </section>
 
   <section class="pf-card" id="pf-google">
