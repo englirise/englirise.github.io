@@ -188,11 +188,47 @@ h2.pf-h::after{display:none}
 <script src="js/layers.js" defer></script>
 <script src="js/points-store.js" defer></script>
 <script>
-/* صفحة الملف الشخصي: بنعرض بس الأدوات الشخصية اللي كريم طلبها، وأي كارت
-   تاني جاي مع حزمة الويدجتس بيتشال — الصفحة تفضل نضيفة. */
+/* صفحة الملف الشخصي: بنعرض بس الأدوات الشخصية اللي كريم طلبها (ملفي، نقاطي،
+   مستواي، شاراتي، شهادات الوحدات، ادعُ صاحبك + تجميد السلسلة). أي كارت تاني
+   جاي مع حزمة الويدجتس بيتشال. والأيقونات SVG مش إيموجي عشان تظهر على كل جهاز. */
 (function () {
   "use strict";
-  var KEEP = /ملفي الشخصي|نقاطك|نقاطي|مستواي|مستواك|شارتي|شاراتي|شهادات الوحدات|ادعُ صاحبك|تجميد السلسلة/;
+  var KEEP = /ملفي الشخصي|نقاطك|نقاطي|مستواي|مستواك|شارتي|شهادات الوحدات|ادعُ صاحبك|تجميد السلسلة|My profile|My English level|Unit certificates|Invite a friend/i;
+  var ICONS = [
+    [/نقاطك|نقاطي|points/i, '<path d="M12 3.6l2.7 5.4 6 .9-4.3 4.2 1 5.9L12 17.2l-5.4 2.8 1-5.9L3.3 9.9l6-.9z"/>'],
+    [/ملفي|profile/i, '<circle cx="12" cy="8" r="3.6"/><path d="M4.9 20.2c.7-3.7 3.7-5.7 7.1-5.7s6.4 2 7.1 5.7"/>'],
+    [/ادعُ|صاحبك|invite/i, '<path d="M3.2 8.4h17.6v3.3H3.2z"/><path d="M4.4 11.7h15.2v8.1H4.4z"/><path d="M12 8.4v11.4"/><path d="M12 8.4S10.8 4 8.4 4a2.2 2.2 0 000 4.4"/><path d="M12 8.4S13.2 4 15.6 4a2.2 2.2 0 010 4.4"/>'],
+    [/مستواي|مستواك|english level/i, '<path d="M2.6 8.6L12 4.6l9.4 4-9.4 4z"/><path d="M6.2 10.9V16c0 1.4 2.6 2.6 5.8 2.6s5.8-1.2 5.8-2.6v-5.1"/>'],
+    [/شهادات|certificates/i, '<circle cx="12" cy="14.6" r="4.4"/><path d="M8.7 10.3L6.6 3.6h10.8l-2.1 6.7"/>']
+  ];
+  var EMOJI = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{2190}-\u{21FF}\u{2700}-\u{27BF}]/gu;
+  function icon(title) {
+    for (var i = 0; i < ICONS.length; i++) if (ICONS[i][0].test(title)) return ICONS[i][1];
+    return '<circle cx="12" cy="12" r="7.5"/>';
+  }
+  function decorate(card) {
+    var head = card.querySelector('h4');
+    if (!head || head.getAttribute('data-pf-icon') === '1') return;
+    var raw = (head.textContent || '').trim();
+    var label = raw.replace(EMOJI, '').replace(/^\s+/, '').trim();
+    head.textContent = '';
+    head.setAttribute('data-pf-icon', '1');
+    head.style.cssText = 'display:flex;align-items:center;gap:8px;justify-content:flex-start';
+    var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('width', '20'); svg.setAttribute('height', '20');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '1.7');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.style.cssText = 'flex:0 0 auto;color:var(--brand-600,#0f766e)';
+    svg.innerHTML = icon(label);
+    var span = document.createElement('span');
+    span.textContent = label;
+    head.appendChild(svg); head.appendChild(span);
+  }
   function sweep() {
     var host = document.getElementById('pf-widget-host');
     if (!host) return;
@@ -200,7 +236,8 @@ h2.pf-h::after{display:none}
       var head = c.querySelector('h2,h3,h4,h5,b,strong');
       var t = ((head && head.textContent) || '').trim();
       if (!t) return;
-      if (!KEEP.test(t)) { try { c.remove(); } catch (e) {} }
+      if (!KEEP.test(t)) { try { c.remove(); } catch (e) {} return; }
+      decorate(c);
     });
   }
   var n = 0;
