@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shadowing — اسمع، ركّب، قول | Englirise</title>
+<meta name="description" content="تدريب Shadowing: تسمع الجملة، تركّب كلماتها، تقولها، وتسمع نفسك جانب المتحدث الأصلي.">
+<link rel="canonical" href="https://englirise.github.io/shadow.html">
+<meta name="robots" content="noindex,follow">
+<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="css/styles.css">
+<style>
+  [hidden]{display:none!important}
+  .sh-wrap{max-width:880px;margin:0 auto;padding:18px 16px 70px}
+  .sh-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+  .sh-top a{font-size:.9rem;text-decoration:none;opacity:.85}
+  .sh-h1{font-size:1.7rem;margin:6px 0 6px}
+  .sh-lead{margin:0 0 18px;line-height:1.9;color:var(--muted,#5A7288)}
+  .sh-bar{background:var(--panel,#fff);border:1px solid var(--line,#DCE7EF);border-radius:16px;padding:14px 16px;margin-bottom:20px}
+  .sh-bar-top{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:.95rem;margin-bottom:10px}
+  .sh-track{height:10px;border-radius:999px;background:rgba(18,200,220,.12);overflow:hidden}
+  .sh-track>i{display:block;height:100%;width:0;background:var(--accent,#12C8DC);transition:width .3s}
+  .sh-lv{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+  .sh-lv button{font:inherit;font-size:.85rem;font-weight:700;padding:6px 14px;border-radius:999px;border:1px solid var(--line,#DCE7EF);background:transparent;color:inherit;cursor:pointer}
+  .sh-lv button[aria-pressed="true"]{background:var(--accent,#12C8DC);border-color:var(--accent,#12C8DC);color:#04121C}
+  .sh-level-h{display:flex;align-items:center;gap:10px;margin:22px 0 12px;font-weight:700}
+  .sh-level-h span{font-size:.85rem;font-weight:600;color:var(--muted,#5A7288)}
+  .sh-card{display:grid;grid-template-columns:120px 1fr;gap:14px;background:var(--panel,#fff);border:1px solid var(--line,#DCE7EF);border-radius:18px;padding:14px;margin-bottom:14px;text-decoration:none;color:inherit}
+  .sh-cover{width:120px;height:96px;border-radius:12px;object-fit:cover;background:linear-gradient(135deg,var(--accent,#12C8DC),#0f766e);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:1.6rem}
+  .sh-card h3{margin:2px 0 4px;font-size:1.15rem}
+  .sh-sub{margin:0 0 8px;color:var(--muted,#5A7288);font-size:.9rem}
+  .sh-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.8rem;color:var(--muted,#5A7288)}
+  .sh-chip{display:inline-flex;padding:2px 9px;border-radius:999px;background:rgba(18,200,220,.14);color:#0f766e;font-weight:700}
+  .sh-done-btn{margin-top:10px;font:inherit;font-size:.85rem;font-weight:700;padding:7px 16px;border-radius:999px;border:1px solid var(--line,#DCE7EF);background:transparent;color:inherit;cursor:pointer}
+  .sh-done-btn[data-done="1"]{background:#e6f7ef;border-color:#9ad9bb;color:#1d7a4a}
+  .sh-sec{background:var(--panel,#fff);border:1px solid var(--line,#DCE7EF);border-radius:18px;padding:16px;margin-bottom:14px}
+  .sh-step{display:flex;align-items:center;gap:10px;font-weight:700;font-size:.92rem;margin-bottom:12px}
+  .sh-step .sh-chip{margin-inline-start:auto}
+  .sh-line{font-size:1.15rem;line-height:1.9;font-weight:700;min-height:74px;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:14px;background:rgba(18,200,220,.07);padding:14px;direction:ltr}
+  .sh-line.hidden-line{color:var(--muted,#5A7288);font-weight:600;font-size:1rem}
+  .sh-actions{display:grid;gap:10px;margin-top:12px}
+  .sh-btn{font:inherit;font-weight:700;padding:13px 18px;border-radius:14px;border:1px solid var(--line,#DCE7EF);background:transparent;color:inherit;cursor:pointer}
+  .sh-btn.primary{background:var(--accent,#12C8DC);border-color:var(--accent,#12C8DC);color:#04121C}
+  .sh-btn:disabled{opacity:.5;cursor:default}
+  .sh-bank{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;direction:ltr;justify-content:flex-start}
+  .sh-word{font:inherit;font-size:1rem;padding:9px 14px;border-radius:12px;border:1px solid var(--line,#DCE7EF);background:var(--bg,#F7FAFC);color:inherit;cursor:pointer}
+  .sh-word[data-used="1"]{opacity:.35}
+  .sh-built{min-height:52px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;border-radius:12px;border:1px dashed var(--line,#DCE7EF);direction:ltr}
+  .sh-built .sh-word{background:rgba(18,200,220,.14);border-color:rgba(18,200,220,.5)}
+  .sh-tools{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin-top:14px}
+  .sh-tool{display:grid;gap:4px;justify-items:center;font-size:.75rem;color:var(--muted,#5A7288);padding:10px;border-radius:14px;border:1px solid var(--line,#DCE7EF);background:transparent;cursor:pointer;font-family:inherit}
+  .sh-tool b{font-size:.95rem;color:inherit}
+  .sh-mic{width:64px;height:64px;border-radius:50%;border:0;background:var(--accent,#12C8DC);color:#04121C;font-size:1.4rem;cursor:pointer;justify-self:center}
+  .sh-mic[data-rec="1"]{background:#e58b8b}
+  .sh-nav{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:14px}
+  .sh-note{margin:10px 0 0;font-size:.85rem;color:var(--muted,#5A7288);line-height:1.8}
+  .sh-note.bad{color:#b42318}
+  .sh-gate{background:var(--panel,#fff);border:1px solid var(--line,#DCE7EF);border-radius:16px;padding:22px;text-align:center}
+  @media(max-width:560px){.sh-card{grid-template-columns:1fr}.sh-cover{width:100%;height:120px}}
+</style>
+<link rel="stylesheet" href="css/dark.css">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-title" content="Englirise">
+<meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+<main class="sh-wrap" id="sh">
+  <div class="sh-top">
+    <a href="course.html">→ رجوع للكورسات</a>
+    <a href="index.html">Englirise</a>
+  </div>
+
+  <section id="sh-home" hidden>
+    <h1 class="sh-h1">Shadowing</h1>
+    <p class="sh-lead">اسمع الجملة، ركّب كلماتها، قولها، وبعدها اسمع نفسك جانب المتحدث الأصلي.</p>
+    <div class="sh-bar">
+      <div class="sh-bar-top"><span id="sh-bar-label">0 of 0</span><span id="sh-bar-pct">0%</span></div>
+      <div class="sh-track"><i id="sh-bar-fill"></i></div>
+    </div>
+    <div class="sh-lv" id="sh-levels"></div>
+    <div id="sh-list"></div>
+  </section>
+
+  <section id="sh-lesson" hidden>
+    <div class="sh-top">
+      <button class="sh-btn" id="sh-close" type="button" style="padding:8px 14px">✕ قفل الدرس</button>
+      <a href="course.html">رجوع للكورسات</a>
+    </div>
+    <div id="sh-player"></div>
+  </section>
+
+  <section class="sh-gate" id="sh-gate" hidden>
+    <h2>محتاج تسجيل دخول</h2>
+    <p class="sh-note">الشادوينج متاح لطلبة المنصة. سجّل دخولك وارجع للصفحة.</p>
+    <p><a class="sh-btn primary" href="login.html">تسجيل الدخول</a></p>
+  </section>
+</main>
+
+<script src="js/theme.js"></script>
+<script src="vendor/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
+<script src="js/sb-public.js"></script>
+<script>
+(function () {
+  "use strict";
+  var db = window.__sb;
+  var home = document.getElementById('sh-home');
+  var lessonBox = document.getElementById('sh-lesson');
+  var gate = document.getElementById('sh-gate');
+  var player = document.getElementById('sh-player');
+  var state = { lessons: [], lines: {}, progress: {}, level: null, lesson: null, idx: 0, user: null };
+
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function esc(s) { return String(s == null ? '' : s); }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function tokens(text) { return String(text || '').split(/\s+/).filter(Boolean); }
+
+  /* ---------- تحميل ---------- */
+  function loadAll() {
+    return Promise.all([
+      db.from('shadowing_lessons').select('id,level,title,subtitle,cover_url,position,published').order('position'),
+      db.from('shadowing_lines').select('id,lesson_id,position,text,ipa,audio_url').order('position'),
+      db.from('shadowing_progress').select('lesson_id,lines_done,done')
+    ]).then(function (r) {
+      state.lessons = ((r[0] && r[0].data) || []).filter(function (l) { return l.published !== false; });
+      var lines = (r[1] && r[1].data) || [];
+      state.lines = {};
+      lines.forEach(function (ln) { (state.lines[ln.lesson_id] = state.lines[ln.lesson_id] || []).push(ln); });
+      state.progress = {};
+      ((r[2] && r[2].data) || []).forEach(function (p) { state.progress[p.lesson_id] = p; });
+      var lv = state.lessons.map(function (l) { return l.level; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
+      state.level = state.level && lv.indexOf(state.level) >= 0 ? state.level : (lv[0] || null);
+      drawHome();
+    });
+  }
+
+  function levelStats(level) {
+    var ls = state.lessons.filter(function (l) { return l.level === level; });
+    var total = ls.length, done = ls.filter(function (l) { return state.progress[l.id] && state.progress[l.id].done; }).length;
+    return { total: total, done: done };
+  }
+
+  function drawHome() {
+    home.hidden = false; lessonBox.hidden = true; gate.hidden = true;
+    var levels = state.lessons.map(function (l) { return l.level; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
+    var lvBox = document.getElementById('sh-levels');
+    lvBox.textContent = '';
+    levels.forEach(function (lv) {
+      var b = el('button', null, lv);
+      b.type = 'button';
+      b.setAttribute('aria-pressed', lv === state.level ? 'true' : 'false');
+      b.addEventListener('click', function () { state.level = lv; drawHome(); });
+      lvBox.appendChild(b);
+    });
+
+    var st = levelStats(state.level);
+    var pct = st.total ? Math.round(st.done * 100 / st.total) : 0;
+    document.getElementById('sh-bar-label').textContent = st.done + ' of ' + st.total + ' في ' + (state.level || '');
+    document.getElementById('sh-bar-pct').textContent = pct + '%';
+    document.getElementById('sh-bar-fill').style.width = pct + '%';
+
+    var list = document.getElementById('sh-list');
+    list.textContent = '';
+    if (!levels.length) { list.appendChild(el('p', 'sh-note', 'مفيش دروس شادوينج منشورة لسه.')); return; }
+    levels.forEach(function (lv) {
+      var head = el('div', 'sh-level-h');
+      head.appendChild(el('b', null, lv));
+      var s = levelStats(lv);
+      head.appendChild(el('span', null, s.done + ' من ' + s.total));
+      list.appendChild(head);
+      state.lessons.filter(function (l) { return l.level === lv; }).forEach(function (l) {
+        list.appendChild(lessonCard(l));
+      });
+    });
+  }
+
+  function lessonCard(l) {
+    var card = el('div', 'sh-card');
+    if (l.cover_url) {
+      var img = document.createElement('img');
+      img.className = 'sh-cover'; img.src = l.cover_url; img.alt = '';
+      card.appendChild(img);
+    } else {
+      card.appendChild(el('div', 'sh-cover', String(l.title || 'S').slice(0, 1).toUpperCase()));
+    }
+    var body = el('div');
+    body.appendChild(el('h3', null, l.title));
+    if (l.subtitle) body.appendChild(el('p', 'sh-sub', l.subtitle));
+    var n = (state.lines[l.id] || []).length;
+    var p = state.progress[l.id] || { lines_done: 0, done: false };
+    var meta = el('div', 'sh-meta');
+    meta.appendChild(el('span', 'sh-chip', l.level));
+    meta.appendChild(el('span', null, 'درس شادوينج · ' + n + ' جملة · ' + (p.lines_done || 0) + ' خلصتهم'));
+    body.appendChild(meta);
+
+    var open = el('button', 'sh-done-btn', 'ابدأ الدرس');
+    open.type = 'button';
+    open.addEventListener('click', function () { openLesson(l); });
+    body.appendChild(open);
+
+    var doneBtn = el('button', 'sh-done-btn', p.done ? '✓ خلصته' : 'علّمه خلص');
+    doneBtn.type = 'button';
+    doneBtn.dataset.done = p.done ? '1' : '0';
+    doneBtn.style.marginInlineStart = '8px';
+    doneBtn.addEventListener('click', function () { markDone(l, !p.done); });
+    body.appendChild(doneBtn);
+
+    card.appendChild(body);
+    return card;
+  }
+
+  function saveProgress(lessonId, linesDone, done) {
+    if (!state.user) return Promise.resolve();
+    var row = { user_id: state.user.id, lesson_id: lessonId, lines_done: linesDone, done: !!done, updated_at: new Date().toISOString() };
+    state.progress[lessonId] = { lesson_id: lessonId, lines_done: linesDone, done: !!done };
+    return db.from('shadowing_progress').upsert(row, { onConflict: 'user_id,lesson_id' });
+  }
+
+  function markDone(l, val) {
+    var p = state.progress[l.id] || { lines_done: 0 };
+    saveProgress(l.id, p.lines_done || 0, val).then(function () { drawHome(); });
+  }
+
+  /* ---------- الدرس ---------- */
+  function openLesson(l) {
+    state.lesson = l; state.idx = 0;
+    home.hidden = true; lessonBox.hidden = false;
+    drawLine();
+  }
+
+  function stopSpeech() { try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {} }
+
+  function speak(text, rate) {
+    if (!('speechSynthesis' in window)) return false;
+    stopSpeech();
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-US'; u.rate = rate || 1;
+    window.speechSynthesis.speak(u);
+    return true;
+  }
+
+  function drawLine() {
+    var l = state.lesson;
+    var lines = state.lines[l.id] || [];
+    player.textContent = '';
+    if (!lines.length) { player.appendChild(el('p', 'sh-note', 'الدرس ده مفيهوش جمل لسه.')); return; }
+    var line = lines[state.idx];
+    var rate = 0.85;
+
+    var head = el('div', 'sh-sec');
+    var step = el('div', 'sh-step');
+    step.appendChild(el('b', null, 'جملة ' + (state.idx + 1) + ' من ' + lines.length));
+    step.appendChild(el('span', 'sh-chip', l.level));
+    head.appendChild(step);
+    var lineBox = el('div', 'sh-line hidden-line', 'السطر مخفي لحد ما تركّبه.');
+    head.appendChild(lineBox);
+    player.appendChild(head);
+
+    var sec = el('div', 'sh-sec');
+    var hint = el('p', 'sh-note', 'دوس «اسمع الجملة» الأول، وبعدها ركّب الكلمات بنفس الترتيب اللي سمعته.');
+    sec.appendChild(hint);
+
+    var hearBtn = el('button', 'sh-btn primary', '▶ اسمع الجملة');
+    hearBtn.type = 'button';
+    hearBtn.style.width = '100%';
+    sec.appendChild(hearBtn);
+
+    var built = el('div', 'sh-built');
+    sec.appendChild(built);
+    var bank = el('div', 'sh-bank');
+    sec.appendChild(bank);
+
+    var rebuild = el('button', 'sh-btn', 'ركّب الجملة');
+    rebuild.type = 'button';
+    rebuild.style.width = '100%';
+    rebuild.style.marginTop = '10px';
+    sec.appendChild(rebuild);
+
+    var note = el('p', 'sh-note');
+    sec.appendChild(note);
+
+    var tools = el('div', 'sh-tools');
+    var speedBtn = el('button', 'sh-tool');
+    speedBtn.type = 'button';
+    speedBtn.appendChild(el('b', null, '0.85x'));
+    speedBtn.appendChild(el('span', null, 'السرعة'));
+    var micBtn = el('button', 'sh-mic', '🎙');
+    micBtn.type = 'button';
+    micBtn.title = 'سجّل صوتك';
+    var replayBtn = el('button', 'sh-tool');
+    replayBtn.type = 'button';
+    replayBtn.appendChild(el('b', null, '↻'));
+    replayBtn.appendChild(el('span', null, 'اسمع نفسك'));
+    tools.appendChild(speedBtn); tools.appendChild(micBtn); tools.appendChild(replayBtn);
+    sec.appendChild(tools);
+
+    var ipaBtn = el('button', 'sh-btn', 'IPA');
+    ipaBtn.type = 'button';
+    ipaBtn.style.marginTop = '10px';
+    sec.appendChild(ipaBtn);
+    var ipaBox = el('p', 'sh-note');
+    ipaBox.style.display = 'none';
+    sec.appendChild(ipaBox);
+    player.appendChild(sec);
+
+    var nav = el('div', 'sh-nav');
+    var again = el('button', 'sh-btn', 'جرّب تاني');
+    again.type = 'button';
+    var next = el('button', 'sh-btn primary', 'الجملة اللي بعدها');
+    next.type = 'button';
+    next.disabled = true;
+    nav.appendChild(again); nav.appendChild(next);
+    player.appendChild(nav);
+
+    var audio = null;
+    var recUrl = null;
+    var builtWords = [];
+    var solved = false;
+
+    function playLine() {
+      if (line.audio_url) {
+        try { if (!audio) { audio = new Audio(line.audio_url); } audio.currentTime = 0; audio.playbackRate = rate; audio.play(); return; } catch (e) {}
+      }
+      if (!speak(line.text, rate)) note.textContent = 'المتصفح ده مش بيدعم تشغيل الصوت.';
+    }
+    hearBtn.addEventListener('click', playLine);
+
+    speedBtn.addEventListener('click', function () {
+      rate = rate === 0.85 ? 1 : (rate === 1 ? 0.7 : 0.85);
+      speedBtn.querySelector('b').textContent = rate.toFixed(2) + 'x';
+      if (audio) audio.playbackRate = rate;
+    });
+
+    ipaBtn.addEventListener('click', function () {
+      if (ipaBox.style.display === 'none') {
+        ipaBox.style.display = '';
+        ipaBox.textContent = line.ipa ? line.ipa : 'النطق الدولي (IPA) للسطر ده لسه ما اتضافش. تقدر تضيفه من لوحة التحكم.';
+      } else { ipaBox.style.display = 'none'; }
+    });
+
+    function paintBuilt() {
+      built.textContent = '';
+      builtWords.forEach(function (w, i) {
+        var b = el('button', 'sh-word', w);
+        b.type = 'button';
+        b.addEventListener('click', function () { builtWords.splice(i, 1); paintBuilt(); paintBank(); });
+        built.appendChild(b);
+      });
+    }
+
+    function paintBank() {
+      bank.textContent = '';
+      if (solved) return;
+      var target = tokens(line.text);
+      var pool = shuffle(target);
+      pool.forEach(function (w, i) {
+        var b = el('button', 'sh-word', w);
+        b.type = 'button';
+        b.dataset.used = builtWords.filter(function (x) { return x === w; }).length > countUsed(w) ? '1' : '0';
+        b.addEventListener('click', function () {
+          if (builtWords.length >= target.length) return;
+          builtWords.push(w);
+          paintBuilt(); paintBank();
+          if (builtWords.length === target.length) check();
+        });
+        bank.appendChild(b);
+      });
+    }
+    function countUsed(w) { return 0; }
+
+    function check() {
+      var target = tokens(line.text);
+      var ok = builtWords.length === target.length && builtWords.every(function (w, i) { return w === target[i]; });
+      if (!ok) {
+        note.textContent = 'مش مظبوط لسه — دوس «جرّب تاني» أو اسمع الجملة مرة كمان.';
+        note.className = 'sh-note bad';
+        return;
+      }
+      solved = true;
+      note.className = 'sh-note';
+      note.textContent = 'برافو! ده السطر الصح. اسمع المتحدث، وبعدها سجّل صوتك واسمعه جانب بعض.';
+      lineBox.classList.remove('hidden-line');
+      lineBox.textContent = line.text;
+      bank.textContent = '';
+      next.disabled = false;
+      var p = state.progress[l.id] || { lines_done: 0, done: false };
+      var doneCount = Math.max(p.lines_done || 0, state.idx + 1);
+      saveProgress(l.id, doneCount, doneCount >= lines.length);
+    }
+
+    rebuild.addEventListener('click', function () {
+      if (solved) return;
+      builtWords = [];
+      paintBuilt(); paintBank();
+      note.textContent = 'دوس على الكلمات بالترتيب اللي سمعته.';
+      note.className = 'sh-note';
+      hearBtn.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    });
+
+    again.addEventListener('click', function () {
+      solved = false;
+      builtWords = [];
+      lineBox.classList.add('hidden-line');
+      lineBox.textContent = 'السطر مخفي لحد ما تركّبه.';
+      next.disabled = true;
+      note.textContent = 'من الأول: اسمع الجملة وبعدها ركّبها.';
+      note.className = 'sh-note';
+      paintBuilt(); paintBank();
+    });
+
+    next.addEventListener('click', function () {
+      if (state.idx + 1 >= lines.length) {
+        var p = state.progress[l.id] || {};
+        saveProgress(l.id, lines.length, true).then(function () { drawHome(); openLesson(l); });
+        return;
+      }
+      state.idx += 1;
+      stopSpeech();
+      drawLine();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    /* تسجيل صوت الطالب */
+    var rec = null, chunks = [];
+    micBtn.addEventListener('click', function () {
+      if (rec && rec.state === 'recording') { rec.stop(); return; }
+      if (!navigator.mediaDevices || !window.MediaRecorder) { note.textContent = 'المتصفح ده مش بيدعم التسجيل.'; return; }
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+        chunks = [];
+        rec = new MediaRecorder(stream);
+        rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+        rec.onstop = function () {
+          stream.getTracks().forEach(function (t) { t.stop(); });
+          micBtn.dataset.rec = '0';
+          micBtn.textContent = '🎙';
+          if (recUrl) URL.revokeObjectURL(recUrl);
+          recUrl = URL.createObjectURL(new Blob(chunks, { type: 'audio/webm' }));
+          note.className = 'sh-note';
+          note.textContent = 'اتسجل ✓ دوس «اسمع نفسك» تسمعه، أو «اسمع الجملة» تسمع المتحدث.';
+        };
+        rec.start();
+        micBtn.dataset.rec = '1';
+        micBtn.textContent = '■';
+        note.textContent = 'بنسجل… دوس الزرار تاني توقف.';
+      }).catch(function () {
+        note.className = 'sh-note bad';
+        note.textContent = 'المايك مقفول. اسمح للمتصفح بالتسجيل وجرّب تاني.';
+      });
+    });
+
+    replayBtn.addEventListener('click', function () {
+      if (!recUrl) { note.textContent = 'لسه مسجلتش صوتك على السطر ده.'; return; }
+      stopSpeech();
+      new Audio(recUrl).play();
+    });
+
+    paintBank();
+    paintBuilt();
+  }
+
+  document.getElementById('sh-close').addEventListener('click', function () {
+    stopSpeech();
+    drawHome();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  /* ---------- البداية ---------- */
+  db.auth.getSession().then(function (r) {
+    var s = r && r.data && r.data.session;
+    if (!s) { gate.hidden = false; home.hidden = true; return; }
+    state.user = s.user;
+    loadAll().then(function () {
+      var hash = location.hash.replace('#', '');
+      if (hash.indexOf('l-') === 0) {
+        var lid = hash.slice(2);
+        var l = state.lessons.filter(function (x) { return x.id === lid; })[0];
+        if (l) { openLesson(l); return; }
+      }
+    });
+  }, function () { gate.hidden = false; });
+})();
+</script>
+<script src="js/site-text.js"></script>
+<script src="js/site-font.js"></script>
+<script src="js/ar-digits.js" defer></script>
+<script src="js/pwa.js" defer></script>
+<script src="js/public-auth.js" defer></script>
+<script src="js/nav-compact.js" defer></script>
+</body>
+</html>

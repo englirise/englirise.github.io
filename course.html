@@ -6388,6 +6388,10 @@ async function renderExtraPane(grade){
   const pane = PANES.extra;
   if (!pane || !pane.dyn) return;
   const mount = h('div',{class:'egq'});
+  /* مدخل قسم الشادوينج: صفحة مستقلة، وبنحط اللينك في أول تاب «تدريب وإضافات». */
+  if (!pane.dyn.querySelector('.sh-entry')) {
+    pane.dyn.insertBefore(h('a',{class:'btn sh-entry',href:'shadow.html',style:'display:inline-block;margin:0 0 12px'},'🎧 تدريب الشادوينج — اسمع، ركّب، قول'), pane.dyn.firstChild || null);
+  }
   pane.dyn.insertBefore(mount, pane.dyn.firstChild || null);
   /* أسئلة التدريبات ~34 كيلو لكل فتح صفحة، والتاب ده مش مفتوح أصلًا في أول
      شاشة. بنستنى لحد ما الطالب يفتح التاب (أو يقرب منه) وبعدها بنحمّل. */
