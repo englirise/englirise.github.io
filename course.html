@@ -6317,6 +6317,17 @@ async function showPublic(opts){
        (بحد أقصى 1.2 ثانية) وبنقراها بعد ما بيانات الكورس توصل — غير كده
        البطاقات بتترسم بالـfallback القديم. */
     const syllabusUnits = (UNIT_NAMES[g] || []).length;
+    /* ملف أسماء الوحدات بيتحمّل مع سكربتات الكورس بس، وصفحة الاستكشاف مش دايمًا
+       بتفتح كورس — فبنجيبه هنا لو لسه ماجاش عشان الوحدات تبان باسمها مش برقمها. */
+    if (!window.__unitNamesLoaded) {
+      await new Promise(function (res) {
+        var sc = document.createElement('script');
+        sc.src = 'js/unit-names.js'; sc.async = false;
+        sc.onload = res; sc.onerror = res;
+        document.head.appendChild(sc);
+        setTimeout(res, 2500);
+      });
+    }
     if (window.__unitNamesReady) {
       try { await Promise.race([window.__unitNamesReady, new Promise(function (r) { setTimeout(r, 1200); })]); } catch (e) {}
     }
@@ -6328,7 +6339,12 @@ async function showPublic(opts){
       pairs: (g === 'business' ? BUSINESS_PAIRS : PAIRS),
       unitNames: names,
       data: data,
-      priceNode: publicPrice(!!opts.signedIn),
+      priceNode: (g === 'business')
+        ? h('div',{class:'vp-price'},
+            h('div',{class:'vp-row'},
+              h('b',{},'قريبًا'),
+              h('span',{},'الكورس لسه بيتجهز — الاشتراك هيتفتح لما أول مستوى ينزل. حسابك مجاني من دلوقتي.')))
+        : publicPrice(!!opts.signedIn),
       selectedMonth: Number(q.get('month')) || 1,
       signedIn: !!opts.signedIn,
       joinHref: WHATSAPP_JOIN,
