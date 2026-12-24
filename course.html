@@ -1021,6 +1021,7 @@ function wrapCourseHero(){
 <script src="vendor/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
 <script>window.__openLesson=function(id){location.hash='#l-'+id;};</script>
 <script>window.__reopenCourse=function(id){try{return showLessons(id);}catch(e){}};</script>
+<script src="js/access-mode.js"></script>
 <script src="js/media-guard.js"></script>
 <script src="js/login-log.js"></script>
 <script src="js/streak-freeze.js"></script>
@@ -5216,7 +5217,12 @@ async function showLessons(courseId, routeToken){
     } catch (e) {}
     if (!hasAcc) { subscriberGate('الدروس'); return; }
   }
-  const gate = c.data.gate_lessons ? await gateFor(courseId, c.data.grade, l.data || []) : { on:false, locks:new Map(), blocker:null };
+  /* حالة الكورسات العامة: «مفتوح للكل» بتشيل كل الأقفال، و«مقفول للكل» بتقفل
+     المحتوى حتى لو الطالب مشترك. الافتراضي «حسب الاشتراك» = السلوك القديم. */
+  try { if (window.engAccessReady) await window.engAccessReady; } catch (e) {}
+  var _amode = (window.engAccessMode ? window.engAccessMode() : 'sub');
+  const gate = (_amode === 'all') ? { on:false, locks:new Map(), blocker:null }
+    : (c.data.gate_lessons ? await gateFor(courseId, c.data.grade, l.data || []) : { on:false, locks:new Map(), blocker:null });
   if (isStaleRoute()) return;
   lockMap = gate.locks;
   /* بوابة التسميع (تالتة ثانوي بس): الدرس اللي بعده مقفول لحد ما يجيب النسبة

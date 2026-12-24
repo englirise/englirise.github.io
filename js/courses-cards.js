@@ -314,6 +314,13 @@
     }
     var full = {};
     (out[3] || []).forEach(function (r) { if (r && r.course_id) full[r.course_id] = true; });
+    /* حالة الكورسات العامة من إعدادات الموقع. */
+    try {
+      if (window.engAccessReady) { await window.engAccessReady; }
+      var _am = window.engAccessMode ? window.engAccessMode() : 'sub';
+      if (_am === 'all') { ids.forEach(function (id) { full[id] = true; }); }
+      else if (_am === 'off') { full = {}; }
+    } catch (e) {}
     var months = out[5] || [];
     var examsForGrade = (counts.exams && myGrade && counts.exams[myGrade]) || 0;
 

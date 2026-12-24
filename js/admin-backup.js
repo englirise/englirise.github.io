@@ -133,5 +133,50 @@
         status.textContent = r.error ? "ماحفظش: " + r.error.message : (val ? "المسار البريطاني ظاهر ✓" : "المسار البريطاني مخفي ✓");
       });
     });
+
+    /* حالة الكورسات: مفتوح للكل / حسب الاشتراك / مقفول للكل.
+       نفس المكان (site_images) زي الترم والمسار البريطاني — من غير جداول جديدة. */
+    var accRow = el("div", "adm-row");
+    var accWrap = el("div");
+    accWrap.style.cssText = "display:grid;gap:6px";
+    var accLabel = el("label", "adm-note");
+    accLabel.textContent = "حالة الكورسات";
+    accLabel.style.fontWeight = "700";
+    var accSel = el("select");
+    accSel.style.cssText = "padding:10px 12px;border-radius:10px;border:1px solid var(--line,#243b53);background:transparent;color:inherit;font:inherit;max-width:340px";
+    [["sub", "حسب الاشتراك (الافتراضي)"], ["all", "مفتوح للكل — أي طالب مسجّل يدخل من غير اشتراك"], ["off", "مقفول للكل — محدش يدخل محتوى مدفوع"]].forEach(function (o) {
+      var op = el("option"); op.value = o[0]; op.textContent = o[1]; accSel.appendChild(op);
+    });
+    var accNote = el("p", "adm-note", "");
+    accNote.style.cssText = "margin:0;font-size:12.5px";
+    accWrap.append(accLabel, accSel, accNote);
+    accRow.appendChild(accWrap);
+    card.appendChild(accRow);
+
+    function accPaint(mode) {
+      accSel.value = mode;
+      if (mode === "all") {
+        accNote.textContent = "⚠️ مفتوح للكل دلوقتي: أي طالب مسجّل بيفتح الدروس والملفات والامتحانات من غير اشتراك.";
+        accNote.style.color = "#C2410C";
+      } else if (mode === "off") {
+        accNote.textContent = "🔒 مقفول للكل: المحتوى المدفوع مقفول حتى على المشتركين لحد ما ترجّعه «حسب الاشتراك».";
+        accNote.style.color = "#B91C1C";
+      } else {
+        accNote.textContent = "الوضع الطبيعي: كل طالب بيدخل اللي اشتراكه بيسمح له بيه.";
+        accNote.style.color = "";
+      }
+    }
+    client().from("site_images").select("url").eq("key", "flag.course_access").maybeSingle().then(function (r) {
+      var v = r && r.data ? String(r.data.url || "").toLowerCase() : "";
+      accPaint(v === "all" || v === "off" ? v : "sub");
+    }, function () { accPaint("sub"); });
+    accSel.addEventListener("change", function () {
+      var val = accSel.value;
+      client().from("site_images").upsert({ key: "flag.course_access", url: val, updated_at: new Date().toISOString() }, { onConflict: "key" }).then(function (r) {
+        if (r.error) { accNote.textContent = "ماحفظش: " + r.error.message; accNote.style.color = "#B91C1C"; return; }
+        accPaint(val);
+        status.textContent = "حالة الكورسات: " + (val === "all" ? "مفتوح للكل" : (val === "off" ? "مقفول للكل" : "حسب الاشتراك")) + " ✓";
+      });
+    });
   }
 })();

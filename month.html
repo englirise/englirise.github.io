@@ -136,6 +136,7 @@
   <p class="mp-note" data-txt="month.t9">الفيديوهات والملفات بتفتح بعد الاشتراك. اضغط على أي درس عشان يفتح.</p>
 </main>
 <script src="vendor/supabase.min.js"></script>
+<script src="js/access-mode.js"></script>
 <script src="js/eg-title.js"></script>
 <script src="js/unit-names.js"></script>
 <script src="js/view-cache.js"></script>
@@ -313,6 +314,15 @@
         if (ca && !ca.error && ca.data) { monthActive = true; fullAccess = true; }
       } catch (e) {}
     }
+
+    /* حالة الكورسات العامة من إعدادات الموقع: مفتوح للكل / مقفول للكل.
+       بعد كل الفحوصات عشان «مقفول للكل» يغلب حتى لو الطالب مشترك. */
+    try { if (window.engAccessReady) await window.engAccessReady; } catch (e) {}
+    try {
+      var _am = window.engAccessMode ? window.engAccessMode() : 'sub';
+      if (_am === 'all') { monthActive = true; }
+      else if (_am === 'off') { monthActive = false; fullAccess = false; }
+    } catch (e) {}
 
     await pOrd;
     var ls = await pLS;
