@@ -480,7 +480,7 @@
     function loadQuestions() {
       list.textContent = "";
       if (!examSel.value) return;
-      window.__sb.from("exam_questions").select("id,position,question,options,unit,difficulty").eq("exam_id", examSel.value).order("position").then(function (r) {
+      window.__sb.from("exam_questions").select("id,position,question,options,unit,difficulty,exam_question_explanations(explanation)").eq("exam_id", examSel.value).order("position").then(function (r) {
         if (r.error) { list.appendChild(U.el("p", "adm-hint bad", "مش قادر أجيب الأسئلة: " + r.error.message)); return; }
         var rows = r.data || [];
         if (!rows.length) { list.appendChild(U.el("p", "adm-hint", "مفيش أسئلة في الامتحان ده لسه.")); return; }
@@ -500,6 +500,44 @@
             if (k != null && opts[k] != null) chips.appendChild(U.el("span", "adm-chip ok", "الصح: " + opts[k]));
             head.appendChild(chips);
             c.appendChild(head);
+
+            /* شرح السؤال: بيتحفظ في exam_question_explanations (مقفول على الأدمن)
+               وبيظهر للطالب بعد التسليم بس. التعديل من هنا. */
+            var exRow = q.exam_question_explanations;
+            if (Array.isArray(exRow)) exRow = exRow[0];
+            var exText = (exRow && exRow.explanation) || "";
+            var exBox = U.el("div", exText ? "adm-hint" : "adm-hint", exText ? ("الشرح: " + exText) : "مفيش شرح للسؤال ده لسه.");
+            if (!exText) exBox.style.opacity = ".7";
+            var exBtn = U.button(exText ? "تعديل الشرح" : "أضف شرح", "ghost", function () {
+              var wrap = U.el("div", "adm-field");
+              var ta = document.createElement("textarea");
+              ta.className = "adm-input";
+              ta.rows = 3;
+              ta.maxLength = 1000;
+              ta.value = exText;
+              ta.placeholder = "اكتب شرح مختصر (لحد 1000 حرف) — الطالب بيشوفه بعد ما يسلّم الامتحان.";
+              var acts = U.el("div", "adm-actions");
+              var saveEx = U.button("احفظ الشرح", "go", function () {
+                var val = ta.value.trim();
+                saveEx.disabled = true;
+                window.__sb.rpc("admin_set_question_explanation", { p_question_id: q.id, p_explanation: val }).then(function (rr) {
+                  saveEx.disabled = false;
+                  if (rr.error) { exBox.textContent = "تعذر الحفظ: " + rr.error.message; return; }
+                  loadQuestions();
+                });
+              });
+              var cancelEx = U.button("إلغاء", "ghost", function () { wrap.remove(); });
+              acts.appendChild(cancelEx);
+              acts.appendChild(saveEx);
+              wrap.appendChild(ta);
+              wrap.appendChild(acts);
+              c.appendChild(wrap);
+              ta.focus();
+            });
+            var exRow2 = U.el("div", "adm-actions");
+            exRow2.appendChild(exBtn);
+            c.appendChild(exBox);
+            c.appendChild(exRow2);
             list.appendChild(c);
           });
         });
