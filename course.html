@@ -421,7 +421,7 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
 @keyframes skelPulse{0%{background-position:0 0}100%{background-position:-200% 0}}
 /* كورساتي = كروت الكورسات بس: صناديق الحاجات الشخصية والتقارير (extras)
    بتتخفي على شاشة الكورسات، وكل واحدة ليها تابها جوه الكورس. */
-body.on-courses #extras-box,body.on-courses #extras2-box,body.on-courses #extras3-box,body.on-courses #extras5-box{display:none!important}
+body.on-courses #extras-box,body.on-courses #extras2-box,body.on-courses #extras3-box,body.on-courses #extras4-box,body.on-courses #extras5-box,body.on-courses #extras6-box,body.on-courses .my-courses,body.on-courses #student-dashboard{display:none!important}
 .courses-extra:empty{display:none}
 .ctabs{box-shadow:0 10px 18px -12px rgba(0,0,0,.9)}
 .egq{margin:6px 0 16px}
@@ -3919,7 +3919,7 @@ const ROUTES = [
   ['more', ['كود تفعيل','أكواد تفعيل','الاقتراحات','تذاكر الدعم','تذاكر الطلاب','آراء الطلاب','استيراد CSV','مساعدون والصلاحيات','تصحيحات المساعدين','سجل التغييرات','إجابات جاهزة','نسخة احتياطية']]
 ];
 function routeWidgets(){
-  ['extras-box','extras2-box','extras3-box','extras5-box'].forEach(id => {
+  ['extras-box','extras2-box','extras3-box','extras4-box','extras5-box','extras6-box'].forEach(id => {
     const box = document.getElementById(id);
     if (!box || !(box.getAttribute('data-mode') || '').startsWith('student')) return;
     [...box.children].forEach(w => {
