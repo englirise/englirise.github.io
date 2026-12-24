@@ -156,3 +156,7 @@ h1{margin:0 0 10px;color:var(--ink);font-size:clamp(30px,6vw,48px);line-height:1
 .books-strip .bs-go{color:var(--brand-600,#0A93A6);font-weight:700;white-space:nowrap}
 :root[data-theme="dark"] .books-strip{background:rgba(18,200,220,.1);border-color:rgba(18,200,220,.3)}
 @media(max-width:480px){.books-strip{padding:12px 14px;font-size:14px}}
+
+/* مكان شريط التمرير محجوز من أول فريم — من غير قفزة أفقية وقت التحميل */
+html{scrollbar-gutter:stable}
+body{min-height:100vh}
