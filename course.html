@@ -5095,8 +5095,9 @@ async function showLessons(courseId, routeToken){
   if (isStaleRoute()) return;
   if (c.error || l.error || !c.data) {
     if (!hasSession()) return visitorGate('الدروس');
-    /* مسجّل دخول بس مش مشترك (أو الصف مش متطابق): رسالة الاشتراك الصريحة */
-    return subscriberGate('الدروس');
+    /* الأدمن (صاحب المنصة) بيتخطى قفل الاشتراك بالكامل. */
+    if (isAdmin) { /* بيكمّل عادي */ }
+    else return subscriberGate('الدروس');
   }
   /* كل الطلبات المستقلة بتتبعت مع بعض بدل ما كل واحد يستنى اللي قبله: صفحة
      الكورس كانت بتاخد ~7 ثواني عشان 9 طلبات متسلسلة. */
@@ -5139,7 +5140,7 @@ async function showLessons(courseId, routeToken){
   }
   /* صف دروس فاضي لطالب مسجّل = الكورس مش مفعّل عليه، مش كورس فاضي:
      بنقول له صريح إن المحتوى بعد الاشتراك وإزاي يفعّله. */
-  if ((l.data || []).length === 0 && hasSession()) {
+  if ((l.data || []).length === 0 && hasSession() && !isAdmin) {
     let hasAcc = false;
     try {
       const acc = await db.from('course_access').select('user_id').eq('course_id', courseId).maybeSingle();
@@ -5152,7 +5153,7 @@ async function showLessons(courseId, routeToken){
   try { if (window.engAccessReady) await window.engAccessReady; } catch (e) {}
   const gate = c.data.gate_lessons ? await gateFor(courseId, c.data.grade, l.data || []) : { on:false, locks:new Map(), blocker:null };
   if (isStaleRoute()) return;
-  lockMap = gate.locks;
+  lockMap = isAdmin ? new Map() : gate.locks;
   /* حالة فتح كل شهر على حدة: الشهر اللي متفتح للكل أقفاله بتتشال، والشهر
      المقفول للكل أقفاله بتتحط على كل دروسه — من غير ما نلمس منطق الاشتراك. */
   try {
@@ -5165,7 +5166,7 @@ async function showLessons(courseId, routeToken){
       if (!(m in _monthMode)) _monthMode[m] = window.engAccessMonth ? window.engAccessMonth(courseId, m) : 'sub';
       var mode = _monthMode[m];
       if (mode === 'all') lockMap.delete(id);
-      else if (mode === 'off' && !lockMap.has(id)) lockMap.set(id, { text: 'الشهر ده مقفول دلوقتي — كلّم أ/ كريم' });
+      else if (mode === 'off' && !lockMap.has(id) && !isAdmin) lockMap.set(id, { text: 'الشهر ده مقفول دلوقتي — كلّم أ/ كريم' });
     });
   } catch (e) {}
   /* بوابة التسميع (تالتة ثانوي بس): الدرس اللي بعده مقفول لحد ما يجيب النسبة
@@ -5209,7 +5210,7 @@ async function showLessons(courseId, routeToken){
   }
   /* الدروس اللي جاية من الـ outline (من غير اشتراك) مقفولة برسالة واضحة. */
   (l.data || []).forEach(function (x) {
-    if (x.outline_locked) lockMap.set(x.id, { text: TXT('course.month.lockedLesson', 'اشترك عشان تفتح الدرس ده') });
+    if (x.outline_locked && !isAdmin) lockMap.set(x.id, { text: TXT('course.month.lockedLesson', 'اشترك عشان تفتح الدرس ده') });
   });
   let seenCourse = 0;
   try { seenCourse = Number(localStorage.getItem('seenCourse-' + courseId) || 0); } catch (e) {}
@@ -5827,7 +5828,7 @@ async function showLesson(id, routeToken){
     db.from('lesson_files').select('id,title,url,position').eq('lesson_id', id).order('position')
   ]);
   if (isStaleRoute()) return;
-  if (l.error || !l.data) {
+  if ((l.error || !l.data) && !isAdmin) {
     if (!hasSession()) return visitorGate('الدروس');
     /* الصف مش متاح = محتوى مدفوع والطالب مش مشترك: رسالة واضحة وزرار اشتراك،
        بدل «الدرس ده مش متاح ليك» اللي مابتفهمش الطالب يعمل إيه. */
