@@ -3,23 +3,8 @@
    فمفيش أي عنصر ولا أثر ليه في الصفحة. */
 (function () {
   "use strict";
-  var sb = window.__sb;
-  if (!sb) return;
 
-  function addTopLink() {
-    var bar = document.querySelector(".bar");
-    if (!bar || bar.querySelector(".adm-toplink")) return;
-    var a = document.createElement("a");
-    a.className = "adm-toplink";
-    a.href = "admin.html";
-    a.textContent = "لوحة التحكم";
-    var lang = document.getElementById("langButton");
-    if (lang && lang.parentNode === bar) bar.insertBefore(a, lang);
-    else bar.appendChild(a);
-  }
-
-  function addLink() {
-    addTopLink();
+  function addMenuLink() {
     var menu = document.getElementById("menu");
     if (!menu || menu.querySelector('a[href="admin.html"]')) return;
     var a = document.createElement("a");
@@ -30,16 +15,27 @@
     else menu.appendChild(a);
   }
 
+  function run() {
+    var sb = window.__sb;
+    if (!sb || !sb.auth) return false;
   try {
     sb.auth.getSession().then(function (r) {
       var u = r && r.data && r.data.session && r.data.session.user;
       if (!u) return;
       return sb.from("admins").select("user_id").eq("user_id", u.id).maybeSingle().then(function (a) {
         if (!a || a.error || !a.data) return;
-        /* كريم طلب (24 ديسمبر) إن «لوحة التحكم» تتشال من قائمة الهامبرجر ومن
-           شريط الموقع. اللوحة بقت متاحة من «أدوات الصف» جوه الصفوف بس. */
-        return;
+        /* كريم رجّعها (٢٤ ديسمبر، مساءً): «لوحة التحكم» بند في قائمة الهامبرجر
+           للأدمن بس. مش بنحطها في شريط الموقع العلوي عشان ما يبقاش فيه زحمة. */
+        addMenuLink();
       });
     }).catch(function () {});
   } catch (e) {}
+    return true;
+  }
+
+  var tries = 0;
+  var timer = setInterval(function () {
+    tries++;
+    if (run() || tries > 80) clearInterval(timer);
+  }, 250);
 })();
