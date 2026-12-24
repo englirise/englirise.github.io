@@ -11,7 +11,7 @@
 
   var SUPABASE_URL = "https://muylazfwejossqxfxgis.supabase.co";
   var SUPABASE_ANON = "sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp";
-  var GRADES = { grade9: "تالتة إعدادي", grade10: "أولى ثانوي", grade11: "تانية ثانوي", grade12: "تالتة ثانوي", azhar3: "ثالثة ثانوي أزهر", skills: "مهارات اللغة" };
+  var GRADES = { grade9: "تالتة إعدادي", grade10: "أولى ثانوي", grade11: "تانية ثانوي", grade12: "تالتة ثانوي", azhar3: "ثالثة ثانوي أزهر", skills: "مهارات اللغة", business: "Business English" };
 
   var CSS = [
     ".cc-grid{display:grid;grid-template-columns:1fr;gap:14px;margin:0 auto 18px;max-width:1120px}",
@@ -58,7 +58,8 @@
     ".cc-note:before{content:'';width:6px;height:6px;border-radius:50%;background:var(--accent);opacity:.7}",
     ".cc-card.is-off .cc-note:before{background:var(--muted)}",
     ".cc-go{margin-top:2px;display:inline-flex;justify-content:center;align-items:center;gap:6px;padding:11px 14px;border-radius:13px;background:var(--accent);color:#04121C;font-weight:800;font-size:.92rem}",
-    ".cc-go.ghost{background:transparent;color:var(--muted);border:1px solid var(--line);font-weight:700}"
+    ".cc-go.ghost{background:transparent;color:var(--muted);border:1px solid var(--line);font-weight:700}",
+    ".cc-grade{align-self:flex-start;display:inline-flex;align-items:center;font-size:.76rem;font-weight:800;color:var(--brand-600,#0f766e);background:rgba(18,200,220,.12);border:1px solid rgba(18,200,220,.38);border-radius:99px;padding:2px 10px}"
   ].join("");
 
   function injectCss() {
@@ -216,6 +217,14 @@
 
       var body = document.createElement("div");
       body.className = "cc-body";
+      /* اسم الصف مكتوب صريح على الكارت، مش اسم الشهر بس. */
+      var gLabel = GRADES[(tGrade || "").toLowerCase()] || "";
+      if (gLabel) {
+        var gChip = document.createElement("span");
+        gChip.className = "cc-grade";
+        gChip.textContent = "الصف: " + gLabel;
+        body.appendChild(gChip);
+      }
       if (!total) {
         /* شهر مفيهوش دروس لسه: «0 درس · مكتمل 0٪» شكل فاضي. بنعرض أسماء
            وحداته، وبنسيب سطر واحد يقول حالته بدل شريط تقدّم على صفر. */
@@ -338,7 +347,8 @@
       /* الكورسات المستقلة (إنجليزي الشغل، مهارات اللغة) مش كورسات صفوف،
          فمينفعش يتكتب عليها «كورس الصف» ولا «صف تاني». */
       var isGradeCourse = /^grade\d+$/.test(grade) || grade === "azhar3";
-      kicker.textContent = grade === "skills" ? "مهارات" : (isGradeCourse ? "كورس الصف" : (grade === "business" ? "إنجليزي الشغل" : "كورس مستقل"));
+      /* اسم الصف صريح على الكارت (أو نوع الكورس لو مش كورس صف). */
+      kicker.textContent = GRADES[grade] || (isGradeCourse ? "كورس الصف" : "كورس مستقل");
       kicker.style.cssText = "position:relative;font-size:.74rem;font-weight:700;color:rgba(255,255,255,.66)";
       top.appendChild(kicker);
       top.appendChild(chip(

@@ -318,6 +318,11 @@ header .home .chev{font-size:1.05rem;line-height:1;opacity:.65;transform:scaleX(
 main{max-width:720px;margin:0 auto;padding:28px 0 64px}
 h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
 .sub{color:var(--muted);margin:0 0 28px}
+/* الصف في كورساتي: بادج جنب الترحيب + بانر لطالب صفه مش محدد. */
+.sub-grade{display:inline-flex;align-items:center;margin-inline-start:10px;padding:3px 12px;border-radius:99px;background:rgba(18,200,220,.14);border:1px solid rgba(18,200,220,.45);color:var(--brand-600,#0f766e);font-weight:800;font-size:.82rem;vertical-align:middle;white-space:nowrap}
+.cc-nograde{display:flex;flex-wrap:wrap;align-items:center;gap:8px;max-width:1120px;margin:0 auto 16px;padding:14px 16px;border-radius:16px;background:rgba(240,170,60,.12);border:1px solid rgba(240,170,60,.45);font-size:.92rem;line-height:1.6}
+.cc-nograde b{color:#B4741B}
+.cc-nograde a{margin-inline-start:auto;padding:9px 14px;border-radius:12px;background:var(--brand-500);color:#04121C;font-weight:800;text-decoration:none;white-space:nowrap}
 .back{display:inline-block;color:var(--accent);text-decoration:none;margin-bottom:10px;font-size:.95rem}
 .row{display:flex;gap:16px;align-items:baseline;padding:18px 4px;border-bottom:1px solid var(--line);text-decoration:none}
 .row:hover .t{color:var(--accent)}
@@ -4211,8 +4216,16 @@ async function showCourses(){
   /* كل اللي مش كورس (ملاحظات، أخطاء، تنبيه دروس جديدة) مكانه تاب «إضافات»
      الجديد، مش تحت كروت كورساتي — الصفحة تفضل كورسات بس. */
   const extra = h('div',{class:'courses-extra'});
+  /* الصف لازم يبان للطالب في كورساتي: بادج جنب الترحيب، وبانر لو صفه مش محدد. */
+  const myGradeName = (!isAdmin && profile && GRADES[profile.grade]) ? GRADES[profile.grade] : '';
   const head = h('h1',{}, admG ? GRADES[admG] : 'كورساتي');
-  const sub = h('p',{class:'sub'}, profile.full_name ? 'أهلاً يا ' + profile.full_name : 'اختار كورس وكمّل مذاكرتك');
+  const sub = h('p',{class:'sub'},
+    profile.full_name ? 'أهلاً يا ' + profile.full_name : 'اختار كورس وكمّل مذاكرتك',
+    myGradeName ? h('span',{class:'sub-grade'},'صفك: ' + myGradeName) : '');
+  const noGradeBar = (!isAdmin && !myGradeName) ? h('div',{class:'cc-nograde',role:'status'},
+    h('b',{},'صفك مش محدد'),
+    h('span',{},'— كلّم مستر كريم يظبط صفك، وبعدها كورسات صفّك هتظهر هنا.'),
+    h('a',{href:SUPPORT_WA,target:'_blank',rel:'noopener'},'كلّم مستر كريم')) : '';
   const gradeBar = isAdmin ? h('div',{style:'display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px'},
     h('a',{class:'back',href:'course.html',style:admG?'':'font-weight:700'},'كل الصفوف'),
     ...Object.keys(GRADES).map(k => h('a',{class:'back',href:'course.html?grade='+k,style:k===admG?'font-weight:700':''}, GRADES[k]))) : '';
@@ -4222,10 +4235,11 @@ async function showCourses(){
     /* تاب «كورساتي» كروت الصفوف بس: مفيش بانرات ولا إحصائيات ولا بحث حواليهم.
        الحاجات الزيادة مكانها جوه صفحة الكورس نفسها. */
     let body;
-    if (!rows) { body = skeletonList(3); currentList = null; }
+    if (!isAdmin && !myGradeName) { body = h('p',{class:'empty'},'مستنيين مستر كريم يحدد صفك، وبعدها هتلاقي شهور صفّك هنا.'); currentList = null; }
+    else if (!rows) { body = skeletonList(3); currentList = null; }
     else if (!rows.length) { body = h('p',{class:'empty'}, isAdmin ? 'مفيش كورسات منشورة في الصف ده لسه.' : 'مفيش كورسات منزلة لصفّك لسه. هيظهروا هنا أول ما ينزلوا.'); currentList = null; }
     else { body = rowsFor(rows); currentList = body; }
-    show(head, gradeBar, body);
+    show(head, gradeBar, noGradeBar, body);
   }
 
   // A student with one course never sees this list: hand straight over to the course,
@@ -4270,7 +4284,8 @@ async function showCourses(){
   if (admG) rows = rows.filter(c => c.grade === admG);
   /* تاب كورساتي للطالب = كروت الشهور (3 شهور، وحدتين لكل شهر) بدل كارت الصف. */
   if (!isAdmin) {
-    const mine = rows.filter(c => c.grade === profile.grade)[0] || rows[0];
+    /* مفيش صف محدد؟ مانعرضش شهور صف مش صفه — البانر فوق بيقول له يعمل إيه. */
+    const mine = profile.grade ? (rows.filter(c => c.grade === profile.grade)[0] || null) : null;
     if (mine) {
       const MN = ['الأول','الثاني','الثالث'];
       rows = [1,2,3].map(m => ({
@@ -4278,7 +4293,7 @@ async function showCourses(){
         title: 'الشهر ' + MN[m-1],
         description: 'الوحدتان ' + (m*2-1) + ' و ' + (m*2)
       }));
-    }
+    } else rows = [];
   }
   if (!isAdmin) window.__myCourses = rows;
   if (skipIfSingle(rows)) return;

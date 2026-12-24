@@ -166,22 +166,15 @@ h2.pf-h::after{display:none}
     <p class="pf-note" id="pf-push-note"></p>
   </section>
 
-  <div class="pf-grid2">
-    <section class="pf-stat" id="pf-points" aria-busy="true"><h3 data-txt="profile.t1">رصيد النقاط الحالي</h3><div class="pf-skel" style="width:50%"></div></section>
-    <section class="pf-stat" id="pf-rank" aria-busy="true"><h3 data-txt="profile.t2">الترتيب على الصف</h3><div class="pf-skel" style="width:50%"></div></section>
-  </div>
-
-  <section class="pf-card" id="pf-rankbar" aria-busy="true"><div class="pf-skel" style="width:70%"></div></section>
-  <section class="pf-card" id="pf-exams" aria-busy="true"><h2 class="pf-h" data-txt="profile.exams">الدرجات</h2><div class="pf-skel" style="width:60%"></div></section>
+  <!-- الأقسام القديمة (رصيد النقاط، الترتيب، الدرجات، شهاداتي، النقاط) اتشالت:
+       الويدجتس فوق بتعرض نفس الحاجات، وكريم مش عايز تكرار. آخر الحصص فضلت لأنها
+       مش مكررة في أي كارت. -->
   <section class="pf-card" id="pf-lessons" aria-busy="true"><h2 class="pf-h" data-txt="profile.lessons">آخر الحصص</h2><div class="pf-skel" style="width:60%"></div></section>
-  <section class="pf-card" id="pf-certs" aria-busy="true"><h2 class="pf-h" data-txt="profile.certs">شهاداتي</h2><div class="pf-skel" style="width:60%"></div></section>
-  <section class="pf-card" id="pf-ledger" aria-busy="true"><h2 class="pf-h" data-txt="profile.points">النقاط</h2><div class="pf-skel" style="width:60%"></div></section>
 </main>
 <script src="js/theme.js"></script>
 <script src="js/view-cache.js"></script>
 <script src="vendor/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
 <script src="js/student-profile.js" defer></script>
-<script src="js/profile-certificates.js" defer></script>
 <script src="js/code-redeem.js" defer></script>
 <script src="js/bottom-nav.js" defer></script>
 <script src="js/streak-freeze.js"></script>
