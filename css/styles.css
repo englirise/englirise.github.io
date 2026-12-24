@@ -593,6 +593,13 @@ body:has(#pwa-tip.show){padding-bottom:calc(94px + env(safe-area-inset-bottom,0p
 .exam-review{margin-top:14px;display:grid;gap:10px}
 .exam-review-item{border:1px solid var(--edge);border-radius:12px;padding:12px;background:var(--bg)}
 .exam-review-item p{margin:4px 0}
+.exam-review .review-item{border:1px solid var(--edge);border-radius:12px;padding:10px 12px;background:var(--panel)}
+.exam-review .review-item.bad{border-inline-start:4px solid #e58b8b}
+.exam-review .review-q{margin:0 0 6px;font-weight:700;line-height:1.7}
+.exam-review .review-line{margin:0;font-size:.92rem;line-height:1.7}
+.exam-review .review-line.right b{color:#1d7a4a}
+.exam-review .review-why{margin:6px 0 0;font-size:.9rem;line-height:1.8;opacity:.95}
+.exam-review .review-sum{margin:2px 0 0;font-weight:700;font-size:.92rem}
 .exam-review-q{font-weight:700}
 .exam-review-wrong{color:#e58b8b}
 .exam-review-right{color:#4cc38a;font-weight:700}

@@ -231,6 +231,16 @@
 .quiz fieldset.q label{max-width:760px}
 .best{color:var(--muted);font-size:.9rem;margin:0 0 8px}
 .quiz .result{font-weight:700;color:var(--accent);margin:12px 0 0}
+.quiz-review{display:grid;gap:10px;margin:14px 0 4px}
+.quiz-review .qr-sum{margin:0;font-weight:700;font-size:.95rem}
+.quiz-review .qr-item{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg)}
+.quiz-review .qr-item.ok{border-inline-start:4px solid #2fbf71}
+.quiz-review .qr-item.bad{border-inline-start:4px solid #e58b8b}
+.quiz-review .qr-q{margin:0 0 6px;font-weight:700;line-height:1.7}
+.quiz-review .qr-line{margin:0;font-size:.92rem;line-height:1.7}
+.quiz-review .qr-item.ok .qr-line b{color:#1d7a4a}
+.quiz-review .qr-item.bad .qr-line b{color:#a33131}
+.quiz-review .qr-why{margin:6px 0 0;font-size:.9rem;line-height:1.8;color:var(--muted,inherit);opacity:.95}
 .qa{margin:0 0 24px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
 .qa input{width:100%;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;padding:10px;margin-bottom:8px}.sumtext{white-space:pre-wrap;line-height:1.8}.qa textarea{width:100%;min-height:70px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;padding:10px;resize:vertical;margin-bottom:8px}
 .qa-item{border-top:1px solid var(--line);padding:10px 0}
@@ -4743,6 +4753,37 @@ async function runSmartReview(words, box){
   step();
 }
 
+/* مراجعة كاملة بعد تسليم الكويز: كل سؤال، إجابته هو، الإجابة الصح، وسطر شرح قصير.
+   الإجابات الصح والشرح بييجوا من get_lesson_quiz_review اللي بترفض ترد قبل التسليم. */
+async function renderQuizReview(mount, lessonId, questions, answers){
+  mount.textContent = '';
+  const head = h('h3',{},'مراجعة إجاباتك');
+  const loading = h('p',{class:'best'},'بنجهّز المراجعة…');
+  mount.append(head, loading);
+  const r = await db.rpc('get_lesson_quiz_review', { p_lesson_id: lessonId });
+  loading.remove();
+  const rows = (!r.error && Array.isArray(r.data)) ? r.data : [];
+  if (!rows.length) return;
+  const byId = {};
+  rows.forEach(x => { byId[x.question_id] = x; });
+  let right = 0, wrong = 0;
+  questions.forEach((q, i) => {
+    const x = byId[q.id] || {};
+    const opts = Array.isArray(q.options) ? q.options : [];
+    const mine = answers[q.id];
+    const ci = x.correct_index;
+    const ok = mine != null && ci != null && Number(mine) === Number(ci);
+    if (ok) right++; else wrong++;
+    const card = h('div',{class:'qr-item ' + (ok ? 'ok' : 'bad')});
+    card.append(h('p',{class:'qr-q'}, h('b',{}, (i + 1) + '.'), ' ', h('span',{lang:'en',dir:'ltr'}, q.question)));
+    card.append(h('p',{class:'qr-line'}, h('b',{},'إجابتك: '), h('span',{lang:'en',dir:'ltr'}, (mine != null && opts[mine] != null) ? opts[mine] : 'مش جاوبت')));
+    if (!ok) card.append(h('p',{class:'qr-line'}, h('b',{},'الإجابة الصح: '), h('span',{lang:'en',dir:'ltr'}, (ci != null && opts[ci] != null) ? opts[ci] : '—')));
+    if (x.explanation) card.append(h('p',{class:'qr-why'}, x.explanation));
+    mount.append(card);
+  });
+  mount.insertBefore(h('p',{class:'qr-sum'}, 'صح ' + right + ' · غلط ' + wrong + (wrong ? ' — تحت كل غلطة الإجابة الصح وسببها.' : ' — كله صح 🎉')), head.nextSibling);
+}
+
 async function renderQuiz(lessonId, target){
   const qr = await db.from('lesson_quiz_questions').select('id,question,options,position').eq('lesson_id', lessonId).order('position');
   const questions = (!qr.error && qr.data) || [];
@@ -4761,8 +4802,13 @@ async function renderQuiz(lessonId, target){
   });
   const submit = h('button',{class:'done-btn',type:'submit'},'سلّم الإجابات');
   const out = h('p',{class:'result',role:'status'});
+  const review = h('div',{class:'quiz-review'});
+  let submitting = false;
   form.addEventListener('submit', async ev => {
     ev.preventDefault();
+    /* زرار التسليم بيتقفل من أول ضغطة: الضغط المتكرر مكانش بيعمل تاب جديد،
+       لكنه كان بيبعت التسليم أكتر من مرة ويلخبط النتيجة. */
+    if (submitting) return;
     const answers = {};
     let missing = false;
     questions.forEach(q => {
@@ -4770,19 +4816,24 @@ async function renderQuiz(lessonId, target){
       if (!sel) missing = true; else answers[q.id] = Number(sel.value);
     });
     if (missing) { out.textContent = 'جاوب على كل الأسئلة الأول.'; return; }
+    submitting = true;
     submit.disabled = true;
     const r = await db.rpc('submit_lesson_quiz', { p_lesson_id: lessonId, p_answers: answers });
-    submit.disabled = false;
-    if (r.error || !r.data) { out.textContent = 'ماتحفظش، جرّب تاني.'; return; }
-    out.textContent = 'نتيجتك: ' + r.data.score + ' من ' + r.data.total + (r.data.score === r.data.total ? ' — برافو عليك! 🎉' : ' — راجع الدرس وحاول تاني.');
+    if (r.error || !r.data) { submitting = false; submit.disabled = false; out.textContent = 'ماتحفظش، جرّب تاني.'; return; }
+    out.textContent = 'نتيجتك: ' + r.data.score + ' من ' + r.data.total + (r.data.score === r.data.total ? ' — برافو عليك! 🎉' : ' — بص على المراجعة تحت، كل غلطة ليها شرح.');
     form.querySelectorAll('input').forEach(x => x.disabled = true);
     submit.hidden = true;
+    form.append(review);
+    renderQuizReview(review, lessonId, questions, answers);
     const again = h('button',{class:'done-btn',type:'button'},'حاول تاني');
     again.addEventListener('click', () => {
+      submitting = false;
       form.querySelectorAll('input').forEach(x => { x.disabled = false; x.checked = false; });
       out.textContent = '';
+      review.textContent = '';
       again.remove();
       submit.hidden = false;
+      submit.disabled = false;
     });
     form.append(again);
   });

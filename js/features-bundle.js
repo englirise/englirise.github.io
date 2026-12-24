@@ -2845,7 +2845,18 @@
       "<h1>" + esc(exam.title) + "</h1>" + inner +
       "<scr" + 'ipt>window.onload=function(){setTimeout(function(){window.print();},400);}</scr' + "ipt></body></html>";
   }
-  function openWin(html) { var w = window.open("", "_blank"); if (!w) return; w.document.write(html); w.document.close(); }
+  /* تاب واحد للأوراق: الضغط المتكرر على زرار الورقة كان بيفتح تاب جديد كل مرة.
+     لو التاب مفتوح بنكتب فيه من جديد ونروح له، وإلا بنفتح واحد ونحتفظ بيه. */
+  function openWin(html) {
+    var w = window.__examPaperWin;
+    if (w && !w.closed) {
+      try { w.document.open(); w.document.write(html); w.document.close(); w.focus(); return; } catch (e) { w = null; }
+    }
+    w = window.open("", "_blank");
+    if (!w) return;
+    window.__examPaperWin = w;
+    w.document.write(html); w.document.close();
+  }
   function build(examId, mode) {
     var c = client();
     if (!c || !examId) return Promise.resolve();

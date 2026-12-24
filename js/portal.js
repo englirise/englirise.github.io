@@ -1142,6 +1142,7 @@
       renderScoreCard(output, result, exam);
       form.replaceWith(output);
       if (!isBankExam) await showExamAnalysis(output, exam);
+      if (!isBankExam) showExamAnswerReview(output, exam, safeQuestions, answers);
       /* جدول الامتحانات كان بيفضل قديم بعد التسليم (— و«ابدأ الامتحان») لحد ما
          الصفحة تتعاد. بنحدّثه في الخلفية أول ما الطالب يقفل شاشة النتيجة. */
       (function refreshExamListWhenDone() {
@@ -1264,6 +1265,60 @@
     });
     form.insertBefore(saveNote, controls);
     examPlayer.appendChild(form);
+  }
+
+  /* مراجعة كل سؤال بعد تسليم الامتحان، في نفس الصفحة: السؤال، إجابته، الإجابة الصح،
+     وسطر شرح لو الأستاذ كاتبه. الإجابات الصح والشرح بييجوا من get_exam_review اللي
+     بترجّع أخطاء المحاولة الأخيرة بس، فالسؤال اللي مش فيها معناه إنه جاوبه صح. */
+  async function showExamAnswerReview(output, exam, questions, answers) {
+    let rows = [];
+    try {
+      const res = await client.rpc("get_exam_review", { p_exam_id: exam.id });
+      if (!res.error) rows = res.data || [];
+    } catch (reviewError) {}
+    if (!rows.length) return;
+    const rev = {};
+    rows.forEach(function (x) { rev[x.question_id] = x; });
+    const mine = {};
+    (answers || []).forEach(function (a) { mine[a.question_id] = a.selected_index; });
+    const box = mk("div", "exam-review");
+    box.id = "exam-answer-review";
+    box.appendChild(mk("h5", "", t("مراجعة إجاباتك سؤال بسؤال", "Your answers, question by question")));
+    const letters = ["أ", "ب", "ج", "د", "هـ", "و"];
+    let wrong = 0;
+    (questions || []).forEach(function (q, i) {
+      const x = rev[q.id];
+      if (!x) return; /* جاوبه صح — مفيش حاجة نراجعها */
+      wrong++;
+      const opts = Array.isArray(q.options) ? q.options : [];
+      const card = mk("div", "review-item bad");
+      const qt = mk("p", "review-q", "");
+      qt.appendChild(mk("b", "", (i + 1) + ". "));
+      const qs = mk("span", "", q.question);
+      qs.setAttribute("dir", "ltr");
+      qt.appendChild(qs);
+      card.appendChild(qt);
+      const mineLine = mk("p", "review-line", "");
+      mineLine.appendChild(mk("b", "", t("إجابتك: ", "Your answer: ")));
+      const mineText = (mine[q.id] != null && opts[mine[q.id]] != null) ? (letters[mine[q.id]] || (mine[q.id] + 1)) + ") " + opts[mine[q.id]] : t("مش جاوبت", "not answered");
+      const ms = mk("span", "", mineText);
+      ms.setAttribute("dir", "ltr");
+      mineLine.appendChild(ms);
+      card.appendChild(mineLine);
+      if (x.correct_index != null && opts[x.correct_index] != null) {
+        const rightLine = mk("p", "review-line right", "");
+        rightLine.appendChild(mk("b", "", t("الإجابة الصح: ", "Correct answer: ")));
+        const rs = mk("span", "", (letters[x.correct_index] || (x.correct_index + 1)) + ") " + opts[x.correct_index]);
+        rs.setAttribute("dir", "ltr");
+        rightLine.appendChild(rs);
+        card.appendChild(rightLine);
+      }
+      if (x.explanation) card.appendChild(mk("p", "review-why", x.explanation));
+      box.appendChild(card);
+    });
+    if (!wrong) return;
+    box.appendChild(mk("p", "review-sum", t("غلطت في " + wrong + " سؤال. الإجابة الصح وسببها تحت كل سؤال.", "You missed " + wrong + " question(s). The correct answer and why are under each one.")));
+    output.appendChild(box);
   }
 
   // Per-category breakdown after submitting a timed/analyzed exam: grammar vs reading vs vocab.
