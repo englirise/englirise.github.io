@@ -3976,7 +3976,7 @@ async function loadDone(){
 }
 
 const PASS_PCT = 60;
-const SUPPORT_WA = 'https://wa.me/201558582141?text=' + encodeURIComponent('أهلاً أ/ كريم، محتاج مساعدة في الكورس');
+const SUPPORT_WA = (window.engWa ? window.engWa('أهلاً أ/ كريم، محتاج مساعدة في الكورس') : 'https://wa.me/201558582141?text=' + encodeURIComponent('أهلاً أ/ كريم، محتاج مساعدة في الكورس'));
 function helpRow(){
   return h('div',{class:'gr-help'}, h('span',{},'محتاج مساعدة؟ كلّمنا على واتساب.'), h('a',{class:'btn',href:SUPPORT_WA,target:'_blank',rel:'noopener noreferrer'},'واتساب'));
 }
@@ -4065,7 +4065,7 @@ function msg(text, link){
 /* طالب مسجّل بس مش مشترك: يقولوله بوضوح إن المحتوى بعد الاشتراك وإزاي يفعّل،
    بدل ما الصفحة تبان فاضية أو مكسورة. */
 function subscriberGate(title){
-  const phone = 'https://wa.me/201558582141?text=' + encodeURIComponent('عايز أفعّل اشتراكي في كورس تالتة ثانوي');
+  const phone = (window.engWa ? window.engWa('عايز أفعّل اشتراكي في كورس تالتة ثانوي') : 'https://wa.me/201558582141?text=' + encodeURIComponent('عايز أفعّل اشتراكي في كورس تالتة ثانوي'));
   show(
     h('a',{class:'back',href:'index.html'},'الرئيسية'),
     h('h1',{}, title),
@@ -4450,7 +4450,7 @@ async function showSkills(){
     /* القراءة اليومية: قناة تيليجرام كريم — قصة قصيرة كل يوم. */
     h('section',{class:'read-block'},
       h('h2',{class:'read-h'},TXT('skills.reading.h','القراءة')),
-      h('a',{class:'read-card', href:'https://t.me/englirisereading', target:'_blank', rel:'noopener noreferrer'},
+      h('a',{class:'read-card', href:(window.engTg ? window.engTg('reading') : 'https://t.me/englirisereading'), 'data-tg-reading':'1', target:'_blank', rel:'noopener noreferrer'},
         h('span',{class:'read-code',dir:'ltr'},'TG'),
         h('span',{class:'read-body'},
           h('b',{},TXT('skills.reading.title','Reading with Mr.Kareem Farrag')),
@@ -5904,7 +5904,7 @@ async function showLesson(id, routeToken){
     if (!hasSession()) return visitorGate('الدروس');
     /* الصف مش متاح = محتوى مدفوع والطالب مش مشترك: رسالة واضحة وزرار اشتراك،
        بدل «الدرس ده مش متاح ليك» اللي مابتفهمش الطالب يعمل إيه. */
-    const waLink = 'https://wa.me/201558582141?text=' + encodeURIComponent('عايز أشترك عشان أفتح دروس الكورس');
+    const waLink = (window.engWa ? window.engWa('عايز أشترك عشان أفتح دروس الكورس') : 'https://wa.me/201558582141?text=' + encodeURIComponent('عايز أشترك عشان أفتح دروس الكورس'));
     return show(
       h('a',{class:'back',href:backToCourses().href},backToCourses().label),
       h('h1',{}, TXT('course.month.lockedLessonTitle','الدرس ده بعد الاشتراك 🔒')),
@@ -6330,7 +6330,7 @@ function route(){
    أسماء الدروس المنشورة وأرقام الوحدات بس — مفيش ids ولا لينكات ولا محتوى. عشان
    الأسماء ماتبقاش قديمة، مفيش أي قائمة دروس مكتوبة هنا. ---- */
 const PREVIEW_EMPTY = { units: 0, dbUnits: 0, lessons: 0, questions: 0, files: 0, perUnit: {}, lessonsByUnit: {}, ok: false };
-const WHATSAPP_JOIN = 'https://wa.me/201558582141?text=';
+const WHATSAPP_JOIN = (window.engWa ? window.engWa('').replace(/\?text=$/,'?text=') : 'https://wa.me/201558582141?text=');
 async function publicPreviewData(grade, syllabusUnits){
   try {
     const r = await db.rpc('public_curriculum', { p_grade: grade });

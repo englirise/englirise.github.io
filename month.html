@@ -136,6 +136,7 @@
   <p class="mp-note" data-txt="month.t9">الفيديوهات والملفات بتفتح بعد الاشتراك. اضغط على أي درس عشان يفتح.</p>
 </main>
 <script src="vendor/supabase.min.js"></script>
+<script src="js/site-text.js"></script>
 <script src="js/access-mode.js"></script>
 <script src="js/eg-title.js"></script>
 <script src="js/unit-names.js"></script>
@@ -402,7 +403,7 @@
         document.getElementById("mp-price").textContent = priceText || "حسب الباقة";
         var msg = "أهلاً، عايز أشترك في " + monthName(month) + " — الوحدتين " + units[0] + " و " + units[1] + (priceText ? " — السعر " + priceText : "");
         var cta = document.getElementById("mp-cta");
-        cta.href = "https://wa.me/201558582141?text=" + encodeURIComponent(msg);
+        cta.href = (window.engWa ? window.engWa(msg) : "https://wa.me/201558582141?text=" + encodeURIComponent(msg));
         buy.hidden = false;
       }
     }

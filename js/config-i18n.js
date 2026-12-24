@@ -947,8 +947,8 @@ var CONFIG = {
       [currentLang === "en" ? "Facebook" : "فيسبوك", CONFIG.facebook],
       [currentLang === "en" ? "Instagram" : "إنستجرام", CONFIG.instagram],
       [currentLang === "en" ? "YouTube" : "يوتيوب", CONFIG.youtube],
-      [currentLang === "en" ? "Telegram" : "تيليجرام", CONFIG.telegram],
-      [currentLang === "en" ? "WhatsApp" : "واتساب", CONFIG.whatsapp]
+      [currentLang === "en" ? "Telegram" : "تيليجرام", (window.engTg ? window.engTg() : "") || CONFIG.telegram],
+      [currentLang === "en" ? "WhatsApp" : "واتساب", (window.engWa ? window.engWa() : "") || CONFIG.whatsapp]
     ].forEach(function (item) {
       if (!item[1]) return;
       var anchor = makeLink(item[0], item[1], "btn");

@@ -290,6 +290,8 @@
 
     "contact.whatsapp": "201558582141",
     "contact.msg": "عايز أعرف تفاصيل الاشتراك في كورسات Englirise",
+    "contact.telegram": "https://t.me/+201558582141",
+    "contact.telegram_reading": "https://t.me/englirisereading",
     "contact.youtube": "https://youtube.com/@englirisekareemfarrag",
     "contact.facebook": "https://www.facebook.com/share/1NAsK1J85s/",
     "contact.instagram": "https://www.instagram.com/englirise__kareem_farrag",
@@ -590,6 +592,18 @@
 
   function defaults() { return DEFAULTS; }
 
+  /* روابط التواصل من مكان واحد: أي كود يبني لينك واتساب أو تليجرام يستخدم
+     الدالتين دول، فالنمرة/اللينك بيتغيروا من «نصوص الموقع» مش من الكود. */
+  window.engWa = function (msg) {
+    var num = String(window.engText("contact.whatsapp") || "").replace(/[^0-9]/g, "");
+    var text = msg != null ? msg : window.engText("contact.msg");
+    return "https://wa.me/" + num + (text ? "?text=" + encodeURIComponent(text) : "");
+  };
+  window.engTg = function (kind) {
+    var key = kind === "reading" ? "contact.telegram_reading" : "contact.telegram";
+    return String(window.engText(key) || "");
+  };
+
   /* عناصر بتتكتب من الجافاسكريبت (مش من data-txt): بنسجّل النص ومفتاحه هنا،
      وأول ما نصوص اللوحة توصل بنحدّثهم كلهم. */
   var BINDS = [];
@@ -629,6 +643,17 @@
     for (var j = 0; j < waLinks.length; j++) {
       if (!wa) break;
       waLinks[j].setAttribute("href", "https://wa.me/" + wa + (msg ? "?text=" + encodeURIComponent(msg) : ""));
+    }
+
+    var tg = String(window.engText("contact.telegram") || "");
+    if (tg) {
+      var tgLinks = document.querySelectorAll("a[data-tg]");
+      for (var t1 = 0; t1 < tgLinks.length; t1++) tgLinks[t1].setAttribute("href", tg);
+    }
+    var tgr = String(window.engText("contact.telegram_reading") || "");
+    if (tgr) {
+      var tgRead = document.querySelectorAll("a[data-tg-reading]");
+      for (var t2 = 0; t2 < tgRead.length; t2++) tgRead[t2].setAttribute("href", tgr);
     }
 
     var social = [["youtube", "contact.youtube"], ["facebook", "contact.facebook"], ["instagram", "contact.instagram"]];

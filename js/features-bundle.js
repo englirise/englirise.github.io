@@ -1477,7 +1477,7 @@
   ];
   /* السعر بتيجي من الباقات في اللوحة؛ مفيش سعر مكتوب في الكود. */
   var DEFAULTS = { normal: "" };
-  var WHATSAPP = "https://wa.me/201558582141";
+  var WHATSAPP = "https://wa.me/201558582141"; /* افتراضي — waBase() بيقرا من نصوص الموقع */
   function tx(k, f) { try { return (window.engText && window.engText(k)) || f; } catch (e) { return f; } }
   var GRADE_LABEL = { grade10: tx("grade.grade10", "أولى ثانوي"), grade11: tx("grade.grade11", "تانية ثانوي"), grade12: tx("grade.grade12", "تالتة ثانوي") };
 
@@ -1865,7 +1865,7 @@
       var msg = "أهلاً، عايز أشترك في " + cfg.title + " — الوحدتين " + m.units[0] + " و" + m.units[1] +
         (gradeName ? " (" + gradeName + ")" : "") + (price ? " — السعر " + price : "");
       var join = el("a", "cu-mjoin", st.kind === "guest" ? "سجّل دخولك واشترك" : t("course.month.subscribe", "اشترك الآن"));
-      join.href = st.kind === "guest" ? "login.html" : WHATSAPP + "?text=" + encodeURIComponent(msg);
+      join.href = st.kind === "guest" ? "login.html" : (window.engWa ? window.engWa(msg) : WHATSAPP + "?text=" + encodeURIComponent(msg));
       join.target = "_blank";
       join.rel = "noopener";
       actions.appendChild(join);

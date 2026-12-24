@@ -37,7 +37,7 @@
     } else if (inv.status === "rejected") {
       card.appendChild(el("p", "inv-bad", "الفاتورة اترفضت." + (inv.reject_reason ? " السبب: " + inv.reject_reason : "")));
       var r = el("a", "inv-btn", "تواصل مع مستر كريم");
-      r.href = "https://wa.me/201558582141";
+      r.href = window.engWa ? window.engWa() : "https://wa.me/201558582141";
       card.appendChild(r);
     } else if (inv.status === "awaiting") {
       card.appendChild(el("p", "inv-wait", "استلمنا رقم العملية (" + (inv.payer_ref || "") + "). الفاتورة بانتظار المراجعة، والتفعيل بيتم بعد ما يتم التأكد من التحويل."));

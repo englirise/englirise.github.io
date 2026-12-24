@@ -3835,7 +3835,7 @@
     const msg = "السلام عليكم مستر كريم، أنا طالب على Englirise ونسيت كلمة المرور بتاعتي."
       + (phone ? (" رقم الموبايل بتاعي: " + phone + ".") : "")
       + " ممكن تعملي كلمة مرور جديدة؟";
-    const wa = "https://wa.me/201558582141?text=" + encodeURIComponent(msg);
+    const wa = window.engWa ? window.engWa(msg) : "https://wa.me/201558582141?text=" + encodeURIComponent(msg);
     say("كلمة المرور بتتغير عن طريق مستر كريم. اضغط الزرار تحت وابعتله الرسالة الجاهزة وهو هيغيّرها لك.", "success");
     const old = document.getElementById("forgot-wa");
     if (old) old.remove();

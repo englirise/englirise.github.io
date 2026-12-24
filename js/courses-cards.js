@@ -156,7 +156,7 @@
         panel.className = "tg-grid-empty";
         panel.innerHTML = "<h3>محتوى " + window.engTerm.termName(tState.visible) + " لسه بينزل</h3>" +
           "<p>أول ما الدروس تتنزّل هتلاقيها هنا. لو محتاج حاجة من الترم اللي فات، كلّم مستر كريم.</p>" +
-          '<a href="https://wa.me/201558582141" target="_blank" rel="noopener noreferrer">كلّم مستر كريم</a>';
+          '<a href="' + (window.engWa ? window.engWa() : "https://wa.me/201558582141") + '" target="_blank" rel="noopener noreferrer">كلّم مستر كريم</a>';
         grid.appendChild(panel);
         list.dataset.ccDone = "1";
         if (list.parentNode) list.parentNode.replaceChild(grid, list);

@@ -319,6 +319,8 @@
     { id: "contact", label: "التواصل", fields: [
       { k: "contact.whatsapp", label: "رقم واتساب (أرقام بس، بكود الدولة)", type: "short" },
       { k: "contact.msg", label: "الرسالة الجاهزة في واتساب", type: "lead" },
+      { k: "contact.telegram", label: "لينك قناة/جروب التليجرام", type: "short" },
+      { k: "contact.telegram_reading", label: "لينك قناة القراءة على تليجرام", type: "short" },
       { k: "contact.youtube", label: "رابط يوتيوب", type: "short" },
       { k: "contact.facebook", label: "رابط فيسبوك", type: "short" },
       { k: "contact.instagram", label: "رابط إنستجرام", type: "short" }

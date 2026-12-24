@@ -346,7 +346,7 @@
             go.href = "course.html?grade=" + encodeURIComponent(d.grade);
           } else {
             var msg = "أهلاً، عايز أشترك في الشهر " + monthNo + " — الوحدة " + d.unit + (price ? " — السعر " + price : "");
-            go.href = "https://wa.me/201558582141?text=" + encodeURIComponent(msg);
+            go.href = (window.engWa ? window.engWa(msg) : "https://wa.me/201558582141?text=" + encodeURIComponent(msg));
             go.target = "_blank";
             go.rel = "noopener";
           }

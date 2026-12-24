@@ -11,7 +11,7 @@
 
   var API = "https://muylazfwejossqxfxgis.supabase.co";
   var KEY = "sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp";
-  var WA = "201558582141";
+  var WA = "201558582141"; /* افتراضي — بيتقرا من نصوص الموقع في waNum() */
   var BTN = "sc-btn", PANEL = "sc-panel";
   var pollTimer = null, open = false, unread = 0, avatarUrl = null;
 
@@ -237,7 +237,7 @@
     b.addEventListener("click", function () {
       var s = session();
       if (!s) {
-        window.open("https://wa.me/" + WA + "?text=" + encodeURIComponent(T("chat.wa.msg", "أهلاً، عايز أسأل عن المنصة")), "_blank", "noopener");
+        window.open(window.engWa ? window.engWa(T("chat.wa.msg", "أهلاً، عايز أسأل عن المنصة")) : "https://wa.me/" + WA + "?text=" + encodeURIComponent(T("chat.wa.msg", "أهلاً، عايز أسأل عن المنصة")), "_blank", "noopener");
         return;
       }
       togglePanel(s);
@@ -302,7 +302,7 @@
     ft.appendChild(ta);
     ft.appendChild(send);
     var wa = el("a", "wa");
-    wa.href = "https://wa.me/" + WA + "?text=" + encodeURIComponent(T("chat.wa.msg", "أهلاً، عايز أسأل عن المنصة"));
+    wa.href = window.engWa ? window.engWa(T("chat.wa.msg", "أهلاً، عايز أسأل عن المنصة")) : "https://wa.me/" + WA + "?text=" + encodeURIComponent(T("chat.wa.msg", "أهلاً، عايز أسأل عن المنصة"));
     wa.target = "_blank";
     wa.rel = "noopener";
     var wic = el("span", "wic"); wic.innerHTML = WAI;

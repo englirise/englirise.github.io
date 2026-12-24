@@ -244,7 +244,7 @@
       a.href = "login.html";
     } else {
       var message = "السلام عليكم، عايز أشترك في " + tk("pricing." + o.slug + ".title", o.title) + ".";
-      var whatsappBase = "https://wa.me/201558582141?text=";
+      var whatsappBase = (window.engWa ? window.engWa("").replace(/\?text=$/,"?text=") : "https://wa.me/201558582141?text=");
       a.href = whatsappBase + encodeURIComponent(message).replace(/%20/g, "+");
       a.target = "_blank";
       a.rel = "noopener noreferrer";
