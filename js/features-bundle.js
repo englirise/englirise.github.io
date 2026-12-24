@@ -2311,10 +2311,14 @@
       /* الامتحان كان بيتكرر في كارت الشهر لما الصفحة تعيد الرسم: الصف الجديد
          كان بيتضاف جنب الصف القديم لنفس الامتحان. بنمنع التكرار بالمقارنة بالعنوان. */
       var dup=false;
+      var tkey=norm(title);
       [].forEach.call(ul.children, function(ex){
         var k=ex.getAttribute("data-exam-key");
-        if (!k){ k=norm(ex.getAttribute("data-title")||ex.textContent||""); ex.setAttribute("data-exam-key", k); }
-        if (k===key) dup=true;
+        var tk=norm(ex.getAttribute("data-title")||ex.textContent||"");
+        if (!k){ k=tk; ex.setAttribute("data-exam-key", k); }
+        /* التكرار بيتشال بالـid وبالعنوان: امتحانين مختلفين بنفس العنوان
+           (نسخ مكررة اتعملت بالغلط) مش المفروض يظهروا مرتين في نفس الشهر. */
+        if (k===key || (tkey && tk===tkey)) dup=true;
       });
       if (dup) { li.remove(); return; }
       li.setAttribute("data-exam-key", key);
@@ -2327,9 +2331,10 @@
       var seen={};
       [].forEach.call(b.querySelectorAll(".cu-item"), function(it){
         var k=it.getAttribute("data-exam-key")||norm(it.getAttribute("data-title")||it.textContent||"");
+        var tk=norm(it.getAttribute("data-title")||it.textContent||"");
         it.setAttribute("data-exam-key", k);
-        if (seen[k]) { it.remove(); return; }
-        seen[k]=1;
+        if (seen[k] || (tk && seen["t:"+tk])) { it.remove(); return; }
+        seen[k]=1; if (tk) seen["t:"+tk]=1;
       });
       if (!b.querySelector(".cu-item")){ var c=b.closest(".cu-month"); b.remove(); if(c && !c.querySelector(".cu-month-exams")) c.classList.remove("has-month-exams"); }
       else {
