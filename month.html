@@ -319,7 +319,7 @@
        بعد كل الفحوصات عشان «مقفول للكل» يغلب حتى لو الطالب مشترك. */
     try { if (window.engAccessReady) await window.engAccessReady; } catch (e) {}
     try {
-      var _am = window.engAccessMode ? window.engAccessMode() : 'sub';
+      var _am = window.engAccessMonth ? window.engAccessMonth(c.id, month) : 'sub';
       if (_am === 'all') { monthActive = true; }
       else if (_am === 'off') { monthActive = false; fullAccess = false; }
     } catch (e) {}

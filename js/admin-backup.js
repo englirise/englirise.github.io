@@ -134,49 +134,97 @@
       });
     });
 
-    /* حالة الكورسات: مفتوح للكل / حسب الاشتراك / مقفول للكل.
-       نفس المكان (site_images) زي الترم والمسار البريطاني — من غير جداول جديدة. */
-    var accRow = el("div", "adm-row");
-    var accWrap = el("div");
-    accWrap.style.cssText = "display:grid;gap:6px";
-    var accLabel = el("label", "adm-note");
-    accLabel.textContent = "حالة الكورسات";
-    accLabel.style.fontWeight = "700";
-    var accSel = el("select");
-    accSel.style.cssText = "padding:10px 12px;border-radius:10px;border:1px solid var(--line,#243b53);background:transparent;color:inherit;font:inherit;max-width:340px";
-    [["sub", "حسب الاشتراك (الافتراضي)"], ["all", "مفتوح للكل — أي طالب مسجّل يدخل من غير اشتراك"], ["off", "مقفول للكل — محدش يدخل محتوى مدفوع"]].forEach(function (o) {
-      var op = el("option"); op.value = o[0]; op.textContent = o[1]; accSel.appendChild(op);
-    });
-    var accNote = el("p", "adm-note", "");
-    accNote.style.cssText = "margin:0;font-size:12.5px";
-    accWrap.append(accLabel, accSel, accNote);
-    accRow.appendChild(accWrap);
-    card.appendChild(accRow);
+    /* حالة فتح الكورسات والشهور: مفتاح لكل كورس، وجوه كل كورس مفتاح لكل شهر.
+       محفوظة في site_images بمفتاح flag.access_map (JSON) — نفس مكان الترم. */
+    var accCard = el("section", "adm-card");
+    accCard.appendChild(el("h3", null, "حالة فتح الكورسات والشهور"));
+    accCard.appendChild(el("p", "adm-sub", "لكل كورس مفتاح، وجوه كل كورس مفتاح لكل شهر. الافتراضي «حسب الاشتراك»."));
+    var accStatus = el("p", "adm-note", "");
+    var bulk = el("div", "adm-row");
+    bulk.style.cssText = "display:flex;gap:8px;flex-wrap:wrap";
+    var openAll = U.button("افتح الكل", "", function () { setAll("all"); });
+    var closeAll = U.button("اقفل الكل", "ghost", function () { setAll("off"); });
+    var resetAll = U.button("رجّع الافتراضي", "ghost", function () { setAll("sub"); });
+    bulk.append(openAll, closeAll, resetAll);
+    accCard.append(bulk, accStatus);
+    var accList = el("div");
+    accList.style.cssText = "display:grid;gap:10px;margin-top:12px";
+    accCard.appendChild(accList);
+    host.appendChild(accCard);
 
-    function accPaint(mode) {
-      accSel.value = mode;
-      if (mode === "all") {
-        accNote.textContent = "⚠️ مفتوح للكل دلوقتي: أي طالب مسجّل بيفتح الدروس والملفات والامتحانات من غير اشتراك.";
-        accNote.style.color = "#C2410C";
-      } else if (mode === "off") {
-        accNote.textContent = "🔒 مقفول للكل: المحتوى المدفوع مقفول حتى على المشتركين لحد ما ترجّعه «حسب الاشتراك».";
-        accNote.style.color = "#B91C1C";
-      } else {
-        accNote.textContent = "الوضع الطبيعي: كل طالب بيدخل اللي اشتراكه بيسمح له بيه.";
-        accNote.style.color = "";
-      }
-    }
-    client().from("site_images").select("url").eq("key", "flag.course_access").maybeSingle().then(function (r) {
-      var v = r && r.data ? String(r.data.url || "").toLowerCase() : "";
-      accPaint(v === "all" || v === "off" ? v : "sub");
-    }, function () { accPaint("sub"); });
-    accSel.addEventListener("change", function () {
-      var val = accSel.value;
-      client().from("site_images").upsert({ key: "flag.course_access", url: val, updated_at: new Date().toISOString() }, { onConflict: "key" }).then(function (r) {
-        if (r.error) { accNote.textContent = "ماحفظش: " + r.error.message; accNote.style.color = "#B91C1C"; return; }
-        accPaint(val);
-        status.textContent = "حالة الكورسات: " + (val === "all" ? "مفتوح للكل" : (val === "off" ? "مقفول للكل" : "حسب الاشتراك")) + " ✓";
+    var ACC_MODES = [["sub", "حسب الاشتراك"], ["all", "مفتوح للكل"], ["off", "مقفول"]];
+    var accMap = { courses: {} };
+
+    function accSel(value, onChange) {
+      var sel = el("select");
+      sel.style.cssText = "padding:7px 10px;border-radius:9px;border:1px solid var(--line,#243b53);background:transparent;color:inherit;font:inherit;font-size:13px";
+      ACC_MODES.forEach(function (o) {
+        var op = el("option"); op.value = o[0]; op.textContent = o[1]; sel.appendChild(op);
       });
-    });
+      sel.value = value || "sub";
+      sel.addEventListener("change", function () { onChange(sel.value); });
+      return sel;
+    }
+    function accSave() {
+      accStatus.textContent = "بحفظ...";
+      client().from("site_images").upsert({ key: "flag.access_map", url: JSON.stringify(accMap), updated_at: new Date().toISOString() }, { onConflict: "key" }).then(function (r) {
+        accStatus.textContent = r.error ? ("ماحفظش: " + r.error.message) : "اتحفظ ✓";
+        accStatus.style.color = r.error ? "#B91C1C" : "";
+      });
+    }
+    function courseNode(id) {
+      if (!accMap.courses[id]) accMap.courses[id] = { mode: "sub", months: {} };
+      return accMap.courses[id];
+    }
+    function setAll(v) {
+      Object.keys(accMap.courses).forEach(function (id) {
+        accMap.courses[id] = { mode: v, months: {} };
+      });
+      accSave();
+      accRender();
+    }
+    function accRender(rows) {
+      if (rows) accList.dataset.rows = "1";
+      var list = rows || accRowsCache;
+      accRowsCache = list || [];
+      accList.textContent = "";
+      (accRowsCache || []).forEach(function (c) {
+        var box = el("div");
+        box.style.cssText = "border:1px solid var(--line,#243b53);border-radius:14px;padding:12px;display:grid;gap:8px";
+        var head = el("div");
+        head.style.cssText = "display:flex;align-items:center;gap:10px;flex-wrap:wrap";
+        var t = el("strong", null, (window.ADM_UI && ADM_UI.grade ? (ADM_UI.grade(c.grade) || c.grade) : c.grade) + " — " + c.title);
+        t.style.cssText = "flex:1;min-width:160px;font-size:14px";
+        head.append(t, accSel(courseNode(c.id).mode, function (v) {
+          courseNode(c.id).mode = v; accSave();
+        }));
+        box.appendChild(head);
+        var months = el("div");
+        months.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;align-items:center";
+        [1, 2, 3].forEach(function (m) {
+          var wrap = el("label");
+          wrap.style.cssText = "display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted,#8aa0b4)";
+          wrap.appendChild(document.createTextNode("الشهر " + m));
+          wrap.appendChild(accSel(courseNode(c.id).months[m] || courseNode(c.id).mode || "sub", function (v) {
+            courseNode(c.id).months[m] = v; accSave();
+          }));
+          months.appendChild(wrap);
+        });
+        box.appendChild(months);
+        accList.appendChild(box);
+      });
+    }
+    var accRowsCache = [];
+    client().from("site_images").select("url").eq("key", "flag.access_map").maybeSingle().then(function (r) {
+      if (r && r.data && r.data.url) {
+        try {
+          var j = JSON.parse(r.data.url);
+          if (j && j.courses) accMap = { courses: j.courses };
+        } catch (e) {}
+      }
+      return client().from("courses").select("id,grade,title").order("grade").order("position");
+    }).then(function (r) {
+      accRender((r && r.data) || []);
+    }, function () { accRender([]); });
   }
 })();

@@ -1,38 +1,51 @@
-/* حالة الكورسات العامة: مفتوح للكل / حسب الاشتراك / مقفول للكل.
-   الإعداد محفوظ في site_images بمفتاح flag.course_access (زي الترم والمسار
-   البريطاني) — قراءته متاحة للزوار، والقيمة الافتراضية «حسب الاشتراك».
-   الصفحات بتستنى window.engAccessReady قبل ما تقرر، والقراءة المتزامنة
-   window.engAccessMode() بترجّع آخر قيمة معروفة. */
+/* حالة فتح الكورسات والشهور: لكل كورس مفتاح، وجوه كل كورس مفتاح لكل شهر.
+   القيم: all (مفتوح للكل) / sub (حسب الاشتراك — الافتراضي) / off (مقفول للكل).
+   الإعداد محفوظ في site_images بمفتاح flag.access_map كـJSON، وقراءته متاحة
+   للزوار — نفس مكان الترم والمسار البريطاني، من غير جداول جديدة. */
 (function () {
   "use strict";
   var URL = "https://muylazfwejossqxfxgis.supabase.co";
   var KEY = "sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp";
-  var mode = "sub";
-  var ttl = 0;
-  try {
-    var raw = sessionStorage.getItem("eng_access_mode");
-    if (raw) { mode = raw; }
-  } catch (e) {}
+  var map = { courses: {} };
 
   function norm(v) {
     v = String(v == null ? "" : v).trim().toLowerCase();
     if (v === "all" || v === "open") return "all";
-    if (v === "off" || v === "closed" || v === "none") return "off";
+    if (v === "off" || v === "closed") return "off";
     return "sub";
   }
+  function parse(raw) {
+    try {
+      var j = typeof raw === "string" ? JSON.parse(raw) : raw;
+      if (j && typeof j === "object") {
+        map = { courses: (j.courses && typeof j.courses === "object") ? j.courses : {} };
+      }
+    } catch (e) {}
+  }
 
-  window.engAccessMode = function () { return mode; };
+  try { parse(sessionStorage.getItem("eng_access_map")); } catch (e) {}
 
-  window.engAccessReady = fetch(URL + "/rest/v1/site_images?select=url&key=eq.flag.course_access", {
+  /* الافتراضي دايمًا «حسب الاشتراك» لو مفيش إعداد. */
+  window.engAccessCourse = function (courseId) {
+    var c = map.courses[String(courseId || "")];
+    return norm(c && c.mode);
+  };
+  window.engAccessMonth = function (courseId, month) {
+    var c = map.courses[String(courseId || "")];
+    if (!c) return "sub";
+    var m = c.months && c.months[String(Number(month) || "")];
+    if (m) return norm(m);
+    return norm(c.mode);
+  };
+  window.engAccessMode = function () { return "sub"; }; /* توافق للنسخة القديمة */
+
+  window.engAccessReady = fetch(URL + "/rest/v1/site_images?select=url&key=eq.flag.access_map", {
     headers: { apikey: KEY, Authorization: "Bearer " + KEY }
   }).then(function (r) { return r.ok ? r.json() : null; }).then(function (rows) {
-    if (Array.isArray(rows) && rows.length) mode = norm(rows[0].url);
-    ttl = Date.now();
-    try { sessionStorage.setItem("eng_access_mode", mode); } catch (e) {}
-    return mode;
-  }).catch(function () { return mode; });
-
-  window.engAccessLabel = function () {
-    return mode === "all" ? "مفتوح للكل" : (mode === "off" ? "مقفول للكل" : "حسب الاشتراك");
-  };
+    if (Array.isArray(rows) && rows.length) {
+      parse(rows[0].url);
+      try { sessionStorage.setItem("eng_access_map", JSON.stringify(map)); } catch (e) {}
+    }
+    return map;
+  }).catch(function () { return map; });
 })();

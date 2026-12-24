@@ -317,9 +317,11 @@
     /* حالة الكورسات العامة من إعدادات الموقع. */
     try {
       if (window.engAccessReady) { await window.engAccessReady; }
-      var _am = window.engAccessMode ? window.engAccessMode() : 'sub';
-      if (_am === 'all') { ids.forEach(function (id) { full[id] = true; }); }
-      else if (_am === 'off') { full = {}; }
+      ids.forEach(function (id) {
+        var m = window.engAccessCourse ? window.engAccessCourse(id) : 'sub';
+        if (m === 'all') full[id] = true;
+        else if (m === 'off') delete full[id];
+      });
     } catch (e) {}
     var months = out[5] || [];
     var examsForGrade = (counts.exams && myGrade && counts.exams[myGrade]) || 0;

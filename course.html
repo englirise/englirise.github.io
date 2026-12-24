@@ -5220,11 +5220,24 @@ async function showLessons(courseId, routeToken){
   /* حالة الكورسات العامة: «مفتوح للكل» بتشيل كل الأقفال، و«مقفول للكل» بتقفل
      المحتوى حتى لو الطالب مشترك. الافتراضي «حسب الاشتراك» = السلوك القديم. */
   try { if (window.engAccessReady) await window.engAccessReady; } catch (e) {}
-  var _amode = (window.engAccessMode ? window.engAccessMode() : 'sub');
-  const gate = (_amode === 'all') ? { on:false, locks:new Map(), blocker:null }
-    : (c.data.gate_lessons ? await gateFor(courseId, c.data.grade, l.data || []) : { on:false, locks:new Map(), blocker:null });
+  const gate = c.data.gate_lessons ? await gateFor(courseId, c.data.grade, l.data || []) : { on:false, locks:new Map(), blocker:null };
   if (isStaleRoute()) return;
   lockMap = gate.locks;
+  /* حالة فتح كل شهر على حدة: الشهر اللي متفتح للكل أقفاله بتتشال، والشهر
+     المقفول للكل أقفاله بتتحط على كل دروسه — من غير ما نلمس منطق الاشتراك. */
+  try {
+    var _unitsById = {};
+    (l.data || []).forEach(function (x) { _unitsById[x.id] = Number(x.unit) || 0; });
+    var _monthMode = {};
+    Object.keys(_unitsById).forEach(function (id) {
+      var u = _unitsById[id]; if (!u) return;
+      var m = Math.ceil(u / 2);
+      if (!(m in _monthMode)) _monthMode[m] = window.engAccessMonth ? window.engAccessMonth(courseId, m) : 'sub';
+      var mode = _monthMode[m];
+      if (mode === 'all') lockMap.delete(id);
+      else if (mode === 'off' && !lockMap.has(id)) lockMap.set(id, { text: 'الشهر ده مقفول دلوقتي — كلّم أ/ كريم' });
+    });
+  } catch (e) {}
   /* بوابة التسميع (تالتة ثانوي بس): الدرس اللي بعده مقفول لحد ما يجيب النسبة
      المطلوبة في تسميع كلمات الدرس. النسبة والتفعيل من app_settings، ومفيش قفل نهائي:
      الصف المقفول بيفتح الدرس السابق عشان يراجع ويعيد التسميع. */
