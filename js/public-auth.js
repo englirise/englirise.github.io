@@ -55,9 +55,9 @@
       try { if (window.SITE_TEXT && window.SITE_TEXT.get) return window.SITE_TEXT.get(k, fallback); } catch (e) {}
       return fallback;
     }
-    if (!inside) return T("pub.login", "تسجيل الدخول");
-    if (!name) return T("pub.account", "حسابي");
-    return T("pub.hello", "أهلًا، ") + name;
+    /* كريم طلب (24 ديسمبر): عنصر القائمة يفضل «تسجيل الدخول» على الطول،
+       للزائر وللمسجل زي بعض — بدل «أهلًا، كريم». */
+    return T("pub.login", "تسجيل الدخول");
   }
   function paint(name) {
     var s = session();
