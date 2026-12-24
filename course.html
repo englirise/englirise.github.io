@@ -5309,7 +5309,9 @@ async function showLessons(courseId, routeToken){
     secHead('assign'), PANES.assign.sec,
     /* الترتيب مالوش بلوك في الصفحة؛ بيظهر كقسم لوحده لما الشريط السفلي
        يفتح #tab-rank، عشان التاب يفضل شغال من غير ما يزحم الصفحة. */
-    (/#tab-rank\b/.test(location.hash) ? [secHead('rank'), (PANES.rank.sec.hidden = false, PANES.rank.sec)] : [])
+    /* الترتيب: قسم عادي في الصفحة (الشريط السفلي بيفتحه بالهاش #tab-rank).
+       قبل كده كان بلوك مقفول فاضي، فاتشال. */
+    secHead('rank'), (PANES.rank.sec.hidden = false, PANES.rank.sec)
   );
   /* نفس الصفحة بهاش مختلف مابتعملش reload، فبنعيد الرسم لما حد يفتح الترتيب. */
   if (!window.__courseRankHash) {
@@ -5317,7 +5319,7 @@ async function showLessons(courseId, routeToken){
     window.addEventListener('hashchange', function () {
       if (!/#tab-rank\b/.test(location.hash)) return;
       if (document.getElementById('sec-rank')) return;
-      try { showLessons(courseId); } catch (e) {}
+      try { route(); } catch (e) {}
     });
   }
   try { wrapCourseHero(); } catch (e) {}
