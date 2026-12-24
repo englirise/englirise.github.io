@@ -501,6 +501,39 @@ details.ls-more .ls-more-body{padding:0 18px 16px}
   .ls-step-h h2{font-size:1rem}
   .ls-sub{display:none}
 }
+
+/* ---- Business English: ست خانات الدرس ---- */
+.ls-slots-body{margin-top:6px}
+.ls-slot-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 16px}
+@media(max-width:760px){.ls-slot-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ls-slot{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;padding:14px 10px;border:1px dashed var(--line);border-radius:14px;background:rgba(255,255,255,.02)}
+.ls-slot.is-on{border-style:solid;border-color:rgba(18,200,220,.45);background:rgba(18,200,220,.06);cursor:pointer}
+.ls-slot-ico{font-size:1.35rem;line-height:1.1}
+.ls-slot b{font-size:.95rem;font-weight:800}
+.ls-slot-en{font-size:.72rem;color:var(--muted);direction:ltr;unicode-bidi:isolate}
+.ls-slot-soon{margin-top:6px;font-size:.72rem;font-weight:700;color:var(--muted);background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:99px;padding:2px 9px}
+.ls-slot.is-on .ls-slot-soon{color:var(--accent);border-color:rgba(18,200,220,.45);background:rgba(18,200,220,.1)}
+.ls-slot-sections{display:grid;gap:14px}
+.ls-slot-sec{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--surface)}
+.ls-slot-h{margin:0 0 10px;font-size:1rem;font-weight:800}
+.ls-words{width:100%;border-collapse:collapse;font-size:.92rem}
+.ls-words th,.ls-words td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:right}
+.ls-words th{color:var(--muted);font-size:.78rem;font-weight:700}
+.ls-words td.en{font-weight:700}
+.ls-words tr:last-child td{border-bottom:0}
+.ls-audio{width:100%;margin:2px 0 10px}
+.ls-script summary{cursor:pointer;color:var(--accent);font-weight:700;font-size:.86rem}
+.ls-script-body{margin-top:8px;display:grid;gap:6px}
+.ls-line{margin:0;font-size:.9rem;line-height:1.6}
+.ls-line b{color:var(--accent)}
+.ls-speak{margin:6px 0 0;padding-inline-start:20px;display:grid;gap:8px}
+.ls-speak .en{font-weight:700}
+.ls-speak small{color:var(--muted)}
+.ls-handout{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:11px 18px;border-radius:12px;background:var(--accent);color:#04121C;font-weight:800;text-decoration:none}
+.ls-hint{margin:0 0 8px;color:var(--muted);font-size:.88rem}
+.ls-video-box{position:relative;width:100%;aspect-ratio:16/9}
+.ls-video-box iframe{width:100%;height:100%;border:0;border-radius:12px}
+:root[data-theme='light'] .ls-slot{background:#F7FBFD}
 </style>
 <link rel="stylesheet" href="lesson-layout-v2.css">
 <style id="eng-course-refresh">
