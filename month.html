@@ -150,6 +150,7 @@
   var courseId = q.get("course") || "";
   var grade = q.get("grade") || "";
   var month = Math.min(3, Math.max(1, Number(q.get("month")) || 1));
+  var adminClosed = false;
   var units = [month * 2 - 1, month * 2];
   var $ = function (id) { return document.getElementById(id); };
 
@@ -198,7 +199,7 @@
     var a = document.createElement("a");
     a.className = "mp-row" + (done ? " done" : "");
     a.href = lesson.locked
-      ? "pricing.html"
+      ? (adminClosed ? "#" : "pricing.html")
       : (lesson.id ? "course.html#l-" + lesson.id : ("login.html?grade=" + encodeURIComponent(grade || "")));
     var n = document.createElement("span");
     n.className = "mp-num";
@@ -216,12 +217,12 @@
     if (hasQuiz) chips.appendChild(chip("تدريب", true));
     if (lesson.dictation) chips.appendChild(chip("تسميع", true));
     if (done) chips.appendChild(chip("خلصته", true));
-    if (lesson.locked) chips.appendChild(chip("🔒 اشترك عشان تفتح", false));
+    if (lesson.locked) chips.appendChild(chip(adminClosed ? "🔒 مقفول من الإدارة" : "🔒 اشترك عشان تفتح", false));
     t.appendChild(chips);
     a.appendChild(t);
     var go = document.createElement("span");
     go.className = "mp-go";
-    go.textContent = lesson.locked ? "اشترك" : (done ? "راجع" : "افتح");
+    go.textContent = lesson.locked ? (adminClosed ? "مقفول" : "اشترك") : (done ? "راجع" : "افتح");
     if (lesson.locked) a.classList.add("is-locked");
     a.appendChild(go);
     return a;
@@ -321,7 +322,7 @@
     try {
       var _am = window.engAccessMonth ? window.engAccessMonth(c.id, month) : 'sub';
       if (_am === 'all') { monthActive = true; }
-      else if (_am === 'off') { monthActive = false; fullAccess = false; }
+      else if (_am === 'off') { monthActive = false; fullAccess = false; adminClosed = true; }
     } catch (e) {}
 
     await pOrd;
@@ -395,7 +396,7 @@
         priceText = t2 || row.price_text || "";
       });
     } catch (e) {}
-    if (!monthActive) {
+    if (!monthActive && !adminClosed) {
       var buy = document.getElementById("mp-buy");
       if (buy) {
         document.getElementById("mp-price").textContent = priceText || "حسب الباقة";
@@ -435,6 +436,11 @@
         pill.textContent = fullAccess ? "اشتراكك مفعّل · الكورس كله" : (daysLeft != null ? "مفعّل · فاضل " + daysLeft + " يوم" : "مفعّل");
         pill.style.background = "rgba(10,147,166,.14)";
         pill.style.color = "#0A93A6";
+        pill.hidden = false;
+      } else if (adminClosed) {
+        pill.textContent = "الشهر مقفول دلوقتي — كلّم أ/ كريم";
+        pill.style.background = "rgba(220,80,80,.14)";
+        pill.style.color = "#B03A3A";
         pill.hidden = false;
       } else if (!guestView) {
         pill.textContent = "الشهر مش مفعّل";
