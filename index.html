@@ -89,6 +89,18 @@
           <div class="course-actions"><a class="btn explore-grade" data-grade="skills" href="course.html#skills"><span>افتح المسار</span></a></div>
         </div>
       </article>
+      <article class="course gcard biz-card" data-tone="b">
+        <div class="ghead">
+          <span class="gnum gicon" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7.5" width="18" height="12.5" rx="2.4"/><path d="M8.5 7.5V6A1.6 1.6 0 0 1 10.1 4.4h3.8A1.6 1.6 0 0 1 15.5 6v1.5"/><path d="M3 12.4h18"/></svg></span>
+          <div class="gtitles"><span class="geyebrow">مسار مستقل · مستويات A1–B1</span><h3>Business English</h3></div>
+          <span class="gsoon" data-soon="business">قريبًا</span>
+        </div>
+        <div class="cb">
+          <p>إنجليزي الشغل بالمستويات: A1 أساسيات الشغل، A2 التواصل اليومي، B1 الاجتماعات والإيميلات الرسمية.</p>
+          <div class="grade-meta"><span>3 مستويات</span><span>6 وحدات</span><span>30 درس</span></div>
+          <div class="course-actions"><a class="btn explore-grade" href="course.html?grade=business"><span>افتح الكورس</span></a></div>
+        </div>
+      </article>
       <article class="course gcard" data-tone="0">
         <div class="ghead">
           <span class="gnum" aria-hidden="true">00</span>
@@ -340,5 +352,13 @@ window.addEventListener("load", function () {
 
 <script src="js/public-auth.js" defer></script>
 <script src="js/nav-compact.js" defer></script>
+<script>
+/* شارة «قريبًا» بتتشال لوحدها أول ما يبقى فيه محتوى حقيقي (فيديو أو ملفات) في الكورس */
+(function(){var b=document.querySelector('[data-soon="business"]');if(!b)return;
+var U='https://muylazfwejossqxfxgis.supabase.co',K='sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp';
+fetch(U+'/rest/v1/rpc/public_curriculum',{method:'POST',headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json'},body:JSON.stringify({p_grade:'business'})})
+.then(function(r){return r.ok?r.json():null}).then(function(d){if(!d)return;if(d.first||(d.files||0)>0||(d.questions||0)>0)b.remove();}).catch(function(){});
+})();
+</script>
 </body>
 </html>

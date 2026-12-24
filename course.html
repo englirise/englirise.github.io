@@ -1093,6 +1093,14 @@ function wrapCourseHero(){
     ".cu-tag.new{background:rgba(224,160,48,.20);color:var(--warn)}",
     ".cu-tag.ok{background:rgba(52,199,89,.16);color:#4ADE80}",
     ".cu-tag.lock{background:rgba(255,95,95,.14);color:#FF8A8A}",
+    ".ls-slot-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}",
+    "@media(min-width:680px){.ls-slot-grid{grid-template-columns:repeat(3,1fr)}}",
+    ".ls-slot{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;padding:16px 10px;border:1px dashed var(--line);border-radius:14px;background:rgba(255,255,255,.02)}",
+    ".ls-slot-ico{font-size:1.4rem;line-height:1.1}",
+    ".ls-slot b{font-size:.95rem;font-weight:800}",
+    ".ls-slot-en{font-size:.74rem;color:var(--muted);direction:ltr;unicode-bidi:isolate}",
+    ".ls-slot-soon{margin-top:7px;font-size:.72rem;font-weight:700;color:var(--muted);background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:99px;padding:2px 9px}",
+    ":root[data-theme='light'] .ls-slot{background:#F7FBFD}",
     ".cu-empty{margin:0;padding:8px 12px 12px;color:var(--muted);font-size:.8rem}",
     ".cu-month{background:linear-gradient(180deg,#0C1B2A,var(--navy-900));border:1px solid #1B2D42;border-radius:20px;overflow:hidden;margin:0}",
     ".cu-mcover{position:relative;aspect-ratio:16/9;max-height:260px;background:linear-gradient(135deg,#0E2A3C,#123E52);overflow:hidden}",
@@ -3923,7 +3931,7 @@ async function loadMyGrades(){
   dyn.replaceChildren(...kids);
   paneSnapSave('grades', dyn);
 }
-const GRADES = { grade9: 'تالتة إعدادي', grade10: 'أولى ثانوي', grade11: 'تانية ثانوي', grade12: 'تالتة ثانوي', azhar3: 'ثالثة ثانوي أزهر' };
+const GRADES = { grade9: 'تالتة إعدادي', grade10: 'أولى ثانوي', grade11: 'تانية ثانوي', grade12: 'تالتة ثانوي', azhar3: 'ثالثة ثانوي أزهر', business: 'Business English' };
 
 function h(tag, props, ...kids){
   const e = document.createElement(tag);
@@ -4435,6 +4443,14 @@ const PAIRS = [
   { units: [1, 2], label: 'الوحدتين 1 و 2', cover: 'Units 1 & 2' },
   { units: [3, 4], label: 'الوحدتين 3 و 4', cover: 'Units 3 & 4' },
   { units: [5, 6], label: 'الوحدتين 5 و 6', cover: 'Units 5 & 6' }
+];
+/* Business English كورس بالمستويات: كل مستوى وحدتين، وبيتعرض بنفس شكل بطاقات
+   الشهور في صفحة الاستكشاف بس باسم المستوى بدل اسم الشهر. المستويات B2 وC1
+   متسجلة في الداتابيز بس مش منشورة، فمش بتظهر هنا. */
+const BUSINESS_PAIRS = [
+  { units: [1, 2], code: 'A1', title: 'المستوى A1 — أساسيات الشغل', img: 'assets/business-cover.jpg' },
+  { units: [3, 4], code: 'A2', title: 'المستوى A2 — التواصل اليومي', img: 'assets/business-cover.jpg' },
+  { units: [5, 6], code: 'B1', title: 'المستوى B1 — الاجتماعات والإيميلات', img: 'assets/business-cover.jpg' }
 ];
 
 const UNIT_NAMES = {
@@ -5031,6 +5047,7 @@ async function showLessons(courseId, routeToken){
   try { localStorage.setItem('seenCourse-' + courseId, String(Date.now())); } catch (e) {}
   const assigned = new Set();
   const isSkills = c.data.grade === 'skills';
+  try { window.__courseGrade = c.data.grade; } catch (e) {}
   const cards = (isSkills ? [] : PAIRS).map(p => {
     const ls = l.data.filter(x => p.units.includes(x.unit));
     ls.forEach(x => assigned.add(x.id));
@@ -5740,6 +5757,21 @@ const fileLink = x => { if (!/^storage:/.test(x.url)) return h('a',{class:'file'
      زي ما نير طلب: كل حاجة تخص الدرس في شاشة واحدة. */
   const hwEl = (window.EngLessonHW ? window.EngLessonHW.build(d) : null) || null;
   const hasHW = !!hwEl;
+  /* Business English: دروس الكورس لسه من غير محتوى، فبنعرض الست خانات (فيديو،
+     كلمات، استماع، تدريب صوتي، ملزمة، كويز) بدل خطوات فاضية مكررة. أول ما ينزل
+     فيديو أو ملف أو ملزمة، الخطوات بترجع تظهر عادي زي باقي الكورسات. */
+  const isBiz = String((window.__courseGrade || (window.profile && window.profile.grade) || '')) === 'business';
+  const bizEmpty = isBiz && !hasVid && !files.length && !paras.length && !hasHW;
+  const BIZ_SLOTS = [['🎬','فيديو','Video'],['🔤','كلمات وتعبيرات','Words & Expressions'],['🎧','استماع','Listening'],['🎙️','تدريب صوتي','Speaking Practice'],['📄','ملزمة PDF','PDF Handout'],['✅','كويز','Quiz']];
+  const bizSlots = h('section',{class:'ls-step ls-slots',id:'ls-slots'},
+    stepHead('1','محتويات الدرس','كل خانة بتتفتح لما محتواها ينزل'),
+    h('div',{class:'ls-slot-grid'}, BIZ_SLOTS.map(function (sp) {
+      return h('div',{class:'ls-slot'},
+        h('span',{class:'ls-slot-ico'},sp[0]),
+        h('b',{},sp[1]),
+        h('span',{class:'ls-slot-en'},sp[2]),
+        h('span',{class:'ls-slot-soon'},'لم يُضف بعد'));
+    })));
   let _n = hasVid ? 2 : 1;
   const nSheet = String(_n++);
   const nQuiz = String(_n++);
@@ -5754,23 +5786,24 @@ const fileLink = x => { if (!/^storage:/.test(x.url)) return h('a',{class:'file'
       h('a',{class:'back',href:'#c-'+d.course_id},'رجوع للدروس'),
       h('div',{class:'ls-hero-top'}, h('h1',{}, titleNodes(d.title)), doneOK ? btn : ''),
       h('nav',{class:'ls-chips','aria-label':'محتويات الدرس'},
-        hasVid ? chip('1','فيديو','ls-video') : '',
-        chip(nSheet,'ملزمة','ls-sheet'), chip(nQuiz,'تمرين','ls-quiz'), chip(nVoice,'تسميع','ls-voice'),
-        hasHW ? chip(nHw,'واجب','ls-hw') : '')),
-    hasVid ? h('section',{class:'ls-step',id:'ls-video'},
+        bizEmpty ? '' : (hasVid ? chip('1','فيديو','ls-video') : ''),
+        bizEmpty ? '' : chip(nSheet,'ملزمة','ls-sheet'), bizEmpty ? '' : chip(nQuiz,'تمرين','ls-quiz'), bizEmpty ? '' : chip(nVoice,'تسميع','ls-voice'),
+        bizEmpty ? '' : (hasHW ? chip(nHw,'واجب','ls-hw') : ''))),
+    bizEmpty ? bizSlots : '',
+    (hasVid && !bizEmpty) ? h('section',{class:'ls-step',id:'ls-video'},
       stepHead('1','فيديو الدرس',''),
       vidFrame,
       h('p',{class:'resume-note',id:'resume-note',hidden:''},'كمّلنا الفيديو من آخر مكان وقفت عنده ⏯'),
       h('div',{id:'vtools',class:'vtools'})) : '',
-    h('section',{class:'ls-step',id:'ls-sheet'},
+    bizEmpty ? '' : h('section',{class:'ls-step',id:'ls-sheet'},
       stepHead(nSheet,'ملزمة الدرس', files.length ? (files.length === 1 ? 'ملف واحد' : files.length + ' ملفات') : ''),
       files.length ? h('div',{class:'files'}, files.map(fileLink)) : '',
       paras.length ? h('div',{class:'body'}, paras) : '',
       (!files.length && !paras.length) ? h('p',{class:'ls-empty'},'مفيش ملزمة مرفوعة للدرس ده لسه.') : '',
       ),
-    quizStep,
-    voiceStep,
-    hasHW ? h('section',{class:'ls-step',id:'ls-hw'},
+    bizEmpty ? '' : quizStep,
+    bizEmpty ? '' : voiceStep,
+    (hasHW && !bizEmpty) ? h('section',{class:'ls-step',id:'ls-hw'},
       stepHead(nHw,'واجب البيت','اكتبه، سلّمه، وبعدها شوف الإجابة النموذجية'), hwEl) : '',
     /* التقييم مش مركون تحت مع كل حاجة: بيظهر لما الطالب يخلّص الدرس بس. */
     h('section',{class:'ls-rate',id:'ls-rate',hidden: doneSet.has(d.id) ? null : ''},
@@ -6292,7 +6325,7 @@ async function showPublic(opts){
     show(window.EngExplore.render({
       grade: g,
       gradeName: GRADES[g],
-      pairs: PAIRS,
+      pairs: (g === 'business' ? BUSINESS_PAIRS : PAIRS),
       unitNames: names,
       data: data,
       priceNode: publicPrice(!!opts.signedIn),

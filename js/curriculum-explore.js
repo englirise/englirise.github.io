@@ -98,17 +98,20 @@
   /* الزرار: الزائر بيروح يسجّل دخول، والطالب المسجّل بيروح يشترك على واتساب
      بنفس الرسالة اللي بيبعتها من تاب الشهور — من غير ما يسيب حسابه. */
   function ctaLabel(opts, monthNo) {
-    return (opts.signedIn ? "اشترك في " : "سجّل دخولك واشترك في ") + MONTH_NAMES[monthNo - 1];
+    var p = (opts.pairs || [])[monthNo - 1] || {};
+    return (opts.signedIn ? "اشترك في " : "سجّل دخولك واشترك في ") + (p.code || MONTH_NAMES[monthNo - 1]);
   }
   function ctaHref(opts, monthNo, units) {
     if (!opts.signedIn || !opts.joinHref) return opts.loginHref + "&month=" + monthNo;
-    var msg = "أهلاً، عايز أشترك في " + (opts.gradeName || "") + " — الشهر " + monthNo +
+    var p = (opts.pairs || [])[monthNo - 1] || {};
+    var msg = "أهلاً، عايز أشترك في " + (opts.gradeName || "") + " — " + (p.code ? ("المستوى " + p.code) : ("الشهر " + monthNo)) +
       (units ? " (الوحدتين " + units[0] + " و" + units[1] + ")" : "");
     return opts.joinHref + encodeURIComponent(msg);
   }
   /* بطاقة شهر: الوحدتين، أسماء الدروس، وزرار الاشتراك. */
   function monthCard(monthNo, opts, selected, pick) {
-    var units = opts.pairs[monthNo - 1].units;
+    var pair = opts.pairs[monthNo - 1] || {};
+    var units = pair.units || [];
     var d = opts.data || {};
     var perUnit = d.lessonsByUnit || {};
     var card = el("article", "ex-card");
@@ -119,18 +122,18 @@
     var img = document.createElement("img");
     img.alt = "";
     img.loading = "lazy";
-    img.src = COVERS[monthNo - 1] || COVERS[0];
+    img.src = pair.img || COVERS[monthNo - 1] || COVERS[0];
     cover.appendChild(img);
-    cover.appendChild(el("span", "ex-ribbon", MONTH_NAMES[monthNo - 1]));
+    cover.appendChild(el("span", "ex-ribbon", pair.code || MONTH_NAMES[monthNo - 1]));
     var chip = el("span", "ex-pick", selected ? "مختار ✓" : "اختار");
     cover.appendChild(chip);
     card.appendChild(cover);
 
     var body = el("div", "ex-body");
-    body.appendChild(el("p", "ex-title", "الوحدتان " + units[0] + " و" + units[1]));
+    body.appendChild(el("p", "ex-title", pair.title || ("الوحدتان " + units[0] + " و" + units[1])));
     var count = units.reduce(function (a, u) { return a + ((perUnit[u] || []).length); }, 0);
     body.appendChild(el("p", "ex-meta", count
-      ? count + " " + arNoun(count, "درس", "درسان", "دروس", "درسًا") + " في الشهر"
+      ? count + " " + arNoun(count, "درس", "درسان", "دروس", "درسًا") + (pair.code ? "" : " في الشهر")
       : "الدروس بتترفع على المنهج دلوقتي"));
 
     var names = el("ul", "ex-names");
@@ -146,7 +149,7 @@
     });
     body.appendChild(names);
 
-    var cta = el("a", "ex-cta", selected ? ctaLabel(opts, monthNo) : "اختار الشهر ده");
+    var cta = el("a", "ex-cta", selected ? ctaLabel(opts, monthNo) : (pair.code ? "اختار المستوى ده" : "اختار الشهر ده"));
     cta.href = selected ? ctaHref(opts, monthNo, units) : "#";
     /* الشهر مش المختار: الزرار بيختاره بدل ما يكون لينك فاضي */
     if (!selected) cta.addEventListener("click", function (ev) { ev.preventDefault(); pick(monthNo); });
@@ -159,6 +162,7 @@
     card.addEventListener("click", function (ev) {
       var a = ev.target && ev.target.closest ? ev.target.closest("a") : null;
       if (a) return;                       /* الزرار بيمشي في مساره لوحده */
+      if (pair.code) return;               /* كورس المستويات مالوش صفحة شهور */
       location.href = "month.html?grade=" + encodeURIComponent(opts.grade || "") + "&month=" + monthNo;
     });
     return card;
@@ -255,8 +259,11 @@
     }
 
     var hint = el("p", "ex-hint");
-    hint.appendChild(el("b", "", TXT("course.pick.title", "اختار الشهر")));
-    hint.appendChild(document.createTextNode(TXT("course.pick.lead", " من البطاقات، ودروس كل شهر مكتوبة تحت وحدتها. الفيديوهات والملفات بتفتح بعد الاشتراك.")));
+    var byLevel = !!((opts.pairs || [])[0] || {}).code;
+    hint.appendChild(el("b", "", byLevel ? "اختار المستوى" : TXT("course.pick.title", "اختار الشهر")));
+    hint.appendChild(document.createTextNode(byLevel
+      ? " اللي تبدأ منه، وكل مستوى فيه وحدتين ودروسه مكتوبة تحته. الفيديوهات والملفات بتفتح بعد الاشتراك."
+      : TXT("course.pick.lead", " من البطاقات، ودروس كل شهر مكتوبة تحت وحدتها. الفيديوهات والملفات بتفتح بعد الاشتراك.")));
     root.appendChild(hint);
 
     var grid = el("div", "ex-cards");
@@ -275,7 +282,7 @@
         if (chip) chip.textContent = on ? "مختار ✓" : "اختار";
         var a = cards[i].querySelector(".ex-cta");
         if (a) {
-          a.textContent = on ? ctaLabel(opts, monthNo) : "اختار الشهر ده";
+          a.textContent = on ? ctaLabel(opts, monthNo) : (((opts.pairs || [])[monthNo - 1] || {}).code ? "اختار المستوى ده" : "اختار الشهر ده");
           a.href = on ? ctaHref(opts, monthNo, (opts.pairs[monthNo - 1] || {}).units) : "#";
         }
       }
