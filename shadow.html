@@ -359,12 +359,23 @@
       ipaBtn.textContent = 'IPA — اخفي النطق';
     });
 
+    /* البنك بيتلخبط مرة واحدة بس لما السطر يفتح، وبعد كده ترتيب الكروت
+       ثابت: الكلمة اللي اتاختارت بتتعلم إنها اتاختارت ومابتتحركش من مكانها. */
+    var bankOrder = shuffle(tokens(line.text));
+    var bankUsed = bankOrder.map(function () { return false; });
+
     function paintBuilt() {
       built.textContent = '';
       builtWords.forEach(function (w, i) {
         var b = el('button', 'sh-word', w);
         b.type = 'button';
-        b.addEventListener('click', function () { builtWords.splice(i, 1); paintBuilt(); paintBank(); });
+        b.addEventListener('click', function () {
+          builtWords.splice(i, 1);
+          for (var k = bankUsed.length - 1; k >= 0; k--) {
+            if (bankUsed[k] && bankOrder[k] === w) { bankUsed[k] = false; break; }
+          }
+          paintBuilt(); paintBank();
+        });
         built.appendChild(b);
       });
     }
@@ -373,13 +384,15 @@
       bank.textContent = '';
       if (solved) return;
       var target = tokens(line.text);
-      var pool = shuffle(target);
-      pool.forEach(function (w, i) {
+      bankOrder.forEach(function (w, i) {
         var b = el('button', 'sh-word', w);
         b.type = 'button';
-        b.dataset.used = builtWords.filter(function (x) { return x === w; }).length > countUsed(w) ? '1' : '0';
+        b.dataset.used = bankUsed[i] ? '1' : '0';
+        b.disabled = !!bankUsed[i];
         b.addEventListener('click', function () {
+          if (bankUsed[i]) return;
           if (builtWords.length >= target.length) return;
+          bankUsed[i] = true;
           builtWords.push(w);
           paintBuilt(); paintBank();
           if (builtWords.length === target.length) check();
@@ -387,7 +400,6 @@
         bank.appendChild(b);
       });
     }
-    function countUsed(w) { return 0; }
 
     function check() {
       var target = tokens(line.text);
@@ -421,6 +433,7 @@
     again.addEventListener('click', function () {
       solved = false;
       builtWords = [];
+      bankUsed = bankOrder.map(function () { return false; });
       lineBox.classList.add('hidden-line');
       lineBox.textContent = 'السطر مخفي لحد ما تركّبه.';
       next.disabled = true;
