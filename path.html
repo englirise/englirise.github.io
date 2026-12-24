@@ -106,7 +106,7 @@
           var lessons = Array.isArray(d.lessons) ? d.lessons : [];
           var courseId = (d.courses && d.courses[0] && d.courses[0].id) || null;
           lessons.forEach(function (l) {
-            state.lessons.push({ id: l.id, course_id: l.course_id || courseId, title: l.title, unit: l.unit, position: l.position, youtube_url: l.has_video ? 'y' : null });
+            state.lessons.push({ id: l.id, course_id: l.course_id || courseId, grade: g, title: l.title, unit: l.unit, position: l.position, youtube_url: l.has_video ? 'y' : null });
           });
         }, function () {});
       })).then(draw);
@@ -114,8 +114,14 @@
   }
 
   function courseOf(id) { return state.courses.filter(function (c) { return c.id === id; })[0]; }
-  function lessonsOf(courseId) {
-    return state.lessons.filter(function (l) { return l.course_id === courseId; })
+  function lessonsOf(course) {
+    var id = typeof course === 'string' ? course : (course && course.id);
+    var grade = typeof course === 'string' ? null : (course && course.grade);
+    return state.lessons.filter(function (l) {
+      if (l.course_id === id) return true;
+      return !!(grade && l.grade === grade);
+    })
+      .filter(function (l, i, a) { return a.map(function (x) { return x.id; }).indexOf(l.id) === i; })
       .sort(function (a, b) { return (Number(a.unit) || 0) - (Number(b.unit) || 0) || (Number(a.position) || 0) - (Number(b.position) || 0); });
   }
 
@@ -125,7 +131,7 @@
     var biz = state.courses.filter(function (c) { return c.grade === 'business'; })[0];
     if (biz) {
       state.levels.filter(function (l) { return l.grade === 'business'; }).forEach(function (lv) {
-        var ls = lessonsOf(biz.id).filter(function (l) { return l.unit >= lv.unit_from && l.unit <= lv.unit_to; });
+        var ls = lessonsOf(biz).filter(function (l) { return l.unit >= lv.unit_from && l.unit <= lv.unit_to; });
         if (ls.length) out.push({ key: lv.code, label: lv.code + ' · ' + (lv.title || LEVEL_NAMES[lv.code] || ''), lessons: ls, course: biz });
       });
     }
@@ -135,7 +141,7 @@
   /* باقي الكورسات: قسم لكل كورس بالترتيب */
   function otherSections() {
     return state.courses.filter(function (c) { return c.grade !== 'business'; }).map(function (c) {
-      return { key: c.grade, label: GRADES[c.grade] || c.title || c.grade, lessons: lessonsOf(c.id), course: c };
+      return { key: c.grade, label: GRADES[c.grade] || c.title || c.grade, lessons: lessonsOf(c), course: c };
     }).filter(function (s) { return s.lessons.length; });
   }
 
