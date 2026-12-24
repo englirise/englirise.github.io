@@ -6,10 +6,10 @@
    - بيتحمّل مع الصفحة (مش مع الباندل)، والقراءة بتبدأ على طول من التوكن المتخزن.
    - بيتحط في نفس فريم الرسم عن طريق __engAfterRender، فمفيش ظهور واختفاء.
    - ارتفاعه محجوز من أول لحظة (min-height) فمفيش قفزة لو البيانات وصلت بعده.
-   - ملوش أي علاقة بالصفحة لو الطالب مش مسجّل أو مش واقف على «كورساتي». */
+   - ملوش أي علاقة بالصفحة لو الطالب مش مسجّل. مكانه صفحة «إضافات». */
 (function () {
   "use strict";
-  if (!/course\.html$/.test(location.pathname)) return;
+  if (!/(course|extras)\.html$/.test(location.pathname)) return;
   if (window.__sfLoaded) return;
   window.__sfLoaded = 1;
 
