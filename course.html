@@ -421,6 +421,22 @@ h1{font-size:1.9rem;line-height:1.4;margin:6px 0 8px}
 @keyframes skelPulse{0%{background-position:0 0}100%{background-position:-200% 0}}
 /* كورساتي = كروت الكورسات بس: صناديق الحاجات الشخصية والتقارير (extras)
    بتتخفي على شاشة الكورسات، وكل واحدة ليها تابها جوه الكورس. */
+/* أقسام صفحة الكورس بعد شيل شريط التابات */
+.course-sec-h{margin:26px 0 10px;font-size:1.05rem;font-weight:800;color:var(--ink,#0E2130)}
+.course-actions{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 8px}
+.course-actions .btn{flex:1 1 auto;min-width:120px;min-height:48px;display:inline-flex;align-items:center;justify-content:center;border-radius:14px;font-weight:800}
+.course-actions .btn.ghost{background:transparent;border:1px solid var(--line,#E5EEF4);color:var(--ink,#0E2130)}
+.course-personal{margin:18px 0 0;border:1px solid var(--line,#E5EEF4);border-radius:16px;background:var(--surface,#fff)}
+.course-personal>summary{padding:14px 16px;cursor:pointer;font-weight:700;font-size:.9rem;color:var(--muted,#5A7183);list-style:none}
+.course-personal>summary::-webkit-details-marker{display:none}
+.course-personal>summary::after{content:'▾';float:inline-end;opacity:.6}
+.course-personal[open]>summary{border-bottom:1px solid var(--line,#E5EEF4)}
+.course-personal-body{padding:8px 16px 16px;display:grid;gap:6px}
+.course-personal-body .tool-tabs{display:none!important}
+.course-personal-body .tool-box>.card{display:block!important}
+.course-personal-body .tool-box>.card+.card{margin-top:12px}
+
+.course-personal-sec>.course-sec-h{margin:14px 0 6px;font-size:.95rem}
 /* DOCK_EXTRA_GUARD: صناديق الأدوات الشخصية مكانها تاب «أدواتي» بس،
    فمابتظهرش وهي لسه في واجهة الكورس (dockTools بينقلها للتاب). */
 body #app>#extras-box,body #app>#extras2-box,body #app>#extras3-box,body #app>#extras4-box,body #app>#extras5-box,body #app>#extras6-box{display:none!important}
@@ -5349,54 +5365,60 @@ async function showLessons(courseId, routeToken){
   const placePractice = () => { if (GRADES[c.data.grade] && window.EngPractice && PANES.extra && !PANES.extra.dyn.querySelector('#ux-practice')) PANES.extra.dyn.append(window.EngPractice(c.data.grade)); };
   if (window.EngPractice) placePractice(); else document.addEventListener('DOMContentLoaded', placePractice, {once:true});
   PANES.words.dyn.replaceChildren(vocabBox, mistakesBox || '');
-  const tabBar = h('div',{class:(window.EngCourseUnits && window.EngCourseUnits.enabled()) ? 'ctabs tidy' : 'ctabs',role:'tablist','aria-label':'أقسام الكورس'});
+  /* ---- شريط التابات اتشال (كريم، 25 ديسمبر) ----
+     الصفحة بقت أقسام ظاهرة بالترتيب: الإحصائيات (فوق) → «كمّل من هنا» →
+     الوحدات والدروس → الامتحانات → واجبات → صف أزرار.
+     الأقسام الشخصية (خطتي · إنجازاتي · الكلمات والنصوص · مجموعاتي · تدريب
+     وإضافات · أدواتي) مكانها ملف الطالب؛ لحد ما تتنقل هناك بتتعرض في بلوك
+     «أقسامك» مقفول تحت، عشان مفيش محتوى يضيع. */
+  const PERSONAL = ['plan','ach','words','groups','extra','more','tools','rank'];
+  function secTitle(k){ const t = TABS.find(x => x[0] === k); return t ? t[1] : ''; }
+  function secHead(k){ return h('h2',{class:'course-sec-h',id:'sec-' + k}, secTitle(k)); }
+  ['lessons','exams','assign'].forEach(function (k) {
+    if (PANES[k]) { PANES[k].sec.hidden = false; PANES[k].sec.setAttribute('data-course-section', k); }
+  });
+  const personalBox = h('details',{class:'course-personal'},
+    h('summary',{},'أقسامك: ' + PERSONAL.filter(function (k) { return k !== 'rank'; }).map(secTitle).join(' · ')),
+    h('div',{class:'course-personal-body'},
+      PERSONAL.filter(function (k) { return PANES[k] && k !== 'rank'; }).map(function (k) {
+        PANES[k].sec.hidden = false;
+        return h('section',{class:'course-personal-sec'}, secHead(k), PANES[k].sec);
+      })
+    )
+  );
+  /* شريط الترتيب (تاب «الترتيب» في الشريط السفلي) لسه بيوصل هنا بالهاش #tab-rank */
+  const rankBox = h('details',{class:'course-personal',id:'sec-rank-box'},
+    h('summary',{},'الترتيب'),
+    h('div',{class:'course-personal-body'}, (function(){ PANES.rank.sec.hidden=false; return PANES.rank.sec; })())
+  );
+  const courseActions = h('div',{class:'course-actions'},
+    h('a',{class:'btn',href:'#sec-exams'},'الامتحانات'),
+    h('a',{class:'btn ghost',href:'#sec-assign'},'واجبات'),
+    h('a',{class:'btn ghost',href:'profile.html'},'درجاتي')
+  );
+  /* pick() فضلت عشان أي لينك قديم (#tab-x / ctab-want) يفضل يشتغل: بتفتح البلوك
+     المناسب وتنزّل عليه بدل ما تخفي الأقسام التانية. */
+  function pick(k){
+    const target = PANES[k] && PANES[k].sec;
+    if (!target) return;
+    const host = target.closest('details');
+    if (host) host.open = true;
+    try { target.scrollIntoView({block:'start', behavior:'smooth'}); } catch (e) {}
+    try { sessionStorage.removeItem('ctab-want'); } catch (e) {}
+  }
   const btns = {};
-  /* The fade at the bar's edges only makes sense while it can actually scroll. */
-  function paintTabFade(){
-    const over = tabBar.scrollWidth - tabBar.clientWidth > 4;
-    tabBar.classList.toggle('has-overflow', over);
-  }
-  window.addEventListener('resize', paintTabFade);
-  setTimeout(paintTabFade, 300);
-  function pick(k, fromUser){
-    try { sessionStorage.setItem('ctab', k); } catch (e) {}
-    TABS.forEach(t => { const active = t[0] === k; btns[t[0]].setAttribute('aria-selected', String(active)); btns[t[0]].tabIndex = active ? 0 : -1; PANES[t[0]].sec.hidden = !active; });
-    if (fromUser || k !== TABS[0][0]) btns[k].scrollIntoView({inline:'center',block:'nearest'});
-    else tabBar.scrollLeft = 0;
-    paintTabFade();
-    routeWidgets();
-  }
-  TABS.forEach(t => {
-    const b = h('button',{class:'ctab',type:'button',role:'tab',id:'tab-' + t[0],'aria-controls':'pane-' + t[0],'aria-selected':'false',tabindex:'-1','data-txt':t[2]||('tab.'+t[0])}, t[1]);
-    b.addEventListener('click', () => pick(t[0], true));
-    b.addEventListener('keydown', e => {
-      const current = TABS.findIndex(x => x[0] === t[0]);
-      let next = current;
-      if (e.key === 'ArrowRight') next = (current + 1) % TABS.length;
-      else if (e.key === 'ArrowLeft') next = (current - 1 + TABS.length) % TABS.length;
-      else if (e.key === 'Home') next = 0;
-      else if (e.key === 'End') next = TABS.length - 1;
-      else return;
-      e.preventDefault();
-      const target = TABS[next][0];
-      pick(target, true);
-      btns[target].focus();
-    });
-    btns[t[0]] = b; tabBar.append(b);
-  });
-  /* أسماء التابات بتيجي من «نصوص الموقع». النصوص بتوصل من السيرفر بعد ما الأزرار
-     بتتزرع، فبنعيد التطبيق كام مرة لحد ما توصل. */
-  [0, 600, 1800, 4000].forEach(function (d) {
-    setTimeout(function () { try { if (window.engApplyText) window.engApplyText(); } catch (e) {} }, d);
-  });
   show(
     h('a',{class:'back',href:backToCourses().href},backToCourses().label),
     h('h1',{}, c.data.title),
     h('p',{class:'sub'}, l.data.length ? l.data.length + ' درس' : 'الدروس هتنزل قريب'),
     progressBar(l.data),
     next ? h('a',{class:'cont-btn',href:'#l-'+next.id}, h('span',{},'كمّل من هنا: ' + next.title), h('span',{},'◀')) : '',
-    tabBar,
-    ...TABS.map(t => PANES[t[0]].sec)
+    secHead('lessons'), PANES.lessons.sec,
+    secHead('exams'), PANES.exams.sec,
+    secHead('assign'), PANES.assign.sec,
+    courseActions,
+    personalBox,
+    rankBox
   );
   try { wrapCourseHero(); } catch (e) {}
   /* ---- أول شاشة زي مور إنجليش: أرقام + تابات، والكروت الجانبية جوه التابات ----
@@ -5604,7 +5626,7 @@ async function showLessons(courseId, routeToken){
   /* طلب فتح تاب معين من صفحة تانية (زي «اختبار نهاية الوحدة» من المراجعة). */
   try {
     const want = sessionStorage.getItem('ctab-want');
-    if (want) { sessionStorage.removeItem('ctab-want'); if (btns[want]) pick(want); }
+    if (want) { sessionStorage.removeItem('ctab-want'); pick(want); }
   } catch (e) {}
   try { renderExtraPane(c.data.grade); } catch (e) {}
   loadMyGrades();
