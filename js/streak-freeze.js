@@ -9,7 +9,7 @@
    - ملوش أي علاقة بالصفحة لو الطالب مش مسجّل. مكانه صفحة «إضافات». */
 (function () {
   "use strict";
-  if (!/(course|extras)\.html$/.test(location.pathname)) return;
+  if (!/(course|profile)\.html$/.test(location.pathname)) return;
   if (window.__sfLoaded) return;
   window.__sfLoaded = 1;
 

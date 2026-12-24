@@ -3924,6 +3924,9 @@ function routeWidgets(){
       for (const r of ROUTES) { if (r[1].some(s => title.includes(s))) { key = r[0]; break; } }
       /* التابات الملغية مخفية: أي ودجت بيتوجّه لتاب مش ظاهر بيتحط في
          التاب اللي بيستقبل محتواه، وإلا يفضل مستخبي ومحدش يشوفه. */
+      /* كريم شالهم نهائيًا (24 ديسمبر): تطويري على مدار الشهور، متصدري الشهر،
+         استبدل نقاطك. */
+      if (/تطويري|متصدري|متصدرين|استبدل نقاطك|نقاط الاستبدال/.test(title)) { try { w.remove(); } catch (e) {} return; }
       if (key === 'lessons') { putIn('extra', w); }
       else if (key === 'more') { putIn('tools', w); }
       else putIn(key, w);
@@ -4379,6 +4382,21 @@ async function showSkills(){
     ? h('p',{class:'id-note'},TXT('skills.note','اختار مسارك وابدأ من مستواك.'))
     : null;
   show(...skillsHead(), ...[note].filter(Boolean), h('div',{class:'trk-grid' + (tracks.length < 2 ? ' is-one' : '')}, tracks),
+    /* المسار الكامل ومكتبة القراءة: مكانهم هنا جنب مسارات الأكسنت. */
+    h('section',{class:'read-block'},
+      h('h2',{class:'read-h'},'مسارك ومكتبتك'),
+      h('a',{class:'read-card',href:'path.html'},
+        h('span',{class:'read-code',dir:'ltr'},'A1→C1'),
+        h('span',{class:'read-body'},
+          h('b',{},'مسارك الكامل'),
+          h('small',{},'كل دروس المنصة في مسار واحد مرتّب من A1 لـ C1، وتعرف إنت واقف فين.')),
+        h('span',{class:'read-go'},'افتح')),
+      h('a',{class:'read-card',href:'read.html'},
+        h('span',{class:'read-code',dir:'ltr'},'📚'),
+        h('span',{class:'read-body'},
+          h('b',{},'كتب القراءة'),
+          h('small',{},'كتب بمستواك، وكل فصل بعده كلماته وتمرينه.')),
+        h('span',{class:'read-go'},'افتح'))),
     /* كلمات وتعبيرات: شورتس أ/ كريم — إيديومز ونطق واختصارات. مفتوحة للكل،
        من غير أقفال ولا امتحانات ولا تسلسل. */
     h('section',{class:'read-block'},
@@ -5958,6 +5976,8 @@ const fileLink = x => { if (!/^storage:/.test(x.url)) return h('a',{class:'file'
     h('div',{class:'ls-hero'},
       h('a',{class:'back',href:'#c-'+d.course_id},'رجوع للدروس'),
       h('div',{class:'ls-hero-top'}, h('h1',{}, titleNodes(d.title)), doneOK ? btn : ''),
+    h('p',{style:'margin:8px 0 0'},
+      h('a',{class:'btn',href:'shadow.html',style:'display:inline-block;font-size:.9rem'},'🎧 تدريب شادوينج على الدرس')),
       h('nav',{class:'ls-chips','aria-label':'محتويات الدرس'},
         isBiz ? '' : (hasVid ? chip('1','فيديو','ls-video') : ''),
         isBiz ? '' : chip(nSheet,'ملزمة','ls-sheet'), isBiz ? '' : chip(nQuiz,'تمرين','ls-quiz'), isBiz ? '' : chip(nVoice,'تسميع','ls-voice'),
