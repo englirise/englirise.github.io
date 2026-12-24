@@ -13,7 +13,7 @@
     month1: "149 جنيه",
     twoMonths: "249 جنيه",
     term1: "399 جنيه",
-    year: "749 جنيه"
+    year: "699 جنيه"
   };
 
   function line() { return document.querySelector("[data-price-line]"); }
