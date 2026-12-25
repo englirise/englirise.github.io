@@ -7,7 +7,7 @@
   var KEY = "sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp";
   var API = "https://muylazfwejossqxfxgis.supabase.co/rest/v1/site_images";
   var PREFIX = "lesson.kind.";
-  var SEL = 'a[href^="#l-"], a[href*="#l-"]';
+  var SEL = 'a[href^="#l-"], a[href*="#l-"], [data-lesson-id]';
   var kinds = {};
   var CSS = ".lk-badge{display:inline-block;font-size:.66rem;font-weight:800;line-height:1.6;border-radius:999px;padding:1px 8px;margin-inline-start:6px;vertical-align:middle;background:rgba(18,200,220,.14);border:1px solid rgba(18,200,220,.5);color:var(--brand-600,#0A93A6)}" +
     ".lk-badge.center{background:rgba(224,160,48,.16);border-color:rgba(224,160,48,.55);color:#8A6A16}" +
@@ -22,6 +22,8 @@
   }
 
   function idOf(a) {
+    var own = a.getAttribute("data-lesson-id");
+    if (own) return own;
     var h = String(a.getAttribute("href") || "");
     var i = h.indexOf("#l-");
     return i < 0 ? "" : h.slice(i + 3).split("&")[0];

@@ -204,6 +204,8 @@
     a.href = lesson.locked
       ? (adminClosed ? "#" : "pricing.html")
       : (lesson.id ? "course.html#l-" + lesson.id : ("login.html?grade=" + encodeURIComponent(grade || "")));
+    /* معرّف الدرس على الصف نفسه، عشان شارة «نوع الحصة» تظهر حتى لو الدرس مقفول */
+    if (lesson.id) a.setAttribute("data-lesson-id", lesson.id);
     var n = document.createElement("span");
     n.className = "mp-num";
     n.textContent = done ? "✓" : String(lesson.position || 1);
