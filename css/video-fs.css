@@ -1,0 +1,114 @@
+/* Englirise — مشغّل الفيديو بملء الشاشة (ستايل بس).
+   بيتحمّل في صفحات الطالب اللي فيها فيديو: صفحة الكورس، الدرس، الشهر، الدخول. */
+
+/* ---------- 12) المشغّل بملء الشاشة ----------
+   أي فيديو (شورتس، فيديو درس، فيديو خطة الأسبوع، مشغّل الملف) بيتفتح على
+   الشاشة كلها: خلفية سودا، الفيديو في النص بملء المتاح، وزرار إغلاق واضح.
+   بيشتغل في Portrait وLandscape، وبيراعي شريط الحالة (safe-area). */
+html.su-fs-open,body.su-fs-open{overflow:hidden!important;overscroll-behavior:none}
+
+.su-fs-host{
+  position:fixed!important;inset:0!important;z-index:2147483000!important;
+  width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;
+  margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+  background:#000!important;box-shadow:none!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  overflow:hidden!important;
+}
+.su-fs-host>iframe,
+.su-fs-host iframe{
+  width:min(100vw,calc(100dvh * 16 / 9))!important;
+  height:min(100dvh,calc(100vw * 9 / 16))!important;
+  max-width:100vw!important;max-height:100dvh!important;
+  border:0!important;border-radius:0!important;display:block!important;
+  background:#000!important;
+}
+/* الشورتس 9:16 */
+.su-fs-host.su-fs-vertical>iframe,
+.su-fs-host.su-fs-vertical iframe{
+  width:min(100vw,calc(100dvh * 9 / 16))!important;
+  height:min(100dvh,calc(100vw * 16 / 9))!important;
+}
+.su-fs-close{
+  position:fixed!important;
+  top:calc(env(safe-area-inset-top,0px) + 12px)!important;
+  inset-inline-end:calc(env(safe-area-inset-right,0px) + 12px)!important;
+  z-index:2147483002!important;
+  width:46px!important;height:46px!important;min-height:46px!important;
+  border-radius:50%!important;
+  border:1px solid rgba(255,255,255,.32)!important;
+  background:rgba(0,0,0,.55)!important;color:#fff!important;
+  font-size:20px!important;line-height:1!important;font-weight:700!important;
+  display:grid!important;place-items:center!important;
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  cursor:pointer!important;padding:0!important;
+}
+.su-fs-title{
+  position:fixed!important;
+  top:calc(env(safe-area-inset-top,0px) + 18px)!important;
+  inset-inline-start:calc(env(safe-area-inset-left,0px) + 16px)!important;
+  inset-inline-end:calc(env(safe-area-inset-right,0px) + 68px)!important;
+  z-index:2147483001!important;
+  color:#fff!important;font:700 .88rem/1.5 inherit!important;
+  text-shadow:0 1px 6px rgba(0,0,0,.6);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none;
+}
+/* زرار «ملء الشاشة» الصغير على أي فيديو */
+.su-fs-btn{
+  position:absolute;z-index:5;
+  bottom:10px;inset-inline-start:10px;
+  width:40px;height:40px;min-height:40px;border-radius:12px;
+  border:1px solid rgba(255,255,255,.28);
+  background:rgba(6,16,26,.62);color:#fff;
+  font-size:16px;line-height:1;display:grid;place-items:center;
+  cursor:pointer;padding:0;
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+}
+.su-fs-btn:hover{background:rgba(6,16,26,.8)}
+
+/* الشورتس: نفس المشغّل، بس بشكل ملء الشاشة بدل الكارت الأبيض */
+.id-modal{
+  padding:0!important;
+  background:#000!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  display:block!important;
+}
+.id-modal .id-modal-in{
+  position:absolute!important;inset:0!important;
+  width:100%!important;max-width:none!important;max-height:none!important;height:100%!important;
+  background:#000!important;border:0!important;border-radius:0!important;
+  box-shadow:none!important;padding:0!important;display:block!important;
+}
+.id-modal .id-modal-top{
+  position:absolute!important;top:0!important;inset-inline:0!important;z-index:3!important;
+  padding:calc(env(safe-area-inset-top,0px) + 12px) 14px 26px!important;
+  background:linear-gradient(180deg,rgba(0,0,0,.62),rgba(0,0,0,0))!important;
+  display:flex!important;align-items:center!important;gap:10px!important;
+}
+.id-modal .id-modal-title{color:#fff!important;font-size:.9rem!important;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.id-modal .id-close{
+  width:44px!important;height:44px!important;flex:none!important;
+  border-radius:50%!important;border:1px solid rgba(255,255,255,.3)!important;
+  background:rgba(0,0,0,.5)!important;color:#fff!important;font-size:18px!important;
+  display:grid!important;place-items:center!important;
+}
+.id-modal .id-modal-frame{
+  position:absolute!important;inset:0!important;
+  height:100%!important;max-height:none!important;width:100%!important;max-width:none!important;
+  aspect-ratio:auto!important;border-radius:0!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  background:#000!important;
+}
+.id-modal .id-modal-frame iframe{
+  width:min(100vw,calc(100dvh * 9 / 16))!important;
+  height:min(100dvh,calc(100vw * 16 / 9))!important;
+  max-width:100vw!important;max-height:100dvh!important;
+}
+.id-modal .id-yt2{
+  position:absolute!important;z-index:3!important;
+  bottom:calc(env(safe-area-inset-bottom,0px) + 12px)!important;
+  inset-inline:0!important;text-align:center!important;
+  color:rgba(255,255,255,.72)!important;font-size:.78rem!important;
+}
+
+/* ---------- 13) الموبايل ---------- */

@@ -104,7 +104,6 @@
     s.defer = true;
     document.head.appendChild(s);
   }
-  add("ds-saver-script", "js/data-saver.js");
   if (onCourse) add("lpdf-script", "js/lesson-pdf.js");
   if (onCourse) add("la-card-script", "js/live-attendance-card.js");
   if (onHome) add("qt-teaser-script", "js/quiz-teaser.js");
