@@ -10,7 +10,7 @@
   var on = false;
   try { on = localStorage.getItem(KEY) === "1"; } catch (e) {}
   var path = location.pathname;
-  if (!(/course\.html$/.test(path) || /index\.html$/.test(path) || /\/$/.test(path))) return;
+  if (!/course\.html$/.test(path)) return;
 
   function el(tag, text, css) {
     var n = document.createElement(tag);
@@ -57,6 +57,11 @@
       "html[data-theme=dark] .ds-btn{background:#10283D;border-color:#1B3448;color:#F2F7FB}" +
       "html[data-theme=dark] .ds-btn.is-on{background:rgba(18,200,220,.16);color:#12C8DC}" +
       "@media(max-width:430px){.ds-btn{font-size:11px;padding:0 10px;gap:5px}}" +
+      ".ds-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px 0;" +
+      "max-width:1100px;margin:0 auto;box-sizing:border-box;direction:inherit}" +
+      ".ds-note{font:600 11.5px/1.5 Cairo,Tahoma,system-ui,sans-serif;color:#6C7F8D;flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
+      "html[data-theme=dark] .ds-note{color:#9BB0C2}" +
+      "@media(max-width:430px){.ds-row{padding:8px 12px 0;gap:6px}.ds-note{font-size:11px}}" +
       ".ds-back{position:fixed;inset:0;z-index:2147482000;background:rgba(6,16,26,.55);" +
       "display:flex;align-items:flex-end;justify-content:center;padding:0;backdrop-filter:blur(2px)}" +
       ".ds-sheet{width:min(460px,100%);background:var(--panel,#fff);color:var(--ink,#0E2130);" +
@@ -173,21 +178,16 @@
     try { ok.focus(); } catch (e) {}
   }
 
-  /* الزرار عايم فوق شريط التابات اللي تحت (لو موجود)، وإلا 16px من تحت.
-     مابنحطّهوش في الهيدر: الهيدر مضيّق على الموبايل وكان بيزق زراير
-     الوضع الفاتح واللغة بره الشاشة. */
-  function placePill() {
-    if (!pill) return;
-    var tabs = document.querySelector(".ek-tabs");
-    var h = 0;
-    if (tabs) { var r = tabs.getBoundingClientRect(); h = r && r.height ? Math.round(r.height) : 0; }
-    pill.style.bottom = "calc(env(safe-area-inset-bottom,0px) + " + (h ? h + 10 : 16) + "px)";
-  }
-
+  /* الزرار في سطر صغير تحت الهيدر، مش عايم: العايم كان بيقع فوق كروت
+     الكورسات ويغطّي كلامها. السطر بيتبني مرة واحدة بره #app فمش بيتمسح
+     لما الصفحة تعيد الرسم. */
   function buildPill() {
     if (pill || document.getElementById("ds-toggle")) return;
     injectCss();
-    pill = el("button", null, "position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:58;box-shadow:0 6px 18px rgba(0,0,0,.28)");
+    var row = el("div", null, "");
+    row.id = "ds-row";
+    row.className = "ds-row";
+    pill = el("button", null, "");
     pill.type = "button";
     pill.id = "ds-toggle";
     pill.className = "ds-btn";
@@ -196,13 +196,14 @@
       setOn(!on);
       toast(on ? "توفير النت شغال ✓" : "توفير النت مقفول");
     });
+    var note = el("span", "فيديو أخف وملفات أوفلاين", "");
+    note.className = "ds-note";
+    row.appendChild(pill);
+    row.appendChild(note);
+    var h = document.querySelector("header");
+    if (h && h.parentNode) h.parentNode.insertBefore(row, h.nextSibling);
+    else document.body.insertBefore(row, document.body.firstChild);
     paint();
-    document.body.appendChild(pill);
-    placePill();
-    [500, 1500, 3500, 8000].forEach(function (ms) { setTimeout(placePill, ms); });
-    window.addEventListener("resize", placePill);
-    window.addEventListener("orientationchange", placePill);
-    try { new MutationObserver(placePill).observe(document.body, { childList: true }); } catch (e) {}
   }
 
   /* ---------- the video: tap to load, lower quality ---------- */

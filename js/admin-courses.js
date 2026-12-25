@@ -96,6 +96,28 @@
       });
     }
 
+    /* نقل كورس لمكان جديد: بنعيد ترقيم الصف كله (10، 20، 30...) بالترتيب
+       الجديد. الترقيم بيتكتب لكل كورس في الصف بشرط id بتاعه، والترتيب
+       الظاهر بيتغيّر بس لما حد يعدّل خانة الترتيب بنفسه. */
+    function reorder(moved, rank, done) {
+      var ids = state.list.map(function (x) { return x.id; });
+      var from = ids.indexOf(moved.id);
+      if (from < 0) { done(false); return; }
+      ids.splice(from, 1);
+      ids.splice(rank - 1, 0, moved.id);
+      var c = client();
+      var chain = Promise.resolve(true);
+      ids.forEach(function (id, k) {
+        chain = chain.then(function (ok) {
+          if (!ok) return false;
+          return c.from("courses").update({ position: (k + 1) * 10 }).eq("id", id).then(function (r) {
+            return !(r && r.error);
+          }, function () { return false; });
+        });
+      });
+      chain.then(function (ok) { done(ok); });
+    }
+
     function draw() {
       listHost.textContent = "";
       if (!state.list.length) {
@@ -142,8 +164,12 @@
       });
       grid.appendChild(U.field("الصف", gsel));
 
-      var pos = U.input({ type: "number", value: c.position == null ? 0 : c.position });
-      grid.appendChild(U.field("الترتيب (الأصغر الأول)", pos));
+      /* الترتيب اللي بيشوفه رقم بسيط (١، ٢، ٣) مش قيمة position الخام
+         (كانت بتطلع أرقام زي 1796233530). الرقم الخام بيتحسب من مكان
+         الكورس في القايمة، ومابيتكتبش في الداتا غير لو الترتيب اتغيّر. */
+      var idx = state.list.indexOf(c);
+      var rank = U.input({ type: "number", value: idx + 1, min: 1, max: state.list.length });
+      grid.appendChild(U.field("الترتيب (١ = الأول في القايمة)", rank));
 
       var days = U.input({ type: "number", value: c.access_days == null ? "" : c.access_days, placeholder: "مفتوح" });
       grid.appendChild(U.field("مدة الوصول بالأيام (فاضي = مفتوح)", days));
@@ -169,11 +195,11 @@
       var save = U.button("حفظ التعديلات", "", function () {
         var name = title.value.trim();
         if (!name) { toast("اكتب اسم الكورس", 1); return; }
+        var wantRank = Math.max(1, Math.min(state.list.length, parseInt(rank.value, 10) || (idx + 1)));
         var patch = {
           title: name,
           description: desc.value,
           grade: gsel.value,
-          position: parseInt(pos.value, 10) || 0,
           access_days: String(days.value).trim() === "" ? null : (parseInt(days.value, 10) || null),
           gate_lessons: !!gl.checked,
           monthly_access_enabled: !!ma.checked,
@@ -181,16 +207,19 @@
         };
         save.disabled = true;
         client().from("courses").update(patch).eq("id", c.id).then(function (r) {
-          save.disabled = false;
-          if (r && r.error) { toast("مش قادر أحفظ: " + r.error.message, 1); return; }
-          toast("الكورس اتحفظ ✓");
-          if (patch.grade !== c.grade) { load(); return; }
+          if (r && r.error) { save.disabled = false; toast("مش قادر أحفظ: " + r.error.message, 1); return; }
+          if (patch.grade !== c.grade) { save.disabled = false; toast("الكورس اتحفظ ✓ — نقلته لصف " + gradeName(patch.grade)); load(); return; }
           c.title = patch.title; c.description = patch.description;
-          c.position = patch.position; c.access_days = patch.access_days;
+          c.access_days = patch.access_days;
           c.gate_lessons = patch.gate_lessons;
           c.monthly_access_enabled = patch.monthly_access_enabled;
           c.requires_code = patch.requires_code;
-          draw();
+          if (wantRank === idx + 1) { save.disabled = false; toast("الكورس اتحفظ ✓"); draw(); return; }
+          reorder(c, wantRank, function (ok) {
+            save.disabled = false;
+            toast(ok ? "الكورس اتحفظ ✓ وترتيبه بقى " + wantRank : "اتحفظ، بس الترتيب ماتغيّرش", !ok);
+            load();
+          });
         }, function (e) {
           save.disabled = false;
           toast("مش قادر أحفظ: " + (e && e.message || e), 1);
@@ -235,9 +264,6 @@
       desc.placeholder = "وصف قصير (اختياري)";
       box.appendChild(U.field("الوصف", desc));
 
-      var pos = U.input({ type: "number", value: 0 });
-      box.appendChild(U.field("الترتيب", pos));
-
       var pub = document.createElement("input");
       pub.type = "checkbox";
       var pubRow = el("label", "adm-check");
@@ -245,7 +271,7 @@
       pubRow.appendChild(el("span", null, "ظاهر للطلبة على طول"));
       box.appendChild(pubRow);
 
-      box.appendChild(el("p", "adm-hint", "بيتضاف مخفي افتراضيًا — تفادًا إن حد يشوف كورس فاضي. تظهره من الكارت بعد ما تحط دروسه."));
+      box.appendChild(el("p", "adm-hint", "بيتضاف مخفي وفي آخر القايمة — تفادًا إن حد يشوف كورس فاضي. تظهره وتغيّر ترتيبه من الكارت بعد ما تحط دروسه."));
 
       var acts = el("div", "adm-actions");
       acts.appendChild(U.button("أضف الكورس", "", function () {
@@ -253,12 +279,12 @@
         if (!name) { toast("اكتب اسم الكورس", 1); return; }
         var c = client();
         c.from("courses").select("position").eq("grade", state.grade).order("position", { ascending: false }).limit(1).then(function (r) {
-          var max = ((r && r.data && r.data[0] && r.data[0].position) || 0) + 1;
+          var max = ((r && r.data && r.data[0] && r.data[0].position) || 0) + 10;
           c.from("courses").insert({
             title: name,
             description: desc.value,
             grade: state.grade,
-            position: parseInt(pos.value, 10) || max,
+            position: max,
             published: !!pub.checked,
             requires_code: false,
             gate_lessons: false,
