@@ -10,6 +10,25 @@
 
   var slug = G.slugFromPath();
   var g = G.bySlug(slug);
+  /* الأدمن مش بيدفع ولا بيشترك: بيشوف المحتوى على طول، فمفيش أسعار ولا زرار
+     اشتراك في صفحته. بنسأل am_i_admin بالتوكن المحفوظ (الصفحة مش بتحمّل
+     مكتبة سوبابيز، بس الجلسة موجودة في localStorage). */
+  var isAdmin = false;
+  function adminCheck() {
+    var tok = null;
+    try {
+      var raw = localStorage.getItem("sb-muylazfwejossqxfxgis-auth-token");
+      var s2 = raw ? JSON.parse(raw) : null;
+      tok = s2 && (s2.access_token || (s2.currentSession && s2.currentSession.access_token));
+    } catch (e) {}
+    if (!tok) return Promise.resolve(false);
+    return fetch("https://muylazfwejossqxfxgis.supabase.co/rest/v1/rpc/am_i_admin", {
+      method: "POST",
+      headers: { apikey: "sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp", Authorization: "Bearer " + tok, "Content-Type": "application/json" },
+      body: "{}"
+    }).then(function (r) { return r.ok ? r.json() : false; }).then(function (v) { return v === true; }).catch(function () { return false; });
+  }
+
   var FALLBACK_FEATS = [
     "شرح فيديو لكل درس في المنهج",
     "ملزمة PDF لكل درس",
@@ -92,6 +111,15 @@
     sec.appendChild(el("h1", "gp-title", "إنجليزي " + g.name));
     sec.appendChild(el("p", "gp-tag", G.tag(g)));
     sec.appendChild(chips(d));
+    if (isAdmin) {
+      /* الأدمن: مفيش أسعار ولا اشتراك — زرار واحد يفتح الكورس. */
+      var ctaA = el("div", "gp-cta");
+      var openA = el("a", "gp-btn", "افتح الكورس");
+      openA.href = "/course.html?grade=" + encodeURIComponent(g.grade);
+      ctaA.appendChild(openA);
+      sec.appendChild(ctaA);
+      return sec;
+    }
     var pr = priceRow(prices);
     if (pr) sec.appendChild(pr);
     var cta = el("div", "gp-cta");
@@ -216,7 +244,8 @@
 
   function start() {
     if (!g) { notFound(); return; }
-    G.load().then(function () {
+    Promise.all([adminCheck(), G.load()]).then(function (a) {
+      isAdmin = !!a[0];
       return Promise.all([G.curriculum(g.grade), G.pricing(), G.unitTitles(g.grade)]);
     }).then(function (res) {
       render(res[0] || {}, res[1] || [], res[2] || []);
