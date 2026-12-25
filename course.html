@@ -180,7 +180,10 @@
 .tk-stat{display:grid;gap:1px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);min-width:78px}
 .tk-stat b{font-family:Montserrat,sans-serif;font-size:1.15rem;color:#fff;line-height:1.1}
 .tk-stat span{font-size:.7rem;color:#CFE6EF}
-.tk-cta{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:4px}
+.tk-cta{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:10px}
+.tk-cta .btn{position:relative;z-index:1}
+@media(max-width:560px){.tk-cta{flex-direction:column;align-items:stretch}
+  .tk-cta .btn{width:100%;text-align:center;justify-content:center;display:flex;align-items:center}}
 .tk-price{font-size:.8rem;color:#E9D9B4}
 .is-admin-view .tk-price{display:none!important}
 .tk-get{list-style:none;margin:0 0 18px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -4906,24 +4909,17 @@ function showAccent(key){
   /* خلفية الهيدر تدرّج بهوية المنصة (مش صورة الكارت، عشان الكلام مايتكررش). */
   const hero = h('section',{class:'tk-hero'},
     h('div',{class:'tk-hero-in'},
-      h('span',{class:'tk-eyebrow'}, uk ? 'مسار مستقل · أكسنت بريطاني' : 'مسار مستقل · أكسنت أمريكي'),
       h('h1',{}, a.title),
-      h('p',{class:'tk-line'}, uk
-        ? 'مقاطع بأكسنت بريطاني على A1 وA2 وB1، وكل مستوى فيه مهاراته.'
-        : 'ست مستويات من A1 لـ C2، وجوه كل مستوى المهارات الأربع.'),
       h('div',{class:'tk-stats'}, stats.map(function (st) {
         return h('div',{class:'tk-stat'}, h('b',{}, st[0]), h('span',{}, st[1]));
       })),
       h('div',{class:'tk-cta'},
         h('a',{class:'btn',href:'pricing.html'},'اشترك وابدأ'),
-        h('a',{class:'btn ghost',href:'#level-' + trkKey(key) + '-' + firstLevel},'جرّب أول مستوى مجانًا'),
-        h('span',{class:'tk-price','data-tk-price':'1'},'الاشتراك من …'))));
-  const get = h('ul',{class:'tk-get'}, bullets.map(function (b) { return h('li',{}, b); }));
+        h('a',{class:'btn ghost',href:'#level-' + trkKey(key) + '-' + firstLevel},'جرّب أول مستوى مجانًا'))));
   fillTrackPrice();
   show(
     h('a',{class:'back',href:'#skills'},'مهارات اللغة'),
     hero,
-    get,
     ladder);
   /* الكتب وصور المستويات بيوصلوا بعد الرسم، فبنكمّل بيهم من غير ما نرجّع الصفحة لفوق. */
   Promise.all([loadBooks(), trackImgs()]).then(function () {
