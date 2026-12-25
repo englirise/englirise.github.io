@@ -1,0 +1,208 @@
+/* صفحة صف واحدة (/grade/<slug>/): الاسم والسعر والمنهج وعينة مجانية وزرار اشتراك.
+   الصفحة بتقرا الصف من اللينك، والبيانات كلها من نفس مصادر المنصة العامة
+   (public_curriculum + public_pricing + unit_titles) — مفيش أي محتوى محمي هنا.
+   لو الصف لسه من غير دروس، بتظهر رسالة قصيرة مفهومة وزرار واتساب بدل صفحة فاضية. */
+(function () {
+  "use strict";
+  var G = window.EGGrade;
+  var root = document.getElementById("gp-root");
+  if (!root || !G) return;
+
+  var slug = G.slugFromPath();
+  var g = G.bySlug(slug);
+  var FALLBACK_FEATS = [
+    "شرح فيديو لكل درس في المنهج",
+    "ملزمة PDF لكل درس",
+    "امتحان على كل وحدة بتصحيح فوري",
+    "متابعة تقدمك ودرجاتك من حسابك"
+  ];
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  function waMsg() {
+    return "السلام عليكم، عايز أعرف تفاصيل كورس إنجليزي " + (g ? g.name : "") + " على منصة Englirise.";
+  }
+
+  function notFound() {
+    root.textContent = "";
+    var back = el("a", "gp-back", "← الرئيسية");
+    back.href = "/";
+    root.appendChild(back);
+    var sec = el("section", "gp-sec");
+    sec.appendChild(el("h1", "gp-notfound-title", "الصفحة مش موجودة"));
+    sec.appendChild(el("p", "gp-sample-note", "اللينك ده مش صح. ارجع للرئيسية واختار مرحلتك وصفّك من جديد."));
+    var a = el("a", "gp-btn", "ارجع للرئيسية");
+    a.href = "/";
+    a.style.background = "var(--brand-600,#0A93A6)";
+    a.style.color = "#fff";
+    a.style.marginTop = "12px";
+    sec.appendChild(a);
+    root.appendChild(sec);
+  }
+
+  function priceRow(prices) {
+    var want = [["month1", "الشهر"], ["term1", "الترم"], ["year", "السنة"]];
+    var map = {};
+    (prices || []).forEach(function (p) { if (p && p.slug) map[p.slug] = p; });
+    var row = el("div", "gp-price");
+    var used = 0;
+    want.forEach(function (w) {
+      var p = map[w[0]];
+      if (!p || !p.price_text) return;
+      used++;
+      var s = el("span");
+      s.appendChild(document.createTextNode(w[1] + " "));
+      s.appendChild(el("b", null, p.price_text));
+      row.appendChild(s);
+    });
+    if (!used) return null;
+    return row;
+  }
+
+  function chips(d) {
+    var wrap = el("div", "gp-chips");
+    var lessons = Number(d && d.lessons) || 0;
+    var units = d && Array.isArray(d.units) ? d.units.length : 0;
+    if (lessons > 0) {
+      wrap.appendChild(el("span", "gp-chip", lessons + (lessons === 1 ? " درس" : " دروس") + " متاحة على المنصة"));
+      if (units > 0) wrap.appendChild(el("span", "gp-chip", units + (units === 1 ? " وحدة" : " وحدات") + " فيها دروس"));
+    } else {
+      wrap.appendChild(el("span", "gp-chip", "المحتوى بيتحضّر"));
+    }
+    wrap.appendChild(el("span", "gp-chip", "امتحان على كل وحدة"));
+    return wrap;
+  }
+
+  function hero(d, prices, hasContent) {
+    var sec = el("section", "gp-hero");
+    sec.appendChild(el("span", "gp-eyebrow", G.stageName(g.stage)));
+    sec.appendChild(el("h1", "gp-title", "إنجليزي " + g.name));
+    sec.appendChild(el("p", "gp-tag", G.tag(g)));
+    sec.appendChild(chips(d));
+    var pr = priceRow(prices);
+    if (pr) sec.appendChild(pr);
+    var cta = el("div", "gp-cta");
+    var wa = el("a", "gp-btn", hasContent ? "اشترك — كلّم مستر كريم" : "كلّم مستر كريم على واتساب");
+    wa.href = G.wa(waMsg());
+    wa.target = "_blank";
+    wa.rel = "noopener";
+    cta.appendChild(wa);
+    if (hasContent) {
+      var ex = el("a", "gp-btn ghost", "استكشف المنهج");
+      ex.href = "/course.html?grade=" + encodeURIComponent(g.grade);
+      cta.appendChild(ex);
+    }
+    if (g.signup && hasContent) {
+      var su = el("a", "gp-btn ghost", "ابدأ التسجيل");
+      su.href = "/login.html?grade=" + encodeURIComponent(g.grade) + "&signup=1";
+      cta.appendChild(su);
+    }
+    sec.appendChild(cta);
+    return sec;
+  }
+
+  function unitList(d, titles) {
+    var sec = el("section", "gp-sec");
+    sec.appendChild(el("h2", null, "المنهج"));
+    var ul = el("ul", "gp-units");
+    var names = {};
+    (titles || []).forEach(function (t) { if (t && t.unit) names[Number(t.unit)] = t.title; });
+    var units = (d && Array.isArray(d.units)) ? d.units.slice() : [];
+    units.sort(function (a, b) { return (Number(a.u) || 0) - (Number(b.u) || 0); });
+    units.forEach(function (u) {
+      var li = el("li", "gp-unit");
+      li.appendChild(el("span", "gp-unum", String(u.u || "")));
+      li.appendChild(el("span", "gp-uname", names[Number(u.u)] || ("الوحدة " + (u.u || ""))));
+      var n = Array.isArray(u.lessons) ? u.lessons.length : 0;
+      li.appendChild(el("span", "gp-ucount", n + (n === 1 ? " درس" : " دروس")));
+      ul.appendChild(li);
+    });
+    if (!units.length) return null;
+    sec.appendChild(ul);
+    return sec;
+  }
+
+  function sample(d) {
+    var f = d && d.first;
+    if (!f || !f.title) return null;
+    var sec = el("section", "gp-sec gp-sample");
+    sec.appendChild(el("h2", null, "عينة مجانية"));
+    sec.appendChild(el("div", "gp-sample-title", f.title));
+    sec.appendChild(el("p", "gp-sample-note", "ده أول درس في الصف — اتفرج عليه قبل ما تشترك، وشوف طريقة الشرح."));
+    if (f.video) {
+      var a = el("a", "gp-btn", "اتفرج على الدرس الأول");
+      a.href = f.video;
+      a.target = "_blank";
+      a.rel = "noopener";
+      sec.appendChild(a);
+    }
+    return sec;
+  }
+
+  function features(prices) {
+    var sec = el("section", "gp-sec");
+    sec.appendChild(el("h2", null, "إيه اللي جواه؟"));
+    var feats = FALLBACK_FEATS;
+    (prices || []).forEach(function (p) {
+      if (p && p.slug === "term1" && Array.isArray(p.features) && p.features.length) feats = p.features;
+    });
+    var ul = el("ul", "gp-feats");
+    feats.forEach(function (f) { ul.appendChild(el("li", null, f)); });
+    sec.appendChild(ul);
+    return sec;
+  }
+
+  function emptyBlock() {
+    var sec = el("section", "gp-sec");
+    var box = el("div", "gp-empty");
+    box.appendChild(el("p", null, "المحتوى جاي قريب. كلّم مستر كريم على واتساب وهو يعرّفك أول ما دروس " + g.name + " تنزل على المنصة."));
+    var a = el("a", "gp-btn", "كلّم مستر كريم على واتساب");
+    a.href = G.wa(waMsg());
+    a.target = "_blank";
+    a.rel = "noopener";
+    box.appendChild(a);
+    sec.appendChild(box);
+    return sec;
+  }
+
+  function noteEl() {
+    return el("p", "gp-note", "الاشتراك بيتفعّل على حسابك بعد التأكيد مع مستر كريم. كل الأسعار والتفاصيل في صفحة الأسعار.");
+  }
+
+  function render(d, prices, titles) {
+    var lessons = Number(d && d.lessons) || 0;
+    root.textContent = "";
+    var back = el("a", "gp-back", "← الرئيسية");
+    back.href = "/";
+    root.appendChild(back);
+    root.appendChild(hero(d, prices, lessons > 0));
+    if (lessons > 0) {
+      var u = unitList(d, titles);
+      if (u) root.appendChild(u);
+      var s = sample(d);
+      if (s) root.appendChild(s);
+    } else {
+      root.appendChild(emptyBlock());
+    }
+    root.appendChild(features(prices));
+    root.appendChild(noteEl());
+  }
+
+  function start() {
+    if (!g) { notFound(); return; }
+    G.load().then(function () {
+      return Promise.all([G.curriculum(g.grade), G.pricing(), G.unitTitles(g.grade)]);
+    }).then(function (res) {
+      render(res[0] || {}, res[1] || [], res[2] || []);
+    }).catch(function () {
+      render({}, [], []);
+    });
+  }
+
+  start();
+})();

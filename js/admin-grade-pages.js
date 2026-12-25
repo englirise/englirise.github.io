@@ -1,0 +1,222 @@
+/* شاشة «المراحل والصفوف»: إظهار/إخفاء المرحلة، إظهار/إخفاء أي صف، ترتيب
+   الصفوف، وتعديل النص اللي بيظهر على صفحة كل صف. التخزين في site_images
+   (مفتاح grade.cfg + text.gradepage.<slug>.tag/.note) — نفس الجدول اللي
+   «نصوص الموقع» بتستخدمه، فالتعديل بيظهر على الموقع من غير نشر جديد. */
+(function () {
+  "use strict";
+  var SCREEN = "gradepages";
+  var KEY = "grade.cfg";
+  var PREFIX = "text.gradepage.";
+
+  function client() { return window.__sb; }
+
+  function screen(host) {
+    var U = window.ADM_UI;
+    var G = window.EGGrade;
+    if (!U || !G) return;
+    var el = U.el, toast = U.toastHost(host);
+    var cfg = { order: [], hidden: [], stages: { prep: 1, sec: 1 } };
+    var texts = {};
+    var body;
+
+    host.innerHTML = "";
+    var head = el("div", "adm-card");
+    head.appendChild(el("h2", null, "المراحل والصفوف"));
+    head.appendChild(el("p", "adm-hint", "دي الصفحة اللي بتحدد شكل الرئيسية: المراحل اللي تظهر، وترتيب الصفوف جواها، والنص اللي بيتكتب على صفحة كل صف. أي تعديل بيظهر على الموقع بعد ما تحفظ (مفيش حاجة محتاجة نشر)."));
+    host.appendChild(head);
+
+    var stagesBox = el("div", "adm-card");
+    stagesBox.appendChild(el("h3", null, "المراحل"));
+    stagesBox.appendChild(el("p", "adm-hint", "لو مرحلة اتخفت، كروتها وصفحات صفوفها بتختفي من الرئيسية (الصفحات نفسها تفضل شغالة لو حد معاه اللينك)."));
+    var stageRow = el("div", "gp-adm-row");
+    stagesBox.appendChild(stageRow);
+    host.appendChild(stagesBox);
+
+    var gradesBox = el("div", "adm-card");
+    gradesBox.appendChild(el("h3", null, "الصفوف"));
+    gradesBox.appendChild(el("p", "adm-hint", "«ظاهر» معناها إن كارت الصف بيظهر في الرئيسية. السطر التعريفي والملاحظة بيظهروا على صفحة الصف نفسها. لو الصف لسه من غير دروس، الصفحة بتقول للطالب إن المحتوى جاي قريب."));
+    body = el("div", "gp-adm-list");
+    gradesBox.appendChild(body);
+    host.appendChild(gradesBox);
+
+    var bar = el("div", "adm-bar");
+    var save = U.button("احفظ التعديلات", "", function () { persist(); });
+    bar.appendChild(save);
+    host.appendChild(bar);
+
+    var style = el("style");
+    style.textContent =
+      "#adm-screen .gp-adm-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}" +
+      "#adm-screen .gp-adm-list{display:grid;gap:10px;margin-top:6px}" +
+      "#adm-screen .gp-adm-g{border:1px solid var(--edge,#33475b);border-radius:14px;padding:12px;display:grid;gap:8px;background:rgba(255,255,255,.02)}" +
+      "#adm-screen .gp-adm-gtop{display:flex;flex-wrap:wrap;gap:8px;align-items:center}" +
+      "#adm-screen .gp-adm-gname{font-weight:800;font-size:.95rem;min-width:120px}" +
+      "#adm-screen .gp-adm-stage{font-size:.72rem;opacity:.75}" +
+      "#adm-screen .gp-adm-grow{display:grid;grid-template-columns:1fr 1fr;gap:8px}" +
+      "@media(max-width:640px){#adm-screen .gp-adm-grow{grid-template-columns:1fr}}";
+    host.appendChild(style);
+
+    function stageToggle(id, name) {
+      var on = !!cfg.stages[id];
+      var b = U.button(name + ": " + (on ? "ظاهرة" : "مخفية"), on ? "" : "ghost", function () {
+        cfg.stages[id] = cfg.stages[id] ? 0 : 1;
+        drawStages();
+      });
+      b.type = "button";
+      b.style.minWidth = "190px";
+      return b;
+    }
+    function drawStages() {
+      stageRow.textContent = "";
+      G.STAGES.forEach(function (s) { stageRow.appendChild(stageToggle(s.id, s.name)); });
+    }
+
+    function orderedSlugs() {
+      var list = G.GRADES.map(function (g) { return g.slug; });
+      var out = [];
+      cfg.order.forEach(function (s) { if (list.indexOf(s) >= 0 && out.indexOf(s) < 0) out.push(s); });
+      list.forEach(function (s) { if (out.indexOf(s) < 0) out.push(s); });
+      return out;
+    }
+    function move(slug, dir) {
+      var o = orderedSlugs();
+      var i = o.indexOf(slug), j = i + dir;
+      if (i < 0 || j < 0 || j >= o.length) return;
+      var t = o[i]; o[i] = o[j]; o[j] = t;
+      cfg.order = o;
+      drawGrades();
+    }
+    function toggleHidden(slug) {
+      var i = cfg.hidden.indexOf(slug);
+      if (i >= 0) cfg.hidden.splice(i, 1); else cfg.hidden.push(slug);
+      drawGrades();
+    }
+    function textRow(label, slug, field, ph) {
+      var inp = document.createElement("input");
+      inp.className = "adm-search";
+      inp.type = "text";
+      inp.value = texts[slug + "." + field] || "";
+      inp.placeholder = ph;
+      inp.addEventListener("input", function () {
+        var v = inp.value.trim();
+        if (v) texts[slug + "." + field] = v; else delete texts[slug + "." + field];
+      });
+      return U.field(label, inp);
+    }
+    function drawGrades() {
+      body.textContent = "";
+      var order = orderedSlugs();
+      order.forEach(function (slug, idx) {
+        var g = G.bySlug(slug);
+        if (!g) return;
+        var card = el("div", "gp-adm-g");
+        var top = el("div", "gp-adm-gtop");
+        var up = U.button("▲", "ghost", function () { move(slug, -1); });
+        var dn = U.button("▼", "ghost", function () { move(slug, 1); });
+        up.type = "button"; dn.type = "button";
+        up.title = "اطلع فوق"; dn.title = "انزل تحت";
+        if (idx === 0) up.disabled = true;
+        if (idx === order.length - 1) dn.disabled = true;
+        top.appendChild(up); top.appendChild(dn);
+        top.appendChild(el("span", "gp-adm-gname", g.name));
+        top.appendChild(el("span", "gp-adm-stage", G.stageName(g.stage)));
+        var hidden = cfg.hidden.indexOf(slug) >= 0;
+        var tg = U.button(hidden ? "مخفي" : "ظاهر", hidden ? "ghost" : "", function () { toggleHidden(slug); });
+        tg.type = "button";
+        top.appendChild(tg);
+        var open = el("a", "adm-btn ghost", "افتح الصفحة");
+        open.href = G.url(slug);
+        open.target = "_blank";
+        open.rel = "noopener";
+        open.style.textDecoration = "none";
+        top.appendChild(open);
+        card.appendChild(top);
+        var row = el("div", "gp-adm-grow");
+        row.appendChild(textRow("السطر التعريفي على صفحة الصف", slug, "tag", g.tag));
+        row.appendChild(textRow("ملاحظة إضافية (اختياري)", slug, "note", "مثال: الدروس بتنزل أسبوعيًا"));
+        card.appendChild(row);
+        body.appendChild(card);
+      });
+    }
+
+    function persist() {
+      var rows = [{ key: KEY, url: JSON.stringify({ order: orderedSlugs(), hidden: cfg.hidden, stages: cfg.stages }), updated_at: new Date().toISOString() }];
+      var clears = [];
+      G.GRADES.forEach(function (g) {
+        ["tag", "note"].forEach(function (f) {
+          var k = PREFIX + g.slug + "." + f;
+          var v = (texts[g.slug + "." + f] || "").trim();
+          if (v) rows.push({ key: k, url: v, updated_at: new Date().toISOString() });
+          else clears.push(k);
+        });
+      });
+      save.disabled = true;
+      var chain = Promise.resolve();
+      if (clears.length) {
+        chain = client().from("site_images").delete().in("key", clears).then(function (r) {
+          if (r.error) throw r.error;
+        });
+      }
+      chain.then(function () {
+        return client().from("site_images").upsert(rows, { onConflict: "key" });
+      }).then(function (r) {
+        save.disabled = false;
+        if (r.error) { toast("مش قادر أحفظ: " + r.error.message, 1); return; }
+        toast("اتحفظ — التعديل ظاهر على الموقع دلوقتي");
+      }).catch(function (e) {
+        save.disabled = false;
+        toast("مش قادر أحفظ: " + (e && e.message ? e.message : e), 1);
+      });
+    }
+
+    /* تحميل مستقل للنصوص كمان (لو فلتر like مش مدعوم في نسخة الـAPI) */
+    function loadTexts() {
+      return client().from("site_images").select("key,url").like("key", "text.gradepage.%")
+        .then(function (r) { return (r && r.data) || []; }, function () { return []; })
+        .then(function (rows) {
+          rows.forEach(function (x) {
+            if (x && x.key && String(x.key).indexOf(PREFIX) === 0) texts[String(x.key).slice(PREFIX.length)] = x.url;
+          });
+        });
+    }
+
+    drawStages();
+    drawGrades();
+    if (!client()) { toast("مش قادر أوصل للداتابيز", 1); return; }
+    client().from("site_images").select("key,url").eq("key", KEY).then(function (r) {
+      var row = r && r.data && r.data[0];
+      if (row) {
+        try {
+          var v = JSON.parse(row.url || "{}");
+          if (Array.isArray(v.order)) cfg.order = v.order;
+          if (Array.isArray(v.hidden)) cfg.hidden = v.hidden;
+          if (v.stages) cfg.stages = { prep: v.stages.prep ? 1 : 0, sec: v.stages.sec ? 1 : 0 };
+        } catch (e) {}
+      }
+      drawStages();
+      drawGrades();
+      return loadTexts();
+    }).then(function () {
+      drawGrades();
+    }, function () {
+      drawGrades();
+    });
+  }
+
+  function mount() {
+    var nav = document.getElementById("adm-nav");
+    if (!nav) { setTimeout(mount, 500); return; }
+    if (document.getElementById("adm-nav-gradepages")) return;
+    var btn = document.createElement("button");
+    btn.className = "adm-navbtn";
+    btn.type = "button";
+    btn.id = "adm-nav-gradepages";
+    btn.setAttribute("data-screen", SCREEN);
+    btn.textContent = "المراحل والصفوف";
+    nav.appendChild(btn);
+    window.ADM_SCREENS = window.ADM_SCREENS || {};
+    window.ADM_SCREENS[SCREEN] = screen;
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount);
+  else mount();
+})();

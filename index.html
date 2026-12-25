@@ -40,6 +40,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Montserrat:wght@600;700&display=swap">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Montserrat:wght@600;700&display=swap"></noscript>
 <link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/stages.css">
 <link rel="stylesheet" href="css/dark.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"EducationalOrganization","@id":"https://englirise.github.io/#org","name":"Englirise","alternateName":"Englirise Kareem Farrag","url":"https://englirise.github.io/","description":"منصة Englirise مع أ/ كريم فراج: شرح مبسط وتدريبات وامتحانات في اللغة الإنجليزية للمرحلة الثانوية","inLanguage":"ar","areaServed":"EG","sameAs":["https://youtube.com/@englirisekareemfarrag","https://www.facebook.com/share/1NAsK1J85s/","https://www.instagram.com/englirise__kareem_farrag"]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","@id":"https://englirise.github.io/#website","url":"https://englirise.github.io/","name":"Englirise","alternateName":"Englirise Kareem Farrag","inLanguage":"ar","publisher":{"@id":"https://englirise.github.io/#org"}}</script>
@@ -77,7 +78,38 @@
 <section id="courses">
   <div class="wrap">
     <div class="courses-intro"><span class="courses-kicker">YOUR ENGLISH JOURNEY</span><h2 data-txt="home.courses.title">اختار مسارك وابدأ التطور</h2>
-    <p class="sub">اختار الصف أو مسار المهارات، وابدأ رحلتك في الإنجليزي خطوة بخطوة.</p></div>
+    <p class="sub">اختار مرحلتك الدراسية الأول، وبعدها صفّك — وتشوف المنهج والسعر والدروس على طول.</p></div>
+
+    <div class="stg" id="stageLayer">
+      <div class="stg-pick" id="stagePick" role="tablist" aria-label="اختر مرحلتك الدراسية">
+        <button class="stg-card" type="button" data-stage="prep" role="tab" aria-selected="false" aria-controls="stagePanel">
+          <span class="stg-ico" aria-hidden="true">🏫</span>
+          <span class="stg-txt">
+            <span class="stg-name">المرحلة الإعدادية</span>
+            <span class="stg-note">من أولى إعدادي لتالتة إعدادي</span>
+          </span>
+          <span class="stg-count" data-stage-count="prep"></span>
+        </button>
+        <button class="stg-card" type="button" data-stage="sec" role="tab" aria-selected="false" aria-controls="stagePanel">
+          <span class="stg-ico" aria-hidden="true">📚</span>
+          <span class="stg-txt">
+            <span class="stg-name">المرحلة الثانوية</span>
+            <span class="stg-note">من أولى ثانوي لتالتة ثانوي</span>
+          </span>
+          <span class="stg-count" data-stage-count="sec"></span>
+        </button>
+      </div>
+      <div class="stg-panel" id="stagePanel" hidden>
+        <div class="stg-panel-head">
+          <button class="stg-back" type="button" id="stageBack">← المراحل</button>
+          <h3 id="stageTitle"></h3>
+        </div>
+        <div class="stg-grades" id="stageGrades"></div>
+        <p class="stg-hint" id="stageHint">كل صف ليه صفحة مستقلة فيها المنهج والسعر — تقدر تبعتها لأي حد في واتساب.</p>
+      </div>
+    </div>
+
+    <h3 class="grade-group-h">مسارات تانية</h3>
     <div class="grid">
       <article class="course gcard skills-card" data-tone="s">
         <div class="ghead">
@@ -100,70 +132,6 @@
           <p>إنجليزي الشغل بالمستويات: A1 أساسيات الشغل، A2 التواصل اليومي، B1 الاجتماعات والإيميلات الرسمية.</p>
           <div class="grade-meta"><span>3 مستويات</span><span>6 وحدات</span><span>30 درس</span></div>
           <div class="course-actions"><a class="btn explore-grade" href="course.html?grade=business"><span>افتح الكورس</span></a></div>
-        </div>
-      </article>
-      
-      <h3 class="grade-group-h" data-group="sec">طلاب الثانوية العامة</h3>
-      <article class="course gcard" data-group="sec" data-tone="1">
-        <div class="ghead">
-          <span class="gnum" aria-hidden="true">01</span>
-          <div class="gtitles"><span class="geyebrow">الصف الأول الثانوي</span><h3>أولى ثانوي</h3></div>
-        </div>
-        <div class="cb">
-          <p>أساس قوي في القواعد والقراءة والكتابة.</p>
-          <div class="grade-meta"><span>6 وحدات منهج</span><span>دروس ومفردات وامتحانات</span></div>
-          <div class="pub-list" data-grade="grade10" aria-live="polite"></div>
-          <div class="course-actions"><a class="btn btn-outline explore-grade" href="course.html?grade=grade10"><span>استكشف المنهج</span></a><a class="btn go-grade" data-grade="grade10" href="login.html?grade=grade10&amp;signup=1"><span>ابدأ التسجيل</span></a></div>
-        </div>
-      </article>
-      <article class="course gcard" data-group="sec" data-tone="2">
-        <div class="ghead">
-          <span class="gnum" aria-hidden="true">02</span>
-          <div class="gtitles"><span class="geyebrow">الصف الثاني الثانوي</span><h3>تانية ثانوي</h3></div>
-        </div>
-        <div class="cb">
-          <p>قواعد متقدمة وكتابة بمستوى الامتحان.</p>
-          <div class="grade-meta"><span>6 وحدات منهج</span><span>دروس ومفردات وامتحانات</span></div>
-          <div class="pub-list" data-grade="grade11" aria-live="polite"></div>
-          <div class="course-actions"><a class="btn btn-outline explore-grade" href="course.html?grade=grade11"><span>استكشف المنهج</span></a><a class="btn go-grade" data-grade="grade11" href="login.html?grade=grade11&amp;signup=1"><span>ابدأ التسجيل</span></a></div>
-        </div>
-      </article>
-      <article class="course gcard" data-group="sec" data-tone="3">
-        <div class="ghead">
-          <span class="gnum" aria-hidden="true">03</span>
-          <div class="gtitles"><span class="geyebrow">الصف الثالث الثانوي</span><h3>تالتة ثانوي</h3></div>
-        </div>
-        <div class="cb">
-          <p>مراجعة شاملة وتدريب مكثف على نظام الامتحان.</p>
-          <div class="grade-meta"><span>6 وحدات منهج</span><span>دروس ومفردات وامتحانات</span></div>
-          <div class="pub-list" data-grade="grade12" aria-live="polite"></div>
-          <div class="course-actions"><a class="btn btn-outline explore-grade" href="course.html?grade=grade12"><span>استكشف المنهج</span></a><a class="btn go-grade" data-grade="grade12" href="login.html?grade=grade12&amp;signup=1"><span>ابدأ التسجيل</span></a></div>
-        </div>
-      </article>
-      <h3 class="grade-group-h" data-group="prep">طلاب المرحلة الإعدادية</h3>
-      <article class="course gcard" data-group="prep" data-tone="0">
-        <div class="ghead">
-          <span class="gnum" aria-hidden="true">00</span>
-          <div class="gtitles"><span class="geyebrow">الصف الثالث الإعدادي</span><h3>تالتة إعدادي</h3></div>
-        </div>
-        <div class="cb">
-          <p>تأسيس قوي قبل الثانوي: قواعد وقراءة وقصة، شرح كامل بالفيديو.</p>
-          <div class="grade-meta"><span>وحدات المنهج</span><span>دروس بالفيديو</span></div>
-          <div class="pub-list" data-grade="grade9" aria-live="polite"></div>
-          <div class="course-actions"><a class="btn btn-outline explore-grade" href="course.html?grade=grade9"><span>استكشف المنهج</span></a><a class="btn go-grade" data-grade="grade9" href="login.html?grade=grade9&amp;signup=1"><span>ابدأ التسجيل</span></a></div>
-        </div>
-      </article>
-      <h3 class="grade-group-h" data-group="azhar">طلاب الأزهر</h3>
-      <article class="course gcard" data-group="azhar" data-tone="0" style="--tone:#C79A2E">
-        <div class="ghead">
-          <span class="gnum" aria-hidden="true">AZ</span>
-          <div class="gtitles"><span class="geyebrow">الصف الثالث الثانوي — أزهر</span><h3>ثالثة ثانوي أزهر</h3></div>
-        </div>
-        <div class="cb">
-          <p>مراجعة كلمات المنهج وليلة الامتحان على منهج الأزهر.</p>
-          <div class="grade-meta"><span>مراجعة كلمات</span><span>فيديوهات قصيرة</span></div>
-          <div class="pub-list" data-grade="azhar3" aria-live="polite"></div>
-          <div class="course-actions"><a class="btn btn-outline explore-grade" href="course.html?grade=azhar3"><span>استكشف المنهج</span></a><a class="btn go-grade" data-grade="azhar3" href="login.html?grade=azhar3&amp;signup=1"><span>ابدأ التسجيل</span></a></div>
         </div>
       </article>
     </div>
@@ -290,6 +258,8 @@
 <script src="vendor/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
 <script src="js/sb-public.js"></script>
 <script src="js/public-courses.js"></script>
+<script src="js/grade-catalog.js"></script>
+<script src="js/home-stages.js" defer></script>
 <script src="js/admin-link.js" defer></script>
 <script src="js/course-cover.js" defer></script>
 
