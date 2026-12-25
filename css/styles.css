@@ -390,20 +390,12 @@ footer .wrap>div:last-child{border-top:1px solid var(--edge);padding-top:16px;fo
 #wa-float{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:55;width:56px;height:56px;border-radius:50%;background:#25D366;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(0,0,0,.35);transition:transform .15s}
 #wa-float:active{transform:scale(.94)}
 #wa-float svg{width:30px;height:30px;fill:#fff}
-body:has(#pwa-tip.show) #wa-float{bottom:calc(env(safe-area-inset-bottom,0px) + 92px)}
 .pub-list{margin:12px 0 14px;display:grid;gap:8px}
 .pub-list .pl{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--edge);border-radius:12px;padding:8px 12px;font-size:14px;line-height:1.6}
 .pub-list .pl::before{content:"\25B6";color:var(--cyan);font-size:11px}
 .pub-list .none{color:var(--muted);font-size:14px;margin:0}
-#pwa-tip{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:60;max-width:460px;margin:0 auto;display:none;align-items:center;gap:10px;background:var(--panel);color:var(--ink);border:1px solid var(--edge);border-radius:18px;padding:10px 14px;box-shadow:0 12px 30px rgba(0,0,0,.35);font-size:14px;line-height:1.6}
-#pwa-tip.show{display:flex}
-#pwa-tip span{flex:1}
-#pwa-tip button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:8px 14px}
-#pwa-install{background:var(--cyan);color:var(--onc);font-weight:700}
-#pwa-close{background:transparent;color:var(--muted);font-size:18px;padding:4px 8px!important}
 
 /* Mobile landing-page hierarchy and safe PWA reminder spacing */
-body:has(#pwa-tip.show){padding-bottom:calc(94px + env(safe-area-inset-bottom,0px))}
 @media(max-width:600px){
   .hero{padding-bottom:26px}
   .banner{margin-top:-30px}
@@ -700,12 +692,10 @@ body:has(#pwa-tip.show){padding-bottom:calc(94px + env(safe-area-inset-bottom,0p
 #courses .course-actions{margin-top:auto}
 .course-actions .btn.btn-outline{flex:0 0 auto;background:transparent;border:0;box-shadow:none;transform:none;padding:10px 2px;color:var(--ink);text-decoration:underline;text-underline-offset:5px;opacity:.9}
 #student-auth.signed-in .auth-copy,#student-auth.signed-in .auth-box{display:none}
-body:has(#pwa-tip.show){padding-bottom:calc(env(safe-area-inset-bottom,0px) + 96px)}
 /* polish pass 2 2026-12-05 */
 #route-pill{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 92px);transform:translateX(-50%) translateY(6px);margin:0;padding:8px 16px;border-radius:99px;background:rgba(8,18,28,.94);border:1px solid var(--line);color:var(--text);font-size:.9rem;z-index:60;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s}
 #route-pill.on{opacity:1;transform:translateX(-50%) translateY(0)}
 @media(max-width:600px){
-  #pwa-tip{left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);padding:8px 10px;border-radius:14px;font-size:.85rem;gap:8px}
   .hero .banner{height:min(72vw,320px);object-fit:cover;object-position:50% 45%;margin-top:0}
   .hero-photo{margin-top:-18px}
 }
@@ -1037,9 +1027,6 @@ footer{
 
   #wa-float{
     bottom:calc(env(safe-area-inset-bottom,0px) + 76px);
-  }
-  body:has(#pwa-tip.show) #wa-float{
-    bottom:calc(env(safe-area-inset-bottom,0px) + 112px);
   }
 }
 
@@ -1732,15 +1719,6 @@ nav a,.bar a,.menu a,.bottom-nav a{color:inherit}
   .hero .hero-note{margin-top:26px;font-size:12.5px;line-height:1.85;padding-inline:8px}
 }
 
-/* --- شريط التثبيت مايغطّيش أي محتوى (2026-12-17) ---
-   طول الشريط بيتقاس من JS ويتحط في --pwa-tip-h، والبادنج تحت الصفحة بيبقى
-   بطوله + المنطقة الآمنة، وزرار واتساب بيتزق فوقه. بيتفعّل بس وهو ظاهر. */
-body:has(#pwa-tip.show){
-  padding-bottom:calc(var(--pwa-tip-h,56px) + env(safe-area-inset-bottom,0px) + 20px);
-}
-body:has(#pwa-tip.show) #wa-float{
-  bottom:calc(var(--pwa-tip-h,56px) + env(safe-area-inset-bottom,0px) + 24px);
-}
 /* الموبايل: الهيرو أقصر شوية عشان سطر السعر يبقى فوق الشريط في أول شاشة،
    وبادنج يمين على سطر السعر عشان زرار واتساب العايم ما يعدّيش على النص */
 @media(max-width:600px){
@@ -1995,7 +1973,6 @@ html[data-lockup="a"] .brand-lockup .bl-word{font-size:.92rem; letter-spacing:.5
   /* اللوجو مش بنخليه flex: بيقسّم الكلمة (Engli + rise) وبيعكسها في RTL. */
   .brand{padding-block:12px;line-height:1.4}
   .ex-free-btn{padding-inline:12px}
-  #pwa-install,#pwa-close{min-height:44px;min-width:44px}
   a.btn,button.btn,.btn.go-grade,.btn.explore-grade{min-height:44px!important;display:inline-flex;align-items:center;justify-content:center}
   .hero-note a,.sub a{display:inline-block;padding-block:10px}
 }
@@ -2460,20 +2437,12 @@ footer .wrap>div:last-child{border-top:1px solid var(--edge);padding-top:16px;fo
 #wa-float{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:55;width:56px;height:56px;border-radius:50%;background:#25D366;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(0,0,0,.35);transition:transform .15s}
 #wa-float:active{transform:scale(.94)}
 #wa-float svg{width:30px;height:30px;fill:#fff}
-body:has(#pwa-tip.show) #wa-float{bottom:calc(env(safe-area-inset-bottom,0px) + 92px)}
 .pub-list{margin:12px 0 14px;display:grid;gap:8px}
 .pub-list .pl{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--edge);border-radius:12px;padding:8px 12px;font-size:14px;line-height:1.6}
 .pub-list .pl::before{content:"\25B6";color:var(--cyan);font-size:11px}
 .pub-list .none{color:var(--muted);font-size:14px;margin:0}
-#pwa-tip{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:60;max-width:460px;margin:0 auto;display:none;align-items:center;gap:10px;background:var(--panel);color:var(--ink);border:1px solid var(--edge);border-radius:18px;padding:10px 14px;box-shadow:0 12px 30px rgba(0,0,0,.35);font-size:14px;line-height:1.6}
-#pwa-tip.show{display:flex}
-#pwa-tip span{flex:1}
-#pwa-tip button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:8px 14px}
-#pwa-install{background:var(--cyan);color:var(--onc);font-weight:700}
-#pwa-close{background:transparent;color:var(--muted);font-size:18px;padding:4px 8px!important}
 
 /* Mobile landing-page hierarchy and safe PWA reminder spacing */
-body:has(#pwa-tip.show){padding-bottom:calc(94px + env(safe-area-inset-bottom,0px))}
 @media(max-width:600px){
   .hero{padding-bottom:26px}
   .banner{margin-top:-30px}
@@ -2763,12 +2732,10 @@ body:has(#pwa-tip.show){padding-bottom:calc(94px + env(safe-area-inset-bottom,0p
 #courses .course-actions{margin-top:auto}
 .course-actions .btn.btn-outline{flex:0 0 auto;background:transparent;border:0;box-shadow:none;transform:none;padding:10px 2px;color:var(--ink);text-decoration:underline;text-underline-offset:5px;opacity:.9}
 #student-auth.signed-in .auth-copy,#student-auth.signed-in .auth-box{display:none}
-body:has(#pwa-tip.show){padding-bottom:calc(env(safe-area-inset-bottom,0px) + 96px)}
 /* polish pass 2 2026-12-05 */
 #route-pill{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 92px);transform:translateX(-50%) translateY(6px);margin:0;padding:8px 16px;border-radius:99px;background:rgba(8,18,28,.94);border:1px solid var(--line);color:var(--text);font-size:.9rem;z-index:60;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s}
 #route-pill.on{opacity:1;transform:translateX(-50%) translateY(0)}
 @media(max-width:600px){
-  #pwa-tip{left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);padding:8px 10px;border-radius:14px;font-size:.85rem;gap:8px}
   .hero .banner{height:min(72vw,320px);object-fit:cover;object-position:50% 45%;margin-top:0}
   .hero-photo{margin-top:-18px}
 }
@@ -3093,9 +3060,6 @@ footer{
 
   #wa-float{
     bottom:calc(env(safe-area-inset-bottom,0px) + 76px);
-  }
-  body:has(#pwa-tip.show) #wa-float{
-    bottom:calc(env(safe-area-inset-bottom,0px) + 112px);
   }
 }
 
@@ -3788,15 +3752,6 @@ nav a,.bar a,.menu a,.bottom-nav a{color:inherit}
   .hero .hero-note{margin-top:26px;font-size:12.5px;line-height:1.85;padding-inline:8px}
 }
 
-/* --- شريط التثبيت مايغطّيش أي محتوى (2026-12-17) ---
-   طول الشريط بيتقاس من JS ويتحط في --pwa-tip-h، والبادنج تحت الصفحة بيبقى
-   بطوله + المنطقة الآمنة، وزرار واتساب بيتزق فوقه. بيتفعّل بس وهو ظاهر. */
-body:has(#pwa-tip.show){
-  padding-bottom:calc(var(--pwa-tip-h,56px) + env(safe-area-inset-bottom,0px) + 20px);
-}
-body:has(#pwa-tip.show) #wa-float{
-  bottom:calc(var(--pwa-tip-h,56px) + env(safe-area-inset-bottom,0px) + 24px);
-}
 /* الموبايل: الهيرو أقصر شوية عشان سطر السعر يبقى فوق الشريط في أول شاشة،
    وبادنج يمين على سطر السعر عشان زرار واتساب العايم ما يعدّيش على النص */
 @media(max-width:600px){
@@ -4051,7 +4006,6 @@ html[data-lockup="a"] .brand-lockup .bl-word{font-size:.92rem; letter-spacing:.5
   /* اللوجو مش بنخليه flex: بيقسّم الكلمة (Engli + rise) وبيعكسها في RTL. */
   .brand{padding-block:12px;line-height:1.4}
   .ex-free-btn{padding-inline:12px}
-  #pwa-install,#pwa-close{min-height:44px;min-width:44px}
   a.btn,button.btn,.btn.go-grade,.btn.explore-grade{min-height:44px!important;display:inline-flex;align-items:center;justify-content:center}
   .hero-note a,.sub a{display:inline-block;padding-block:10px}
 }

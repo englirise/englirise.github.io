@@ -27,10 +27,31 @@
      بيسجّل أي حاجة — يعني زرار التثبيت عمره ما ظهر. */
   /* ستايل الشريط بيتحقن من هنا، عشان الصفحات اللي مش بتحمّل css/styles.css
      (زي التحقق من الشهادة و404 وعدم الاتصال) مايظهرش فيها زرار إغلاق عايم. */
+  /* شريط التثبيت: شريط رفيع فوق الهيدر في مساره الطبيعي (مش عايم)، فمستحيل
+     يغطّي محتوى ولا يركب على شريط التابات ولا على آخر الصفحة.
+     بيظهر بس لما المتصفح يعلن إن التطبيق قابل للتثبيت (beforeinstallprompt)،
+     وبيختفي لو التطبيق متثبت أصلًا. */
   if (!document.getElementById("pwa-tip-css")) {
     var st = document.createElement("style");
     st.id = "pwa-tip-css";
-    st.textContent = "#pwa-tip{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:60;max-width:460px;margin:0 auto;display:none;align-items:center;gap:10px;background:var(--panel,var(--ds-card,#fff));color:var(--ink,var(--ds-ink,#0E2130));border:1px solid var(--edge,var(--ds-line,#E4EDF2));border-radius:18px;padding:10px 14px;box-shadow:0 12px 30px rgba(12,27,43,.14);font-size:14px;line-height:1.6;font-family:inherit}#pwa-tip.show{display:flex}#pwa-tip span{flex:1}#pwa-tip button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:8px 14px}#pwa-tip #pwa-install{background:var(--brand-600,#0A93A6);color:#fff;font-weight:700}#pwa-tip #pwa-close{background:transparent;color:inherit;font-size:16px;padding:6px 10px}body.ek-has-tabs #pwa-tip{bottom:calc(env(safe-area-inset-bottom,0px) + 84px)}body.ek-has-tabs.pwa-tip-open{padding-bottom:calc(var(--ek-tab-pad,76px) + 104px)}";
+    st.textContent =
+      "#pwa-tip{display:none;align-items:center;gap:10px;width:100%;box-sizing:border-box;" +
+      "padding:8px 14px;background:var(--brand-50,#E7F6F8);color:var(--ink,#0E2130);" +
+      "border-bottom:1px solid var(--edge,#DCE9EF);" +
+      "font:600 12.5px/1.55 Cairo,Tahoma,system-ui,sans-serif;direction:rtl;text-align:start}" +
+      "#pwa-tip.show{display:flex}" +
+      "#pwa-tip #pwa-msg{order:1;flex:1 1 auto;min-width:0}" +
+      "#pwa-tip button{flex:none;cursor:pointer;border:0;border-radius:999px;font:inherit}" +
+      /* لينك «ازاي أثبته؟» بتحطه layers/ux1 جوه الشريط — بنرتّبه ونظبّطه هنا
+         بدل ما يبان كلام ملزوق. */
+      "#pwa-tip #pwa-howto{order:2;background:transparent!important;border:0!important;color:inherit!important;" +
+      "opacity:.72;text-decoration:underline;text-underline-offset:3px;" +
+      "font:600 11.5px/1.4 Cairo,Tahoma,system-ui,sans-serif!important;padding:4px 2px!important;white-space:nowrap}" +
+      "#pwa-tip #pwa-install{order:3;background:#0A93A6;color:#fff;font-weight:800;height:34px;padding:0 15px;white-space:nowrap}" +
+      "#pwa-tip #pwa-close{order:4;background:transparent;color:inherit;opacity:.65;font-size:15px;padding:6px;line-height:1}" +
+      "html[data-theme=dark] #pwa-tip{background:#0F2A38;border-bottom-color:#1B3448;color:#F2F7FB}" +
+      "@media(max-width:430px){#pwa-tip{padding:7px 12px;gap:8px;font-size:12px}" +
+      "#pwa-tip #pwa-install{height:32px;padding:0 12px}}";
     document.head.appendChild(st);
   }
   var tip = document.getElementById("pwa-tip");
@@ -42,8 +63,10 @@
     tip.setAttribute("aria-live", "polite");
     tip.setAttribute("dir", "rtl");
     tip.innerHTML = '<span id="pwa-msg"></span><button type="button" id="pwa-install" hidden></button><button type="button" id="pwa-close" aria-label="إغلاق">\u2715</button>';
-    document.body.appendChild(tip);
   }
+  /* مكانه أول الصفحة دايماً — لو الصفحة فيها ماركب قديم (login.html) بننقله
+     فوق بدل ما يفضل مركون تحت. */
+  try { if (document.body && document.body.firstChild !== tip) document.body.insertBefore(tip, document.body.firstChild); } catch (e) {}
   var msg = document.getElementById("pwa-msg"), btn = document.getElementById("pwa-install"), closeBtn = document.getElementById("pwa-close");
 
   /* نص الشريط وزراره من «نصوص الموقع» (pwa.install.msg / pwa.install.btn) ولو فاضيين بنرجع للنص الأصلي. */
@@ -57,20 +80,19 @@
   }
   function installBtn() {
     var en = document.documentElement.lang === "en";
-    return tKey("pwa.install.btn", en ? "Install" : "تثبيت");
+    return tKey("pwa.install.btn", en ? "Install" : "تثبيت التطبيق");
   }
   /* نصوص الموقع بتوصل بعد تحميل الصفحة، فبنحدّث نص الشريط لو كان ظاهر. */
   document.addEventListener("eng-text-ready", function () {
     try {
-      if (!tip.classList.contains("show")) return;
+      if (!tip.classList.contains("show") || !deferred) return;
       msg.textContent = installMsg();
       btn.textContent = installBtn();
     } catch (e) {}
   });
 
   if (!msg || !btn || !closeBtn) return;
-  /* لوحة التحكم أداة شغل على الديسكتوب/الموبايل — شريط التثبيت بيغطي القوايم
-     فيها، فمش بنعرضه هناك خالص. */
+  /* لوحة التحكم أداة شغل — شريط التثبيت مالوش لازمة فيها. */
   if (/admin\.html$/.test(location.pathname)) return;
   /* القفل بيخلص بعد يومين — عشان لو الطالب قفل الشريط ثم شال التطبيق ونسي،
      يرجع يشوفه تاني بسرعة بدل ما يختفي أسبوعين. */
@@ -84,69 +106,17 @@
     } catch (e) { return false; }
   }
   function remember() { try { localStorage.setItem(KEY, String(Date.now())); } catch (e) {} }
-  function hideTip() {
-    tip.classList.remove("show");
-    try { document.body.classList.remove("pwa-tip-open"); } catch (e) {}
-    try { document.body.style.paddingBottom = ""; } catch (e) {}
-  }
+  function hideTip() { try { tip.classList.remove("show"); } catch (e) {} }
+  function showTip() { if (closed()) return; try { tip.classList.add("show"); } catch (e) {} }
   closeBtn.addEventListener("click", function () { hideTip(); remember(); });
-  /* بنقيس طول الشريط الفعلي ونحطه في متغير على الصفحة، عشان البادنج تحت
-     يبقى بطوله بالظبط (وزرار واتساب يفضل فوقه) مهما كان الخط أو المقاس. */
-  function markHeight() {
-    var h = Math.round(tip.getBoundingClientRect().height || 0);
-    if (!h) return;
-    document.documentElement.style.setProperty("--pwa-tip-h", h + "px");
-    try { document.body.classList.add("pwa-tip-open"); } catch (e) {}
-    /* صفحات ليها ستايلها الخاص مش بتحمّل styles.css، فبنحجز المساحة هنا
-       عشان الشريط ما يغطّيش آخر الصفحة (الفوتر) ولا زرار واتساب. */
-    /* الصفحات اللي فيها شريط تنقّل سفلي بتاخد المساحة من الـCSS (فوق الشريط)،
-       عشان الشريط ما يغطّيش آخر الصفحة ولا يركب على التنقّل. */
-    /* في الصفحات اللي فيها شريط تنقّل سفلي بنحجز مساحة الشريط + الشريط نفسه
-       (الـinline بيكسب أي قاعدة في styles.css أو bottom-nav.js). */
-    var navPad = document.body.classList.contains("ek-has-tabs")
-      ? (parseInt(getComputedStyle(document.documentElement).getPropertyValue("--ek-tab-pad"), 10) || 76)
-      : 0;
-    try { document.body.style.paddingBottom = (h + navPad + 20) + "px"; } catch (e) {}
-  }
-  /* الشريط بيقعد شوية وبعدين يقفل لوحده، عشان ما يغطّيش محتوى الصفحة طول الوقت. */
-  var autoHideTimer = null;
-  function autoHide() {
-    try { if (autoHideTimer) clearTimeout(autoHideTimer); } catch (e) {}
-    autoHideTimer = setTimeout(function () {
-      tip.classList.remove("show");
-      document.body.classList.remove("pwa-tip-open");
-      try { document.body.style.paddingBottom = ""; } catch (e) {}
-    }, 12000);
-  }
-  window.addEventListener("resize", function () { if (tip.classList.contains("show")) markHeight(); });
-  /* الشريط مش بيظهر أول ما الصفحة تفتح (كان بيغطي أول جزء من المحتوى)؛
-     بيستنى أول تمرير أو 6 ثواني، أيهما أسرع. */
-  var tipArmed = false;
-  function armTip() {
-    if (tipArmed) return;
-    tipArmed = true;
-    var shown = false;
-    var timer = setTimeout(showTip, 6000);
-    function showTip() {
-      if (shown) return;
-      shown = true;
-      try { clearTimeout(timer); } catch (e) {}
-      window.removeEventListener("scroll", showTip);
-      if (closed()) return;
-      tip.classList.add("show");
-      autoHide();
-      markHeight();
-    }
-    window.addEventListener("scroll", showTip, { passive: true });
-  }
+
   window.addEventListener("beforeinstallprompt", function (e) {
     e.preventDefault();
     deferred = e;
-    if (closed()) return;
     msg.textContent = installMsg();
     btn.textContent = installBtn();
     btn.hidden = false;
-    armTip();
+    showTip();
   });
   btn.addEventListener("click", function () {
     if (!deferred) return;
@@ -176,10 +146,9 @@
     }
   });
   window.addEventListener("appinstalled", function () { hideTip(); remember(); });
-  /* مدخل ثابت في «المزيد»: بيفتح الشريط في أي وقت حتى لو الطالب قفله قبل كده
-     أو قفل التطبيق ونسي، ومش بيتأثر بقفل اليومين. */
+
   /* خطوات التثبيت اليدوية حسب جهاز الطالب — بتظهر لما المتصفح مبيقدمش
-     beforeinstallprompt (آيفون، أو التطبيق متثبت خلاص، أو متصفح مش بيدعمه). */
+     beforeinstallprompt (آيفون، أو متصفح مش بيدعمه). */
   function manualSteps() {
     var ua = navigator.userAgent || "";
     var en = document.documentElement.lang === "en";
@@ -190,8 +159,6 @@
       return en ? "To install on iPhone: tap Share (the square with an arrow), then \u201cAdd to Home Screen\u201d."
                 : "للتثبيت على الآيفون: دوس زرار المشاركة (المربع اللي فيه سهم) ثم «إضافة إلى الشاشة الرئيسية».";
     }
-    /* Brave مبيدعمش beforeinstallprompt في أغلب المواقع، وطريق التثبيت عنده
-       مختلف: القائمة ← Save and share ← Install page as app. */
     var isBrave = !!(navigator.brave && navigator.brave.isBrave);
     if (isBrave) {
       return en ? "To install in Brave: open the menu (\u22ee), choose \u201cSave and share\u201d, then \u201cInstall page as app\u201d."
@@ -208,11 +175,12 @@
     return en ? "To install: click the install icon in the address bar, or open the browser menu and choose \u201cInstall Englirise\u201d."
               : "للتثبيت: دوس أيقونة التثبيت في شريط العنوان، أو افتح قائمة المتصفح واختار «تثبيت Englirise».";
   }
+  /* مدخل «المزيد» جوه صفحة الكورس بينده الدالة دي في أي وقت. */
   window.engShowInstallTip = function () {
     if (deferred) {
       msg.textContent = installMsg();
       btn.textContent = installBtn();
-    btn.hidden = false;
+      btn.hidden = false;
     } else {
       var standaloneNow = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
       msg.textContent = standaloneNow
@@ -223,16 +191,16 @@
       btn.hidden = true;
     }
     tip.classList.add("show");
-    markHeight();
     return true;
   };
+  /* آيفون/آيباد: مفيش beforeinstallprompt خالص، فبنوري خطوات المشاركة في نفس
+     الشريط بدل ما نسيب المستخدم من غير أي طريق للتثبيت. */
   var ua = navigator.userAgent || "";
   var isIOS = /iPhone|iPad|iPod/.test(ua) && !window.MSStream;
   var isSafari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
   if (isIOS && isSafari && !closed()) {
-    msg.textContent = document.documentElement.lang === "en" ? "To install: tap Share, then Add to Home Screen" : "للتثبيت: دوس زرار المشاركة ثم «إضافة إلى الشاشة الرئيسية»";
-    window.setTimeout(function () {
-      if (!closed()) { tip.classList.add("show"); autoHide(); markHeight(); }
-    }, 2500);
+    msg.textContent = manualSteps();
+    btn.hidden = true;
+    showTip();
   }
 })();
