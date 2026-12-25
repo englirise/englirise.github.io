@@ -130,7 +130,10 @@
 .words-card.has-img{padding-top:0}
 .words-thumb{grid-column:1 / -1;display:block;margin:0 -16px 6px;width:calc(100% + 32px);height:104px;object-fit:cover;background:linear-gradient(135deg,#0B2230,#0A93A6)}
 .acc-level.has-img{overflow:hidden}
-.acc-thumb{display:block;margin:-14px -16px 0;width:calc(100% + 32px);height:104px;object-fit:cover;border-radius:16px 16px 0 0;background:linear-gradient(135deg,#0B2230,#0A93A6)}
+.acc-thumb{display:block;margin:-14px -16px 0;width:calc(100% + 32px);height:auto;aspect-ratio:1200 / 420;object-fit:cover;border-radius:16px 16px 0 0;background:linear-gradient(135deg,#0B2230,#0A93A6)}
+.acc-body{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;min-width:0}
+.acc-counts{font-size:.78rem;color:var(--muted)}
+.acc-go{font-size:.82rem;font-weight:700;color:var(--accent);white-space:nowrap}
 @media(max-width:520px){.acc-thumb{height:88px}}
 @media(max-width:420px){.lvl-tab{padding:8px 11px;font-size:.8rem;min-height:38px}.acc-sk{font-size:.76rem;padding:7px 8px}}
 
@@ -4655,8 +4658,10 @@ function levelCard(track, lv, i){
   const code = lv[0], name = lv[1];
   const s = levelSkills(track, code);
   const total = s.listen + s.read + s.speak + s.write;
+  /* لو الكارت عليه صورة، الصورة نفسها بتقول المستوى، فبنشيل شارة الكود من فوق
+     عشان الكارت مايبقاش مكرر. */
   const top = h('div',{class:'acc-top'},
-    h('span',{class:'acc-code',dir:'ltr'}, code),
+    (TRACK_IMGS && TRACK_IMGS[track + ':' + code]) || 'assets/skill-levels/lv-' + code.toLowerCase() + '.jpg' ? '' : h('span',{class:'acc-code',dir:'ltr'}, code),
     h('span',{class:'acc-name'}, name),
     (i === 0 && total) ? h('span',{class:'acc-start'},'ابدأ من هنا') : (total ? '' : h('span',{class:'acc-empty-tag'},'لسه فاضي')));
   const sks = h('div',{class:'acc-sks'});
