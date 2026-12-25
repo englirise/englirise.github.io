@@ -1003,6 +1003,36 @@ body.ls-focus .ls-focus-bar .ls-focus-title{font-weight:800;font-size:.92rem;col
 .lq-done{background:#fff;border:1px solid #DCE8EF;border-radius:16px;padding:18px 14px;text-align:center}
 .lq-score{margin:0 0 6px;font-size:1.1rem;font-weight:800;color:#0B2230}
 .lq-again{margin-top:10px;padding:11px 18px;border-radius:12px;border:0;background:#0A7C8C;color:#fff;font:inherit;font-weight:800;cursor:pointer}
+/* ===== صفحة درس الاستماع: كل عناصر الخطوة بشكل واحد واضح ===== */
+.ls-level{margin:0 0 12px;font-size:.82rem;font-weight:700;color:#5b7183}
+.ls-step{background:#fff;border:1px solid #DCE8EF;border-radius:18px;padding:16px 14px;margin:0 0 12px;box-shadow:0 1px 2px rgba(11,34,48,.04)}
+.ls-stept{margin:0 0 10px;font-size:1rem;font-weight:800;color:#0B2230}
+.ls-hint{margin:0 0 12px;font-size:.84rem;line-height:1.7;color:#5b7183}
+.ls-player{display:flex;flex-direction:column;gap:10px}
+.ls-play{width:100%;min-height:54px;padding:14px 16px;border:0;border-radius:14px;background:linear-gradient(135deg,#19d3e6,#0A7C8C);color:#fff;font:inherit;font-size:1rem;font-weight:800;cursor:pointer;box-shadow:0 10px 22px rgba(10,124,140,.22);-webkit-tap-highlight-color:transparent;transition:transform .08s}
+.ls-play:active{transform:scale(.99)}
+.ls-play:disabled{opacity:.55;box-shadow:none}
+.ls-audio{width:100%;margin-top:4px}
+.ls-qq{margin:14px 0 8px;font-size:.95rem;font-weight:700;color:#0B2230}
+.ls-opts{display:grid;gap:8px}
+.ls-opt{width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid #D6E4EC;background:#F8FBFD;font:inherit;font-size:.92rem;font-weight:600;color:#123;text-align:start;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ls-opt:active{background:#EAF7FA}
+.ls-opt.ok{border-color:#12A150;background:#EAF9F0;color:#0d6b37}
+.ls-opt.bad{border-color:#D93B3B;background:#FDEDED;color:#a41f1f}
+.ls-opt:disabled{cursor:default}
+.ls-ans{margin:8px 0 0;font-size:.85rem;color:#0d6b37;font-weight:700}
+.ls-score{margin:12px 0 0;font-size:.9rem;font-weight:800;color:#0A7C8C}
+.ls-phs{display:grid;gap:8px;margin:10px 0}
+.ls-ph{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;background:#F4F9FC;border:1px solid #E3EEF4}
+.ls-ph b{font-size:.95rem;color:#0B2230}
+.ls-ph span{font-size:.85rem;color:#5b7183}
+.ls-trans{background:#0B2230;color:#EAF7FB;border-radius:14px;padding:14px;font-size:.9rem;line-height:1.9;white-space:pre-wrap}
+.ls-task{margin:0 0 8px;font-size:.9rem;color:#123}
+.ls-ta{width:100%;min-height:110px;border-radius:12px;border:1.5px solid #D6E4EC;padding:12px;font:inherit}
+.ls-save{margin-top:8px;padding:11px 16px;border:0;border-radius:12px;background:#0A7C8C;color:#fff;font:inherit;font-weight:800;cursor:pointer}
+.ls-locked{width:100%;padding:14px;border-radius:12px;border:1.5px dashed #C7DCE6;background:#F6FAFC;font:inherit;font-weight:800;color:#5b7183;cursor:pointer}
+.ls-locked[data-open="1"]{border-style:solid;border-color:#0A7C8C;color:#0A7C8C;background:#EAF7FA}
+.ls-credit{margin:12px 0 0;font-size:.76rem;color:#8aa0ae}
 </style>
 </head>
 <body>
@@ -2330,7 +2360,7 @@ function lsLesson(file){
   const sent = data.sm || [];
   const wrap = document.createElement('div'); wrap.className = 'ls-lesson';
   const lvl = document.createElement('p'); lvl.className = 'ls-level';
-  lvl.textContent = 'درس استماع كامل · مستوى ' + L.level;
+  lvl.textContent = 'استماع · مستوى ' + L.level;
   wrap.appendChild(lvl);
 
   let player = null, sentBox = null, review = null, listenHint = null;
