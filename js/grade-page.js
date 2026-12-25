@@ -17,6 +17,14 @@
     "متابعة تقدمك ودرجاتك من حسابك"
   ];
 
+  /* جمع عربي صحيح: 1 مفرد، 2 مثنى، 3-10 جمع، 11+ مفرد منصوب */
+  function plural(n, one, two, few, many) {
+    if (n === 1) return one;
+    if (n === 2) return two;
+    if (n >= 3 && n <= 10) return few;
+    return many;
+  }
+
   function el(tag, cls, text) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -69,8 +77,8 @@
     var lessons = Number(d && d.lessons) || 0;
     var units = d && Array.isArray(d.units) ? d.units.length : 0;
     if (lessons > 0) {
-      wrap.appendChild(el("span", "gp-chip", lessons + (lessons === 1 ? " درس" : " دروس") + " متاحة على المنصة"));
-      if (units > 0) wrap.appendChild(el("span", "gp-chip", units + (units === 1 ? " وحدة" : " وحدات") + " فيها دروس"));
+      wrap.appendChild(el("span", "gp-chip", lessons + " " + plural(lessons, "درس", "درسان", "دروس", "درس") + " على المنصة"));
+      if (units > 0) wrap.appendChild(el("span", "gp-chip", "وحدات فيها دروس: " + units));
     } else {
       wrap.appendChild(el("span", "gp-chip", "المحتوى بيتحضّر"));
     }
@@ -119,7 +127,7 @@
       li.appendChild(el("span", "gp-unum", String(u.u || "")));
       li.appendChild(el("span", "gp-uname", names[Number(u.u)] || ("الوحدة " + (u.u || ""))));
       var n = Array.isArray(u.lessons) ? u.lessons.length : 0;
-      li.appendChild(el("span", "gp-ucount", n + (n === 1 ? " درس" : " دروس")));
+      li.appendChild(el("span", "gp-ucount", n + " " + plural(n, "درس", "درسان", "دروس", "درس")));
       ul.appendChild(li);
     });
     if (!units.length) return null;

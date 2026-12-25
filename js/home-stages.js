@@ -52,14 +52,22 @@
     meta.textContent = "";
     if (!c) return;
     if (c.lessons > 0) {
-      addChip(meta, c.lessons + (c.lessons === 1 ? " درس" : " دروس"));
-      if (c.units > 0) addChip(meta, c.units + (c.units === 1 ? " وحدة" : " وحدات"));
+      addChip(meta, c.lessons + " " + plural(c.lessons, "درس", "درسان", "دروس", "درس"));
+      if (c.units > 0) addChip(meta, "وحدات: " + c.units);
     } else {
       var soon = document.createElement("span");
       soon.className = "stg-soon";
       soon.textContent = "قريبًا";
       meta.appendChild(soon);
     }
+  }
+
+  /* جمع عربي صحيح: 1 مفرد، 2 مثنى، 3-10 جمع، 11+ مفرد منصوب */
+  function plural(n, one, two, few, many) {
+    if (n === 1) return one;
+    if (n === 2) return two;
+    if (n >= 3 && n <= 10) return few;
+    return many;
   }
 
   function addChip(parent, text) {
@@ -138,8 +146,12 @@
     sb.auth.getSession().then(function (s) {
       var u = s && s.data && s.data.session && s.data.session.user;
       if (!u) { cb(""); return; }
-      sb.from("profiles").select("grade").eq("id", u.id).maybeSingle().then(function (p) {
-        cb((p && p.data && p.data.grade) || "");
+      /* الأدمن مش «صفّه» صف واحد — بيشوف كل الصفوف، فمفيش شارة «صفّك» ليه. */
+      sb.from("admins").select("user_id").eq("user_id", u.id).maybeSingle().then(function (a) {
+        if (a && a.data && !a.error) { cb(""); return; }
+        sb.from("profiles").select("grade").eq("id", u.id).maybeSingle().then(function (p) {
+          cb((p && p.data && p.data.grade) || "");
+        }, function () { cb(""); });
       }, function () { cb(""); });
     }, function () { cb(""); });
   }
