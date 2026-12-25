@@ -4143,10 +4143,16 @@ function h(tag, props, ...kids){
   kids.flat().forEach(k => e.append(k));
   return e;
 }
+let __renderHash = null;
 function show(...nodes){
   if (ytTimer) { clearInterval(ytTimer); ytTimer = null; }
+  /* إعادة رسم على نفس المسار (بيانات وصلت بعدين) مالهاش حق ترمي المستخدم لفوق:
+     بنحفظ مكان السكرول ونرجّعه بعد الرسم. التنقل لمسار جديد بيرجع لأول الصفحة. */
+  const sameRoute = (location.hash === __renderHash);
+  const keepY = window.scrollY || window.pageYOffset || 0;
   app.replaceChildren(...nodes);
-  window.scrollTo(0,0);
+  if (sameRoute && keepY > 0) window.scrollTo(0, keepY); else window.scrollTo(0,0);
+  __renderHash = location.hash;
   /* خطافات الرسم: أي حاجة بتتحط جوه #app وبتتمسح مع كل رسم (شريط الأيام،
      كارت تجميد السلسلة) بترجع تتحط هنا في نفس اللحظة — قبل ما المتصفح يرسم
      الفريم — فمفيش ظهور متأخر ولا اختفاء ولا قفزة في المحتوى. */
