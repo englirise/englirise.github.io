@@ -181,3 +181,9 @@ a.stg-hero:hover .stg-hero-go{color:#fff}
 .grd-card:not(.has-img){background:linear-gradient(140deg,#0B2230 0%,#0A3B4A 45%,#0A93A6 100%)}
 .grd-card:not(.has-img)::before{content:"";position:absolute;inset:0;pointer-events:none;
   background:radial-gradient(circle at 18% 16%,rgba(18,200,220,.28),transparent 52%)}
+
+/* غلاف المرحلة فوق الكارت: صورة 16:9 بعرض الكارت، والنص تحتها زي باقي الكروت. */
+.stg-card.has-img{flex-wrap:wrap;padding:0 16px 16px;overflow:hidden}
+.stg-card.has-img .stg-hero-img{position:static;order:-1;width:calc(100% + 32px);margin:0 -16px 14px;
+  height:auto;aspect-ratio:16/9;object-fit:cover;object-position:center;border-radius:18px 18px 0 0;display:block}
+@media(max-width:390px){.stg-card.has-img{padding:0 12px 14px}.stg-card.has-img .stg-hero-img{width:calc(100% + 24px);margin:0 -12px 12px}}

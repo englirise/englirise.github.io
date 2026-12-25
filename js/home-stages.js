@@ -15,7 +15,9 @@
     Array.prototype.forEach.call(pick.querySelectorAll("[data-stage-id]"), function (card) {
       var id = card.getAttribute("data-stage-id");
       if (shown.indexOf(id) < 0) { card.remove(); return; }
-      var img = G.stageImage(id);
+      /* صورة الغلاف: اللي كريم يرفعها من اللوحة الأول، وإلا الغلاف الافتراضي للمرحلة. */
+      var DEFAULT_COVER = { prep: "assets/prep-cover.jpg", sec: "assets/secondary-cover.jpg" };
+      var img = G.stageImage(id) || DEFAULT_COVER[id] || "";
       if (img) {
         var el = card.querySelector(".stg-hero-img");
         if (!el) {
