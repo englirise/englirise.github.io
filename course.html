@@ -4497,16 +4497,9 @@ async function showSkills(){
         h('span',{class:'read-body'},
           h('b',{},TXT('skills.words.title','كلمات وتعبيرات')),
           h('small',{},TXT('skills.words.sub','إيديومز ونطق واختصارات وكلمات بتتقال كل يوم — مقاطع قصيرة بتشتغل جوه المنصة.'))),
-        h('span',{class:'read-go'},'افتح'))),
-    /* القراءة اليومية: قناة تيليجرام كريم — قصة قصيرة كل يوم. */
-    h('section',{class:'read-block'},
-      h('h2',{class:'read-h'},TXT('skills.reading.h','القراءة')),
-      h('a',{class:'read-card', href:(window.engTg ? window.engTg('reading') : 'https://t.me/englirisereading'), 'data-tg-reading':'1', target:'_blank', rel:'noopener noreferrer'},
-        h('span',{class:'read-code',dir:'ltr'},'TG'),
-        h('span',{class:'read-body'},
-          h('b',{},TXT('skills.reading.title','Reading with Mr.Kareem Farrag')),
-          h('small',{},TXT('skills.reading.sub','قصة قصيرة كل يوم تقراها وتستمتع بيها وتحسّن إنجليزيك.'))),
-        h('span',{class:'read-go'},'افتح على تيليجرام ↗'))));
+        h('span',{class:'read-go'},'افتح'))));
+  /* مفيش قسم «قراءة» مستقل هنا: كتب القراءة بقت جوه كل مستوى (levelBooks)،
+     فالكارت اللي كان تحته اتشال خلاص. */
 }
 
 /* مستوى الدرس جاي من بيانات الدرس نفسه (LSLESS[file].level)، مش من ترتيبه. */
