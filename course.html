@@ -2520,7 +2520,7 @@ function lsFlow(file, L, vocab, title){
     const card = document.createElement('div'); card.className = 'lx-card';
     const kick = document.createElement('p'); kick.className = 'lx-kicker';
     kick.textContent = 'درس استماع' + (L.level ? ' · مستوى ' + L.level : '');
-    const t = document.createElement('h3'); t.className = 'lx-title'; t.textContent = title || 'درس استماع';
+    const t = document.createElement('h3'); t.className = 'lx-title'; t.textContent = cleanLsTitle(title || 'درس استماع');
     const sub = document.createElement('p'); sub.className = 'lx-sub';
     sub.textContent = arDigits(total) + ' كلمة · ' + arDigits((L.q || []).length) + ' سؤال فهم';
     const player = lxPlayer(file);
@@ -2707,9 +2707,7 @@ function lsLesson(file, seriesTitle){
   const vocab = data.v || [];
   const sent = data.sm || [];
   const wrap = document.createElement('div'); wrap.className = 'ls-lesson';
-  const lvl = document.createElement('p'); lvl.className = 'ls-level';
-  lvl.textContent = 'استماع · مستوى ' + L.level;
-  wrap.appendChild(lvl);
+
 
   let player = null, sentBox = null, review = null, listenHint = null;
 
