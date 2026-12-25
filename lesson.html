@@ -58,6 +58,7 @@
   </nav>
   <div id="lp-body" aria-live="polite">
     <div class="lp-head"><h1>بنجهّز الدرس…</h1></div>
+    <p><a id="pl-open" class="lp-btn" href="course.html" hidden>افتح الدرس في المنصة ←</a></p>
   </div>
 </main>
 <script src="js/site-text.js"></script>
@@ -119,6 +120,8 @@
     if (l.is_free) meta.appendChild(span("درس مجاني"));
     sum.textContent = l.summary || "الدرس ده جوه المنصة: شرح وملف وتدريب بتصحيح فوري. سجّل دخولك وافتحه من كورس صفك.";
     sum.classList.remove("pl-empty");
+    var ob = document.getElementById("pl-open");
+    if (ob) { ob.href = "course.html#l-" + encodeURIComponent(id); ob.hidden = false; }
     jsonld({
       "@context": "https://schema.org",
       "@type": "LearningResource",
