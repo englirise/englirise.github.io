@@ -41,6 +41,9 @@
 .ekn-auth{flex:0 0 auto;display:inline-flex;align-items:center;height:34px;padding:0 12px;border-radius:999px;border:1px solid rgba(18,200,220,.55);color:#fff;text-decoration:none;font:700 13px/1 "Cairo","Segoe UI",system-ui,sans-serif;white-space:nowrap;background:rgba(18,200,220,.14)}
 .ekn a[aria-current]{background:#12c8dc;color:#062230}
 @media(max-width:420px){.ekn a{font-size:13px;padding:8px 10px}}
+  /* كارت «مهارات اللغة»: صورة مصممة بهوية المنصة بدل الخلفية والأيقونات */
+  .sk-head{padding:0;min-height:0;background:none;display:block;overflow:hidden}
+  .sk-head-img{display:block;width:100%;height:auto;object-fit:cover}
   /* نفس هوية كروت المراحل/الصفوف الجديدة: نفس الاستدارة والظل */
   .grade-card{border-radius:18px}
   @media(max-width:480px){.grade-card{border-radius:16px}}
@@ -51,7 +54,7 @@
 <a class="books-strip" href="books.html"><span class="bs-t">الكتب المطبوعة — احجز نسختك</span><span class="bs-go">شوف الكتب ←</span></a>
 <section class="grade-grid" aria-label="اختيار الصف الدراسي">
 <h3 class="grade-group-h">مسارات مستقلة</h3>
-<article class="grade-card skills-grade"><div class="grade-head"><span>مهارات اللغة</span><strong>SK</strong></div><div class="grade-body"><h2>استماع وقراءة وكتابة ومحادثة، مستوى ورا مستوى</h2><p>مسار مستقل عن المنهج — من غير ما تستنى وحدات صفك.</p><ul class="unit-list"><li>Listening</li><li>Reading</li><li>Writing</li><li>Speaking</li></ul><div class="card-actions"><a class="btn btn-outline" href="course.html#skills">افتح المسار</a></div></div></article>
+<article class="grade-card skills-grade"><div class="grade-head sk-head"><img class="sk-head-img" src="assets/skill-levels/card-skills.jpg" alt="مهارات اللغة — استماع ومحادثة وقراءة وكتابة من A1 لـ C2" data-sk-card-img></div><div class="grade-body"><h2>استماع وقراءة وكتابة ومحادثة، مستوى ورا مستوى</h2><p>مسار مستقل عن المنهج — من غير ما تستنى وحدات صفك.</p><ul class="unit-list"><li>Listening</li><li>Reading</li><li>Writing</li><li>Speaking</li></ul><div class="card-actions"><a class="btn btn-outline" href="course.html#skills">افتح المسار</a></div></div></article>
 <article class="grade-card biz-grade"><div class="grade-head"><span>Business English</span><strong>A1</strong></div><div class="grade-body"><h2>إنجليزي الشغل — مستويات A1 وA2 وB1</h2><p>كورس مستقل بثلاث مستويات، من مواقف الشغل البسيطة للاجتماعات والإيميلات الرسمية. الدروس لسه بتتحضّر.</p><ul class="unit-list"><li>Introduction to Business English</li><li>Jobs &amp; Departments</li><li>Professional Communication</li><li>Business Conversations</li><li>Professional Emails</li><li>Meetings &amp; Discussions</li></ul><div class="card-actions"><a class="btn btn-outline" href="course.html?grade=business">شوف المستويات</a></div></div></article>
 <h3 class="grade-group-h" data-group="sec">طلاب الثانوية العامة</h3>
 <article class="grade-card" data-group="sec"><div class="grade-head"><span data-txt="courses.t2">أولى ثانوي</span><strong>01</strong></div><div class="grade-body"><h2 data-txt="courses.h21">أساس قوي في القواعد والقراءة والكتابة</h2><p data-txt="courses.p2">استكشف وحدات المنهج الستة لصفك الدراسي.</p><ul class="unit-list"><li>Egypt's Heritage</li><li>Hands Help, Hearts Care</li><li>Truth Vs. Lies</li><li>Save and Shine</li><li>Using Technology at Schools</li><li>Job Hunting</li></ul><div class="card-actions"><a class="btn btn-outline" href="course.html?grade=grade10">استكشف المنهج</a><a class="btn" href="login.html">ابدأ التسجيل</a></div></div></article>
@@ -139,6 +142,25 @@ fetch(U+'/rest/v1/rpc/public_curriculum',{method:'POST',headers:{apikey:K,Author
       });
     })
     .catch(function () {});
+})();
+</script>
+<script>
+/* صورة كارت «مهارات اللغة»: الافتراضي من assets، ولو كريم رفع صورة من اللوحة
+   (site_images → text.gradepage.skills.img) بتحل مكانها على طول. */
+(function () {
+  var K = 'sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp';
+  try {
+    fetch('https://muylazfwejossqxfxgis.supabase.co/rest/v1/site_images?select=url&key=eq.' + encodeURIComponent('text.gradepage.skills.img'),
+      { cache: 'no-store', headers: { apikey: K, Authorization: 'Bearer ' + K } })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (rows) {
+        var url = rows && rows[0] && rows[0].url;
+        if (!url) return;
+        var img = document.querySelector('[data-sk-card-img]');
+        if (img) img.src = url;
+      })
+      .catch(function () {});
+  } catch (e) {}
 })();
 </script>
 </body></html>

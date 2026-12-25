@@ -120,6 +120,15 @@
 :root[data-theme="light"] .acc-sk{background:rgba(16,40,60,.02)}
 :root[data-theme="light"] .acc-sk.has{color:#0E2130}
 :root[data-theme="light"] .lvl-tab:hover{color:#0E2130}
+.words-card{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;padding:14px 16px;border-radius:16px;text-decoration:none;color:inherit;position:relative;overflow:hidden;
+  background:linear-gradient(135deg,rgba(18,200,220,.14),rgba(18,200,220,.04));border:1px solid rgba(18,200,220,.45)}
+.words-card .read-code{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:rgba(18,200,220,.18);font-size:1.1rem;font-weight:700}
+.words-card .read-body{display:grid;gap:3px;min-width:0}
+.words-card .read-body b{font-size:.95rem;line-height:1.5}
+.words-card .read-body small{font-size:.8rem;color:var(--muted);line-height:1.6}
+.words-card .read-go{font-size:.82rem;font-weight:700;color:var(--accent);white-space:nowrap}
+.words-card.has-img{padding-top:0}
+.words-thumb{grid-column:1 / -1;display:block;margin:0 -16px 6px;width:calc(100% + 32px);height:104px;object-fit:cover;background:linear-gradient(135deg,#0B2230,#0A93A6)}
 .acc-level.has-img{overflow:hidden}
 .acc-thumb{display:block;margin:-14px -16px 0;width:calc(100% + 32px);height:104px;object-fit:cover;border-radius:16px 16px 0 0;background:linear-gradient(135deg,#0B2230,#0A93A6)}
 @media(max-width:520px){.acc-thumb{height:88px}}
@@ -4430,6 +4439,7 @@ function trackImgs(){
         const k = String(x && x.key || '');
         /* صورتين لكل مسار: صورة كارت المسار نفسه، وصورة لكل مستوى جواه
            (text.gradepage.accent-us-a1.img … accent-uk-c2.img). */
+        if (/^text\.gradepage\.idioms\.img$/i.test(k)) { if (x.url) map.idioms = x.url; return; }
         const m = /^text\.gradepage\.(accent-(?:us|uk))(?:-(a1|a2|b1|b2|c1|c2))?\.img$/i.exec(k);
         if (!m || !x.url) return;
         map[m[1] + (m[2] ? ':' + m[2].toUpperCase() : '')] = x.url;
@@ -4502,7 +4512,8 @@ async function showSkills(){
   trackImgs().then(function (map) {
     trackCards.forEach(function (card) {
       const k = card.getAttribute('data-track');
-      const src = map && map[k];
+      /* صورة المسار اللي رفعها كريم، وإلا الصورة المصممة الافتراضية. */
+      const src = (map && map[k]) || 'assets/skill-levels/track-' + (k === 'accent-uk' ? 'uk' : 'us') + '.jpg';
       if (!src || card.querySelector('.trk-thumb')) return;
       card.classList.add('has-img');
       const img = document.createElement('img');
@@ -4633,15 +4644,17 @@ function levelBooks(level, mount){
 }
 /* أرقام مهارات مستوى واحد: استماع وكلمات وتعبيرات من بيانات الصفحة، وقراءة من
    جدول الكتب، ومحادثة وكتابة لسه مفيش لهم محتوى. */
+/* «كلمات وتعبيرات» مش جوه المستوى: ليها كارت واحد تحت كروت المستويات، والفلتر
+   بالمستوى جواها بيوصّل الطالب لمستواه من غير تكرار. */
 function levelSkills(track, code){
   const c = levelCounts(code, track);
-  return { listen:c.listen, words: track === 'accent-uk' ? 0 : c.idioms, read: booksOf(code).length, speak:0, write:0 };
+  return { listen:c.listen, read: booksOf(code).length, speak:0, write:0 };
 }
 /* كارت مستوى واحد: العنوان + المهارات الأربع جواه + زرار الفتح. */
 function levelCard(track, lv, i){
   const code = lv[0], name = lv[1];
   const s = levelSkills(track, code);
-  const total = s.listen + s.words + s.read + s.speak + s.write;
+  const total = s.listen + s.read + s.speak + s.write;
   const top = h('div',{class:'acc-top'},
     h('span',{class:'acc-code',dir:'ltr'}, code),
     h('span',{class:'acc-name'}, name),
@@ -4652,20 +4665,33 @@ function levelCard(track, lv, i){
       h('b',{},SKILL_LABEL[r[0]]),
       h('small',{}, r[1] ? arDigits(r[1]) : 'لسه')));
   });
-  if (s.words) sks.appendChild(h('span',{class:'acc-sk has is-wide'},
-    h('b',{},SKILL_LABEL.words), h('small',{},arDigits(s.words))));
   const body = h('div',{class:'acc-body'},
     h('span',{class:'acc-counts'}, total ? 'المهارات جوه المستوى' : 'المستوى ده لسه بيتجهّز'),
     h('span',{class:'acc-go'}, total ? 'افتح المستوى →' : 'قريب'));
   /* صورة المستوى (لو كريم رفعها من اللوحة) بتبقى بانر فوق الكارت. من غير صورة
      الكارت بيفضل شكله العادي. */
-  const img = (TRACK_IMGS || {})[track + ':' + code];
+  const img = (TRACK_IMGS || {})[track + ':' + code] || 'assets/skill-levels/lv-' + code.toLowerCase() + '.jpg';
   const kids = [];
   if (img) kids.push(h('img',{class:'acc-thumb',src:img,alt:'',loading:'lazy',decoding:'async'}));
   kids.push(top, sks, body);
   if (!total) return h('div',{class:'acc-level is-empty' + (img ? ' has-img' : '')}, kids);
   return h('a',{class:'acc-level' + (i === 0 ? ' is-start' : '') + (img ? ' has-img' : ''),
     href:'#level-' + trkKey(track) + '-' + code, 'aria-label': code + ' ' + name}, kids);
+}
+/* كارت «كلمات وتعبيرات» المستقل تحت كروت المستويات: كل التعبيرات في مكان واحد،
+   والفلتر بالمستوى جوه الصفحة. لو كريم رفع صورة للكارت من اللوحة بتبقى بانر. */
+function idiomsCard(){
+  const img = (TRACK_IMGS || {}).idioms || 'assets/skill-levels/idioms.jpg';
+  const kids = [];
+  if (img) kids.push(h('img',{class:'words-thumb',src:img,alt:'',loading:'lazy',decoding:'async'}));
+  kids.push(h('span',{class:'read-code',dir:'ltr'},arDigits(IDIOM_COUNT)));
+  kids.push(h('span',{class:'read-body'},
+    h('b',{},TXT('skills.words.title','كلمات وتعبيرات')),
+    h('small',{},TXT('skills.words.sub','إيديومز ونطق واختصارات وكلمات بتتقال كل يوم — مقاطع قصيرة بتشتغل جوه المنصة.'))));
+  kids.push(h('span',{class:'read-go'},'افتح'));
+  return h('section',{class:'read-block'},
+    h('h2',{class:'read-h'},TXT('skills.words.h','كلمات وتعبيرات')),
+    h('a',{class:'words-card' + (img ? ' has-img' : ''),href:'#idioms'}, kids));
 }
 /* آخر تاب مفتوح في صفحة المستوى: الرسم بيتكرر لما بيانات الاستماع توصل،
    فبنرجع لنفس التاب بدل ما نرجّعه لأول واحد. */
@@ -4685,7 +4711,6 @@ function showLevel(track, code, wantTab){
     { id:'listen', n:s.listen }, { id:'speak', n:s.speak },
     { id:'read', n:s.read }, { id:'write', n:s.write }
   ];
-  if (s.words) tabs.push({ id:'words', n:s.words });
   const has = tabs.filter(function (t) { return t.n; }).map(function (t) { return t.id; });
   const wanted = wantTab || LVL_TAB;
   let active = has.indexOf(wanted) >= 0 ? wanted : (has[0] || 'listen');
@@ -4708,16 +4733,6 @@ function showLevel(track, code, wantTab){
       const m = h('div',{class:'id-grid','data-read-level':lv[0]});
       pane.appendChild(m);
       levelBooks(lv[0], m);
-      return;
-    }
-    if (active === 'words') {
-      IDIOMS.filter(function (g) { return g.level === lv[0]; }).forEach(function (g) {
-        const grid = h('div',{class:'id-grid'});
-        g.rows.forEach(function (r) { grid.appendChild(idiomCard(r, open)); });
-        pane.appendChild(h('div',{class:'lvl-sec'},
-          h('h3',{class:'id-sech'}, h('b',{}, g.t), h('small',{}, arDigits(g.rows.length) + ' مقطع')),
-          grid));
-      });
       return;
     }
     if (active === 'speak') { pane.appendChild(h('p',{class:'pane-empty'},'المحادثة في مستوى ' + lv[0] + ' لسه مش منزّلة. أول ما تنزل هتلاقيها هنا.')); return; }
@@ -4759,7 +4774,8 @@ function showAccent(key){
     h('p',{class:'sub'}, key === 'accent-uk'
       ? 'ست مستويات من A1 لـ C2، وجوه كل مستوى المهارات الأربع. المحتوى البريطاني على A1 وA2 وB1.'
       : 'ست مستويات من A1 لـ C2، وجوه كل مستوى المهارات الأربع: استماع ومحادثة وقراءة وكتابة.'),
-    ladder);
+    ladder,
+    idiomsCard());
   /* الكتب وصور المستويات بيوصلوا بعد الرسم، فبنكمّل بيهم من غير ما نرجّع الصفحة لفوق. */
   Promise.all([loadBooks(), trackImgs()]).then(function () {
     if (location.hash === myHash) fill();

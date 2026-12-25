@@ -114,6 +114,39 @@
     function drawTracks() {
       if (!tracksRow) return;
       tracksRow.textContent = "";
+      /* كارت «مهارات اللغة» نفسه (الكارت اللي بيفتح المسار من صفحة الكورسات). */
+      (function () {
+        var row = el("div", "gp-adm-g");
+        var top = el("div", "gp-adm-gtop");
+        top.appendChild(el("span", "gp-adm-gname", "كارت «مهارات اللغة»"));
+        row.appendChild(top);
+        var imgRow = el("div", "gp-adm-gtop");
+        var thumb = document.createElement("img");
+        thumb.className = "gp-adm-thumb";
+        thumb.alt = "";
+        if (gradeImgs.skills) thumb.src = gradeImgs.skills;
+        imgRow.appendChild(thumb);
+        var pick = document.createElement("input");
+        pick.type = "file";
+        pick.accept = "image/*";
+        pick.className = "adm-search";
+        pick.style.maxWidth = "230px";
+        pick.addEventListener("change", function () {
+          if (pick.files && pick.files[0]) uploadTrackImage("skills", pick.files[0]);
+        });
+        imgRow.appendChild(pick);
+        if (gradeImgs.skills) {
+          var clr = U.button("امسح الصورة", "ghost", function () {
+            delete gradeImgs.skills;
+            drawTracks();
+            toast("الصورة اتشالت — اضغط «احفظ التعديلات»");
+          });
+          clr.type = "button";
+          imgRow.appendChild(clr);
+        }
+        row.appendChild(imgRow);
+        tracksRow.appendChild(row);
+      })();
       TRACKS.forEach(function (t) {
         var row = el("div", "gp-adm-g");
         var top = el("div", "gp-adm-gtop");
@@ -396,6 +429,9 @@
         if (stageImgs[s.id]) rows.push({ key: k, url: stageImgs[s.id], updated_at: new Date().toISOString() });
         else clears.push(k);
       });
+      var skKey = GP + "skills.img";
+      if (gradeImgs.skills) rows.push({ key: skKey, url: gradeImgs.skills, updated_at: new Date().toISOString() });
+      else clears.push(skKey);
       TRACKS.forEach(function (t) {
         var tk = GP + t.key + ".img";
         if (gradeImgs[t.key]) rows.push({ key: tk, url: gradeImgs[t.key], updated_at: new Date().toISOString() });
