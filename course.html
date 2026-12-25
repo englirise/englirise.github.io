@@ -1090,6 +1090,15 @@ body.ls-focus .ls-focus-bar .ls-focus-title{font-weight:800;font-size:.92rem;col
 .lx-wronglist li{padding:9px 12px;border-radius:10px;background:#FDF4F4;border:1px solid #F3DADA;font-size:.86rem}
 .lx-acts{display:grid;gap:8px;margin-top:6px}
 @media (prefers-reduced-motion:reduce){.lx-card,.lx-screen{animation:none}.lx-playwrap.is-playing .lx-wave i{animation:none}.lx-opt.bad{animation:none}}
+/* إصلاحات صفحة الدرس: الموجة والزرار جنب بعض، وقايمة الغلط سطرين واضحين. */
+.lx-playwrap{flex-wrap:nowrap;align-items:center}
+.lx-wave{min-width:0;overflow:hidden}
+.lx-playbig{order:2}
+.lx-qtext{margin:2px 0 12px;font-size:1.15rem;line-height:1.5;font-weight:800;color:#0B2230;text-align:center}
+.lx-wronglist li{display:block;padding:10px 12px}
+.lx-wronglist li b{display:block;font-size:.95rem;color:#0B2230;margin-bottom:2px}
+.lx-wronglist li span{display:block;font-size:.85rem;color:#5b7183;line-height:1.6}
+.lx-card,.lx-screen{width:100%;box-sizing:border-box;margin-inline:0}
 </style>
 </head>
 <body>
@@ -2470,7 +2479,7 @@ function lxPlayer(file){
   wrap.append(big, wave, status, au);
   return wrap;
 }
-function lsFlow(file, L, vocab, title){
+function lsFlow(file, L, vocab, title, partLabel){
   const root = document.createElement('div'); root.className = 'lx';
   let words = (vocab || []).slice();
   const total = Math.max(1, words.length);
@@ -2527,7 +2536,7 @@ function lsFlow(file, L, vocab, title){
     const go = document.createElement('button'); go.type = 'button'; go.className = 'lx-primary';
     go.textContent = 'ابدأ';
     go.addEventListener('click', function () { st.phase = 'word'; st.i = 0; st.right = 0; st.wrong = []; savePos(); paint(); });
-    card.append(kick, t, sub, player, go);
+    card.append(t, sub, player, go);
     root.replaceChildren(card);
   }
 
@@ -2592,7 +2601,7 @@ function lsFlow(file, L, vocab, title){
     st.phase = 'listen';
     if (!st.rounds.length) st.rounds = makeRounds();
     const r = st.rounds[st.round];
-    if (!r) return renderResult();
+    if (!r) { st.phase = 'q'; st.qi = 0; savePos(); return renderQ(); }
     const scr = document.createElement('div'); scr.className = 'lx-screen';
     scr.appendChild(progress('listen'));
     const body = document.createElement('div'); body.className = 'lx-body';
@@ -2621,7 +2630,7 @@ function lsFlow(file, L, vocab, title){
         const line = document.createElement('p'); line.className = 'lx-explain';
         line.textContent = good ? 'صح ✓' : ('الصح: ' + r.word);
         const next = document.createElement('button'); next.type = 'button'; next.className = 'lx-primary';
-        next.textContent = st.round >= 2 ? 'النتيجة' : 'كمّل';
+        next.textContent = st.round >= 2 ? 'أسئلة الفهم' : 'كمّل';
         next.addEventListener('click', function () { st.round++; savePos(); paint(); });
         panel.append(line, next);
         body.appendChild(panel);
@@ -2634,10 +2643,60 @@ function lsFlow(file, L, vocab, title){
     setTimeout(function () { lxSay(r.word); }, 350);
   }
 
+  function renderQ() {
+    st.phase = 'q';
+    const qs = (L.q || []);
+    const q = qs[st.qi || 0];
+    if (!q) return renderResult();
+    const scr = document.createElement('div'); scr.className = 'lx-screen';
+    const segs = document.createElement('div'); segs.className = 'lx-prog';
+    const bar = document.createElement('div'); bar.className = 'lx-segs';
+    qs.forEach(function (_, k) { const i2 = document.createElement('i'); if (k < (st.qi || 0)) i2.className = 'on'; bar.appendChild(i2); });
+    const num = document.createElement('b'); num.className = 'lx-count';
+    num.textContent = arDigits((st.qi || 0) + 1) + '/' + arDigits(qs.length);
+    segs.append(bar, num);
+    scr.appendChild(segs);
+    const body = document.createElement('div'); body.className = 'lx-body';
+    const sound = document.createElement('button'); sound.type = 'button'; sound.className = 'lx-sound';
+    sound.setAttribute('aria-label', 'اسمع السؤال'); sound.textContent = '🔊';
+    sound.addEventListener('click', function () { lxSay(q[0]); });
+    const w = document.createElement('p'); w.className = 'lx-qtext'; w.dir = 'ltr'; w.lang = 'en'; w.textContent = q[0];
+    body.append(sound, w);
+    const opts = document.createElement('div'); opts.className = 'lx-opts';
+    lsShuffle([q[1]].concat(q[2] || []).slice(0, 2)).forEach(function (text) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'lx-opt';
+      b.dir = 'ltr'; b.textContent = text;
+      b.addEventListener('click', function () {
+        if (opts.dataset.done) return;
+        opts.dataset.done = '1';
+        const good = text === q[1];
+        Array.prototype.forEach.call(opts.children, function (o) {
+          o.disabled = true;
+          if (o.textContent === q[1]) o.classList.add('ok');
+        });
+        if (!good) b.classList.add('bad');
+        if (good) { st.right++; lxBeep(true); } else lxBeep(false);
+        const panel = document.createElement('div'); panel.className = 'lx-panel';
+        const line = document.createElement('p'); line.className = 'lx-explain';
+        line.textContent = good ? 'صح ✓' : ('الصح: ' + q[1]);
+        const next = document.createElement('button'); next.type = 'button'; next.className = 'lx-primary';
+        next.textContent = ((st.qi || 0) + 1 >= qs.length) ? 'النتيجة' : 'كمّل';
+        next.addEventListener('click', function () { st.qi = (st.qi || 0) + 1; savePos(); paint(); });
+        panel.append(line, next);
+        body.appendChild(panel);
+      });
+      opts.appendChild(b);
+    });
+    body.appendChild(opts);
+    scr.appendChild(body);
+    root.replaceChildren(scr);
+    setTimeout(function () { lxSay(q[0]); }, 300);
+  }
+
   function renderResult() {
     st.phase = 'result';
     doneNow();
-    const totalQ = total + 3;
+    const totalQ = total + 3 + (L.q || []).length;
     const pct = Math.max(0, Math.min(100, Math.round(st.right / totalQ * 100)));
     const stars = pct === 100 ? 3 : (pct >= 70 ? 2 : (pct >= 40 ? 1 : 0));
     const card = document.createElement('div'); card.className = 'lx-card lx-result';
@@ -2661,7 +2720,7 @@ function lsFlow(file, L, vocab, title){
         const li = document.createElement('li');
         const b = document.createElement('b'); b.dir = 'ltr'; b.textContent = w[0];
         li.appendChild(b);
-        if (w[1]) { const sp = document.createElement('span'); sp.dir = 'ltr'; sp.textContent = ' — ' + w[1]; li.appendChild(sp); }
+        if (w[1]) { const sp = document.createElement('span'); sp.dir = 'ltr'; sp.textContent = w[1]; li.appendChild(sp); }
         ul.appendChild(li);
       });
       card.append(h, ul);
@@ -2694,13 +2753,14 @@ function lsFlow(file, L, vocab, title){
     if (st.phase === 'intro') return renderIntro();
     if (st.phase === 'word') return renderWord();
     if (st.phase === 'listen') return renderListen();
+    if (st.phase === 'q') return renderQ();
     return renderResult();
   }
   paint();
   return root;
 }
 
-function lsLesson(file, seriesTitle){
+function lsLesson(file, seriesTitle, partLabel){
   const L = LSLESS[file];
   let data = {};
   try { data = JSON.parse(lsDecode(L.m) || '{}'); } catch (e) { data = {}; }
@@ -2722,52 +2782,18 @@ function lsLesson(file, seriesTitle){
     }
   }
 
-  const flow = lsFlow(file, L, vocab, seriesTitle);
+  const flow = lsFlow(file, L, vocab, seriesTitle, partLabel);
 
-  const s3 = lsStep(2, 'أسئلة الفهم (' + L.q.length + ')');
-  const score = document.createElement('p'); score.className = 'ls-score';
-  let done = 0, right = 0;
+  /* أسئلة الفهم بقت خطوة جوه التمرين نفسه (سؤال واحد في الشاشة) — مفيش
+     قايمة أسئلة مكوّمة تحت التمرين. */
   let lockBtn = null, locked = null, gate = null, transBox = null;
   function refresh(){
-    const open = done >= L.q.length;
-    if (lockBtn) {
-      lockBtn.dataset.open = open ? '1' : '0';
-      lockBtn.disabled = !open;
-      lockBtn.textContent = open ? 'افتح السكريبت والكلمات والمهمة' : ('مقفول — فاضل ' + (L.q.length - done) + ' سؤال');
-    }
-    score.textContent = open
-      ? ('جاوبت ' + L.q.length + ' من ' + L.q.length + ' · صح ' + right + '. اللي تحت اتفك.')
-      : ('جاوبت ' + done + ' من ' + L.q.length + '.');
+    if (!lockBtn) return;
+    const open = true;
+    lockBtn.dataset.open = open ? '1' : '0';
+    lockBtn.disabled = !open;
+    lockBtn.textContent = 'افتح السكريبت والكلمات والمهمة';
   }
-  L.q.forEach(function (q, i) {
-    const item = document.createElement('div'); item.className = 'ls-q';
-    const p = document.createElement('p'); p.className = 'ls-qq'; p.dir = 'ltr';
-    p.textContent = (i + 1) + '. ' + q[0];
-    item.appendChild(p);
-    const opts = document.createElement('div'); opts.className = 'ls-opts';
-    lsShuffle([q[1]].concat(q[2] || []).slice(0, 3)).forEach(function (text) {
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'ls-opt'; b.dir = 'ltr'; b.textContent = text;
-      b.addEventListener('click', function () {
-        if (item.dataset.done) return;
-        item.dataset.done = '1';
-        Array.prototype.forEach.call(opts.children, function (o) { o.disabled = true; if (o.textContent === q[1]) o.classList.add('ok'); });
-        if (text !== q[1]) b.classList.add('bad'); else right++;
-        done++;
-        const ans = document.createElement('p'); ans.className = 'ls-ans';
-        ans.append('الإجابة: ');
-        const av = document.createElement('span'); av.dir = 'ltr'; av.textContent = q[1]; ans.appendChild(av);
-        item.appendChild(ans);
-        lsAnsSet('q' + i + ':' + file, text);
-        refresh();
-      });
-      opts.appendChild(b);
-    });
-    item.appendChild(opts);
-    const savedA = lsAnsGet('q' + i + ':' + file);
-    if (savedA) { Array.prototype.forEach.call(opts.children, function (o) { if (o.textContent === savedA) o.click(); }); }
-    s3.appendChild(item);
-  });
-  s3.appendChild(score);
 
   locked = lsStep(3, 'السكريبت وكلمات المقطع ومهمتك');
   const lh = document.createElement('p'); lh.className = 'ls-hint';
@@ -2820,7 +2846,7 @@ function lsLesson(file, seriesTitle){
     locked.hidden = true;
   });
 
-  wrap.append(flow, s3, locked, gate);
+  wrap.append(flow, locked, gate);
   refresh();
   return wrap;
 }
@@ -2982,7 +3008,7 @@ function lsPlayer(series, p){
   /* الأجزاء بس هي اللي ليها سطر «جزء ١»؛ الدرس اللي جزء واحد بيفتح من كارت
      الدرس نفسه، فمفيش سطر فاضي مكرر. */
   let head = null;
-  if (series.parts.length > 1) {
+  if (false) {
     head = document.createElement('button'); head.type = 'button'; head.className = 'ls-row';
     const n = document.createElement('span'); n.className = 'ls-n';
     n.textContent = 'جزء ' + arDigits(p.part || 1);
@@ -3002,7 +3028,7 @@ function lsPlayer(series, p){
     }
     li.dataset.built = '1';
     if (UK_LESSONS[file] && UK_LESSONS[file].track === 'us') { li.appendChild(ukLesson({ u: file, lv: UK_LESSONS[file].level, t: series.title })); return; }
-    if (LSLESS[file]) { li.appendChild(lsLesson(file, series.title)); return; }
+    if (LSLESS[file]) { li.appendChild(lsLesson(file, series.title, series.parts.length > 1 ? ('جزء ' + arDigits(p.part || 1)) : '')); return; }
     const au = document.createElement('audio');
     au.className = 'ls-audio'; au.controls = true; au.preload = 'none'; au.dir = 'ltr'; au.hidden = true;
     const btn = document.createElement('button');
