@@ -165,15 +165,12 @@
     return sec;
   }
 
+  /* الصف الفاضي: رسالة قصيرة مفهومة بس — زرار الواتساب موجود فوق في أول الصفحة،
+     فمفيش زرارين لنفس الحاجة. */
   function emptyBlock() {
     var sec = el("section", "gp-sec");
     var box = el("div", "gp-empty");
-    box.appendChild(el("p", null, "المحتوى جاي قريب. كلّم مستر كريم على واتساب وهو يعرّفك أول ما دروس " + g.name + " تنزل على المنصة."));
-    var a = el("a", "gp-btn", "كلّم مستر كريم على واتساب");
-    a.href = G.wa(waMsg());
-    a.target = "_blank";
-    a.rel = "noopener";
-    box.appendChild(a);
+    box.appendChild(el("p", null, "المحتوى جاي قريب. أول ما دروس " + g.name + " تنزل على المنصة هتلاقيها هنا، وكلّم مستر كريم على واتساب لو عايز تعرف الميعاد."));
     sec.appendChild(box);
     return sec;
   }
