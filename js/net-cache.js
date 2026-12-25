@@ -873,23 +873,40 @@
         return (r && r.data && r.data.signedUrl) || null;
       }, function () { return null; });
     }
+    /* المقطع الصوتي على شبكة بطيئة كان ممكن يعلّق من غير نهاية، أو يقف عند
+       أول انقطاع. دلوقتي كل محاولة ليها سقف زمني (45 ثانية للملفات الصوتية)،
+       ولو اتأخرت أو الشبكة قطعت بنجرّب مرة تانية برابط جديد بدل ما نقول للطالب
+       «مش راضي يحمّل» من أول مرة. */
+    function fetchWithTimeout(url, ms) {
+      var ctrl = (typeof AbortController === "function") ? new AbortController() : null;
+      var timer = setTimeout(function () { if (ctrl) { try { ctrl.abort(); } catch (e) {} } }, ms);
+      return fetch(url, { credentials: "omit", signal: ctrl ? ctrl.signal : undefined })
+        .then(function (r) { clearTimeout(timer); return r; },
+              function (e) { clearTimeout(timer); throw e; });
+    }
     function fetchSigned(bucket, path, ttl, onProgress, client) {
       var who = client || window.__sb;
-      function attempt(retried) {
+      var budget = /(^|\/)(listening|audio|voice)\//.test(path) || /\.mp3$|\.m4a$|\.wav$/i.test(path) ? 45000 : 20000;
+      function attempt(tries) {
         return ask(who, bucket, path, ttl).then(function (url) {
           if (!url) return null;
-          return fetch(url, { credentials: "omit" }).then(function (res) {
+          return fetchWithTimeout(url, budget).then(function (res) {
             if (res && (res.status === 400 || res.status === 402 || res.status === 403)) {
-              if (retried) return null;
+              if (tries > 0) return null;
               window.engSignForget(bucket, path);
-              return attempt(true);
+              return attempt(0);
             }
             if (!res || !res.ok) return null;
             return readAll(res, onProgress);
-          }, function () { return null; });
+          }, function () {
+            /* انقطاع أو سقف زمني: رابط جديد ومحاولة تانية واحدة. */
+            if (tries <= 0) return null;
+            window.engSignForget(bucket, path);
+            return attempt(tries - 1);
+          });
         });
       }
-      return attempt(false);
+      return attempt(1);
     }
     function store(c, bucket, path, b) {
       try {
