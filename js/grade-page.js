@@ -106,8 +106,9 @@
   }
 
   function hero(d, prices, hasContent) {
+    /* صفحة الصف: العنوان + سطر واحد + أرقام + زرار. مفيش شيب المرحلة فوق
+       العنوان (كان تكرار لاسم المرحلة) ولا باراجراف شرح. */
     var sec = el("section", "gp-hero");
-    sec.appendChild(el("span", "gp-eyebrow", G.stageName(g.stage)));
     sec.appendChild(el("h1", "gp-title", "إنجليزي " + g.name));
     sec.appendChild(el("p", "gp-tag", G.tag(g)));
     sec.appendChild(chips(d));
@@ -222,13 +223,13 @@
   function emptyBlock() {
     var sec = el("section", "gp-sec");
     var box = el("div", "gp-empty");
-    box.appendChild(el("p", null, "المحتوى جاي قريب. أول ما دروس " + g.name + " تنزل على المنصة هتلاقيها هنا، وكلّم مستر كريم على واتساب لو عايز تعرف الميعاد."));
+    box.appendChild(el("p", null, "دروس " + g.name + " بتنزل قريب — كلّم مستر كريم تعرف الميعاد."));
     sec.appendChild(box);
     return sec;
   }
 
   function noteEl() {
-    return el("p", "gp-note", "الاشتراك بيتفعّل على حسابك بعد التأكيد مع مستر كريم. كل الأسعار والتفاصيل في صفحة الأسعار.");
+    return el("p", "gp-note", "الاشتراك بيتفعّل بعد التأكيد مع مستر كريم.");
   }
 
   function render(d, prices, titles) {
@@ -246,7 +247,8 @@
     } else {
       root.appendChild(emptyBlock());
     }
-    root.appendChild(features(prices));
+    /* قايمة «إيه اللي جواه؟» بالـ✓ اتشالت: الصفحة بتقول العنوان والأرقام
+       والزرار، والتفاصيل في صفحة الأسعار. */
     root.appendChild(noteEl());
   }
 
@@ -277,7 +279,6 @@
     back.href = "/";
     root.appendChild(back);
     var sec = el("section", "gp-hero");
-    sec.appendChild(el("span", "gp-eyebrow", G.stageName(g.stage)));
     sec.appendChild(el("h1", "gp-title", "إنجليزي " + g.name));
     sec.appendChild(el("p", "gp-tag", G.tag(g)));
     var cta = el("div", "gp-cta");

@@ -98,6 +98,25 @@
 
   function txt(n) { try { return Number(n || 0).toLocaleString("ar-EG-u-nu-latn"); } catch (e) { return String(n || 0); } }
 
+  /* وصف الكارت سطر واحد بس (كريم: «العنوان + أرقام مختصرة + زرار»): بنشيل
+     النص الإنجليزي من وصف مزدوج، وبنقصّر أي وصف طويل عند أول جملة. */
+  function cleanDesc(v) {
+    var s = String(v == null ? "" : v).replace(/\s+/g, " ").trim();
+    if (!s) return "";
+    if (s.indexOf("|") >= 0) {
+      var ar = s.split("|").filter(function (p) { return /[\u0600-\u06FF]/.test(p); });
+      if (ar.length) s = ar[ar.length - 1].replace(/\s+/g, " ").trim();
+    }
+    if (!/[\u0600-\u06FF]/.test(s)) return "";
+    if (s.length > 96) {
+      var cut = s.slice(0, 96);
+      var at = Math.max(cut.lastIndexOf("."), cut.lastIndexOf("،"), cut.lastIndexOf("؛"), cut.lastIndexOf(" "));
+      if (at > 30) cut = cut.slice(0, at);
+      s = cut.replace(/[\s.،؛]+$/, "") + "…";
+    }
+    return s;
+  }
+
   function chip(label, kind) {
     var s = document.createElement("span");
     s.className = "cc-status " + kind;
@@ -373,7 +392,8 @@
       /* اسم الصف صريح على الكارت (أو نوع الكورس لو مش كورس صف). */
       kicker.textContent = GRADES[grade] || (isGradeCourse ? "كورس الصف" : "كورس مستقل");
       kicker.style.cssText = "position:relative;font-size:.74rem;font-weight:700;color:rgba(255,255,255,.66)";
-      top.appendChild(kicker);
+      /* اسم الصف مش بيتكرر فوق العنوان لو العنوان نفسه فيه اسم الصف. */
+      if (title.indexOf(kicker.textContent) < 0) top.appendChild(kicker);
       top.appendChild(chip(
         state === "on" ? "اشتراكك مفعّل"
           : unknown ? "بنحدّث حالتك…"
@@ -381,24 +401,30 @@
         state === "on" ? "on" : (state === "off" ? "off" : "muted")
       ));
       cover.appendChild(top);
+      /* لو العنوان نفسه بيبدأ باسم الصف («Business English – English for the
+         Workplace») بنشيل الجزء المكرر، لأن اسم الصف/الكورس مكتوب فوقه. */
+      var shortTitle = title.replace(new RegExp("^" + kicker.textContent.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\s*[–—-]\\s*"), "");
       var nm = document.createElement("p");
       nm.className = "cc-name";
-      nm.textContent = title;
+      nm.textContent = shortTitle || title;
       cover.appendChild(nm);
       card.appendChild(cover);
 
       var body = document.createElement("div");
       body.className = "cc-body";
-      if (desc) {
+      var shortDesc = cleanDesc(desc);
+      if (shortDesc) {
         var d = document.createElement("p");
         d.className = "cc-d";
-        d.textContent = desc;
+        d.textContent = shortDesc;
         body.appendChild(d);
       }
       var meta = document.createElement("div");
       meta.className = "cc-meta";
-      meta.appendChild(bold(isSkills && !c.total ? "96" : txt(c.total), isSkills && !c.total ? " مقطع" : " درس"));
-      if (!isSkills) meta.appendChild(bold(txt(examsForGrade), " امتحان"));
+      /* أرقام مختصرة: الصفر مش بيتكتب (كان بيطلع «0 امتحان» على كارت البيزنس). */
+      if (isSkills && !c.total) meta.appendChild(bold("96", " مقطع"));
+      else if (c.total) meta.appendChild(bold(txt(c.total), " درس"));
+      if (!isSkills && examsForGrade) meta.appendChild(bold(txt(examsForGrade), " امتحان"));
       if (c.done) meta.appendChild(bold(txt(c.done), " خلصتهم"));
       body.appendChild(meta);
 
