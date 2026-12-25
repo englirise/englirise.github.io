@@ -4339,3 +4339,15 @@ header.hero .hs span{display:block;margin-top:3px;font-size:clamp(11px,3vw,13px)
   header.hero .hero-photo,header.hero .brand-lockup,header.hero h1,
   header.hero .lead,header.hero .hero-actions,header.hero .hero-stats{animation:none}
 }
+
+/* ===== التايبوجرافي: أصغر خط على الموبايل ١٥px وسطور مريحة =====
+   (كريم: النص الصغير كان بيتقرا بصعوبة على التليفون.) */
+@media (max-width:640px){
+  body{font-size:16px}
+  p,li,.sub,.d,.lead{line-height:1.7}
+  h1,h2,h3,h4{line-height:1.25}
+  .sub,.d,.cc-d,.ls-hint,.ls-om,.lx-sub,.lx-hint,.lx-explain,.lq-hint,
+  .gp-tag,.gp-sample-note,.ls-credit,.resume-note,.id-note,.ls-lead,.gp-note,
+  .lx-wronglist li,.cc-meta,.cc-pct{font-size:15px!important;line-height:1.7}
+  .cc-kicker,.lx-kicker,.ls-count,.lq-count{font-size:12.5px!important}
+}
