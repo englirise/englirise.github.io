@@ -114,24 +114,40 @@
     return sec;
   }
 
+  /* الوحدات مقسومة على ترمين زي المنهج: كل ترم 6 وحدات، فالترم الأول = 1-6
+     والترم الثاني = من 7 وطالع. أي وحدة من غير رقم مفهوم بتتحط في «وحدات تانية». */
   function unitList(d, titles) {
     var sec = el("section", "gp-sec");
     sec.appendChild(el("h2", null, "المنهج"));
-    var ul = el("ul", "gp-units");
     var names = {};
     (titles || []).forEach(function (t) { if (t && t.unit) names[Number(t.unit)] = t.title; });
     var units = (d && Array.isArray(d.units)) ? d.units.slice() : [];
     units.sort(function (a, b) { return (Number(a.u) || 0) - (Number(b.u) || 0); });
+    var t1 = [], t2 = [], other = [];
     units.forEach(function (u) {
-      var li = el("li", "gp-unit");
-      li.appendChild(el("span", "gp-unum", String(u.u || "")));
-      li.appendChild(el("span", "gp-uname", names[Number(u.u)] || ("الوحدة " + (u.u || ""))));
-      var n = Array.isArray(u.lessons) ? u.lessons.length : 0;
-      li.appendChild(el("span", "gp-ucount", n + " " + plural(n, "درس", "درسان", "دروس", "درس")));
-      ul.appendChild(li);
+      var n = Number(u.u);
+      if (!n || isNaN(n) || n < 1) other.push(u);
+      else if (n <= 6) t1.push(u);
+      else t2.push(u);
     });
+    function block(label, arr) {
+      if (!arr.length) return;
+      sec.appendChild(el("h3", "gp-term", label));
+      var ul = el("ul", "gp-units");
+      arr.forEach(function (u) {
+        var li = el("li", "gp-unit");
+        li.appendChild(el("span", "gp-unum", String(u.u || "•")));
+        li.appendChild(el("span", "gp-uname", names[Number(u.u)] || (u.u ? ("الوحدة " + u.u) : "دروس من غير وحدة")));
+        var n = Array.isArray(u.lessons) ? u.lessons.length : 0;
+        li.appendChild(el("span", "gp-ucount", n + " " + plural(n, "درس", "درسان", "دروس", "درس")));
+        ul.appendChild(li);
+      });
+      sec.appendChild(ul);
+    }
+    block("الترم الأول", t1);
+    block("الترم الثاني", t2);
+    block("وحدات تانية", other);
     if (!units.length) return null;
-    sec.appendChild(ul);
     return sec;
   }
 

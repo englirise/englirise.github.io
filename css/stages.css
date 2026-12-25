@@ -112,3 +112,7 @@
 .stg-gcard:hover .stg-gname,.stg-gcard:focus .stg-gname{color:var(--ink,#0B1A28)}
 .stg-gcard:hover .stg-gcta{color:var(--brand-600,#0A93A6)}
 .stg-gcard:focus-visible{outline:2px solid var(--cyan,#12C8DC);outline-offset:2px}
+
+/* عنوان الترم في صفحة الصف */
+.gp-term{margin:14px 0 8px;font-size:.88rem;font-weight:800;color:var(--brand-600,#0A93A6)}
+.gp-term:first-of-type{margin-top:4px}

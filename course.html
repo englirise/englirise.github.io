@@ -1491,6 +1491,13 @@ function wrapCourseHero(){
       var MONTH_NAMES = ["الشهر الأول", "الشهر الثاني", "الشهر الثالث"];
       var MONTH_COVERS = ["assets/7-cover-1.webp", "assets/8-cover-2.webp", "assets/9-cover-3.webp"];
       var monthEls = {};
+      /* الوحدات 1-6 في الترم الأول، ومن 7 وطالع في الترم الثاني (كل ترم 6 وحدات). */
+      var t1Head = null, t2Head = null;
+      function termHead(key, text) {
+        var hEl = el("h3", "cu-term", text);
+        if (key === "t1") t1Head = hEl; else t2Head = hEl;
+        return hEl;
+      }
       function monthCard(mno) {
         if (monthEls[mno]) return monthEls[mno];
         var m = el("article", "cu-month");
@@ -1519,6 +1526,7 @@ function wrapCourseHero(){
         m.appendChild(el("div", "cu-mplan"));
         m.appendChild(el("div", "cu-mbody"));
         if (ui.months && ui.months[mno]) m.classList.add("open");
+        if (mno === 1 && !t1Head) box.appendChild(termHead("t1", "الترم الأول — الوحدات 1 إلى 6"));
         box.appendChild(m);
         monthEls[mno] = m;
         return m;
@@ -1532,6 +1540,7 @@ function wrapCourseHero(){
       }
       order.forEach(function (u, ui_) {
         var g = groups[u];
+        if (useMonths && u >= 7 && !t2Head) box.appendChild(termHead("t2", "الترم الثاني — من الوحدة 7"));
         var host = (useMonths && u >= 1 && u <= 6) ? monthCard(Math.ceil(u / 2)).querySelector(".cu-mbody") : box;
         var name = u ? String(units[u - 1] || "") : "";
         var gDone = g.filter(function (x) { return doneSet.has(x.id); }).length;

@@ -4249,3 +4249,9 @@ html.id-modal-open{overflow:hidden}
    على الأقل، ومفيش أي سكرول أفقي. */
 html{scrollbar-gutter:stable;overflow-x:clip}
 body{min-height:100vh}
+
+/* عنوان الترم فوق كروت الشهور والوحدات في صفحة الكورس */
+.cu-term{margin:18px 0 10px;padding:8px 12px;border-radius:12px;font-size:.95rem;font-weight:800;
+  color:var(--ink,#0B1A28);background:rgba(18,200,220,.10);border:1px solid var(--edge,#CFE0EA)}
+[data-theme="dark"] .cu-term{color:#EAF7FB;background:rgba(18,200,220,.14)}
+.cu-term:first-child{margin-top:6px}
