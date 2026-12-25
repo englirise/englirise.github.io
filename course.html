@@ -1099,6 +1099,11 @@ body.ls-focus .ls-focus-bar .ls-focus-title{font-weight:800;font-size:.92rem;col
 .lx-wronglist li b{display:block;font-size:.95rem;color:#0B2230;margin-bottom:2px}
 .lx-wronglist li span{display:block;font-size:.85rem;color:#5b7183;line-height:1.6}
 .lx-card,.lx-screen{width:100%;box-sizing:border-box;margin-inline:0}
+/* الموجة باينة دايمًا: أعمدة أوضح وارتفاع ثابت. */
+.lx-wave{min-height:36px}
+.lx-wave i{width:5px!important;height:10px!important;background:#B9D6E0!important;flex:none}
+.lx-wave i:nth-child(odd){height:20px!important}
+.lx-wave i:nth-child(3n){height:30px!important}
 </style>
 </head>
 <body>
@@ -2531,7 +2536,8 @@ function lsFlow(file, L, vocab, title, partLabel){
     kick.textContent = 'درس استماع' + (L.level ? ' · مستوى ' + L.level : '');
     const t = document.createElement('h3'); t.className = 'lx-title'; t.textContent = cleanLsTitle(title || 'درس استماع');
     const sub = document.createElement('p'); sub.className = 'lx-sub';
-    sub.textContent = arDigits(total) + ' كلمة · ' + arDigits((L.q || []).length) + ' سؤال فهم';
+    sub.textContent = (partLabel ? partLabel + ' · ' : '') + arDigits(total) + ' كلمة · '
+      + arDigits((L.q || []).length) + ' أسئلة · مستوى ' + (L.level || 'A1');
     const player = lxPlayer(file);
     const go = document.createElement('button'); go.type = 'button'; go.className = 'lx-primary';
     go.textContent = 'ابدأ';
@@ -2795,7 +2801,7 @@ function lsLesson(file, seriesTitle, partLabel){
     lockBtn.textContent = 'افتح السكريبت والكلمات والمهمة';
   }
 
-  locked = lsStep(3, 'السكريبت وكلمات المقطع ومهمتك');
+  locked = lsStep('', 'السكريبت وكلمات المقطع ومهمتك');
   const lh = document.createElement('p'); lh.className = 'ls-hint';
   lh.textContent = 'الجزء ده بيفتح مرة واحدة بعد ما تجاوب الأسئلة كلها: السكريبت اللي سمعته، والكلمات والمصطلحات اللي جوه المقطع، ومهمة صغيرة تتكلم أو تكتب فيها.';
   lockBtn = document.createElement('button');
