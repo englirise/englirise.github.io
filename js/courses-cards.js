@@ -282,6 +282,16 @@
     var rows = [].slice.call(list.querySelectorAll("a.row"));
     if (!rows.length) return;
     if (rows[0].getAttribute("data-month")) return paintMonths(list, rows);
+    /* ترتيب الكورسات في «كورساتي»: مهارات اللغة الأول، وبعده إنجليزي الشغل،
+       وبعدهم باقي الكورسات بترتيبها زي ما هو (طلب كريم 26 ديسمبر). */
+    var PRIORITY = { skills: 0, business: 1 };
+    var rank = function (r) {
+      var g = (r.getAttribute("data-grade") || "").toLowerCase();
+      return PRIORITY[g] === undefined ? 9 : PRIORITY[g];
+    };
+    rows = rows.map(function (r, i) { return { r: r, i: i }; })
+      .sort(function (a, b) { return (rank(a.r) - rank(b.r)) || (a.i - b.i); })
+      .map(function (x) { return x.r; });
     var ids = rows.map(function (r) { return (r.getAttribute("href") || "").replace("#c-", ""); }).filter(Boolean);
     if (!ids.length) return;
 
