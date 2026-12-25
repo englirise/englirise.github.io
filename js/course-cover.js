@@ -12,6 +12,16 @@
     return b ? b.getAttribute("data-grade") : "";
   }
 
+  /* غلاف «مهارات اللغة» القديم (الرسم اللي فيه الكلام) اتحوّل لصورة أيقونات بس،
+     فلو الغلاف المحفوظ لسه بيشاور على الملف القديم بنستخدم الصورة الجديدة.
+     أي صورة يرفعها كريم من اللوحة بعد كده بترجع تكسب على طول. */
+  var LEGACY_SKILLS = /course-covers\/skills\.jpg/i;
+  var NEW_SKILLS = "assets/skill-levels/card-skills.jpg?v=4";
+  function fixSkills(grade, url) {
+    if (grade === "skills" && url && LEGACY_SKILLS.test(url)) return NEW_SKILLS;
+    return url;
+  }
+
   function apply(card, url) {
     var img = card.querySelector(".gcover img");
     card.classList.toggle("has-cover", !!url);
@@ -39,7 +49,7 @@
     });
     Array.prototype.forEach.call(CARDS, function (card) {
       var g = gradeOf(card);
-      if (g) apply(card, by[g] || "");
+      if (g) apply(card, fixSkills(g, by[g] || ""));
     });
   }
 
