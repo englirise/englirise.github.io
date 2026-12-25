@@ -4265,3 +4265,8 @@ html body #courses .course.gcard{display:block!important}
 html body #courses .course.gcard>*{width:100%!important;max-width:100%!important;float:none!important;grid-column:auto!important;grid-row:auto!important;position:relative!important;inset:auto!important}
 html body #courses .course.gcard .ghead{display:flex!important}
 html body #courses .course.gcard .cb{display:flex!important;flex-direction:column!important}
+/* هيدر كارت البيزنس: الأيقونة والاسم في سطر واحد زي كارت المهارات، والشارة تحت */
+html body #courses .course.gcard .ghead{flex-wrap:nowrap!important}
+html body #courses .course.gcard .ghead .gtitles{flex:1 1 auto!important;min-width:0!important}
+html body #courses .course.gcard .ghead .gsoon{order:-1!important;position:absolute!important;top:12px!important;left:12px!important;margin:0!important}
+html body #courses .course.gcard .ghead{position:relative!important}
