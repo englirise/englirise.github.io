@@ -970,6 +970,16 @@ body.ls-focus .ls-focus-bar .ls-focus-title{font-weight:800;font-size:.92rem;col
 .ls-open .ls-om{font-size:.78rem;color:#5b7183;font-weight:600}
 .ls-arrow{flex:none;font-weight:800;color:#0A7C8C;font-size:1rem;line-height:1}
 .ls-body{border-top:1px solid #E7F0F5}
+/* كارت الخطوة لازم ياخد عرض الصفحة كامل: كان بيضيق ويلزق ناحية واحدة لأن
+   عنصر القايمة كان flex وبيقلّص ابنه على قد محتواه. */
+.ls-parts{display:block;width:100%;margin:0;padding:0;list-style:none}
+.ls-item{display:block!important;width:100%}
+.ls-lesson{display:block;width:100%}
+.ls-step{display:block;width:100%;box-sizing:border-box}
+.ls-step>*{max-width:100%}
+.ls-step .ls-player,.ls-step .ls-hint,.ls-step .ls-qq,.ls-step .ls-opts,.ls-step .lq,.ls-step .ls-sub,.ls-step .ls-phs,.ls-step .ls-trans,.ls-step .ls-task,.ls-step .ls-ta{width:100%;box-sizing:border-box}
+.ls-step .ls-player .ls-audio,.ls-step audio.ls-audio{width:100%}
+.ls-step .ls-opt{width:100%;box-sizing:border-box}
 .ls-row{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:10px 14px;background:#F7FBFD;border:0;border-bottom:1px solid #EDF4F8;font:inherit;font-size:.82rem;font-weight:800;color:#0A7C8C;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .ls-row:active{background:#E6F4F8}
 /* تمرين «كلمة واحدة في المرة» */
