@@ -117,6 +117,41 @@
 .lvl-tab.on{background:rgba(18,200,220,.14);border-color:var(--accent);color:var(--accent)}
 .lvl-tab.on small{opacity:1}
 .lvl-pane{display:grid;gap:18px;min-width:0}
+/* صفحة المستوى: هيدر واضح + شريط تقدّم + المهارات ٢×٢ + الدروس كروت مرتبة. */
+.lvl-hero{display:grid;gap:10px;padding:16px 16px 14px;border-radius:20px;margin:0 0 16px;
+  background:linear-gradient(135deg,#0B2230,#0A5F73 60%,#0A93A6);color:#fff;box-shadow:0 10px 26px rgba(9,42,56,.18)}
+.lvl-eyebrow{font-size:.76rem;font-weight:800;letter-spacing:.2px;color:#9FE3EE}
+.lvl-hero h1{display:flex;align-items:center;gap:8px;margin:0;font-size:1.35rem;line-height:1.35;color:#fff}
+.lvl-hero h1 .lvl-code{font-size:.72rem;font-weight:800;padding:3px 8px;border-radius:8px;background:rgba(255,255,255,.18);color:#EAF9FC;letter-spacing:.5px}
+.lvl-hero .lvl-line{margin:0;font-size:.86rem;line-height:1.6;color:#CFE9F0}
+.lvl-prog{display:grid;gap:6px;margin-top:2px}
+.lvl-prog-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:.78rem;color:#CFE9F0}
+.lvl-prog-top b{font-size:.82rem;color:#fff}
+.lvl-prog-bar{height:7px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden}
+.lvl-prog-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#7BE9F2,#E9D9B4)}
+/* المهارات: ٤ كروت متساوية ٢×٢ على الموبايل، و٥ لو فيه كلمات وتعبيرات. */
+.lvl-tabs.is-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 18px}
+@media(min-width:760px){.lvl-tabs.is-cards{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}}
+.lvl-tabs.is-cards .lvl-tab{display:grid;grid-template-columns:38px 1fr;grid-template-rows:auto auto;align-items:center;
+  gap:2px 10px;padding:12px 12px;min-height:76px;border-radius:16px;border:1px solid var(--line);background:var(--surface);
+  color:var(--text);text-align:right;font:inherit;cursor:pointer;transition:border-color .16s,box-shadow .16s,background .16s}
+.lvl-tabs.is-cards .lvl-tab .lvl-ico{grid-row:1 / span 2;display:grid;place-items:center;width:38px;height:38px;border-radius:12px;
+  background:rgba(18,200,220,.12);font-size:1.05rem;line-height:1}
+.lvl-tabs.is-cards .lvl-tab b{font-size:.92rem;font-weight:800;color:var(--text)}
+.lvl-tabs.is-cards .lvl-tab small{font-size:.74rem;font-weight:700;color:var(--muted)}
+.lvl-tabs.is-cards .lvl-tab.on{border-color:var(--accent);background:rgba(18,200,220,.07);box-shadow:0 6px 16px rgba(10,147,166,.12)}
+.lvl-tabs.is-cards .lvl-tab.is-soon .lvl-ico{background:rgba(140,160,174,.14);filter:grayscale(.4)}
+.lvl-tabs.is-cards .lvl-tab.is-soon b{color:var(--muted)}
+/* الدروس: كارت في السطر برقم وعنوان وحالة، مش أزرار عايمة. */
+.lvl-pane .ls-bar{display:grid;gap:8px;margin:0 0 18px;counter-reset:lsn}
+.lvl-pane .ls-chip{counter-increment:lsn;display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:10px;
+  width:100%;min-height:56px;padding:11px 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);
+  color:var(--text);font:inherit;font-size:.92rem;font-weight:700;text-align:right;cursor:pointer}
+.lvl-pane .ls-chip::before{content:counter(lsn,arabic-indic);display:grid;place-items:center;width:28px;height:28px;border-radius:9px;
+  background:rgba(18,200,220,.12);color:#0A93A6;font-size:.8rem;font-weight:800}
+.lvl-pane .ls-chip b{font-size:.72rem;font-weight:800;padding:4px 9px;border-radius:99px;background:rgba(18,200,220,.12);color:#0A93A6}
+.lvl-pane .ls-chip[aria-selected="true"]{border-color:var(--accent);background:rgba(18,200,220,.06)}
+.lvl-pane .ls-lead{margin:0 0 12px}
 .lvl-hint{margin:0;color:var(--muted);font-size:.86rem;line-height:1.7}
 :root[data-theme="light"] .acc-sk{background:rgba(16,40,60,.02)}
 :root[data-theme="light"] .acc-sk.has{color:#0E2130}
@@ -3539,7 +3574,7 @@ function listeningCards(levelFilter){
     return wrap;
   }
   const lead = document.createElement('p'); lead.className = 'ls-lead';
-  lead.textContent = 'دوس تشغيل واسمع المقطع. الدروس المطوّرة بتبدأ بمطابقة كلمات وجمل قبل ما تسمع، وبعدها المقطع، وأربع أسئلة فهم، والسكريبت بيفتح بعد ما تحل، وكلمات المقطع، ومهمة صغيرة تكتبها أو تقولها. والباقي لسه بنطوّره.';
+  lead.textContent = 'اختار درس من القايمة: تسمع المقطع، وتحل أسئلة الفهم، والسكريبت بيفتح بعد ما تحل.';
   wrap.appendChild(lead);
   /* شريط السلاسل: قفزة سريعة بدل سكرول طويل. الضغط على سلسلة بيبني دروسها لو
      لسه مابنتتش (عشان القفزة توصل لمكانها الصح) وبعدين ينطّ لها. */
@@ -4737,7 +4772,29 @@ function showLevel(track, code, wantTab){
   const wanted = wantTab || LVL_TAB;
   let active = has.indexOf(wanted) >= 0 ? wanted : (has[0] || 'listen');
   if (!has.length) active = 'listen';
-  const strip = h('div',{class:'lvl-tabs','role':'tablist'});
+  const SKILL_ICO = { listen:'\u{1F3A7}', speak:'\u{1F3A4}', read:'\u{1F4D6}', write:'\u270D\uFE0F', words:'\u{1F4AC}' };
+  const SKILL_UNIT = { listen:'مقطع', speak:'تمرين', read:'كتاب', write:'تدريب', words:'تعبير' };
+  /* دروس المستوى: عددها هو اللي عليه شريط التقدّم في الهيدر. */
+  const lvlLessons = (track === 'accent-uk'
+    ? UK_LISTEN.filter(function (x) { return x.lv === lv[0]; }).map(function (x) { return { id: x.u }; })
+    : LISTEN.filter(function (row) {
+        const f = LSF[row[0]];
+        return f && lsLevelOf(row) === lv[0];
+      }).map(function (row) { return { id: row[0] }; }));
+  const doneN = lvlLessons.filter(function (x) { return doneSet.has(x.id); }).length;
+  const pct = lvlLessons.length ? Math.round(doneN * 100 / lvlLessons.length) : 0;
+  const heroEl = h('section',{class:'lvl-hero'},
+    h('span',{class:'lvl-eyebrow'}, a.title),
+    h('h1',{}, h('span',{class:'lvl-code'}, a.code), lv[0] + ' \u00B7 ' + lv[1]),
+    h('p',{class:'lvl-line'}, 'مستوى ' + lv[0] + ' من مسار ' + a.title + ' \u2014 المهارات كلها في مكان واحد.'),
+    h('div',{class:'lvl-prog'},
+      h('div',{class:'lvl-prog-top'},
+        h('span',{}, doneOK
+          ? 'خلّصت ' + arDigits(doneN) + ' من ' + arDigits(lvlLessons.length) + ' درس'
+          : 'المستوى فيه ' + arDigits(lvlLessons.length) + ' درس'),
+        h('b',{}, arDigits(pct) + '%')),
+      h('div',{class:'lvl-prog-bar'}, h('div',{class:'lvl-prog-fill',style:'width:'+pct+'%'}))));
+  const strip = h('div',{class:'lvl-tabs is-cards','role':'tablist'});
   const pane = h('div',{class:'lvl-pane'});
   const buttons = {};
   const paintPane = function () {
@@ -4775,9 +4832,10 @@ function showLevel(track, code, wantTab){
     pane.appendChild(h('p',{class:'pane-empty'},'الكتابة في مستوى ' + lv[0] + ' لسه مش منزّلة. أول ما تنزل هتلاقيها هنا.'));
   };
   tabs.forEach(function (t) {
-    const b = h('button',{class:'lvl-tab','type':'button','role':'tab','data-tab':t.id},
+    const b = h('button',{class:'lvl-tab' + (t.n ? '' : ' is-soon'),'type':'button','role':'tab','data-tab':t.id},
+      h('span',{class:'lvl-ico','aria-hidden':'true'}, SKILL_ICO[t.id] || '\u2728'),
       h('b',{},SKILL_LABEL[t.id]),
-      h('small',{}, t.n ? arDigits(t.n) : 'لسه'));
+      h('small',{}, t.n ? arDigits(t.n) + ' ' + SKILL_UNIT[t.id] : 'قريبًا'));
     b.addEventListener('click', function () { active = t.id; LVL_TAB = t.id; paintPane(); });
     buttons[t.id] = b;
     strip.appendChild(b);
@@ -4785,8 +4843,7 @@ function showLevel(track, code, wantTab){
   paintPane();
   show(
     h('a',{class:'back',href:'#'+track},a.title),
-    h('h1',{}, h('span',{class:'acc-h1-ico','aria-hidden':'true'}, a.code), lv[0] + ' · ' + lv[1]),
-    h('p',{class:'sub'},'مستوى ' + lv[0] + ' من مسار ' + a.title + ': الاستماع والمحادثة والقراءة والكتابة، كل حاجة في مكانها.'),
+    heroEl,
     strip,
     pane);
   }
