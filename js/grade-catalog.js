@@ -42,7 +42,9 @@
   };
 
   function get(url) {
-    return fetch(url, { headers: { apikey: KEY, Authorization: "Bearer " + KEY } })
+    /* no-store: إعدادات المراحل لازم تبان فورًا بعد ما كريم يحفظ، من غير ما
+       المتصفح يرجّع نسخة قديمة من الكاش. */
+    return fetch(url, { cache: "no-store", headers: { apikey: KEY, Authorization: "Bearer " + KEY } })
       .then(function (r) { return r.ok ? r.json() : null; })
       .catch(function () { return null; });
   }
