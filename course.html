@@ -4831,8 +4831,7 @@ function showAccent(key){
     h('a',{class:'back',href:'#skills'},'مهارات اللغة'),
     hero,
     get,
-    ladder,
-    idiomsCard());
+    ladder);
   /* الكتب وصور المستويات بيوصلوا بعد الرسم، فبنكمّل بيهم من غير ما نرجّع الصفحة لفوق. */
   Promise.all([loadBooks(), trackImgs()]).then(function () {
     if (location.hash === myHash) fill();
