@@ -4244,3 +4244,19 @@ body{min-height:100vh}
 .id-sort:hover{border-color:var(--ds-brand,#12C8DC);color:var(--ds-brand,#0A93A6)}
 .ls-chip.on{background:var(--ds-brand-soft,rgba(18,200,220,.14));border-color:var(--ds-brand,#12C8DC);color:var(--ds-brand,#0A93A6)}
 @media(max-width:700px){.id-tools{gap:8px}.id-search{flex:1 1 100%}.id-sort{font-size:.78rem}}
+
+/* ===== توحيد كروت الرئيسية: غلاف فوق + جسم أبيض عمود واحد (زي كارت المرحلة) ===== */
+#courses .course.gcard,
+#courses .gcard.skills-card{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;
+  grid-template-columns:none!important;align-items:stretch!important;gap:0!important}
+#courses .course.gcard .ghead,
+#courses .gcard.skills-card .ghead{width:100%;padding:16px 16px 10px!important;border:0!important;align-items:center!important;gap:12px!important}
+#courses .course.gcard .cb,
+#courses .gcard.skills-card .cb{display:flex!important;flex-direction:column!important;align-items:stretch!important;
+  width:100%;padding:0 16px 16px!important;gap:10px!important}
+#courses .course.gcard .grade-meta{margin:0!important}
+#courses .course.gcard .course-actions{margin:0!important;padding:0!important}
+#courses .course.gcard .course-actions .btn{width:100%!important;flex:1 1 100%!important;justify-content:center;text-align:center}
+#courses .course.gcard .cb p{display:none}
+#courses .gcard .gcover{aspect-ratio:16/9!important;height:auto!important;max-height:none!important}
+#courses .gcard .gcover img{object-fit:cover!important}
