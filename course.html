@@ -120,6 +120,24 @@
 :root[data-theme="light"] .acc-sk{background:rgba(16,40,60,.02)}
 :root[data-theme="light"] .acc-sk.has{color:#0E2130}
 :root[data-theme="light"] .lvl-tab:hover{color:#0E2130}
+.tk-hero{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--line);margin:0 0 16px;min-height:200px;display:grid;align-items:end;background:#081C27}
+.tk-hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+.tk-hero-shade{position:absolute;inset:0;background:linear-gradient(to left,rgba(4,12,20,.94) 0%,rgba(4,12,20,.80) 55%,rgba(4,12,20,.38) 100%)}
+.tk-hero-in{position:relative;z-index:1;padding:20px 22px;display:grid;gap:10px;min-width:0}
+.tk-eyebrow{font-size:.76rem;font-weight:700;color:#E2C27E}
+.tk-hero-in h1{margin:0;font-size:1.6rem;color:#fff;line-height:1.3}
+.tk-line{margin:0;color:#D8ECF4;font-size:.9rem;line-height:1.7}
+.tk-stats{display:flex;flex-wrap:wrap;gap:10px}
+.tk-stat{display:grid;gap:1px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);min-width:78px}
+.tk-stat b{font-family:Montserrat,sans-serif;font-size:1.15rem;color:#fff;line-height:1.1}
+.tk-stat span{font-size:.7rem;color:#CFE6EF}
+.tk-cta{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:4px}
+.tk-price{font-size:.8rem;color:#E9D9B4}
+.is-admin-view .tk-price{display:none!important}
+.tk-get{list-style:none;margin:0 0 18px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tk-get li{display:flex;gap:8px;align-items:flex-start;font-size:.86rem;color:var(--muted);line-height:1.65}
+.tk-get li::before{content:"✓";color:var(--accent);font-weight:800;flex:none}
+@media(max-width:640px){.tk-get{grid-template-columns:1fr}.tk-hero-in h1{font-size:1.35rem}.tk-hero-in{padding:16px 16px}.tk-stat{min-width:70px;padding:7px 10px}}
 .words-card{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;padding:14px 16px;border-radius:16px;text-decoration:none;color:inherit;position:relative;overflow:hidden;
   background:linear-gradient(135deg,rgba(18,200,220,.14),rgba(18,200,220,.04));border:1px solid rgba(18,200,220,.45)}
 .words-card .read-code{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:rgba(18,200,220,.18);font-size:1.1rem;font-weight:700}
@@ -4773,12 +4791,51 @@ function showAccent(key){
     CEFR_LEVELS.forEach(function (lv, i) { ladder.appendChild(levelCard(key, lv, i)); });
   };
   fill();
+  /* هيدر المسار: صورة + اسم + أرقام كبيرة + «إيه اللي هتاخده» + معاينة مجانية
+     + السعر وزرار الاشتراك (السعر بيتجاب من نفس أرقام صفحة الأسعار). */
+  const uk = key === 'accent-uk';
+  const listenN = uk ? UK_LISTEN.length : LISTEN.length;
+  const booksN = Object.keys(LV_BOOKS.buckets || {}).reduce(function (n, k) { return n + booksOf(k).length; }, 0);
+  const stats = [[arDigits(CEFR_CODES.length), 'مستويات'], [arDigits(listenN), 'مقطع استماع']];
+  if (!uk) stats.push([arDigits(IDIOM_COUNT), 'تعبير وكلمة']);
+  if (booksN) stats.push([arDigits(booksN), 'كتاب قراءة']);
+  const firstLevel = CEFR_CODES.filter(function (code) {
+    const s2 = levelSkills(key, code);
+    return s2.listen || s2.read;
+  })[0] || 'A1';
+  const bullets = uk ? [
+    'مقاطع British Council بأكسنت بريطاني، وورقة عمل PDF مع كل مقطع.',
+    'مستويات A1 وA2 وB1، وكل مستوى فيه المهارات الأربع.',
+    'كل حاجة بتتفتح جوه المنصة، من غير تحميل.',
+    'تختار مستواك وتبدأ من غير ترتيب معقد.'
+  ] : [
+    arDigits(listenN) + ' مقطع استماع قصير بأكسنت أمريكي.',
+    'كل مستوى فيه تابات: استماع ومحادثة وقراءة وكتابة.',
+    'كتب قراءة مقسّمة على المستويات، وكل كتاب مرة واحدة في مكانه.',
+    'كل تعبير بمقطعه ومعناه ومثاله.'
+  ];
+  const heroImg = (TRACK_IMGS || {})[key] || 'assets/skill-levels/track-' + (uk ? 'uk' : 'us') + '.jpg';
+  const hero = h('section',{class:'tk-hero'},
+    h('img',{class:'tk-hero-img',src:heroImg,alt:'',decoding:'async'}),
+    h('span',{class:'tk-hero-shade'}),
+    h('div',{class:'tk-hero-in'},
+      h('span',{class:'tk-eyebrow'}, uk ? 'مسار مستقل · أكسنت بريطاني' : 'مسار مستقل · أكسنت أمريكي'),
+      h('h1',{}, a.title),
+      h('p',{class:'tk-line'}, uk
+        ? 'مقاطع بأكسنت بريطاني على A1 وA2 وB1، وكل مستوى فيه مهاراته.'
+        : 'ست مستويات من A1 لـ C2، وجوه كل مستوى المهارات الأربع.'),
+      h('div',{class:'tk-stats'}, stats.map(function (st) {
+        return h('div',{class:'tk-stat'}, h('b',{}, st[0]), h('span',{}, st[1]));
+      })),
+      h('div',{class:'tk-cta'},
+        h('a',{class:'btn',href:'pricing.html'},'اشترك وابدأ'),
+        h('a',{class:'btn ghost',href:'#level-' + trkKey(key) + '-' + firstLevel},'جرّب أول مستوى مجانًا'),
+        h('span',{class:'tk-price','data-price-tpl':'الاشتراك من {month1} للشهر'}))));
+  const get = h('ul',{class:'tk-get'}, bullets.map(function (b) { return h('li',{}, b); }));
   show(
     h('a',{class:'back',href:'#skills'},'مهارات اللغة'),
-    h('h1',{}, h('span',{class:'acc-h1-ico','aria-hidden':'true'}, a.code), a.title),
-    h('p',{class:'sub'}, key === 'accent-uk'
-      ? 'ست مستويات من A1 لـ C2، وجوه كل مستوى المهارات الأربع. المحتوى البريطاني على A1 وA2 وB1.'
-      : 'ست مستويات من A1 لـ C2، وجوه كل مستوى المهارات الأربع: استماع ومحادثة وقراءة وكتابة.'),
+    hero,
+    get,
     ladder,
     idiomsCard());
   /* الكتب وصور المستويات بيوصلوا بعد الرسم، فبنكمّل بيهم من غير ما نرجّع الصفحة لفوق. */
