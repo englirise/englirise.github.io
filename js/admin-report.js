@@ -49,10 +49,12 @@
     var out = el("div");
     host.appendChild(out);
 
-    function all(table, cols) {
+    function all(table, cols, build) {
       var client = window.__sb, acc = [], from = 0, step = 1000;
       function page() {
-        return client.from(table).select(cols).range(from, from + step - 1).then(function (r) {
+        var q = client.from(table).select(cols);
+        if (build) { try { q = build(q) || q; } catch (e) {} }
+        return q.range(from, from + step - 1).then(function (r) {
           if (r && r.error) return acc;
           var rows = (r && r.data) || [];
           acc = acc.concat(rows);
@@ -62,6 +64,27 @@
         });
       }
       return page();
+    }
+    /* التقرير كان بيقرا الجداول الكبيرة كلها (تقدّم الدروس، جلسات المذاكرة،
+       نتايج الإملاء) ويصفّيها في المتصفح، فكان بياخد ٣٠–٤٥ ثانية. بنقرا الأول
+       الحاجات الصغيرة (الطلبة/الكورسات/الدروس/الأدمنة)، ونجيب بيانات النشاط
+       لطلبة الصف المختار بس، على دفعات. نفس الأرقام بالظبط، بس صفوف أقل بكتير. */
+    function byUsers(table, cols, ids) {
+      if (!ids || !ids.length) return Promise.resolve([]);
+      /* عدد طلبة كبير؟ قراءة الجدول مرة واحدة أرخص من عشرات الطلبات. */
+      if (ids.length > 400) return all(table, cols);
+      var out = [], CH = 120, chunks = [], i;
+      for (i = 0; i < ids.length; i += CH) chunks.push(ids.slice(i, i + CH));
+      var at = 0;
+      function next() {
+        if (at >= chunks.length) return Promise.resolve(out);
+        var part = chunks[at++];
+        return all(table, cols, function (q) { return q.in("user_id", part); }).then(function (rows) {
+          out = out.concat(rows || []);
+          return next();
+        });
+      }
+      return next();
     }
     function isTest(id) {
       try { if (typeof isTestAccount === "function") return !!isTestAccount(id); } catch (e) {}
@@ -110,16 +133,27 @@
       client.auth.getSession().then(function (s) {
         var uid = s && s.data && s.data.session && s.data.session.user.id;
         return Promise.all([
-          all("profiles", "id,full_name,grade"),
+          all("profiles", "id,full_name,grade", grade ? function (q) { return q.eq("grade", grade); } : null),
           all("courses", "id,grade,title,published"),
           all("lessons", "id,course_id,title,unit,published"),
-          all("lesson_progress", "user_id,lesson_id,completed_at"),
-          all("exam_results", "user_id,exam_id,score,total,created_at"),
-          all("lesson_quiz_results", "user_id,lesson_id,score,total,created_at"),
-          all("study_sessions", "user_id,created_at"),
-          all("admins", "user_id"),
-          all("lesson_dictation_results", "user_id,lesson_id,correct,total,pct,created_at")
-        ]).then(function (d) {
+          all("admins", "user_id")
+        ]).then(function (base) {
+          var p0 = base[0] || [], c0 = base[1] || [], l0 = base[2] || [], a0 = base[3] || [];
+          var adm = {};
+          a0.forEach(function (a) { adm[a.user_id] = 1; });
+          var ids = p0.filter(function (p) {
+            return p.id !== uid && !adm[p.id] && !isTest(p.id) && p.grade && (!grade || p.grade === grade);
+          }).map(function (p) { return p.id; });
+          return Promise.all([
+            byUsers("lesson_progress", "user_id,lesson_id,completed_at", ids),
+            byUsers("exam_results", "user_id,exam_id,score,total,created_at", ids),
+            byUsers("lesson_quiz_results", "user_id,lesson_id,score,total,created_at", ids),
+            byUsers("study_sessions", "user_id,created_at", ids),
+            byUsers("lesson_dictation_results", "user_id,lesson_id,correct,total,pct,created_at", ids)
+          ]).then(function (act) {
+            return [p0, c0, l0, act[0], act[1], act[2], act[3], a0, act[4]];
+          });
+        }).then(function (d) {
           var profiles = d[0], courses = d[1], lessons = d[2], progress = d[3],
               results = d[4], quiz = d[5], study = d[6], admins = d[7], dictation = d[8];
 
