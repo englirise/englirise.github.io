@@ -4193,9 +4193,9 @@ async function showCourses(){
     h('b',{},'صفك مش محدد'),
     h('span',{},'— كلّم مستر كريم يظبط صفك، وبعدها كورسات صفّك هتظهر هنا.'),
     h('a',{href:SUPPORT_WA,target:'_blank',rel:'noopener'},'كلّم مستر كريم')) : '';
-  const gradeBar = isAdmin ? h('div',{style:'display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px'},
-    h('a',{class:'back',href:'course.html',style:admG?'':'font-weight:700'},'كل الصفوف'),
-    ...Object.keys(GRADES).map(k => h('a',{class:'back',href:'course.html?grade='+k,style:k===admG?'font-weight:700':''}, GRADES[k]))) : '';
+  /* شريط روابط الصفوف اتشال من «كورساتي» (كريم 25 ديسمبر): الصفحة بتعرض
+     كورسات صفّك بس، والصفوف تتفرج عليها من الرئيسية وصفحة المرحلة. */
+  const gradeBar = '';
   let currentList = null;
   function rowsFor(rows){ return courseRowsNode(rows, admG); }
   function paint(rows){
@@ -4204,7 +4204,14 @@ async function showCourses(){
     let body;
     if (!isAdmin && !myGradeName) { body = h('p',{class:'empty'},'مستنيين مستر كريم يحدد صفك، وبعدها هتلاقي شهور صفّك هنا.'); currentList = null; }
     else if (!rows) { body = skeletonList(3); currentList = null; }
-    else if (!rows.length) { body = h('p',{class:'empty'}, isAdmin ? 'مفيش كورسات منشورة في الصف ده لسه.' : 'مفيش كورسات منزلة لصفّك لسه. هيظهروا هنا أول ما ينزلوا.'); currentList = null; }
+    else if (!rows.length) {
+      /* صف فاضي: رسالة واحدة واضحة + طريق للتواصل، مش صفحة فاضية. */
+      body = h('div',{class:'cc-nograde',role:'status'},
+        h('b',{}, isAdmin ? 'مفيش كورسات منشورة في الصف ده لسه' : 'كورسات صفّك لسه بتنزل'),
+        h('span',{}, isAdmin ? '— أول ما تنزل هتلاقيها هنا.' : '— أول ما دروس صفّك تظهر هتلاقيها هنا. لو محتاج تعرف الميعاد، كلّم مستر كريم.'),
+        h('a',{href:SUPPORT_WA,target:'_blank',rel:'noopener'},'كلّم مستر كريم'));
+      currentList = null;
+    }
     else { body = rowsFor(rows); currentList = body; }
     show(head, sub, gradeBar, noGradeBar, body);
   }

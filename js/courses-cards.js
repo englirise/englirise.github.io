@@ -33,7 +33,7 @@
     ".cc-grid:has(> .cc-card:only-child){max-width:560px;grid-template-columns:1fr}",
     "@media(min-width:720px){.cc-grid{grid-template-columns:repeat(2,1fr);gap:16px}}",
     "@media(min-width:1080px){.cc-grid{grid-template-columns:repeat(3,1fr)}}",
-    ".cc-card{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden;text-decoration:none;color:inherit;transition:border-color .18s,transform .18s,box-shadow .18s}",
+    ".cc-card{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--edge,var(--line));border-radius:18px;overflow:hidden;text-decoration:none;color:inherit;transition:border-color .18s,transform .18s,box-shadow .18s}",
     ".cc-card:hover{border-color:rgba(18,200,220,.5);transform:translateY(-2px);box-shadow:0 10px 26px rgba(0,0,0,.18)}",
     ".cc-card.is-off:hover{border-color:var(--line);transform:none;box-shadow:none}",
     ".cc-cover{position:relative;padding:16px;background:linear-gradient(135deg,#0E1F31,#14304C);min-height:96px;display:flex;flex-direction:column;justify-content:space-between;gap:14px;overflow:hidden}",
@@ -367,7 +367,7 @@
       top.appendChild(chip(
         state === "on" ? "اشتراكك مفعّل"
           : unknown ? "بنحدّث حالتك…"
-          : (isSkills ? "مفتوح للكل" : (state === "off" ? "مش مشترك" : (isGradeCourse ? "صف تاني" : "متاح للاشتراك"))),
+          : (isSkills ? "مفتوح للكل" : (state === "off" ? "مش مشترك" : (isGradeCourse ? "مش لصفك" : "متاح للاشتراك"))),
         state === "on" ? "on" : (state === "off" ? "off" : "muted")
       ));
       cover.appendChild(top);
@@ -409,7 +409,7 @@
       go.className = "cc-go" + (state === "muted" ? " ghost" : "");
       go.textContent = (state === "on" || unknown) ? "ادخل الكورس"
         : (state === "off" ? "اشترك وابدأ"
-          : (isSkills ? "افتح المهارات" : (isGradeCourse ? "الكورس لصف تاني" : "افتح الكورس")));
+          : (isSkills ? "افتح المهارات" : (isGradeCourse ? "شوف الكورس" : "افتح الكورس")));
       body.appendChild(go);
       card.appendChild(body);
       grid.appendChild(card);
