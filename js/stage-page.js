@@ -62,5 +62,8 @@
     window.EGStageCards.renderGrades(box, stage.id, grade);
   }
 
+  /* الكارت الكبير وكروت الصفوف بيترسموا فورًا من الكتالوج الثابت، وبعدها
+     إعدادات المرحلة (إخفاء/ترتيب/صورة) وشارة «صفّي» بتتطبق. */
+  draw("");
   G.load().then(function () { myGrade(draw); }, function () { myGrade(draw); });
 })();

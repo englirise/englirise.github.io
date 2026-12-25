@@ -45,6 +45,7 @@
     opts = opts || {};
     var card = document.createElement("div");
     card.className = "stg-hero";
+    card.setAttribute("data-stage-id", stage.id);
     /* الكارت نفسه div لأن جواه لينكات صفوف (chips): اللينك الرئيسي طبقة فوق
        الكارت كله، والشيبس فوقها عشان الضغط عليهم يودّي على الصف. */
     if (opts.link !== false) {
@@ -69,7 +70,7 @@
     var body = el("span", "stg-hero-body");
     body.appendChild(el("span", "stg-hero-name", stage.name));
     body.appendChild(el("span", "stg-hero-note", stage.note));
-    var list = G.grades(stage.id);
+    var list = G.gradesStatic ? G.gradesStatic(stage.id) : G.grades(stage.id);
     body.appendChild(el("span", "stg-hero-meta", list.length + " " + plural(list.length, "صف", "صفان", "صفوف", "صف")));
     if (opts.link !== false) body.appendChild(el("span", "stg-hero-go", "افتح المرحلة ←"));
 
@@ -95,6 +96,8 @@
         c.className = "stg-chip";
         c.href = gradeHref(g);
         c.textContent = g.name;
+        c.setAttribute("data-grade", g.grade);
+        c.setAttribute("data-name", g.name);
         chips.appendChild(c);
       });
       body.appendChild(chips);
@@ -138,7 +141,7 @@
   /* يرسم صفوف المرحلة جوه أي كونتينر، ويجيب أعداد الدروس كل ما يوصل رد */
   function renderGrades(box, stageId, mineGrade) {
     box.textContent = "";
-    var list = G.grades(stageId);
+    var list = (G.gradesStatic && !G.state.loaded) ? G.gradesStatic(stageId) : G.grades(stageId);
     list.forEach(function (g, i) { box.appendChild(gradeCard(g, i, mineGrade)); });
     list.forEach(function (g) {
       if (counts[g.grade]) return;

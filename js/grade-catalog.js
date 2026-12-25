@@ -133,6 +133,10 @@
   }
   function stageImage(id) { return state.stageTexts[id + ".img"] || ""; }
   function stageUrl(id) { return "/stage/" + (id === "sec" ? "secondary" : "prep") + "/"; }
+  /* نفس القايمة من غير ما نستنى إعدادات الشبكة — عشان الكروت ترسم فورًا. */
+  function gradesStatic(stageId) {
+    return GRADES.filter(function (g) { return !stageId || g.stage === stageId; });
+  }
   function grades(stageId) {
     var hid = state.cfg.hidden || [];
     return ordered().filter(function (g) {
@@ -168,7 +172,7 @@
 
   window.EGGrade = {
     STAGES: STAGES, GRADES: GRADES, state: state,
-    load: load, stages: stages, grades: grades, allGrades: ordered,
+    load: load, stages: stages, grades: grades, gradesStatic: gradesStatic, allGrades: ordered,
     stageImage: stageImage, stageUrl: stageUrl,
     bySlug: bySlug, byGrade: byGrade, stageName: stageName,
     tag: tag, note: note, group: group, termHidden: termHidden, wa: wa, url: url, slugFromPath: slugFromPath,

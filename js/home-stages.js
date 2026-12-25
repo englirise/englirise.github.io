@@ -1,10 +1,52 @@
-/* الصفحة الرئيسية: كروت المراحل الكبيرة. الضغط على المرحلة بيفتح صفحتها
-   (/stage/prep/ أو /stage/secondary/) اللي فيها كروت صفوفها. */
+/* الصفحة الرئيسية: كروت المراحل الكبيرة. بترسم فورًا من الكتالوج الثابت
+   (من غير أي انتظار شبكة)، وبعد كده إعدادات المراحل (إخفاء/ترتيب/صورة)
+   وشارة «صفّي» بتتطبق على نفس الكروت — من غير إعادة رسم ومن غير قفزة. */
 (function () {
   "use strict";
   var G = window.EGGrade;
   var pick = document.getElementById("stagePick");
   if (!pick || !G || !window.EGStageCards) return;
+  var SC = window.EGStageCards;
+
+  function layer() { return document.getElementById("stageLayer"); }
+
+  function applyConfig() {
+    var shown = G.stages().map(function (s) { return s.id; });
+    Array.prototype.forEach.call(pick.querySelectorAll("[data-stage-id]"), function (card) {
+      var id = card.getAttribute("data-stage-id");
+      if (shown.indexOf(id) < 0) { card.remove(); return; }
+      var img = G.stageImage(id);
+      if (img) {
+        var el = card.querySelector(".stg-hero-img");
+        if (!el) {
+          el = document.createElement("img");
+          el.className = "stg-hero-img";
+          el.alt = "";
+          el.decoding = "async";
+          card.insertBefore(el, card.firstChild);
+          card.classList.add("has-img");
+        }
+        if (el.getAttribute("src") !== img) el.src = img;
+      }
+    });
+    shown.forEach(function (id) {
+      var c = pick.querySelector('[data-stage-id="' + id + '"]');
+      if (c) pick.appendChild(c);
+    });
+    if (!shown.length && layer()) layer().hidden = true;
+  }
+
+  /* شارة «صفّي» بتتعلّم على الشيب الموجود نفسه (مفيش عنصر جديد) */
+  function applyMine(mine) {
+    if (!mine) return;
+    Array.prototype.forEach.call(pick.querySelectorAll(".stg-chip"), function (a) {
+      if (a.getAttribute("data-grade") === mine) {
+        a.className = "stg-chip is-mine";
+        a.textContent = "صفّي — " + a.getAttribute("data-name");
+        a.parentNode.insertBefore(a, a.parentNode.firstChild);
+      }
+    });
+  }
 
   function myGrade(cb) {
     var sb = window.__sb;
@@ -21,16 +63,11 @@
     }, function () { cb(""); });
   }
 
-  function draw(mine) {
-    pick.textContent = "";
-    var stages = G.stages();
-    if (!stages.length) {
-      var layer = document.getElementById("stageLayer");
-      if (layer) layer.hidden = true;
-      return;
-    }
-    stages.forEach(function (s) { pick.appendChild(window.EGStageCards.bigStage(s, { mineGrade: mine })); });
-  }
+  /* أول رسم: فوري */
+  G.STAGES.forEach(function (s) { pick.appendChild(SC.bigStage(s)); });
+  applyConfig();
 
-  G.load().then(function () { myGrade(function (g) { draw(g); }); }, function () { draw(""); });
+  /* بعد كده: الإعدادات والصف الشخصي */
+  G.load().then(function () { applyConfig(); }, function () {});
+  myGrade(function (g) { applyMine(g); });
 })();
