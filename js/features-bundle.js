@@ -1674,7 +1674,8 @@
     });
   }
   function statusFor(no) {
-    if (isAdmin) return { kind: "admin", label: "وصول المدير" };
+    /* الأدمن مش بيشترك: مفيش شارة صلاحيات على الكارت ولا شرح لطريقة الاشتراك. */
+    if (isAdmin) return { kind: "admin", label: "" };
     if (!authUser) return { kind: "guest", label: "" };
     if (!accessKnown) return { kind: "pending", label: "جارٍ التحقق…" };
     if (accessFailed) return { kind: "error", label: "تعذّر التحقق" };
@@ -1813,9 +1814,14 @@
     var cfg = cfgFor(m);
     var st = statusFor(m.no);
     var gradeName = GRADE_LABEL[pageGrade()] || "";
-    host.replaceChildren(el("div", "cu-mchoose", "طريقة الاشتراك"));
     if (st.kind === "admin") {
-      host.appendChild(el("p", "eg-month-note", "حساب المدير بيفتح كل الشهور من غير اشتراك."));
+      /* الأدمن: الكارت زي أي كارت كورس — من غير عنوان «طريقة الاشتراك» ولا شرح صلاحيات. */
+      host.replaceChildren();
+    } else {
+      host.replaceChildren(el("div", "cu-mchoose", "طريقة الاشتراك"));
+    }
+    if (st.kind === "admin") {
+      /* مفيش أي إضافة */
     } else if (st.kind === "full") {
       host.appendChild(el("p", "eg-month-note", t("course.month.fullNote", "الكورس كله مفتوح لك — الدروس والملفات والامتحانات.")));
       monthPreview(host);
