@@ -144,12 +144,16 @@
 .lvl-tabs.is-cards .lvl-tab.is-soon b{color:var(--muted)}
 /* الدروس: كارت في السطر برقم وعنوان وحالة، مش أزرار عايمة. */
 .lvl-pane .ls-bar{display:grid;gap:8px;margin:0 0 18px;counter-reset:lsn}
-.lvl-pane .ls-chip{counter-increment:lsn;display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:10px;
-  width:100%;min-height:56px;padding:11px 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);
-  color:var(--text);font:inherit;font-size:.92rem;font-weight:700;text-align:right;cursor:pointer}
-.lvl-pane .ls-chip::before{content:counter(lsn,arabic-indic);display:grid;place-items:center;width:28px;height:28px;border-radius:9px;
-  background:rgba(18,200,220,.12);color:#0A93A6;font-size:.8rem;font-weight:800}
-.lvl-pane .ls-chip b{font-size:.72rem;font-weight:800;padding:4px 9px;border-radius:99px;background:rgba(18,200,220,.12);color:#0A93A6}
+/* شبكة واحدة ثابتة لكل صف: رقم في مربع، العنوان وتحته عدد الأجزاء، والصف كله بنفس الارتفاع. */
+.lvl-pane .ls-chip{counter-increment:lsn;display:grid;grid-template-columns:34px minmax(0,1fr);
+  grid-template-areas:"n t" "n p";grid-template-rows:auto auto;row-gap:3px;column-gap:12px;align-items:center;
+  width:100%;min-height:66px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);
+  color:var(--text);font:inherit;font-size:.95rem;font-weight:700;text-align:right;cursor:pointer}
+.lvl-pane .ls-chip::before{grid-area:n;content:counter(lsn,arabic-indic);display:grid;place-items:center;width:32px;height:32px;
+  border-radius:10px;background:rgba(18,200,220,.12);color:#0A93A6;font-size:.85rem;font-weight:800}
+.lvl-pane .ls-chip>span{grid-area:t;justify-self:start;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.35}
+.lvl-pane .ls-chip>b{grid-area:p;justify-self:start;width:auto;height:auto;padding:0;border-radius:0;background:transparent;
+  color:var(--muted);font-size:.74rem;font-weight:700;line-height:1.3}
 .lvl-pane .ls-chip[aria-selected="true"]{border-color:var(--accent);background:rgba(18,200,220,.06)}
 .lvl-pane .ls-lead{margin:0 0 12px}
 .lvl-hint{margin:0;color:var(--muted);font-size:.86rem;line-height:1.7}
