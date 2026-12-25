@@ -17,6 +17,9 @@ html.su-fs-open,body.su-fs-open{overflow:hidden!important;overscroll-behavior:no
 }
 .su-fs-host>iframe,
 .su-fs-host iframe{
+  /* التوسيط بالـabsolute + margin:auto مش بالـflex: الـflex كان بيسيب
+     الفيديو مزحلق 24px ناحية الشمال ويسيب شرطة سودة على اليمين. */
+  position:absolute!important;inset:0!important;margin:auto!important;
   width:min(100vw,calc(100dvh * 16 / 9))!important;
   height:min(100dvh,calc(100vw * 9 / 16))!important;
   max-width:100vw!important;max-height:100dvh!important;
