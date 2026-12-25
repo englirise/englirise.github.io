@@ -211,6 +211,18 @@
         open.rel = "noopener";
         open.style.textDecoration = "none";
         top.appendChild(open);
+        var terms = el("div", "gp-adm-gtop");
+        [1, 2].forEach(function (n) {
+          var hid = texts[slug + ".term" + n] === "0";
+          var tb = U.button("الترم " + (n === 1 ? "الأول" : "الثاني") + ": " + (hid ? "مخفي" : "ظاهر"), hid ? "ghost" : "", function () {
+            if (texts[slug + ".term" + n] === "0") delete texts[slug + ".term" + n];
+            else texts[slug + ".term" + n] = "0";
+            drawGrades();
+          });
+          tb.type = "button";
+          terms.appendChild(tb);
+        });
+        card.appendChild(terms);
         card.appendChild(top);
         var row = el("div", "gp-adm-grow");
         row.appendChild(textRow("السطر التعريفي على صفحة الصف", slug, "tag", g.tag));
@@ -241,7 +253,7 @@
         else clears.push(k);
       });
       G.GRADES.forEach(function (g) {
-        ["tag", "note", "group"].forEach(function (f) {
+        ["tag", "note", "group", "term1", "term2"].forEach(function (f) {
           var k = GP + g.slug + "." + f;
           var v = (texts[g.slug + "." + f] || "").trim();
           if (v) rows.push({ key: k, url: v, updated_at: new Date().toISOString() });

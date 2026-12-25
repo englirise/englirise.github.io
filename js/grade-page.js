@@ -180,8 +180,8 @@
       });
       sec.appendChild(ul);
     }
-    block("الترم الأول", t1);
-    block("الترم الثاني", t2);
+    if (!G.termHidden(g, 1)) block("الترم الأول", t1);
+    if (!G.termHidden(g, 2)) block("الترم الثاني", t2);
     block("وحدات تانية", other);
     if (!units.length) return null;
     return sec;

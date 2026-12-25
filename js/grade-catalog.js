@@ -147,6 +147,9 @@
   function note(g) { return state.texts[g.slug + ".note"] || ""; }
   /* لينك جروب واتساب الصف — بيتحدد من لوحة الأدمن، ولو مش محدد مابيظهرش. */
   function group(g) { return state.texts[g.slug + ".group"] || ""; }
+  /* الترم بيتخفي من «المراحل والصفوف»: text.gradepage.<slug>.term1/.term2 = "0".
+     مفيش مفتاح = ظاهر. */
+  function termHidden(g, n) { return state.texts[g.slug + ".term" + n] === "0"; }
   function wa(msg) {
     return "https://wa.me/" + state.wa + "?text=" + encodeURIComponent(msg || "").replace(/%20/g, "+");
   }
@@ -168,7 +171,7 @@
     load: load, stages: stages, grades: grades, allGrades: ordered,
     stageImage: stageImage, stageUrl: stageUrl,
     bySlug: bySlug, byGrade: byGrade, stageName: stageName,
-    tag: tag, note: note, group: group, wa: wa, url: url, slugFromPath: slugFromPath,
+    tag: tag, note: note, group: group, termHidden: termHidden, wa: wa, url: url, slugFromPath: slugFromPath,
     curriculum: curriculum, pricing: pricing, unitTitles: unitTitles, rpc: rpc
   };
 })();
