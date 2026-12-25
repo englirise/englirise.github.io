@@ -1035,6 +1035,61 @@ body.ls-focus .ls-focus-bar .ls-focus-title{font-weight:800;font-size:.92rem;col
 .ls-credit{margin:12px 0 0;font-size:.76rem;color:#8aa0ae}
 /* الأدمن مش بيشترك: شيب «متاح للاشتراك / مش مشترك» مالوش لازمة في صفحته. */
 .is-admin-view .cc-status.muted,.is-admin-view .cc-status.off{display:none!important}
+/* ===== تجربة درس الاستماع (٤ خطوات) ===== */
+.lx{margin:0 0 12px}
+.lx-card{background:#fff;border:1px solid #DCE8EF;border-radius:20px;padding:18px 16px;box-shadow:0 1px 2px rgba(11,34,48,.04);animation:lxIn .2s ease both}
+@keyframes lxIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.lx-kicker{margin:0 0 4px;font-size:.78rem;font-weight:700;color:#0A7C8C}
+.lx-title{margin:0 0 4px;font-size:1.15rem;font-weight:800;color:#0B2230;direction:ltr;text-align:start}
+.lx-sub{margin:0 0 14px;font-size:.82rem;color:#5b7183}
+.lx-playwrap{display:flex;align-items:center;gap:14px;margin:0 0 16px;flex-wrap:wrap}
+.lx-playbig{flex:none;width:64px;height:64px;border-radius:50%;border:0;background:linear-gradient(135deg,#19d3e6,#0A7C8C);color:#fff;font-size:1.15rem;cursor:pointer;box-shadow:0 10px 22px rgba(10,124,140,.28);display:flex;align-items:center;justify-content:center}
+.lx-playbig:active{transform:scale(.96)}
+.lx-wave{display:flex;align-items:center;gap:3px;height:36px;flex:1;min-width:120px}
+.lx-wave i{display:block;width:4px;height:8px;border-radius:2px;background:#CFE3EA}
+.lx-wave i:nth-child(odd){height:16px}
+.lx-wave i:nth-child(3n){height:26px}
+.lx-playwrap.is-playing .lx-wave i{background:#19d3e6;animation:lxWave .7s ease-in-out infinite alternate}
+.lx-wave i:nth-child(2n){animation-delay:.08s}
+.lx-wave i:nth-child(3n){animation-delay:.16s}
+@keyframes lxWave{from{transform:scaleY(.45)}to{transform:scaleY(1.4)}}
+.lx-status{margin:0;width:100%;font-size:.78rem;color:#5b7183}
+.lx-audio{display:none}
+.lx-primary{width:100%;min-height:54px;padding:14px 16px;border:0;border-radius:14px;background:linear-gradient(135deg,#19d3e6,#0A7C8C);color:#fff;font:inherit;font-size:1rem;font-weight:800;cursor:pointer;box-shadow:0 10px 22px rgba(10,124,140,.18)}
+.lx-primary:active{transform:scale(.99)}
+.lx-ghost{width:100%;min-height:50px;margin-top:8px;padding:12px 16px;border:1.5px solid #D6E4EC;border-radius:14px;background:#fff;color:#0B2230;font:inherit;font-weight:800;cursor:pointer}
+.lx-screen{background:#fff;border:1px solid #DCE8EF;border-radius:20px;padding:14px;animation:lxIn .2s ease both}
+.lx-prog{display:flex;align-items:center;gap:10px;margin:0 0 16px}
+.lx-segs{display:flex;gap:4px;flex:1}
+.lx-segs i{display:block;flex:1;height:6px;border-radius:3px;background:#E3EEF4}
+.lx-segs i.on{background:linear-gradient(90deg,#12C8DC,#0A7C8C)}
+.lx-count{font-size:.8rem;font-weight:800;color:#0A7C8C;font-variant-numeric:tabular-nums}
+.lx-x{width:30px;height:30px;border-radius:50%;border:1px solid #E1ECF2;background:#fff;color:#5b7183;font-weight:800;cursor:pointer;line-height:1}
+.lx-body{display:flex;flex-direction:column;align-items:center;gap:10px}
+.lx-sound{width:52px;height:52px;border-radius:50%;border:1.5px solid #CDE7EE;background:#F2FBFD;color:#0A7C8C;font-size:1.15rem;cursor:pointer}
+.lx-sound:active{transform:scale(.95)}
+.lx-word{margin:2px 0 12px;font-size:2rem;line-height:1.2;font-weight:800;color:#0B2230;text-align:center}
+.lx-opts{display:grid;gap:10px;width:100%}
+.lx-opt{width:100%;min-height:56px;padding:12px 14px;border-radius:14px;border:1.5px solid #D6E4EC;background:#F8FBFD;font:inherit;font-size:17px;font-weight:600;color:#123;text-align:start;cursor:pointer;transition:transform .08s}
+.lx-opt:active{transform:scale(.99)}
+.lx-opt.ok{border-color:#12A150;background:#EAF9F0;color:#0d6b37}
+.lx-opt.ok::after{content:" ✓";font-weight:800}
+.lx-opt.bad{border-color:#D93B3B;background:#FDEDED;color:#a41f1f;animation:lxShake .25s}
+@keyframes lxShake{0%,100%{transform:none}50%{transform:translateX(-3px)}}
+.lx-panel{margin-top:14px;padding-top:12px;border-top:1px solid #EDF4F8;width:100%}
+.lx-explain{margin:0 0 10px;font-size:.9rem;font-weight:700;color:#0B2230}
+.lx-hint{margin:0 0 10px;font-size:.86rem;color:#5b7183;text-align:center}
+.lx-result{text-align:center}
+.lx-ring{width:132px;height:132px;margin:6px auto 12px;border-radius:50%;background:conic-gradient(#12C8DC var(--pct), #E3EEF4 0);display:flex;align-items:center;justify-content:center}
+.lx-ring-in{width:104px;height:104px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.lx-ring-in b{font-size:1.4rem;color:#0B2230}
+.lx-ring-in span{font-size:.72rem;color:#5b7183}
+.lx-score{margin:0 0 6px;font-size:1rem;font-weight:800;color:#0B2230}
+.lx-stars{margin:0 0 10px;font-size:1.2rem;color:#F2B01E;letter-spacing:3px}
+.lx-wronglist{list-style:none;margin:0 0 12px;padding:0;text-align:start;display:grid;gap:6px}
+.lx-wronglist li{padding:9px 12px;border-radius:10px;background:#FDF4F4;border:1px solid #F3DADA;font-size:.86rem}
+.lx-acts{display:grid;gap:8px;margin-top:6px}
+@media (prefers-reduced-motion:reduce){.lx-card,.lx-screen{animation:none}.lx-playwrap.is-playing .lx-wave i{animation:none}.lx-opt.bad{animation:none}}
 </style>
 </head>
 <body>
@@ -2354,7 +2409,298 @@ function lsReview(rows){
   });
   return box;
 }
-function lsLesson(file){
+/* ===== درس الاستماع: أربع خطوات، شاشة واحدة لكل قرار =====
+   ١) اسمع: كارت الدرس + مشغّل واحد كبير بالموجة.
+   ٢) كلمة واحدة: زرار صوت + الكلمة + ٣ معاني، وشاشة لكل كلمة.
+   ٣) اسمع واختار: صوت من غير كتابة الكلمة + ٣ كلمات مكتوبة (٣ شاشات).
+   ٤) النتيجة: دايرة نسبة + نجوم + الكلمات اللي غلط فيها + زرارين.
+   مفيش أكتر من سؤال في الشاشة، ومفيش سكرول جوه التمرين. */
+let __lxAC = null;
+function lxBeep(ok){
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    __lxAC = __lxAC || new AC();
+    const t = __lxAC.currentTime;
+    const o = __lxAC.createOscillator(), g = __lxAC.createGain();
+    o.type = 'sine';
+    if (ok) { o.frequency.setValueAtTime(660, t); o.frequency.linearRampToValueAtTime(990, t + .12); }
+    else { o.frequency.setValueAtTime(240, t); o.frequency.linearRampToValueAtTime(150, t + .18); }
+    g.gain.setValueAtTime(.0001, t);
+    g.gain.exponentialRampToValueAtTime(.16, t + .02);
+    g.gain.exponentialRampToValueAtTime(.0001, t + .3);
+    o.connect(g); g.connect(__lxAC.destination); o.start(t); o.stop(t + .32);
+  } catch (e) {}
+}
+function lxSay(text){
+  try {
+    if (!window.speechSynthesis) return;
+    const u = new SpeechSynthesisUtterance(String(text || '').replace(/[^\w\s'’-]/g, ''));
+    u.lang = 'en-US'; u.rate = .9;
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(u);
+  } catch (e) {}
+}
+function lxPlayer(file){
+  const wrap = document.createElement('div'); wrap.className = 'lx-playwrap';
+  const au = document.createElement('audio'); au.className = 'lx-audio'; au.preload = 'none'; au.dir = 'ltr';
+  const big = document.createElement('button');
+  big.type = 'button'; big.className = 'lx-playbig'; big.setAttribute('aria-label', 'شغّل المقطع');
+  big.innerHTML = '<span aria-hidden="true">▶</span>';
+  const wave = document.createElement('div'); wave.className = 'lx-wave'; wave.setAttribute('aria-hidden', 'true');
+  for (let k = 0; k < 14; k++) wave.appendChild(document.createElement('i'));
+  const status = document.createElement('p'); status.className = 'lx-status';
+  big.addEventListener('click', function () {
+    if (au.dataset.ready && au.src) {
+      if (au.paused) au.play().catch(function () {}); else au.pause();
+      return;
+    }
+    if (lsGuest) { location.href = 'login.html'; return; }
+    big.disabled = true; status.textContent = 'بنحمّل المقطع… 0%';
+    LS_AUDIO.load('us', file, function (pp) { status.textContent = 'بنحمّل المقطع… ' + Math.round(pp * 100) + '%'; })
+      .then(function (u) {
+        big.disabled = false;
+        if (!u) { status.textContent = 'المقطع مش راضي يحمّل — دوس تاني'; return; }
+        au.src = u; au.dataset.ready = '1'; status.textContent = '';
+        au.play().catch(function () {});
+      }, function () { big.disabled = false; status.textContent = 'المقطع مش راضي يحمّل — دوس تاني'; });
+  });
+  au.addEventListener('play', function () { wrap.classList.add('is-playing'); big.innerHTML = '<span aria-hidden="true">❚❚</span>'; });
+  au.addEventListener('pause', function () { wrap.classList.remove('is-playing'); big.innerHTML = '<span aria-hidden="true">▶</span>'; });
+  au.addEventListener('ended', function () { wrap.classList.remove('is-playing'); big.innerHTML = '<span aria-hidden="true">▶</span>'; });
+  wrap.append(big, wave, status, au);
+  return wrap;
+}
+function lsFlow(file, L, vocab, title){
+  const root = document.createElement('div'); root.className = 'lx';
+  let words = (vocab || []).slice();
+  const total = Math.max(1, words.length);
+  const st = { phase: 'intro', i: 0, right: 0, wrong: [], round: 0, rounds: [] };
+  const posKey = 'lxPos:' + file, doneKey = 'lxDone:' + file;
+
+  function savePos() {
+    try {
+      localStorage.setItem(posKey, JSON.stringify({ phase: st.phase, i: st.i, right: st.right, wrong: st.wrong, round: st.round }));
+    } catch (e) {}
+  }
+  function doneNow() { try { localStorage.setItem(doneKey, '1'); } catch (e) {} }
+  function meaningsExcept(correct, idx) {
+    const pool = [];
+    words.forEach(function (w, k) { if (k !== idx && w[1] && w[1] !== correct && pool.indexOf(w[1]) < 0) pool.push(w[1]); });
+    return pool;
+  }
+  function three(correct, pool) { return lsShuffle([correct].concat(lsShuffle(pool).slice(0, 2))); }
+
+  function progress(kind) {
+    const wrap = document.createElement('div'); wrap.className = 'lx-prog';
+    const segs = document.createElement('div'); segs.className = 'lx-segs';
+    const count = kind === 'listen' ? 3 : total;
+    for (let k = 0; k < count; k++) {
+      const i2 = document.createElement('i');
+      if (kind === 'word' && k < st.i) i2.className = 'on';
+      if (kind === 'listen' && k < st.round) i2.className = 'on';
+      segs.appendChild(i2);
+    }
+    const num = document.createElement('b'); num.className = 'lx-count';
+    num.textContent = kind === 'listen'
+      ? (arDigits(Math.min(st.round + 1, 3)) + '/' + arDigits(3))
+      : (arDigits(Math.min(st.i + 1, total)) + '/' + arDigits(total));
+    const x = document.createElement('button'); x.type = 'button'; x.className = 'lx-x';
+    x.setAttribute('aria-label', 'اقفل التمرين'); x.textContent = '✕';
+    x.addEventListener('click', function () {
+      let leave = true;
+      try { leave = window.confirm('تسيب التمرين وتخرج؟ اللي جاوبته محفوظ.'); } catch (e) { leave = true; }
+      if (leave) { savePos(); paint(); }
+    });
+    wrap.append(segs, num, x);
+    return wrap;
+  }
+
+  function renderIntro() {
+    st.phase = 'intro';
+    const card = document.createElement('div'); card.className = 'lx-card';
+    const kick = document.createElement('p'); kick.className = 'lx-kicker';
+    kick.textContent = 'درس استماع' + (L.level ? ' · مستوى ' + L.level : '');
+    const t = document.createElement('h3'); t.className = 'lx-title'; t.textContent = title || 'درس استماع';
+    const sub = document.createElement('p'); sub.className = 'lx-sub';
+    sub.textContent = arDigits(total) + ' كلمة · ' + arDigits((L.q || []).length) + ' سؤال فهم';
+    const player = lxPlayer(file);
+    const go = document.createElement('button'); go.type = 'button'; go.className = 'lx-primary';
+    go.textContent = 'ابدأ';
+    go.addEventListener('click', function () { st.phase = 'word'; st.i = 0; st.right = 0; st.wrong = []; savePos(); paint(); });
+    card.append(kick, t, sub, player, go);
+    root.replaceChildren(card);
+  }
+
+  function renderWord() {
+    st.phase = 'word';
+    const pair = words[st.i];
+    if (!pair) { st.phase = 'listen'; st.round = 0; st.rounds = makeRounds(); savePos(); return renderListen(); }
+    const scr = document.createElement('div'); scr.className = 'lx-screen';
+    scr.appendChild(progress('word'));
+    const body = document.createElement('div'); body.className = 'lx-body';
+    const sound = document.createElement('button'); sound.type = 'button'; sound.className = 'lx-sound';
+    sound.setAttribute('aria-label', 'اسمع الكلمة'); sound.textContent = '🔊';
+    sound.addEventListener('click', function () { lxSay(pair[0]); });
+    const w = document.createElement('p'); w.className = 'lx-word'; w.dir = 'ltr'; w.lang = 'en'; w.textContent = pair[0];
+    body.append(sound, w);
+    const opts = document.createElement('div'); opts.className = 'lx-opts';
+    three(pair[1], meaningsExcept(pair[1], st.i)).forEach(function (text) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'lx-opt';
+      b.dir = 'ltr'; b.textContent = text;
+      b.addEventListener('click', function () {
+        if (opts.dataset.done) return;
+        opts.dataset.done = '1';
+        const good = text === pair[1];
+        Array.prototype.forEach.call(opts.children, function (o) {
+          o.disabled = true;
+          if (o.textContent === pair[1]) o.classList.add('ok');
+        });
+        if (!good) b.classList.add('bad');
+        if (good) { st.right++; lxBeep(true); }
+        else { st.wrong.push(pair); lxBeep(false); }
+        lxSay(pair[0]);
+        const panel = document.createElement('div'); panel.className = 'lx-panel';
+        const line = document.createElement('p'); line.className = 'lx-explain';
+        line.textContent = good ? ('صح — ' + pair[0] + ' = ' + pair[1]) : ('الصح: ' + pair[1]);
+        const next = document.createElement('button'); next.type = 'button'; next.className = 'lx-primary';
+        next.textContent = 'كمّل';
+        next.addEventListener('click', function () { st.i++; savePos(); paint(); });
+        panel.append(line, next);
+        body.appendChild(panel);
+      });
+      opts.appendChild(b);
+    });
+    body.appendChild(opts);
+    scr.appendChild(body);
+    root.replaceChildren(scr);
+  }
+
+  function makeRounds() {
+    const out = [];
+    const pool = words.map(function (w, k) { return k; });
+    const pick = lsShuffle(pool).slice(0, Math.min(3, words.length));
+    pick.forEach(function (k) {
+      const target = words[k][0];
+      const others = [];
+      words.forEach(function (w, j) { if (j !== k && others.indexOf(w[0]) < 0) others.push(w[0]); });
+      out.push({ word: target, opts: lsShuffle([target].concat(lsShuffle(others).slice(0, 2))) });
+    });
+    return out;
+  }
+
+  function renderListen() {
+    st.phase = 'listen';
+    if (!st.rounds.length) st.rounds = makeRounds();
+    const r = st.rounds[st.round];
+    if (!r) return renderResult();
+    const scr = document.createElement('div'); scr.className = 'lx-screen';
+    scr.appendChild(progress('listen'));
+    const body = document.createElement('div'); body.className = 'lx-body';
+    const hint = document.createElement('p'); hint.className = 'lx-hint';
+    hint.textContent = 'اسمع الكلمة واختار المكتوب اللي سمعته.';
+    const sound = document.createElement('button'); sound.type = 'button'; sound.className = 'lx-sound';
+    sound.setAttribute('aria-label', 'اسمع الكلمة'); sound.textContent = '🔊';
+    sound.addEventListener('click', function () { lxSay(r.word); });
+    body.append(hint, sound);
+    const opts = document.createElement('div'); opts.className = 'lx-opts';
+    r.opts.forEach(function (text) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'lx-opt';
+      b.dir = 'ltr'; b.textContent = text;
+      b.addEventListener('click', function () {
+        if (opts.dataset.done) return;
+        opts.dataset.done = '1';
+        const good = text === r.word;
+        Array.prototype.forEach.call(opts.children, function (o) {
+          o.disabled = true;
+          if (o.textContent === r.word) o.classList.add('ok');
+        });
+        if (!good) b.classList.add('bad');
+        if (good) { st.right++; lxBeep(true); } else { lxBeep(false); st.wrong.push([r.word, '']); }
+        lxSay(r.word);
+        const panel = document.createElement('div'); panel.className = 'lx-panel';
+        const line = document.createElement('p'); line.className = 'lx-explain';
+        line.textContent = good ? 'صح ✓' : ('الصح: ' + r.word);
+        const next = document.createElement('button'); next.type = 'button'; next.className = 'lx-primary';
+        next.textContent = st.round >= 2 ? 'النتيجة' : 'كمّل';
+        next.addEventListener('click', function () { st.round++; savePos(); paint(); });
+        panel.append(line, next);
+        body.appendChild(panel);
+      });
+      opts.appendChild(b);
+    });
+    body.appendChild(opts);
+    scr.appendChild(body);
+    root.replaceChildren(scr);
+    setTimeout(function () { lxSay(r.word); }, 350);
+  }
+
+  function renderResult() {
+    st.phase = 'result';
+    doneNow();
+    const totalQ = total + 3;
+    const pct = Math.max(0, Math.min(100, Math.round(st.right / totalQ * 100)));
+    const stars = pct === 100 ? 3 : (pct >= 70 ? 2 : (pct >= 40 ? 1 : 0));
+    const card = document.createElement('div'); card.className = 'lx-card lx-result';
+    const ring = document.createElement('div'); ring.className = 'lx-ring';
+    ring.style.setProperty('--pct', pct + '%');
+    const ringIn = document.createElement('div'); ringIn.className = 'lx-ring-in';
+    const pctTxt = document.createElement('b'); pctTxt.textContent = arDigits(pct) + '٪';
+    const pctSub = document.createElement('span'); pctSub.textContent = 'النتيجة';
+    ringIn.append(pctTxt, pctSub); ring.appendChild(ringIn);
+    const sc = document.createElement('p'); sc.className = 'lx-score';
+    sc.textContent = arDigits(st.right) + ' من ' + arDigits(totalQ) + ' صح';
+    const strow = document.createElement('p'); strow.className = 'lx-stars';
+    strow.textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+    card.append(ring, sc, strow);
+    const uniq = [];
+    st.wrong.forEach(function (w) { if (!uniq.some(function (x) { return x[0] === w[0]; })) uniq.push(w); });
+    if (uniq.length) {
+      const h = document.createElement('p'); h.className = 'lx-hint'; h.textContent = 'راجع دول:';
+      const ul = document.createElement('ul'); ul.className = 'lx-wronglist';
+      uniq.forEach(function (w) {
+        const li = document.createElement('li');
+        const b = document.createElement('b'); b.dir = 'ltr'; b.textContent = w[0];
+        li.appendChild(b);
+        if (w[1]) { const sp = document.createElement('span'); sp.dir = 'ltr'; sp.textContent = ' — ' + w[1]; li.appendChild(sp); }
+        ul.appendChild(li);
+      });
+      card.append(h, ul);
+    }
+    const acts = document.createElement('div'); acts.className = 'lx-acts';
+    if (uniq.length) {
+      const again = document.createElement('button'); again.type = 'button'; again.className = 'lx-primary';
+      again.textContent = 'راجع اللي غلطت فيه';
+      again.addEventListener('click', function () {
+        words = uniq.slice(); st.phase = 'word'; st.i = 0; st.right = 0; st.wrong = []; st.round = 0; st.rounds = [];
+        paint();
+      });
+      acts.appendChild(again);
+    }
+    const back = document.createElement('button'); back.type = 'button'; back.className = 'lx-ghost';
+    back.textContent = 'ارجع للدروس';
+    back.addEventListener('click', function () {
+      const card2 = root.closest('.ls-card');
+      const hdr = card2 && card2.querySelector('.ls-open');
+      if (hdr && hdr.getAttribute('aria-expanded') === 'true') hdr.click();
+      const body2 = root.closest('.ls-body');
+      if (body2) body2.hidden = true;
+    });
+    acts.appendChild(back);
+    card.appendChild(acts);
+    root.replaceChildren(card);
+  }
+
+  function paint() {
+    if (st.phase === 'intro') return renderIntro();
+    if (st.phase === 'word') return renderWord();
+    if (st.phase === 'listen') return renderListen();
+    return renderResult();
+  }
+  paint();
+  return root;
+}
+
+function lsLesson(file, seriesTitle){
   const L = LSLESS[file];
   let data = {};
   try { data = JSON.parse(lsDecode(L.m) || '{}'); } catch (e) { data = {}; }
@@ -2378,56 +2724,9 @@ function lsLesson(file){
     }
   }
 
-  /* الترتيب بقى واضح لطالب مش عارف يبدأ منين: اسمع الأول، وبعدين كلمة واحدة
-     في المرة، وبعدين أسئلة الفهم. مفيش مطابقة مكوّمة بتقفل الصوت. */
-  const s1 = lsStep(1, 'اسمع المقطع');
-  const playHint = document.createElement('p'); playHint.className = 'ls-hint';
-  playHint.textContent = lsGuest ? 'سجّل دخول عشان تسمع المقطع.' : 'دوس تشغيل واسمع المقطع مرة واحدة للفكرة العامة.';
-  player = document.createElement('div'); player.className = 'ls-player';
-  const au = document.createElement('audio');
-  au.className = 'ls-audio'; au.controls = true; au.preload = 'none'; au.dir = 'ltr'; au.hidden = true;
-  const pbtn = document.createElement('button');
-  pbtn.type = 'button'; pbtn.className = 'ls-play';
-  pbtn.textContent = lsGuest ? '🔒 سجّل دخول عشان تسمع المقطع' : '▶ شغّل المقطع';
-  pbtn.addEventListener('click', function () {
-    if (lsGuest) { location.href = 'login.html'; return; }
-    lsPlay(file, au, pbtn);
-  });
-  player.append(pbtn, au);
-  lsWarm(file);
-  player.btn = pbtn;
-  const gq = document.createElement('p'); gq.className = 'ls-qq'; gq.dir = 'ltr'; gq.textContent = L.g.q;
-  const gopts = document.createElement('div'); gopts.className = 'ls-opts';
-  lsShuffle([L.g.a].concat(L.g.d).slice(0, 3)).forEach(function (text) {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'ls-opt'; b.dir = 'ltr'; b.textContent = text;
-    b.addEventListener('click', function () {
-      if (gopts.dataset.done) return;
-      gopts.dataset.done = '1';
-      Array.prototype.forEach.call(gopts.children, function (o) { o.disabled = true; if (o.textContent === L.g.a) o.classList.add('ok'); });
-      if (text !== L.g.a) b.classList.add('bad');
-    });
-    gopts.appendChild(b);
-  });
-  s1.append(playHint, player, gq, gopts);
+  const flow = lsFlow(file, L, vocab, seriesTitle);
 
-  /* خطوة الكلمات: كلمة واحدة في المرة، ٣ معاني، صح/غلط على طول، والنتيجة في الآخر. */
-  const s2 = lsStep(2, 'كلمات المقطع');
-  const vHint = document.createElement('p'); vHint.className = 'ls-hint';
-  vHint.textContent = 'اختار المعنى الصح لكل كلمة.';
-  const m1 = lsQuiz(vocab, { hint: 'المعنى الصح للكلمة:', onDone: function () { if (sentBox) sentBox.hidden = false; allDone(); } });
-  s2.append(vHint, m1);
-  let s2b = null;
-  if (sent.length) {
-    s2b = lsStep(3, 'جمل من المقطع');
-    sentBox = document.createElement('div'); sentBox.className = 'ls-sub'; sentBox.hidden = true;
-    const h2 = document.createElement('p'); h2.className = 'ls-hint';
-    h2.textContent = 'اختار معنى كل جملة.';
-    const m2 = lsQuiz(sent, { hint: 'معنى الجملة:', onDone: function () { allDone(); } });
-    sentBox.append(h2, m2);
-    s2b.appendChild(sentBox);
-  }
-
-  const s3 = lsStep(sent.length ? 4 : 3, 'أسئلة الفهم (' + L.q.length + ')');
+  const s3 = lsStep(2, 'أسئلة الفهم (' + L.q.length + ')');
   const score = document.createElement('p'); score.className = 'ls-score';
   let done = 0, right = 0;
   let lockBtn = null, locked = null, gate = null, transBox = null;
@@ -2472,7 +2771,7 @@ function lsLesson(file){
   });
   s3.appendChild(score);
 
-  locked = lsStep(sent.length ? '5–7' : '4–6', 'السكريبت وكلمات المقطع ومهمتك');
+  locked = lsStep(3, 'السكريبت وكلمات المقطع ومهمتك');
   const lh = document.createElement('p'); lh.className = 'ls-hint';
   lh.textContent = 'الجزء ده بيفتح مرة واحدة بعد ما تجاوب الأسئلة كلها: السكريبت اللي سمعته، والكلمات والمصطلحات اللي جوه المقطع، ومهمة صغيرة تتكلم أو تكتب فيها.';
   lockBtn = document.createElement('button');
@@ -2523,7 +2822,7 @@ function lsLesson(file){
     locked.hidden = true;
   });
 
-  wrap.append(s1, s2, s2b, s3, locked, gate);
+  wrap.append(flow, s3, locked, gate);
   refresh();
   return wrap;
 }
@@ -2705,7 +3004,7 @@ function lsPlayer(series, p){
     }
     li.dataset.built = '1';
     if (UK_LESSONS[file] && UK_LESSONS[file].track === 'us') { li.appendChild(ukLesson({ u: file, lv: UK_LESSONS[file].level, t: series.title })); return; }
-    if (LSLESS[file]) { li.appendChild(lsLesson(file)); return; }
+    if (LSLESS[file]) { li.appendChild(lsLesson(file, series.title)); return; }
     const au = document.createElement('audio');
     au.className = 'ls-audio'; au.controls = true; au.preload = 'none'; au.dir = 'ltr'; au.hidden = true;
     const btn = document.createElement('button');
@@ -3731,6 +4030,7 @@ function lsSeriesMeta(s){
   if (s.parts.length > 1) bits.push(arDigits(s.parts.length) + ' أجزاء');
   const id = s.parts[0] && s.parts[0].id;
   const f = id != null ? LSF[id] : null;
+  try { if (f && localStorage.getItem('lxDone:' + f)) bits.unshift('✓ مكتمل'); } catch (e) {}
   const L = f ? LSLESS[f] : null;
   if (L) {
     let d = {};
