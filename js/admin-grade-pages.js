@@ -215,6 +215,9 @@
         var row = el("div", "gp-adm-grow");
         row.appendChild(textRow("السطر التعريفي على صفحة الصف", slug, "tag", g.tag));
         row.appendChild(textRow("ملاحظة إضافية (اختياري)", slug, "note", "مثال: الدروس بتنزل أسبوعيًا"));
+        var grow2 = el("div", "gp-adm-grow");
+        grow2.appendChild(textRow("لينك جروب واتساب الصف (اختياري)", slug, "group", "https://chat.whatsapp.com/… — لو فاضي مش هيظهر"));
+        card.appendChild(grow2);
         card.appendChild(row);
         body.appendChild(card);
       });
@@ -238,7 +241,7 @@
         else clears.push(k);
       });
       G.GRADES.forEach(function (g) {
-        ["tag", "note"].forEach(function (f) {
+        ["tag", "note", "group"].forEach(function (f) {
           var k = GP + g.slug + "." + f;
           var v = (texts[g.slug + "." + f] || "").trim();
           if (v) rows.push({ key: k, url: v, updated_at: new Date().toISOString() });

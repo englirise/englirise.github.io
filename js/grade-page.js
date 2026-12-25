@@ -133,6 +133,14 @@
       ex.href = "/course.html?grade=" + encodeURIComponent(g.grade);
       cta.appendChild(ex);
     }
+    var grp = G.group(g);
+    if (grp) {
+      var gj = el("a", "gp-btn ghost", "جروب واتساب الصف");
+      gj.href = grp;
+      gj.target = "_blank";
+      gj.rel = "noopener";
+      cta.appendChild(gj);
+    }
     if (g.signup && hasContent) {
       var su = el("a", "gp-btn ghost", "ابدأ التسجيل");
       su.href = "/login.html?grade=" + encodeURIComponent(g.grade) + "&signup=1";
