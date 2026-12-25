@@ -16,7 +16,7 @@
       var id = card.getAttribute("data-stage-id");
       if (shown.indexOf(id) < 0) { card.remove(); return; }
       /* صورة الغلاف: اللي كريم يرفعها من اللوحة الأول، وإلا الغلاف الافتراضي للمرحلة. */
-      var DEFAULT_COVER = { prep: "assets/prep-cover.jpg", sec: "assets/secondary-cover.jpg" };
+      var DEFAULT_COVER = { prep: "assets/prep-cover.jpg?v=3", sec: "assets/secondary-cover.jpg?v=3" };
       var img = G.stageImage(id) || DEFAULT_COVER[id] || "";
       if (img) {
         var el = card.querySelector(".stg-hero-img");
