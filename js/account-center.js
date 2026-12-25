@@ -113,13 +113,20 @@
     st.id = "acc-css";
     st.textContent = [
       ".acc2{display:grid;grid-template-columns:minmax(0,1fr);gap:0;margin-top:4px}",
-      ".acc2-row{display:flex;align-items:center;gap:10px;padding:13px 2px;border-bottom:1px solid var(--line,#243b53);min-height:52px;min-width:0}",
+      ".acc2-row{display:flex;align-items:center;gap:10px;padding:15px 2px;border-bottom:1px solid var(--line,#243b53);min-height:56px;min-width:0}",
+      ".acc2-id{display:flex;align-items:center;gap:12px;padding:2px 0 14px;border-bottom:1px solid var(--line,#243b53);margin:0 0 4px}",
+      ".acc2-av{flex:0 0 auto;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:1.05rem;background:linear-gradient(135deg,#0A93A6,#0B2230);color:#fff}",
+      ".acc2-nm{display:grid;gap:3px;min-width:0}",
+      ".acc2-nm b{font-size:1.04rem;font-weight:800;line-height:1.3}",
+      ".acc2-nm small{font-size:.82rem;color:var(--muted,#8aa0b4);line-height:1.4}",
+      "#student-dashboard .acct-head{display:none}",
+      "#student-hub:has(#student-dashboard:not([hidden])) .hub-heading{display:none}",
       ".acc2-row:last-of-type{border-bottom:0}",
       ".acc2-k{flex:0 0 auto;min-width:92px;font-size:.84rem;color:var(--muted,#8aa0b4);font-weight:600}",
       ".acc2-v{flex:1 1 auto;min-width:0;font-weight:700;font-size:.97rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
       ".acc2-v.dim{color:var(--muted,#8aa0b4);font-weight:600;letter-spacing:.12em}",
-      ".acc2-btn{flex:0 0 auto;padding:8px 15px;border-radius:11px;border:1px solid var(--line,#243b53);background:transparent;color:inherit;font:inherit;font-weight:700;font-size:.84rem;cursor:pointer;transition:border-color .15s,background .15s}",
-      ".acc2-btn:hover{border-color:var(--cyan,#12C8DC)}",
+      ".acc2-btn{flex:0 0 auto;padding:6px 2px;border:0;background:transparent;color:var(--muted,#8aa0b4);font:inherit;font-weight:700;font-size:.8rem;cursor:pointer;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}",
+      ".acc2-btn:hover{color:var(--cyan,#12C8DC)}",
       ".acc2-btn.primary{background:var(--brand-500,#12C8DC);border-color:transparent;color:#04121C}",
       ".acc2-btn.primary:hover{filter:brightness(1.05)}",
       ".acc2-panel{margin:2px 0 14px;padding:14px;border-radius:14px;border:1px solid var(--line,#243b53);background:rgba(18,200,220,.07);display:grid;gap:10px}",
@@ -160,6 +167,17 @@
     var phone = phoneOf(user);
     var email = String(profile.contact_email || "").trim();
     var gradeName = GRADE_NAMES[String(profile.grade || "").toLowerCase()] || "";
+
+    /* هيدر واحد للصفحة: حرف الطالب + الاسم + الصف ورقم الموبايل.
+       البيانات تحته سطور هادية، والتعديل رابط صغير — مش زرار لكل سطر. */
+    var idHead = h("div", "acc2-id");
+    var av = h("div", "acc2-av", (name || "ط").trim().charAt(0));
+    var nm = h("div", "acc2-nm");
+    nm.appendChild(h("b", "", name || "طالب Englirise"));
+    var subline = [gradeName, phone].filter(Boolean).join(" · ");
+    nm.appendChild(h("small", "", subline || "بياناتك على Englirise"));
+    idHead.append(av, nm);
+    body.appendChild(idHead);
 
     function btn(text, primary) {
       var b = h("button", "acc2-btn" + (primary ? " primary" : ""));
