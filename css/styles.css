@@ -4260,3 +4260,8 @@ body{min-height:100vh}
 #courses .course.gcard .cb p{display:none}
 #courses .gcard .gcover{aspect-ratio:16/9!important;height:auto!important;max-height:none!important}
 #courses .gcard .gcover img{object-fit:cover!important}
+/* طبقة أخيرة: الكارت بلوك واحد والولاد بعرض كامل (كان في شبكة عمودين من قواعد أقدم) */
+html body #courses .course.gcard{display:block!important}
+html body #courses .course.gcard>*{width:100%!important;max-width:100%!important;float:none!important;grid-column:auto!important;grid-row:auto!important;position:relative!important;inset:auto!important}
+html body #courses .course.gcard .ghead{display:flex!important}
+html body #courses .course.gcard .cb{display:flex!important;flex-direction:column!important}
