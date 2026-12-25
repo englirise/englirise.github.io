@@ -4222,3 +4222,16 @@ body{min-height:100vh}
 .trk-card.has-img .trk-body small{color:#D8ECF4;text-shadow:0 1px 8px rgba(0,0,0,.5)}
 .trk-card.has-img .trk-go{color:#7FE6F6}
 .trk-card.has-img:hover .trk-go{color:#fff}
+
+/* شريط بحث وفلتر «كلمات وتعبيرات» — كل الإيديومز في مكان واحد */
+.id-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+.id-search{flex:1 1 220px;min-width:0}
+.id-search input{width:100%;box-sizing:border-box;font:inherit;padding:10px 12px;border-radius:12px;
+  border:1px solid var(--ds-line,#dbe6ef);background:var(--ds-panel,#fff);color:inherit}
+.id-search input:focus-visible{outline:2px solid var(--ds-brand,#12C8DC);outline-offset:1px}
+.id-filter{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.id-sort{font:inherit;font-weight:800;font-size:.8rem;padding:9px 12px;border-radius:999px;
+  border:1px solid var(--ds-line,#dbe6ef);background:transparent;color:inherit;cursor:pointer;white-space:nowrap}
+.id-sort:hover{border-color:var(--ds-brand,#12C8DC);color:var(--ds-brand,#0A93A6)}
+.ls-chip.on{background:var(--ds-brand-soft,rgba(18,200,220,.14));border-color:var(--ds-brand,#12C8DC);color:var(--ds-brand,#0A93A6)}
+@media(max-width:700px){.id-tools{gap:8px}.id-search{flex:1 1 100%}.id-sort{font-size:.78rem}}

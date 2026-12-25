@@ -3822,52 +3822,129 @@ function idiomCard(r){
   card.append(btn, meta);
   return card;
 }
+/* كلمات وتعبيرات: كل الإيديومز في مكان واحد، ببحث وفلتر مستوى وترتيب
+   (بالموضوع أو أبجدي). الكارت فيه المقطع والمعنى، والضغط بيشغّل الفيديو هنا. */
 function showIdioms(){
   const wrap = document.createElement('div'); wrap.className = 'id-wrap';
+  const st = { q: '', level: '', sort: 'topic' };
+
   const lead = document.createElement('p'); lead.className = 'id-lead';
-  lead.textContent = arDigits(IDIOM_COUNT) + ' مقطع قصير، متجمّعين على ' + arDigits(IDIOMS.length) + ' ثيمات. دوس على أي مقطع يتشغّل هنا على طول.';
   wrap.appendChild(lead);
-  const open = { frame: null };
-  const bar = document.createElement('div'); bar.className = 'ls-bar';
-  bar.setAttribute('role', 'tablist'); bar.setAttribute('aria-label', 'ثيمات التعبيرات الاصطلاحية');
-  const secs = IDIOMS.map(function (g, gi) {
-    const sec = document.createElement('section');
-    sec.className = 'id-sec'; sec.id = 'idiom-' + gi;
-    const hd = document.createElement('h3'); hd.className = 'id-sech';
-    const bb = document.createElement('b'); bb.textContent = g.t;
-    const sm = document.createElement('small'); sm.textContent = arDigits(g.rows.length) + ' مقاطع';
-    hd.append(bb, sm); sec.appendChild(hd);
-    const grid = document.createElement('div'); grid.className = 'id-grid';
-    g.rows.forEach(function (r) { grid.appendChild(idiomCard(r, open)); });
-    sec.appendChild(grid);
-    return sec;
-  });
-  const chips = IDIOMS.map(function (g, gi) {
-    const c = document.createElement('button');
-    c.type = 'button'; c.className = 'ls-chip';
-    c.setAttribute('role', 'tab'); c.setAttribute('aria-selected', gi === 0 ? 'true' : 'false');
-    const nm = document.createElement('span'); nm.textContent = g.t;
-    const ct = document.createElement('b'); ct.textContent = arDigits(g.rows.length);
-    c.append(nm, ct);
-    c.addEventListener('click', function () {
-      chips.forEach(function (x, k) { x.setAttribute('aria-selected', String(k === gi)); });
-      const root = document.documentElement, prev = root.style.scrollBehavior;
-      root.style.scrollBehavior = 'auto';
-      const sec = secs[gi];
-      if (sec) window.scrollTo(0, sec.getBoundingClientRect().top + window.scrollY - 10);
-      root.style.scrollBehavior = prev;
+
+  /* شريط الأدوات: بحث + مستويات + ترتيب */
+  const tools = document.createElement('div'); tools.className = 'id-tools';
+  const box = document.createElement('div'); box.className = 'id-search';
+  const inp = document.createElement('input');
+  inp.type = 'search'; inp.placeholder = 'دوّر على إيديوم أو معناه…';
+  inp.setAttribute('aria-label', 'بحث في كلمات وتعبيرات');
+  box.appendChild(inp);
+  tools.appendChild(box);
+
+  const lvBar = document.createElement('div'); lvBar.className = 'id-filter';
+  tools.appendChild(lvBar);
+
+  const sortBtn = document.createElement('button');
+  sortBtn.type = 'button'; sortBtn.className = 'id-sort';
+  sortBtn.textContent = 'الترتيب: بالموضوع';
+  tools.appendChild(sortBtn);
+  wrap.appendChild(tools);
+
+  const body = document.createElement('div');
+  wrap.appendChild(body);
+
+  const levels = [];
+  IDIOMS.forEach(function (g) { if (g.level && levels.indexOf(g.level) < 0) levels.push(g.level); });
+  levels.sort();
+
+  function chip(label, on, fn) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'ls-chip' + (on ? ' on' : '');
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.textContent = label;
+    b.addEventListener('click', fn);
+    return b;
+  }
+  function drawFilters() {
+    lvBar.textContent = '';
+    lvBar.appendChild(chip('كل المستويات', !st.level, function () { st.level = ''; draw(); }));
+    levels.forEach(function (lv) {
+      lvBar.appendChild(chip(lv, st.level === lv, function () { st.level = (st.level === lv ? '' : lv); draw(); }));
     });
-    bar.appendChild(c);
-    return c;
+  }
+
+  function matches(r) {
+    if (st.level) {
+      /* المستوى على الثيم؛ بنقبل كمان لو الثيم من غير مستوى. */
+      const g = IDIOMS.filter(function (x) { return x.rows.indexOf(r) >= 0; })[0];
+      if (!g || (g.level && g.level !== st.level)) return false;
+    }
+    if (!st.q) return true;
+    const q = st.q.toLowerCase();
+    return (String(r[1]).toLowerCase().indexOf(q) >= 0) || (String(r[2]).toLowerCase().indexOf(q) >= 0);
+  }
+
+  function draw() {
+    drawFilters();
+    sortBtn.textContent = st.sort === 'topic' ? 'الترتيب: بالموضوع' : 'الترتيب: أبجدي';
+    body.textContent = '';
+    const open = { frame: null };
+    let shown = 0;
+
+    /* تجميع الصفوف المطابقة: بالموضوع (افتراضي) أو قايمة واحدة أبجدية. */
+    const groups = [];
+    if (st.sort === 'topic') {
+      IDIOMS.forEach(function (g) {
+        const rows = g.rows.filter(matches);
+        if (rows.length) groups.push({ t: g.t, level: g.level, rows: rows });
+      });
+    } else {
+      const all = [];
+      IDIOMS.forEach(function (g) { g.rows.forEach(function (r) { if (matches(r)) all.push(r); }); });
+      all.sort(function (a, b) { return String(a[1]).localeCompare(String(b[1]), 'en'); });
+      if (all.length) groups.push({ t: 'كل التعبيرات أبجديًا', level: '', rows: all });
+    }
+
+    groups.forEach(function (g, gi) {
+      shown += g.rows.length;
+      const sec = document.createElement('section');
+      sec.className = 'id-sec'; sec.id = 'idiom-' + gi;
+      const hd = document.createElement('h3'); hd.className = 'id-sech';
+      const bb = document.createElement('b'); bb.textContent = g.t + (g.level ? ' · ' + g.level : '');
+      const sm = document.createElement('small'); sm.textContent = arDigits(g.rows.length) + ' تعبير';
+      hd.append(bb, sm); sec.appendChild(hd);
+      const grid = document.createElement('div'); grid.className = 'id-grid';
+      g.rows.forEach(function (r) { grid.appendChild(idiomCard(r, open)); });
+      sec.appendChild(grid);
+      body.appendChild(sec);
+    });
+
+    if (!shown) {
+      const p2 = document.createElement('p'); p2.className = 'pane-empty';
+      p2.textContent = st.q ? 'مفيش تعبير مطابق لـ«' + st.q + '».' : 'مفيش تعبيرات في المستوى ده.';
+      body.appendChild(p2);
+    }
+    lead.textContent = arDigits(shown) + ' من ' + arDigits(IDIOM_COUNT) + ' تعبير، كلهم مقاطع قصيرة بتشتغل هنا على طول.';
+  }
+
+  let t = null;
+  inp.addEventListener('input', function () {
+    st.q = inp.value.trim();
+    clearTimeout(t);
+    t = setTimeout(draw, 120);
   });
-  wrap.append(bar, ...secs);
+  sortBtn.addEventListener('click', function () {
+    st.sort = st.sort === 'topic' ? 'alpha' : 'topic';
+    draw();
+  });
+
+  draw();
   const note = document.createElement('p'); note.className = 'id-note';
-  note.textContent = 'المقاطع شغالة جوه المنصة، مفيش داعي تفتح يوتيوب. وكلها مفتوحة لكل الصفوف من غير اشتراك، ومفيش ترتيب ولا امتحانات.';
+  note.textContent = 'المقاطع شغالة جوه المنصة، مفيش داعي تفتح يوتيوب. وكلها مفتوحة لكل الصفوف من غير اشتراك.';
   wrap.appendChild(note);
   show(
     h('a',{class:'back',href:'#skills'},'مهارات اللغة'),
     h('h1',{},'كلمات وتعبيرات'),
-    h('p',{class:'sub'},'إيديومز ونطق واختصارات وكلمات بتتقال كل يوم، بشرح أ/ كريم. كلها مقاطع قصيرة بتشتغل هنا على طول.'),
+    h('p',{class:'sub'},'كل الإيديومز والتعبيرات في مكان واحد — دوّر بالكلمة أو بالمعنى، وفلتر بالمستوى.'),
     wrap
   );
 }
