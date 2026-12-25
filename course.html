@@ -5975,8 +5975,21 @@ const fileLink = x => { if (!/^storage:/.test(x.url)) return h('a',{class:'file'
   const nHw = hasHW ? String(_n) : '';   /* واجب البيت آخر خطوة (طلب كريم 20 ديسمبر) */
   const quizStep = h('section',{class:'ls-step',id:'ls-quiz'},
     stepHead(nQuiz,'تمرين على الدرس','جاوب وشوف نتيجتك على طول'), quizMount);
+  /* بوابة «التسميع بيفتح الدرس اللي بعده» مفعّلة على تالتة ثانوي بس
+     (recitation_gate)، فالنص القديم كان بيوعد الطالب بحاجة مش موجودة في باقي
+     الصفوف. النص دلوقتي بيتكتب حسب الصف. */
+  const _lgrade = (function () {
+    try {
+      const list = Array.isArray(window.__myCourses) ? window.__myCourses : [];
+      const hit = list.filter(function (c) { return c && c.id === d.course_id; })[0];
+      return (hit && hit.grade) || d.grade || '';
+    } catch (e) { return d.grade || ''; }
+  })();
+  const voiceNote = (_lgrade === 'grade12')
+    ? 'كلمات الوحدة · لازم تعدّي نسبة النجاح عشان تفتح الدرس اللي بعده'
+    : 'كلمات الوحدة · اختبر نفسك في معاني الكلمات ونطقها';
   const voiceStep = h('section',{class:'ls-step',id:'ls-voice'},
-    stepHead(nVoice,'التسميع','كلمات الوحدة · لازم تعدّي نسبة النجاح عشان تفتح الدرس اللي بعده'), recitMount);
+    stepHead(nVoice,'التسميع',voiceNote), recitMount);
   show(
     h('div',{class:'ls-hero'},
       h('a',{class:'back',href:'#c-'+d.course_id},'رجوع للدروس'),

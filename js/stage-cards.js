@@ -148,6 +148,7 @@
     a.setAttribute("data-grade", g.grade);
     var src = G.gradeImage ? G.gradeImage(g.slug) : "";
     if (src) {
+      a.className += " has-img";
       var img = document.createElement("img");
       img.className = "grd-img";
       img.src = src;

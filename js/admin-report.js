@@ -93,6 +93,25 @@
     function days(ts) { return Math.floor((Date.now() - ts) / 86400000); }
     function pct(a, b) { return b > 0 ? Math.round(a / b * 100) : 0; }
 
+    /* تنزيل الجدول CSV: المدرس بياخد «مين غايب» و«مين متعثر» على إكسل
+       بدل ما يفضل ينقل من الشاشة. UTF-8 مع BOM عشان العربي يفتح مظبوط. */
+    function csvBtn(name, headers, rows) {
+      var b = el("button", "adm-btn ghost", "⬇️ نزّل " + name + " (CSV)");
+      b.type = "button";
+      b.style.marginInlineStart = "8px";
+      b.addEventListener("click", function () {
+        var esc = function (v) { return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"'; };
+        var lines = [headers.map(esc).join(",")].concat(rows.map(function (r) { return r.map(esc).join(","); }));
+        var blob = new Blob(["\ufeff" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = name.replace(/\s+/g, "-") + ".csv";
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+      });
+      return b;
+    }
     function table(headers, rows) {
       var wrap = el("div", "adm-tablewrap");
       var t = el("table", "adm-tbl");
@@ -259,16 +278,20 @@
           var c1 = el("section", "adm-card");
           c1.appendChild(head2("مش داخلين من " + idleDays + " يوم", idleRows.length ? idleRows.length + " طالب من " + students.length : "مفيش حد غايب " + idleDays + " يوم — " + students.length + " طالب"));
           if (idleRows.length) {
-            c1.appendChild(table(["الطالب", "الصف", "غايب من", "آخر نشاط", "دروس خلّصها", "امتحانات", "متوسط %"],
-              idleRows.map(function (s) { return [s.name, s.grade, s.days == null ? "لسه مبدأش" : s.days + " يوم", s.last, s.done, s.exams, s.avg == null ? "—" : s.avg]; })));
+            var idleHead = ["الطالب", "الصف", "غايب من", "آخر نشاط", "دروس خلّصها", "امتحانات", "متوسط %"];
+            var idleCells = idleRows.map(function (s) { return [s.name, s.grade, s.days == null ? "لسه مبدأش" : s.days + " يوم", s.last, s.done, s.exams, s.avg == null ? "—" : s.avg]; });
+            c1.appendChild(table(idleHead, idleCells));
+            c1.appendChild(csvBtn("مش-داخلين", idleHead, idleCells));
           }
           cards.push(c1);
 
           var c2 = el("section", "adm-card");
           c2.appendChild(head2("دروس الطلبة متعثرين فيها", "مرتبة من الأقل متوسط في كويز الدرس"));
           if (stuck.length) {
-            c2.appendChild(table(["الدرس", "الوحدة", "الكورس", "محاولات", "متوسط %", "أقل من 60%"],
-              stuck.map(function (s) { return [s.title, s.unit ? "الوحدة " + s.unit : "—", s.course, s.n, s.avg, s.failPct + "%"]; })));
+            var stuckHead = ["الدرس", "الوحدة", "الكورس", "محاولات", "متوسط %", "أقل من 60%"];
+            var stuckCells = stuck.map(function (s) { return [s.title, s.unit ? "الوحدة " + s.unit : "—", s.course, s.n, s.avg, s.failPct + "%"]; });
+            c2.appendChild(table(stuckHead, stuckCells));
+            c2.appendChild(csvBtn("دروس-متعثرة", stuckHead, stuckCells));
           } else {
             c2.appendChild(note("لسه محدش حل كويزات دروس، فمفيش بيانات تعثّر لحد دلوقتي."));
           }

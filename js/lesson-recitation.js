@@ -846,7 +846,7 @@
     container.replaceChildren();
     var wrap = el("div", "rc-wrap");
 
-    wrap.appendChild(el("p", "rc-lead", "كلمات التسميع للدرس ده — اختار من كلمات الوحدة أو اكتب كلمة بنفسك. الطالب بيشوف التسميع بس لو فيه 5 كلمات على الأقل."));
+    wrap.appendChild(el("p", "rc-lead", "كلمات التسميع للدرس ده — اختار من كلمات الوحدة أو اكتب كلمة بنفسك. لو ماختارتش، الطالب بياخد 10 كلمات من بنك كلمات الوحدة تلقائي."));
     wrap.appendChild(el("p", "rc-best", "الدرس: " + (lesson.title || "")));
 
     var chips = el("div", "");

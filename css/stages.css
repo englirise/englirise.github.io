@@ -173,3 +173,8 @@ a.stg-hero:hover .stg-hero-go{color:#fff}
   background:var(--brand-500,#12C8DC);color:#04121C;border-radius:999px;padding:2px 9px}
 @media(min-width:760px){.grd-card,.grd-body{min-height:196px}}
 @media(min-width:760px){.stg-grades{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* كارت الصف من غير صورة: تدرّج أعمق ولمعة خفيفة عشان مايبانش فاضي فوق الاسم */
+.grd-card:not(.has-img){background:linear-gradient(140deg,#0B2230 0%,#0A3B4A 45%,#0A93A6 100%)}
+.grd-card:not(.has-img)::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(circle at 18% 16%,rgba(18,200,220,.28),transparent 52%)}
