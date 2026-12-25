@@ -68,7 +68,7 @@
            إن المستخدم نفسه اتغير أو خرج. تجديد التوكن مش تغيير حساب. */
         var id = (session && session.user && session.user.id) || "";
         if (event === "SIGNED_OUT" || (id && window.__engUid && id !== window.__engUid)) {
-          cache.clear(); clearLastGood(); clearSaved();
+          cache.clear(); clearLastGood(); clearSaved(); clearRpcMemo(); idCache.clear();
         }
         if (id) window.__engUid = id;
         if (!(session && session.user)) return;
@@ -463,6 +463,39 @@
     });
   }
   var cache = new Map();    // key -> {t: timestamp, p: Promise<Response>}
+
+  /* نداءات RPC الصغيرة اللي بتتكرر في نفس فتحة الصفحة: am_i_admin بتنادى 4 مرات،
+     my_permissions وpublic_pricing مرتين. كلهم قراءة بس ونفس الجسم، فبنخلي
+     النداء المتكرر يشوف نفس الوعد بدل ما يفتح اتصال تاني. الرد الفاشل (401
+     وغيره) مابيتحفظش أبدًا، وأي كتابة أو تغيير حساب بيمسح الجدول. */
+  /* هوية المستخدم وصلاحياته (am_i_admin, my_permissions…) مابيتغيروش لأن حد كتب
+     بيانات. كانوا بيتحطوا في نفس كاش القراءات، فأول كتابة بتمسحهم والصفحة تسأل
+     تاني — 4 نداءات am_i_admin في فتحة واحدة. دلوقتي ليهم كاش لوحدهم بيتفضى بس
+     لما الحساب يتغير أو يخرج. */
+  var idCache = new Map();
+  var RPC_MEMO_TTL = 30000;
+  var RPC_MEMO_RE = /^\/rest\/v1\/rpc\/(am_i_admin|am_assistant|my_[a-z_]+|public_pricing|feature_flags)\b/;
+  var rpcMemo = new Map();
+  function clearRpcMemo() { rpcMemo.clear(); }
+  function memoRpc(url, init) {
+    var body = "";
+    try { body = typeof init.body === "string" ? init.body : ""; } catch (e) {}
+    var key = url + "|" + authOf(init) + "|" + body;
+    var now = Date.now();
+    var hit = rpcMemo.get(key);
+    if (hit && now - hit.t < RPC_MEMO_TTL) return hit.p.then(function (r) { return r.clone(); });
+    var p = origFetch(url, init).then(function (res) {
+      if (!res || !res.ok) rpcMemo.delete(key);
+      return res;
+    }, function (e) { rpcMemo.delete(key); throw e; });
+    rpcMemo.set(key, { t: now, p: p });
+    if (rpcMemo.size > 40) {
+      var oldest = null;
+      rpcMemo.forEach(function (v, k) { if (!oldest || v.t < oldest.t) oldest = { k: k, t: v.t }; });
+      if (oldest) rpcMemo.delete(oldest.k);
+    }
+    return p.then(function (r) { return r.clone(); });
+  }
 
   function authOf(init) {
     var h = init && init.headers;
@@ -1056,7 +1089,7 @@
       var ikey = normalize(url) + "|" + authOf(init);
       var inow = Date.now();
       var ittl = /feature_flags/.test(url) ? FLAGS_TTL : IDENTITY_TTL;
-      var ihit = cache.get(ikey);
+      var ihit = idCache.get(ikey);
       if (ihit && inow - ihit.t < ittl) return ihit.p.then(function (r) { return r.clone(); });
       var rpcName = (/(my_[a-z_]+|am_i_admin|current_story|weekly_[a-z_]+|daily_word|review_due|top_wrong_questions)/.exec(url) || [])[0];
       var rbody = init && init.body;
@@ -1068,8 +1101,8 @@
         }
         return queuedRead(function () { return origFetch(input, init); }, null).then(snapshot).then(rebuild);
       });
-      cache.set(ikey, { t: inow, p: ip });
-      ip.catch(function () { cache.delete(ikey); });
+      idCache.set(ikey, { t: inow, p: ip });
+      ip.catch(function () { idCache.delete(ikey); });
       return ip.then(function (r) { return r.clone(); });
     }
 
@@ -1092,7 +1125,13 @@
         /* bind_device بيسجّل الجهاز الحالي وبيتنادى كذا مرة في نفس الفتحة؛ كان بيمسح
            كاش القراءات كل مرة، فالصفحة كانت بتعيد قراءة نفس البيانات مرتين. */
         var RPC_READ_ONLY = /^\/rest\/v1\/rpc\/(read_bundle|read_bundle_rpcs|public_[a-z_]+|my_[a-z_]+|student_[a-z_]+|grade_points_board|course_outline|am_i_admin|am_assistant|feature_flags|bind_device|current_story|weekly_challenge_board)\b/;
-        if (RPC_READ_ONLY.test(url)) return origFetch(input, init);
+        if (RPC_READ_ONLY.test(url)) {
+          if (RPC_MEMO_RE.test(url) && String((init && init.method) || "").toUpperCase() === "POST") {
+            return memoRpc(input, init);
+          }
+          return origFetch(input, init);
+        }
+        clearRpcMemo();
         if (!tname || url.indexOf("/rest/v1/rpc/") !== -1) cache.clear();
         else cache.forEach(function (v, k) { if (k.indexOf("/rest/v1/" + tname + "?") === 0) cache.delete(k); });
       }
