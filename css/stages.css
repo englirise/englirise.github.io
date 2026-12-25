@@ -2,7 +2,7 @@
    كل الكلاسات بادئتها stg- أو gp- عشان ماتتعارضش مع ستايلات المنصة. */
 
 /* ===== الرئيسية: اختار مرحلتك ===== */
-.stg-pick{display:grid;grid-template-columns:1fr;gap:16px;margin:2px 0 0}
+.stg-pick{display:grid;grid-template-columns:1fr;gap:20px;margin:2px 0 0}
 @media(min-width:760px){.stg-pick{grid-template-columns:1fr 1fr}}
 .stg-card{display:flex;align-items:center;gap:14px;width:100%;min-width:0;text-align:start;
   padding:18px 16px;border-radius:18px;border:1px solid var(--edge,#CFE0EA);
@@ -44,7 +44,10 @@
   background:var(--cyan,#12C8DC);color:#04121C;border-radius:999px;padding:2px 9px}
 .stg-hint{margin:10px 2px 0;font-size:.78rem;color:var(--muted,#496075)}
 [data-theme="dark"] .stg-gcard{background:rgba(255,255,255,.03)}
-@media(max-width:640px){.stg-pick{grid-template-columns:1fr}.stg-ico{width:44px;height:44px;font-size:20px}}
+@media(max-width:640px){.stg-pick{grid-template-columns:1fr;gap:14px}.stg-ico{width:44px;height:44px;font-size:20px}}
+/* صف «مناهج إعدادي وثانوي» بعنوانه، بنفس مسافات صف المسارات اللي فوقه. */
+#courses #stage-h{margin-top:22px}
+@media(max-width:560px){#courses #stage-h{margin-top:18px}}
 
 /* ===== صفحات الصفوف ===== */
 .gp-wrap{max-width:980px;margin:0 auto;padding:16px 14px 44px}
