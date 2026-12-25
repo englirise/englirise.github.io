@@ -290,6 +290,20 @@ window.engDeleteLessonFiles = function (c, lessonId) {
       var seoD = U.input({ value: lesson ? (lesson.seo_description || "") : "", placeholder: "وصف الدرس في جوجل (اختياري)" });
       var free = document.createElement("input"); free.type = "checkbox"; free.checked = !!(lesson && lesson.is_free);
       var pub = document.createElement("input"); pub.type = "checkbox"; pub.checked = lesson ? !!lesson.published : true;
+      /* نوع الحصة: شرح / سنتر / تعويض — بيتحفظ في site_images بمفتاح
+         lesson.kind.<id> عشان مايحتاجش migration، وافتراضي «شرح». */
+      var kindSel = document.createElement("select");
+      kindSel.className = "adm-search";
+      [["شرح", "شرح"], ["سنتر", "سنتر"], ["تعويض", "تعويض"]].forEach(function (o) {
+        var op = document.createElement("option"); op.value = o[0]; op.textContent = o[1]; kindSel.appendChild(op);
+      });
+      kindSel.value = "شرح";
+      if (lesson && lesson.id) {
+        client().from("site_images").select("key,url").eq("key", "lesson.kind." + lesson.id).then(function (r) {
+          var row = r && r.data && r.data[0];
+          if (row && row.url) kindSel.value = row.url;
+        }, function () {});
+      }
       var freeRow = el("label", "adm-check"); freeRow.appendChild(free); freeRow.appendChild(el("span", null, "درس مجاني (يظهر لأي زائر)"));
       var pubRow = el("label", "adm-check"); pubRow.appendChild(pub); pubRow.appendChild(el("span", null, "ظاهر للطلاب"));
 
@@ -299,6 +313,7 @@ window.engDeleteLessonFiles = function (c, lessonId) {
       sheet.appendChild(U.field("الوصف", desc));
       sheet.appendChild(U.field("عنوان جوجل (لو فاضي بنستخدم اسم الدرس)", seoT));
       sheet.appendChild(U.field("وصف جوجل (لو فاضي بنستخدم الوصف)", seoD));
+      sheet.appendChild(U.field("نوع الحصة", kindSel));
       sheet.appendChild(freeRow);
       sheet.appendChild(pubRow);
 
@@ -331,13 +346,21 @@ window.engDeleteLessonFiles = function (c, lessonId) {
         var c = client();
         var q = lesson
           ? c.from("lessons").update(row).eq("id", lesson.id).eq("course_id", state.course.id)
-          : c.from("lessons").insert(Object.assign({ course_id: state.course.id, position: Math.floor(Date.now() / 1000) }, row));
+          : c.from("lessons").insert(Object.assign({ course_id: state.course.id, position: Math.floor(Date.now() / 1000) }, row)).select("id").single();
         q.then(function (r) {
           save.disabled = false;
           if (r.error) { toast("مش قادر أحفظ: " + r.error.message, 1); return; }
-          back.remove();
-          toast(lesson ? "الدرس اتحدّث" : "الدرس اتضاف");
-          load();
+          var id = (lesson && lesson.id) || (r.data && r.data.id) || "";
+          var k = kindSel.value;
+          var after = function () { back.remove(); toast(lesson ? "الدرس اتحدّث" : "الدرس اتضاف"); load(); };
+          if (!id) { after(); return; }
+          var kindQ = (k === "شرح")
+            ? c.from("site_images").delete().eq("key", "lesson.kind." + id)
+            : c.from("site_images").upsert([{ key: "lesson.kind." + id, url: k, updated_at: new Date().toISOString() }], { onConflict: "key" });
+          kindQ.then(function (kr) {
+            if (kr && kr.error) toast("الدرس اتحفظ بس نوع الحصة ماحفظش: " + kr.error.message, 1);
+            after();
+          }, function () { after(); });
         });
       }
     }
