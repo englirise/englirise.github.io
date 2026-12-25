@@ -24,9 +24,17 @@
   /* كارت المرحلة الكبير: صورة (لو موجودة) + تظليل + الاسم وعدد الصفوف فوقها */
   function bigStage(stage, opts) {
     opts = opts || {};
-    var card = document.createElement(opts.link === false ? "div" : "a");
+    var card = document.createElement("div");
     card.className = "stg-hero";
-    if (opts.link !== false) card.href = G.stageUrl(stage.id);
+    /* الكارت نفسه div لأن جواه لينكات صفوف (chips): اللينك الرئيسي طبقة فوق
+       الكارت كله، والشيبس فوقها عشان الضغط عليهم يودّي على الصف. */
+    if (opts.link !== false) {
+      var hit = document.createElement("a");
+      hit.className = "stg-hero-hit";
+      hit.href = G.stageUrl(stage.id);
+      hit.setAttribute("aria-label", stage.name + " — افتح المرحلة");
+      card.appendChild(hit);
+    }
     var src = G.stageImage(stage.id);
     if (src) {
       var img = document.createElement("img");
@@ -45,6 +53,33 @@
     var list = G.grades(stage.id);
     body.appendChild(el("span", "stg-hero-meta", list.length + " " + plural(list.length, "صف", "صفان", "صفوف", "صف")));
     if (opts.link !== false) body.appendChild(el("span", "stg-hero-go", "افتح المرحلة ←"));
+
+    /* شيبس الصفوف جوه الكارت: ضغطة واحدة من الرئيسية لصفحة الصف. */
+    if (opts.chips !== false && list.length) {
+      var chips = el("span", "stg-hero-chips");
+      var mine = opts.mineGrade || "";
+      if (mine) {
+        for (var i = 0; i < list.length; i++) {
+          if (list[i].grade === mine) {
+            var mineChip = document.createElement("a");
+            mineChip.className = "stg-chip is-mine";
+            mineChip.href = G.url(list[i].slug);
+            mineChip.textContent = "صفّي — " + list[i].name;
+            chips.appendChild(mineChip);
+            break;
+          }
+        }
+      }
+      list.forEach(function (g) {
+        if (mine && g.grade === mine) return;
+        var c = document.createElement("a");
+        c.className = "stg-chip";
+        c.href = G.url(g.slug);
+        c.textContent = g.name;
+        chips.appendChild(c);
+      });
+      body.appendChild(chips);
+    }
     card.appendChild(body);
     return card;
   }

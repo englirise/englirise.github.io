@@ -137,3 +137,14 @@ a.stg-hero:focus-visible{outline:2px solid var(--cyan,#12C8DC);outline-offset:2p
 .stg-hero-go{margin-top:8px;font-size:.8rem;font-weight:800;color:#7FE6F6}
 a.stg-hero:hover .stg-hero-go{color:#fff}
 @media(min-width:760px){.stg-hero,.stg-hero-body{min-height:250px}}
+
+/* لينك المرحلة كطبقة فوق الكارت + شيبس الصفوف جواه */
+.stg-hero-hit{position:absolute;inset:0;z-index:1;border-radius:inherit}
+.stg-hero-body{position:relative;z-index:2;pointer-events:none}
+.stg-hero-chips{position:relative;z-index:3;display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;pointer-events:auto}
+.stg-chip{display:inline-flex;align-items:center;min-height:32px;padding:4px 11px;border-radius:999px;
+  background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.38);color:#fff;
+  font-size:.75rem;font-weight:800;text-decoration:none;white-space:nowrap;line-height:1.4}
+.stg-chip:hover,.stg-chip:focus-visible{background:rgba(18,200,220,.34);border-color:#7FE6F6;color:#fff}
+.stg-chip.is-mine{background:var(--brand-500,#12C8DC);border-color:var(--brand-500,#12C8DC);color:#04121C}
+.stg-hero:hover .stg-hero-go{color:#fff}
