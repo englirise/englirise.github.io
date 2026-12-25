@@ -3,7 +3,7 @@
    على جهاز الطالب — مفيش أي حاجة بتترفع للسيرفر هنا. */
 (function () {
   if (window.EngOffline) return;
-  var DB = "englirise-offline", STORE = "lessons", V = 1;
+  var DB = "englirise-offline", STORE = "lessons", QSTORE = "queue", V = 2;
   var ready = null;
 
   function open() {
@@ -13,6 +13,7 @@
       r.onupgradeneeded = function () {
         var db = r.result;
         if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: "id" });
+        if (!db.objectStoreNames.contains(QSTORE)) db.createObjectStore(QSTORE, { keyPath: "id" });
       };
       r.onsuccess = function () { res(r.result); };
       r.onerror = function () { rej(r.error); };
@@ -157,6 +158,145 @@
       });
     });
   }
+
+  /* ===== طابور رفع الإجابات =====
+     الطالب بيسلّم كويز أو امتحان والنت قاطع: الطلب مش بيوصل للسيرفر خالص،
+     فالإجابة كانت بتضيع. دلوقتي أي تسليم مش بيوصل بيتحفظ على الجهاز في
+     IndexedDB، وبيترفع لوحده أول ما النت يرجع، وشريط صغير بيقول للطالب
+     «إجاباتك مستنية الرفع». الرفع بيتم بنفس الطلب اللي كان هيتعمل (نفس الهيدر
+     ونفس الجسم)، فالسيرفر مش بيفرق بينه وبين طلب عادي. */
+  var QRE = /\/rest\/v1\/(rpc\/submit_[a-z_]+|lesson_quiz_results|exam_results|exam_attempts|exam_attempt_answers|exam_written_answers|lesson_progress|review_items|consolidation_submit)\b/i;
+
+  function qstore(mode) {
+    return open().then(function (db) { return db.transaction(QSTORE, mode).objectStore(QSTORE); });
+  }
+  function qall() {
+    return qstore("readonly").then(function (s) { return req(s.getAll()); })
+      .then(function (x) { return x || []; }).catch(function () { return []; });
+  }
+  function qadd(rec) {
+    rec.id = rec.id || (Date.now() + "-" + Math.random().toString(36).slice(2, 8));
+    return qstore("readwrite").then(function (s) { return req(s.put(rec)); })
+      .then(function () { return true; }).catch(function () { return false; });
+  }
+  function qdel(id) {
+    return qstore("readwrite").then(function (s) { return req(s.delete(id)); })
+      .then(function () { return true; }).catch(function () { return false; });
+  }
+  function plainHeaders(h) {
+    var out = {};
+    try {
+      if (!h) return out;
+      if (typeof h.forEach === "function") { h.forEach(function (v, k) { out[k] = v; }); return out; }
+      Object.keys(h).forEach(function (k) { out[k] = h[k]; });
+    } catch (e) {}
+    return out;
+  }
+
+  var flushing = false;
+  function flush() {
+    if (flushing || !navigator.onLine) return Promise.resolve(0);
+    flushing = true;
+    return qall().then(function (list) {
+      if (!list.length) { flushing = false; paintQueue(); return 0; }
+      var done = 0, chain = Promise.resolve();
+      list.forEach(function (item) {
+        chain = chain.then(function () {
+          return fetch(item.url, { method: item.method || "POST", headers: item.headers || {}, body: item.body, cache: "no-store" })
+            .then(function (r) {
+              /* 2xx اتقبلت، و409 تكرار مقبول. أي 4xx تانية مش هتنجح مهما
+                 حاولنا (بيانات ناقصة)، فبنشيلها عشان الطابور مايتعلّقش. */
+              if (r && (r.ok || r.status === 409 || (r.status >= 400 && r.status < 500))) { done++; return qdel(item.id); }
+            })
+            .catch(function () {});
+        });
+      });
+      return chain.then(function () { flushing = false; paintQueue(); return done; });
+    }).catch(function () { flushing = false; return 0; });
+  }
+
+  function queueBar() {
+    var bar = document.getElementById("eng-q-bar");
+    if (bar) return bar;
+    bar = document.createElement("div");
+    bar.id = "eng-q-bar";
+    bar.setAttribute("role", "status");
+    bar.style.cssText = "position:fixed;inset-inline:14px;bottom:76px;z-index:9997;display:none;align-items:center;gap:8px;" +
+      "justify-content:center;padding:10px 14px;border-radius:14px;box-shadow:0 10px 24px rgba(11,34,48,.18);" +
+      "font:700 13px/1.5 Cairo,system-ui,sans-serif;background:#0f8a99;color:#fff;text-align:center";
+    document.body.appendChild(bar);
+    return bar;
+  }
+  function paintQueue() {
+    if (!document.body) return;
+    qall().then(function (list) {
+      var n = list.length;
+      var bar = document.getElementById("eng-q-bar");
+      if (!n) { if (bar) bar.style.display = "none"; return; }
+      bar = queueBar();
+      bar.textContent = (n === 1 ? "إجابة واحدة مستنية الرفع" : n + " إجابات مستنية الرفع") +
+        (navigator.onLine ? " — بنرفعها دلوقتي…" : " — هتترفع أول ما النت يرجع");
+      bar.style.display = "flex";
+    });
+  }
+
+  /* بنلف fetch مرة واحدة: أي تسليم إجابة بيفشل بسبب الشبكة بيتحفظ بدل ما يضيع. */
+  (function wrapFetch() {
+    if (window.__engQueueHooked || typeof window.fetch !== "function") return;
+    window.__engQueueHooked = true;
+    var nativeFetch = window.fetch;
+    window.fetch = function (input, init) {
+      var url = typeof input === "string" ? input : ((input && input.url) || "");
+      var opt = init || {};
+      var method = String(opt.method || (input && input.method) || "GET").toUpperCase();
+      var body = opt.body;
+      var track = method !== "GET" && method !== "HEAD" && typeof body === "string" && QRE.test(url);
+      var p = nativeFetch.apply(this, arguments);
+      if (!track) return p;
+      return p.then(function (r) { return r; }, function (err) {
+        qadd({ url: url, method: method, headers: plainHeaders(opt.headers), body: body, at: Date.now() }).then(paintQueue);
+        throw err;
+      });
+    };
+  })();
+
+  /* ===== «محتاج نت» على فيديوهات يوتيوب =====
+     الفيديو مش بيتحمّل أوفلاين، فالطالب لازم يعرف قبل ما يدوس إنه محتاج نت. */
+  function paintVideos() {
+    var list = document.querySelectorAll("iframe[src*='youtube'], iframe[src*='youtu.be'], iframe[src*='youtube-nocookie']");
+    Array.prototype.forEach.call(list, function (f) {
+      var wrap = f.parentNode;
+      if (!wrap) return;
+      var badge = wrap.querySelector(":scope > .eng-net-badge");
+      if (!badge) {
+        try { if (getComputedStyle(wrap).position === "static") wrap.style.position = "relative"; } catch (e) {}
+        badge = document.createElement("span");
+        badge.className = "eng-net-badge";
+        badge.style.cssText = "position:absolute;top:8px;inset-inline-start:8px;z-index:4;pointer-events:none;" +
+          "font:800 11px/1 Cairo,system-ui,sans-serif;padding:6px 9px;border-radius:999px;letter-spacing:.2px;" +
+          "background:rgba(11,34,48,.88);color:#fff;display:inline-flex;align-items:center;gap:4px";
+        wrap.appendChild(badge);
+      }
+      badge.textContent = navigator.onLine ? "يوتيوب — محتاج نت" : "محتاج نت — مش شغال أوفلاين";
+      badge.style.background = navigator.onLine ? "rgba(11,34,48,.88)" : "#b3261e";
+    });
+  }
+  function watchVideos() {
+    paintVideos();
+    try {
+      var mo = new MutationObserver(function () { paintVideos(); });
+      mo.observe(document.body, { childList: true, subtree: true });
+    } catch (e) {}
+  }
+
+  window.addEventListener("online", function () { flush().then(paintQueue); paintVideos(); });
+  window.addEventListener("offline", function () { paintQueue(); paintVideos(); });
+  document.addEventListener("DOMContentLoaded", function () {
+    paintQueue();
+    watchVideos();
+    if (navigator.onLine) flush();
+  });
+
   document.addEventListener("DOMContentLoaded", function () { banner(); mountButton(); });
-  window.EngOffline = { download: download, remove: remove, list: all, human: human, banner: banner };
+  window.EngOffline = { download: download, remove: remove, list: all, human: human, banner: banner, queue: qall, flush: flush };
 })();
