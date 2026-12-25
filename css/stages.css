@@ -135,9 +135,9 @@ a.stg-hero:focus-visible{outline:2px solid var(--cyan,#12C8DC);outline-offset:2p
   min-height:0;padding:16px 16px 16px;background:#fff}
 .stg-hero-name{font-size:1.24rem;font-weight:800;color:var(--ink,#0B2230);line-height:1.3}
 .stg-hero-note{font-size:.9rem;color:var(--muted,#5B7484);line-height:1.7}
-.stg-hero-meta{align-self:flex-start;margin-top:6px;font-size:.75rem;font-weight:800;color:#0A7C8C;
+.stg-hero-meta{order:4;align-self:flex-start;margin-top:6px;font-size:.75rem;font-weight:800;color:#0A7C8C;
   background:rgba(18,200,220,.14);border:1px solid rgba(18,200,220,.45);border-radius:999px;padding:3px 10px}
-.stg-hero-go{margin-top:12px;align-self:stretch;text-align:center;font-size:.95rem;font-weight:800;color:#fff;
+.stg-hero-go{order:6;margin-top:12px;align-self:stretch;text-align:center;font-size:.95rem;font-weight:800;color:#fff;
   background:linear-gradient(135deg,#0E8FA0,#0A6F7E);border-radius:12px;padding:11px 14px}
 a.stg-hero:hover .stg-hero-go{filter:brightness(1.06)}
 @media(min-width:760px){.stg-hero,.stg-hero-body{min-height:0}}
@@ -145,7 +145,7 @@ a.stg-hero:hover .stg-hero-go{filter:brightness(1.06)}
 /* لينك المرحلة كطبقة فوق الكارت + شيبس الصفوف جواه */
 .stg-hero-hit{position:absolute;inset:0;z-index:1;border-radius:inherit}
 .stg-hero-body{position:relative;z-index:2;pointer-events:none}
-.stg-hero-chips{position:relative;z-index:3;display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;pointer-events:auto}
+.stg-hero-chips{order:5;position:relative;z-index:3;display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;pointer-events:auto}
 .stg-chip{display:inline-flex;align-items:center;min-height:32px;padding:4px 11px;border-radius:999px;
   background:#F1F7FA;border:1px solid #D6E4EC;color:#0B2230;
   font-size:.75rem;font-weight:800;text-decoration:none;white-space:nowrap;line-height:1.4}
