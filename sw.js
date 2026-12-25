@@ -3,7 +3,7 @@
 // أي طلب لسوبابيز أو لأي دومين تاني بيعدي على الشبكة زي ما هو — مفيش أي كاش
 // لطلبات الداتابيز ولا لبيانات طالب. الكاش محدود بـ60 ملف بالكتير، وأي إصدار
 // جديد بياخد مكان القديم على طول (skipWaiting + clients.claim).
-var VERSION = "englirise-v555-20261225";
+var VERSION = "englirise-v556-20261225";
 var CACHE = VERSION;
 var MAX_ENTRIES = 60;
 var MEDIA = "media-" + VERSION;

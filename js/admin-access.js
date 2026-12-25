@@ -71,17 +71,28 @@
     }
   }
 
-  function apply() {
-    if (!window.__sb) return;
+  /* الصلاحيات كانت بتتقري مرة واحدة: لو العميل لسه مش جاهز أو الطلب فشل
+     (شبكة بطيئة أو توكن بيتجدد)، المدرس بيفضل شايف نفسه «طالب» والقائمة تفضل
+     فاضية. دلوقتي بنستنى العميل، وبنعيد المحاولة مرتين قبل ما نستسلم. */
+  function apply(tries) {
+    tries = tries || 0;
+    if (!window.__sb) {
+      if (tries < 12) setTimeout(function () { apply(tries + 1); }, 300);
+      return;
+    }
     window.__sb.rpc("my_permissions").then(function (r) {
+      if (r && r.error && tries < 2) return Promise.reject(r.error);
       var p = (r && r.data) || {};
       state.role = p.role || "student";
       state.areas = p.areas || [];
       state.grades = p.grades || [];
       state.allowed = buildAllowed();
+      state.loaded = true;
+      applyNav();
+      waiters.splice(0).forEach(function (fn) { try { fn(state); } catch (e) {} });
     }).catch(function () {
+      if (tries < 2) { setTimeout(function () { apply(tries + 1); }, 700); return; }
       state.role = "student"; state.areas = []; state.allowed = {};
-    }).then(function () {
       state.loaded = true;
       applyNav();
       waiters.splice(0).forEach(function (fn) { try { fn(state); } catch (e) {} });
