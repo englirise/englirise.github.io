@@ -151,6 +151,7 @@ a.stg-hero:hover .stg-hero-go{color:#fff}
 
 /* ===== كارت الصف الكبير في صفحة المرحلة (صورة + تظليل + الاسم) ===== */
 .stg-grades{grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+@media(min-width:760px){.stg-grades{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .grd-card{position:relative;display:block;overflow:hidden;border-radius:18px;min-height:172px;
   text-decoration:none;color:#fff;border:1px solid var(--edge,#CFE0EA);
   background:linear-gradient(135deg,#0B2230 0%,#0A4A57 62%,#0A93A6 100%);
