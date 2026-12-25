@@ -51,7 +51,9 @@
     var back2 = el("a", "gp-back", "← الرئيسية");
     back2.href = "/";
     root.appendChild(back2);
-    root.appendChild(window.EGStageCards.bigStage(stage, { link: false }));
+    /* صفحة المرحلة: كارت كبير من غير شيبس — كروت الصفوف تحته هي الاختيار،
+       عشان الصفوف ماتتكررش مرتين في نفس الصفحة. */
+    root.appendChild(window.EGStageCards.bigStage(stage, { link: false, chips: false }));
     var sec = el("section", "gp-sec");
     sec.appendChild(el("h2", null, "صفوف " + stage.name));
     var box = el("div", "stg-grades");
