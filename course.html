@@ -4532,7 +4532,7 @@ async function showSkills(){
     const a = ACCENTS[k];
     /* كارت المسار بقى تايل صورة: الصورة نفسها فيها اسم المسار ووصفه، فمفيش
        نص HTML بيتكرر فوقها (ده اللي كان بيعمل تراكب على الموبايل). */
-    const defImg = 'assets/skill-levels/track-' + (k === 'accent-uk' ? 'uk' : 'us') + '.jpg';
+    const defImg = 'assets/skill-levels/track-' + (k === 'accent-uk' ? 'uk' : 'us') + '.jpg?v=3';
     const card = h('a',{class:'trk-tile',href:'#'+k,'data-track':k,
       'aria-label': a.title + ' — ' + (k === 'accent-uk'
         ? 'مقاطع بأكسنت بريطاني على A1 وA2 وB1'
