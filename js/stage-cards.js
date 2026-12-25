@@ -69,7 +69,6 @@
     card.appendChild(el("span", "stg-hero-shade"));
     var body = el("span", "stg-hero-body");
     body.appendChild(el("span", "stg-hero-name", stage.name));
-    body.appendChild(el("span", "stg-hero-note", stage.note));
     var list = G.gradesStatic ? G.gradesStatic(stage.id) : G.grades(stage.id);
     body.appendChild(el("span", "stg-hero-meta", list.length + " " + plural(list.length, "صف", "صفان", "صفوف", "صف")));
     if (opts.link !== false) body.appendChild(el("span", "stg-hero-go", "افتح المرحلة ←"));
