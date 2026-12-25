@@ -4889,7 +4889,10 @@ function showAccent(key){
   const uk = key === 'accent-uk';
   const listenN = uk ? UK_LISTEN.length : LISTEN.length;
   const booksN = Object.keys(LV_BOOKS.buckets || {}).reduce(function (n, k) { return n + booksOf(k).length; }, 0);
-  const stats = [[arDigits(CEFR_CODES.length), 'مستويات'], [arDigits(listenN), 'مقطع استماع']];
+  /* عدّاد الاستماع ميتعرضش صفر قبل ما البيانات توصل: بنحط شرطة لحد ما تتحمّل. */
+  const lsReady = !!window.LS_DATA || !!(window.__LS_DB && window.__LS_DB.ok);
+  const listenTxt = (uk || lsReady) ? arDigits(listenN) : '—';
+  const stats = [[arDigits(CEFR_CODES.length), 'مستويات'], [listenTxt, 'مقطع استماع']];
   if (!uk) stats.push([arDigits(IDIOM_COUNT), 'تعبير وكلمة']);
   if (booksN) stats.push([arDigits(booksN), 'كتاب قراءة']);
   const firstLevel = CEFR_CODES.filter(function (code) {
