@@ -13,7 +13,26 @@
     if (x != null) n.textContent = x;
     return n;
   }
-  /* جمع عربي صحيح: 1 مفرد، 2 مثنى، 3-10 جمع، 11+ مفرد منصوب */
+  /* داخل بحساب؟ بنقرا الجلسة من التخزين المحلي على طول (من غير أي انتظار)،
+     عشان الروابط تتكتب صح من أول رسم: المسجّل بيفتح الكورس، والزائر بيفتح
+     صفحة الصف التعريفية بالسعر والعينة. */
+  function signedIn() {
+    try {
+      var raw = localStorage.getItem("sb-muylazfwejossqxfxgis-auth-token");
+      if (!raw) return false;
+      var s2 = JSON.parse(raw);
+      var tok = s2 && (s2.access_token || (s2.currentSession && s2.currentSession.access_token));
+      var exp = s2 && (s2.expires_at || (s2.currentSession && s2.currentSession.expires_at));
+      if (!tok) return false;
+      if (exp && exp * 1000 < Date.now()) return false;
+      return true;
+    } catch (e) { return false; }
+  }
+  function gradeHref(g) {
+    return signedIn() ? ("/course.html?grade=" + encodeURIComponent(g.grade)) : G.url(g.slug);
+  }
+
+  /* جمع عربي صحيح: 1 مفرد، 2 مثنى، 3-10 جمع، 11+ مفرد نصب */
   function plural(n, one, two, few, many) {
     if (n === 1) return one;
     if (n === 2) return two;
@@ -63,7 +82,7 @@
           if (list[i].grade === mine) {
             var mineChip = document.createElement("a");
             mineChip.className = "stg-chip is-mine";
-            mineChip.href = G.url(list[i].slug);
+            mineChip.href = gradeHref(list[i]);
             mineChip.textContent = "صفّي — " + list[i].name;
             chips.appendChild(mineChip);
             break;
@@ -74,7 +93,7 @@
         if (mine && g.grade === mine) return;
         var c = document.createElement("a");
         c.className = "stg-chip";
-        c.href = G.url(g.slug);
+        c.href = gradeHref(g);
         c.textContent = g.name;
         chips.appendChild(c);
       });
@@ -102,7 +121,7 @@
   function gradeCard(g, i, mineGrade) {
     var a = document.createElement("a");
     a.className = "stg-gcard";
-    a.href = G.url(g.slug);
+    a.href = gradeHref(g);
     if (mineGrade && g.grade === mineGrade) {
       a.className += " is-mine";
       a.appendChild(el("span", "stg-mine-badge", "صفّك"));
@@ -111,7 +130,7 @@
     a.appendChild(el("span", "stg-gname", g.name));
     a.appendChild(el("span", "stg-gtag", G.tag(g)));
     a.appendChild(el("span", "stg-gmeta"));
-    a.appendChild(el("span", "stg-gcta", "افتح صفحة الصف ←"));
+    a.appendChild(el("span", "stg-gcta", signedIn() ? "افتح الكورس ←" : "افتح صفحة الصف ←"));
     metaFor(g.grade, a);
     return a;
   }
@@ -130,7 +149,7 @@
           units: Array.isArray(d.units) ? d.units.length : 0
         };
         Array.prototype.forEach.call(box.children, function (card) {
-          if (card.getAttribute("href") === G.url(g.slug)) metaFor(g.grade, card);
+          if (card.getAttribute("href") === gradeHref(g)) metaFor(g.grade, card);
         });
       });
     });
