@@ -149,6 +149,8 @@
   }
   function tag(g) { return state.texts[g.slug + ".tag"] || g.tag; }
   function note(g) { return state.texts[g.slug + ".note"] || ""; }
+  /* صورة كارت الصف في صفحة المرحلة — بتترفع من «المراحل والصفوف» في اللوحة. */
+  function gradeImage(slug) { return state.texts[slug + ".img"] || ""; }
   /* لينك جروب واتساب الصف — بيتحدد من لوحة الأدمن، ولو مش محدد مابيظهرش. */
   function group(g) { return state.texts[g.slug + ".group"] || ""; }
   /* الترم بيتخفي من «المراحل والصفوف»: text.gradepage.<slug>.term1/.term2 = "0".
@@ -172,7 +174,7 @@
 
   window.EGGrade = {
     STAGES: STAGES, GRADES: GRADES, state: state,
-    load: load, stages: stages, grades: grades, gradesStatic: gradesStatic, allGrades: ordered,
+    load: load, stages: stages, grades: grades, gradesStatic: gradesStatic, gradeImage: gradeImage, allGrades: ordered,
     stageImage: stageImage, stageUrl: stageUrl,
     bySlug: bySlug, byGrade: byGrade, stageName: stageName,
     tag: tag, note: note, group: group, termHidden: termHidden, wa: wa, url: url, slugFromPath: slugFromPath,

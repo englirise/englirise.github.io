@@ -138,11 +138,42 @@
     return a;
   }
 
+  /* كارت الصف الكبير في صفحة المرحلة: صورة (لو اترفعت من اللوحة) + تظليل +
+     الاسم والوصف وأعداد الدروس والوحدات وزرار «افتح الكورس». الكارت كله لينك
+     على صفحة الصف (أو الكورس لو الطالب داخل بحساب). */
+  function gradeHero(g, i, mineGrade) {
+    var a = document.createElement("a");
+    a.className = "grd-card";
+    a.href = gradeHref(g);
+    a.setAttribute("data-grade", g.grade);
+    var src = G.gradeImage ? G.gradeImage(g.slug) : "";
+    if (src) {
+      var img = document.createElement("img");
+      img.className = "grd-img";
+      img.src = src;
+      img.alt = "";
+      img.loading = "lazy";
+      img.decoding = "async";
+      a.appendChild(img);
+    }
+    a.appendChild(el("span", "grd-shade"));
+    if (mineGrade && g.grade === mineGrade) a.appendChild(el("span", "grd-mine", "صفّك"));
+    var body = el("span", "grd-body");
+    body.appendChild(el("span", "grd-num", String(i + 1).padStart(2, "0")));
+    body.appendChild(el("span", "grd-name", g.name));
+    body.appendChild(el("span", "grd-tag", G.tag(g)));
+    body.appendChild(el("span", "stg-gmeta"));
+    body.appendChild(el("span", "grd-cta", signedIn() ? "افتح الكورس ←" : "افتح صفحة الصف ←"));
+    a.appendChild(body);
+    metaFor(g.grade, a);
+    return a;
+  }
+
   /* يرسم صفوف المرحلة جوه أي كونتينر، ويجيب أعداد الدروس كل ما يوصل رد */
   function renderGrades(box, stageId, mineGrade) {
     box.textContent = "";
     var list = (G.gradesStatic && !G.state.loaded) ? G.gradesStatic(stageId) : G.grades(stageId);
-    list.forEach(function (g, i) { box.appendChild(gradeCard(g, i, mineGrade)); });
+    list.forEach(function (g, i) { box.appendChild(gradeHero(g, i, mineGrade)); });
     list.forEach(function (g) {
       if (counts[g.grade]) return;
       G.curriculum(g.grade).then(function (d) {
@@ -159,5 +190,5 @@
     return list;
   }
 
-  window.EGStageCards = { bigStage: bigStage, gradeCard: gradeCard, renderGrades: renderGrades, plural: plural };
+  window.EGStageCards = { bigStage: bigStage, gradeCard: gradeCard, gradeHero: gradeHero, renderGrades: renderGrades, plural: plural };
 })();

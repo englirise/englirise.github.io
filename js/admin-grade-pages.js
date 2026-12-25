@@ -21,6 +21,7 @@
     var cfg = { order: [], hidden: [], stages: { prep: 1, sec: 1 }, stageOrder: [] };
     var texts = {};
     var stageImgs = {};
+    var gradeImgs = {};
     var body, stageRow;
 
     host.innerHTML = "";
@@ -73,6 +74,21 @@
         var url = st.getPublicUrl(path).data.publicUrl + "?v=" + Date.now();
         stageImgs[id] = url;
         drawStages();
+        toast("الصورة اترفعت — اضغط «احفظ التعديلات»");
+      }, function (e) { toast("مش قادر أرفع الصورة: " + (e && e.message ? e.message : e), 1); });
+    }
+
+    function uploadGradeImage(slug, file) {
+      if (!file) return;
+      if (file.size > 4 * 1024 * 1024) { toast("الصورة كبيرة — خليها أقل من 4 ميجا", 1); return; }
+      var ext = (String(file.name).split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+      var path = "grade-" + slug + "." + ext;
+      var st = client().storage.from(BUCKET);
+      st.upload(path, file, { contentType: file.type || "image/jpeg", upsert: true }).then(function (u) {
+        if (u.error) { toast("مش قادر أرفع الصورة: " + u.error.message, 1); return; }
+        var url = st.getPublicUrl(path).data.publicUrl + "?v=" + Date.now();
+        gradeImgs[slug] = url;
+        drawGrades();
         toast("الصورة اترفعت — اضغط «احفظ التعديلات»");
       }, function (e) { toast("مش قادر أرفع الصورة: " + (e && e.message ? e.message : e), 1); });
     }
@@ -224,6 +240,32 @@
         });
         card.appendChild(terms);
         card.appendChild(top);
+        /* صورة كارت الصف: بتظهر كخلفية للكارت الكبير في صفحة المرحلة */
+        var imgRow = el("div", "gp-adm-gtop");
+        var thumb = document.createElement("img");
+        thumb.className = "gp-adm-thumb";
+        thumb.alt = "";
+        if (gradeImgs[slug]) thumb.src = gradeImgs[slug];
+        imgRow.appendChild(thumb);
+        var pickImg = document.createElement("input");
+        pickImg.type = "file";
+        pickImg.accept = "image/*";
+        pickImg.className = "adm-search";
+        pickImg.style.maxWidth = "230px";
+        pickImg.addEventListener("change", function () {
+          if (pickImg.files && pickImg.files[0]) uploadGradeImage(slug, pickImg.files[0]);
+        });
+        imgRow.appendChild(pickImg);
+        if (gradeImgs[slug]) {
+          var clrImg = U.button("امسح الصورة", "ghost", function () {
+            delete gradeImgs[slug];
+            drawGrades();
+            toast("الصورة اتشالت — اضغط «احفظ التعديلات»");
+          });
+          clrImg.type = "button";
+          imgRow.appendChild(clrImg);
+        }
+        card.appendChild(imgRow);
         var row = el("div", "gp-adm-grow");
         row.appendChild(textRow("السطر التعريفي على صفحة الصف", slug, "tag", g.tag));
         row.appendChild(textRow("ملاحظة إضافية (اختياري)", slug, "note", "مثال: الدروس بتنزل أسبوعيًا"));
@@ -253,6 +295,9 @@
         else clears.push(k);
       });
       G.GRADES.forEach(function (g) {
+        var ik = GP + g.slug + ".img";
+        if (gradeImgs[g.slug]) rows.push({ key: ik, url: gradeImgs[g.slug], updated_at: new Date().toISOString() });
+        else clears.push(ik);
         ["tag", "note", "group", "term1", "term2"].forEach(function (f) {
           var k = GP + g.slug + "." + f;
           var v = (texts[g.slug + "." + f] || "").trim();
@@ -304,7 +349,10 @@
       return client().from("site_images").select("key,url").like("key", "text.gradepage.%");
     }).then(function (r) {
       ((r && r.data) || []).forEach(function (x) {
-        if (x && x.key && String(x.key).indexOf(GP) === 0) texts[String(x.key).slice(GP.length)] = x.url;
+        if (!x || !x.key || String(x.key).indexOf(GP) !== 0) return;
+        var sub = String(x.key).slice(GP.length);
+        if (/\.img$/.test(sub)) gradeImgs[sub.replace(/\.img$/, "")] = x.url;
+        else texts[sub] = x.url;
       });
       drawStages(); drawGrades();
     }, function () { drawStages(); drawGrades(); });
