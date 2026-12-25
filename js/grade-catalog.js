@@ -86,8 +86,8 @@
   function load() {
     if (state.loaded) return state.loaded;
     var urls = [
-      API + "/rest/v1/site_images?select=key,url&key=eq.grade.cfg",
-      API + "/rest/v1/site_images?select=key,url&key=eq.text.contact.whatsapp",
+      API + "/rest/v1/site_images?select=key,url&key=eq.grade.cfg&order=key",
+      API + "/rest/v1/site_images?select=key,url&key=eq.text.contact.whatsapp&order=key",
       API + "/rest/v1/site_images?select=key,url&key=like.text.gradepage.*",
       API + "/rest/v1/site_images?select=key,url&key=like.text.gradestage.*"
     ];
