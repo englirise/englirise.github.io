@@ -4172,7 +4172,8 @@ html.id-modal-open{overflow:hidden}
 
 /* ===== مسار المهارات: كروت المسارين =====
    كانت من غير تنسيق خالص، واللينكات (inline) كانت بتتراكب فوق بعضها على الموبايل. */
-.trk-grid{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr));margin:0 0 10px;min-width:0}
+.trk-grid{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr));margin:0 0 10px;min-width:0}
+@media(min-width:1180px){.trk-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}}
 .trk-grid.is-one{grid-template-columns:minmax(0,1fr);max-width:520px;margin-inline:auto}
 .trk-card{display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit;min-width:0;
   transition:border-color .2s ease, transform .2s ease}

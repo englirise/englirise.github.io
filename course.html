@@ -71,13 +71,14 @@
 #app .sk-entry:hover{border-color:var(--brand-500);background:linear-gradient(90deg,rgba(18,200,220,.2),rgba(18,200,220,.04))}
 
 /* ---- مسارين الأكسنت (أمريكي/بريطاني): سلم مستويات CEFR من A1 لـ C2 ---- */
-.acc-ladder{display:grid;grid-template-columns:1fr;gap:12px;margin:0 0 8px}
-@media(min-width:760px){.acc-ladder{grid-template-columns:1fr 1fr;gap:14px}}
-.acc-level{display:flex;flex-direction:column;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:0 1px 2px rgba(0,0,0,.16);transition:border-color .18s,box-shadow .18s,transform .18s}
+.acc-ladder{display:grid;grid-template-columns:1fr;gap:14px;margin:0 0 8px}
+@media(min-width:700px){.acc-ladder{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}
+@media(min-width:1180px){.acc-ladder{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.acc-level{display:flex;flex-direction:column;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px 18px;box-shadow:0 1px 2px rgba(0,0,0,.16);transition:border-color .18s,box-shadow .18s,transform .18s}
 .acc-level:hover{border-color:rgba(18,200,220,.5);box-shadow:0 6px 18px rgba(0,0,0,.22);transform:translateY(-1px)}
 .acc-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.acc-code{direction:ltr;unicode-bidi:isolate;display:inline-grid;place-items:center;min-width:46px;height:46px;padding:0 8px;border-radius:13px;background:rgba(18,200,220,.13);border:1px solid rgba(18,200,220,.34);color:var(--accent);font-weight:700;font-size:1rem;letter-spacing:.04em}
-.acc-name{font-weight:700;font-size:1.05rem}
+.acc-code{direction:ltr;unicode-bidi:isolate;display:inline-grid;place-items:center;min-width:52px;height:52px;padding:0 10px;border-radius:14px;background:rgba(18,200,220,.13);border:1px solid rgba(18,200,220,.34);color:var(--accent);font-weight:700;font-size:1rem;letter-spacing:.04em}
+.acc-name{font-weight:700;font-size:1.2rem}
 .acc-start{margin-inline-start:auto;font-size:.72rem;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--accent);color:#04121C;white-space:nowrap}
 .acc-level.is-start{border-color:rgba(18,200,220,.55);background:linear-gradient(180deg,rgba(18,200,220,.09),rgba(18,200,220,0) 70%),var(--surface)}
 .acc-empty{display:flex;align-items:center;gap:8px;margin:0;padding:9px 12px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);font-size:.84rem;background:rgba(255,255,255,.015)}
@@ -98,9 +99,9 @@
 @media(max-width:520px){.acc-code{min-width:42px;height:42px;font-size:.95rem}.acc-name{font-size:1rem}}
 /* ---- كارت المستوى: المهارات الأربع جواه ---- */
 .acc-sks{display:grid;grid-template-columns:1fr 1fr;gap:8px;min-width:0}
-.acc-sk{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:11px;background:rgba(255,255,255,.02);font-size:.8rem;color:var(--muted)}
+.acc-sk{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.02);font-size:.88rem;color:var(--muted)}
 .acc-sk b{font-weight:600;white-space:nowrap}
-.acc-sk small{font-size:.75rem;font-weight:700;color:var(--muted);opacity:.75;white-space:nowrap}
+.acc-sk small{font-size:.82rem;font-weight:700;color:var(--muted);opacity:.75;white-space:nowrap}
 .acc-sk.has{color:var(--ink,#E9F3F7);border-color:rgba(18,200,220,.34);background:rgba(18,200,220,.09)}
 .acc-sk.has small{color:var(--accent);opacity:1}
 .acc-sk.is-wide{grid-column:1 / -1}
@@ -150,12 +151,12 @@
 .words-card.has-img{padding-top:0}
 .words-thumb{grid-column:1 / -1;display:block;margin:0 -16px 6px;width:calc(100% + 32px);height:104px;object-fit:cover;background:linear-gradient(135deg,#0B2230,#0A93A6)}
 .acc-level.has-img{overflow:hidden}
-.acc-thumb{display:block;margin:-14px -16px 0;width:calc(100% + 32px);height:auto;aspect-ratio:1200 / 420;object-fit:cover;border-radius:16px 16px 0 0;background:linear-gradient(135deg,#0B2230,#0A93A6)}
+.acc-thumb{display:block;margin:-16px -18px 0;width:calc(100% + 36px);height:auto;aspect-ratio:1200 / 500;object-fit:cover;border-radius:18px 18px 0 0;background:linear-gradient(135deg,#0B2230,#0A93A6)}
 .acc-body{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;min-width:0}
-.acc-counts{font-size:.78rem;color:var(--muted)}
-.acc-go{font-size:.82rem;font-weight:700;color:var(--accent);white-space:nowrap}
+.acc-counts{font-size:.84rem;color:var(--muted)}
+.acc-go{font-size:.9rem;font-weight:700;color:var(--accent);white-space:nowrap}
 @media(max-width:520px){.acc-thumb{height:88px}}
-@media(max-width:420px){.lvl-tab{padding:8px 11px;font-size:.8rem;min-height:38px}.acc-sk{font-size:.76rem;padding:7px 8px}}
+@media(max-width:420px){.lvl-tab{padding:8px 11px;font-size:.8rem;min-height:38px}.acc-sk{font-size:.84rem;padding:10px 11px}.acc-level{padding:14px 14px;gap:11px}.acc-thumb{margin:-14px -14px 0;width:calc(100% + 28px)}}
 
 @media(max-width:520px){.ctabs.tidy .ctab{font-size:.8rem;padding:7px 10px}}
 @media(min-width:721px){.ctabs.tidy{flex-wrap:wrap;overflow:visible;mask-image:none;-webkit-mask-image:none}}
