@@ -94,18 +94,33 @@
       ((r[1] && r[1].data) || []).forEach(function (c) { (state.chapters[c.book_id] = state.chapters[c.book_id] || []).push(c); });
       state.progress = {};
       ((r[2] && r[2].data) || []).forEach(function (p) { state.progress[p.chapter_id] = p.done; });
-      var lv = state.books.map(function (b) { return b.level; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
-      state.level = state.level && lv.indexOf(state.level) >= 0 ? state.level : (lv[0] || null);
+      var lv = bookLevels();
+      /* ?level=A1 (لينك جاي من جوه مستوى في مهارات اللغة) بيفتح على نفس المستوى. */
+      var want = '';
+      try { want = String((new URLSearchParams(location.search)).get('level') || '').toUpperCase(); } catch (e) {}
+      if (want && lv.indexOf(want) >= 0) state.level = want;
+      state.level = state.level != null && lv.indexOf(state.level) >= 0 ? state.level : (lv.length ? lv[0] : null);
       drawHome();
     });
   }
 
+  /* كل كتاب بيتحسب على مستوى واحد. اللي من غير مستوى (أو مستواه مش من A1 لـ C2)
+     بيظهر تحت «من غير مستوى» — مكان واحد واضح، ومش بيتكرر في كل المستويات. */
+  function bookLevels() {
+    var out = [];
+    state.books.forEach(function (b) {
+      var l = String(b.level == null ? '' : b.level).toUpperCase().match(/A1|A2|B1|B2|C1|C2/);
+      l = l ? l[0] : '';
+      if (out.indexOf(l) < 0) out.push(l);
+    });
+    return out;
+  }
   function drawLevels() {
     var box = document.getElementById('rd-levels');
     box.textContent = '';
-    var lv = state.books.map(function (b) { return b.level; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
+    var lv = bookLevels();
     lv.forEach(function (l) {
-      var b = el('button', null, l);
+      var b = el('button', null, l || 'من غير مستوى');
       b.type = 'button';
       b.setAttribute('aria-pressed', l === state.level ? 'true' : 'false');
       b.addEventListener('click', function () { state.level = l; drawHome(); });
@@ -118,7 +133,11 @@
     document.getElementById('rd-lead').hidden = false;
     drawLevels();
     main.textContent = '';
-    var books = state.books.filter(function (b) { return !state.level || b.level === state.level; });
+    var books = state.books.filter(function (b) {
+      if (state.level == null) return true;
+      var l = String(b.level == null ? '' : b.level).toUpperCase().match(/A1|A2|B1|B2|C1|C2/);
+      return (l ? l[0] : '') === state.level;
+    });
     if (!books.length) {
       main.appendChild(el('p', 'rd-note', 'مفيش كتب منشورة في المستوى ده لسه. أول ما تنزل من لوحة التحكم هتظهر هنا.'));
       return;

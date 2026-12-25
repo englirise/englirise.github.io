@@ -15,6 +15,8 @@
     { key: "accent-us", name: "الأكسنت الأمريكي" },
     { key: "accent-uk", name: "الأكسنت البريطاني" }
   ];
+  /* صورة لكل مستوى جوه كل مسار: accent-us-a1 … accent-uk-c2. */
+  var LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"];
 
   function client() { return window.__sb; }
 
@@ -51,7 +53,7 @@
 
     var tracksBox = el("div", "adm-card");
     tracksBox.appendChild(el("h3", null, "صور مسارات مهارات اللغة"));
-    tracksBox.appendChild(el("p", "adm-hint", "صورة كارت المسار في صفحة «مهارات اللغة» (الأكسنت الأمريكي والبريطاني). لو مفيش صورة، الكارت بيفضل شكله الحالي بتدرّج المنصة."));
+    tracksBox.appendChild(el("p", "adm-hint", "صورة كارت المسار في صفحة «مهارات اللغة» (الأكسنت الأمريكي والبريطاني)، وصورة لكل مستوى A1–C2 جوه المسار. الصورة بتظهر بانر فوق الكارت، ولو مفيش صورة الكارت بيفضل شكله الحالي بتدرّج المنصة."));
     var tracksRow = el("div", "gp-adm-list");
     tracksBox.appendChild(tracksRow);
     host.appendChild(tracksBox);
@@ -70,6 +72,11 @@
       "#adm-screen .gp-adm-stage{font-size:.72rem;opacity:.75}" +
       "#adm-screen .gp-adm-grow{display:grid;grid-template-columns:1fr 1fr;gap:8px}" +
       "#adm-screen .gp-adm-thumb{width:74px;height:46px;border-radius:8px;object-fit:cover;border:1px solid var(--edge,#33475b);background:linear-gradient(135deg,#0B2230,#0A93A6)}" +
+      "#adm-screen .gp-adm-lvs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}" +
+      "#adm-screen .gp-adm-lv{display:flex;align-items:center;gap:6px;min-width:0;padding:6px;border:1px dashed var(--edge,#33475b);border-radius:10px}" +
+      "#adm-screen .gp-adm-lvcode{font-weight:800;font-size:.78rem;min-width:26px;direction:ltr;unicode-bidi:isolate}" +
+      "#adm-screen .gp-adm-thumb-s{width:52px;height:34px}" +
+      "@media(max-width:640px){#adm-screen .gp-adm-lvs{grid-template-columns:1fr}}" +
       "@media(max-width:640px){#adm-screen .gp-adm-grow{grid-template-columns:1fr}}";
     host.appendChild(style);
 
@@ -137,6 +144,38 @@
           imgRow.appendChild(clr);
         }
         row.appendChild(imgRow);
+        /* صورة كل مستوى جوه المسار */
+        var lvBox = el("div", "gp-adm-lvs");
+        LEVELS.forEach(function (lv) {
+          var lk = t.key + "-" + lv.toLowerCase();
+          var lrow = el("div", "gp-adm-lv");
+          lrow.appendChild(el("span", "gp-adm-lvcode", lv));
+          var lthumb = document.createElement("img");
+          lthumb.className = "gp-adm-thumb gp-adm-thumb-s";
+          lthumb.alt = "";
+          if (gradeImgs[lk]) lthumb.src = gradeImgs[lk];
+          lrow.appendChild(lthumb);
+          var lpick = document.createElement("input");
+          lpick.type = "file";
+          lpick.accept = "image/*";
+          lpick.className = "adm-search";
+          lpick.style.maxWidth = "170px";
+          lpick.addEventListener("change", function () {
+            if (lpick.files && lpick.files[0]) uploadTrackImage(lk, lpick.files[0]);
+          });
+          lrow.appendChild(lpick);
+          if (gradeImgs[lk]) {
+            var lclr = U.button("امسح", "ghost", function () {
+              delete gradeImgs[lk];
+              drawTracks();
+              toast("الصورة اتشالت — اضغط «احفظ التعديلات»");
+            });
+            lclr.type = "button";
+            lrow.appendChild(lclr);
+          }
+          lvBox.appendChild(lrow);
+        });
+        row.appendChild(lvBox);
         tracksRow.appendChild(row);
       });
     }
@@ -361,6 +400,12 @@
         var tk = GP + t.key + ".img";
         if (gradeImgs[t.key]) rows.push({ key: tk, url: gradeImgs[t.key], updated_at: new Date().toISOString() });
         else clears.push(tk);
+        LEVELS.forEach(function (lv) {
+          var lk = t.key + "-" + lv.toLowerCase();
+          var lkey = GP + lk + ".img";
+          if (gradeImgs[lk]) rows.push({ key: lkey, url: gradeImgs[lk], updated_at: new Date().toISOString() });
+          else clears.push(lkey);
+        });
       });
       G.GRADES.forEach(function (g) {
         var ik = GP + g.slug + ".img";

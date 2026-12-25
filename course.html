@@ -96,6 +96,34 @@
 :root[data-theme="light"] .acc-lock{border-color:rgba(10,147,166,.45);background:rgba(10,147,166,.06)}
 :root[data-theme="light"] .acc-empty,:root[data-theme="light"] .acc-note{background:#fff}
 @media(max-width:520px){.acc-code{min-width:42px;height:42px;font-size:.95rem}.acc-name{font-size:1rem}}
+/* ---- كارت المستوى: المهارات الأربع جواه ---- */
+.acc-sks{display:grid;grid-template-columns:1fr 1fr;gap:8px;min-width:0}
+.acc-sk{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:11px;background:rgba(255,255,255,.02);font-size:.8rem;color:var(--muted)}
+.acc-sk b{font-weight:600;white-space:nowrap}
+.acc-sk small{font-size:.75rem;font-weight:700;color:var(--muted);opacity:.75;white-space:nowrap}
+.acc-sk.has{color:var(--ink,#E9F3F7);border-color:rgba(18,200,220,.34);background:rgba(18,200,220,.09)}
+.acc-sk.has small{color:var(--accent);opacity:1}
+.acc-sk.is-wide{grid-column:1 / -1}
+.acc-empty-tag{margin-inline-start:auto;font-size:.72rem;font-weight:700;padding:3px 10px;border-radius:99px;border:1px dashed var(--line);color:var(--muted);white-space:nowrap}
+.acc-level.is-empty{box-shadow:none;opacity:.9}
+.acc-level.is-empty:hover{transform:none;border-color:var(--line);box-shadow:none}
+/* ---- صفحة المستوى: تاب بار المهارات ---- */
+.lvl-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;min-width:0}
+.lvl-tab{display:inline-flex;align-items:center;gap:7px;padding:9px 14px;min-height:40px;border:1px solid var(--line);border-radius:99px;background:var(--surface);color:var(--muted);font:inherit;font-size:.85rem;font-weight:600;cursor:pointer;transition:border-color .16s,background .16s,color .16s}
+.lvl-tab b{font-weight:700}
+.lvl-tab small{font-size:.72rem;font-weight:700;opacity:.8}
+.lvl-tab:hover{border-color:rgba(18,200,220,.5);color:var(--ink,#E9F3F7)}
+.lvl-tab.on{background:rgba(18,200,220,.14);border-color:var(--accent);color:var(--accent)}
+.lvl-tab.on small{opacity:1}
+.lvl-pane{display:grid;gap:18px;min-width:0}
+.lvl-hint{margin:0;color:var(--muted);font-size:.86rem;line-height:1.7}
+:root[data-theme="light"] .acc-sk{background:rgba(16,40,60,.02)}
+:root[data-theme="light"] .acc-sk.has{color:#0E2130}
+:root[data-theme="light"] .lvl-tab:hover{color:#0E2130}
+.acc-level.has-img{overflow:hidden}
+.acc-thumb{display:block;margin:-14px -16px 0;width:calc(100% + 32px);height:104px;object-fit:cover;border-radius:16px 16px 0 0;background:linear-gradient(135deg,#0B2230,#0A93A6)}
+@media(max-width:520px){.acc-thumb{height:88px}}
+@media(max-width:420px){.lvl-tab{padding:8px 11px;font-size:.8rem;min-height:38px}.acc-sk{font-size:.76rem;padding:7px 8px}}
 
 @media(max-width:520px){.ctabs.tidy .ctab{font-size:.8rem;padding:7px 10px}}
 @media(min-width:721px){.ctabs.tidy{flex-wrap:wrap;overflow:visible;mask-image:none;-webkit-mask-image:none}}
@@ -4400,8 +4428,11 @@ function trackImgs(){
       const map = {};
       (Array.isArray(rows) ? rows : []).forEach(function (x) {
         const k = String(x && x.key || '');
-        const m = /^text\.gradepage\.(accent-(?:us|uk))\.img$/.exec(k);
-        if (m && x.url) map[m[1]] = x.url;
+        /* صورتين لكل مسار: صورة كارت المسار نفسه، وصورة لكل مستوى جواه
+           (text.gradepage.accent-us-a1.img … accent-uk-c2.img). */
+        const m = /^text\.gradepage\.(accent-(?:us|uk))(?:-(a1|a2|b1|b2|c1|c2))?\.img$/i.exec(k);
+        if (!m || !x.url) return;
+        map[m[1] + (m[2] ? ':' + m[2].toUpperCase() : '')] = x.url;
       });
       TRACK_IMGS = map;
       return map;
@@ -4541,113 +4572,198 @@ function refreshWhenReady(hash, paint){
     if (n > 60) clearInterval(t);
   }, 1000);
 }
-/* كتب القراءة لمستوى واحد: نفس جدول reading_books اللي صفحة القراءة بتقرا منه،
-   وبنعرضها جوه المستوى بدل ما تبقى قايمة لوحدها برة. */
-const LV_BOOKS = {};
+/* ---- مهارات المستوى: كل مستوى كارت واحد شامل، وجواه المهارات الأربع.
+   الاستماع والمحادثة والقراءة والكتابة، وكمان كلمات وتعبيرات لما يكون فيها
+   محتوى. المحتوى بيتقسم على المستويات من غير تكرار: كل مقطع استماع وكل كتاب
+   قراءة وكل مجموعة تعبيرات بيظهروا تحت مستوى واحد بس. ---- */
+const SKILL_LABEL = { listen:'الاستماع', speak:'المحادثة', read:'القراءة', write:'الكتابة', words:'كلمات وتعبيرات' };
+/* كتب القراءة: طلب واحد للصفحة كلها، وكل كتاب بيتحسب على مستوى واحد بس (أول
+   مستوى مكتوب في عمود level)، فمفيش كتاب بيتكرر في أكتر من مستوى. الكتب اللي
+   من غير مستوى معروف مكانها مكتبة القراءة (read.html) وبس. */
+const LV_BOOKS = { buckets:null, promise:null };
+function normLv(v){
+  const m = String(v == null ? '' : v).toUpperCase().match(/A1|A2|B1|B2|C1|C2/);
+  return m ? m[0] : '';
+}
+function loadBooks(){
+  if (LV_BOOKS.promise) return LV_BOOKS.promise;
+  let q;
+  try { q = db.from('reading_books').select('id,title,level,author,position,published').order('position'); }
+  catch (e) { q = { data:[], error:e }; }
+  LV_BOOKS.promise = Promise.resolve(q).then(function (r) {
+    const rows = ((r && r.data) || []).filter(function (b) { return b && b.title && b.published !== false; });
+    const seen = {}, buckets = {};
+    rows.forEach(function (b) {
+      const id = String(b.id || b.title);
+      if (seen[id]) return;
+      seen[id] = 1;
+      const lv = normLv(b.level);
+      (buckets[lv] = buckets[lv] || []).push(b);
+    });
+    LV_BOOKS.buckets = buckets;
+    return buckets;
+  }).catch(function () { LV_BOOKS.promise = null; return {}; });
+  return LV_BOOKS.promise;
+}
+function booksOf(level){ return (LV_BOOKS.buckets || {})[level] || []; }
+/* كتب المستوى نفسه جوه تاب القراءة. لو مفيش كتب، سطر قصير ولينك المكتبة. */
 function levelBooks(level, mount){
   if (!mount) return;
-  const K = 'sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp';
-  const done = function (rows) {
-    const books = (Array.isArray(rows) ? rows : []).filter(function (b) { return b && b.title; });
+  const draw = function () {
+    const books = booksOf(level);
     mount.textContent = '';
     if (!books.length) {
-      mount.appendChild(h('p',{class:'pane-empty'},'مفيش كتب قراءة لمستوى ' + level + ' لحد دلوقتي.'));
+      mount.appendChild(h('p',{class:'pane-empty'},'مفيش كتب قراءة في مستوى ' + level + ' لحد دلوقتي.'));
+      mount.appendChild(h('p',{class:'lvl-hint'},'كل الكتب المنشورة في ',
+        h('a',{class:'acc-note-link',href:'read.html'},'مكتبة القراءة'),'.'));
       return;
     }
+    const grid = h('div',{class:'id-grid'});
     books.forEach(function (b) {
-      mount.appendChild(h('a',{class:'read-card',href:'read.html?level=' + encodeURIComponent(level)},
+      grid.appendChild(h('a',{class:'read-card',href:'read.html?level=' + encodeURIComponent(level)},
         h('span',{class:'read-code',dir:'ltr'}, level),
         h('span',{class:'read-body'}, h('b',{}, b.title), h('small',{}, b.author || 'كتاب قراءة بمستواك')),
         h('span',{class:'read-go'},'افتح')));
     });
+    mount.appendChild(grid);
   };
-  if (LV_BOOKS[level]) { done(LV_BOOKS[level]); return; }
-  fetch('https://muylazfwejossqxfxgis.supabase.co/rest/v1/reading_books?select=id,title,level,author,position,published&level=eq.' + encodeURIComponent(level) + '&published=eq.true&order=position',
-    { headers: { apikey: K, Authorization: 'Bearer ' + K } })
-    .then(function (r) { return r.ok ? r.json() : []; })
-    .then(function (rows) { LV_BOOKS[level] = rows; done(rows); })
-    .catch(function () { done([]); });
+  if (LV_BOOKS.buckets) { draw(); return; }
+  mount.appendChild(h('p',{class:'pane-empty'},'جاري تحميل كتب المستوى…'));
+  loadBooks().then(draw);
 }
-function showLevel(track, code){
-  /* بنرسم فورًا، وبعدين لو بيانات الاستماع وصلت بنعيد الرسم. كده نت بطيء
-     ما بيسيبش الصفحة فاضية، والعدّاد بيظهر أول ما البيانات تجهز. */
+/* أرقام مهارات مستوى واحد: استماع وكلمات وتعبيرات من بيانات الصفحة، وقراءة من
+   جدول الكتب، ومحادثة وكتابة لسه مفيش لهم محتوى. */
+function levelSkills(track, code){
+  const c = levelCounts(code, track);
+  return { listen:c.listen, words: track === 'accent-uk' ? 0 : c.idioms, read: booksOf(code).length, speak:0, write:0 };
+}
+/* كارت مستوى واحد: العنوان + المهارات الأربع جواه + زرار الفتح. */
+function levelCard(track, lv, i){
+  const code = lv[0], name = lv[1];
+  const s = levelSkills(track, code);
+  const total = s.listen + s.words + s.read + s.speak + s.write;
+  const top = h('div',{class:'acc-top'},
+    h('span',{class:'acc-code',dir:'ltr'}, code),
+    h('span',{class:'acc-name'}, name),
+    (i === 0 && total) ? h('span',{class:'acc-start'},'ابدأ من هنا') : (total ? '' : h('span',{class:'acc-empty-tag'},'لسه فاضي')));
+  const sks = h('div',{class:'acc-sks'});
+  [['listen',s.listen],['speak',s.speak],['read',s.read],['write',s.write]].forEach(function (r) {
+    sks.appendChild(h('span',{class:'acc-sk' + (r[1] ? ' has' : '')},
+      h('b',{},SKILL_LABEL[r[0]]),
+      h('small',{}, r[1] ? arDigits(r[1]) : 'لسه')));
+  });
+  if (s.words) sks.appendChild(h('span',{class:'acc-sk has is-wide'},
+    h('b',{},SKILL_LABEL.words), h('small',{},arDigits(s.words))));
+  const body = h('div',{class:'acc-body'},
+    h('span',{class:'acc-counts'}, total ? 'المهارات جوه المستوى' : 'المستوى ده لسه بيتجهّز'),
+    h('span',{class:'acc-go'}, total ? 'افتح المستوى →' : 'قريب'));
+  /* صورة المستوى (لو كريم رفعها من اللوحة) بتبقى بانر فوق الكارت. من غير صورة
+     الكارت بيفضل شكله العادي. */
+  const img = (TRACK_IMGS || {})[track + ':' + code];
+  const kids = [];
+  if (img) kids.push(h('img',{class:'acc-thumb',src:img,alt:'',loading:'lazy',decoding:'async'}));
+  kids.push(top, sks, body);
+  if (!total) return h('div',{class:'acc-level is-empty' + (img ? ' has-img' : '')}, kids);
+  return h('a',{class:'acc-level' + (i === 0 ? ' is-start' : '') + (img ? ' has-img' : ''),
+    href:'#level-' + trkKey(track) + '-' + code, 'aria-label': code + ' ' + name}, kids);
+}
+/* آخر تاب مفتوح في صفحة المستوى: الرسم بيتكرر لما بيانات الاستماع توصل،
+   فبنرجع لنفس التاب بدل ما نرجّعه لأول واحد. */
+let LVL_TAB = '';
+function showLevel(track, code, wantTab){
   const myHash = location.hash;
   paint();
   refreshWhenReady(myHash, paint);
   function paint(){
   const lv = CEFR_LEVELS.filter(function (x) { return x[0] === code; })[0] || CEFR_LEVELS[0];
   const a = ACCENTS[track] || ACCENTS['accent-us'];
-  const c = levelCounts(lv[0], track);
+  const s = levelSkills(track, lv[0]);
   const open = { frame: null };
-  const kids = [];
-  const chips = levelChips(track, lv[0]);
-  if (chips) kids.push(chips);
-  if (c.listen) {
-    kids.push(h('div',{class:'lvl-sec'},
-      h('h3',{class:'id-sech'}, h('b',{}, track === 'accent-uk' ? 'استماع · أكسنت بريطاني' : 'استماع'), h('small',{}, arDigits(c.listen) + ' مقطع')),
-      track === 'accent-uk' ? ukCards(lv[0]) : listeningCards(lv[0])));
-  }
-  c.themes.forEach(function (g) {
-    const grid = h('div',{class:'id-grid'});
-    g.rows.forEach(function (r) { grid.appendChild(idiomCard(r, open)); });
-    kids.push(h('div',{class:'lvl-sec'},
-      h('h3',{class:'id-sech'}, h('b',{},'كلمات وتعبيرات · ' + g.t), h('small',{}, arDigits(g.rows.length) + ' مقاطع')),
-      grid));
+  /* التابات: الأربع مهارات بالترتيب، وكلمات وتعبيرات في الآخر لما يكون فيها
+     محتوى للمستوى ده. التاب الفاضي بيفتح على سطر واحد بيقول الحقيقة. */
+  const tabs = [
+    { id:'listen', n:s.listen }, { id:'speak', n:s.speak },
+    { id:'read', n:s.read }, { id:'write', n:s.write }
+  ];
+  if (s.words) tabs.push({ id:'words', n:s.words });
+  const has = tabs.filter(function (t) { return t.n; }).map(function (t) { return t.id; });
+  const wanted = wantTab || LVL_TAB;
+  let active = has.indexOf(wanted) >= 0 ? wanted : (has[0] || 'listen');
+  if (!has.length) active = 'listen';
+  const strip = h('div',{class:'lvl-tabs','role':'tablist'});
+  const pane = h('div',{class:'lvl-pane'});
+  const buttons = {};
+  const paintPane = function () {
+    Object.keys(buttons).forEach(function (k) {
+      buttons[k].classList.toggle('on', k === active);
+      buttons[k].setAttribute('aria-selected', k === active ? 'true' : 'false');
+    });
+    pane.textContent = '';
+    if (active === 'listen') {
+      if (!s.listen) { pane.appendChild(h('p',{class:'pane-empty'},'مفيش مقاطع استماع في مستوى ' + lv[0] + ' لحد دلوقتي.')); return; }
+      pane.appendChild(track === 'accent-uk' ? ukCards(lv[0]) : listeningCards(lv[0]));
+      return;
+    }
+    if (active === 'read') {
+      const m = h('div',{class:'id-grid','data-read-level':lv[0]});
+      pane.appendChild(m);
+      levelBooks(lv[0], m);
+      return;
+    }
+    if (active === 'words') {
+      IDIOMS.filter(function (g) { return g.level === lv[0]; }).forEach(function (g) {
+        const grid = h('div',{class:'id-grid'});
+        g.rows.forEach(function (r) { grid.appendChild(idiomCard(r, open)); });
+        pane.appendChild(h('div',{class:'lvl-sec'},
+          h('h3',{class:'id-sech'}, h('b',{}, g.t), h('small',{}, arDigits(g.rows.length) + ' مقطع')),
+          grid));
+      });
+      return;
+    }
+    if (active === 'speak') { pane.appendChild(h('p',{class:'pane-empty'},'المحادثة في مستوى ' + lv[0] + ' لسه مش منزّلة. أول ما تنزل هتلاقيها هنا.')); return; }
+    pane.appendChild(h('p',{class:'pane-empty'},'الكتابة في مستوى ' + lv[0] + ' لسه مش منزّلة. أول ما تنزل هتلاقيها هنا.'));
+  };
+  tabs.forEach(function (t) {
+    const b = h('button',{class:'lvl-tab','type':'button','role':'tab','data-tab':t.id},
+      h('b',{},SKILL_LABEL[t.id]),
+      h('small',{}, t.n ? arDigits(t.n) : 'لسه'));
+    b.addEventListener('click', function () { active = t.id; LVL_TAB = t.id; paintPane(); });
+    buttons[t.id] = b;
+    strip.appendChild(b);
   });
-  /* القراءة جوه المستوى نفسه: كتب القراءة اللي مستواها نفس المستوى ده، من
-     جدول reading_books (نفس مصدر صفحة القراءة). لو مفيش كتب، سطر قصير بدل
-     قسم فاضي. */
-  const readMount = h('div',{class:'id-grid','data-read-level':lv[0]});
-  kids.push(h('div',{class:'lvl-sec'},
-    h('h3',{class:'id-sech'}, h('b',{},'قراءة'), h('small',{},'كتب بمستوى ' + lv[0])),
-    readMount,
-    h('h3',{class:'id-sech'}, h('b',{},'كتابة · محادثة')),
-    h('p',{class:'pane-empty'},'المستوى ده لسه مفيش فيه دروس كتابة أو محادثة. هتنزل هنا أول ما تتجهّز.')));
-  levelBooks(lv[0], readMount);
+  paintPane();
   show(
     h('a',{class:'back',href:'#'+track},a.title),
     h('h1',{}, h('span',{class:'acc-h1-ico','aria-hidden':'true'}, a.code), lv[0] + ' · ' + lv[1]),
-    h('p',{class:'sub'},'مستوى ' + lv[0] + ' من مسار ' + a.title + ': كل دروس المستوى ده في مكان واحد.'),
-    h('div',{class:'lvl-wrap'}, kids));
+    h('p',{class:'sub'},'مستوى ' + lv[0] + ' من مسار ' + a.title + ': الاستماع والمحادثة والقراءة والكتابة، كل حاجة في مكانها.'),
+    strip,
+    pane);
   }
 }
 function showAccent(key){
   if (!trackLive(key)) key = liveTracks()[0];
+  const a = ACCENTS[key] || ACCENTS['accent-us'];
   const myHash = location.hash;
   paint();
   refreshWhenReady(myHash, paint);
   function paint(){
-  const a = ACCENTS[key] || ACCENTS['accent-us'];
-  /* المسار البريطاني فيه A1 وA2 وB1 بس دلوقتي، فمش بنعرض مستويات فاضية. */
-  const ladder = key === 'accent-uk' ? CEFR_LEVELS.filter(function (lv) { return UK_LISTEN.some(function (x) { return x.lv === lv[0]; }); }) : CEFR_LEVELS;
-  const cards = ladder.filter(function (lv) {
-    /* المستويات الفاضية مش بتتفتح على صفحة فاضية — بنخفيها لحد ما يبقى فيها محتوى */
-    const cc = levelCounts(lv[0], key);
-    return cc.listen || cc.idioms;
-  }).map(function (lv, i) {
-    const c = levelCounts(lv[0], key);
-    const bits = [];
-    if (c.listen) bits.push(arDigits(c.listen) + ' استماع');
-    if (c.idioms) bits.push(arDigits(c.idioms) + ' إيديومز');
-    const body = h('div',{class:'acc-body'},
-      h('span',{class:'acc-counts'}, bits.length ? bits.join(' · ') : 'لسه فاضي'),
-      h('span',{class:'acc-go'},'افتح المستوى →'));
-    return h('a',{class:'acc-level' + (i === 0 ? ' is-start' : '') + (bits.length ? '' : ' is-empty'),
-      href:'#level-' + trkKey(key) + '-' + lv[0], 'aria-label':lv[0] + ' ' + lv[1]},
-      h('div',{class:'acc-top'},
-        h('span',{class:'acc-code',dir:'ltr'}, lv[0]),
-        h('span',{class:'acc-name'}, lv[1]),
-        i === 0 ? h('span',{class:'acc-start'},'ابدأ من هنا') : ''),
-      body);
-  });
+  const ladder = h('div',{class:'acc-ladder'});
+  const fill = function () {
+    ladder.textContent = '';
+    CEFR_LEVELS.forEach(function (lv, i) { ladder.appendChild(levelCard(key, lv, i)); });
+  };
+  fill();
   show(
     h('a',{class:'back',href:'#skills'},'مهارات اللغة'),
     h('h1',{}, h('span',{class:'acc-h1-ico','aria-hidden':'true'}, a.code), a.title),
     h('p',{class:'sub'}, key === 'accent-uk'
-      ? 'مقاطع بأكسنت بريطاني على A1 وA2 وB1. افتح المستوى اللي انت فيه.'
-      : 'كل مهارات المسار ده على مستويات من A1 لفوق. افتح المستوى اللي انت فيه.'),
-    h('div',{class:'acc-ladder'}, cards)
-  );
+      ? 'ست مستويات من A1 لـ C2، وجوه كل مستوى المهارات الأربع. المحتوى البريطاني على A1 وA2 وB1.'
+      : 'ست مستويات من A1 لـ C2، وجوه كل مستوى المهارات الأربع: استماع ومحادثة وقراءة وكتابة.'),
+    ladder);
+  /* الكتب وصور المستويات بيوصلوا بعد الرسم، فبنكمّل بيهم من غير ما نرجّع الصفحة لفوق. */
+  Promise.all([loadBooks(), trackImgs()]).then(function () {
+    if (location.hash === myHash) fill();
+  });
   }
 }
 
@@ -6408,7 +6524,8 @@ function route(){
     const code = String(parts[2] || 'a1').toUpperCase();
     const trk = trkOfKey(parts[1]);
     if (!trackLive(trk)) { location.replace('#level-' + trkKey(liveTracks()[0]) + '-' + code); return; }
-    return showLevel(trk, code);
+    /* #level-us-A1-read بيفتح المستوى على تاب القراءة على طول. */
+    return showLevel(trk, code, String(parts[3] || '').toLowerCase());
   }
   return showCourses();
 }
@@ -6990,7 +7107,7 @@ function clearSlowBootNote(){ const n = document.getElementById('slow-boot-note'
         : wantHash === 'idioms'
           ? !!document.querySelector('.id-wrap, .id-lead')
           : wantHash.indexOf('level-') === 0
-            ? !!document.querySelector('.lvl-wrap')
+            ? !!document.querySelector('.lvl-tabs, .lvl-pane')
           : ACCENTS[wantHash]
             ? !!document.querySelector('.acc-ladder')
             : /مهارات اللغة/.test(((document.querySelector('#app h1') || {}).textContent) || '');
