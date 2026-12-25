@@ -250,15 +250,56 @@
     root.appendChild(noteEl());
   }
 
+  /* ---------- الرسم الفوري ----------
+     الصفحة كانت فاضية («جاري التحميل…») لحد ما الشبكة ترد. دلوقتي:
+     ١) لو فيه نسخة محفوظة من آخر رسم ناجح لنفس الصف، بتتعرض على طول كما هي.
+     ٢) لو مفيش، بيتعرض هيكل ثابت من الكتالوج (العنوان والمرحلة والوصف وزرار
+        «استكشف المنهج») — من غير أي طلب شبكة.
+     الرسم الحقيقي بعد كده بياخد مكانه في نفس المكان، فمفيش صفحة فاضية أبدًا. */
+  var SNAP_KEY = "grade:" + slug;
+
+  function snapRestore() {
+    try {
+      var c = window.EngVC && window.EngVC.get(SNAP_KEY);
+      if (!c || !c.d || !c.d.html) return false;
+      root.innerHTML = c.d.html;
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function snapSave() {
+    try { if (window.EngVC) window.EngVC.set(SNAP_KEY, { html: root.innerHTML }); } catch (e) {}
+  }
+
+  function paintShell() {
+    root.textContent = "";
+    var back = el("a", "gp-back", "← الرئيسية");
+    back.href = "/";
+    root.appendChild(back);
+    var sec = el("section", "gp-hero");
+    sec.appendChild(el("span", "gp-eyebrow", G.stageName(g.stage)));
+    sec.appendChild(el("h1", "gp-title", "إنجليزي " + g.name));
+    sec.appendChild(el("p", "gp-tag", G.tag(g)));
+    var cta = el("div", "gp-cta");
+    var ex = el("a", "gp-btn ghost", "استكشف المنهج");
+    ex.href = "/course.html?grade=" + encodeURIComponent(g.grade);
+    cta.appendChild(ex);
+    sec.appendChild(cta);
+    root.appendChild(sec);
+  }
+
   function start() {
     if (!g) { notFound(); return; }
+    if (!snapRestore()) paintShell();
     Promise.all([adminCheck(), G.load()]).then(function (a) {
       isAdmin = !!a[0];
       return Promise.all([G.curriculum(g.grade), G.pricing(), G.unitTitles(g.grade)]);
     }).then(function (res) {
       render(res[0] || {}, res[1] || [], res[2] || []);
+      snapSave();
     }).catch(function () {
       render({}, [], []);
+      snapSave();
     });
   }
 
