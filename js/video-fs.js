@@ -105,17 +105,25 @@
     document.body.classList.remove("su-fs-open");
     if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) {} }
     lastFocus = null;
+    scan();
   }
 
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && host) { e.preventDefault(); close(); }
   });
 
-  /* لو الصفحة اتغيّرت (تاب تاني، درس تاني) بنقفل ونعيد الفحص */
+  /* لو الصفحة اتغيّرت (تاب تاني، درس تاني) بنقفل ونعيد الفحص.
+     مهم: طول ما المشغّل مفتوح مابنقفلوش على أي تغيير في الصفحة — هو نفسه
+     بيضيف زرار الإغلاق والعنوان، فكان بيقفل نفسه بعد أقل من ثانية من الفتح.
+     بنقفل بس لو العنصر اللي كان ملء الشاشة اتشال من الصفحة. */
   var pending = null;
   function schedule() {
     if (pending) return;
-    pending = setTimeout(function () { pending = null; if (host) close(); scan(); }, 250);
+    pending = setTimeout(function () {
+      pending = null;
+      if (host) { if (!host.isConnected) close(); return; }
+      scan();
+    }, 250);
   }
 
   function start() {

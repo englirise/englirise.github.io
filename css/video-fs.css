@@ -65,6 +65,8 @@ html.su-fs-open,body.su-fs-open{overflow:hidden!important;overscroll-behavior:no
   -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
 }
 .su-fs-btn:hover{background:rgba(6,16,26,.8)}
+/* وهو مفتوح ملء الشاشة الزرار بيختفي: مكانه على كنترولات اليوتيوب نفسها */
+.su-fs-host .su-fs-btn{display:none!important}
 
 /* الشورتس: نفس المشغّل، بس بشكل ملء الشاشة بدل الكارت الأبيض */
 .id-modal{
