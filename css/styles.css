@@ -4123,7 +4123,7 @@ html[data-theme="dark"] .score-model-panel{background:rgba(255,255,255,.04)}
 .id-sech{display:flex;align-items:baseline;gap:10px;margin:0;font-size:1rem;color:var(--ds-ink,#0E2130)}
 .id-sech small{font-size:var(--ds-t-small,.82rem);color:var(--ds-faint,#8CA0AE);font-weight:400}
 .id-grid{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;min-width:0}
-.id-card{flex:0 1 172px;background:var(--ds-card,#fff);border:1px solid var(--ds-line,#E4EDF2);border-radius:var(--ds-r-card,20px);
+.id-card{flex:1 1 calc(33.333% - 10px);max-width:calc(33.333% - 10px);background:var(--ds-card,#fff);border:1px solid var(--ds-line,#E4EDF2);border-radius:var(--ds-r-card,20px);
   box-shadow:var(--ds-shadow-sm,0 2px 8px rgba(12,27,43,.05));overflow:hidden;display:grid;grid-template-rows:auto 1fr;min-width:0}
 .id-thumb{position:relative;display:block;width:100%;padding:0;border:0;margin:0;background:#0B1B2B;
   aspect-ratio:9/16;cursor:pointer;overflow:hidden;font:inherit}
@@ -4158,13 +4158,21 @@ html.id-modal-open{overflow:hidden}
 .id-yt2{justify-self:center;font-size:.8rem;font-weight:700;color:var(--ds-brand,#0A93A6);text-decoration:none;padding:2px 4px}
 .id-yt2:hover{text-decoration:underline}
 
+/* تابلت: كارت في نص السطر */
+@media (min-width:561px) and (max-width:979px){
+  .id-card{flex:1 1 calc(50% - 7px);max-width:calc(50% - 7px)}
+}
+/* الموبايل: كارت واحد في السطر، الصورة كبيرة والنص تحتها بحجم مقروء */
 @media (max-width:560px){
-  .id-grid{gap:10px}
-  .id-card{flex:1 1 calc(50% - 5px);max-width:calc(50% - 5px)}
-  .id-meta{padding:8px 10px 11px}
-  .id-meta b{font-size:.86rem}
-  .id-meta span{font-size:.76rem}
-  .id-play{width:40px;height:40px;font-size:12px}
+  .id-grid{gap:16px}
+  .id-card{flex:1 1 100%;max-width:100%}
+  .id-thumb{aspect-ratio:auto;height:min(62vh,420px)}
+  .id-thumb img{object-position:center 32%}
+  .id-meta{padding:12px 14px 15px;gap:5px}
+  .id-meta b{font-size:1.02rem;line-height:1.45}
+  .id-meta span{font-size:.9rem;line-height:1.6}
+  .id-play{width:56px;height:56px;font-size:17px}
+  .id-lock{font-size:.84rem}
   .id-modal{padding:10px}
   .id-modal-in{padding:10px;border-radius:16px}
   .id-modal-frame{height:min(70dvh,560px)}
