@@ -5428,7 +5428,8 @@ function openCertificate(info){
     '<div class="foot"><div class="sn">رقم الشهادة <b>' + serial + '</b></div><div class="v">' + verify + '</div></div>' +
     '</div>' +
     '<scr' + 'ipt>window.onload=function(){setTimeout(function(){window.print();},400);}</scr' + 'ipt>' +
-    '</body></html>'
+    '<script src="js/offline.js" defer></script>
+</body></html>'
   );
   w.document.close();
 }

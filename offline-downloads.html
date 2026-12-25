@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الدروس المحمّلة | Englirise</title>
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="css/styles.css">
+<style>
+  :root{--bg:#f4f8fb;--panel:#fff;--edge:#dbe6ef;--ink:#12212e;--muted:#5b7183;--cyan:#0f8a99}
+  html[data-theme="dark"]{--bg:#0a1622;--panel:#0f2233;--edge:#1b3042;--ink:#f2f7fb;--muted:#9bb0c2;--cyan:#22b8cf}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Cairo","Tajawal",system-ui,sans-serif;line-height:1.9}
+  .of-wrap{max-width:760px;margin:0 auto;padding:18px 16px 90px}
+  .of-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:6px 0 18px}
+  h1{font-size:1.35rem;margin:0 0 4px}
+  .of-sub{margin:0 0 16px;color:var(--muted);font-size:.9rem}
+  .of-row{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--edge);border-radius:14px;background:var(--panel);margin-bottom:10px}
+  .of-t{flex:1 1 auto;min-width:0}
+  .of-t b{display:block;font-size:.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .of-t small{color:var(--muted);font-size:.78rem}
+  .of-del{border:1px solid var(--edge);background:transparent;color:#c0392b;font:inherit;font-weight:700;font-size:.8rem;padding:8px 12px;border-radius:10px;cursor:pointer}
+  .of-empty{color:var(--muted);font-size:.92rem}
+  .of-total{font-size:.85rem;color:var(--muted);margin:0 0 14px}
+</style>
+</head>
+<body>
+<main class="of-wrap">
+  <div class="of-top">
+    <a href="course.html">→ رجوع للكورسات</a>
+    <a href="profile.html">ملف الطالب</a>
+  </div>
+  <h1>الدروس المحمّلة</h1>
+  <p class="of-sub">الدروس دي محمّلة على الجهاز وبشتغل من غير نت. امسح أي درس مش محتاجه عشان تفضى مساحة.</p>
+  <p class="of-total" id="of-total"></p>
+  <div id="of-list"><p class="of-empty">بنجيب الدروس المحمّلة…</p></div>
+</main>
+<script src="js/offline.js" defer></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  var list = document.getElementById("of-list"), total = document.getElementById("of-total");
+  function render() {
+    window.EngOffline.list().then(function (rows) {
+      list.textContent = "";
+      if (!rows.length) {
+        list.innerHTML = '<p class="of-empty">مفيش دروس محمّلة لحد دلوقتي. افتح أي درس واضغط «حمّل الدرس للطالب أوفلاين».</p>';
+        total.textContent = "";
+        return;
+      }
+      var bytes = rows.reduce(function (n, r) { return n + (r.bytes || 0); }, 0);
+      total.textContent = rows.length + " درس — " + window.EngOffline.human(bytes);
+      rows.sort(function (a, b) { return (b.at || 0) - (a.at || 0); }).forEach(function (r) {
+        var row = document.createElement("div"); row.className = "of-row";
+        var t = document.createElement("div"); t.className = "of-t";
+        var b = document.createElement("b"); b.textContent = r.title || "درس";
+        var s = document.createElement("small");
+        s.textContent = window.EngOffline.human(r.bytes) + " · " + (r.urls || []).length + " ملف";
+        t.append(b, s);
+        var d = document.createElement("button");
+        d.type = "button"; d.className = "of-del"; d.textContent = "امسح";
+        d.addEventListener("click", function () {
+          d.disabled = true;
+          window.EngOffline.remove(r.id).then(render);
+        });
+        row.append(t, d);
+        list.appendChild(row);
+      });
+    });
+  }
+  render();
+});
+</script>
+</body>
+</html>
