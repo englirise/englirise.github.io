@@ -4411,21 +4411,6 @@ async function showSkills(){
     ? h('p',{class:'id-note'},TXT('skills.note','اختار مسارك وابدأ من مستواك.'))
     : null;
   show(...skillsHead(), ...[note].filter(Boolean), h('div',{class:'trk-grid' + (tracks.length < 2 ? ' is-one' : '')}, tracks),
-    /* المسار الكامل ومكتبة القراءة: مكانهم هنا جنب مسارات الأكسنت. */
-    h('section',{class:'read-block'},
-      h('h2',{class:'read-h'},'مسارك ومكتبتك'),
-      h('a',{class:'read-card',href:'path.html'},
-        h('span',{class:'read-code',dir:'ltr'},'A1→C1'),
-        h('span',{class:'read-body'},
-          h('b',{},'مسارك الكامل'),
-          h('small',{},'كل دروس المنصة في مسار واحد مرتّب من A1 لـ C1، وتعرف إنت واقف فين.')),
-        h('span',{class:'read-go'},'افتح')),
-      h('a',{class:'read-card',href:'read.html'},
-        h('span',{class:'read-code',dir:'ltr'},'📚'),
-        h('span',{class:'read-body'},
-          h('b',{},'كتب القراءة'),
-          h('small',{},'كتب بمستواك، وكل فصل بعده كلماته وتمرينه.')),
-        h('span',{class:'read-go'},'افتح'))),
     /* كلمات وتعبيرات: شورتس أ/ كريم — إيديومز ونطق واختصارات. مفتوحة للكل،
        من غير أقفال ولا امتحانات ولا تسلسل. */
     h('section',{class:'read-block'},
@@ -4486,6 +4471,33 @@ function refreshWhenReady(hash, paint){
     if (n > 60) clearInterval(t);
   }, 1000);
 }
+/* كتب القراءة لمستوى واحد: نفس جدول reading_books اللي صفحة القراءة بتقرا منه،
+   وبنعرضها جوه المستوى بدل ما تبقى قايمة لوحدها برة. */
+const LV_BOOKS = {};
+function levelBooks(level, mount){
+  if (!mount) return;
+  const K = 'sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp';
+  const done = function (rows) {
+    const books = (Array.isArray(rows) ? rows : []).filter(function (b) { return b && b.title; });
+    mount.textContent = '';
+    if (!books.length) {
+      mount.appendChild(h('p',{class:'pane-empty'},'مفيش كتب قراءة لمستوى ' + level + ' لحد دلوقتي.'));
+      return;
+    }
+    books.forEach(function (b) {
+      mount.appendChild(h('a',{class:'read-card',href:'read.html?level=' + encodeURIComponent(level)},
+        h('span',{class:'read-code',dir:'ltr'}, level),
+        h('span',{class:'read-body'}, h('b',{}, b.title), h('small',{}, b.author || 'كتاب قراءة بمستواك')),
+        h('span',{class:'read-go'},'افتح')));
+    });
+  };
+  if (LV_BOOKS[level]) { done(LV_BOOKS[level]); return; }
+  fetch('https://muylazfwejossqxfxgis.supabase.co/rest/v1/reading_books?select=id,title,level,author,position,published&level=eq.' + encodeURIComponent(level) + '&published=eq.true&order=position',
+    { headers: { apikey: K, Authorization: 'Bearer ' + K } })
+    .then(function (r) { return r.ok ? r.json() : []; })
+    .then(function (rows) { LV_BOOKS[level] = rows; done(rows); })
+    .catch(function () { done([]); });
+}
 function showLevel(track, code){
   /* بنرسم فورًا، وبعدين لو بيانات الاستماع وصلت بنعيد الرسم. كده نت بطيء
      ما بيسيبش الصفحة فاضية، والعدّاد بيظهر أول ما البيانات تجهز. */
@@ -4512,9 +4524,16 @@ function showLevel(track, code){
       h('h3',{class:'id-sech'}, h('b',{},'كلمات وتعبيرات · ' + g.t), h('small',{}, arDigits(g.rows.length) + ' مقاطع')),
       grid));
   });
+  /* القراءة جوه المستوى نفسه: كتب القراءة اللي مستواها نفس المستوى ده، من
+     جدول reading_books (نفس مصدر صفحة القراءة). لو مفيش كتب، سطر قصير بدل
+     قسم فاضي. */
+  const readMount = h('div',{class:'id-grid','data-read-level':lv[0]});
   kids.push(h('div',{class:'lvl-sec'},
-    h('h3',{class:'id-sech'}, h('b',{},'قراءة · كتابة · محادثة')),
-    h('p',{class:'pane-empty'},'المستوى ده لسه مفيش فيه دروس قراءة أو كتابة أو محادثة. هتنزل هنا أول ما تتجهّز.')));
+    h('h3',{class:'id-sech'}, h('b',{},'قراءة'), h('small',{},'كتب بمستوى ' + lv[0])),
+    readMount,
+    h('h3',{class:'id-sech'}, h('b',{},'كتابة · محادثة')),
+    h('p',{class:'pane-empty'},'المستوى ده لسه مفيش فيه دروس كتابة أو محادثة. هتنزل هنا أول ما تتجهّز.')));
+  levelBooks(lv[0], readMount);
   show(
     h('a',{class:'back',href:'#'+track},a.title),
     h('h1',{}, h('span',{class:'acc-h1-ico','aria-hidden':'true'}, a.code), lv[0] + ' · ' + lv[1]),
