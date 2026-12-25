@@ -211,6 +211,7 @@
       { k: "home.cta.primary", label: "زرار «اعمل حساب وابدأ»", type: "short" },
       { k: "home.cta.secondary", label: "زرار «دخول الطالب»", type: "short" },
       { k: "home.courses.title", label: "عنوان قسم المسارات", type: "title" },
+      { k: "home.courses.sub", label: "السطر اللي تحت عنوان قسم المسارات", type: "lead" },
       { k: "home.start.title", label: "عنوان قسم «ابدأ معانا»", type: "title" },
       { k: "home.books.band.title", label: "عنوان شريط الكتب في الرئيسية", type: "short" },
       { k: "home.books.band.line", label: "سطر شريط الكتب", type: "lead" },
