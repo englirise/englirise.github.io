@@ -76,12 +76,18 @@
     state.cfg = cfg;
   }
 
+  /* كل مفتاح بطلبه لوحده: فلتر in.(...) بيرجع فاضي في المتصفح لما القيمة فيها نقطة. */
   function load() {
     if (state.loaded) return state.loaded;
-    var a = get(API + "/rest/v1/site_images?select=key,url&key=in.(grade.cfg,text.contact.whatsapp)");
-    var b = get(API + "/rest/v1/site_images?select=key,url&key=like.text.gradepage.*");
-    state.loaded = Promise.all([a, b]).then(function (res) {
-      parseRows([].concat(res[0] || [], res[1] || []));
+    var urls = [
+      API + "/rest/v1/site_images?select=key,url&key=eq.grade.cfg",
+      API + "/rest/v1/site_images?select=key,url&key=eq.text.contact.whatsapp",
+      API + "/rest/v1/site_images?select=key,url&key=like.text.gradepage.*"
+    ];
+    state.loaded = Promise.all(urls.map(get)).then(function (res) {
+      var rows = [];
+      res.forEach(function (r) { if (Array.isArray(r)) rows = rows.concat(r); });
+      parseRows(rows);
       return state.cfg;
     });
     return state.loaded;
