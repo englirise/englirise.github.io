@@ -2,7 +2,8 @@
    كل الكلاسات بادئتها stg- أو gp- عشان ماتتعارضش مع ستايلات المنصة. */
 
 /* ===== الرئيسية: اختار مرحلتك ===== */
-.stg-pick{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:2px 0 0}
+.stg-pick{display:grid;grid-template-columns:1fr;gap:16px;margin:2px 0 0}
+@media(min-width:760px){.stg-pick{grid-template-columns:1fr 1fr}}
 .stg-card{display:flex;align-items:center;gap:14px;width:100%;min-width:0;text-align:start;
   padding:18px 16px;border-radius:18px;border:1px solid var(--edge,#CFE0EA);
   background:linear-gradient(135deg,rgba(18,200,220,.10),rgba(18,200,220,0) 62%),var(--panel,#fff);
@@ -116,3 +117,23 @@
 /* عنوان الترم في صفحة الصف */
 .gp-term{margin:14px 0 8px;font-size:.88rem;font-weight:800;color:var(--brand-600,#0A93A6)}
 .gp-term:first-of-type{margin-top:4px}
+
+/* ===== كارت المرحلة الكبير (صورة + تظليل + الاسم فوقها) ===== */
+.stg-hero{position:relative;display:block;overflow:hidden;border-radius:20px;min-height:210px;
+  text-decoration:none;color:#fff;border:1px solid var(--edge,#CFE0EA);
+  background:linear-gradient(135deg,#0B2230 0%,#0A4A57 62%,#0A93A6 100%);
+  transition:transform .18s ease,box-shadow .18s ease}
+a.stg-hero:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(9,26,40,.18)}
+a.stg-hero:focus-visible{outline:2px solid var(--cyan,#12C8DC);outline-offset:2px}
+.stg-hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block}
+.stg-hero-shade{position:absolute;inset:0;display:block;
+  background:linear-gradient(to top,rgba(4,12,20,.90) 0%,rgba(4,12,20,.58) 46%,rgba(4,12,20,.20) 100%)}
+.stg-hero-body{position:relative;z-index:1;display:flex;flex-direction:column;justify-content:flex-end;gap:3px;
+  min-height:210px;padding:18px 18px 16px}
+.stg-hero-name{font-size:1.34rem;font-weight:800;color:#fff;line-height:1.35;text-shadow:0 2px 12px rgba(0,0,0,.45)}
+.stg-hero-note{font-size:.85rem;color:#D8ECF4;line-height:1.6;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+.stg-hero-meta{align-self:flex-start;margin-top:6px;font-size:.72rem;font-weight:800;color:#EAF7FB;
+  background:rgba(18,200,220,.26);border:1px solid rgba(18,200,220,.55);border-radius:999px;padding:3px 10px}
+.stg-hero-go{margin-top:8px;font-size:.8rem;font-weight:800;color:#7FE6F6}
+a.stg-hero:hover .stg-hero-go{color:#fff}
+@media(min-width:760px){.stg-hero,.stg-hero-body{min-height:250px}}

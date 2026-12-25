@@ -81,32 +81,7 @@
     <p class="sub">اختار مرحلتك الدراسية الأول، وبعدها صفّك — وتشوف المنهج والسعر والدروس على طول.</p></div>
 
     <div class="stg" id="stageLayer">
-      <div class="stg-pick" id="stagePick" role="tablist" aria-label="اختر مرحلتك الدراسية">
-        <button class="stg-card" type="button" data-stage="prep" role="tab" aria-selected="false" aria-controls="stagePanel">
-          <span class="stg-ico" aria-hidden="true">🏫</span>
-          <span class="stg-txt">
-            <span class="stg-name">المرحلة الإعدادية</span>
-            <span class="stg-note">من أولى إعدادي لتالتة إعدادي</span>
-          </span>
-          <span class="stg-count" data-stage-count="prep"></span>
-        </button>
-        <button class="stg-card" type="button" data-stage="sec" role="tab" aria-selected="false" aria-controls="stagePanel">
-          <span class="stg-ico" aria-hidden="true">📚</span>
-          <span class="stg-txt">
-            <span class="stg-name">المرحلة الثانوية</span>
-            <span class="stg-note">من أولى ثانوي لتالتة ثانوي</span>
-          </span>
-          <span class="stg-count" data-stage-count="sec"></span>
-        </button>
-      </div>
-      <div class="stg-panel" id="stagePanel" hidden>
-        <div class="stg-panel-head">
-          <button class="stg-back" type="button" id="stageBack">← المراحل</button>
-          <h3 id="stageTitle"></h3>
-        </div>
-        <div class="stg-grades" id="stageGrades"></div>
-        <p class="stg-hint" id="stageHint">كل صف ليه صفحة مستقلة فيها المنهج والسعر — تقدر تبعتها لأي حد في واتساب.</p>
-      </div>
+      <div class="stg-pick" id="stagePick" aria-label="اختر مرحلتك الدراسية"></div>
     </div>
 
     <h3 class="grade-group-h">مسارات تانية</h3>
@@ -259,6 +234,7 @@
 <script src="js/sb-public.js"></script>
 <script src="js/public-courses.js"></script>
 <script src="js/grade-catalog.js"></script>
+<script src="js/stage-cards.js"></script>
 <script src="js/home-stages.js" defer></script>
 <script src="js/admin-link.js" defer></script>
 <script src="js/course-cover.js" defer></script>

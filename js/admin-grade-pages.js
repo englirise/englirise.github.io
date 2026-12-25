@@ -1,12 +1,15 @@
-/* شاشة «المراحل والصفوف»: إظهار/إخفاء المرحلة، إظهار/إخفاء أي صف، ترتيب
-   الصفوف، وتعديل النص اللي بيظهر على صفحة كل صف. التخزين في site_images
-   (مفتاح grade.cfg + text.gradepage.<slug>.tag/.note) — نفس الجدول اللي
-   «نصوص الموقع» بتستخدمه، فالتعديل بيظهر على الموقع من غير نشر جديد. */
+/* شاشة «المراحل والصفوف»: إظهار/إخفاء المرحلة، ترتيب المراحل، صورة لكل مرحلة،
+   إظهار/إخفاء أي صف، ترتيب الصفوف، وتعديل النص اللي بيظهر على صفحة كل صف.
+   التخزين في site_images (grade.cfg + text.gradestage.<id>.img +
+   text.gradepage.<slug>.tag/.note) — نفس جدول «نصوص الموقع»، فالتعديل بيظهر
+   على الموقع من غير نشر جديد. الصور بتترفع على نفس bucket صور الكورسات. */
 (function () {
   "use strict";
   var SCREEN = "gradepages";
   var KEY = "grade.cfg";
-  var PREFIX = "text.gradepage.";
+  var GP = "text.gradepage.";
+  var GS = "text.gradestage.";
+  var BUCKET = "course-covers";
 
   function client() { return window.__sb; }
 
@@ -15,26 +18,27 @@
     var G = window.EGGrade;
     if (!U || !G) return;
     var el = U.el, toast = U.toastHost(host);
-    var cfg = { order: [], hidden: [], stages: { prep: 1, sec: 1 } };
+    var cfg = { order: [], hidden: [], stages: { prep: 1, sec: 1 }, stageOrder: [] };
     var texts = {};
-    var body;
+    var stageImgs = {};
+    var body, stageRow;
 
     host.innerHTML = "";
     var head = el("div", "adm-card");
     head.appendChild(el("h2", null, "المراحل والصفوف"));
-    head.appendChild(el("p", "adm-hint", "دي الصفحة اللي بتحدد شكل الرئيسية: المراحل اللي تظهر، وترتيب الصفوف جواها، والنص اللي بيتكتب على صفحة كل صف. أي تعديل بيظهر على الموقع بعد ما تحفظ (مفيش حاجة محتاجة نشر)."));
+    head.appendChild(el("p", "adm-hint", "دي الصفحة اللي بتحدد شكل الرئيسية وصفحات المراحل: المراحل اللي تظهر وترتيبها وصورتها، وترتيب الصفوف جواها، والنص اللي بيتكتب على صفحة كل صف. أي تعديل بيظهر على الموقع بعد ما تحفظ (مفيش حاجة محتاجة نشر)."));
     host.appendChild(head);
 
     var stagesBox = el("div", "adm-card");
     stagesBox.appendChild(el("h3", null, "المراحل"));
-    stagesBox.appendChild(el("p", "adm-hint", "لو مرحلة اتخفت، كروتها وصفحات صفوفها بتختفي من الرئيسية (الصفحات نفسها تفضل شغالة لو حد معاه اللينك)."));
-    var stageRow = el("div", "gp-adm-row");
+    stagesBox.appendChild(el("p", "adm-hint", "صورة المرحلة بتظهر كخلفية للكارت الكبير في الرئيسية وصفحة المرحلة. لو مفيش صورة، الكارت بياخد التدرّج اللوني بتاع المنصة."));
+    stageRow = el("div", "gp-adm-list");
     stagesBox.appendChild(stageRow);
     host.appendChild(stagesBox);
 
     var gradesBox = el("div", "adm-card");
     gradesBox.appendChild(el("h3", null, "الصفوف"));
-    gradesBox.appendChild(el("p", "adm-hint", "«ظاهر» معناها إن كارت الصف بيظهر في الرئيسية. السطر التعريفي والملاحظة بيظهروا على صفحة الصف نفسها. لو الصف لسه من غير دروس، الصفحة بتقول للطالب إن المحتوى جاي قريب."));
+    gradesBox.appendChild(el("p", "adm-hint", "«ظاهر» معناها إن كارت الصف بيظهر في صفحة مرحلته. السطر التعريفي والملاحظة بيظهروا على صفحة الصف نفسها. لو الصف لسه من غير دروس، الصفحة بتقول للطالب إن المحتوى جاي قريب."));
     body = el("div", "gp-adm-list");
     gradesBox.appendChild(body);
     host.appendChild(gradesBox);
@@ -46,29 +50,106 @@
 
     var style = el("style");
     style.textContent =
-      "#adm-screen .gp-adm-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}" +
       "#adm-screen .gp-adm-list{display:grid;gap:10px;margin-top:6px}" +
       "#adm-screen .gp-adm-g{border:1px solid var(--edge,#33475b);border-radius:14px;padding:12px;display:grid;gap:8px;background:rgba(255,255,255,.02)}" +
       "#adm-screen .gp-adm-gtop{display:flex;flex-wrap:wrap;gap:8px;align-items:center}" +
-      "#adm-screen .gp-adm-gname{font-weight:800;font-size:.95rem;min-width:120px}" +
+      "#adm-screen .gp-adm-gname{font-weight:800;font-size:.95rem;min-width:110px}" +
       "#adm-screen .gp-adm-stage{font-size:.72rem;opacity:.75}" +
       "#adm-screen .gp-adm-grow{display:grid;grid-template-columns:1fr 1fr;gap:8px}" +
+      "#adm-screen .gp-adm-thumb{width:74px;height:46px;border-radius:8px;object-fit:cover;border:1px solid var(--edge,#33475b);background:linear-gradient(135deg,#0B2230,#0A93A6)}" +
       "@media(max-width:640px){#adm-screen .gp-adm-grow{grid-template-columns:1fr}}";
     host.appendChild(style);
 
-    function stageToggle(id, name) {
-      var on = !!cfg.stages[id];
-      var b = U.button(name + ": " + (on ? "ظاهرة" : "مخفية"), on ? "" : "ghost", function () {
-        cfg.stages[id] = cfg.stages[id] ? 0 : 1;
+    function stageUrlFor(id) { return G.stageUrl(id); }
+
+    function uploadStageImage(id, file) {
+      if (!file) return;
+      if (file.size > 4 * 1024 * 1024) { toast("الصورة كبيرة — خليها أقل من 4 ميجا", 1); return; }
+      var ext = (String(file.name).split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+      var path = "stage-" + id + "." + ext;
+      var st = client().storage.from(BUCKET);
+      st.upload(path, file, { contentType: file.type || "image/jpeg", upsert: true }).then(function (u) {
+        if (u.error) { toast("مش قادر أرفع الصورة: " + u.error.message, 1); return; }
+        var url = st.getPublicUrl(path).data.publicUrl + "?v=" + Date.now();
+        stageImgs[id] = url;
+        drawStages();
+        toast("الصورة اترفعت — اضغط «احفظ التعديلات»");
+      }, function (e) { toast("مش قادر أرفع الصورة: " + (e && e.message ? e.message : e), 1); });
+    }
+
+    function stageCard(s) {
+      var card = el("div", "gp-adm-g");
+      var top = el("div", "gp-adm-gtop");
+      var order = cfg.stageOrder && cfg.stageOrder.length ? cfg.stageOrder.slice() : G.STAGES.map(function (x) { return x.id; });
+      var i = order.indexOf(s.id);
+      var up = U.button("▲", "ghost", function () { moveStage(s.id, -1); });
+      var dn = U.button("▼", "ghost", function () { moveStage(s.id, 1); });
+      up.type = "button"; dn.type = "button"; up.title = "اطلع فوق"; dn.title = "انزل تحت";
+      if (i <= 0) up.disabled = true;
+      if (i === order.length - 1) dn.disabled = true;
+      top.appendChild(up); top.appendChild(dn);
+      top.appendChild(el("span", "gp-adm-gname", s.name));
+      var on = !!cfg.stages[s.id];
+      var tg = U.button(on ? "ظاهرة" : "مخفية", on ? "" : "ghost", function () {
+        cfg.stages[s.id] = cfg.stages[s.id] ? 0 : 1;
         drawStages();
       });
-      b.type = "button";
-      b.style.minWidth = "190px";
-      return b;
+      tg.type = "button";
+      top.appendChild(tg);
+      var open = el("a", "adm-btn ghost", "افتح الصفحة");
+      open.href = stageUrlFor(s.id);
+      open.target = "_blank";
+      open.rel = "noopener";
+      open.style.textDecoration = "none";
+      top.appendChild(open);
+      card.appendChild(top);
+
+      var row = el("div", "gp-adm-gtop");
+      var thumb = document.createElement("img");
+      thumb.className = "gp-adm-thumb";
+      thumb.alt = "";
+      if (stageImgs[s.id]) thumb.src = stageImgs[s.id];
+      row.appendChild(thumb);
+      var pick = document.createElement("input");
+      pick.type = "file";
+      pick.accept = "image/*";
+      pick.className = "adm-search";
+      pick.style.maxWidth = "230px";
+      pick.addEventListener("change", function () {
+        if (pick.files && pick.files[0]) uploadStageImage(s.id, pick.files[0]);
+      });
+      row.appendChild(pick);
+      if (stageImgs[s.id]) {
+        var clr = U.button("امسح الصورة", "ghost", function () {
+          delete stageImgs[s.id];
+          drawStages();
+          toast("الصورة اتشالت — اضغط «احفظ التعديلات»");
+        });
+        clr.type = "button";
+        row.appendChild(clr);
+      }
+      card.appendChild(row);
+      return card;
     }
+
+    function moveStage(id, dir) {
+      var order = cfg.stageOrder && cfg.stageOrder.length ? cfg.stageOrder.slice() : G.STAGES.map(function (x) { return x.id; });
+      var i = order.indexOf(id), j = i + dir;
+      if (i < 0 || j < 0 || j >= order.length) return;
+      var t = order[i]; order[i] = order[j]; order[j] = t;
+      cfg.stageOrder = order;
+      drawStages();
+    }
+
     function drawStages() {
       stageRow.textContent = "";
-      G.STAGES.forEach(function (s) { stageRow.appendChild(stageToggle(s.id, s.name)); });
+      var order = cfg.stageOrder && cfg.stageOrder.length ? cfg.stageOrder.slice() : G.STAGES.map(function (x) { return x.id; });
+      G.STAGES.forEach(function (s) { if (order.indexOf(s.id) < 0) order.push(s.id); });
+      order.forEach(function (id) {
+        var s = null;
+        for (var k = 0; k < G.STAGES.length; k++) if (G.STAGES[k].id === id) s = G.STAGES[k];
+        if (s) stageRow.appendChild(stageCard(s));
+      });
     }
 
     function orderedSlugs() {
@@ -140,11 +221,25 @@
     }
 
     function persist() {
-      var rows = [{ key: KEY, url: JSON.stringify({ order: orderedSlugs(), hidden: cfg.hidden, stages: cfg.stages }), updated_at: new Date().toISOString() }];
+      var rows = [{
+        key: KEY,
+        url: JSON.stringify({
+          order: orderedSlugs(),
+          hidden: cfg.hidden,
+          stages: cfg.stages,
+          stageOrder: cfg.stageOrder && cfg.stageOrder.length ? cfg.stageOrder : G.STAGES.map(function (s) { return s.id; })
+        }),
+        updated_at: new Date().toISOString()
+      }];
       var clears = [];
+      G.STAGES.forEach(function (s) {
+        var k = GS + s.id + ".img";
+        if (stageImgs[s.id]) rows.push({ key: k, url: stageImgs[s.id], updated_at: new Date().toISOString() });
+        else clears.push(k);
+      });
       G.GRADES.forEach(function (g) {
         ["tag", "note"].forEach(function (f) {
-          var k = PREFIX + g.slug + "." + f;
+          var k = GP + g.slug + "." + f;
           var v = (texts[g.slug + "." + f] || "").trim();
           if (v) rows.push({ key: k, url: v, updated_at: new Date().toISOString() });
           else clears.push(k);
@@ -169,38 +264,35 @@
       });
     }
 
-    /* تحميل مستقل للنصوص كمان (لو فلتر like مش مدعوم في نسخة الـAPI) */
-    function loadTexts() {
-      return client().from("site_images").select("key,url").like("key", "text.gradepage.%")
-        .then(function (r) { return (r && r.data) || []; }, function () { return []; })
-        .then(function (rows) {
-          rows.forEach(function (x) {
-            if (x && x.key && String(x.key).indexOf(PREFIX) === 0) texts[String(x.key).slice(PREFIX.length)] = x.url;
-          });
-        });
+    function applyCfgRow(row) {
+      if (!row) return;
+      try {
+        var v = JSON.parse(row.url || "{}");
+        if (Array.isArray(v.order)) cfg.order = v.order;
+        if (Array.isArray(v.hidden)) cfg.hidden = v.hidden;
+        if (Array.isArray(v.stageOrder)) cfg.stageOrder = v.stageOrder;
+        if (v.stages) cfg.stages = { prep: v.stages.prep ? 1 : 0, sec: v.stages.sec ? 1 : 0 };
+      } catch (e) {}
     }
 
     drawStages();
     drawGrades();
     if (!client()) { toast("مش قادر أوصل للداتابيز", 1); return; }
     client().from("site_images").select("key,url").eq("key", KEY).then(function (r) {
-      var row = r && r.data && r.data[0];
-      if (row) {
-        try {
-          var v = JSON.parse(row.url || "{}");
-          if (Array.isArray(v.order)) cfg.order = v.order;
-          if (Array.isArray(v.hidden)) cfg.hidden = v.hidden;
-          if (v.stages) cfg.stages = { prep: v.stages.prep ? 1 : 0, sec: v.stages.sec ? 1 : 0 };
-        } catch (e) {}
-      }
-      drawStages();
-      drawGrades();
-      return loadTexts();
-    }).then(function () {
-      drawGrades();
-    }, function () {
-      drawGrades();
-    });
+      applyCfgRow(r && r.data && r.data[0]);
+      drawStages(); drawGrades();
+      return client().from("site_images").select("key,url").like("key", "text.gradestage.%");
+    }, function () { return { data: [] }; }).then(function (r) {
+      ((r && r.data) || []).forEach(function (x) {
+        if (x && x.key && String(x.key).indexOf(GS) === 0) stageImgs[String(x.key).slice(GS.length).replace(/\.img$/, "")] = x.url;
+      });
+      return client().from("site_images").select("key,url").like("key", "text.gradepage.%");
+    }).then(function (r) {
+      ((r && r.data) || []).forEach(function (x) {
+        if (x && x.key && String(x.key).indexOf(GP) === 0) texts[String(x.key).slice(GP.length)] = x.url;
+      });
+      drawStages(); drawGrades();
+    }, function () { drawStages(); drawGrades(); });
   }
 
   function mount() {

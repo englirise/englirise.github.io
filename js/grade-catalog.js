@@ -34,9 +34,10 @@
   ];
 
   var state = {
-    cfg: { order: [], hidden: [], stages: { prep: 1, sec: 1 } },
+    cfg: { order: [], hidden: [], stages: { prep: 1, sec: 1 }, stageOrder: [] },
     wa: WA_DEFAULT,
     texts: {},
+    stageTexts: {},
     loaded: null
   };
 
@@ -54,7 +55,7 @@
   }
 
   function parseRows(rows) {
-    var cfg = { order: [], hidden: [], stages: { prep: 1, sec: 1 } };
+    var cfg = { order: [], hidden: [], stages: { prep: 1, sec: 1 }, stageOrder: [] };
     (rows || []).forEach(function (r) {
       if (!r || !r.key) return;
       if (r.key === "grade.cfg") {
@@ -64,6 +65,7 @@
             if (Array.isArray(v.order)) cfg.order = v.order;
             if (Array.isArray(v.hidden)) cfg.hidden = v.hidden;
             if (v.stages) { cfg.stages.prep = v.stages.prep ? 1 : 0; cfg.stages.sec = v.stages.sec ? 1 : 0; }
+            if (Array.isArray(v.stageOrder)) cfg.stageOrder = v.stageOrder;
           }
         } catch (e) {}
       } else if (r.key === "text.contact.whatsapp") {
@@ -71,6 +73,8 @@
         if (n.length > 7) state.wa = n;
       } else if (String(r.key).indexOf("text.gradepage.") === 0) {
         state.texts[String(r.key).slice("text.gradepage.".length)] = r.url;
+      } else if (String(r.key).indexOf("text.gradestage.") === 0) {
+        state.stageTexts[String(r.key).slice("text.gradestage.".length)] = r.url;
       }
     });
     state.cfg = cfg;
@@ -82,7 +86,8 @@
     var urls = [
       API + "/rest/v1/site_images?select=key,url&key=eq.grade.cfg",
       API + "/rest/v1/site_images?select=key,url&key=eq.text.contact.whatsapp",
-      API + "/rest/v1/site_images?select=key,url&key=like.text.gradepage.*"
+      API + "/rest/v1/site_images?select=key,url&key=like.text.gradepage.*",
+      API + "/rest/v1/site_images?select=key,url&key=like.text.gradestage.*"
     ];
     state.loaded = Promise.all(urls.map(get)).then(function (res) {
       var rows = [];
@@ -113,8 +118,19 @@
     return list;
   }
   function stages() {
-    return STAGES.filter(function (s) { return state.cfg.stages[s.id]; });
+    var list = STAGES.filter(function (s) { return state.cfg.stages[s.id]; });
+    var o = state.cfg.stageOrder || [];
+    if (o.length) {
+      list.sort(function (a, b) {
+        var ia = o.indexOf(a.id), ib = o.indexOf(b.id);
+        if (ia < 0) ia = 99; if (ib < 0) ib = 99;
+        return ia - ib;
+      });
+    }
+    return list;
   }
+  function stageImage(id) { return state.stageTexts[id + ".img"] || ""; }
+  function stageUrl(id) { return "/stage/" + (id === "sec" ? "secondary" : "prep") + "/"; }
   function grades(stageId) {
     var hid = state.cfg.hidden || [];
     return ordered().filter(function (g) {
@@ -146,6 +162,7 @@
   window.EGGrade = {
     STAGES: STAGES, GRADES: GRADES, state: state,
     load: load, stages: stages, grades: grades, allGrades: ordered,
+    stageImage: stageImage, stageUrl: stageUrl,
     bySlug: bySlug, byGrade: byGrade, stageName: stageName,
     tag: tag, note: note, wa: wa, url: url, slugFromPath: slugFromPath,
     curriculum: curriculum, pricing: pricing, unitTitles: unitTitles, rpc: rpc
