@@ -70,6 +70,13 @@
       <a class="btn" href="login.html#signup"><span data-txt="home.cta.primary">اعمل حساب وابدأ</span></a>
       <a class="btn ghost" href="login.html"><span data-txt="home.cta.secondary">دخول الطالب</span></a>
     </div>
+    <!-- أرقام الهيرو: كلها أرقام حقيقية من محتوى المنصة، وبتعدّ لفوق أول ما تبان. -->
+    <div class="hero-stats" role="list">
+      <div class="hs" role="listitem"><b data-count="60">0</b><span>مقطع استماع</span></div>
+      <div class="hs" role="listitem"><b data-count="6">0</b><span>مستويات A1–C2</span></div>
+      <div class="hs" role="listitem"><b data-count="7">0</b><span>صفوف دراسية</span></div>
+      <div class="hs" role="listitem"><b data-count="30">0</b><span>درس إنجليزي شغل</span></div>
+    </div>
   </div>
 </header>
 
@@ -313,5 +320,6 @@ fetch(U+'/rest/v1/rpc/public_curriculum',{method:'POST',headers:{apikey:K,Author
 .then(function(r){return r.ok?r.json():null}).then(function(d){if(!d)return;if(d.first)b.remove();}).catch(function(){});
 })();
 </script>
+<script src="js/hero.js?v=1" defer></script>
 </body>
 </html>

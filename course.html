@@ -960,6 +960,39 @@ body.ls-focus .ls-focus-bar .ls-focus-title{font-weight:800;font-size:.92rem;col
 /* رقم درس الاستماع جوه المستوى */
 .ls-num-badge{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;margin-inline-end:8px;
   border-radius:8px;background:rgba(18,200,220,.14);border:1px solid rgba(18,200,220,.45);color:#0A7C8C;font-weight:800;font-size:.8rem}
+/* كارت الدرس: رقم + عنوان + سطر معلومة + سهم */
+.ls-card{background:#fff;border:1px solid #DCE8EF;border-radius:16px;margin:0 0 10px;overflow:hidden;box-shadow:0 1px 2px rgba(11,34,48,.04)}
+.ls-card.is-open{border-color:#9FD9E3;box-shadow:0 8px 20px rgba(11,34,48,.08)}
+.ls-open{display:flex;align-items:center;gap:10px;width:100%;padding:13px 14px;background:transparent;border:0;text-align:start;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s}
+.ls-open:active{background:#EAF7FA}
+.ls-open .ls-oc{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+.ls-open .ls-ot{font-weight:800;font-size:.98rem;color:#0B2230;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ls-open .ls-om{font-size:.78rem;color:#5b7183;font-weight:600}
+.ls-arrow{flex:none;font-weight:800;color:#0A7C8C;font-size:1rem;line-height:1}
+.ls-body{border-top:1px solid #E7F0F5}
+.ls-row{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:10px 14px;background:#F7FBFD;border:0;border-bottom:1px solid #EDF4F8;font:inherit;font-size:.82rem;font-weight:800;color:#0A7C8C;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ls-row:active{background:#E6F4F8}
+/* تمرين «كلمة واحدة في المرة» */
+.lq{margin:10px 0 2px}
+.lq-bar{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+.lq-count{font-size:.78rem;font-weight:800;color:#0A7C8C;white-space:nowrap}
+.lq-track{flex:1;height:6px;border-radius:999px;background:#E3EEF4;overflow:hidden}
+.lq-track i{display:block;height:100%;width:0;background:linear-gradient(90deg,#12C8DC,#0A7C8C);border-radius:999px;transition:width .3s ease}
+.lq-q{background:#fff;border:1px solid #DCE8EF;border-radius:16px;padding:16px 14px}
+.lq-hint{margin:0 0 8px;font-size:.8rem;color:#5b7183}
+.lq-word{margin:0 0 14px;font-size:1.45rem;font-weight:800;color:#0B2230}
+.lq-opts{display:grid;gap:8px}
+.lq-opt{width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid #D6E4EC;background:#F8FBFD;font:inherit;font-size:.92rem;font-weight:600;color:#123;text-align:start;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .08s ease,background .15s}
+.lq-opt:active{transform:scale(.99);background:#EAF7FA}
+.lq-opt.ok{border-color:#12A150;background:#EAF9F0;color:#0d6b37}
+.lq-opt.bad{border-color:#D93B3B;background:#FDEDED;color:#a41f1f}
+.lq-opt:disabled{cursor:default}
+.lq-fb{margin:10px 0 0;font-size:.85rem;font-weight:800}
+.lq-fb.good{color:#0d6b37}
+.lq-fb.bad{color:#a41f1f}
+.lq-done{background:#fff;border:1px solid #DCE8EF;border-radius:16px;padding:18px 14px;text-align:center}
+.lq-score{margin:0 0 6px;font-size:1.1rem;font-weight:800;color:#0B2230}
+.lq-again{margin-top:10px;padding:11px 18px;border-radius:12px;border:0;background:#0A7C8C;color:#fff;font:inherit;font-weight:800;cursor:pointer}
 </style>
 </head>
 <body>
@@ -2188,6 +2221,87 @@ function lsMatch(pairs, label, onDone, key){
   }
   return wrap;
 }
+/* تمرين خطوة بخطوة: كلمة واحدة على الشاشة، ٣ اختيارات معنى، الطالب يدوس،
+   يشوف الصح/الغلط، وبعدها تنتقل لوحدها للتانية. شريط فوق بيقول هو فين
+   («٢ من ٧»)، وفي الآخر نتيجته وزرار «جرّب تاني». ده بديل المطابقة المكوّمة
+   اللي كانت بتحط كل الكلمات وكل التعريفات في نفس الشاشة. */
+function lsQuiz(pairs, opts){
+  opts = opts || {};
+  const wrap = document.createElement('div'); wrap.className = 'lq';
+  if (!pairs || !pairs.length) return wrap;
+  const bar = document.createElement('div'); bar.className = 'lq-bar';
+  const barTxt = document.createElement('span'); barTxt.className = 'lq-count';
+  const track = document.createElement('div'); track.className = 'lq-track';
+  const fill = document.createElement('i'); track.appendChild(fill);
+  bar.append(barTxt, track);
+  const stage = document.createElement('div'); stage.className = 'lq-stage';
+  wrap.append(bar, stage);
+  let i = 0, right = 0, timer = null;
+
+  function paintBar(){
+    barTxt.textContent = i < pairs.length ? ('السؤال ' + arDigits(i + 1) + ' من ' + arDigits(pairs.length))
+      : ('خلصت ' + arDigits(pairs.length) + (pairs.length > 1 ? ' كلمات' : ' كلمة'));
+    fill.style.width = (Math.min(i, pairs.length) / pairs.length * 100).toFixed(1) + '%';
+  }
+
+  function finish(){
+    paintBar();
+    stage.textContent = '';
+    const box = document.createElement('div'); box.className = 'lq-done';
+    const t = document.createElement('p'); t.className = 'lq-score';
+    t.textContent = 'نتيجتك: ' + arDigits(right) + ' من ' + arDigits(pairs.length);
+    const m = document.createElement('p'); m.className = 'lq-hint';
+    m.textContent = right === pairs.length ? 'كلهم صح 👏'
+      : (right >= Math.ceil(pairs.length * 0.6) ? 'كويس — راجع اللي غلطت فيه.' : 'جرّب تاني، هتثبت أكتر.');
+    const again = document.createElement('button'); again.type = 'button'; again.className = 'lq-again';
+    again.textContent = 'جرّب تاني';
+    again.addEventListener('click', function () { i = 0; right = 0; show(); });
+    box.append(t, m, again);
+    stage.appendChild(box);
+    if (opts.onDone) { try { opts.onDone(right, pairs.length); } catch (e) {} }
+  }
+
+  function show(){
+    stage.textContent = '';
+    if (timer) { clearTimeout(timer); timer = null; }
+    if (i >= pairs.length) { finish(); return; }
+    paintBar();
+    const word = pairs[i][0], meaning = pairs[i][1];
+    const others = [];
+    pairs.forEach(function (pr, k) { if (k !== i && pr[1] && pr[1] !== meaning) others.push(pr[1]); });
+    const choices = lsShuffle([meaning].concat(lsShuffle(others).slice(0, 2)));
+    const q = document.createElement('div'); q.className = 'lq-q';
+    const hint = document.createElement('p'); hint.className = 'lq-hint';
+    hint.textContent = opts.hint || 'اختار المعنى الصح:';
+    const w = document.createElement('p'); w.className = 'lq-word'; w.dir = 'ltr'; w.lang = 'en';
+    w.textContent = word;
+    const optsBox = document.createElement('div'); optsBox.className = 'lq-opts';
+    choices.forEach(function (text) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'lq-opt';
+      b.dir = 'ltr'; b.textContent = text;
+      b.addEventListener('click', function () {
+        if (optsBox.dataset.done) return;
+        optsBox.dataset.done = '1';
+        Array.prototype.forEach.call(optsBox.children, function (o) {
+          o.disabled = true;
+          if (o.textContent === meaning) o.classList.add('ok');
+        });
+        const good = text === meaning;
+        if (good) right++; else b.classList.add('bad');
+        const fb = document.createElement('p'); fb.className = 'lq-fb ' + (good ? 'good' : 'bad');
+        fb.textContent = good ? 'صح ✓' : ('الصح: ' + meaning);
+        q.appendChild(fb);
+        timer = setTimeout(function () { i++; show(); }, good ? 700 : 1500);
+      });
+      optsBox.appendChild(b);
+    });
+    q.append(hint, w, optsBox);
+    stage.appendChild(q);
+  }
+
+  show();
+  return wrap;
+}
 function lsReview(rows){
   const box = document.createElement('div'); box.className = 'ls-review'; box.hidden = true;
   rows.forEach(function (x) {
@@ -2214,49 +2328,27 @@ function lsLesson(file){
   function unlockListen(){
     if (sentBox) sentBox.hidden = false;
   }
+  /* خلّص الكلمات: مفيش حاجة بتتقفل، بنطمّن بس إن المشغّل جاهز. */
   function allDone(){
-    if (review) review.hidden = false;
-    if (player) {
+    if (player && player.btn && !lsGuest) {
       player.btn.disabled = false;
-      player.btn.textContent = '▶ شغّل المقطع دلوقتي';
-      /* الطالب خلّص المطابقة وبقى على وشك التشغيل: بننزّل المقطع دلوقتي في
-         الخلفية عشان الضغط يبقى تشغيل فوري. */
-      if (!lsGuest) { try { LS_AUDIO.load('us', file); } catch (e) {} }
+      if (!player.btn.dataset.started) player.btn.textContent = '▶ شغّل المقطع';
     }
-    if (listenHint) listenHint.textContent = 'تمام، خلّصت المطابقة. دوس تشغيل واسمع المقطع مرة واحدة للفكرة العامة.';
   }
 
-  const s1 = lsStep(1, 'كلمات وجمل قبل ما تسمع — وصّل كل حاجة بمعناها');
-  const h1 = document.createElement('p'); h1.className = 'ls-hint';
-  h1.textContent = 'دوس على الكلمة وبعدين على معناها. لو غلط، الاتنين بيرجعوا مكانهم. المطابقة هي اللي بتفتح الاستماع.';
-  const m1 = lsMatch(vocab, 'الكلمات', function () {
-    if (sent.length) { unlockListen(); }
-    else { allDone(); }
-  }, 'mv:' + file);
-  s1.append(h1, m1);
-  if (sent.length) {
-    sentBox = document.createElement('div'); sentBox.className = 'ls-sub'; sentBox.hidden = true;
-    const h2 = document.createElement('p'); h2.className = 'ls-hint';
-    h2.textContent = 'دلوقتي نفس الحكاية بالجمل: وصّل الجملة بالمعنى أو الموقف اللي بتناسبه.';
-    const m2 = lsMatch(sent, 'الجمل', function () { allDone(); }, 'ms:' + file);
-    sentBox.append(h2, m2);
-    s1.appendChild(sentBox);
-  }
-  review = lsReview(vocab.concat(sent));
-  s1.appendChild(review);
-
-  const s2 = lsStep(2, 'اسمع');
-  listenHint = document.createElement('p'); listenHint.className = 'ls-hint';
-  listenHint.textContent = 'المقطع بيفتح بعد ما تخلّص المطابقة فوق.';
+  /* الترتيب بقى واضح لطالب مش عارف يبدأ منين: اسمع الأول، وبعدين كلمة واحدة
+     في المرة، وبعدين أسئلة الفهم. مفيش مطابقة مكوّمة بتقفل الصوت. */
+  const s1 = lsStep(1, 'اسمع المقطع');
+  const playHint = document.createElement('p'); playHint.className = 'ls-hint';
+  playHint.textContent = lsGuest ? 'سجّل دخول عشان تسمع المقطع.' : 'دوس تشغيل واسمع المقطع مرة واحدة للفكرة العامة.';
   player = document.createElement('div'); player.className = 'ls-player';
   const au = document.createElement('audio');
   au.className = 'ls-audio'; au.controls = true; au.preload = 'none'; au.dir = 'ltr'; au.hidden = true;
   const pbtn = document.createElement('button');
-  pbtn.type = 'button'; pbtn.className = 'ls-play'; pbtn.disabled = true;
-  pbtn.textContent = lsGuest ? '🔒 سجّل دخول عشان تسمع المقطع' : '🔒 خلّص المطابقة الأول';
+  pbtn.type = 'button'; pbtn.className = 'ls-play';
+  pbtn.textContent = lsGuest ? '🔒 سجّل دخول عشان تسمع المقطع' : '▶ شغّل المقطع';
   pbtn.addEventListener('click', function () {
     if (lsGuest) { location.href = 'login.html'; return; }
-    if (pbtn.disabled) return;
     lsPlay(file, au, pbtn);
   });
   player.append(pbtn, au);
@@ -2274,9 +2366,26 @@ function lsLesson(file){
     });
     gopts.appendChild(b);
   });
-  s2.append(listenHint, player, gq, gopts);
+  s1.append(playHint, player, gq, gopts);
 
-  const s3 = lsStep(3, 'أسئلة الفهم (' + L.q.length + ')');
+  /* خطوة الكلمات: كلمة واحدة في المرة، ٣ معاني، صح/غلط على طول، والنتيجة في الآخر. */
+  const s2 = lsStep(2, 'كلمات المقطع');
+  const vHint = document.createElement('p'); vHint.className = 'ls-hint';
+  vHint.textContent = 'اختار المعنى الصح لكل كلمة.';
+  const m1 = lsQuiz(vocab, { hint: 'المعنى الصح للكلمة:', onDone: function () { if (sentBox) sentBox.hidden = false; allDone(); } });
+  s2.append(vHint, m1);
+  let s2b = null;
+  if (sent.length) {
+    s2b = lsStep(3, 'جمل من المقطع');
+    sentBox = document.createElement('div'); sentBox.className = 'ls-sub'; sentBox.hidden = true;
+    const h2 = document.createElement('p'); h2.className = 'ls-hint';
+    h2.textContent = 'اختار معنى كل جملة.';
+    const m2 = lsQuiz(sent, { hint: 'معنى الجملة:', onDone: function () { allDone(); } });
+    sentBox.append(h2, m2);
+    s2b.appendChild(sentBox);
+  }
+
+  const s3 = lsStep(sent.length ? 4 : 3, 'أسئلة الفهم (' + L.q.length + ')');
   const score = document.createElement('p'); score.className = 'ls-score';
   let done = 0, right = 0;
   let lockBtn = null, locked = null, gate = null, transBox = null;
@@ -2321,7 +2430,7 @@ function lsLesson(file){
   });
   s3.appendChild(score);
 
-  locked = lsStep('4–6', 'السكريبت وكلمات المقطع ومهمتك');
+  locked = lsStep(sent.length ? '5–7' : '4–6', 'السكريبت وكلمات المقطع ومهمتك');
   const lh = document.createElement('p'); lh.className = 'ls-hint';
   lh.textContent = 'الجزء ده بيفتح مرة واحدة بعد ما تجاوب الأسئلة كلها: السكريبت اللي سمعته، والكلمات والمصطلحات اللي جوه المقطع، ومهمة صغيرة تتكلم أو تكتب فيها.';
   lockBtn = document.createElement('button');
@@ -2372,7 +2481,7 @@ function lsLesson(file){
     locked.hidden = true;
   });
 
-  wrap.append(s1, s2, s3, locked, gate);
+  wrap.append(s1, s2, s2b, s3, locked, gate);
   refresh();
   return wrap;
 }
@@ -2531,10 +2640,17 @@ function loadUsLessons(cb){
 function lsPlayer(series, p){
   const li = document.createElement('li'); li.className = 'ls-item';
   const file = LSF[p.id];
-  const head = document.createElement('div'); head.className = 'ls-row';
-  const n = document.createElement('span'); n.className = 'ls-n';
-  n.textContent = (series.parts.length > 1 || p.part) ? ('جزء ' + (p.part || 1)) : 'استمع';
-  head.appendChild(n); li.appendChild(head);
+  /* الأجزاء بس هي اللي ليها سطر «جزء ١»؛ الدرس اللي جزء واحد بيفتح من كارت
+     الدرس نفسه، فمفيش سطر فاضي مكرر. */
+  let head = null;
+  if (series.parts.length > 1) {
+    head = document.createElement('button'); head.type = 'button'; head.className = 'ls-row';
+    const n = document.createElement('span'); n.className = 'ls-n';
+    n.textContent = 'جزء ' + arDigits(p.part || 1);
+    const ar = document.createElement('span'); ar.className = 'ls-arrow'; ar.setAttribute('aria-hidden', 'true'); ar.textContent = '←';
+    head.append(n, ar);
+    li.appendChild(head);
+  }
   if (!file) return li;
   lsWarm(file);
   function fill(){
@@ -2559,7 +2675,7 @@ function lsPlayer(series, p){
     });
     li.append(btn, au);
   }
-  head.addEventListener('click', fill);
+  if (head) head.addEventListener('click', fill);
   if (LS_IO) { li.__lsFill = fill; LS_IO.observe(li); } else { fill(); }
   return li;
 }
@@ -3419,7 +3535,7 @@ function ukLesson(x){
       s1b.appendChild(h);
       if (task.kind === 'order') s1b.appendChild(ukOrder(task, 'o' + (tSeq++) + ':' + x.u));
       else if (task.kind === 'group') s1b.appendChild(ukGroup(task.items, task.groups, function () {}, 'g' + (tSeq++) + ':' + x.u));
-      else if (task.kind === 'match') s1b.append(lsMatch(task.pairs, 'الجمل', function () {}, 'mm' + (mSeq++) + ':' + x.u), lsReview(task.pairs));
+      else if (task.kind === 'match') s1b.append(lsQuiz(task.pairs, { hint: 'المعنى الصح للجملة:' }));
       else if (task.kind === 'mcq') {
         const sc = document.createElement('p'); sc.className = 'ls-score';
         let done = 0, right = 0;
@@ -3456,49 +3572,41 @@ function ukLesson(x){
     return wrap;
   }
 
-  const s1 = lsStep(1, 'قبل ما تسمع');
-  const h1 = document.createElement('p'); h1.className = 'ls-hint'; h1.textContent = L.prep.hint;
-  let prepEl;
-  if (L.prep.kind === 'match') {
-    prepEl = lsMatch(L.prep.pairs, 'الكلمات', function () {
-      if (pbtn) { pbtn.disabled = false; pbtn.textContent = lsGuest ? '🔒 سجّل دخول عشان تسمع المقطع' : '▶ شغّل المقطع دلوقتي'; }
-      if (hint) hint.textContent = 'تمام، خلّصت التمهيد. دوس تشغيل واسمع المقطع مرة واحدة.';
-    }, 'pm:' + x.u);
-  } else {
-    prepEl = ukGroup(L.prep.items, L.prep.groups, function () {
-      if (pbtn) { pbtn.disabled = false; pbtn.textContent = lsGuest ? '🔒 سجّل دخول عشان تسمع المقطع' : '▶ شغّل المقطع دلوقتي'; }
-      if (hint) hint.textContent = 'تمام، خلّصت التمهيد. دوس تشغيل واسمع المقطع مرة واحدة.';
-    }, 'pg:' + x.u);
-  }
-  s1.append(h1, prepEl);
-
-  const s2 = lsStep(2, 'اسمع');
+  /* اسمع الأول، وبعدين الكلمات كلمة واحدة في المرة. */
+  const s1 = lsStep(1, 'اسمع المقطع');
   hint = document.createElement('p'); hint.className = 'ls-hint';
-  hint.textContent = 'المقطع بيفتح بعد التمهيد.';
+  hint.textContent = lsGuest ? 'سجّل دخول عشان تسمع المقطع.' : 'دوس تشغيل واسمع المقطع مرة واحدة للفكرة العامة.';
   const player = document.createElement('div'); player.className = 'ls-player';
   const au = document.createElement('audio');
   au.className = 'ls-audio'; au.controls = true; au.preload = 'none'; au.dir = 'ltr'; au.hidden = true;
   pbtn = document.createElement('button');
-  pbtn.type = 'button'; pbtn.className = 'ls-play'; pbtn.disabled = true;
-  pbtn.textContent = '🔒 خلّص التمهيد الأول';
+  pbtn.type = 'button'; pbtn.className = 'ls-play';
+  pbtn.textContent = lsGuest ? '🔒 سجّل دخول عشان تسمع المقطع' : '▶ شغّل المقطع';
   pbtn.addEventListener('click', function () {
     if (lsGuest) { location.href = 'login.html'; return; }
-    if (pbtn.disabled) return;
     if (L.track === 'us') lsPlay(x.u, au, pbtn); else lsPlayUk(x.u, au, pbtn);
   });
   player.append(pbtn, au);
-  s2.append(hint, player);
+  s1.append(hint, player);
   if (!UK_AUDIO_READY) {
     const tn = document.createElement('p'); tn.className = 'ls-test-note';
     tn.textContent = 'المقطع الأصلي لسه مش مرفوع على المنصة.';
-    s2.appendChild(tn);
+    s1.appendChild(tn);
   }
+
+  const s2 = lsStep(2, 'كلمات المقطع');
+  const h1 = document.createElement('p'); h1.className = 'ls-hint';
+  h1.textContent = L.prep.kind === 'match' ? 'اختار المعنى الصح لكل كلمة.' : L.prep.hint;
+  let prepEl;
+  if (L.prep.kind === 'match') prepEl = lsQuiz(L.prep.pairs, { hint: 'المعنى الصح للكلمة:' });
+  else prepEl = ukGroup(L.prep.items, L.prep.groups, function () {}, 'pg:' + x.u);
+  s2.append(h1, prepEl);
 
   const s3 = lsStep(3, 'بعد ما تسمع');
   L.after.forEach(function (task) {
     const h = document.createElement('p'); h.className = 'ls-hint'; h.textContent = task.hint;
     s3.appendChild(h);
-    if (task.kind === 'match') s3.append(lsMatch(task.pairs, 'الجمل', function () {}, 'mm' + (mSeq++) + ':' + x.u), lsReview(task.pairs));
+    if (task.kind === 'match') s3.append(lsQuiz(task.pairs, { hint: 'المعنى الصح للجملة:' }));
     else if (task.kind === 'order') s3.appendChild(ukOrder(task, 'o' + (tSeq++) + ':' + x.u));
     else if (task.kind === 'group') s3.appendChild(ukGroup(task.items, task.groups, function () {}, 'g' + (tSeq++) + ':' + x.u));
     else if (task.kind === 'mcq') {
@@ -3568,6 +3676,30 @@ function ukCards(level){
   return wrap;
 }
 function arDigits(n){ return String(n).replace(/[0-9]/g, function (d) { return '0123456789'[+d]; }); }
+/* عنوان الدرس زي ما هو من المصدر: بنشيل الرقم اللي التصق بأوله («2at home»). */
+function cleanLsTitle(t){
+  let x = String(t == null ? '' : t).trim();
+  const cut = x.replace(/^\s*\d+\s*[-.)]?\s*/, '');
+  if (cut) x = cut;
+  return x.charAt(0).toUpperCase() + x.slice(1);
+}
+/* سطر المعلومة تحت عنوان الدرس: كام كلمة وكام سؤال فهم. */
+function lsSeriesMeta(s){
+  const bits = [];
+  if (s.parts.length > 1) bits.push(arDigits(s.parts.length) + ' أجزاء');
+  const id = s.parts[0] && s.parts[0].id;
+  const f = id != null ? LSF[id] : null;
+  const L = f ? LSLESS[f] : null;
+  if (L) {
+    let d = {};
+    try { d = JSON.parse(lsDecode(L.m) || '{}'); } catch (e) {}
+    const v = (d.v || []).length, q = (L.q || []).length;
+    if (v) bits.push(arDigits(v) + ' كلمة');
+    if (q) bits.push(arDigits(q) + ' سؤال فهم');
+  }
+  if (!bits.length) bits.push('استماع');
+  return bits.join(' · ');
+}
 /* levelFilter (اختياري): 'A1'..'C2' — بيفلتر الدروس على المستوى المسجّل في
    بيانات الدرس نفسه (LSLESS[file].level). من غير فلتر بيرجع كل الدروس زي الأول. */
 function listeningCards(levelFilter){
@@ -3638,17 +3770,37 @@ function listeningCards(levelFilter){
     chips.push(chip); bar.appendChild(chip);
 
     const card = document.createElement('article'); card.className = 'ls-card';
-    const h = document.createElement('h3'); h.className = 'ls-title';
-    /* رقم الدرس جوه المستوى: بيوضّح إن الترتيب تصاعدي مش عشوائي. */
+    /* كارت الدرس: رقم + عنوان + سطر معلومة (كام كلمة وكام سؤال) + سهم،
+       والضغط عليه بيفتح الدرس تحته. */
+    const open = document.createElement('button');
+    open.type = 'button'; open.className = 'ls-open'; open.setAttribute('aria-expanded', 'false');
     const num = document.createElement('span'); num.className = 'ls-num-badge';
-    num.textContent = arDigits(i + 1) + '.'; h.appendChild(num);
-    const en = document.createElement('span'); en.lang = 'en'; en.dir = 'ltr'; en.textContent = s.title;
-    h.appendChild(en);
-    if (s.parts.length > 1) { const c = document.createElement('small'); c.textContent = s.parts.length + ' أجزاء'; h.appendChild(c); }
-    card.appendChild(h);
+    num.textContent = arDigits(i + 1);
+    const col = document.createElement('span'); col.className = 'ls-oc';
+    const en = document.createElement('span'); en.className = 'ls-ot'; en.lang = 'en'; en.dir = 'ltr';
+    en.textContent = cleanLsTitle(s.title);
+    const meta = document.createElement('span'); meta.className = 'ls-om';
+    meta.textContent = lsSeriesMeta(s);
+    col.append(en, meta);
+    const arrow = document.createElement('span'); arrow.className = 'ls-arrow'; arrow.setAttribute('aria-hidden', 'true'); arrow.textContent = '←';
+    open.append(num, col, arrow);
+    card.appendChild(open);
+    const body = document.createElement('div'); body.className = 'ls-body'; body.hidden = true;
     const ul = document.createElement('ul'); ul.className = 'ls-parts';
     s.parts.forEach(function (p) { ul.appendChild(lsPlayer(s, p)); });
-    card.appendChild(ul);
+    body.appendChild(ul);
+    card.appendChild(body);
+    open.addEventListener('click', function () {
+      const willOpen = body.hidden;
+      body.hidden = !willOpen;
+      card.classList.toggle('is-open', willOpen);
+      open.setAttribute('aria-expanded', String(willOpen));
+      if (willOpen) {
+        ul.querySelectorAll('.ls-item').forEach(function (li) {
+          const f = li.__lsFill; if (f) { li.__lsFill = null; f(); }
+        });
+      }
+    });
     grid.appendChild(card);
   });
   wrap.append(bar, grid);
