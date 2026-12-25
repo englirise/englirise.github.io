@@ -4516,17 +4516,9 @@ async function showSkills(){
   const note = live.length > 1
     ? h('p',{class:'id-note'},TXT('skills.note','اختار مسارك وابدأ من مستواك.'))
     : null;
-  show(...skillsHead(), ...[note].filter(Boolean), h('div',{class:'trk-grid' + (tracks.length < 2 ? ' is-one' : '')}, tracks),
-    /* كلمات وتعبيرات: شورتس أ/ كريم — إيديومز ونطق واختصارات. مفتوحة للكل،
-       من غير أقفال ولا امتحانات ولا تسلسل. */
-    h('section',{class:'read-block'},
-      h('h2',{class:'read-h'},TXT('skills.words.h','كلمات وتعبيرات')),
-      h('a',{class:'read-card', href:'#idioms'},
-        h('span',{class:'read-code',dir:'ltr'},arDigits(IDIOM_COUNT)),
-        h('span',{class:'read-body'},
-          h('b',{},TXT('skills.words.title','كلمات وتعبيرات')),
-          h('small',{},TXT('skills.words.sub','إيديومز ونطق واختصارات وكلمات بتتقال كل يوم — مقاطع قصيرة بتشتغل جوه المنصة.'))),
-        h('span',{class:'read-go'},'افتح'))));
+  /* صفحة المهارات: كروت المسارين بس. «كلمات وتعبيرات» اتشالت من هنا —
+     التعبيرات بقت جوه كل مستوى (تاب في صفحة المستوى). */
+  show(...skillsHead(), ...[note].filter(Boolean), h('div',{class:'trk-grid' + (tracks.length < 2 ? ' is-one' : '')}, tracks));
   /* مفيش قسم «قراءة» مستقل هنا: كتب القراءة بقت جوه كل مستوى (levelBooks)،
      فالكارت اللي كان تحته اتشال خلاص. */
 }
@@ -4715,6 +4707,14 @@ function idiomsCard(){
 /* آخر تاب مفتوح في صفحة المستوى: الرسم بيتكرر لما بيانات الاستماع توصل،
    فبنرجع لنفس التاب بدل ما نرجّعه لأول واحد. */
 let LVL_TAB = '';
+/* تعبيرات المستوى: نفس مجموعات «كلمات وتعبيرات» بس كل مستوى بيشوف تعبيراته هو،
+   من غير تكرار ولا فلتر — التجميع بالموضوع زي ما هو. */
+function levelIdiomGroups(code){
+  return IDIOMS.filter(function (g) { return g.level === code && g.rows.length; });
+}
+function levelIdiomCount(code){
+  return levelIdiomGroups(code).reduce(function (n, g) { return n + g.rows.length; }, 0);
+}
 function showLevel(track, code, wantTab){
   const myHash = location.hash;
   paint();
@@ -4726,10 +4726,13 @@ function showLevel(track, code, wantTab){
   const open = { frame: null };
   /* التابات: الأربع مهارات بالترتيب، وكلمات وتعبيرات في الآخر لما يكون فيها
      محتوى للمستوى ده. التاب الفاضي بيفتح على سطر واحد بيقول الحقيقة. */
+  const idiomGroups = levelIdiomGroups(lv[0]);
+  const idiomN = levelIdiomCount(lv[0]);
   const tabs = [
     { id:'listen', n:s.listen }, { id:'speak', n:s.speak },
     { id:'read', n:s.read }, { id:'write', n:s.write }
   ];
+  if (idiomN) tabs.push({ id:'words', n:idiomN });
   const has = tabs.filter(function (t) { return t.n; }).map(function (t) { return t.id; });
   const wanted = wantTab || LVL_TAB;
   let active = has.indexOf(wanted) >= 0 ? wanted : (has[0] || 'listen');
@@ -4752,6 +4755,20 @@ function showLevel(track, code, wantTab){
       const m = h('div',{class:'id-grid','data-read-level':lv[0]});
       pane.appendChild(m);
       levelBooks(lv[0], m);
+      return;
+    }
+    if (active === 'words') {
+      /* كل موضوع في قسم بعنوانه، والكروت بنفس شكل صفحة «كلمات وتعبيرات». */
+      idiomGroups.forEach(function (g) {
+        const sec = h('section',{class:'id-sec'});
+        sec.appendChild(h('h3',{class:'id-sech'},
+          h('b',{}, g.t),
+          h('small',{}, arDigits(g.rows.length) + ' تعبير')));
+        const grid = h('div',{class:'id-grid'});
+        g.rows.forEach(function (r) { grid.appendChild(idiomCard(r)); });
+        sec.appendChild(grid);
+        pane.appendChild(sec);
+      });
       return;
     }
     if (active === 'speak') { pane.appendChild(h('p',{class:'pane-empty'},'المحادثة في مستوى ' + lv[0] + ' لسه مش منزّلة. أول ما تنزل هتلاقيها هنا.')); return; }
