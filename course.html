@@ -4309,6 +4309,28 @@ const ACCENTS = {
   'accent-us': { get title(){ return TXT('skills.track.us.title','الأكسنت الأمريكي'); }, code:'US' },
   'accent-uk': { get title(){ return TXT('skills.track.uk.title','الأكسنت البريطاني'); }, code:'GB' }
 };
+/* صورة كارت المسار (أمريكي/بريطاني): كريم بيرفعها من «المراحل والصفوف» في اللوحة،
+   وبتتحفظ في site_images بمفتاح text.gradepage.accent-us.img / accent-uk.img.
+   لو مفيش صورة، الكارت بيفضل شكله القديم زي ما هو. */
+let TRACK_IMGS = null;
+function trackImgs(){
+  if (TRACK_IMGS) return Promise.resolve(TRACK_IMGS);
+  const K = 'sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp';
+  return fetch('https://muylazfwejossqxfxgis.supabase.co/rest/v1/site_images?select=key,url&key=like.text.gradepage.accent-*&order=key',
+    { cache:'no-store', headers:{ apikey:K, Authorization:'Bearer ' + K } })
+    .then(function (r) { return r.ok ? r.json() : []; })
+    .then(function (rows) {
+      const map = {};
+      (Array.isArray(rows) ? rows : []).forEach(function (x) {
+        const k = String(x && x.key || '');
+        const m = /^text\.gradepage\.(accent-(?:us|uk))\.img$/.exec(k);
+        if (m && x.url) map[m[1]] = x.url;
+      });
+      TRACK_IMGS = map;
+      return map;
+    })
+    .catch(function () { return {}; });
+}
 /* المسار البريطاني فتح: بقى فيه محتوى بريطاني حقيقي من قناة كريم
    (British) Listening with Mr.Kareem Farrag — 36 مقطع British Council بأكسنت
    بريطاني على A1 وA2 وB1، وكل مقطع معاه ورقة عمل PDF. المسار الأمريكي زي ما هو
@@ -4356,14 +4378,32 @@ function skillsHead(extra){
 async function showSkills(){
   show(...skillsHead(), skeletonList(2));
   const live = liveTracks();
+  const trackCards = [];
   const tracks = live.map(function (k) {
     const a = ACCENTS[k];
-    return h('a',{class:'trk-card',href:'#'+k},
+    const card = h('a',{class:'trk-card',href:'#'+k,'data-track':k},
       h('span',{class:'trk-code',dir:'ltr'}, a.code),
       h('span',{class:'trk-body'}, h('b',{}, a.title), h('small',{}, k === 'accent-uk'
         ? TXT('skills.track.uk.sub','استماع بأكسنت بريطاني على A1 وA2 وB1، بيتشغل جوه المنصة')
         : TXT('skills.track.us.sub','استماع · قراءة · كتابة · محادثة · تعبيرات اصطلاحية، على 6 مستويات'))),
       h('span',{class:'trk-go'},'افتح'));
+    trackCards.push(card);
+    return card;
+  });
+  /* الصورة بتتحط على الكارت بعد الرسم (مش بنعيد رسم الصفحة)، فمفيش أي وميض. */
+  trackImgs().then(function (map) {
+    trackCards.forEach(function (card) {
+      const k = card.getAttribute('data-track');
+      const src = map && map[k];
+      if (!src || card.querySelector('.trk-thumb')) return;
+      card.classList.add('has-img');
+      const img = document.createElement('img');
+      img.className = 'trk-thumb'; img.src = src; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
+      const shade = document.createElement('span');
+      shade.className = 'trk-shade';
+      card.insertBefore(shade, card.firstChild);
+      card.insertBefore(img, card.firstChild);
+    });
   });
   /* كلام «الدروس نفسها في المسارين» مالوش معنى ومسار واحد ظاهر، فبيظهر بس
      لما يبقى فيه مسارين مفتوحين فعلًا. */

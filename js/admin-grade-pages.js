@@ -10,6 +10,11 @@
   var GP = "text.gradepage.";
   var GS = "text.gradestage.";
   var BUCKET = "course-covers";
+  /* مسارات مهارات اللغة (أمريكي/بريطاني): لكل واحد صورة كارت زي كروت الصفوف. */
+  var TRACKS = [
+    { key: "accent-us", name: "الأكسنت الأمريكي" },
+    { key: "accent-uk", name: "الأكسنت البريطاني" }
+  ];
 
   function client() { return window.__sb; }
 
@@ -44,6 +49,13 @@
     gradesBox.appendChild(body);
     host.appendChild(gradesBox);
 
+    var tracksBox = el("div", "adm-card");
+    tracksBox.appendChild(el("h3", null, "صور مسارات مهارات اللغة"));
+    tracksBox.appendChild(el("p", "adm-hint", "صورة كارت المسار في صفحة «مهارات اللغة» (الأكسنت الأمريكي والبريطاني). لو مفيش صورة، الكارت بيفضل شكله الحالي بتدرّج المنصة."));
+    var tracksRow = el("div", "gp-adm-list");
+    tracksBox.appendChild(tracksRow);
+    host.appendChild(tracksBox);
+
     var bar = el("div", "adm-bar");
     var save = U.button("احفظ التعديلات", "", function () { persist(); });
     bar.appendChild(save);
@@ -76,6 +88,57 @@
         drawStages();
         toast("الصورة اترفعت — اضغط «احفظ التعديلات»");
       }, function (e) { toast("مش قادر أرفع الصورة: " + (e && e.message ? e.message : e), 1); });
+    }
+
+    function uploadTrackImage(key, file) {
+      if (!file) return;
+      if (file.size > 4 * 1024 * 1024) { toast("الصورة كبيرة — خليها أقل من 4 ميجا", 1); return; }
+      var ext = (String(file.name).split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+      var path = "track-" + key + "." + ext;
+      var st = client().storage.from(BUCKET);
+      st.upload(path, file, { contentType: file.type || "image/jpeg", upsert: true }).then(function (u) {
+        if (u.error) { toast("مش قادر أرفع الصورة: " + u.error.message, 1); return; }
+        gradeImgs[key] = st.getPublicUrl(path).data.publicUrl + "?v=" + Date.now();
+        drawTracks();
+        toast("الصورة اترفعت — اضغط «احفظ التعديلات»");
+      }, function (e) { toast("مش قادر أرفع الصورة: " + (e && e.message ? e.message : e), 1); });
+    }
+
+    function drawTracks() {
+      if (!tracksRow) return;
+      tracksRow.textContent = "";
+      TRACKS.forEach(function (t) {
+        var row = el("div", "gp-adm-g");
+        var top = el("div", "gp-adm-gtop");
+        top.appendChild(el("span", "gp-adm-gname", t.name));
+        row.appendChild(top);
+        var imgRow = el("div", "gp-adm-gtop");
+        var thumb = document.createElement("img");
+        thumb.className = "gp-adm-thumb";
+        thumb.alt = "";
+        if (gradeImgs[t.key]) thumb.src = gradeImgs[t.key];
+        imgRow.appendChild(thumb);
+        var pick = document.createElement("input");
+        pick.type = "file";
+        pick.accept = "image/*";
+        pick.className = "adm-search";
+        pick.style.maxWidth = "230px";
+        pick.addEventListener("change", function () {
+          if (pick.files && pick.files[0]) uploadTrackImage(t.key, pick.files[0]);
+        });
+        imgRow.appendChild(pick);
+        if (gradeImgs[t.key]) {
+          var clr = U.button("امسح الصورة", "ghost", function () {
+            delete gradeImgs[t.key];
+            drawTracks();
+            toast("الصورة اتشالت — اضغط «احفظ التعديلات»");
+          });
+          clr.type = "button";
+          imgRow.appendChild(clr);
+        }
+        row.appendChild(imgRow);
+        tracksRow.appendChild(row);
+      });
     }
 
     function uploadGradeImage(slug, file) {
@@ -294,6 +357,11 @@
         if (stageImgs[s.id]) rows.push({ key: k, url: stageImgs[s.id], updated_at: new Date().toISOString() });
         else clears.push(k);
       });
+      TRACKS.forEach(function (t) {
+        var tk = GP + t.key + ".img";
+        if (gradeImgs[t.key]) rows.push({ key: tk, url: gradeImgs[t.key], updated_at: new Date().toISOString() });
+        else clears.push(tk);
+      });
       G.GRADES.forEach(function (g) {
         var ik = GP + g.slug + ".img";
         if (gradeImgs[g.slug]) rows.push({ key: ik, url: gradeImgs[g.slug], updated_at: new Date().toISOString() });
@@ -337,6 +405,7 @@
 
     drawStages();
     drawGrades();
+    drawTracks();
     if (!client()) { toast("مش قادر أوصل للداتابيز", 1); return; }
     client().from("site_images").select("key,url").eq("key", KEY).then(function (r) {
       applyCfgRow(r && r.data && r.data[0]);
@@ -354,8 +423,8 @@
         if (/\.img$/.test(sub)) gradeImgs[sub.replace(/\.img$/, "")] = x.url;
         else texts[sub] = x.url;
       });
-      drawStages(); drawGrades();
-    }, function () { drawStages(); drawGrades(); });
+      drawStages(); drawGrades(); drawTracks();
+    }, function () { drawStages(); drawGrades(); drawTracks(); });
   }
 
   function mount() {
