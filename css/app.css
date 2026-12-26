@@ -2417,3 +2417,4 @@ html.id-modal-open{overflow:hidden}
 
 /* نص السؤال والخيارات الإنجليزية معزول عن اتجاه الصفحة العربي (bidi) */
 .q-num,.q-txt,.q-opt{unicode-bidi:isolate}.q-txt,.q-opt{text-align:start}.exam-choice>span,.q>label>span{flex:1 1 auto;min-width:0}
+.q-line{display:inline-flex;flex-wrap:wrap;gap:.35em;align-items:baseline;direction:ltr;text-align:left}

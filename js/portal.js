@@ -1102,6 +1102,7 @@
       const field = document.createElement("fieldset");
       field.className = "exam-question";
       const legend = document.createElement("legend");
+      legend.className = "q-line";
       const qNum = mk("b", "q-num", (index + 1) + ".");
       qNum.setAttribute("dir", "ltr");
       const qText = mk("span", "q-txt", String(q.question || ""));
@@ -1627,6 +1628,7 @@
     (questions || []).forEach(function (question, index) {
       const field = document.createElement("fieldset"); field.className = "exam-question";
       const legend = document.createElement("legend");
+      legend.className = "q-line";
       const pNum = mk("b", "q-num", (index + 1) + ".");
       pNum.setAttribute("dir", "ltr");
       const pText = mk("span", "q-txt", String(question.question || ""));

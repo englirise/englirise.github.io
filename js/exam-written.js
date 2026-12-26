@@ -215,7 +215,18 @@
       qs.forEach(function (q, i) {
         var wrap = el("div", "exam-question");
         wrap.style.cssText = "display:block;margin:10px 0";
-        var label = el("label", "", (i + 1) + ". " + q.question);
+        /* رقم السؤال عنصر لوحده باتجاه LTR، ونص السؤال معزول عن اتجاه الصفحة
+           العربي عشان الجملة الإنجليزية ما تتقلبش (bidi). */
+        var label = el("label", "", "");
+        var qLine = el("span", "q-line", "");
+        var qNum = el("b", "q-num", (i + 1) + ".");
+        qNum.setAttribute("dir", "ltr");
+        var qText = el("span", "q-txt", String(q.question || ""));
+        qText.setAttribute("dir", "auto");
+        qLine.appendChild(qNum);
+        qLine.appendChild(document.createTextNode(" "));
+        qLine.appendChild(qText);
+        label.appendChild(qLine);
         label.style.cssText = "display:block;font-weight:600;margin-bottom:6px";
         var ta = document.createElement("textarea");
         ta.rows = 5;
