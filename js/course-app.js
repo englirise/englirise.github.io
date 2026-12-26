@@ -3624,6 +3624,13 @@ async function showCourses(){
     }
     else { body = rowsFor(rows); currentList = body; }
     show(head, sub, gradeBar, noGradeBar, body);
+    /* حلقة الهدف اليومي والسلسلة تحت سطر الصف مباشرة (js/daily-goal.js). */
+    if (typeof window.EngDailyGoal === 'function' && !isAdmin) {
+      try {
+        const strip = window.EngDailyGoal();
+        if (strip && sub && sub.insertAdjacentElement) sub.insertAdjacentElement('afterend', strip);
+      } catch (e) {}
+    }
   }
 
   // A student with one course never sees this list: hand straight over to the course,
