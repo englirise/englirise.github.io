@@ -176,6 +176,19 @@
     return box;
   }
 
+  var triedAuto = false;
+  function emptyState() {
+    var ulx = document.querySelector("#app ul.units");
+    if (!ulx) return;
+    ulx.appendChild(el("li", "muted", "مفيش وحدات منشورة للصف ده لسه — بتتنشر أول بأول."));
+    var li = el("li");
+    var a = el("a", "btn", "شوف كورس صفك");
+    a.href = "course.html?grade=" + encodeURIComponent(grade);
+    a.style.display = "inline-block";
+    li.appendChild(a);
+    ulx.appendChild(li);
+  }
+
   function renderList() {
     app.textContent = "";
     var card = el("div", "card");
@@ -191,7 +204,21 @@
     sb.rpc("public_unit_list", { p_grade: grade }).then(function (r) {
       var rows = (r.data || []);
       if (r.error || !rows.length) {
-        ul.appendChild(el("li", "muted", "مفيش وحدات منشورة للصف ده لسه."));
+        /* الصف الافتراضي (تالتة ثانوي) ممكن يكون فاضي — ندوّر على أول صف فيه وحدات
+           بدل ما الزائر يشوف صفحة فاضية. لو الزائر اختار الصف بنفسه، بنحترم اختياره. */
+        if (!rows.length && !qs.get("g") && !triedAuto) {
+          triedAuto = true;
+          var others = ["grade11", "grade10", "grade12"].filter(function (g) { return g !== grade; });
+          (function nextGrade(i) {
+            if (i >= others.length) { emptyState(); return; }
+            sb.rpc("public_unit_list", { p_grade: others[i] }).then(function (r2) {
+              if (((r2 && r2.data) || []).length) { grade = others[i]; renderList(); }
+              else nextGrade(i + 1);
+            }, function () { nextGrade(i + 1); });
+          })(0);
+          return;
+        }
+        emptyState();
         return;
       }
       var ord = {};

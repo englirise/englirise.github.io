@@ -96,13 +96,26 @@
     s.textContent = JSON.stringify(obj);
     document.head.appendChild(s);
   }
-  if (!id) { document.getElementById("pl-summary").textContent = T("public.noid","الرابط ناقص."); return; }
-  canonical();
-  rpc("public_exam", { p_id: id }).then(function (l) {
+  if (!id) {
+    var _sum = document.getElementById("pl-summary");
+    _sum.textContent = T("exam.noid.sub","الامتحان بيتفتح من لينك كامل. اختار امتحان من كورس صفك وحله من هناك.");
+    _sum.classList.remove("pl-empty");
+    var _cta0 = document.getElementById("pl-cta");
+    if (_cta0) { _cta0.href = "courses.html"; _cta0.textContent = T("exam.noid.cta","اختار امتحان من كورس صفك"); }
+  }
+  if (id) canonical();
+  if (id) rpc("public_exam", { p_id: id }).then(function (l) {
     var title = document.getElementById("pl-title");
     var sum = document.getElementById("pl-summary");
     var meta = document.getElementById("pl-meta");
-    if (!l || !l.title) { title.textContent = T("exam.notfound","الامتحان مش موجود"); sum.textContent = T("exam.notfound.sub","الامتحان ده مش منشور أو اتحذف."); return; }
+    if (!l || !l.title) {
+      title.textContent = T("exam.notfound","الامتحان مش موجود");
+      sum.textContent = T("exam.notfound.sub","الامتحان ده مش منشور أو اتحذف. اختار امتحان تاني من كورس صفك.");
+      sum.classList.remove("pl-empty");
+      var _c = document.getElementById("pl-cta");
+      if (_c) { _c.href = "courses.html"; _c.textContent = "اختار امتحان من كورس صفك"; }
+      return;
+    }
     if (window.egTitle) window.egTitle(title, l.title); else title.textContent = l.title;
     loadedGrade = l.grade || "";
     document.title = l.seo_title || (l.title + " — " + (GRADES[l.grade] || "") + " | Englirise");
@@ -137,7 +150,7 @@
     var more = document.getElementById("pl-more");
     if (!more) return;
     var ids = ((d && d.exams) || []).filter(function (x) { return x.id !== id && (!loadedGrade || x.grade === loadedGrade); }).slice(0, 8);
-    if (!ids.length) { more.textContent = "مفيش امتحانات تانية منشورة."; return; }
+    if (!ids.length) { var _card = more.closest("section"); if (_card) _card.style.display = "none"; return; }
     more.textContent = "";
     ids.forEach(function (x) {
       var a = document.createElement("a");
