@@ -483,6 +483,9 @@
       document.getElementById("mp-exam-sec").hidden = false;
       document.getElementById("mp-exam-count").textContent = exams.length + " امتحان";
       var exBox = document.getElementById("mp-exams-list");
+      /* الصفحة بترسم أكتر من مرة (رجوع من الكورس، تحديث الجلسة)، وكانت بتضيف
+         الصفوف فوق بعضها فيطلع نفس الامتحان مكرر. بنفضّي القائمة قبل الرسم. */
+      exBox.innerHTML = "";
       exams.forEach(function (e) {
         var a = document.createElement("a");
         a.className = "mp-exam";
