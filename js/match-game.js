@@ -285,6 +285,128 @@
     return wrap;
   }
 
+  /* ===== نمط «استماع + اختيار من متعدد» =====
+     engListenMcq({ title, question, options: [..], correct: index, audio, onDone }) */
+  function shell(titleText, opts) {
+    var wrap = document.createElement("div"); wrap.className = "lsm lsm-listen";
+    var top = document.createElement("div"); top.className = "lsm-top";
+    var x = document.createElement("button");
+    x.type = "button"; x.className = "lsm-x"; x.setAttribute("aria-label", "اقفل التمرين"); x.textContent = "✕";
+    var prog = document.createElement("div"); prog.className = "lsm-prog"; var fill = document.createElement("i"); prog.appendChild(fill);
+    top.append(x, prog);
+    var streak = document.createElement("span"); streak.className = "lsm-streak"; streak.hidden = true;
+    var title = document.createElement("p"); title.className = "lsm-title"; title.textContent = titleText || "";
+    var live = document.createElement("p"); live.className = "lsm-live"; live.setAttribute("aria-live", "polite");
+    var doneMsg = document.createElement("p"); doneMsg.className = "lsm-done"; doneMsg.hidden = true;
+    var go = document.createElement("button"); go.type = "button"; go.className = "lsm-go"; go.textContent = "متابعة"; go.hidden = true;
+    wrap.append(top, streak, title);
+    if (opts && opts.audio) wrap.appendChild(audioRow(opts.audio));
+    x.addEventListener("click", function () {
+      wrap.dispatchEvent(new CustomEvent("lsm-close", { bubbles: true }));
+      wrap.classList.toggle("is-min");
+    });
+    function finish() {
+      doneMsg.hidden = false; go.hidden = false;
+      try { go.focus({ preventScroll: true }); } catch (e) {}
+      if (opts && opts.onDone) opts.onDone();
+    }
+    function setStreak(n) {
+      if (n >= 1) { streak.hidden = false; streak.textContent = arDigits(n) + " على التوالي"; }
+      else streak.hidden = true;
+    }
+    function progress(pct) { fill.style.width = pct + "%"; }
+    return { wrap: wrap, live: live, done: doneMsg, go: go, finish: finish, setStreak: setStreak, progress: progress };
+  }
+
+  function engListenMcq(o) {
+    o = o || {};
+    var S = shell(o.title || "اسمع واختار", o);
+    var q = document.createElement("p"); q.className = "lsm-prompt"; q.dir = "auto"; q.textContent = o.question || "";
+    var box = document.createElement("div"); box.className = "lsm-opts";
+    var opts = o.options || [];
+    var answered = false;
+    S.wrap.append(q, box, S.live, S.done, S.go);
+    S.live.textContent = "اختار إجابة واحدة";
+    opts.forEach(function (label, i) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "lsm-opt"; b.dir = "auto"; b.textContent = label;
+      b.addEventListener("click", function () {
+        if (answered) return;
+        if (i === o.correct) {
+          answered = true;
+          b.classList.add("ok");
+          Array.prototype.forEach.call(box.children, function (c) { c.disabled = true; });
+          S.setStreak(1); S.progress(100);
+          S.live.textContent = "إجابة صح";
+          S.done.innerHTML = "<b>صحيح!</b>";
+          S.finish();
+        } else {
+          b.classList.add("bad");
+          S.setStreak(0);
+          S.live.textContent = "مش دي الإجابة، جرّب تاني.";
+          setTimeout(function () { b.classList.remove("bad"); }, 650);
+        }
+      });
+      box.appendChild(b);
+    });
+    return S.wrap;
+  }
+
+  /* ===== نمط «اختار N كلمات من بنك» =====
+     engPickWords({ title, question, words: [..], need: 3, correct: [..], audio, onDone }) */
+  function engPickWords(o) {
+    o = o || {};
+    var S = shell(o.title || "اختار الكلمات اللي تسمعها", o);
+    var q = document.createElement("p"); q.className = "lsm-prompt"; q.dir = "auto"; q.textContent = o.question || "";
+    var bank = document.createElement("div"); bank.className = "lsm-bank lsm-bank-wide";
+    var need = o.need || 3;
+    var correct = (o.correct || []).map(normalize);
+    var picked = [];
+    var check = document.createElement("button");
+    check.type = "button"; check.className = "lsm-check"; check.textContent = "تحقق"; check.disabled = true;
+    var chipEls = [];
+    shuffle(o.words || []).forEach(function (w) {
+      var c = document.createElement("button");
+      c.type = "button"; c.className = "lsm-chip"; c.textContent = w; c.dataset.w = normalize(w);
+      c.addEventListener("click", function () {
+        if (S.done.hidden === false) return;
+        if (c.classList.contains("sel")) {
+          c.classList.remove("sel");
+          picked = picked.filter(function (x) { return x !== c; });
+        } else {
+          if (picked.length >= need) return;
+          c.classList.add("sel"); picked.push(c);
+        }
+        S.live.textContent = "اختارت " + arDigits(picked.length) + " من " + arDigits(need);
+        check.disabled = picked.length !== need;
+        chipEls.forEach(function (x) { x.classList.toggle("locked", picked.length >= need && !x.classList.contains("sel")); });
+      });
+      chipEls.push(c); bank.appendChild(c);
+    });
+    check.addEventListener("click", function () {
+      if (picked.length !== need) return;
+      var got = picked.map(function (c) { return c.dataset.w; }).sort().join("|");
+      var want = correct.slice().sort().join("|");
+      if (got === want) {
+        picked.forEach(function (c) { c.classList.remove("sel"); c.classList.add("ok"); c.disabled = true; });
+        S.setStreak(1); S.progress(100);
+        S.live.textContent = "صح، كل الكلمات اللي اختارتها موجودة في المقطع.";
+        S.done.innerHTML = "<b>صحيح!</b>";
+        S.finish();
+      } else {
+        S.setStreak(0);
+        picked.forEach(function (c) { c.classList.add("bad"); });
+        S.live.textContent = "في كلمة مش في المقطع، جرّب تاني.";
+        setTimeout(function () { picked.forEach(function (c) { c.classList.remove("bad"); }); }, 700);
+      }
+    });
+    S.wrap.append(q, bank, check, S.live, S.done, S.go);
+    S.live.textContent = "اختار " + arDigits(need) + " كلمات";
+    return S.wrap;
+  }
+
+  window.engListenMcq = engListenMcq;
+  window.engPickWords = engPickWords;
   window.engBuild = engBuild;
   window.engDictation = engDictation;
   window.engSpeak = speak;
