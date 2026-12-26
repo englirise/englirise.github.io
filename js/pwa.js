@@ -50,8 +50,11 @@
       "#pwa-tip #pwa-install{order:3;background:#0A7C8C;color:#fff;font-weight:800;height:34px;padding:0 15px;white-space:nowrap}" +
       "#pwa-tip #pwa-close{order:4;background:transparent;color:inherit;opacity:.65;font-size:15px;padding:6px;line-height:1}" +
       "html[data-theme=dark] #pwa-tip{background:#0F2A38;border-bottom-color:#1B3448;color:#F2F7FB}" +
-      "@media(max-width:430px){#pwa-tip{padding:7px 12px;gap:8px;font-size:12px}" +
-      "#pwa-tip #pwa-install{height:32px;padding:0 12px}}";
+      "@media(max-width:430px){#pwa-tip{padding:6px 10px;gap:8px;font-size:12px}" +
+      "#pwa-tip #pwa-msg{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
+      "#pwa-tip #pwa-howto{display:none}" +
+      "#pwa-tip #pwa-install{height:30px;padding:0 12px;font-size:12px}" +
+      "#pwa-tip #pwa-close{padding:4px;font-size:14px}}";
     document.head.appendChild(st);
   }
   var tip = document.getElementById("pwa-tip");
@@ -76,6 +79,9 @@
   }
   function installMsg() {
     var en = document.documentElement.lang === "en";
+    /* على الموبايل الشريط بيبقى مزحوم لو النص طويل — بنستخدم سطر قصير. */
+    var narrow = (window.innerWidth || 0) <= 430;
+    if (narrow) return tKey("pwa.install.msg.short", en ? "Install the app on your phone" : "ثبّت التطبيق على موبايلك");
     return tKey("pwa.install.msg", en ? "Install Englirise on your phone and use it like an app" : "ثبّت Englirise على موبايلك كأنه تطبيق");
   }
   function installBtn() {

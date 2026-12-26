@@ -8,8 +8,8 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="css/styles.css?v=754">
-<link rel="stylesheet" href="css/app.css?v=754">
+<link rel="stylesheet" href="css/styles.css?v=755">
+<link rel="stylesheet" href="css/app.css?v=755">
 <style>
   .sr-wrap{max-width:820px;margin:0 auto;padding:18px 16px 90px}
   .sr-head{display:flex;gap:10px;align-items:center;margin:6px 0 14px}
@@ -27,6 +27,7 @@
   html[data-theme="dark"] .sr-input,html[data-theme="dark"] .sr-item,html[data-theme="dark"] .sr-empty{background:#16242F;border-color:#27394B;color:#E8F1F6}
   html[data-theme="dark"] .sr-input::placeholder{color:#9FB4C4}
   .sr-empty{background:var(--surface,#fff);border:1px dashed var(--line,#dbe6ef);border-radius:14px;padding:18px;text-align:center;color:var(--muted,#5b7183)}
+.srch-hint{margin:18px 2px 0;font-size:.92rem;line-height:1.8;color:var(--muted,#9FB6C6);max-width:46ch}
 </style>
 </head>
 <body>
@@ -41,7 +42,7 @@
   </div>
   <div id="sr-out"></div>
 </main>
-<script src="vendor/supabase.min.js?v=754"></script>
+<script src="vendor/supabase.min.js?v=755"></script>
 <script>
 (function () {
   "use strict";
@@ -98,11 +99,24 @@
 
   var q0 = new URLSearchParams(location.search).get("q");
   if (q0) { input.value = q0; run(); }
-  else { msg("اكتب في الخانة فوق وابدأ البحث."); }
+  else {
+    /* سطر تشجيعي بدل الفراغ الكبير تحت الخانة (كريم 26 ديسمبر) */
+    msg("اكتب في الخانة فوق وابدأ البحث.");
+    var hint = document.getElementById("srch-hint");
+    if (!hint) {
+      hint = document.createElement("p");
+      hint.id = "srch-hint";
+      hint.className = "srch-hint";
+      hint.textContent = "جرّب كلمة واحدة بس — مثل قاعدة شرطية أو اسم درس أو كلمة من المنهج — وكل حاجة فيها هتظهر هنا.";
+      var host = document.getElementById("sr-out") || input.parentNode;
+      if (host && host.parentNode) host.parentNode.insertBefore(hint, host.nextSibling);
+      else if (host) host.appendChild(hint);
+    }
+  }
 })();
 </script>
-<script src="js/bottom-nav.js?v=754" defer></script>
-<script src="js/ar-digits.js?v=754" defer></script>
-<script src="js/site-font.js?v=754"></script>
+<script src="js/bottom-nav.js?v=755" defer></script>
+<script src="js/ar-digits.js?v=755" defer></script>
+<script src="js/site-font.js?v=755"></script>
 </body>
 </html>
