@@ -4321,23 +4321,10 @@ header.hero .btn{
   box-shadow:0 12px 28px rgba(18,200,220,.35); font-weight:800;
 }
 header.hero .btn.ghost{background:transparent;color:#eaf7fb;border:1.5px solid rgba(255,255,255,.45);box-shadow:none}
-header.hero .hero-stats{
-  display:flex; justify-content:center; align-items:flex-start; gap:clamp(12px,4vw,34px);
-  flex-wrap:wrap; margin:22px auto 0; padding-top:18px; max-width:560px;
-  border-top:1px solid rgba(255,255,255,.12);
-  animation:heroIn .65s .30s cubic-bezier(.2,.7,.2,1) both;
-}
-header.hero .hs{min-width:70px}
-header.hero .hs b{display:block;font-size:clamp(21px,6vw,27px);font-weight:800;line-height:1.05;color:#7BE9F2;font-variant-numeric:tabular-nums}
-header.hero .hs span{display:block;margin-top:3px;font-size:clamp(11px,3vw,13px);color:rgba(255,255,255,.74)}
-@media (max-width:420px){
-  header.hero .hero-stats{gap:10px 18px}
-  header.hero .hs{min-width:62px}
-}
 @media (prefers-reduced-motion:reduce){
   header.hero::before{animation:none}
   header.hero .hero-photo,header.hero .brand-lockup,header.hero h1,
-  header.hero .lead,header.hero .hero-actions,header.hero .hero-stats{animation:none}
+  header.hero .lead,header.hero .hero-actions{animation:none}
 }
 
 /* ===== التايبوجرافي: أصغر خط على الموبايل ١٥px وسطور مريحة =====
