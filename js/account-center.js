@@ -442,9 +442,25 @@
   function boot() {
     var client = sb();
     if (!client) return false;
-    client.auth.getSession().then(function (s) {
-      var session = s && s.data && s.data.session;
-      if (session && session.user) mount(session.user);
+    /* التوكن ممكن يكون بايت أو الحساب نفسه اتشال: getSession بترجّع الجلسة
+       المحفوظة على الجهاز من غير ما تسأل السيرفر، فالطالب كان بيشوف كارت
+       حساب فاضي. بنسأل السيرفر (getUser) — ولو رفض التوكن (401/403) بنسجّل
+       خروج ونرجّعه لصفحة الدخول. أي غلط تاني (نت ضعيف) بيسيب الجلسة زي ما هي. */
+    client.auth.getUser().then(function (r) {
+      var u = r && r.data && r.data.user;
+      var err = r && r.error;
+      var code = err && (err.status || err.code);
+      if (err && (code === 401 || code === 403 || /jwt|token|session.*(missing|invalid)/i.test(String(err.message || "")))) {
+        ++mountRequest; mountedFor = null;
+        var c0 = document.getElementById("account-card");
+        if (c0) c0.remove();
+        client.auth.signOut().catch(function () {}).then(function () {
+          try { location.replace("login.html"); } catch (e) {}
+        });
+        return;
+      }
+      if (u) mount(u);
+      return;
     }).catch(function () {});
     client.auth.onAuthStateChange(function (event, session) {
       if (session && session.user) {
