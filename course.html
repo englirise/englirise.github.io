@@ -4071,7 +4071,15 @@ function loadLsScripts(){
 loadLsScripts();
 function ukScript(slug){
   const d = document.createElement('details'); d.className = 'ls-script';
-  const sm = document.createElement('summary'); sm.textContent = TXT('listen.script.label','النص');
+  const sm = document.createElement('summary');
+  /* الزرار بيقول حالته: «اعرض السكريبت» وهو مقفول، و«اقفل السكريبت» وهو مفتوح. */
+  function label() {
+    sm.innerHTML = '<span aria-hidden="true" class="ls-caret">▾</span>'
+      + (d.open ? 'اقفل السكريبت' : 'اعرض السكريبت');
+    sm.setAttribute('aria-expanded', d.open ? 'true' : 'false');
+  }
+  label();
+  d.addEventListener('toggle', label);
   d.appendChild(sm);
   const box = document.createElement('div'); box.className = 'ls-script-body'; box.dir = 'ltr';
   const lines = (LS_DB_SCRIPTS && LS_DB_SCRIPTS[slug]) || UK_SCRIPTS[slug] || [];
@@ -4080,6 +4088,139 @@ function ukScript(slug){
   });
   d.appendChild(box);
   return d;
+}
+
+/* \u062e\u0637\u0648\u0629 \u00ab\u0643\u0631\u0631 \u0628\u0639\u062f \u0627\u0644\u0645\u062a\u062d\u062f\u062b\u00bb \u0643\u0628\u0644\u0648\u0643 \u0645\u0633\u062a\u0642\u0644 \u2014 \u0628\u062a\u0633\u062a\u062e\u062f\u0645\u0647\u0627 \u062f\u0631\u0648\u0633 \u0627\u0644\u0628\u0631\u064a\u0637\u0627\u0646\u064a\u060c \u0648\u0628\u062a\u0634\u062a\u063a\u0644
+   \u0628\u0646\u0641\u0633 \u0634\u0643\u0644 \u0634\u0627\u0634\u0627\u062a \u0627\u0644\u062a\u0645\u0631\u064a\u0646 (\u0646\u0641\u0633 \u0627\u0644\u062d\u062f\u0648\u062f \u0648\u0627\u0644\u0623\u0632\u0631\u0627\u0631 \u0648\u0634\u0631\u064a\u0637 \u0627\u0644\u062a\u0642\u062f\u0645). */
+function lsShadowBlock(key, sents){
+  const list = (sents || []).slice(0, 40);
+  const box = document.createElement('div'); box.className = 'ls-shadow';
+  if (!list.length) {
+    const n = document.createElement('p'); n.className = 'ls-hint';
+    n.textContent = '\u0627\u0644\u062c\u0645\u0644 \u0645\u0634 \u0645\u062a\u0627\u062d\u0629 \u0644\u0644\u062f\u0631\u0633 \u062f\u0647 \u2014 \u0627\u0644\u0633\u0643\u0631\u064a\u0628\u062a \u0644\u0633\u0647 \u0645\u0634 \u0645\u0631\u0641\u0648\u0639.';
+    box.appendChild(n);
+    return box;
+  }
+  const stt = { i: 0, done: 0, seen: {}, url: null, rec: null, mr: null, timer: 0 };
+  function stopAudio() {
+    try { if (stt.rec && !stt.rec.paused) stt.rec.pause(); } catch (e) {}
+    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+    Array.prototype.forEach.call(document.querySelectorAll('audio,video'), function (a) {
+      try { if (!a.paused) a.pause(); } catch (e) {}
+    });
+  }
+  function killRec() {
+    try { if (stt.mr && stt.mr.state !== 'inactive') stt.mr.stop(); } catch (e) {}
+    clearTimeout(stt.timer);
+  }
+  function playMine() {
+    if (!stt.url) return;
+    stopAudio();
+    if (!stt.rec) { stt.rec = document.createElement('audio'); stt.rec.dir = 'ltr'; stt.rec.preload = 'auto'; }
+    if (stt.rec.src !== stt.url) stt.rec.src = stt.url;
+    try { stt.rec.currentTime = 0; } catch (e) {}
+    stt.rec.play().catch(function () {});
+  }
+
+  function paint() {
+    if (stt.i >= list.length) return doneScreen();
+    const line = list[stt.i];
+    const scr = document.createElement('div'); scr.className = 'lx-screen';
+    const prog = document.createElement('div'); prog.className = 'lx-prog';
+    const bar = document.createElement('div'); bar.className = 'lx-segs';
+    list.forEach(function (_, k) { const i2 = document.createElement('i'); if (k < stt.i) i2.className = 'on'; bar.appendChild(i2); });
+    const num = document.createElement('b'); num.className = 'lx-count';
+    num.textContent = arDigits(stt.i + 1) + '/' + arDigits(list.length);
+    prog.append(bar, num);
+    const body = document.createElement('div'); body.className = 'lx-body';
+    const txt = document.createElement('p'); txt.className = 'lx-qtext lx-shline';
+    txt.dir = 'ltr'; txt.lang = 'en'; txt.textContent = line;
+    const hint = document.createElement('p'); hint.className = 'lx-hint';
+    hint.textContent = '\u0627\u0633\u0645\u0639 \u0627\u0644\u062c\u0645\u0644\u0629\u060c \u0633\u062c\u0651\u0644 \u0635\u0648\u062a\u0643 \u0648\u0623\u0646\u062a \u0628\u062a\u0643\u0631\u0631\u0647\u0627\u060c \u0648\u0628\u0639\u062f\u064a\u0646 \u0627\u0633\u0645\u0639 \u0646\u0641\u0633\u0643 \u0648\u0627\u0642\u0627\u0631\u0646.';
+    const row1 = document.createElement('div'); row1.className = 'lx-shrow';
+    const playO = document.createElement('button'); playO.type = 'button'; playO.className = 'lx-shbtn';
+    playO.innerHTML = '<span aria-hidden="true">\ud83d\udd0a</span> \u0627\u0644\u0623\u0635\u0644';
+    playO.addEventListener('click', function () { stopAudio(); lxSay(line); });
+    const recB = document.createElement('button'); recB.type = 'button'; recB.className = 'lx-shbtn is-rec';
+    recB.innerHTML = '<span aria-hidden="true">\ud83c\udf99</span> \u0633\u062c\u0651\u0644 \u0635\u0648\u062a\u0643';
+    row1.append(playO, recB);
+    const status = document.createElement('p'); status.className = 'lx-hint lx-shstatus'; status.hidden = true;
+    const row2 = document.createElement('div'); row2.className = 'lx-shrow'; row2.hidden = true;
+    const playM = document.createElement('button'); playM.type = 'button'; playM.className = 'lx-shbtn';
+    playM.innerHTML = '<span aria-hidden="true">\u25b6</span> \u0635\u0648\u062a\u064a';
+    const again = document.createElement('button'); again.type = 'button'; again.className = 'lx-shbtn';
+    again.innerHTML = '<span aria-hidden="true">\u21bb</span> \u0633\u062c\u0651\u0644 \u062a\u0627\u0646\u064a';
+    row2.append(playM, again);
+    const next = document.createElement('button'); next.type = 'button'; next.className = 'lx-primary lx-shnext';
+    next.textContent = (stt.i + 1 >= list.length) ? '\u062e\u0644\u0635\u062a \u0627\u0644\u062c\u0645\u0644' : '\u0627\u0644\u062c\u0645\u0644\u0629 \u0627\u0644\u0644\u064a \u0628\u0639\u062f\u0647\u0627';
+    next.hidden = true;
+    next.addEventListener('click', function () {
+      killRec(); stopAudio(); stt.i++;
+      if (stt.url) { try { URL.revokeObjectURL(stt.url); } catch (e) {} stt.url = null; }
+      paint();
+    });
+    recB.addEventListener('click', function () {
+      if (stt.mr && stt.mr.state === 'recording') { killRec(); return; }
+      if (typeof lsGuest !== 'undefined' && lsGuest) { location.href = 'login.html'; return; }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+        status.hidden = false; status.textContent = '\u0627\u0644\u0645\u062a\u0635\u0641\u062d \u062f\u0647 \u0645\u0634 \u0628\u064a\u062f\u0639\u0645 \u0627\u0644\u062a\u0633\u062c\u064a\u0644 \u2014 \u062c\u0631\u0651\u0628 \u0645\u0646 \u0643\u0631\u0648\u0645 \u0623\u0648 \u0633\u0641\u0627\u0631\u064a.'; return;
+      }
+      status.hidden = false; status.textContent = '\u0628\u0646\u062c\u0647\u0651\u0632 \u0627\u0644\u0645\u064a\u0643\u0631\u0648\u0641\u0648\u0646\u2026';
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+        const chunks = [];
+        const mr = new MediaRecorder(stream);
+        stt.mr = mr;
+        mr.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+        mr.onstop = function () {
+          try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+          stt.mr = null;
+          recB.classList.remove('is-on');
+          recB.innerHTML = '<span aria-hidden="true">\ud83c\udf99</span> \u0633\u062c\u0651\u0644 \u0635\u0648\u062a\u0643';
+          if (!chunks.length) { status.textContent = '\u0645\u0641\u064a\u0634 \u0635\u0648\u062a \u0627\u062a\u0633\u062c\u0644 \u2014 \u062c\u0631\u0651\u0628 \u062a\u0627\u0646\u064a.'; return; }
+          if (stt.url) { try { URL.revokeObjectURL(stt.url); } catch (e) {} }
+          stt.url = URL.createObjectURL(new Blob(chunks, { type: mr.mimeType || 'audio/webm' }));
+          if (!stt.rec) { stt.rec = document.createElement('audio'); stt.rec.dir = 'ltr'; stt.rec.preload = 'auto'; }
+          stt.rec.src = stt.url;
+          row2.hidden = false; next.hidden = false;
+          status.textContent = '\u062a\u0645\u0627\u0645 \u2014 \u0627\u0633\u0645\u0639 \u0646\u0641\u0633\u0643\u060c \u0623\u0648 \u0633\u062c\u0651\u0644 \u062a\u0627\u0646\u064a \u0644\u0648 \u0639\u0627\u064a\u0632.';
+          if (!stt.seen[stt.i]) { stt.seen[stt.i] = 1; stt.done++; }
+        };
+        mr.start();
+        recB.classList.add('is-on');
+        recB.innerHTML = '<span aria-hidden="true">\u23f9</span> \u0648\u0642\u0641 \u0627\u0644\u062a\u0633\u062c\u064a\u0644';
+        status.textContent = '\u0628\u0646\u0633\u062c\u0651\u0644\u2026 \u0627\u062a\u0643\u0644\u0645 \u0628\u0635\u0648\u062a \u0648\u0627\u0636\u062d.';
+        clearTimeout(stt.timer);
+        stt.timer = setTimeout(function () { if (stt.mr && stt.mr.state === 'recording') killRec(); }, 20000);
+      }).catch(function (err) {
+        const n = (err && err.name) || '';
+        status.hidden = false;
+        status.textContent = (n === 'NotAllowedError' || n === 'PermissionDeniedError' || n === 'SecurityError')
+          ? '\u0645\u062d\u062a\u0627\u062c \u062a\u0633\u0645\u062d \u0644\u0644\u0645\u062a\u0635\u0641\u062d \u0628\u0627\u0644\u0645\u064a\u0643\u0631\u0648\u0641\u0648\u0646: \u062f\u0648\u0633 \u0639\u0644\u0649 \u0639\u0644\u0627\u0645\u0629 \u0627\u0644\u0642\u0641\u0644 \u062c\u0646\u0628 \u0639\u0646\u0648\u0627\u0646 \u0627\u0644\u0635\u0641\u062d\u0629 \u2190 \u0627\u0644\u0645\u064a\u0643\u0631\u0648\u0641\u0648\u0646 \u2190 \u0633\u0645\u0627\u062d\u060c \u0648\u0628\u0639\u062f\u0647\u0627 \u062c\u0631\u0651\u0628 \u062a\u0627\u0646\u064a.'
+          : (n === 'NotFoundError' || n === 'DevicesNotFoundError')
+            ? '\u0645\u0641\u064a\u0634 \u0645\u064a\u0643\u0631\u0648\u0641\u0648\u0646 \u0645\u062a\u0627\u062d \u0639\u0644\u0649 \u0627\u0644\u062c\u0647\u0627\u0632 \u062f\u0647 \u2014 \u0648\u0635\u0651\u0644 \u0645\u064a\u0643\u0631\u0648\u0641\u0648\u0646 \u0648\u062c\u0631\u0651\u0628 \u062a\u0627\u0646\u064a.'
+            : '\u0627\u0644\u0645\u064a\u0643\u0631\u0648\u0641\u0648\u0646 \u0645\u0634 \u0631\u0627\u0636\u064a \u064a\u0641\u062a\u062d \u2014 \u0627\u0642\u0641\u0644 \u0623\u064a \u0628\u0631\u0646\u0627\u0645\u062c \u062a\u0627\u0646\u064a \u0634\u063a\u0627\u0644 \u0628\u064a\u0647 \u0648\u062c\u0631\u0651\u0628 \u062a\u0627\u0646\u064a.';
+      });
+    });
+    playM.addEventListener('click', playMine);
+    again.addEventListener('click', function () { if (stt.mr) killRec(); else recB.click(); });
+    body.append(txt, hint, row1, status, row2, next);
+    scr.append(prog, body);
+    box.replaceChildren(scr);
+  }
+
+  function doneScreen() {
+    const card = document.createElement('div'); card.className = 'lx-card lx-result';
+    const p = document.createElement('p'); p.className = 'lx-score';
+    p.textContent = '\u062e\u0644\u0635\u062a ' + arDigits(stt.done) + ' \u0645\u0646 ' + arDigits(list.length) + ' \u062c\u0645\u0644\u0629';
+    const redo = document.createElement('button'); redo.type = 'button'; redo.className = 'lx-ghost';
+    redo.textContent = '\u0623\u0639\u0645\u0644 \u0627\u0644\u062e\u0637\u0648\u0629 \u062a\u0627\u0646\u064a';
+    redo.addEventListener('click', function () { stt.i = 0; stt.done = 0; stt.seen = {}; paint(); });
+    card.append(p, redo);
+    box.replaceChildren(card);
+  }
+
+  paint();
+  return box;
 }
 
 function ukLesson(x){
@@ -4215,7 +4356,11 @@ function ukLesson(x){
   });
 
   const cr = document.createElement('p'); cr.className = 'ls-credit'; cr.textContent = L.credit;
-  wrap.append(s1, s2, s3, cr);
+  const sShadow = lsStep(4, 'كرر بعد المتحدث');
+  const shHint = document.createElement('p'); shHint.className = 'ls-hint';
+  shHint.textContent = 'جملة جملة: اسمع الأصل، سجّل صوتك، واسمع نفسك جنبه. مفيش تقييم نطق آلي — المهم إنك تكرر كل الجمل.';
+  sShadow.append(shHint, lsShadowBlock(x.u, lsSentences(x.u, L)));
+  wrap.append(s1, s2, s3, sShadow, cr);
   if (UK_SCRIPTS[x.u]) wrap.appendChild(ukScript(x.u));
   return wrap;
 }
