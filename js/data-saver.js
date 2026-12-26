@@ -141,6 +141,19 @@
     try { return localStorage.getItem(INTRO_KEY) === "1"; } catch (e) { return false; }
   }
 
+  /* الجولة التعريفية (js/onboarding.js) بتيجي الأول. شيت «توفير النت»
+     ميفتحش وهي مفتوحة، عشان الطالب مايتلخبطش بنافذتين فوق بعض. */
+  function tourOpen() { return !!document.getElementById("tour-overlay"); }
+  function whenTourClosed(fn) {
+    if (!tourOpen()) { fn(); return; }
+    var n = 0;
+    var iv = setInterval(function () {
+      n++;
+      if (!tourOpen()) { clearInterval(iv); fn(); }
+      else if (n > 240) { clearInterval(iv); }
+    }, 500);
+  }
+
   function showIntro() {
     var back = el("div", null, "");
     back.className = "ds-back";
@@ -192,7 +205,7 @@
     pill.id = "ds-toggle";
     pill.className = "ds-btn";
     pill.addEventListener("click", function () {
-      if (!seenIntro()) { showIntro(); return; }
+      if (!seenIntro()) { whenTourClosed(showIntro); return; }
       setOn(!on);
       toast(on ? "توفير النت شغال ✓" : "توفير النت مقفول");
     });
@@ -324,10 +337,26 @@
     try { window.YT.Player = G; } catch (e) {}
   }
 
+  /* أول درس فيه فيديو: لو الطالب لسه ما شافش شرح «توفير النت»، الشيت
+     بيطلع بعد الجولة التعريفية (مش معاها)، ومرة واحدة بس لكل حساب. */
+  function armLessonIntro() {
+    if (seenIntro()) return;
+    var obs = new MutationObserver(function () {
+      if (!document.querySelector("iframe.video") && !document.querySelector(".ds-facade")) return;
+      obs.disconnect();
+      if (seenIntro()) return;
+      whenTourClosed(function () {
+        setTimeout(function () { if (!seenIntro()) showIntro(); }, 900);
+      });
+    });
+    try { obs.observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+  }
+
   function start() {
     buildPill();
     hook();
     guardYT();
+    armLessonIntro();
     if (window.engOnChange) window.engOnChange(guardYT); else guardYT();
     // If the lesson was already drawn before this file loaded, draw it once more
     // so the facade applies. Only happens when the mode is on.

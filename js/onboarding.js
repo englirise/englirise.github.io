@@ -166,7 +166,17 @@
       /* مفتاح «جولة الطالب الجديد» من اللوحة: لو مقفول، الجولة متظهرش خالص. */
       var flags = rs[2] || {};
       if (flags.tour === false) return;
-      setTimeout(function () { show(s.uid); }, 900);
+      /* لو شيت «توفير النت» مفتوح، الجولة بتستنى لما يقفل: نافذة واحدة بس في المرة. */
+      var tries = 0;
+      function showWhenFree() {
+        if (document.querySelector(".ds-back")) {
+          if (++tries > 40) return;
+          setTimeout(showWhenFree, 1000);
+          return;
+        }
+        show(s.uid);
+      }
+      setTimeout(showWhenFree, 900);
     });
     });
   }
