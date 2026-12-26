@@ -16,6 +16,10 @@
   @font-face{font-family:"Dancing Script";src:url("assets/fonts/DancingScript-Bold.woff2") format("woff2"),url("assets/fonts/DancingScript-Bold.ttf") format("truetype");font-weight:700;font-style:normal;font-display:block}
 
   :root{--ink:#0d1b2a;--brand:#0f8a99}
+  /* الوضع الليلي: الصفحة دي مش بتحمّل styles.css، فالتوكنز هنا مباشرة. */
+  html[data-theme="dark"],html[data-theme="dark"] body{background:#0a1622;color:#E8F1F6}
+  html[data-theme="dark"] .cer-empty{background:#121F2B;border-color:#27394B;color:#E8F1F6}
+  html[data-theme="dark"] .cer-btn.ghost{background:#16242F;color:#6FDCE8;border-color:#27394B}
   html,body{margin:0;padding:0;background:#eef4f8;font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--ink)}
   .cer-bar{display:flex;gap:10px;justify-content:space-between;align-items:center;max-width:1000px;margin:18px auto 12px;padding:0 14px}
   .cer-btn{font:700 15px/1 inherit;border:1px solid var(--brand);color:#fff;background:var(--brand);border-radius:12px;padding:12px 20px;cursor:pointer;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
@@ -40,6 +44,7 @@
   }
 </style>
 </head>
+<script>try{var _th=localStorage.getItem("theme");if(_th!=="light"&&_th!=="dark"){try{_th=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}catch(e){_th="light";}}document.documentElement.setAttribute("data-theme",_th);}catch(e){}</script>
 <body>
 <div class="cer-bar no-print">
   <a class="cer-btn ghost" href="course.html" data-txt="cert.back">رجوع للكورسات</a>

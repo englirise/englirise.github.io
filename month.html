@@ -268,6 +268,8 @@
       $("mp-title").textContent = "الشهر مش محدد";
       $("mp-sub").textContent = "ارجع للكورس واختار الشهر من هناك.";
       $("mp-list").innerHTML = '<p class="mp-empty">مفيش كورس محدد في اللينك.</p>';
+      /* مفيش شهر => الأرقام دي كلها شرطات، فبنخفيها بدل ما تبان فاضية. */
+      Array.prototype.forEach.call(document.querySelectorAll(".mp-stats, .mp-bar, .mp-buy, .mp-continue"), function (n) { n.style.display = "none"; });
       return;
     }
     var c = course && course.data;
