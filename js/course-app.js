@@ -184,7 +184,7 @@ function lsMatch(pairs, label, onDone, key){
     const pct = pairs.length ? (done / pairs.length) * 100 : 0;
     fill.style.width = pct + '%';
     st.textContent = (label ? label + ': ' : '') + 'وصّلت ' + arDigits(done) + ' من ' + arDigits(pairs.length);
-    if (run >= 2) { streak.hidden = false; streak.textContent = arDigits(run) + ' على التوالي'; }
+    if (run >= 1) { streak.hidden = false; streak.textContent = arDigits(run) + ' على التوالي'; }
     else { streak.hidden = true; }
     if (done === pairs.length) {
       doneMsg.hidden = false; go.hidden = false;
