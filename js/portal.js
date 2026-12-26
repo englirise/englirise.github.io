@@ -1457,7 +1457,7 @@
         if (w.mcq_pct !== null && w.mcq_pct !== undefined) bits.push(t("اختيار متعدد: ", "Multiple choice: ") + w.mcq_score + "/" + w.mcq_total + " (" + w.mcq_pct + "%)");
         if (Number(w.written_total) > 0) {
           bits.push(Number(w.written_pending) > 0
-            ? t("مقالي: لسه بيتصحح (" + w.written_total + " درجة)", "Written: waiting for marking (out of " + w.written_total + ")")
+            ? t("مقالي: لسه بيتصحح (من " + w.written_total + ")", "Written: waiting for marking (out of " + w.written_total + ")")
             : t("مقالي: " + w.written_earned + "/" + w.written_total + " (" + w.written_pct + "%)", "Written: " + w.written_earned + "/" + w.written_total + " (" + w.written_pct + "%)"));
         }
         if (w.final_pct !== null && w.final_pct !== undefined) bits.push(t("درجتك الحالية: " + w.final_pct + "%", "Your score so far: " + w.final_pct + "%"));
