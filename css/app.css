@@ -2363,3 +2363,8 @@ html.id-modal-open{overflow:hidden}
   .id-meta span{font-size:.88rem}
   .id-grid{gap:12px}
 }
+
+/* الكارت شبكة بعمود واحد مرن: من غير minmax(0,1fr) النص اللاتيني الطويل كان
+   بيفرض عرض أكبر من الكارت فيتقص من الجناب. */
+.id-card{grid-template-columns:minmax(0,1fr)}
+.id-meta,.id-meta b,.id-meta span{min-width:0;max-width:100%}
