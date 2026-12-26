@@ -31,8 +31,19 @@
     return c;
   }
   function tiles(list) {
+    /* كريم بيكره الأرقام الفاضية: أي عدّاد قيمته صفر أو «—» بيتشال،
+       ولو العدّادات كلها أصفار الشريط كله مبيظهرش (بينفع null). */
+    var shown = list.filter(function (t) {
+      var v = t[0];
+      if (v === null || v === undefined || v === "") return false;
+      if (v === "—") return false;
+      if (typeof v === "number" && v === 0) return false;
+      if (typeof v === "string" && /^0+%?$/.test(v.trim())) return false;
+      return true;
+    });
+    if (!shown.length) return null;
     var w = el("div", "hub-tiles");
-    list.forEach(function (t) {
+    shown.forEach(function (t) {
       var d = el("div", "hub-tile");
       d.appendChild(el("b", null, String(t[0])));
       d.appendChild(el("span", null, t[1]));
@@ -94,12 +105,13 @@
       function best(rows) {
         return Math.round(rows.reduce(function (m, x) { return x.total ? Math.max(m, x.score / x.total * 100) : m; }, 0));
       }
-      gradesBody.appendChild(tiles([
+      var gradeTiles = tiles([
         [ex.length, "امتحان"],
         [ex.length ? avg(ex) + "%" : "—", "متوسط الامتحانات"],
         [ex.length ? best(ex) + "%" : "—", "أفضل نتيجة"],
         [qz.length, "تدريب"]
-      ]));
+      ]);
+      if (gradeTiles) gradesBody.appendChild(gradeTiles);
       var last = ex[0] || qz[0];
       if (last && last.created_at) {
         gradesBody.appendChild(note("آخر تسليم: " + new Date(last.created_at).toLocaleDateString("ar-EG-u-nu-latn") + " — " + last.score + " / " + last.total));
@@ -131,7 +143,8 @@
       while (days[localDateKey(day)]) { streak++; day.setDate(day.getDate() - 1); }
       var bestEx = ex.reduce(function (m, x) { return x.total ? Math.max(m, x.score / x.total * 100) : m; }, 0);
       var bestQz = qz.reduce(function (m, x) { return x.total ? Math.max(m, x.score / x.total * 100) : m; }, 0);
-      achBody.appendChild(tiles([[streak, "يوم متتالي"], [prog.length, "درس خلّصته"], [ex.length, "امتحان"], [qz.length, "تدريب"]]));
+      var achTiles = tiles([[streak, "يوم متتالي"], [prog.length, "درس خلّصته"], [ex.length, "امتحان"], [qz.length, "تدريب"]]);
+      if (achTiles) achBody.appendChild(achTiles);
       var badges = [
         ["أول درس", prog.length >= 1], ["5 دروس", prog.length >= 5], ["25 درس", prog.length >= 25],
         ["أول امتحان", ex.length >= 1], ["امتحان 90%+", bestEx >= 90],
@@ -169,12 +182,13 @@
         var thisWeek = weekStartOf(new Date());
         var due = plan.filter(function (x) { return String(x.week_start) <= thisWeek; });
         var open = due.filter(function (x) { return !done[x.lesson_id]; });
-        planBody.appendChild(tiles([
+        var planTiles = tiles([
           [due.length, "درس في الخطة"],
           [due.length - open.length, "خلصته"],
           [open.length, "فاضل"],
           [due.length ? Math.round((due.length - open.length) / due.length * 100) + "%" : "—", "الإنجاز"]
-        ]));
+        ]);
+        if (planTiles) planBody.appendChild(planTiles);
         var list = el("div", "hub-rows");
         plan.filter(function (x) { return String(x.week_start) === thisWeek; }).forEach(function (x) {
           var row = el("div", "hub-row");
