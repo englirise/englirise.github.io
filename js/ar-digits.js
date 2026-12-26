@@ -59,3 +59,49 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
   else start();
 })();
+
+/* ===== صوت واحد بس في نفس الوقت =====
+   كريم: لو مقطع شغال وفتحت/شغّلت مقطع تاني، الأول يقف والتاني هو اللي يشتغل.
+   المصدر واحد (متغير واحد فيه العنصر الشغال)، والاعتماد على حدث play نفسه
+   بـcapture — يعني حتى لو الطالب شغّل من كنترول المتصفح أو من مشغّل تاني
+   جوه الصفحة، الصوت القديم بيقف برضه. الملف ده متحمّل في كل الصفحات تقريبًا،
+   فالقاعدة واحدة في كل مشغّلات المنصة. */
+(function () {
+  if (window.__engAudioOne) return;
+  window.__engAudioOne = true;
+  var playing = null;
+
+  function stop(el) {
+    if (!el || el === playing) return;
+    try { el.pause(); } catch (e) {}
+    try { if (!el.ended) el.currentTime = 0; } catch (e) {}
+  }
+
+  /* playExclusive: تتنادى قبل أي تشغيل من كود المنصة */
+  window.playExclusive = function (el) {
+    if (!el) return null;
+    if (playing && playing !== el) stop(playing);
+    playing = el;
+    try {
+      var p = el.play();
+      if (p && typeof p.catch === "function") p.catch(function () {});
+    } catch (e) {}
+    return el;
+  };
+
+  /* أي تشغيل من أي مكان (زرار المنصة، كنترول المتصفح، مشغّل تاني) بيوقف اللي قبله */
+  document.addEventListener("play", function (e) {
+    var t = e.target;
+    if (!t || (t.tagName !== "AUDIO" && t.tagName !== "VIDEO")) return;
+    if (playing && playing !== t) stop(playing);
+    playing = t;
+  }, true);
+
+  /* لو العنصر خلص أو اتوقف، منسيبش إشارة لعنصر مش شغال */
+  document.addEventListener("ended", function (e) {
+    if (e.target === playing) playing = null;
+  }, true);
+  document.addEventListener("pause", function (e) {
+    if (e.target === playing) playing = null;
+  }, true);
+})();
