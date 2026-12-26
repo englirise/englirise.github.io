@@ -2260,7 +2260,9 @@ html.id-modal-open{overflow:hidden}
 @media(max-width:900px){.id-card{flex:1 1 calc(50% - 10px);max-width:calc(50% - 10px)}}
 @media(max-width:600px){
   .id-card{flex:1 1 100%;max-width:100%}
-  .id-thumb{aspect-ratio:16/9}
+  .id-thumb{aspect-ratio:16/9;height:auto}
+  /* الصورة بتاخد مكانها مطلق عشان متفرضش ارتفاعها الأصلي على الكارت. */
+  .id-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   .id-meta{padding:12px 14px 15px;gap:5px}
   .id-meta b{font-size:1rem}
   .id-meta span{font-size:.88rem}
