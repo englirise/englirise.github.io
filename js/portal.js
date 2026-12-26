@@ -796,7 +796,25 @@
     } catch (e) {}
     examOpenTimers.forEach(window.clearTimeout); examOpenTimers = [];
     if (!(exams || []).length) {
-      examList.appendChild(mk("p", "exam-muted", t("مفيش امتحانات متاحة لصفك دلوقتي.", "No exams are available for your grade yet.")));
+      /* سياسة القراءة بتخفي امتحانات الصف كلها لو الطالب مش مشترك، فالقايمة
+         بترجع فاضية. الرسالة القديمة كانت بتقول «مفيش امتحانات لصفك» وده مش
+         صح — بنفرّق بين طالب من غير اشتراك وطالب عنده اشتراك ومفيش امتحان. */
+      let hasMonth = false;
+      try {
+        const acc = await client.from("student_month_access").select("month_no").gt("expires_at", new Date().toISOString()).limit(1);
+        hasMonth = !!(acc && acc.data && acc.data.length);
+      } catch (e) { hasMonth = false; }
+      if (isStale()) return;
+      if (hasMonth) {
+        examList.appendChild(mk("p", "exam-muted", t("مفيش امتحانات متاحة لصفك دلوقتي.", "No exams are available for your grade yet.")));
+      } else {
+        examList.appendChild(mk("p", "exam-muted", t("امتحانات صفك بتفتح مع الاشتراك. فعّل الشهر الأول من صفحة كورساتك، والامتحانات هتظهر هنا على طول.", "Your grade exams open with an active month. Activate the first month from your courses page and they will show up here.")));
+        const go = mk("a", "btn", t("افتح كورساتي", "Open my courses"));
+        go.href = "index.html#courses";
+        go.style.display = "inline-block";
+        go.style.marginTop = "8px";
+        examList.appendChild(go);
+      }
       return;
     }
     const tableWrap = mk("div", "exam-tablewrap");
