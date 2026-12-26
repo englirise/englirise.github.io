@@ -1199,7 +1199,7 @@ function lsLesson(file, seriesTitle, partLabel, inline, showShadow){
        ممكن تكون لسه ما وصلتش. */
     const liveSents = (typeof lsSentences === 'function') ? lsSentences(file, L) : [];
     const sents = (liveSents && liveSents.length) ? liveSents : shSents;
-    if (!sents.length || showShadow === false) return;
+    if (showShadow === false) return;
     /* نص الحوار بيوصل بعد كده (تحميل غير متزامن) وبيستبدل محتوى الشاشة،
        فبنلزق الشادوينج تاني في آخر النص كل مرة المحتوى يتغيّر. */
     const attach = function () {
