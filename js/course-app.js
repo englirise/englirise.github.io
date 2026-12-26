@@ -1195,7 +1195,17 @@ function lsLesson(file, seriesTitle, partLabel, inline, showShadow){
 
   const scrScript = lpScreen('\u0627\u0644\u0633\u0643\u0631\u064a\u0628\u062a', function (body) {
     B[2](body);
-    if (shadowOn) body.appendChild(shadowInline());
+    if (!shadowOn) return;
+    /* نص الحوار بيوصل بعد كده (تحميل غير متزامن) وبيستبدل محتوى الشاشة،
+       فبنلزق الشادوينج تاني في آخر النص كل مرة المحتوى يتغيّر. */
+    const attach = function () {
+      if (body.querySelector('.ls-shadow-inline')) return;
+      body.appendChild(shadowInline());
+    };
+    try { new MutationObserver(attach).observe(body, { childList: true }); } catch (e) {}
+    attach();
+    setTimeout(attach, 400);
+    setTimeout(attach, 1500);
   });
   const scrWords = lpScreen('\u0627\u0644\u0643\u0644\u0645\u0627\u062a', B[3]);
   const scrTask = lpScreen('\u0645\u0647\u0645\u062a\u0643', B[4]);
