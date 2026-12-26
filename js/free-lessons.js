@@ -36,13 +36,21 @@
     return box;
   }
 
-  /* نص المقدمة بيتظبط على عدد الدروس الفعلي: واحد = مفرد، أكتر من واحد = جمع. */
+  /* نص المقدمة بيتظبط على عدد الدروس الفعلي. الافتراضي في الصفحة مفرد،
+     ولو الدروس أكتر من واحد بنحوّله لجمع — من غير ما نلمس نص كتبه كريم من اللوحة. */
+  var SING_INTRO = "جرّب الشرح قبل ما تسجّل. الدرس ده مفتوح لأي حد من غير حساب.";
+  var PLUR_INTRO = "جرّب الشرح قبل ما تسجّل. الدروس دي مفتوحة لأي حد من غير حساب.";
   function introFor(n) {
     var p = document.querySelector('[data-txt="free.t2"]');
     if (!p) return;
-    p.textContent = n === 1
-      ? "جرّب الشرح قبل ما تسجّل. الدرس ده مفتوح لأي حد من غير حساب."
-      : "جرّب الشرح قبل ما تسجّل. الدروس دي مفتوحة لأي حد من غير حساب.";
+    var cur = String(p.textContent || "").trim();
+    if (n > 1 && (cur === SING_INTRO || cur === "")) {
+      p.removeAttribute("data-txt");
+      p.textContent = PLUR_INTRO;
+    } else if (n === 1 && cur === PLUR_INTRO) {
+      p.removeAttribute("data-txt");
+      p.textContent = SING_INTRO;
+    }
   }
 
   async function load() {
