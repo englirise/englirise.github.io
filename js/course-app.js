@@ -3767,6 +3767,22 @@ async function showCourses(){
   renderMistakes().then(box => { if (box) extra.append(box); }).catch(() => {});
 }
 
+/* تاب «الترتيب» في الشريط السفلي بيفتح #tab-rank — كان بيفتح الصفحة عند
+   الوحدات ويسيب الترتيب على بعد ٣٠٠٠px تحت، فالطالب يحس إن التاب مش شغال.
+   بننزّل لقسم الترتيب نفسه بعد الرسم. */
+(function () {
+  function jumpRank() {
+    try {
+      if (!/#tab-rank\b/.test(location.hash)) return;
+      var el = document.getElementById('sec-rank');
+      if (el) el.scrollIntoView({ block: 'start' });
+    } catch (e) {}
+  }
+  window.addEventListener('hashchange', function () { setTimeout(jumpRank, 350); });
+  window.addEventListener('load', function () { setTimeout(jumpRank, 900); });
+  setTimeout(jumpRank, 1600);
+})();
+
 const SKILLS = [['listening','استماع','🎧','افهم الإنجليزي وهو بيتقال'],['reading','قراءة','📖','نصوص وأسئلة فهم'],['writing','كتابة','✍️','اكتب جُمل وفقرات صح'],['speaking','محادثة','🎤','انطق وتكلم بثقة'],['idioms','كلمات وتعبيرات','💬','إيديومز ونطق واختصارات من فيديوهات أ/ كريم'],['accent-us','الأكسنت الأمريكي','US','نطق أمريكي'],['accent-uk','الأكسنت البريطاني','GB','نطق بريطاني']];
 /* ---- مهارات اللغة: مسارين للأكسنت (أمريكي/بريطاني)، وكل مسار فيه نفس المهارات
    مقسومة على مستويات CEFR من A1 لـ C2. المحتوى نفسه في المسارين: الاستماع من

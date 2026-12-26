@@ -2377,3 +2377,6 @@ html.id-modal-open{overflow:hidden}
 .cc-sec-h:first-child{margin-top:4px}
 .cc-sec-badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;background:var(--brand-500,#12C8DC);color:#04121C;font-size:.74rem;font-weight:800}
 .cc-status.cc-mine{background:var(--brand-500,#12C8DC);color:#04121C}
+
+/* قسم الترتيب لما الشريط السفلي يفتحه: مساحة للهيدر اللاصق */
+#sec-rank{scroll-margin-top:84px}
