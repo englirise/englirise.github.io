@@ -121,4 +121,31 @@
   document.addEventListener("pause", function (e) {
     if (e.target === playing) playing = null;
   }, true);
+
+  /* حارس ثالث بيدور كل نص ثانية: لو لقى أكتر من عنصر شغال، بيسيب اللي بدأ
+     آخر واحد ويوقف الباقي. ده مش بيعتمد على أي حدث ولا على أي مشغّل معيّن —
+     شغال حتى لو الصوت جاي من كنترول المتصفح أو من كود مش بيستخدم الدالة. */
+  var lastStart = null;
+  document.addEventListener("play", function (e) {
+    var t = e.target;
+    if (t && (t.tagName === "AUDIO" || t.tagName === "VIDEO")) lastStart = t;
+  }, true);
+  setInterval(function () {
+    var list = document.getElementsByTagName("audio"), live = [], i, el;
+    for (i = 0; i < list.length; i++) {
+      el = list[i];
+      if (!el.paused && !el.ended && el.currentTime > 0.05) live.push(el);
+    }
+    if (live.length < 2) return;
+    /* اللي بدأ آخر واحد: العنصر المسجّل من حدث play، وإلا الأقل وقت تشغيل */
+    var keep = (lastStart && live.indexOf(lastStart) > -1) ? lastStart : live[0];
+    if (!(lastStart && live.indexOf(lastStart) > -1)) {
+      keep = live.reduce(function (a, b) { return b.currentTime < a.currentTime ? b : a; }, live[0]);
+    }
+    live.forEach(function (x) {
+      if (x === keep) return;
+      try { x.pause(); } catch (e) {}
+      try { if (!x.ended) x.currentTime = 0; } catch (e) {}
+    });
+  }, 600);
 })();
