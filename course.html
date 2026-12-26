@@ -8446,11 +8446,19 @@ function clearSlowBootNote(){ const n = document.getElementById('slow-boot-note'
     } else if (p) { p.classList.remove('on'); }
   }
   var settled = true;
+  /* الحبيبة الغامقة دي (#route-pill) كانت بتطلع لحطة مع كل تغيير hash وهي فاضية
+     تقريبًا، فبانت زي مستطيل أسود بيلمع ويختفي والطالب بينزل الصفحة.
+     بقينا بنستنى نص ثانية قبل ما نعرضها: لو المحتوى جه بسرعة (الحالة العادية) مبتظهرش خالص،
+     ولو التحميل اتأخر بتطلع زي ما كانت. */
+  var pillTimer = 0;
+  function clearPillTimer() { clearTimeout(pillTimer); pillTimer = 0; }
   if (app && window.MutationObserver) {
-    new MutationObserver(function(){ if (!settled) { settled = true; pill(false); } }).observe(app, {childList:true});
+    new MutationObserver(function(){ if (!settled) { settled = true; clearPillTimer(); pill(false); } }).observe(app, {childList:true});
   }
   window.addEventListener('hashchange', function(){
-    settled = false; pill(true);
+    settled = false;
+    clearPillTimer();
+    pillTimer = setTimeout(function(){ if (!settled) pill(true); }, 500);
     setTimeout(function(){ if (!settled) pill(false); }, 15000);
   });
   var t0 = Date.now();
