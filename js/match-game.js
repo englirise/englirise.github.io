@@ -177,7 +177,10 @@
     var title = document.createElement("p"); title.className = "lsm-title"; title.textContent = opts.title || "ابنِ الجملة من الكلمات";
     var prompt = document.createElement("p"); prompt.className = "lsm-prompt"; prompt.dir = "auto"; prompt.textContent = opts.prompt || "";
     var slotsBox = document.createElement("div"); slotsBox.className = "lsm-slots";
+    /* جملة إنجليزي: الفراغات من الشمال لليمين عشان الترتيب يتقرأ صح، والعربي العكس */
+    slotsBox.dir = /[A-Za-z]/.test(answer) ? "ltr" : "rtl";
     var bankBox = document.createElement("div"); bankBox.className = "lsm-bank";
+    bankBox.dir = /[A-Za-z]/.test(answer) ? "ltr" : "rtl";
     var live = document.createElement("p"); live.className = "lsm-live"; live.setAttribute("aria-live", "polite");
     var check = document.createElement("button"); check.type = "button"; check.className = "lsm-check"; check.textContent = "تحقق";
     var doneMsg = document.createElement("p"); doneMsg.className = "lsm-done"; doneMsg.hidden = true;
