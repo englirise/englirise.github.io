@@ -4879,7 +4879,9 @@ async function renderQuiz(lessonId, target){
   if (!questions.length) return;
   const sec = h('section',{class:'quiz'}, h('h2',{},'تدريب سريع على الدرس'));
   const best = await db.from('lesson_quiz_results').select('score,total').eq('lesson_id', lessonId).maybeSingle();
-  if (best.data) sec.append(h('p',{class:'best'},'أفضل نتيجة ليك: ' + best.data.score + ' من ' + best.data.total));
+  const bestLine = h('p',{class:'best'});
+  if (best.data) bestLine.textContent = 'أفضل نتيجة ليك: ' + best.data.score + ' من ' + best.data.total;
+  if (best.data) sec.append(bestLine);
   const form = h('form',{});
   questions.forEach((q, i) => {
     const box = h('fieldset',{class:'q'});
@@ -4909,7 +4911,13 @@ async function renderQuiz(lessonId, target){
     submit.disabled = true;
     const r = await db.rpc('submit_lesson_quiz', { p_lesson_id: lessonId, p_answers: answers });
     if (r.error || !r.data) { submitting = false; submit.disabled = false; out.textContent = 'ماتحفظش، جرّب تاني.'; return; }
-    out.textContent = 'نتيجتك: ' + r.data.score + ' من ' + r.data.total + (r.data.score === r.data.total ? ' — برافو عليك! 🎉' : ' — بص على المراجعة تحت، كل غلطة ليها شرح.');
+    /* «أفضل نتيجة ليك» جنب نتيجة المحاولة (كريم 26 ديسمبر): الجدول بيحفظ أعلى درجة،
+       فاللي بيتعرض هو الأفضل بعد المحاولة دي — لو المحاولة دي أحسن من اللي قبلها
+       الرقم بيطلع هو نفسه، ولو أقل الطالب بيشوف الفرق على طول. */
+    const bestNow = Math.max(r.data.score, best.data ? best.data.score : 0);
+    out.textContent = 'نتيجتك: ' + r.data.score + ' من ' + r.data.total + (r.data.score === r.data.total ? ' — برافو عليك! 🎉' : ' — بص على المراجعة تحت، كل غلطة ليها شرح.') +
+      ' · أفضل نتيجة ليك: ' + bestNow + ' من ' + r.data.total;
+    if (bestLine) bestLine.textContent = 'أفضل نتيجة ليك: ' + bestNow + ' من ' + r.data.total;
     form.querySelectorAll('input').forEach(x => x.disabled = true);
     submit.hidden = true;
     form.append(review);

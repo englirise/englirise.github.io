@@ -96,7 +96,9 @@ function txtKey(k, f) { try { return (window.engText && window.engText(k)) || f;
     { key: "signer", bbox: [256, 2181, 964, 2263], font: "Montserrat", weight: 900, size: 95, ltr: true },
     { key: "signer_role", bbox: [216, 2290, 985, 2345], font: "Poppins", weight: 700, size: 46, ltr: true },
     { key: "grade", bbox: [2370, 2057, 2759, 2143], font: "Montserrat", weight: 900, size: 100, ltr: true },
-    { key: "year", bbox: [2421, 2181, 2666, 2261], font: "Montserrat", weight: 900, size: 95, ltr: true }
+    { key: "year", bbox: [2421, 2181, 2666, 2261], font: "Montserrat", weight: 900, size: 95, ltr: true },
+    /* رقم الشهادة في ركن الورقة (كريم 26 ديسمبر) عشان أي حد يشوف الورقة يلاقي الرقم */
+    { key: "serial", bbox: [2690, 2300, 3390, 2390], font: "Poppins", weight: 700, size: 44, ltr: true }
   ];
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]; }); }
@@ -133,6 +135,21 @@ function txtKey(k, f) { try { return (window.engText && window.engText(k)) || f;
     if (!stage) return;
     var frame = stage.parentElement;
     var avail = frame.clientWidth || document.documentElement.clientWidth;
+    /* الموبايل بالطول: الورقة كانت بتصغّر لعرض الشاشة فتطلع صغيرة ومش مقروءة.
+       بنلفّها ٩٠° ونكبّرها على قد طول الشاشة، فالورقة تبقى أكبر بكتير (كريم 26 ديسمبر). */
+    var vw = document.documentElement.clientWidth || window.innerWidth;
+    var vh = window.innerHeight || 800;
+    if (vw <= 640 && vh > vw) {
+      var s2 = Math.min((vh - 120) / 3508, (vw - 12) / 2480);
+      stage.style.transformOrigin = "top left";
+      stage.style.transform = "translateX(" + Math.round(2480 * s2) + "px) rotate(90deg) scale(" + s2 + ")";
+      frame.style.height = Math.round(3508 * s2) + "px";
+      frame.style.width = Math.round(2480 * s2) + "px";
+      frame.style.margin = "0 auto";
+      return;
+    }
+    frame.style.width = "";
+    frame.style.margin = "";
     var scale = Math.min(1, avail / 3508);
     stage.style.transform = "scale(" + scale + ")";
     frame.style.height = Math.round(2480 * scale) + "px";
@@ -144,6 +161,7 @@ function txtKey(k, f) { try { return (window.engText && window.engText(k)) || f;
     T.student_name = d.student_name || "";
     T.grade = gradeLabel(d.course_title);
     T.year = String(new Date(d.issued_at || Date.now()).getFullYear());
+    T.serial = d.serial ? ("No. " + d.serial) : "";
 
     var html = '<div class="stage" id="stage"><img class="bg" src="' + esc(cfg.bg || BG_DEFAULT) + '" alt="">';
     FIELDS.forEach(function (f) {
