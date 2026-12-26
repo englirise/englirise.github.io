@@ -803,7 +803,9 @@
     const table = mk("table", "exam-table");
     const thead = mk("thead");
     const hr = mk("tr");
-    [t("الامتحان", "Exam"), t("تاريخ الإضافة", "Added"), t("الوقت المستغرق", "Time spent"), t("عدد الأسئلة", "Questions"), t("النجاح من", "Pass mark"), t("النتيجة", "Result"), t("الحالة", "Status")].forEach(function (h) { hr.appendChild(mk("th", "", h)); });
+    /* «النجاح من» مش عمود: رقم ثابت بيتكرر في كل صف وبيتلغبط مع النتيجة.
+       بنكتبه مرة واحدة تحت اسم الامتحان. */
+    [t("الامتحان", "Exam"), t("تاريخ الإضافة", "Added"), t("الوقت المستغرق", "Time spent"), t("عدد الأسئلة", "Questions"), t("النتيجة", "Result"), t("الحالة", "Status")].forEach(function (h) { hr.appendChild(mk("th", "", h)); });
     thead.appendChild(hr); table.appendChild(thead);
     const tbody = mk("tbody"); table.appendChild(tbody); tableWrap.appendChild(table);
     examList.appendChild(tableWrap);
@@ -845,7 +847,7 @@
       nameCell.appendChild(chev);
       /* الرقم اللي كان بيظهر لوحده جنب الاسم على الموبايل هو تاريخ إضافة الامتحان — بنوضّحه. */
       if (exam.created_at) {
-        const sub = mk("small", "exam-name-sub", t("أُضيف في", "Added ") + new Date(exam.created_at).toLocaleDateString(locale));
+        const sub = mk("small", "exam-name-sub", t("أُضيف في", "Added ") + new Date(exam.created_at).toLocaleDateString(locale) + t(" · النجاح من ", " · Pass mark ") + Number(exam.pass_pct || 50) + "٪");
         sub.style.display = "block";
         sub.style.color = "var(--muted, #8FA3B8)";
         sub.style.fontSize = ".72rem";
@@ -857,15 +859,12 @@
       tr.appendChild(mk("td", "exam-td-date", exam.created_at ? new Date(exam.created_at).toLocaleDateString(locale) : "—"));
       tr.appendChild(mk("td", "exam-td-time", fmtDur(spentSecs)));
       tr.appendChild(mk("td", "exam-td-count", qCount ? String(qCount) : "—"));
-      /* شرط النجاح ظاهر قبل ما الطالب يبدأ */
       var passPct = Number(exam.pass_pct || 50);
-      var passCell = mk("td", "exam-td-pass", passPct + "٪");
+      const scoreCell = mk("td", "exam-td-score", done ? pctOf(done) + "٪" : "—");
       if (done) {
         var passed = pctOf(done) >= passPct;
-        passCell.appendChild(mk("span", "exam-chip " + (passed ? "ok" : "off"), passed ? t("ناجح", "Passed") : t("مش ناجح", "Below")));
+        scoreCell.appendChild(mk("span", "exam-chip " + (passed ? "ok" : "off"), passed ? t("ناجح", "Passed") : t("مش ناجح", "Below")));
       }
-      tr.appendChild(passCell);
-      const scoreCell = mk("td", "exam-td-score", done ? pctOf(done) + "٪" : "—");
       tr.appendChild(scoreCell);
       /* عمود النتيجة لازم يقول نفس رقم كارت النتيجة: الدرجة النهائية ٧٠/٣٠. */
       if (done) {
@@ -874,7 +873,7 @@
           if (!w || w.final_pct === null || w.final_pct === undefined || !(Number(w.written_total) > 0)) return;
           const fin = Number(w.final_pct);
           scoreCell.textContent = fin + "٪" + (Number(w.written_pending) > 0 ? t(" (مؤقتة)", " (provisional)") : "");
-          const chip = passCell.querySelector(".exam-chip");
+          const chip = scoreCell.querySelector(".exam-chip");
           if (chip) {
             const okNow = fin >= passPct;
             chip.className = "exam-chip " + (okNow ? "ok" : "off");
@@ -924,7 +923,7 @@
       const drow = mk("tr", "exam-drow");
       drow.hidden = true;
       const dcell = mk("td", "");
-      dcell.colSpan = 6;
+      dcell.colSpan = 6; /* الأعمدة الظاهرة على الديسكتوب */
       const details = mk("div", "exam-details");
       const statRow = mk("div", "exam-stats");
       const addStat = function (label, value) {

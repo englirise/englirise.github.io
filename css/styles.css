@@ -766,9 +766,9 @@ section{padding:46px 0}
    (تاريخ الإضافة وعدد الأسئلة) وبنكبّر الباقي، عشان زرار ابدأ/استكمال يفضل ظاهر. */
 @media(max-width:560px){
   .exam-table{min-width:0;font-size:.78rem;table-layout:fixed;width:100%}
-  .exam-table th:nth-child(1){width:44%}
-  .exam-table th:nth-child(5){width:18%}
-  .exam-table th:nth-child(6){width:38%}
+  .exam-table th:nth-child(1){width:52%}
+  .exam-table th:nth-child(5){width:20%}
+  .exam-table th:nth-child(6){width:28%}
   .exam-table .exam-td-time,.exam-table th:nth-child(3){display:none}
   .exam-table .exam-name-btn{font-size:.78rem}
   .exam-table .exam-td-score{font-size:.82rem;font-weight:700}
@@ -1683,9 +1683,9 @@ section{padding:46px 0}
    (تاريخ الإضافة وعدد الأسئلة) وبنكبّر الباقي، عشان زرار ابدأ/استكمال يفضل ظاهر. */
 @media(max-width:560px){
   .exam-table{min-width:0;font-size:.78rem;table-layout:fixed;width:100%}
-  .exam-table th:nth-child(1){width:44%}
-  .exam-table th:nth-child(5){width:18%}
-  .exam-table th:nth-child(6){width:38%}
+  .exam-table th:nth-child(1){width:52%}
+  .exam-table th:nth-child(5){width:20%}
+  .exam-table th:nth-child(6){width:28%}
   .exam-table .exam-td-time,.exam-table th:nth-child(3){display:none}
   .exam-table .exam-name-btn{font-size:.78rem}
   .exam-table .exam-td-score{font-size:.82rem;font-weight:700}
@@ -2065,3 +2065,16 @@ header.hero .btn.ghost{background:transparent;color:#eaf7fb;border:1.5px solid r
 
 /* لافتة «مؤقتة» جنب الدرجة الكبيرة لحد ما المقالي يتصحح */
 .score-provisional{margin:2px 0 10px;display:inline-block;padding:4px 12px;border-radius:999px;background:#fff4e0;color:#8a5a00;font-size:.8rem;font-weight:700}
+
+
+/* جدول الامتحانات على الديسكتوب: عمود «النجاح من» اتشال (الرقم بقى تحت اسم
+   الامتحان)، والأعمدة الباقية ليها عرض ثابت عشان الجدول مايتسحبش أفقيًا. */
+.exam-table{width:100%;table-layout:fixed;font-size:.86rem}
+.exam-table th:nth-child(1){width:32%}
+.exam-table th:nth-child(2){width:13%}
+.exam-table th:nth-child(3){width:11%}
+.exam-table th:nth-child(4){width:9%}
+.exam-table th:nth-child(5){width:16%}
+.exam-table th:nth-child(6){width:19%}
+.exam-table td{overflow-wrap:anywhere;vertical-align:top}
+.exam-td-score .exam-chip{display:block;margin-top:4px}
