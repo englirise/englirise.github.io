@@ -188,3 +188,14 @@ a.stg-hero:hover .stg-hero-go{filter:brightness(1.06)}
 .stg-card.has-img .stg-hero-img{position:static;order:-1;width:calc(100% + 32px);margin:0 -16px 14px;
   height:auto;aspect-ratio:16/9;object-fit:cover;object-position:center;border-radius:18px 18px 0 0;display:block}
 @media(max-width:390px){.stg-card.has-img{padding:0 12px 14px}.stg-card.has-img .stg-hero-img{width:calc(100% + 24px);margin:0 -12px 12px}}
+
+/* كارت المرحلة بيفتح صفوفه جوه نفسه (كريم 26 ديسمبر) — مفيش صفحة وسيطة.
+   اللوحة جوه الكارت، والكارت overflow:hidden فبنتأكد إن الكروت جوّه بعرض الكارت. */
+.stg-hero-panel{display:none;position:relative;z-index:4;pointer-events:auto;padding:2px 14px 14px}
+.stg-hero.is-open .stg-hero-panel{display:block}
+.stg-hero.is-open{box-shadow:0 14px 30px rgba(9,26,40,.14)}
+.stg-hero-panel .stg-grades{grid-template-columns:1fr;gap:8px}
+.stg-hero-panel .stg-gcard{min-width:0}
+.stg-hero-more{display:inline-flex;margin:12px 0 0;font-size:.86rem;font-weight:800;color:#0A7C8C;text-decoration:none}
+.stg-hero-more:hover{text-decoration:underline}
+@media(min-width:760px){.stg-hero-panel{padding:2px 18px 18px}}

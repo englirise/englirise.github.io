@@ -2371,3 +2371,9 @@ html.id-modal-open{overflow:hidden}
 
 /* جُمل الأمثلة جوه كارت الكلمة كانت <p> من غير قيد، فتطلع أوسع من الكارت وتتقص. */
 .id-card p{min-width:0;max-width:100%;overflow-wrap:anywhere;white-space:normal}
+
+/* «كورساتي»: صفّ الطالب الأول بشارة «صفّك»، والباقي تحته في قسم منفصل. */
+.cc-sec-h{display:flex;align-items:center;gap:8px;margin:18px 2px 10px;font-size:1.02rem;font-weight:800;color:var(--ink,#0B2230)}
+.cc-sec-h:first-child{margin-top:4px}
+.cc-sec-badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;background:var(--brand-500,#12C8DC);color:#04121C;font-size:.74rem;font-weight:800}
+.cc-status.cc-mine{background:var(--brand-500,#12C8DC);color:#04121C}

@@ -65,11 +65,58 @@
     }, function () { cb(""); });
   }
 
+  /* كارت المرحلة بيفتح صفوفه جواه على طول، بدل ما يودّي على صفحة المرحلة
+     الوسيطة (كريم 26 ديسمبر). الشيبس تحت لسه بتودّي على الصف مباشرة. */
+  var MINE = "";
+  function fillPanel(card, mine) {
+    var panel = card.querySelector(".stg-hero-panel");
+    if (!panel) return;
+    var id = card.getAttribute("data-stage-id");
+    panel.textContent = "";
+    var box = document.createElement("div");
+    box.className = "stg-grades";
+    G.grades(id).forEach(function (g, i) { box.appendChild(SC.gradeCard(g, i, mine)); });
+    panel.appendChild(box);
+    var more = document.createElement("a");
+    more.className = "stg-hero-more";
+    more.href = G.stageUrl(id);
+    more.textContent = "صفحة المرحلة كاملة ←";
+    panel.appendChild(more);
+  }
+  function wire(card) {
+    var hit = card.querySelector(".stg-hero-hit");
+    var panel = card.querySelector(".stg-hero-panel");
+    if (!hit || !panel) return;
+    hit.setAttribute("role", "button");
+    hit.setAttribute("aria-expanded", "false");
+    hit.addEventListener("click", function (ev) {
+      ev.preventDefault();
+      var open = !card.classList.contains("is-open");
+      card.classList.toggle("is-open", open);
+      hit.setAttribute("aria-expanded", open ? "true" : "false");
+      var go = card.querySelector(".stg-hero-go");
+      if (open && !panel.children.length) fillPanel(card, MINE);
+      if (go) go.textContent = open ? "اخفي الصفوف ↑" : "اعرض الصفوف ←";
+    });
+  }
+
   /* أول رسم: فوري */
-  G.STAGES.forEach(function (s) { pick.appendChild(SC.bigStage(s)); });
+  G.STAGES.forEach(function (s) { pick.appendChild(SC.bigStage(s, { expand: true })); });
   applyConfig();
+  Array.prototype.forEach.call(pick.querySelectorAll(".stg-hero"), wire);
 
   /* بعد كده: الإعدادات والصف الشخصي */
-  G.load().then(function () { applyConfig(); }, function () {});
-  myGrade(function (g) { applyMine(g); });
+  G.load().then(function () {
+    applyConfig();
+    Array.prototype.forEach.call(pick.querySelectorAll(".stg-hero"), function (c) {
+      if (c.classList.contains("is-open")) fillPanel(c, MINE);
+    });
+  }, function () {});
+  myGrade(function (g) {
+    MINE = g || "";
+    applyMine(g);
+    Array.prototype.forEach.call(pick.querySelectorAll(".stg-hero"), function (c) {
+      if (c.classList.contains("is-open")) fillPanel(c, MINE);
+    });
+  });
 })();

@@ -3576,7 +3576,7 @@ function courseRowsNode(rows, admG){
           h('span',{class:'d'}, c.description || ''))));
       return;
     }
-    list.append(h('a',{class:'row',href:'#c-'+c.id,'data-title':c.title,'data-grade':c.grade||''},
+    list.append(h('a',{class:'row',href:'#c-'+c.id,'data-title':c.title,'data-grade':c.grade||'', ...(c.mine?{'data-mine':'1'}:{})},
     h('span',{},
       h('span',{class:'t'}, isAdmin && !admG && GRADES[c.grade] && GRADES[c.grade] !== c.title ? c.title + ' (' + GRADES[c.grade] + ')' : c.title),
       c.description ? h('span',{class:'d'}, c.description) : '')));
@@ -3642,7 +3642,22 @@ async function showCourses(){
         h('a',{href:SUPPORT_WA,target:'_blank',rel:'noopener'},'كلّم مستر كريم'));
       currentList = null;
     }
-    else { body = rowsFor(rows); currentList = body; }
+    else {
+      /* «كورساتي» بتعرض صفّ الطالب الأول ومميز، وباقي الصفوف والكورسات تحته —
+         مفيش حاجة مخفية (كريم 26 ديسمبر). */
+      const mineRows = rows.filter(r => !r.rest);
+      const restRows = rows.filter(r => r.rest);
+      const own = rowsFor(mineRows);
+      currentList = own;
+      if (restRows.length) {
+        body = h('div',{},
+          (!isAdmin && myGradeName) ? h('h2',{class:'cc-sec-h'},
+            h('span',{class:'cc-sec-badge'},'صفّك'), ' ' + myGradeName) : '',
+          own,
+          h('h2',{class:'cc-sec-h'}, isAdmin ? 'باقي الصفوف والكورسات' : 'باقي الصفوف'),
+          rowsFor(restRows));
+      } else body = own;
+    }
     show(head, sub, gradeBar, noGradeBar, body);
     placeGoal();
   }
@@ -3688,17 +3703,28 @@ async function showCourses(){
   let rows = (data || []).map(c => ({ id: c.id, title: c.title, description: c.description || '', grade: c.grade }));
   /* كل الكورسات المنشورة بتظهر ككروت، وحالة كل صف (مفعّل/مش مشترك) على الكارت */
   if (admG) rows = rows.filter(c => c.grade === admG);
+  /* المدير: صفّه الأول والباقي تحته، وشارة «صفّك» على كارت صفّه. */
+  if (isAdmin && !admG && profile && profile.grade) {
+    const mineGrade = profile.grade;
+    rows = rows.map(c => ({ ...c, mine: c.grade === mineGrade ? 1 : 0 }));
+    rows.sort((a, b) => (b.mine ? 1 : 0) - (a.mine ? 1 : 0));
+  }
   /* تاب كورساتي للطالب = كروت الشهور (3 شهور، وحدتين لكل شهر) بدل كارت الصف. */
   if (!isAdmin) {
     /* مفيش صف محدد؟ مانعرضش شهور صف مش صفه — البانر فوق بيقول له يعمل إيه. */
     const mine = profile.grade ? (rows.filter(c => c.grade === profile.grade)[0] || null) : null;
     if (mine) {
       const MN = ['الأول','الثاني','الثالث'];
-      rows = [1,2,3].map(m => ({
+      const months = [1,2,3].map(m => ({
         id: mine.id, grade: mine.grade, month: m,
         title: 'الشهر ' + MN[m-1],
         description: 'الوحدتان ' + (m*2-1) + ' و ' + (m*2)
       }));
+      /* باقي الصفوف تظهر تحت كروت شهور صفّه، مش مخفية. */
+      const rest = rows.filter(c => c.grade !== profile.grade).map(c => ({
+        id: c.id, grade: c.grade, title: c.title, description: c.description || '', rest: 1
+      }));
+      rows = months.concat(rest);
     } else rows = [];
   }
   if (!isAdmin) window.__myCourses = rows;

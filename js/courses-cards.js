@@ -305,6 +305,8 @@
        وبعدهم باقي الكورسات بترتيبها زي ما هو (طلب كريم 26 ديسمبر). */
     var PRIORITY = { skills: 0, business: 1 };
     var rank = function (r) {
+      /* كارت صفّ الطالب نفسه بيبقى الأول دايمًا (كريم 26 ديسمبر) */
+      if (r.getAttribute("data-mine") === "1") return -1;
       var g = (r.getAttribute("data-grade") || "").toLowerCase();
       return PRIORITY[g] === undefined ? 9 : PRIORITY[g];
     };
@@ -366,7 +368,8 @@
       var c = perCourse[id] || { total: 0, done: 0 };
       var pct = c.total ? Math.round(c.done * 100 / c.total) : 0;
       var isSkills = grade === "skills";
-      var isMine = !myGrade || grade === myGrade || isSkills;
+      var isMineRow = row.getAttribute("data-mine") === "1";
+      var isMine = isMineRow || !myGrade || grade === myGrade || isSkills;
       var active = !!(full[id] || (months[i] && months[i].length));
       /* لو قراءة الاشتراك نفسها فشلت أو اتأخرت، منقولش «مش مشترك» لطالب مشترك:
          بنسيب الحالة معلّقة ونخلي الزرار يفتح الكورس (الصفحة نفسها بتتحقق). */
@@ -394,6 +397,8 @@
       kicker.style.cssText = "position:relative;font-size:.74rem;font-weight:700;color:rgba(255,255,255,.66)";
       /* اسم الصف مش بيتكرر فوق العنوان لو العنوان نفسه فيه اسم الصف. */
       if (title.indexOf(kicker.textContent) < 0) top.appendChild(kicker);
+      /* شارة «صفّك» على كارت صفّ الطالب */
+      if (isMineRow) { var mchip = chip("صفّك", "on"); mchip.className += " cc-mine"; top.appendChild(mchip); }
       top.appendChild(chip(
         state === "on" ? "اشتراكك مفعّل"
           : unknown ? "بنحدّث حالتك…"

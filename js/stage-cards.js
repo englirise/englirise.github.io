@@ -102,6 +102,12 @@
       body.appendChild(chips);
     }
     card.appendChild(body);
+    /* لوحة الصفوف اللي بتتفتح جوه الكارت نفسه في الرئيسية (من غير صفحة وسيطة) */
+    if (opts.expand) {
+      var panel = document.createElement("div");
+      panel.className = "stg-hero-panel";
+      card.appendChild(panel);
+    }
     return card;
   }
 
