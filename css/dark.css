@@ -5,6 +5,9 @@
   color-scheme:dark;
   --bg:#0B1620;--panel:#121F2B;--panel-2:#16242F;--ink:#E8F1F6;--muted:#9FB4C4;--edge:#27394B;
   --cyan-soft:rgba(18,200,220,.16);--gold:#7FD8E4;
+  /* نفس مفاتيح الوضع الفاتح اللي كانت ناقصة: أي عنصر بيستخدمها (صناديق الأمثلة
+     في القواعد والكتابة، الجداول، الحالات الفاضية) كان بيفضل أبيض والنص فاتح. */
+  --surface:#16242F;--surface-2:#132430;--line:#27394B;
 }
 :root[data-theme="dark"] body{background:var(--bg) !important;color:var(--ink) !important}
 :root[data-theme="dark"] header,
@@ -42,3 +45,17 @@
 :root[data-theme="dark"] h3,
 :root[data-theme="dark"] strong,
 :root[data-theme="dark"] b{color:var(--ink)}
+
+/* صناديق الأمثلة/النماذج: خلفيتها #fafdfd ثابتة في الصفحة نفسها، فبنتغلب عليها
+   هنا (الملف ده بيتحمّل آخر حاجة في الهيد). */
+:root[data-theme="dark"] .ex{background:var(--panel-2) !important;border-inline-start-color:var(--cyan) !important}
+:root[data-theme="dark"] .ex b,
+:root[data-theme="dark"] .ex p,
+:root[data-theme="dark"] .ex i,
+:root[data-theme="dark"] .ex span{color:var(--ink) !important}
+:root[data-theme="dark"] .ex i{color:var(--muted) !important}
+/* الأزرار الشفافة على خلفية فاتحة كانت 1.13:1 */
+:root[data-theme="dark"] .btn-outline{color:#7FE6F6 !important;border-color:rgba(127,230,246,.6) !important}
+/* لينكات المحتوى في الوضع الفاتح: السماوي الفاتح على أبيض (1.88:1) */
+:root[data-theme="light"] main a:not(.btn):not(.btn-outline):not(.stg-chip):not(.gcard),
+:root[data-theme="light"] .back{color:#0A7C8C}
