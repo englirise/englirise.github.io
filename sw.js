@@ -3,10 +3,13 @@
 // أي طلب لسوبابيز أو لأي دومين تاني بيعدي على الشبكة زي ما هو — مفيش أي كاش
 // لطلبات الداتابيز ولا لبيانات طالب. الكاش محدود بـ60 ملف بالكتير، وأي إصدار
 // جديد بياخد مكان القديم على طول (skipWaiting + clients.claim).
-var VERSION = "englirise-v692-20261226";
+var VERSION = "englirise-v693-20261226";
 var CACHE = VERSION;
 var MAX_ENTRIES = 60;
-var MEDIA = "media-" + VERSION;
+/* كاش الوسائط (mp3/pdf من سوبابيز) اسمه ثابت مش مربوط بالإصدار: كان بيتغيّر
+   مع كل نشر، فالطلاب كانوا بينزّلوا نفس الملفات من الأول كل مرة (داتا عليهم
+   وegress على المشروع). لو ملف وسائط اتحوّل لنفس اللينك، غيّر الاسم لـmedia-v2. */
+var MEDIA = "media-v1";
 var MEDIA_MAX = 80;
 var SHELL = [
   "./", "./index.html", "./offline.html", "./offline-downloads.html", "./manifest.json",
