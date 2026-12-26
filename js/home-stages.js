@@ -16,7 +16,7 @@
       var id = card.getAttribute("data-stage-id");
       if (shown.indexOf(id) < 0) { card.remove(); return; }
       /* صورة الغلاف: اللي كريم يرفعها من اللوحة الأول، وإلا الغلاف الافتراضي للمرحلة. */
-      var DEFAULT_COVER = { prep: "assets/prep-cover.jpg?v=6", sec: "assets/secondary-cover.jpg?v=6" };
+      var DEFAULT_COVER = { prep: "assets/prep-cover.webp?v=7", sec: "assets/secondary-cover.webp?v=7" };
       var img = G.stageImage(id) || DEFAULT_COVER[id] || "";
       if (img) {
         var el = card.querySelector(".stg-hero-img");
@@ -25,6 +25,10 @@
           el.className = "stg-hero-img";
           el.alt = "";
           el.decoding = "async";
+          /* لو المتصفح مش داعم WebP، رجّع الأصل jpg بدل ما الصورة تختفي */
+          el.addEventListener("error", function () {
+            if (/\.webp(\?|$)/.test(el.src)) el.src = el.src.replace(/\.webp/, ".jpg");
+          });
           card.insertBefore(el, card.firstChild);
           card.classList.add("has-img");
         }
