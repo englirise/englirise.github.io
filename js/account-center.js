@@ -439,9 +439,23 @@
     loadProfile();
   }
 
+  /* فيه جلسة متخزنة على الجهاز أصلًا؟ الزائر مالوش جلسة، وgetUser بترجّع له
+     «Auth session missing» — اللي كان بيتقري كـ«توكن مرفوض» فبيطرده على صفحة
+     الدخول. من غير الفحص ده، أي صفحة فيها كارت الحساب كانت بتقفل على الزوار
+     (صفحة الكورس مثلًا)، والزائر مش شايف اللي بيتباع. */
+  function hasStoredSession() {
+    try {
+      var raw = localStorage.getItem("sb-muylazfwejossqxfxgis-auth-token");
+      if (!raw) return false;
+      var s = JSON.parse(raw);
+      return !!(s && (s.access_token || (s.currentSession && s.currentSession.access_token)));
+    } catch (e) { return false; }
+  }
+
   function boot() {
     var client = sb();
     if (!client) return false;
+    if (!hasStoredSession()) return false;
     /* التوكن ممكن يكون بايت أو الحساب نفسه اتشال: getSession بترجّع الجلسة
        المحفوظة على الجهاز من غير ما تسأل السيرفر، فالطالب كان بيشوف كارت
        حساب فاضي. بنسأل السيرفر (getUser) — ولو رفض التوكن (401/403) بنسجّل
