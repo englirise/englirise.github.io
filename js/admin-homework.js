@@ -64,7 +64,7 @@
           if (r.error) { list.appendChild(el("p", "adm-hint bad", "مش قادر أجيب الواجبات: " + r.error.message)); return; }
           state.rows = r.data || [];
           if (!state.rows.length) {
-            list.appendChild(el("p", "adm-hint", "مفيش واجبات للصف ده لسه — اضغط «+ واجب جديد»."));
+            list.appendChild(el("p", "adm-hint", "مفيش واجبات للصف ده — اضغط «+ واجب جديد»."));
             return;
           }
           state.rows.forEach(function (a) { list.appendChild(card(a)); });
@@ -164,7 +164,7 @@
           wrap.textContent = "";
           if (r.error) { wrap.appendChild(el("p", "adm-hint bad", "مش قادر أجيب التسليمات: " + r.error.message)); return; }
           var rows = r.data || [];
-          if (!rows.length) { wrap.appendChild(el("p", "adm-hint", "مفيش حد سلّم الواجب ده لسه.")); return; }
+          if (!rows.length) { wrap.appendChild(el("p", "adm-hint", "مفيش حد سلّم الواجب ده.")); return; }
           var ids = rows.map(function (s) { return s.user_id; });
           client().from("profiles").select("id,full_name,grade").in("id", ids).then(function (pr) {
             var names = {};
@@ -173,7 +173,7 @@
               var p = names[s.user_id] || {};
               var row = el("div", "adm-actions");
               row.appendChild(el("span", "adm-sub", (p.full_name || "طالب") + " — سلّم " + whenText(s.submitted_at) +
-                (s.score != null ? " · درجة " + s.score : "") + (s.graded_at ? " · اتصحح" : " · لسه")));
+                (s.score != null ? " · درجة " + s.score : "") + (s.graded_at ? " · اتصحح" : " · ")));
               if (s.answer_text) row.appendChild(el("span", "adm-sub", s.answer_text.slice(0, 120)));
               wrap.appendChild(row);
             });

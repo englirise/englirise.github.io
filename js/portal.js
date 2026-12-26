@@ -613,7 +613,7 @@
     if (!courses.length) {
       const p = document.createElement("p");
       p.className = "auth-message";
-      p.textContent = "لسه مفيش كورسات منشورة لصفك. هتظهر هنا أول ما تتضاف.";
+      p.textContent = "مفيش كورسات منشورة لصفك. هتظهر هنا أول ما تتضاف.";
       coursesList.appendChild(p);
     }
     courses.forEach(function (c) {
@@ -712,7 +712,7 @@
     if (!studentExams || !examPlayer || !examList) return;
     const isStale = function () { return generation !== undefined && !isCurrentProfile(generation, userId); };
     studentGrade = grade || null;
-    /* الصف ممكن مايكونش وصل لسه وقت النداء الأول (البروفايل بيتحمّل بالتوازي)،
+    /* الصف ممكن مايكونش وصل وقت النداء الأول (البروفايل بيتحمّل بالتوازي)،
        فالقسم كان بيفضل مقفول للأبد والطالب مش شايف امتحاناته خالص. بنحاول
        نجيبه من البروفايل قبل ما نقفل القسم. */
     if (!studentGrade && userId) {
@@ -826,7 +826,7 @@
       const fmtDur = function (secs) {
         if (secs === null || secs === undefined || isNaN(secs)) return "—";
         const m = Math.floor(secs / 60), s2 = Math.floor(secs % 60);
-        return m + t(" د ", "m ") + (s2 < 10 ? "0" : "") + s2 + t(" ث", "s");
+        return m + t(" د", "m ") + (s2 < 10 ? "0" : "") + s2 + t(" ث", "s");
       };
       let spentSecs = null;
       if (attempt && done) spentSecs = (new Date(done.created_at).getTime() - new Date(attempt.started_at).getTime()) / 1000;
@@ -845,7 +845,7 @@
       nameCell.appendChild(chev);
       /* الرقم اللي كان بيظهر لوحده جنب الاسم على الموبايل هو تاريخ إضافة الامتحان — بنوضّحه. */
       if (exam.created_at) {
-        const sub = mk("small", "exam-name-sub", t("أُضيف في ", "Added ") + new Date(exam.created_at).toLocaleDateString(locale));
+        const sub = mk("small", "exam-name-sub", t("أُضيف في", "Added ") + new Date(exam.created_at).toLocaleDateString(locale));
         sub.style.display = "block";
         sub.style.color = "var(--muted, #8FA3B8)";
         sub.style.fontSize = ".72rem";
@@ -886,7 +886,7 @@
           if (!left) { cd.textContent = t("مفتوح الآن", "Open now"); window.clearInterval(ticker); return; }
           const ts = Math.ceil(left / 1000);
           const d = Math.floor(ts / 86400), h = Math.floor((ts % 86400) / 3600), mi = Math.floor((ts % 3600) / 60), se = ts % 60;
-          cd.textContent = t("يفتح خلال ", "opens in ") + (d ? AN(d) + t("ي ", "d ") : "") + AN(h) + ":" + AN(String(mi).padStart(2, "0")) + ":" + AN(String(se).padStart(2, "0"));
+          cd.textContent = t("يفتح خلال", "opens in ") + (d ? AN(d) + t("ي", "d ") : "") + AN(h) + ":" + AN(String(mi).padStart(2, "0")) + ":" + AN(String(se).padStart(2, "0"));
         };
         paint();
         var ticker = window.setInterval(paint, 1000);
@@ -1118,7 +1118,7 @@
     const status = mk("p", "auth-message"); status.setAttribute("role", "status"); status.setAttribute("aria-live", "polite");
     form.appendChild(status);
 
-    /* استرجاع الإجابات المحفوظة + تنبيه لو حاول يقفل الصفحة وهو لسه بيحل */
+    /* استرجاع الإجابات المحفوظة + تنبيه لو حاول يقفل الصفحة وهو بيحل */
     const restored = restoreDraft();
     if (restored) {
       const note = mk("p", "exam-muted", t("رجّعنا إجاباتك المحفوظة (" + restored + " سؤال). كمّل من حيث ما وقفت.", "We restored your saved answers (" + restored + " questions). Carry on where you left off."));
@@ -1688,7 +1688,7 @@
       li.append(mk("span", "top-board-rank", String(r.rnk)), mk("strong", "", r.first_name), mk("span", "top-board-pct", r.pct + "%"));
       list.appendChild(li);
     });
-    if (!data || !data.length) list.appendChild(mk("li", "exam-muted", t("لسه مفيش نتائج الأسبوع ده.", "No results this week yet.")));
+    if (!data || !data.length) list.appendChild(mk("li", "exam-muted", t("مفيش نتائج الأسبوع ده.", "No results this week yet.")));
     // نقاطك وفاضلك كام للتوپ 20 — الرقم بس، من غير أي اسم أو صورة لحد تاني.
     try {
       const [board, bal] = await Promise.all([client.rpc("grade_points_board", { p_limit: 20 }), client.rpc("my_points_balance")]);
@@ -1777,7 +1777,7 @@
       });
     } else examInsights.appendChild(mk("p", "exam-muted", t("ستظهر المقارنة بعد تسليم أول امتحان.", "Your comparison will appear after your first submitted exam.")));
     const units = Array.isArray(data.units) ? data.units : [];
-    if (units.length) { examInsights.appendChild(mk("h6", "", t("الدقة حسب الوحدة", "Accuracy by unit"))); units.forEach(function (u) { examInsights.appendChild(mk("p", "exam-muted", (Number(u.unit) ? t("الوحدة ","Unit ")+u.unit : t("بدون وحدة","Unassigned unit")) + ": " + u.correct + "/" + u.attempted + " · " + u.percent + "%")); }); }
+    if (units.length) { examInsights.appendChild(mk("h6", "", t("الدقة حسب الوحدة", "Accuracy by unit"))); units.forEach(function (u) { examInsights.appendChild(mk("p", "exam-muted", (Number(u.unit) ? t("الوحدة","Unit ")+u.unit : t("بدون وحدة","Unassigned unit")) + ": " + u.correct + "/" + u.attempted + " · " + u.percent + "%")); }); }
     const missed = Array.isArray(data.missed_questions) ? data.missed_questions : [];
     if (missed.length) { examInsights.appendChild(mk("h6", "", t("أسئلة تحتاج مراجعة", "Questions to review"))); missed.forEach(function (q) { examInsights.appendChild(mk("p", "exam-muted", q.question + " · " + t("أخطاء: ","Misses: ") + q.wrong_count)); }); }
   }
@@ -1823,10 +1823,10 @@
       const row = input.closest(".exam-option-row");
       const label = row && row.querySelector(".exam-option-label");
       const removeButton = row && row.querySelector(".exam-remove-option");
-      if (label && label.firstChild) label.firstChild.nodeValue = t("اختيار ", "Option ") + (index + 1);
-      input.setAttribute("aria-label", t("نص الاختيار ", "Option text ") + (index + 1));
-      if (removeButton) removeButton.setAttribute("aria-label", t("حذف الاختيار ", "Remove option ") + (index + 1));
-      const option = mk("option", "", t("الاختيار ", "Option ") + (index + 1));
+      if (label && label.firstChild) label.firstChild.nodeValue = t("اختيار", "Option ") + (index + 1);
+      input.setAttribute("aria-label", t("نص الاختيار", "Option text ") + (index + 1));
+      if (removeButton) removeButton.setAttribute("aria-label", t("حذف الاختيار", "Remove option ") + (index + 1));
+      const option = mk("option", "", t("الاختيار", "Option ") + (index + 1));
       option.value = String(index);
       examCorrectIndex.appendChild(option);
     });
@@ -1840,7 +1840,7 @@
   function addExamOptionField(value) {
     const index = examOptionInputs().length;
     const row = mk("div", "exam-option-row");
-    const label = mk("label", "exam-option-label", t("اختيار ", "Option ") + (index + 1));
+    const label = mk("label", "exam-option-label", t("اختيار", "Option ") + (index + 1));
     const input = document.createElement("input");
     input.type = "text";
     input.maxLength = 300;
@@ -1848,7 +1848,7 @@
     input.autocomplete = "off";
     input.dataset.examOption = "true";
     input.value = value || "";
-    input.setAttribute("aria-label", t("نص الاختيار ", "Option text ") + (index + 1));
+    input.setAttribute("aria-label", t("نص الاختيار", "Option text ") + (index + 1));
     label.appendChild(input);
     const remove = admBtn(t("حذف", "Remove"), "exam-remove-option", function () {
       const inputs = examOptionInputs();
@@ -1864,7 +1864,7 @@
       row.remove();
       refreshCorrectAnswerOptions(next);
     });
-    remove.setAttribute("aria-label", t("حذف الاختيار ", "Remove option ") + (index + 1));
+    remove.setAttribute("aria-label", t("حذف الاختيار", "Remove option ") + (index + 1));
     row.append(label, remove);
     examOptionFields.appendChild(row);
     refreshCorrectAnswerOptions();
@@ -1913,7 +1913,7 @@
     }));
     actions.appendChild(admBtn(t("معاينة كطالب", "Preview as student"), "exam-preview-button", function () { openExamPreview(exam); }));
     actions.appendChild(admBtn(t("نسخ الامتحان", "Duplicate exam"), "exam-duplicate-button", async function () {
-      const defaultTitle = t("نسخة من ", "Copy of ") + exam.title;
+      const defaultTitle = t("نسخة من", "Copy of ") + exam.title;
       const title = window.prompt(t("اكتب عنوان المسودة الجديدة:", "Enter a title for the new draft:"), defaultTitle);
       if (title === null) return;
       const cleanTitle = title.trim();
@@ -2009,9 +2009,9 @@
           if (row.some(function (cell) { return String(cell).trim() !== ""; })) rows.push(row);
           row = [];
           if (rows.length > 101) throw new Error(t("الملف يتجاوز 100 سؤال.", "The file exceeds 100 questions."));
-        } else throw new Error(t("يوجد نص بعد إغلاق علامة الاقتباس قرب السطر ", "Unexpected text after a closing quote near row ") + (rows.length + 1));
+        } else throw new Error(t("يوجد نص بعد إغلاق علامة الاقتباس قرب السطر", "Unexpected text after a closing quote near row ") + (rows.length + 1));
       } else if (ch === '"') {
-        if (field.length) throw new Error(t("علامة اقتباس في موضع غير صحيح قرب السطر ", "Unexpected quote near row ") + (rows.length + 1));
+        if (field.length) throw new Error(t("علامة اقتباس في موضع غير صحيح قرب السطر", "Unexpected quote near row ") + (rows.length + 1));
         quoted = true;
       } else if (ch === ",") { row.push(field); field = ""; }
       else if (ch === "\n" || ch === "\r") {
@@ -2047,25 +2047,25 @@
     const questions = [];
     rows.slice(1).forEach(function (cells, rowIndex) {
       const rowNumber = rowIndex + 2;
-      if (cells.slice(headers.length).some(function (cell) { return String(cell).trim() !== ""; })) throw new Error(t("السطر ", "Row ") + rowNumber + t(": يحتوي على بيانات بعد آخر عمود معروف.", ": contains data after the last recognized column."));
+      if (cells.slice(headers.length).some(function (cell) { return String(cell).trim() !== ""; })) throw new Error(t("السطر", "Row ") + rowNumber + t(": يحتوي على بيانات بعد آخر عمود معروف.", ": contains data after the last recognized column."));
       const get = function (name) { return column[name] === undefined ? "" : String(cells[column[name]] || "").trim(); };
       const question = get("question");
       const options = optionColumns.map(function (n) { return get("option" + n); });
       while (options.length && !options[options.length - 1]) options.pop();
-      if (!question || question.length > 1200) throw new Error(t("السطر ", "Row ") + rowNumber + t(": نص السؤال مطلوب وبحد أقصى 1200 حرفًا.", ": question is required and limited to 1,200 characters."));
-      if (options.length < 2 || options.some(function (option) { return !option || option.length > 300; })) throw new Error(t("السطر ", "Row ") + rowNumber + t(": أدخل من 2 إلى 8 اختيارات غير فارغة، بحد أقصى 300 حرف لكل اختيار.", ": enter 2–8 non-empty options, each up to 300 characters."));
+      if (!question || question.length > 1200) throw new Error(t("السطر", "Row ") + rowNumber + t(": نص السؤال مطلوب وبحد أقصى 1200 حرفًا.", ": question is required and limited to 1,200 characters."));
+      if (options.length < 2 || options.some(function (option) { return !option || option.length > 300; })) throw new Error(t("السطر", "Row ") + rowNumber + t(": أدخل من 2 إلى 8 اختيارات غير فارغة، بحد أقصى 300 حرف لكل اختيار.", ": enter 2–8 non-empty options, each up to 300 characters."));
       const rawCorrect = normalizeCsvDigits(get("correct_index"));
-      if (!/^[1-8]$/.test(rawCorrect)) throw new Error(t("السطر ", "Row ") + rowNumber + t(": correct_index رقم الاختيار الصحيح ويبدأ من 1.", ": correct_index must be the correct option number, starting at 1."));
+      if (!/^[1-8]$/.test(rawCorrect)) throw new Error(t("السطر", "Row ") + rowNumber + t(": correct_index رقم الاختيار الصحيح ويبدأ من 1.", ": correct_index must be the correct option number, starting at 1."));
       const correct = Number(rawCorrect) - 1;
-      if (correct >= options.length) throw new Error(t("السطر ", "Row ") + rowNumber + t(": رقم الإجابة أكبر من عدد الاختيارات.", ": the answer number exceeds the number of options."));
+      if (correct >= options.length) throw new Error(t("السطر", "Row ") + rowNumber + t(": رقم الإجابة أكبر من عدد الاختيارات.", ": the answer number exceeds the number of options."));
       const rawUnit = normalizeCsvDigits(get("unit"));
-      if (rawUnit && rawUnit !== "null" && !/^[1-6]$/.test(rawUnit)) throw new Error(t("السطر ", "Row ") + rowNumber + t(": الوحدة يجب أن تكون من 1 إلى 6 أو فارغة.", ": unit must be 1–6 or blank."));
+      if (rawUnit && rawUnit !== "null" && !/^[1-6]$/.test(rawUnit)) throw new Error(t("السطر", "Row ") + rowNumber + t(": الوحدة يجب أن تكون من 1 إلى 6 أو فارغة.", ": unit must be 1–6 or blank."));
       let difficulty = get("difficulty").toLowerCase();
       const difficultyMap = { "سهل": "easy", "متوسط": "medium", "صعب": "hard" };
       difficulty = difficultyMap[difficulty] || difficulty;
-      if (difficulty && !["easy", "medium", "hard"].includes(difficulty)) throw new Error(t("السطر ", "Row ") + rowNumber + t(": difficulty يجب أن يكون easy أو medium أو hard.", ": difficulty must be easy, medium, or hard."));
+      if (difficulty && !["easy", "medium", "hard"].includes(difficulty)) throw new Error(t("السطر", "Row ") + rowNumber + t(": difficulty يجب أن يكون easy أو medium أو hard.", ": difficulty must be easy, medium, or hard."));
       const explanation = get("explanation");
-      if (explanation.length > 1000) throw new Error(t("السطر ", "Row ") + rowNumber + t(": الشرح يتجاوز 1000 حرف.", ": explanation exceeds 1,000 characters."));
+      if (explanation.length > 1000) throw new Error(t("السطر", "Row ") + rowNumber + t(": الشرح يتجاوز 1000 حرف.", ": explanation exceeds 1,000 characters."));
       questions.push({ question: question, options: options, correct_index: correct, unit: rawUnit ? Number(rawUnit) : null, difficulty: difficulty || null, explanation: explanation || null });
     });
     if (!questions.length || questions.length > 100) throw new Error(t("يجب أن يحتوي الملف على 1 إلى 100 سؤال.", "The file must contain 1–100 questions."));
@@ -2073,7 +2073,7 @@
   }
   function renderCsvPreview(questions) {
     examCsvPreview.textContent = "";
-    examCsvPreview.appendChild(mk("p", "exam-import-count", t("معاينة ", "Preview: ") + questions.length + t(" سؤالًا — لن تُحفظ حتى تضغط استيراد.", " questions — nothing is saved until you choose Import.")));
+    examCsvPreview.appendChild(mk("p", "exam-import-count", t("معاينة", "Preview: ") + questions.length + t(" سؤالًا — لن تُحفظ حتى تضغط استيراد.", " questions — nothing is saved until you choose Import.")));
     questions.forEach(function (question, index) {
       const card = mk("article", "exam-csv-question");
       card.appendChild(mk("strong", "", (index + 1) + ". " + question.question));
@@ -2084,7 +2084,7 @@
         list.appendChild(item);
       });
       card.appendChild(list);
-      const tags = [question.unit ? t("الوحدة ", "Unit ") + question.unit : "", question.difficulty || ""].filter(Boolean).join(" · ");
+      const tags = [question.unit ? t("الوحدة", "Unit ") + question.unit : "", question.difficulty || ""].filter(Boolean).join(" · ");
       if (tags) card.appendChild(mk("small", "exam-muted", tags));
       examCsvPreview.appendChild(card);
     });
@@ -2135,7 +2135,7 @@
     }
     const imported = Number(data) || pendingCsvQuestions.length;
     pendingCsvQuestions = []; examCsvFile.value = ""; examCsvPreview.textContent = "";
-    examCsvPreview.appendChild(mk("p", "exam-import-success", t("تم استيراد ", "Imported ") + imported + t(" سؤالًا بنجاح.", " questions successfully.")));
+    examCsvPreview.appendChild(mk("p", "exam-import-success", t("تم استيراد", "Imported ") + imported + t(" سؤالًا بنجاح.", " questions successfully.")));
     admSay(t("تم استيراد جميع الأسئلة. لم يتم حفظ أي جزء قبل نجاح العملية كاملة.", "All questions were imported; no partial data was saved."), "success");
     await refreshAdminExams();
   });
@@ -2164,7 +2164,7 @@
     adminBankQuestions.forEach(function (item) {
       const card = mk("article", "exam-bank-question-card");
       card.appendChild(mk("strong", "", item.question));
-      card.appendChild(mk("p", "exam-muted", [GRADES[item.grade] || item.grade, item.unit ? t("الوحدة ", "Unit ") + item.unit : t("بدون وحدة", "No unit"), item.difficulty || t("صعوبة غير محددة", "Difficulty not set")].join(" · ")));
+      card.appendChild(mk("p", "exam-muted", [GRADES[item.grade] || item.grade, item.unit ? t("الوحدة", "Unit ") + item.unit : t("بدون وحدة", "No unit"), item.difficulty || t("صعوبة غير محددة", "Difficulty not set")].join(" · ")));
       const correct = Array.isArray(item.options) ? item.options[item.correct_index] : "";
       card.appendChild(mk("p", "exam-bank-answer", t("الإجابة الصحيحة: ", "Correct answer: ") + String(correct || "")));
       if (item.explanation) card.appendChild(mk("p", "exam-muted", t("الشرح: ", "Explanation: ") + item.explanation));
@@ -2188,7 +2188,7 @@
       previous.disabled = adminBankPage === 0;
       const next = admBtn(t("التالي", "Next"), "exam-text-button", function () { if (adminBankPage + 1 < pages) { adminBankPage += 1; loadBankQuestions(); } });
       next.disabled = adminBankPage + 1 >= pages;
-      pager.append(previous, mk("span", "exam-muted", t("صفحة ", "Page ") + (adminBankPage + 1) + " / " + pages + " · " + t("عدد النتائج: ", "Results: ") + count), next);
+      pager.append(previous, mk("span", "exam-muted", t("صفحة", "Page ") + (adminBankPage + 1) + " / " + pages + " · " + t("عدد النتائج: ", "Results: ") + count), next);
       examBankList.appendChild(pager);
     }
   }
@@ -2494,7 +2494,7 @@
       const header = mk("div", "exam-question-admin-heading");
       header.append(mk("span", "exam-question-number", AN(String(index + 1).padStart(2, "0"))), mk("strong", "", question.question));
       card.appendChild(header);
-      const tags = [question.unit ? t("الوحدة ", "Unit ") + question.unit : "", question.difficulty ? t({easy:"سهل",medium:"متوسط",hard:"صعب"}[question.difficulty], question.difficulty) : ""].filter(Boolean);
+      const tags = [question.unit ? t("الوحدة", "Unit ") + question.unit : "", question.difficulty ? t({easy:"سهل",medium:"متوسط",hard:"صعب"}[question.difficulty], question.difficulty) : ""].filter(Boolean);
       if (question.bank_question_id) tags.push(t("محفوظ في البنك ✓", "Saved in bank ✓"));
       if (tags.length) card.appendChild(mk("p", "exam-muted exam-question-tags-note", tags.join(" · ")));
       const catSel = mk("select", "exam-cat-select");
@@ -2800,7 +2800,7 @@
     body.textContent = "";
     const { data: qs, error } = await client.from("placement_questions").select("id, position, question, options").order("position");
     if (isStale()) return;
-    if (error || !qs || !qs.length) { body.appendChild(mk("p", "exam-muted", "الاختبار لسه متجهزش. أ/ كريم هيضيف الأسئلة قريب.")); return; }
+    if (error || !qs || !qs.length) { body.appendChild(mk("p", "exam-muted", "الاختبار متجهزش. أ/ كريم هيضيف الأسئلة قريب.")); return; }
     const wrap = mk("div", "pl-wrap");
     const prog = mk("p", "pl-prog");
     const qBox = mk("div", "pl-q");
@@ -2978,7 +2978,7 @@
     if (isStale()) return;
     list.textContent = "";
     if (error) { list.appendChild(mk("li", "exam-muted", "اللوحة مش متاحة دلوقتي.")); return; }
-    if (!data || !data.length) { list.appendChild(mk("li", "exam-muted", "لسه مفيش حد مشترك. اشترك من المربع تحت وابدأ المنافسة!")); return; }
+    if (!data || !data.length) { list.appendChild(mk("li", "exam-muted", "مفيش حد مشترك. اشترك من المربع تحت وابدأ المنافسة!")); return; }
     data.forEach(function (r) { list.appendChild(mk("li", "", r.first_name + " — " + r.activity + " نشاط")); });
   }
 
@@ -3105,7 +3105,7 @@
       const btn = admBtn(my ? "تحديث التسليم" : "تسليم الواجب", "", async function () {
         /* الزر ده إجراء المستخدم نفسه على الكارت اللي قدامه. حارس isStale هنا
            كان بيمنع التسليم من غير أي رسالة على صفحة الكورس، لأن رقم الجيل
-           بيتغير بعد تحميل البروفايل. بنتحقق بس إن الكارت لسه في الصفحة. */
+           بيتغير بعد تحميل البروفايل. بنتحقق بس إن الكارت في الصفحة. */
         const text = ta.value.trim();
         const f = file.files && file.files[0];
         if (!text && !f && !(my && my.answer_text)) return;
@@ -3144,7 +3144,7 @@
           if (rv2) card.appendChild(rv2);
         }
         /* مش بنعيد رسم الكارت هنا: إعادة الرسم بتقرا التسليمات من السيرفر
-           وبتشيل البلوك اللي لسه ضايفينه لو القراءة سبقت الكتابة. */
+           وبتشيل البلوك اللي ضايفينه لو القراءة سبقت الكتابة. */
         if (ue) { alert("تعذر التسليم دلوقتي — جرّب تاني بعد لحظة."); try { console.error(ue); } catch (e) {} }
       });
       item.appendChild(btn);
@@ -3289,7 +3289,7 @@
   }
 
 
-  /* من بقايا اللوحة القديمة اللي لسه ليها استخدام في الصفحة */
+  /* من بقايا اللوحة القديمة اللي ليها استخدام في الصفحة */
   async function isAdminAccount(user) {
     if (!user || !user.id) return false;
     const { data } = await client.from("admins").select("user_id").eq("user_id", user.id).maybeSingle();
@@ -3313,7 +3313,7 @@
     if (!admin) return;
     /* بلوك «أدوات المدرّس بقت في لوحة التحكم» اتشال من فوق صفحة كورساتي
        (كريم طلب ده 24 ديسمبر): كان بيقابله كل مرة وبيضايقه. لوحة التحكم
-       لسه متاحة من زرار «أدوات الصف» جوه الصفوف زي الأصل. */
+       متاحة من زرار «أدوات الصف» جوه الصفوف زي الأصل. */
   }
 
 
@@ -3688,7 +3688,7 @@
     msg = String(msg || "");
     if (/invalid login credentials/i.test(msg)) return "رقم الموبايل أو كلمة المرور غلط.";
     if (/already registered|already been registered/i.test(msg)) return "الرقم ده مسجّل قبل كده. سجّل دخول بدل ما تعمل حساب جديد.";
-    if (/not confirmed/i.test(msg)) return "الحساب لسه مش مفعّل. كلّم الأستاذ.";
+    if (/not confirmed/i.test(msg)) return "الحساب مش مفعّل. كلّم الأستاذ.";
     if (/password should be/i.test(msg)) return "كلمة المرور ضعيفة. اكتب 8 أحرف على الأقل.";
     if (/rate limit|too many/i.test(msg)) return "محاولات كتير. استنى شوية وجرّب تاني.";
     if (/banned|blocked|disabled/i.test(msg)) return "الحساب ده موقوف. كلّم الأستاذ.";
@@ -3732,7 +3732,7 @@
     for (let attempt = 0; attempt < 3; attempt++) {
       try {
         var slowNote = setTimeout(function () {
-          say("السيرفر بطيء دلوقتي… لسه بنحاول، استنى شوية.", "");
+          say("السيرفر بطيء دلوقتي… بنحاول، استنى شوية.", "");
         }, 10000);
         signIn = await withTimeout(client.auth.signInWithPassword({
           email: id.email,
@@ -3812,7 +3812,7 @@
       if (gPending && gPending.email) {
         try { await client.from("profiles").update({ contact_email: gPending.email }).eq("id", data.user.id); } catch (e) {}
         try { sessionStorage.removeItem("google_pending"); } catch (e) {}
-        /* الرجوع من جوجل صفحة جديدة: الفلاج ده هو اللي بيعرّفنا إنه لسه بيكمّل
+        /* الرجوع من جوجل صفحة جديدة: الفلاج ده هو اللي بيعرّفنا إنه بيكمّل
            تسجيل، عشان نوديه على كورس صفه بدل ما يقف على لوحة الحساب. */
         try { sessionStorage.setItem("eng_just_signup", "1"); } catch (e) {}
         say("حسابك اتعمل ✓ — بنربط جيميلك دلوقتي…", "success");

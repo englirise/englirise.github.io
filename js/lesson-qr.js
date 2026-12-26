@@ -64,7 +64,7 @@
   function drawQR(text, panel) {
     var holder = panel.querySelector(".lq-code");
     var qrcode = window.qrcode;
-    if (!qrcode) { say(panel, "ملف توليد الكود لسه بيحمّل. جرّب تاني بعد لحظة."); return; }
+    if (!qrcode) { say(panel, "ملف توليد الكود بيحمّل. جرّب تاني بعد لحظة."); return; }
     var qr = qrcode(0, "M");
     qr.addData(text);
     qr.make();

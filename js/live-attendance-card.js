@@ -53,7 +53,7 @@
     var total = present + absent + excused;
 
     if (!total) {
-      note.textContent = "لسه مفيش حصص لايف متسجّلة على حسابك. أول ما المستر يسجّل حضورك هتلاقي هنا حضرت كام حصة.";
+      note.textContent = "مفيش حصص لايف متسجّلة على حسابك. أول ما المستر يسجّل حضورك هتلاقي هنا حضرت كام حصة.";
       return;
     }
     var rate = Math.round(present / total * 100);

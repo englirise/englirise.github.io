@@ -107,7 +107,7 @@
       var frozen = {};
       (fr || []).forEach(function (x) { if (x && x.day) frozen[String(x.day).slice(0, 10)] = 1; });
 
-      /* السلسلة: من النهاردة (أو امبارح لو النهاردة لسه فاضي) لورا، والتجميد بيغطي اليوم. */
+      /* السلسلة: من النهاردة (أو امبارح لو النهاردة فاضي) لورا، والتجميد بيغطي اليوم. */
       var cursor = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 12, 0, 0, 0);
       if (!days[dayKey(cursor)]) cursor.setDate(cursor.getDate() - 1);
       var streak = 0, guard = 0;

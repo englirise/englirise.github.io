@@ -73,7 +73,7 @@
         if (r.error) { list.textContent = ""; list.appendChild(el("p", "adm-hint bad", "مش قادر: " + r.error.message)); return; }
         var rows = r.data || [];
         list.textContent = "";
-        if (!rows.length) { list.appendChild(el("p", "adm-hint", "مفيش كوبونات لسه.")); return; }
+        if (!rows.length) { list.appendChild(el("p", "adm-hint", "مفيش كوبونات.")); return; }
         var wrap = el("div", "adm-card");
         wrap.style.cssText = "display:block;padding:10px 14px";
         var head = el("div", "adm-card-head");

@@ -1,5 +1,5 @@
 /* admin-recitation.js - شاشة «التسميع» في لوحة التحكم.
-   المدرس بيشوف كل درس فيه كلمات تسميع مختارة، مين سمّع ودرجته، ومين لسه ما سمّعش.
+   المدرس بيشوف كل درس فيه كلمات تسميع مختارة، مين سمّع ودرجته، ومين ما سمّعش.
    الكلمات نفسها بتتختار من جوه الدرس (js/lesson-recitation.js). */
 (function () {
   "use strict";
@@ -66,7 +66,7 @@
   function screen(host) {
     host.innerHTML = "";
     host.appendChild(el("p", "adm-hint",
-      "التسميع: الكلمات بتتختار من جوه الدرس نفسه (خطوة التسميع ← «احفظ كلمات التسميع»). هنا بتشوف مين سمّع ودرجته، وتسمع تسجيله، ومين لسه ما سمّعش."));
+      "التسميع: الكلمات بتتختار من جوه الدرس نفسه (خطوة التسميع ← «احفظ كلمات التسميع»). هنا بتشوف مين سمّع ودرجته، وتسمع تسجيله، ومين ما سمّعش."));
     /* فلتر الصف: شرايط صغيرة فوق القايمة بدل تاب لكل صف */
     var tabs = el("div", "adm-filter");
     tabs.setAttribute("role", "group");
@@ -135,7 +135,7 @@
           var stuck = users.filter(function (u) { return bestByUser[u] < window.__recitPassPct; }).length;
           stuckLine.textContent = users.length
             ? ("واقفين تحت نسبة النجاح: " + stuck + " من " + users.length + " طالب سمّعوا")
-            : "لسه محدش سمّع.";
+            : "محدش سمّع.";
         } catch (e) {}
         var byStudent = {};
         students.forEach(function (p) { byStudent[p.id] = p; });
@@ -175,7 +175,7 @@
           var chips = el("div", "adm-chips");
           chips.appendChild(el("span", "adm-chip", words.length + " كلمة"));
           chips.appendChild(el("span", "adm-chip ok", done.length + " سمّعوا"));
-          if (missing.length) chips.appendChild(el("span", "adm-chip off", missing.length + " لسه"));
+          if (missing.length) chips.appendChild(el("span", "adm-chip off", missing.length + " "));
           head.appendChild(chips);
           card.appendChild(head);
 
@@ -248,17 +248,17 @@
                 box.appendChild(row);
               });
             } else {
-              box.appendChild(el("p", "adm-hint", "محدش سمّع الدرس ده لسه."));
+              box.appendChild(el("p", "adm-hint", "محدش سمّع الدرس ده."));
             }
             if (missing.length) {
-              box.appendChild(el("p", "adm-hint", "لسه ما سمّعوش:"));
+              box.appendChild(el("p", "adm-hint", "ما سمّعوش:"));
               box.appendChild(el("p", "adm-sub", missing.map(function (p) { return p.full_name || "طالب"; }).join(" · ")));
             }
           }
           btn.addEventListener("click", paint);
           list.appendChild(card);
         });
-        if (!shown) list.appendChild(el("p", "adm-hint", "مفيش دروس للصف ده لسه."));
+        if (!shown) list.appendChild(el("p", "adm-hint", "مفيش دروس للصف ده."));
         }
         drawTabs();
         drawList();
@@ -413,7 +413,7 @@
         c.addEventListener("click", function () { picked.splice(i, 1); paint(); });
         chips.appendChild(c);
       });
-      if (!picked.length) chips.appendChild(el("span", "adm-hint", "مفيش كلمات لسه."));
+      if (!picked.length) chips.appendChild(el("span", "adm-hint", "مفيش كلمات."));
     }
     paint();
   }

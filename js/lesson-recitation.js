@@ -802,7 +802,7 @@
             st.list = applyCfg(buildQuestions(chosen), st.cfg);
             if (st.list.length) { idle(); return true; }
           }
-          /* المدرس لسه مختارش كلمات للدرس ده: بنعرض للمدرس شاشة الاختيار،
+          /* المدرس مختارش كلمات للدرس ده: بنعرض للمدرس شاشة الاختيار،
              والطالب بياخد كلمات الوحدة من بنك الكلمات عشان خطوة التسميع تظهر
              له من أول يوم بدل ما تتشال خالص. */
           return teacherSetup(container, lesson, course, chosen).then(function (isTeacher) {
@@ -877,7 +877,7 @@
     function paintPicked() {
       chips.textContent = "";
       if (countLine) countLine.textContent = "الكلمات المختارة (" + picked.length + "):";
-      if (!picked.length) { chips.appendChild(el("span", "rc-best", "لسه مختارتش كلمات.")); return; }
+      if (!picked.length) { chips.appendChild(el("span", "rc-best", "مختارتش كلمات.")); return; }
       picked.forEach(function (p, i) {
         var chip = el("span", "rc-chip", (i + 1) + ". " + p.word + (p.meaning ? " — " + p.meaning : ""));
         chip.style.cursor = "pointer";
@@ -939,7 +939,7 @@
     wrap.appendChild(acts);
     wrap.appendChild(status);
 
-    /* مين سمّع ومين لسه — للمدرس */
+    /* مين سمّع ومين — للمدرس */
     var attemptsBox = el("div", "");
     attemptsBox.style.cssText = "display:grid;gap:6px;margin-top:12px";
     wrap.appendChild(attemptsBox);
@@ -949,7 +949,7 @@
       attemptsBox.appendChild(el("p", "rc-lead", "نتايج التسميع على الدرس ده:"));
       c.from("lesson_dictation_results").select("user_id,correct,total,pct,created_at").eq("lesson_id", lesson.id).order("created_at", { ascending: false }).limit(100).then(function (r) {
         var rows = (r && !r.error && r.data) || [];
-        if (!rows.length) { attemptsBox.appendChild(el("p", "rc-best", "محدش سمّع الدرس ده لسه.")); return; }
+        if (!rows.length) { attemptsBox.appendChild(el("p", "rc-best", "محدش سمّع الدرس ده.")); return; }
         var ids = rows.map(function (x) { return x.user_id; });
         c.from("profiles").select("id,full_name").in("id", ids).then(function (pr) {
           var names = {};

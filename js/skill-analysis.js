@@ -108,7 +108,7 @@
     var enough = real.filter(function (s) { return s.total >= 3; });
 
     if (!real.length && !lessons.length && !quiz.length) {
-      var empty = el("p", "muted", "لسه معندكش بيانات كفاية. خد امتحان أو كويز درس، وأول ما تخلص هتلاقي هنا مهاراتك واللي محتاج تذاكره.");
+      var empty = el("p", "muted", "معندكش بيانات كفاية. خد امتحان أو كويز درس، وأول ما تخلص هتلاقي هنا مهاراتك واللي محتاج تذاكره.");
       empty.style.fontSize = ".85rem";
       body.appendChild(empty);
       return;

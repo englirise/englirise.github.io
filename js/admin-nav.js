@@ -181,6 +181,6 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
-  /* admin-app بيرسم الشاشة الأولى بعد التحميل — بنعيد المحاولة لو القايمة لسه مش جاهزة */
+  /* admin-app بيرسم الشاشة الأولى بعد التحميل — بنعيد المحاولة لو القايمة مش جاهزة */
   setTimeout(build, 1500);
 })();

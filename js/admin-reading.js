@@ -39,7 +39,7 @@
 
     function draw() {
       list.textContent = "";
-      if (!state.books.length) { list.appendChild(el("p", "adm-hint", "مفيش كتب لسه — ضيف أول كتاب.")); return; }
+      if (!state.books.length) { list.appendChild(el("p", "adm-hint", "مفيش كتب — ضيف أول كتاب.")); return; }
       state.books.forEach(function (b, i) { list.appendChild(bookCard(b, i)); });
     }
 

@@ -86,7 +86,7 @@
     var grade = sel.value;
     var shown = rows.filter(function (r) { return !grade || r.grade === grade; });
     if (!shown.length) {
-      status.textContent = rows.length ? "مفيش طلبة فاتهم امتحان في الصف ده." : "مفيش امتحانات قفلت لسه، أو كل الطلبة سلّموا.";
+      status.textContent = rows.length ? "مفيش طلبة فاتهم امتحان في الصف ده." : "مفيش امتحانات قفلت، أو كل الطلبة سلّموا.";
       return;
     }
     var byExam = {};
@@ -141,7 +141,7 @@
         var t = new Date(e.closes_at).getTime();
         return !isNaN(t) && t < now;
       });
-      if (!closed.length) { lastRows = []; status.textContent = "مفيش امتحانات قفلت لسه."; btn.disabled = false; return; }
+      if (!closed.length) { lastRows = []; status.textContent = "مفيش امتحانات قفلت."; btn.disabled = false; return; }
       var done = {}, started = {};
       data[2].forEach(function (r) { done[r.user_id + "|" + r.exam_id] = 1; });
       data[3].forEach(function (r) { started[r.user_id + "|" + r.exam_id] = 1; });

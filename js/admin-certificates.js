@@ -222,7 +222,7 @@
         if (!term) return true;
         return (x.student_name || "").toLowerCase().indexOf(term) >= 0 || (x.serial || "").toLowerCase().indexOf(term) >= 0;
       });
-      if (!rows.length) { list.appendChild(el("p", "adm-hint", "مفيش شهادات لسه.")); return; }
+      if (!rows.length) { list.appendChild(el("p", "adm-hint", "مفيش شهادات.")); return; }
       if (!shown.length) { list.appendChild(el("p", "adm-hint", "مفيش نتايج بالبحث ده.")); return; }
       list.appendChild(el("p", "adm-hint", shown.length + " شهادة"));
       shown.forEach(function (x) { list.appendChild(card(x)); });

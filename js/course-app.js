@@ -19,7 +19,7 @@ const HUB = {};
 const TABS = [['lessons','الوحدات','tab.lessons'],['plan','خطتي','tab.plan'],['exams','الامتحانات','tab.exams'],['grades','درجاتي','tab.grades'],['assign','واجبات','tab.assign'],['ach','إنجازاتي','tab.ach'],['tools','أدواتي','tab.tools'],['words','الكلمات والنصوص','tab.words'],['rank','الترتيب','tab.rank'],['groups','مجموعاتي','tab.groups'],['extra','تدريب وإضافات','tab.extra'],['more','المزيد','tab.more']];
 const PANES = {};
 TABS.forEach(t => {
-  const note = document.createElement('p'); note.className = 'pane-empty'; note.hidden = true; note.textContent = 'مفيش حاجة هنا لسه.'; note.setAttribute('data-txt', 'empty.pane');
+  const note = document.createElement('p'); note.className = 'pane-empty'; note.hidden = true; note.textContent = 'مفيش حاجة هنا.'; note.setAttribute('data-txt', 'empty.pane');
   const dyn = document.createElement('div'); dyn.className = 'pane-dyn';
   const sec = document.createElement('section'); sec.className = 'cpane'; sec.id = 'pane-' + t[0]; sec.setAttribute('role','tabpanel'); sec.setAttribute('aria-labelledby','tab-' + t[0]); sec.tabIndex = -1; sec.hidden = true;
   sec.append(dyn, note); PANES[t[0]] = { sec, dyn, note };
@@ -1551,7 +1551,7 @@ function lsPlayUk(file, au, btn){
 const UK_AUDIO_READY = true;
 /* ---- دروس بريتانية تفاعلية (نموذجين للمعاينة): أسئلة أوراق عمل British Council
    بالنص مع مفاتيح الإجابات المنشورة في نفس الورقة. التمهيد قبل الاستماع، وبعده
-   تمارين الورقة. الملفات الصوتية نفسها لسه مش مرفوعة. ---- */
+   تمارين الورقة. الملفات الصوتية نفسها مش مرفوعة. ---- */
 const UK_LESSONS = {
   'telephone': {
     level: 'A1',
@@ -2494,7 +2494,7 @@ function ukLesson(x){
   s1.append(hint, player);
   if (!UK_AUDIO_READY) {
     const tn = document.createElement('p'); tn.className = 'ls-test-note';
-    tn.textContent = 'المقطع الأصلي لسه مش مرفوع على المنصة.';
+    tn.textContent = 'المقطع الأصلي مش مرفوع على المنصة.';
     s1.appendChild(tn);
   }
 
@@ -2560,7 +2560,7 @@ function ukCards(level){
   if (!rows.length) {
     const empty = document.createElement('p');
     empty.className = 'ls-lead';
-    empty.textContent = 'المستوى ده لسه مفيش فيه مقاطع.';
+    empty.textContent = 'المستوى ده مفيش فيه مقاطع.';
     wrap.appendChild(empty);
     return wrap;
   }
@@ -2797,7 +2797,7 @@ function listeningCards(levelFilter){
   /* القايمة القديمة (شريط السلاسل + سطر «اختار درس من القايمة») اتشالت:
      كانت بتكرر نفس الدروس اللي الكروت تحت بتعرضها. الكروت هي الشكل الوحيد. */
   /* شريط السلاسل: قفزة سريعة بدل سكرول طويل. الضغط على سلسلة بيبني دروسها لو
-     لسه مابنتتش (عشان القفزة توصل لمكانها الصح) وبعدين ينطّ لها. */
+     مابنتتش (عشان القفزة توصل لمكانها الصح) وبعدين ينطّ لها. */
   const bar = document.createElement('div'); bar.className = 'ls-bar';
   bar.setAttribute('role', 'tablist'); bar.setAttribute('aria-label', 'سلاسل الاستماع');
   const grid = document.createElement('div'); grid.className = 'ls-grid';
@@ -3030,7 +3030,7 @@ function showListening(){
     b.addEventListener('click', function () {
       p.textContent = 'بنحمّل الدروس…';
       lsLoadData().then(function () { if (mount.isConnected) mount.replaceChildren(listeningCards()); })
-        .catch(function () { p.textContent = 'لسه مش شغالة. جرّب تحديث الصفحة.'; });
+        .catch(function () { p.textContent = 'مش شغالة. جرّب تحديث الصفحة.'; });
     });
     mount.replaceChildren(p, b);
   });
@@ -3358,7 +3358,7 @@ async function loadMyGrades(){
   }
   const kids = [];
   if (!hist.length) {
-    kids.push(h('p',{class:'pane-empty'},'لسه ما سلّمتش امتحان. أول ما تسلّم هتلاقي درجاتك هنا.'));
+    kids.push(h('p',{class:'pane-empty'},'ما سلّمتش امتحان. أول ما تسلّم هتلاقي درجاتك هنا.'));
   } else {
     const pcts = hist.map(r => Number(r.percent) || 0);
     const avg = Math.round(pcts.reduce((a,b)=>a+b,0) / pcts.length);
@@ -3424,7 +3424,7 @@ function subscriberGate(title){
     h('h1',{}, title),
     h('div',{class:'msg'},
       h('p',{style:'margin:0 0 6px'},'المحتوى ده بعد الاشتراك 🔒'),
-      h('p',{style:'margin:0 0 12px'},'حسابك شغال، بس الكورس ده مش مفعّل عليه لسه. أول ما الاشتراك يتفعّل، الدروس والملفات والامتحانات هتفتح على طول.'),
+      h('p',{style:'margin:0 0 12px'},'حسابك شغال، بس الكورس ده مش مفعّل عليه. أول ما الاشتراك يتفعّل، الدروس والملفات والامتحانات هتفتح على طول.'),
       h('a',{class:'btn',href:phone,target:'_blank',rel:'noopener noreferrer'},'فعّل الاشتراك على واتساب')),
     h('a',{class:'row',href:'free.html',style:'margin-top:14px'}, h('span',{class:'t'},'جرّب دروس مجانية بدون تسجيل')),
     h('p',{class:'sub',style:'margin-top:12px'},'لو الاشتراك مفعّل عندك بالفعل، كلّم أ/ كريم على واتساب.')
@@ -3637,7 +3637,7 @@ async function showCourses(){
     else if (!rows.length) {
       /* صف فاضي: رسالة واحدة واضحة + طريق للتواصل، مش صفحة فاضية. */
       body = h('div',{class:'cc-nograde',role:'status'},
-        h('b',{}, isAdmin ? 'مفيش كورسات منشورة في الصف ده لسه' : 'كورسات صفّك لسه بتنزل'),
+        h('b',{}, isAdmin ? 'مفيش كورسات منشورة في الصف ده ' : 'كورسات صفّك بتنزل'),
         h('span',{}, isAdmin ? '— أول ما تنزل هتلاقيها هنا.' : '— أول ما دروس صفّك تظهر هتلاقيها هنا. لو محتاج تعرف الميعاد، كلّم مستر كريم.'),
         h('a',{href:SUPPORT_WA,target:'_blank',rel:'noopener'},'كلّم مستر كريم'));
       currentList = null;
@@ -4045,7 +4045,7 @@ function levelBooks(level, mount){
   loadBooks().then(draw);
 }
 /* أرقام مهارات مستوى واحد: استماع وكلمات وتعبيرات من بيانات الصفحة، وقراءة من
-   جدول الكتب، ومحادثة وكتابة لسه مفيش لهم محتوى. */
+   جدول الكتب، ومحادثة وكتابة مفيش لهم محتوى. */
 /* «كلمات وتعبيرات» مش جوه المستوى: ليها كارت واحد تحت كروت المستويات، والفلتر
    بالمستوى جواها بيوصّل الطالب لمستواه من غير تكرار. */
 function levelSkills(track, code){
@@ -4090,7 +4090,7 @@ function levelCard(track, lv, i){
       h('small',{}, r[1] ? arDigits(r[1]) : '')));
   });
   const body = h('div',{class:'acc-body'},
-    h('span',{class:'acc-counts'}, total ? 'المهارات جوه المستوى' : 'المستوى ده لسه بيتجهّز'),
+    h('span',{class:'acc-counts'}, total ? 'المهارات جوه المستوى' : 'المستوى ده بيتجهّز'),
     h('span',{class:'acc-go'}, total ? 'افتح المستوى →' : 'قريب'));
   /* صورة المستوى (لو كريم رفعها من اللوحة) بتبقى بانر فوق الكارت. من غير صورة
      الكارت بيفضل شكله العادي. */
@@ -4316,10 +4316,10 @@ function showLevel(track, code, wantTab){
   const a = ACCENTS[track] || ACCENTS['accent-us'];
   const s = levelSkills(track, lv[0]);
   /* الجرامر بيتحمّل مع رسم المستوى؛ أول ما يوصل بنعيد الرسم عشان الكارت يطلع
-     بعدده الحقيقي بدل ما يطلع صفر أو «قريبًا» كدب. */
+     بعدده الحقيقي بدل ما يطلع صفر أو «» كدب. */
   const again = function () { if (location.hash === myHash) paint(); };
   if (!GRAMMAR.rows) loadGrammar().then(again);
-  /* الكتابة والمحادثة بيجيبوا عددهم الحقيقي من الداتا؛ الكارت بيفضل «قريبًا»
+  /* الكتابة والمحادثة بيجيبوا عددهم الحقيقي من الداتا؛ الكارت بيفضل «»
      لو الجدول فاضي، مش بيعرض رقم من دماغه. */
   if (!WRITING.rows) loadWriting().then(again);
   if (!SHADOW.rows) loadShadow().then(again);
@@ -4438,7 +4438,7 @@ function showLevel(track, code, wantTab){
     if (active === 'speak') {
       /* المحادثة = تدريب الشادوينج: اسمع، ركّب، قول. الدروس المفلترة على مستوى
          الصفحة بس؛ المستويات التانية ليها دروسها. */
-      if (!shRows.length) { pane.appendChild(h('p',{class:'pane-empty'},'تدريب المحادثة لمستوى ' + lv[0] + ' لسه مش منزّل. أول ما ينزل هتلاقيه هنا.')); return; }
+      if (!shRows.length) { pane.appendChild(h('p',{class:'pane-empty'},'تدريب المحادثة لمستوى ' + lv[0] + ' مش منزّل. أول ما ينزل هتلاقيه هنا.')); return; }
       const sec = h('section',{class:'gr-sec'});
       sec.appendChild(h('h3',{class:'id-sech'},
         h('b',{},'تدريب المحادثة'),
@@ -4459,7 +4459,7 @@ function showLevel(track, code, wantTab){
     if (active === 'write') {
       /* الكتابة = نماذج إجابات كاملة من writing_models، وكل واحد بيفتح النموذج
          نفسه في writing.html. */
-      if (!wRows.length) { pane.appendChild(h('p',{class:'pane-empty'},'نماذج الكتابة لمستوى ' + lv[0] + ' لسه مش منزّلة. أول ما تنزل هتلقاها هنا.')); return; }
+      if (!wRows.length) { pane.appendChild(h('p',{class:'pane-empty'},'نماذج الكتابة لمستوى ' + lv[0] + ' مش منزّلة. أول ما تنزل هتلقاها هنا.')); return; }
       const sec = h('section',{class:'gr-sec'});
       sec.appendChild(h('h3',{class:'id-sech'},
         h('b',{},'نماذج الكتابة'),
@@ -4477,9 +4477,9 @@ function showLevel(track, code, wantTab){
       pane.appendChild(sec);
       return;
     }
-    pane.appendChild(h('p',{class:'pane-empty'},'الكتابة في مستوى ' + lv[0] + ' لسه مش منزّلة. أول ما تنزل هتلاقيها هنا.'));
+    pane.appendChild(h('p',{class:'pane-empty'},'الكتابة في مستوى ' + lv[0] + ' مش منزّلة. أول ما تنزل هتلاقيها هنا.'));
   };
-  /* المهارة الفاضية بتفضل ظاهرة زي أي كارت، بس من غير كلمة «قريبًا». */
+  /* المهارة الفاضية بتفضل ظاهرة زي أي كارت، بس من غير كلمة «». */
   tabs.forEach(function (t) {
     const b = h('button',{class:'lvl-tab','type':'button','role':'tab','data-tab':t.id},
       h('span',{class:'lvl-ico','aria-hidden':'true'}, SKILL_ICO[t.id] || '\u2728'),
@@ -4577,11 +4577,11 @@ const UNIT_NAMES = {
   grade12: ["Inside the World of Care","The Power of Machines","Protect Nature, Protect Future","Marine Life","From Muscles to Mindset","Let's Hang Out"]
 };
 /* كروت الشهور (js/courses-cards.js) بتستخدم نفس الأسماء عشان تعرض وحدات
-   الشهر اللي لسه مفيهوش دروس بدل «0 درس». */
+   الشهر اللي مفيهوش دروس بدل «0 درس». */
 window.engUnitNames = unitNamesFor;
 function unitNamesFor(g){
   /* أسماء الوحدات بقت تيجي من جدول unit_titles (بيعدّلها مستر كريم بنفسه)،
-     ولو الجدول لسه ما وصلش بنرجع للأسماء المكتوبة تحت. */
+     ولو الجدول ما وصلش بنرجع للأسماء المكتوبة تحت. */
   try { if (g) window.__unitNamesGrade = g; } catch (e) {}
   var o = window.__unitNames && window.__unitNames[g];
   return (o && o.length) ? o : (UNIT_NAMES[g] || []);
@@ -4635,7 +4635,7 @@ function vocabTest(grade, unit, mount, onPass){
   mount.replaceChildren(h('p',{class:'best'},'جاري تجهيز الأسئلة…'));
   db.from('vocab_words').select('id,word,meaning').eq('grade', grade).eq('unit', unit).then(r => {
     const all = (!r.error && r.data) || [];
-    if (all.length < 4) { mount.replaceChildren(h('p',{class:'best'},'الاختبار مش جاهز لسه.')); return; }
+    if (all.length < 4) { mount.replaceChildren(h('p',{class:'best'},'الاختبار مش جاهز.')); return; }
     const shuffle = a => a.slice().sort(() => Math.random() - .5);
     const picked = shuffle(all).slice(0, 10);
     const form = h('form',{});
@@ -5013,11 +5013,11 @@ async function renderQA(lessonId, target){
     const r = await db.from('lesson_questions').select('id,question,answer,answered_at,created_at').eq('lesson_id', lessonId).order('created_at', {ascending:false});
     list.textContent = '';
     const rows = (!r.error && r.data) || [];
-    if (!rows.length) { list.append(h('p',{class:'best'},'مفيش أسئلة منك على الدرس ده لسه.')); return; }
+    if (!rows.length) { list.append(h('p',{class:'best'},'مفيش أسئلة منك على الدرس ده.')); return; }
     rows.forEach(q => {
       list.append(h('div',{class:'qa-item'},
         h('p',{class:'qtext'}, q.question),
-        q.answer ? h('p',{class:'ans'}, 'رد أ/ كريم: ' + q.answer) : h('p',{class:'waiting'}, 'لسه مفيش رد.')));
+        q.answer ? h('p',{class:'ans'}, 'رد أ/ كريم: ' + q.answer) : h('p',{class:'waiting'}, 'مفيش رد.')));
     });
   }
   send.addEventListener('click', async () => {
@@ -5852,7 +5852,7 @@ async function renderVoice(lessonId, target){
     rows.forEach(async v => {
       const item = h('div',{class:'voice-item'},
         h('span',{class:'best'}, new Date(v.created_at).toLocaleDateString('ar-EG-u-nu-latn')),
-        v.feedback ? h('p',{class:'fb'}, 'تقييم أ/ كريم: ' + v.feedback) : h('p',{class:'waiting'}, 'لسه ماتقيّمش.'));
+        v.feedback ? h('p',{class:'fb'}, 'تقييم أ/ كريم: ' + v.feedback) : h('p',{class:'waiting'}, 'ماتقيّمش.'));
       const sr = await db.storage.from('voice-recordings').createSignedUrl(v.storage_path, 3600);
       if (!sr.error && sr.data) { const a = h('audio',{controls:''}); a.src = sr.data.signedUrl; item.append(a); }
       list.append(item);
@@ -5939,7 +5939,7 @@ async function showLessonLocked(d, isStaleRoute){
   show(
     h('a',{class:'back',href:'#c-'+d.course_id},'رجوع للدروس'),
     h('h1',{}, d.title),
-    h('div',{class:'gate'}, h('h3',{},'الدرس ده لسه مقفول 🔒'),
+    h('div',{class:'gate'}, h('h3',{},'الدرس ده مقفول 🔒'),
       h('p',{}, prev
         ? 'الحصة دي بتفتح بعد ما تخلص الحصة اللي قبلها: «' + prev.title + '» — كويزها وتسميع كلماتها.'
         : 'الحصة دي بتفتح بعد ما تخلص الحصة اللي قبلها: كويزها وتسميع كلماتها.'),
@@ -5994,7 +5994,7 @@ async function showLesson(id, routeToken){
       const lk = g.locks.get(d.id);
       if (lk) {
         return show(h('a',{class:'back',href:'#c-'+d.course_id},'رجوع للدروس'), h('h1',{}, d.title),
-          h('div',{class:'gate'}, h('h3',{},'الدرس ده لسه مقفول 🔒'), h('p',{}, lk.text + '. خطوة صغيرة وهيتفتح.'),
+          h('div',{class:'gate'}, h('h3',{},'الدرس ده مقفول 🔒'), h('p',{}, lk.text + '. خطوة صغيرة وهيتفتح.'),
             h('a',{class:'gate-btn',href: lk.type === 'lesson' ? '#l-' + lk.id : '#c-' + d.course_id}, lk.type === 'lesson' ? 'روح للدرس' : 'روح لاختبار الكلمات')));
       }
     }
@@ -6042,7 +6042,7 @@ const fileLink = x => { if (!/^storage:/.test(x.url)) return h('a',{class:'file'
         }
       } catch (e) {}
     }
-    /* خلّص الدرس؟ يبقى وقته يقيّمه. لسه؟ الكارت يرجع يستخبى. */
+    /* خلّص الدرس؟ يبقى وقته يقيّمه.؟ الكارت يرجع يستخبى. */
     const rateCard = document.getElementById('ls-rate');
     if (rateCard) {
       rateCard.hidden = !doneSet.has(d.id);
@@ -6084,13 +6084,12 @@ const fileLink = x => { if (!/^storage:/.test(x.url)) return h('a',{class:'file'
     } catch (e) { window.__bizGrade = ''; }
   }
   const hasHW = !!hwEl;
-  /* Business English: دروس الكورس لسه من غير محتوى، فبنعرض الست خانات (فيديو،
+  /* Business English: دروس الكورس من غير محتوى، فبنعرض الست خانات (فيديو،
      كلمات، استماع، تدريب صوتي، ملزمة، كويز) بدل خطوات فاضية مكررة. أول ما ينزل
      فيديو أو ملف أو ملزمة، الخطوات بترجع تظهر عادي زي باقي الكورسات. */
   const isBiz = String(window.__bizGrade || '') === 'business';
   /* كورس Business English بيتعرض كست خانات: فيديو، كلمات، استماع، تدريب صوتي،
-     ملزمة، كويز. المحتوى بييجي من جدول lesson_slots + أسئلة الدرس، وأي خانة لسه
-     فاضية بتفضل ظاهرة بـ«لم يُضف بعد» بدل ما تختفي. */
+     ملزمة، كويز. المحتوى بييجي من جدول lesson_slots + أسئلة الدرس، وأي خانة فاضية بتفضل ظاهرة بـ«لم يُضف بعد» بدل ما تختفي. */
   const bizBox = h('div',{class:'ls-slots-body'}, h('p',{class:'ls-empty ls-loading'},'بنجهّز محتوى الدرس…'));
   const bizSlots = h('section',{class:'ls-step ls-slots',id:'ls-slots'},
     stepHead('1','محتويات الدرس','كل خانة بتتفتح لما محتواها ينزل'),
@@ -6148,7 +6147,7 @@ const fileLink = x => { if (!/^storage:/.test(x.url)) return h('a',{class:'file'
       stepHead(nSheet,'ملزمة الدرس', files.length ? (files.length === 1 ? 'ملف واحد' : files.length + ' ملفات') : ''),
       files.length ? h('div',{class:'files'}, files.map(fileLink)) : '',
       paras.length ? h('div',{class:'body'}, paras) : '',
-      (!files.length && !paras.length) ? h('p',{class:'ls-empty'},'مفيش ملزمة مرفوعة للدرس ده لسه.') : '',
+      (!files.length && !paras.length) ? h('p',{class:'ls-empty'},'مفيش ملزمة مرفوعة للدرس ده.') : '',
       ),
     isBiz ? '' : quizStep,
     isBiz ? '' : voiceStep,
@@ -6276,7 +6275,7 @@ const fileLink = x => { if (!/^storage:/.test(x.url)) return h('a',{class:'file'
         const lk = lockMap && lockMap.get(nx.id);
         if (lk) {
           nextMount.appendChild(h('p',{class:'ls-next-lock'},
-            'الدرس اللي بعده («' + nx.title + '») لسه مقفول: ' + (lk.text || 'كمّل خطوة الأول') + '. ',
+            'الدرس اللي بعده («' + nx.title + '») مقفول: ' + (lk.text || 'كمّل خطوة الأول') + '. ',
             h('a',{href: lk.type === 'lesson' ? '#l-' + lk.id : '#c-' + d.course_id}, 'روح للخطوة المطلوبة')));
           return;
         }
@@ -6377,7 +6376,7 @@ async function reviewCourse(){
 async function showUnitReview(unit){
   if (!hasSession()) return visitorGate('المراجعة');
   if (!window.EngUnitReview) return msg('المراجعة مش محمّلة دلوقتي. حدّث الصفحة وجرّب تاني.');
-  if (!unit || !window.EngUnitReview.has('grade12', unit)) return msg('مراجعة الوحدة دي لسه مش جاهزة.', {href:'#', label:'رجوع لكورساتي'});
+  if (!unit || !window.EngUnitReview.has('grade12', unit)) return msg('مراجعة الوحدة دي مش جاهزة.', {href:'#', label:'رجوع لكورساتي'});
   const course = await reviewCourse();
   const backHref = course ? '#c-' + course.id : 'index.html';
   const node = window.EngUnitReview.build('grade12', unit, {
@@ -6521,7 +6520,7 @@ function arNoun(n, one, two, few, many){
 }
 function pairSummary(d, units){
   const parts = units.map(u => ({ u: u, n: (d.perUnit && d.perUnit[u]) || 0 })).filter(x => x.n);
-  if (!parts.length) return 'الدروس لسه بتترفع في الصف ده';
+  if (!parts.length) return 'الدروس بتترفع في الصف ده';
   return parts.map(x => x.n + ' دروس في الوحدة ' + x.u).join(' · ');
 }
 /* ===== تاب «تدريب وإضافات»: كويز 5 دقايق + تدريب على الوحدة =====
@@ -6610,7 +6609,7 @@ function egqRunner(mount, pool, timed){
       if (unanswered) { out.textContent = 'فاضل ' + unanswered + ' سؤال من غير إجابة.'; return; }
       out.textContent = 'بنصحح…';
       egqScore(qs, answers).then(function (res) {
-        if (!res) { out.textContent = 'التصحيح الذاتي لسه مش متاح على السيرفر، فمش هنقدر نقولك نتيجتك هنا. إجاباتك مش محفوظة.'; return; }
+        if (!res) { out.textContent = 'التصحيح الذاتي مش متاح على السيرفر، فمش هنقدر نقولك نتيجتك هنا. إجاباتك مش محفوظة.'; return; }
         const rows = (res.rows || res || []);
         let right = 0;
         rows.forEach(function (r) { if (r && r.chosen === r.correct_index) right++; });
@@ -6666,7 +6665,7 @@ async function renderExtraPane(grade){
   let pool = [];
   try { pool = await egqLoad(grade); } catch (e) { mount.replaceChildren(h('p',{class:'egq-note'},'مش قادرين نحمّل الأسئلة دلوقتي. جرّب تحديث الصفحة.')); return; }
   if (!pool.length) {
-    mount.replaceChildren(h('p',{class:'egq-note'},'لسه مفيش أسئلة على الصف ده. أول ما تتنزّل هتلاقيها هنا.'));
+    mount.replaceChildren(h('p',{class:'egq-note'},'مفيش أسئلة على الصف ده. أول ما تتنزّل هتلاقيها هنا.'));
     return;
   }
   const units = [...new Set(pool.map(x => x.unit))].sort((a, b) => a - b);
@@ -6728,8 +6727,7 @@ function gradeGate(g, opts){
   );
 }
 /* الزائر اللي جاي من «استكشف المنهج»: بيشوف وحدات المنهج وأسماء الدروس والسعر،
-   ويختار الشهر اللي عايزه من البطاقات. المحتوى نفسه (فيديو/ملفات/امتحانات) لسه
-   مقفول. لو الموديول مش محمّل لأي سبب بنرجع للبوابة القديمة. */
+   ويختار الشهر اللي عايزه من البطاقات. المحتوى نفسه (فيديو/ملفات/امتحانات) مقفول. لو الموديول مش محمّل لأي سبب بنرجع للبوابة القديمة. */
 async function showPublic(opts){
   opts = opts || {};
   const q = new URLSearchParams(location.search);
@@ -6737,7 +6735,7 @@ async function showPublic(opts){
   if (!g || !GRADES[g]) { location.replace('index.html'); return; }
   /* الأدمن بيفتح أي صف من غير أي بوابة. */
   if (isAdmin) { return showCourses(); }
-  /* صفحة الاستكشاف في ملف بيتحمّل عند الحاجة؛ لو لسه ماجاش بنجيبه بدل ما نرجع
+  /* صفحة الاستكشاف في ملف بيتحمّل عند الحاجة؛ لو ماجاش بنجيبه بدل ما نرجع
      لبوابة «سجّل دخولك» — دي كانت بتطلع لطالب مسجّل بس مش متحمّل عنده الملف. */
   if (!window.EngExplore) {
     await new Promise(function (res) {
@@ -6761,7 +6759,7 @@ async function showPublic(opts){
        البطاقات بتترسم بالـfallback القديم. */
     const syllabusUnits = (UNIT_NAMES[g] || []).length;
     /* ملف أسماء الوحدات بيتحمّل مع سكربتات الكورس بس، وصفحة الاستكشاف مش دايمًا
-       بتفتح كورس — فبنجيبه هنا لو لسه ماجاش عشان الوحدات تبان باسمها مش برقمها. */
+       بتفتح كورس — فبنجيبه هنا لو ماجاش عشان الوحدات تبان باسمها مش برقمها. */
     if (!window.__unitNamesLoaded) {
       await new Promise(function (res) {
         var sc = document.createElement('script');
@@ -6785,7 +6783,7 @@ async function showPublic(opts){
       priceNode: (g === 'business')
         ? h('div',{class:'vp-price'},
             h('div',{class:'vp-row'},
-              h('span',{},'الكورس لسه بيتجهز — الاشتراك هيتفتح لما أول مستوى ينزل. حسابك مجاني من دلوقتي.')))
+              h('span',{},'الكورس بيتجهز — الاشتراك هيتفتح لما أول مستوى ينزل. حسابك مجاني من دلوقتي.')))
         : publicPrice(!!opts.signedIn),
       selectedMonth: Number(q.get('month')) || 1,
       signedIn: !!opts.signedIn,
@@ -6858,7 +6856,7 @@ function bootGate(){
   if (!isAdmin && !profile.grade) {
     const askedG = new URLSearchParams(location.search).get('grade');
     if (!askedG && (!location.hash || location.hash === '#')) { showCourses(); return true; }
-    msg('لسه ماتحددش صفّك الدراسي. كلّم أ/ كريم عشان يفعّل حسابك.'); return true;
+    msg('ماتحددش صفّك الدراسي. كلّم أ/ كريم عشان يفعّل حسابك.'); return true;
   }
   const asked = new URLSearchParams(location.search).get('grade');
   if (!isAdmin && asked && GRADES[asked] && asked !== profile.grade) {
@@ -6870,8 +6868,7 @@ function bootGate(){
   return false;
 }
 
-/* ملاحظة هادية تحت العنوان لما الصفحة تفتح ببيانات محفوظة والطلب الحقيقي لسه
-   في الطريق. جوه #app عشان أي رسم جديد يشيلها لوحده. */
+/* ملاحظة هادية تحت العنوان لما الصفحة تفتح ببيانات محفوظة والطلب الحقيقي في الطريق. جوه #app عشان أي رسم جديد يشيلها لوحده. */
 function slowBootNote(){
   const box = document.getElementById('app');
   if (!box || document.getElementById('slow-boot-note')) return;
@@ -6960,7 +6957,7 @@ function clearSlowBootNote(){ const n = document.getElementById('slow-boot-note'
     return route();
   }
   if (slowBoot) {
-    /* السيرفر اتأخر: فتحنا بالكاش، وقلناها للطالب بهدوء. الطلبات لسه شغالة؛
+    /* السيرفر اتأخر: فتحنا بالكاش، وقلناها للطالب بهدوء. الطلبات شغالة؛
        أول ما ترد بنحدّث البروفايل ونرسم تاني — بس لو فيه حاجة اتغيرت فعلًا،
        عشان مايحصلش رفة زيادة. الصلاحيات بتتطبق لوحدها لما load() ترد. */
     const b = readBoot();
@@ -6969,13 +6966,13 @@ function clearSlowBootNote(){ const n = document.getElementById('slow-boot-note'
     window.__offlineBoot = true;
     window.addEventListener('hashchange', route);
     /* لينك مباشر لصفحة مهارات أو استماع بيتحترم هنا كمان، حتى لو البروفايل
-       لسه في الطريق: الزائر بيشوف الصفحة دي على طول، والطالب المسجّل المفروض
+       في الطريق: الزائر بيشوف الصفحة دي على طول، والطالب المسجّل المفروض
        يشوفها هي كمان مش شاشة «بنحمّل كورساتك». */
     const hSlow = location.hash.slice(1);
     if (hSlow === 'skills' || hSlow === 'listen' || hSlow === 'idioms' || hSlow.indexOf('level-') === 0 || ACCENTS[hSlow] || profile.grade || firstCachedView()) { route(); slowBootNote(); }
     else show(h('h1',{},'كورساتي'), h('p',{class:'sub'},'بنحمّل كورساتك…'));
     boot.then(function (r) {
-      if (!r || !r[0] || r[0].error) return;   // لسه مفيش بروفايل حقيقي: نسيب الكاش زي ما هو
+      if (!r || !r[0] || r[0].error) return;   // مفيش بروفايل حقيقي: نسيب الكاش زي ما هو
       const real = r[0].data || { full_name: '', grade: null };
       const realAdmin = !!(r[1] && r[1].data && !r[1].error) || r[3] === true;
       const changed = realAdmin !== isAdmin ||

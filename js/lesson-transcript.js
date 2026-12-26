@@ -101,7 +101,7 @@
       if (!segs.length && row && row.content) segs = parse(row.content);
       if (!segs.length) {
         if (!isAdmin()) { card.remove(); return; }
-        card.appendChild(el("p", "muted", "لسه مفيش نسخة مكتوبة للدرس ده. الزق النص تحت (بأوقات زي 0:45 أو SRT) واضغط حفظ."));
+        card.appendChild(el("p", "muted", "مفيش نسخة مكتوبة للدرس ده. الزق النص تحت (بأوقات زي 0:45 أو SRT) واضغط حفظ."));
         var ta = el("textarea");
         ta.rows = 8;
         ta.style.cssText = "width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--edge);background:transparent;color:inherit";
@@ -180,7 +180,7 @@
     if (!lessonId) { var old = document.getElementById(CARD); if (old) old.remove(); return; }
     // درس مقفول: مفيش نسخة مكتوبة تظهر
     var box = document.getElementById("app");
-    if (box && /لسه مقفول/.test(box.innerText || "")) { var lk = document.getElementById(CARD); if (lk) lk.remove(); return; }
+    if (box && /مقفول/.test(box.innerText || "")) { var lk = document.getElementById(CARD); if (lk) lk.remove(); return; }
     if (document.getElementById(CARD)) return;
     var client = sb();
     var host = anchor();

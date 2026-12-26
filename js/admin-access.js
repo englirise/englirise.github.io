@@ -4,7 +4,7 @@
 (function () {
   "use strict";
 
-  /* كل منطقة وبتغطي أنهي شاشات. منطقة الواجبات لسه من غير شاشة. */
+  /* كل منطقة وبتغطي أنهي شاشات. منطقة الواجبات من غير شاشة. */
   var AREA_SCREENS = {
     lessons: ["content", "slots", "shadowing", "reading", "transcripts", "covers", "weekplan", "listening", "listeningq", "listenscripts", "units", "skills", "grammar", "writing", "words", "quiz", "branding", "texts"],
     exams: ["exams", "health"],
@@ -71,7 +71,7 @@
     }
   }
 
-  /* الصلاحيات كانت بتتقري مرة واحدة: لو العميل لسه مش جاهز أو الطلب فشل
+  /* الصلاحيات كانت بتتقري مرة واحدة: لو العميل مش جاهز أو الطلب فشل
      (شبكة بطيئة أو توكن بيتجدد)، المدرس بيفضل شايف نفسه «طالب» والقائمة تفضل
      فاضية. دلوقتي بنستنى العميل، وبنعيد المحاولة مرتين قبل ما نستسلم. */
   function apply(tries) {

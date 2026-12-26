@@ -82,7 +82,7 @@
   ul li a b{flex:1 1 100%;text-align:center}
   ul li a .muted{flex:1 1 100%;text-align:center;white-space:nowrap;font-size:.8rem}
 </style>
-<link rel="stylesheet" href="css/dark.css?v=753">
+<link rel="stylesheet" href="css/dark.css?v=754">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-title" content="Englirise">
 <meta name="mobile-web-app-capable" content="yes">
@@ -101,11 +101,11 @@
 
 <footer data-txt="unit.footer">© Englirise — صفحة تعريفية للوحدات. الأسئلة هنا أمثلة فقط.</footer>
 
-<script src="js/theme.js?v=753"></script>
-<script src="vendor/supabase.min.js?v=753"></script>
-<script src="js/site-text.js?v=753"></script>
-<script src="js/site-font.js?v=753"></script>
-<script src="js/ar-digits.js?v=753" defer></script>
+<script src="js/theme.js?v=754"></script>
+<script src="vendor/supabase.min.js?v=754"></script>
+<script src="js/site-text.js?v=754"></script>
+<script src="js/site-font.js?v=754"></script>
+<script src="js/ar-digits.js?v=754" defer></script>
 <script>
 (function () {
   "use strict";
@@ -192,7 +192,7 @@
   function emptyState() {
     var ulx = document.querySelector("#app ul.units");
     if (!ulx) return;
-    ulx.appendChild(el("li", "muted", "مفيش وحدات منشورة للصف ده لسه — بتتنشر أول بأول."));
+    ulx.appendChild(el("li", "muted", "مفيش وحدات منشورة للصف ده — بتتنشر أول بأول."));
     var li = el("li");
     var a = el("a", "btn", "شوف كورس صفك");
     a.href = "course.html?grade=" + encodeURIComponent(grade);
@@ -266,7 +266,7 @@
       if (r.error || !r.data) {
         var bad = el("div", "card err");
         bad.appendChild(el("h1", null, "الوحدة مش متاحة"));
-        bad.appendChild(el("p", null, "الوحدة دي مش منشورة للطلاب لسه."));
+        bad.appendChild(el("p", null, "الوحدة دي مش منشورة للطلاب."));
         var back = el("a", "btn ghost", "كل وحدات " + gradeName(grade));
         back.href = "?g=" + encodeURIComponent(grade);
         bad.appendChild(back);
@@ -441,7 +441,7 @@
   if (unit) renderUnit(); else renderList();
 })();
 </script>
-<script src="js/unit-names.js?v=753"></script>
-<script src="js/pwa.js?v=753" defer></script>
+<script src="js/unit-names.js?v=754"></script>
+<script src="js/pwa.js?v=754" defer></script>
 </body>
 </html>

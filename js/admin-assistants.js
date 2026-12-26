@@ -84,7 +84,7 @@
       client().from("assistants").select("user_id,created_at").then(function (r) {
         if (r.error) { list.textContent = ""; list.appendChild(el("p", "adm-hint bad", "مش قادر أجيب المساعدين: " + r.error.message)); return; }
         var ids = (r.data || []).map(function (x) { return x.user_id; });
-        if (!ids.length) { list.textContent = ""; list.appendChild(el("p", "adm-hint", "مفيش مساعدين لسه.")); return; }
+        if (!ids.length) { list.textContent = ""; list.appendChild(el("p", "adm-hint", "مفيش مساعدين.")); return; }
         client().from("profiles").select("id,full_name,grade,contact_email").in("id", ids).then(function (p) {
           client().rpc("list_assistants").then(function (a) {
             var perms = {};

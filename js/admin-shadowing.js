@@ -42,7 +42,7 @@
 
     function draw() {
       list.textContent = "";
-      if (!state.lessons.length) { list.appendChild(el("p", "adm-hint", "مفيش دروس شادوينج لسه — ضيف أول درس.")); return; }
+      if (!state.lessons.length) { list.appendChild(el("p", "adm-hint", "مفيش دروس شادوينج — ضيف أول درس.")); return; }
       state.lessons.forEach(function (l, i) { list.appendChild(lessonCard(l, i)); });
     }
 

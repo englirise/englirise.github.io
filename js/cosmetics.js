@@ -104,7 +104,7 @@
               chip.disabled = true;
               client.rpc("pick_look", { p_kind: kind, p_key: x.key }).then(function (res) {
                 var d = (res && res.data) || {};
-                if (!d.ok) { chip.disabled = false; chip.textContent = "مش متاح لسه"; return; }
+                if (!d.ok) { chip.disabled = false; chip.textContent = "مش متاح"; return; }
                 looksP = null;
                 paint(client, card, body);
               }, function () { chip.disabled = false; });

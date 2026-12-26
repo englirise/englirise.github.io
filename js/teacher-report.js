@@ -229,17 +229,17 @@
       body.appendChild(head2("مش داخلين من " + idleDays + " يوم", idleRows.length ? idleRows.length + " طالب من " + students.length : "مفيش حد غايب " + idleDays + " يوم - " + students.length + " طالب"));
       if (idleRows.length) {
         body.appendChild(table(["الطالب", "الصف", "غايب من", "آخر نشاط", "دروس خلّصها", "امتحانات", "متوسط %"],
-          idleRows.map(function (s) { return [s.name, s.grade, s.days == null ? "لسه مبدأش" : s.days + " يوم", s.last, s.done, s.exams, s.avg == null ? "-" : s.avg]; })));
+          idleRows.map(function (s) { return [s.name, s.grade, s.days == null ? "مبدأش" : s.days + " يوم", s.last, s.done, s.exams, s.avg == null ? "-" : s.avg]; })));
       }
       body.appendChild(head2("دروس الطلبة متعثرين فيها", "مرتبة من الأقل متوسط في كويز الدرس"));
       if (stuck.length) {
         body.appendChild(table(["الدرس", "الوحدة", "الكورس", "محاولات", "متوسط %", "أقل من 60%"],
           stuck.map(function (s) { return [s.title, s.unit ? "الوحدة " + s.unit : "-", s.course, s.n, s.avg, s.failPct + "%"]; })));
       } else {
-        body.appendChild(el("p", "لسه محدش حل كويزات دروس، فمفيش بيانات تعثّر لحد دلوقتي.", "margin:0 0 8px;font-size:.85rem;color:var(--muted,#8fb2c4)"));
+        body.appendChild(el("p", "محدش حل كويزات دروس، فمفيش بيانات تعثّر لحد دلوقتي.", "margin:0 0 8px;font-size:.85rem;color:var(--muted,#8fb2c4)"));
       }
       if (untouched.length) {
-        body.appendChild(el("p", "فيه " + untouched.length + " درس لسه محدش حل كويزهم خالص.", "margin:0 0 16px;font-size:.82rem;color:var(--muted,#8fb2c4)"));
+        body.appendChild(el("p", "فيه " + untouched.length + " درس محدش حل كويزهم خالص.", "margin:0 0 16px;font-size:.82rem;color:var(--muted,#8fb2c4)"));
       }
 
       /* 3) word dictation: who scored under 60% on a lesson's unit words */

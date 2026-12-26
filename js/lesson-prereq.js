@@ -171,7 +171,7 @@
           var r0 = q.data[0], pc = r0.total ? Math.round(r0.score * 100 / r0.total) : 0;
           note.textContent = "أفضل نتيجة ليك في الكويز ده: " + r0.score + " من " + r0.total + " (" + pc + "%).";
         } else {
-          note.textContent = "لسه ماجاوبتش الكويز ده.";
+          note.textContent = "ماجاوبتش الكويز ده.";
         }
         why.appendChild(note);
       });

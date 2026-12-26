@@ -154,7 +154,7 @@
   function renderList(body) {
     body.textContent = "";
     if (!S.papers.length) {
-      body.appendChild(el("p", "muted", S.admin ? "لسه مفيش نماذج. ابنِ أول نموذج من كارت المدرس تحت." : "لسه مفيش نماذج مرفوعة. المستر هيرفعها قريب."));
+      body.appendChild(el("p", "muted", S.admin ? "مفيش نماذج. ابنِ أول نموذج من كارت المدرس تحت." : "مفيش نماذج مرفوعة. المستر هيرفعها قريب."));
       return;
     }
     S.papers.forEach(function (p) {
@@ -169,7 +169,7 @@
       var at = S.attempts[p.id];
       if (at && at.count) top.appendChild(chip("أحسن: " + num(at.best + "/" + at.bestTotal)));
       row.appendChild(top);
-      var meta = el("div", "muted", at && at.count ? ("حلّيته " + num(at.count) + " مرة · آخر مرة " + shortDate(at.last)) : "لسه ما حلّتوش");
+      var meta = el("div", "muted", at && at.count ? ("حلّيته " + num(at.count) + " مرة · آخر مرة " + shortDate(at.last)) : "ما حلّتوش");
       meta.style.fontSize = ".78rem";
       row.appendChild(meta);
       var go = btn(at && at.count ? "حل تاني" : "ابدأ النموذج", function () { openPaper(body, p); });
@@ -190,7 +190,7 @@
     body.textContent = "";
     body.appendChild(el("p", "muted", "بنحمّل الأسئلة…"));
     var done = function (rows) {
-      if (!rows.length) { body.textContent = ""; body.appendChild(el("p", "muted", "النموذج ده مفيهوش أسئلة لسه.")); return; }
+      if (!rows.length) { body.textContent = ""; body.appendChild(el("p", "muted", "النموذج ده مفيهوش أسئلة.")); return; }
       runPaper(body, p, rows);
     };
     if (!p.v2) { done(p.rows || []); return; }
@@ -564,7 +564,7 @@
       client.from("past_paper_sets").select("id,grade,year,session,duration_minutes,published").order("year", { ascending: false }).limit(60).then(function (r) {
         if (r && r.error) { list.appendChild(el("p", "muted", missingTable(r.error) ? "محتاج تشغيل migration النماذج." : r.error.message)); return; }
         var sets = (r && r.data) || [];
-        if (!sets.length) { list.appendChild(el("p", "muted", "مفيش نماذج لسه.")); return; }
+        if (!sets.length) { list.appendChild(el("p", "muted", "مفيش نماذج.")); return; }
         client.from("past_papers").select("paper_set_id").limit(3000).then(function (r2) {
           var counts = {};
           ((r2 && r2.data) || []).forEach(function (x) { if (x.paper_set_id) counts[x.paper_set_id] = (counts[x.paper_set_id] || 0) + 1; });

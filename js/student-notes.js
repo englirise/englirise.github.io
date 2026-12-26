@@ -141,7 +141,7 @@
       var grade = GRADES[p.grade] || p.grade || "";
       studentSel.appendChild(new Option((p.full_name || "طالب") + (grade ? " — " + grade : ""), p.id));
     });
-    if (!rows.length) say("مفيش طلبة مسجلين لسه.");
+    if (!rows.length) say("مفيش طلبة مسجلين.");
     loaded = true;
   }
 
@@ -160,7 +160,7 @@
     if (r.error) return say("تعذر تحميل الملاحظات: " + r.error.message, true);
     var rows = r.data || [];
     if (!rows.length) {
-      list.appendChild(el("p", "مفيش ملاحظات على الطالب ده لسه.", "margin:0;font-size:.85rem;color:var(--muted,#8fb2c4)"));
+      list.appendChild(el("p", "مفيش ملاحظات على الطالب ده.", "margin:0;font-size:.85rem;color:var(--muted,#8fb2c4)"));
       return;
     }
     var session = null;

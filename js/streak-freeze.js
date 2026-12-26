@@ -16,7 +16,7 @@
   var ID = "sf-card", COOLDOWN_DAYS = 7;
   var URL = "https://muylazfwejossqxfxgis.supabase.co";
   var KEY = "sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp";
-  var rows = null;      /* null = لسه بنقرأ، [] = مفيش تجميد قبل كده */
+  var rows = null;      /* null = بنقرأ، [] = مفيش تجميد قبل كده */
   var failed = false;
 
   function sess() {
@@ -84,7 +84,7 @@
     var btn = card.querySelector("button");
     if (!note || !btn) return;
     if (rows === null && !failed) {
-      /* بنقرأ لسه: شرطات هادية في نفس مساحة النص، مفيش كلام بيتغيّر. */
+      /* بنقرأ: شرطات هادية في نفس مساحة النص، مفيش كلام بيتغيّر. */
       note.textContent = "";
       note.setAttribute("aria-busy", "true");
       note.style.display = "grid";

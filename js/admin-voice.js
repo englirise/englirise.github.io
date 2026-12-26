@@ -24,7 +24,7 @@
         return (r._name + " " + r._lesson).toLowerCase().indexOf(q) >= 0;
       });
       if (!rows.length) {
-        list.appendChild(U.el("p", "adm-hint", all.length ? "مفيش نتايج للبحث ده." : "مفيش تسجيلات لسه."));
+        list.appendChild(U.el("p", "adm-hint", all.length ? "مفيش نتايج للبحث ده." : "مفيش تسجيلات."));
         return;
       }
       rows.forEach(function (r) {

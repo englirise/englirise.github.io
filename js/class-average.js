@@ -34,7 +34,7 @@
     var note = el("p", "best", "المتوسط محسوب من متوسطات طلاب صفك اللي سلّموا امتحانات، من غير أسماء.");
     if (!d) { body.replaceChildren(el("p", "pane-empty", "مش عارفين نحسب المقارنة دلوقتي.")); return; }
     if (d.my_pct == null) {
-      kids.push(el("p", "pane-empty", "لسه ما سلّمتش امتحان. أول ما تسلّم هتشوف متوسطك جانب متوسط صفك."));
+      kids.push(el("p", "pane-empty", "ما سلّمتش امتحان. أول ما تسلّم هتشوف متوسطك جانب متوسط صفك."));
       body.replaceChildren.apply(body, kids);
       return;
     }
@@ -45,7 +45,7 @@
       var soloRow = el("div", "gr-stats");
       soloRow.appendChild(solo);
       kids.push(soloRow);
-      kids.push(el("p", "best", "لسه مفيش طلاب تانيين في صفك سلّموا امتحانات، فمفيش متوسط نقارن بيه."));
+      kids.push(el("p", "best", "مفيش طلاب تانيين في صفك سلّموا امتحانات، فمفيش متوسط نقارن بيه."));
       body.replaceChildren.apply(body, kids);
       return;
     }

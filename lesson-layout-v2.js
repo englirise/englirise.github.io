@@ -314,7 +314,7 @@
       head.type = "button";
       head.setAttribute("aria-expanded", String(idx === 0));
       var ht = el("span", "lv3-htext");
-      var label = pair.filter(function (u) { return u >= 1 && u <= 6; }).map(function (u) { return "الوحدة " + u; }).join(" و ");
+      var label = pair.filter(function (u) { return u >= 1 && u <= 6; }).map(function (u) { return "الوحدة " + u; }).join(" و");
       ht.appendChild(el("span", "lv3-title", label || "دروس أخرى"));
       ht.appendChild(el("span", "lv3-sub", inPair.length + " درس · خلصت " + pDone + " من " + inPair.length));
       head.appendChild(ht);
@@ -384,7 +384,7 @@
 
 /* ---- كروت الوحدات القديمة (course-cards-v3) اتقفل تحميلها: عناصرها (.cc3 /
    .cc-chips) مبقتش تترسم في أي مسار بعد ما كروت الشهور الجديدة أخدت المكان،
-   فكانت بتحقن ~10KB ستايل من غير أي فايدة. الملف نفسه لسه في الريبو كمرجع. */
+   فكانت بتحقن ~10KB ستايل من غير أي فايدة. الملف نفسه في الريبو كمرجع. */
 
 /* ---- prerequisite gate: pull in js/lesson-prereq.js on every course.html visit so a
    locked lesson says why it is locked and offers the ask-the-teacher button on a normal

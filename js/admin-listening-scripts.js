@@ -24,7 +24,7 @@
         list.innerHTML = "";
         if (r && r.error) { list.appendChild(el("p", "adm-hint", "مش قادرين نجيب النصوص: " + r.error.message)); return; }
         var rows = (r && r.data) || [];
-        if (!rows.length) { list.appendChild(el("p", "adm-hint", "مفيش نصوص استماع لسه.")); return; }
+        if (!rows.length) { list.appendChild(el("p", "adm-hint", "مفيش نصوص استماع.")); return; }
         rows.forEach(function (row) {
           var lines = Array.isArray(row.lines) ? row.lines : [];
           var card = el("div", "adm-card");

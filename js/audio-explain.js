@@ -48,7 +48,7 @@
       var rows = (r && !r.error && r.data) || [];
       if (typeof rows === "string") { try { rows = JSON.parse(rows); } catch (e) { rows = []; } }
       var withAudio = rows.filter(function (x) { return x.audio_url; });
-      if (!rows.length) { body.appendChild(el("p", "", "لسه مفيش بيانات كفاية عن الأسئلة. خلي الطلاب يحلوا امتحانات أول.")); return; }
+      if (!rows.length) { body.appendChild(el("p", "", "مفيش بيانات كفاية عن الأسئلة. خلي الطلاب يحلوا امتحانات أول.")); return; }
 
       if (!admin && !withAudio.length) { card.style.display = "none"; return; }
 
@@ -72,7 +72,7 @@
           box.appendChild(ex);
         }
         if (q.audio_url) box.appendChild(audio(q.audio_url));
-        else box.appendChild(el("p", "", "الشرح الصوتي لسه مش متسجل."));
+        else box.appendChild(el("p", "", "الشرح الصوتي مش متسجل."));
 
         if (admin) {
           var row = el("div");

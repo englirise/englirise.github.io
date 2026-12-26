@@ -60,7 +60,7 @@
         chips.appendChild(el("span", "adm-chip " + (row.published ? "ok" : "off"), row.published ? "ظاهرة" : "مخفية"));
         chips.appendChild(el("span", "adm-chip", (Array.isArray(row.learnings) ? row.learnings.length : 0) + " نقطة"));
       } else {
-        chips.appendChild(el("span", "adm-chip off", "لسه مفيش صفحة"));
+        chips.appendChild(el("span", "adm-chip off", "مفيش صفحة"));
       }
       head.appendChild(chips);
       box.appendChild(head);

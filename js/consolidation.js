@@ -216,14 +216,14 @@
         var has = (w.total || 0) > 0;
         var cell = el("div", "cs-week" + (w.week === weekNo ? " on" : "") + (has ? "" : " off"));
         cell.appendChild(el("b", "", "أسبوع " + w.week));
-        cell.appendChild(el("span", "", has ? (w.total + " سؤال" + (w.done ? " · خلص" : "")) : "لسه فاضي"));
+        cell.appendChild(el("span", "", has ? (w.total + " سؤال" + (w.done ? " · خلص" : "")) : "فاضي"));
         if (has) cell.addEventListener("click", function () { openWeek(courseId, w.week); });
         nav.appendChild(cell);
       });
       var cur = weeks.filter(function (w) { return w.week === weekNo; })[0];
       lead.textContent = cur && cur.total
         ? "الأسئلة دي من غلطاتك أنت. جاوب، وكل إجابة بتحدّد ميعاد رجوع السؤال."
-        : "الأسبوع ده لسه مفيهوش أسئلة. الغلطات الجديدة بتتجمّع وتنزل هنا لوحدها.";
+        : "الأسبوع ده مفيهوش أسئلة. الغلطات الجديدة بتتجمّع وتنزل هنا لوحدها.";
       body.replaceChildren();
       if (!cur || !cur.items || !cur.items.length) return;
 
@@ -342,7 +342,7 @@
       card.appendChild(el("p", "cs-note",
         "الغلطات اللي اتقفلت: " + (d.closed || 0) + " من " + (d.answered || 0) +
         " · أسابيع مكتملة: " + (d.weeks_done || 0) + " من " + (d.weeks_needed || 4) +
-        " · لسه محتاجة مراجعة: " + (d.still_open || 0)));
+        " · محتاجة مراجعة: " + (d.still_open || 0)));
       if (d.mastery) {
         card.appendChild(el("p", "cs-note", "🎓 وصلت لإتقان التثبيت: قفلت 80% أو أكتر من غلطاتك وخلّصت كل أسبوع فيه أسئلة."));
         var certActions = el("div", "cs-actions");

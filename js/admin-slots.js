@@ -199,7 +199,7 @@
       bar.appendChild(U.button("+ أضف عنصر", "", function () { addSlot(kindSel.value); }));
       body.appendChild(bar);
 
-      if (!state.slots.length) { body.appendChild(el("p", "adm-hint", "مفيش عناصر في الدرس ده لسه — ضيف أول عنصر من فوق.")); return; }
+      if (!state.slots.length) { body.appendChild(el("p", "adm-hint", "مفيش عناصر في الدرس ده — ضيف أول عنصر من فوق.")); return; }
 
       state.slots.forEach(function (s, i) { body.appendChild(slotCard(s, i)); });
     }
@@ -391,7 +391,7 @@
       body.appendChild(bar);
       body.appendChild(el("p", "adm-hint", "الإجابة الصح بتتحدد بالدايرة اللي جانب الاختيار. الشرح سطر أو سطرين بيظهر للطالب بعد ما يسلّم، جانب إجابته والإجابة الصح."));
 
-      if (!state.quiz.length) { body.appendChild(el("p", "adm-hint", "مفيش أسئلة كويز في الدرس ده لسه.")); return; }
+      if (!state.quiz.length) { body.appendChild(el("p", "adm-hint", "مفيش أسئلة كويز في الدرس ده.")); return; }
       state.quiz.forEach(function (q, i) { body.appendChild(quizCard(q, i)); });
     }
 

@@ -148,7 +148,7 @@
       sec0.className = "ap-sec";
       var p0 = document.createElement("p");
       p0.className = "ap-empty";
-      p0.textContent = "لسه مفيش إنجازات — أول ما تخلّص أول درس وتفتح امتحان، هتلاقي هنا شاراتك ونقاطك وتطورك.";
+      p0.textContent = "مفيش إنجازات — أول ما تخلّص أول درس وتفتح امتحان، هتلاقي هنا شاراتك ونقاطك وتطورك.";
       sec0.appendChild(p0);
       frag.appendChild(sec0);
     }

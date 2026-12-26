@@ -16,7 +16,7 @@
   }
   function paintLinked(linked) {
     if (!stateEl) return;
-    stateEl.textContent = linked ? "✓ حساب جوجل مربوط بحسابك" : "حساب جوجل لسه مش مربوط";
+    stateEl.textContent = linked ? "✓ حساب جوجل مربوط بحسابك" : "حساب جوجل مش مربوط";
     stateEl.style.color = linked ? "#12805c" : "";
     btn.textContent = linked ? "اربط حساب جوجل تاني" : "اربط حساب جوجل";
   }

@@ -1,6 +1,6 @@
 /* Englirise: توزيع المساعدين 🧑‍🏫 — الأستاذ بيحدّد لكل مساعد إيه المطلوب، على أنهي
    وحدة أو طالب، وإمتى. والمساعد بيشوف مهامه ويعلّم اللي خلّصه. اللوحة بتورّي
-   مين خلّص ومين لسه. الجدول assistant_tasks محمي بـ RLS: المساعد بيشوف مهامه بس. */
+   مين خلّص ومين. الجدول assistant_tasks محمي بـ RLS: المساعد بيشوف مهامه بس. */
 (function () {
   "use strict";
   if (!/course\.html$/.test(location.pathname)) return;
@@ -91,8 +91,8 @@
     var open = tasks.filter(function (t) { return !t.done_at; });
     var done = tasks.filter(function (t) { return t.done_at; });
     var head = el("p", "", tasks.length
-      ? (open.length + " مهمة لسه، و" + done.length + " خلصت.")
-      : (isAdmin() ? "مفيش مهام متوزّعة لسه." : "مفيش مهام عليك دلوقتي ✅"));
+      ? (open.length + " مهمة، و" + done.length + " خلصت.")
+      : (isAdmin() ? "مفيش مهام متوزّعة." : "مفيش مهام عليك دلوقتي ✅"));
     head.style.cssText = "margin:0;font-size:.9rem;opacity:.9";
     body.appendChild(head);
 

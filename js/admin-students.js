@@ -213,7 +213,7 @@
         }
 
         body.appendChild(el("b", null, "آخر التجديدات"));
-        if (!log.length) body.appendChild(el("p", "adm-hint", "مفيش تجديدات متسجلة للطالب ده لسه."));
+        if (!log.length) body.appendChild(el("p", "adm-hint", "مفيش تجديدات متسجلة للطالب ده."));
         else log.forEach(function (l) {
           var txt = dateOf(l.renewed_at) + " · ";
           if (l.action === "revoke") {
@@ -604,7 +604,7 @@
             c.from("lesson_dictation_results").select("correct,total,pct,created_at").eq("user_id", p.id).order("created_at", { ascending: false }).limit(10).then(function (sr) {
               scoreBox.innerHTML = "";
               var rs = (sr && sr.data) || [];
-              if (!rs.length) scoreBox.appendChild(el("p", "adm-hint", "مفيش محاولات تسميع لسه."));
+              if (!rs.length) scoreBox.appendChild(el("p", "adm-hint", "مفيش محاولات تسميع."));
               rs.forEach(function (s) {
                 scoreBox.appendChild(el("div", "adm-score-row", (Math.round(s.pct || 0) + "٪ · " + s.correct + "/" + s.total + " · " + shortDate(s.created_at))));
               });

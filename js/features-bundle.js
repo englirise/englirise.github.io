@@ -99,7 +99,7 @@
       "Each account works on one device. If you changed your phone, send an unlock request and your teacher will approve it.");
     p.style.cssText = "font-size:.9rem;line-height:1.8;color:#9BB0C2;margin:0 0 12px";
     var meta = document.createElement("p");
-    meta.textContent = info && info.since ? T("مربوط من ", "bound since ") + fmt(info.since) : "";
+    meta.textContent = info && info.since ? T("مربوط من", "bound since ") + fmt(info.since) : "";
     meta.style.cssText = "font-size:.78rem;color:#7C93A8;margin:0 0 14px";
     var note = document.createElement("p");
     note.style.cssText = "font-size:.85rem;color:#7ff0ff;margin:0 0 12px;min-height:1em";
@@ -458,7 +458,7 @@
       list.textContent = "";
       var rows = (!r.error && r.data) || [];
       if (!rows.length) {
-        var p = el("p", "", "مفيش رسايل من مستر كريم لسه.");
+        var p = el("p", "", "مفيش رسايل من مستر كريم.");
         p.style.cssText = "font-size:.85rem;color:var(--muted);margin:0";
         list.appendChild(p);
         return;
@@ -542,7 +542,7 @@
   }
 
   /* ---------- «الرسائل» المباشرة: رقم المدرس ----------
-     الرقم بيعد الرسايل اللي الطلبة لسه مقروهاش (read_at = null)، مش اللي
+     الرقم بيعد الرسايل اللي الطلبة مقروهاش (read_at = null)، مش اللي
      المدرس شافها — دي الحاجة اللي بتهمه فعلاً. */
   function paintMessagesNav(n) {
     var btn = document.querySelector('#adm-nav .adm-navbtn[data-screen="messages"]');
@@ -2415,7 +2415,7 @@
     var totalDone = lessons.filter(function (l) { return done[l.id]; }).length;
     ui.total.textContent = "خلصت " + totalDone + " من " + totalLessons + " درس في الكورس ده.";
     ui.list.textContent = "";
-    if (!units.length) { ui.list.appendChild(el("p", "best", "لسه مفيش دروس متاحة في الكورس.")); return; }
+    if (!units.length) { ui.list.appendChild(el("p", "best", "مفيش دروس متاحة في الكورس.")); return; }
 
     units.forEach(function (u) {
       var ls = byUnit[u].slice().sort(function (a, b) { return (a.position || 0) - (b.position || 0) || String(a.title).localeCompare(String(b.title), "ar"); });
@@ -2425,7 +2425,7 @@
       var row = box("padding:10px;border:1px solid var(--edge,var(--navy-700));border-radius:10px;cursor:pointer");
       var head = box("display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:.9rem");
       head.appendChild(el("b", "", u ? "الوحدة " + u : "دروس أخرى"));
-      var state = pct === 100 ? "مكتملة ✓" : (d ? "شغال" : "لسه");
+      var state = pct === 100 ? "مكتملة ✓" : (d ? "شغال" : "مش متاح بعد");
       head.appendChild(el("span", "", d + "/" + n + " · " + state));
       row.appendChild(head);
       var barOuter = box("margin-top:6px;height:8px;border-radius:99px;background:var(--bg,#08131b);overflow:hidden");
@@ -2549,7 +2549,7 @@
       if (r && r.total > 0) all.push({ c: r.correct, t: r.total, at: r.created_at, kind: "mock" });
     });
     if (!all.length) {
-      note.textContent = "لسه مفيش امتحانات على حسابك. أول امتحان تخلصه هتلاقي هنا أعلى درجة، أسرع امتحان، وأحسن أسبوع ليك.";
+      note.textContent = "مفيش امتحانات على حسابك. أول امتحان تخلصه هتلاقي هنا أعلى درجة، أسرع امتحان، وأحسن أسبوع ليك.";
       return;
     }
     note.textContent = "أرقامك انت بس، محدش غيرك بيشوفها.";
@@ -2713,7 +2713,7 @@
   function draw(card, note, lessons, done, exams) {
     var total = lessons.length, finished = lessons.filter(function (l) { return done[l.id]; }).length;
     var left = total - finished;
-    note.textContent = total ? "" : "لسه مفيش دروس متنزلة في الكورس ده.";
+    note.textContent = total ? "" : "مفيش دروس متنزلة في الكورس ده.";
 
     if (total) {
       card.appendChild(line("باقي من المنهج", left + " درس", "خلصت " + finished + " من " + total));
@@ -2962,7 +2962,7 @@
           ? '<p class="right">' + essayWhichLabel(w) + ":</p>" +
             '<p class="why" style="white-space:pre-wrap">' + esc(model) + "</p>"
           : (unlocked
-              ? '<p class="why">مستر كريم لسه مكتبش ' + essayWhichLabel(w) + " للسؤال ده.</p>"
+              ? '<p class="why">مستر كريم مكتبش ' + essayWhichLabel(w) + " للسؤال ده.</p>"
               : '<p class="why">' + essayWhichLabel(w) + " بيظهر بعد ما تسلّم الامتحان.</p>");
         return '<div class="q"><div class="qtext">' + (i + 1) + ". " + esc(q.question) + "</div>" +
           '<p class="why">الدرجة: ' + esc(q.max_mark) + "</p>" + mineLine + modelBlock + "</div>";

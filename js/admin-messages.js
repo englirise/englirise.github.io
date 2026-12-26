@@ -91,7 +91,7 @@
         var names = {};
         ((rs[1] && rs[1].data) || []).forEach(function (p) { names[p.id] = p.full_name || "طالب"; });
         var rows = rs[0].data || [];
-        if (!rows.length) { list.appendChild(U.el("p", "adm-hint", "مفيش رسائل لسه.")); return; }
+        if (!rows.length) { list.appendChild(U.el("p", "adm-hint", "مفيش رسائل.")); return; }
         rows.forEach(function (m) {
           var card = U.el("article", "adm-card");
           var head = U.el("div", "adm-card-head");

@@ -99,7 +99,7 @@
       if (version !== runVersion || await readUid(c) !== uid) { if (version === runVersion) invalidateRun("الحساب اتغيّر؛ ابدأ المحاكاة من جديد."); return; }
       if (pool.length < 5) {
         box.textContent = "";
-        box.appendChild(el("p", "best", "لسه مفيش أسئلة كفاية للمحاكاة في الاختيار ده."));
+        box.appendChild(el("p", "best", "مفيش أسئلة كفاية للمحاكاة في الاختيار ده."));
         go.disabled = false;
         activeUid = null;
         return;

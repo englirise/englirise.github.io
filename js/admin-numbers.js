@@ -8,7 +8,7 @@
     var c = window.__sb;
     host.innerHTML = "";
     var say = U.toastHost(host);
-    host.appendChild(U.el("p", "adm-hint", "أرقام آخر 7 أيام: مين نشط، مين لسه مستني تفعيل، ومتوسط التسميع لكل درس."));
+    host.appendChild(U.el("p", "adm-hint", "أرقام آخر 7 أيام: مين نشط، مين مستني تفعيل، ومتوسط التسميع لكل درس."));
 
     var tiles = U.el("div", "adm-tiles");
     host.appendChild(tiles);

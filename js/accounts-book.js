@@ -46,7 +46,7 @@
     });
 
     var stats = el("div", "gr-stats");
-    [["أكواد الشهر", made], ["اتفعّلت", used], ["لسه", made - used]].forEach(function (p) {
+    [["أكواد الشهر", made], ["اتفعّلت", used], ["مش متاح بعد", made - used]].forEach(function (p) {
       var s = el("div", "gr-stat");
       s.appendChild(el("b", "", String(p[1])));
       s.appendChild(el("span", "", p[0]));

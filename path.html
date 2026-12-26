@@ -27,8 +27,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="css/styles.css?v=753">
-<link rel="stylesheet" href="css/app.css?v=753">
+<link rel="stylesheet" href="css/styles.css?v=754">
+<link rel="stylesheet" href="css/app.css?v=754">
 <style>
   [hidden]{display:none!important}
   .pt-wrap{max-width:900px;margin:0 auto;padding:18px 16px 70px}
@@ -59,7 +59,7 @@
   .pt-note{margin:10px 0;font-size:.85rem;color:var(--muted,#5A7288)}
   .pt-gate{background:var(--panel,#fff);border:1px solid var(--line,#DCE7EF);border-radius:16px;padding:22px;text-align:center}
 </style>
-<link rel="stylesheet" href="css/dark.css?v=753">
+<link rel="stylesheet" href="css/dark.css?v=754">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-title" content="Englirise">
 <meta name="mobile-web-app-capable" content="yes">
@@ -88,9 +88,9 @@
   <div id="pt-list"></div>
 </main>
 
-<script src="js/theme.js?v=753"></script>
-<script src="vendor/supabase.min.js?v=753" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
-<script src="js/sb-public.js?v=753"></script>
+<script src="js/theme.js?v=754"></script>
+<script src="vendor/supabase.min.js?v=754" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
+<script src="js/sb-public.js?v=754"></script>
 <script>
 (function () {
   "use strict";
@@ -113,7 +113,7 @@
       state.levels = ((r[1] && r[1].data) || []).filter(function (l) { return l.published !== false; });
       state.done = {};
       ((r[2] && r[2].data) || []).forEach(function (p) { state.done[p.lesson_id] = 1; });
-      /* المسار لازم يبان كامل حتى لو الطالب لسه مشتركش في كل الوحدات،
+      /* المسار لازم يبان كامل حتى لو الطالب مشتركش في كل الوحدات،
          فبنقرا الفهرسة من course_outline (بترجع كل الدروس المنشورة للصف). */
       /* قايمة الصفوف ثابتة: قايمة الكورسات المتاحة للطالب مش بترجع غير كورس صفه،
          والمسار لازم يبان كامل لكل الكورسات المنشورة. */
@@ -187,7 +187,7 @@
     }
 
     list.textContent = '';
-    if (!sections.length) { list.appendChild(el('p', 'pt-note', 'مفيش دروس منشورة لسه.')); return; }
+    if (!sections.length) { list.appendChild(el('p', 'pt-note', 'مفيش دروس منشورة.')); return; }
     sections.forEach(function (s) {
       var done = s.lessons.filter(function (l) { return state.done[l.id]; }).length;
       var pct = s.lessons.length ? Math.round(done * 100 / s.lessons.length) : 0;
@@ -225,11 +225,11 @@
   }, function () { document.getElementById('pt-gate').hidden = false; });
 })();
 </script>
-<script src="js/site-text.js?v=753"></script>
-<script src="js/site-font.js?v=753"></script>
-<script src="js/ar-digits.js?v=753" defer></script>
-<script src="js/pwa.js?v=753" defer></script>
-<script src="js/public-auth.js?v=753" defer></script>
-<script src="js/nav-compact.js?v=753" defer></script>
+<script src="js/site-text.js?v=754"></script>
+<script src="js/site-font.js?v=754"></script>
+<script src="js/ar-digits.js?v=754" defer></script>
+<script src="js/pwa.js?v=754" defer></script>
+<script src="js/public-auth.js?v=754" defer></script>
+<script src="js/nav-compact.js?v=754" defer></script>
 </body>
 </html>

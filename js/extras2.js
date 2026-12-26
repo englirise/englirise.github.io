@@ -49,7 +49,7 @@ function gradeCard(host){
     mo.textContent="";
     if(q.error){mo.textContent=q.error.message;return;}
     var rows=q.data||[];
-    if(!rows.length){if(!off)al.textContent="مفيش تسليمات لسه.";return;}
+    if(!rows.length){if(!off)al.textContent="مفيش تسليمات.";return;}
     tot=rows[0].total_count;
     rows.forEach(row);
     off+=rows.length;
@@ -231,13 +231,13 @@ function adminUI(ap){
    if(r.error){asl.textContent=r.error.message;return;}
    curAreas={};curGrades={};
    (r.data||[]).forEach(function(x){curAreas[x.user_id]=x.areas||[];curGrades[x.user_id]=x.grades||[];});
-   if(!(r.data||[]).length)asl.appendChild(h("p",{text:"مفيش مساعدين لسه."}));
+   if(!(r.data||[]).length)asl.appendChild(h("p",{text:"مفيش مساعدين."}));
    (r.data||[]).forEach(function(x){
     var nm=names[x.user_id]||x.full_name||"طالب";
     var d=h("div");d.style.cssText="border-top:1px solid var(--navy-800);padding:8px 0";
     d.appendChild(h("b",{text:"🧑‍🏫 "+nm+" "}));
     d.appendChild(h("span",{text:"— "+(x.areas.length?x.areas.map(lbl).join("، "):"بدون أقسام")}));
-    d.appendChild(h("p",{text:"الصفوف: "+((x.grades||[]).length?x.grades.map(function(g){return GL[g]||g;}).join("، "):"مفيش صف لسه (مش هيشوف حاجة)")}));
+    d.appendChild(h("p",{text:"الصفوف: "+((x.grades||[]).length?x.grades.map(function(g){return GL[g]||g;}).join("، "):"مفيش صف (مش هيشوف حاجة)")}));
     d.appendChild(btn("إزالة كل الصلاحيات",function(){
      if(!confirm("تشيل كل صلاحيات "+nm+"؟"))return;
      Promise.all(x.areas.map(function(a){return db.rpc("set_assistant_area",{p_user:x.user_id,p_area:a,p_on:false});}).concat((x.grades||[]).map(function(g){return db.rpc("set_assistant_grade",{p_user:x.user_id,p_grade:g,p_on:false});}))).then(function(){msg(asm,"اتشالت صلاحيات "+nm,0);las();});
@@ -264,7 +264,7 @@ function adminUI(ap){
    ghm.textContent="";
    if(r.error){ghm.textContent=r.error.message;return;}
    var rows=r.data||[];
-   if(!rows.length){if(!ghOff)ghb.textContent="مفيش تصحيحات من مساعدين لسه.";return;}
+   if(!rows.length){if(!ghOff)ghb.textContent="مفيش تصحيحات من مساعدين.";return;}
    rows.forEach(function(x){
     var d=h("div");d.style.cssText="border-top:1px solid var(--navy-800);padding:8px 0;font-size:.92rem";
     var when="";try{when=new Date(x.at).toLocaleString("ar-EG-u-nu-latn",{timeZone:"Africa/Cairo"});}catch(e){when=x.at;}

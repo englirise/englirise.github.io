@@ -254,9 +254,9 @@
     p.style.margin = "0 0 10px";
     p.textContent = state.areas.length
       ? "أنت مساعد. الأقسام المتاحة لك: " + labelList().join("، ") + ". " +
-        (state.grades.length ? "الصفوف: " + gradeList().join("، ") + ". " : "لسه مفيش صف متفعّل لك، كلّم الأستاذ. ") +
+        (state.grades.length ? "الصفوف: " + gradeList().join("، ") + ". " : "مفيش صف متفعّل لك، كلّم الأستاذ. ") +
         "أي تغيير تعمله بيتسجل باسمك في سجل التغييرات."
-      : "حسابك مساعد لكن مفيش أقسام مفعّلة لسه. كلّم الأستاذ.";
+      : "حسابك مساعد لكن مفيش أقسام مفعّلة. كلّم الأستاذ.";
     if (title && title.parentNode) title.parentNode.insertBefore(p, title.nextSibling);
     else panel.insertBefore(p, panel.firstChild);
   }

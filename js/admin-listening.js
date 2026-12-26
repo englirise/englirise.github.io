@@ -24,7 +24,7 @@
         list.textContent = "";
         if (r.error) { list.appendChild(el("p", "adm-hint bad", "مش قادر أجيب المقاطع: " + r.error.message)); return; }
         var rows = r.data || [];
-        if (!rows.length) { list.appendChild(el("p", "adm-hint", "مفيش مقاطع لسه.")); return; }
+        if (!rows.length) { list.appendChild(el("p", "adm-hint", "مفيش مقاطع.")); return; }
         rows.forEach(function (c) { list.appendChild(card(c)); });
       });
     }

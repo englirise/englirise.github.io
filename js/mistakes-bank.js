@@ -38,7 +38,7 @@
   function renderRows(box, rows, admin, client, onChanged) {
     box.textContent = "";
     if (!rows.length) {
-      box.appendChild(el("p", "muted", admin ? "مفيش أخطاء متسجلة لسه. ضيف أول واحد من تحت." : "لسه مفيش أخطاء متسجلة."));
+      box.appendChild(el("p", "muted", admin ? "مفيش أخطاء متسجلة. ضيف أول واحد من تحت." : "مفيش أخطاء متسجلة."));
       return;
     }
     rows.forEach(function (r) {

@@ -15,7 +15,7 @@
   var URL = "https://muylazfwejossqxfxgis.supabase.co";
   var KEY = "sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp";
   var DAY = ["الأحد", "الاتنين", "التلات", "الأربع", "الخميس", "الجمعة", "السبت"];
-  var marks = null;        /* {'2026-12-21': ['امتحان ١']} — null يعني لسه */
+  var marks = null;        /* {'2026-12-21': ['امتحان ١']} — null يعني */
   var focusText = "";      /* سطر جلسات المذاكرة النهاردة */
 
   function sess() {

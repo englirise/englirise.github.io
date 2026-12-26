@@ -234,7 +234,7 @@
         return true;
       });
       if (!rows.length) {
-        convList.appendChild(el("p", "adm-hint", THREADS.length ? "مفيش محادثات في الفلتر ده." : "مفيش رسايل من الطلبة لسه."));
+        convList.appendChild(el("p", "adm-hint", THREADS.length ? "مفيش محادثات في الفلتر ده." : "مفيش رسايل من الطلبة."));
         return;
       }
       rows.forEach(function (t) {

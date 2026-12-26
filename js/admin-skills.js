@@ -1,6 +1,6 @@
 /* شاشة «مهارات اللغة» — تحرير جدول skill_lessons اللي صفحة الكورس (#skills) بتقراه.
    المستر يقدر يغيّر اسم المقطع أو مدته أو ترتيبه، يخفيه، يضيف مقطع جديد، أو يحذفه.
-   نصوص التمارين نفسها لسه في الكود لأنها مربوطة بملفات الصوت. */
+   نصوص التمارين نفسها في الكود لأنها مربوطة بملفات الصوت. */
 (function () {
   "use strict";
   window.ADM_SCREENS = window.ADM_SCREENS || {};
@@ -32,7 +32,7 @@
         list.textContent = "";
         if (r.error) { list.appendChild(el("p", "adm-hint bad", "مش قادر أجيب المقاطع: " + r.error.message)); return; }
         rows = r.data || [];
-        if (!rows.length) { list.appendChild(el("p", "adm-hint", "مفيش مقاطع لسه.")); return; }
+        if (!rows.length) { list.appendChild(el("p", "adm-hint", "مفيش مقاطع.")); return; }
         LEVELS.forEach(function (lv) {
           var group = rows.filter(function (x) { return x.level === lv; });
           if (!group.length) return;

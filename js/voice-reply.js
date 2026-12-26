@@ -96,7 +96,7 @@
         var qs = (res[0] && res[0].data) || [];
         var done = {};
         ((res[1] && res[1].data) || []).forEach(function (r) { done[r.question_id] = 1; });
-        if (!qs.length) { list.appendChild(el("p", "", "مفيش أسئلة من الطلبة لسه.")); return; }
+        if (!qs.length) { list.appendChild(el("p", "", "مفيش أسئلة من الطلبة.")); return; }
         var ids = {};
         qs.forEach(function (q) { ids[q.user_id] = 1; });
         client.from("profiles").select("id,full_name").in("id", Object.keys(ids)).then(function (p) {

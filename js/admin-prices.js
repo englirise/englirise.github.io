@@ -133,7 +133,7 @@
         list.textContent = "";
         if (r.error) { list.appendChild(el("p", "adm-hint bad", "مش قادر أجيب الأسعار: " + r.error.message)); return; }
         rows = r.data || [];
-        if (!rows.length) { list.appendChild(el("p", "adm-hint", "مفيش باقات لسه.")); return; }
+        if (!rows.length) { list.appendChild(el("p", "adm-hint", "مفيش باقات.")); return; }
         rows.forEach(function (p) { list.appendChild(card(p)); });
       });
     }

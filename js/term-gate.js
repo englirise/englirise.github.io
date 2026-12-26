@@ -198,7 +198,7 @@
     box.className = "tg-empty";
     box.innerHTML =
       '<div class="tg-e-ico" aria-hidden="true">📚</div>' +
-      "<h3>محتوى " + (t || "الترم") + " لسه بينزل</h3>" +
+      "<h3>محتوى " + (t || "الترم") + " بينزل</h3>" +
       "<p>أول ما الدروس تتنزّل هتلاقيها هنا على طول. لو محتاج حاجة من الترم اللي فات، كلّم مستر كريم.</p>" +
       '<a href="' + WA + '" target="_blank" rel="noopener noreferrer">كلّم مستر كريم</a>';
     return box;

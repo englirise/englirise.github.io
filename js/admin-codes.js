@@ -97,7 +97,7 @@
         var courses = (cr && cr.data) || [];
         var rows = r.data || [];
         freeCodes = rows.filter(function (x) { return x.status === "available"; }).map(function (x) { return x.code; });
-        if (!rows.length) { list.appendChild(U.el("p", "adm-hint", "مفيش أكواد لسه.")); return; }
+        if (!rows.length) { list.appendChild(U.el("p", "adm-hint", "مفيش أكواد.")); return; }
         rows.forEach(function (x) {
           var co = courses.filter(function (y) { return y.id === x.course_id; })[0];
           var card = U.el("article", "adm-card");

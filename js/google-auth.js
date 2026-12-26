@@ -17,7 +17,7 @@
     var c = client();
     var btn = document.getElementById("google-signin");
     if (!c) {
-      note("الصفحة لسه بتحمّل… جرّب تاني بعد لحظة.", true);
+      note("الصفحة بتحمّل… جرّب تاني بعد لحظة.", true);
       return;
     }
     if (btn) { btn.disabled = true; }

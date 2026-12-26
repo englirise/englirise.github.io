@@ -96,7 +96,7 @@
     ]).then(function (r) {
       var ex = (!r[0].error && r[0].data) || [];
       var qz = (!r[1].error && r[1].data) || [];
-      if (!ex.length && !qz.length) { gradesBody.appendChild(note("لسه مفيش امتحانات أو تدريبات مسلّمة.")); return; }
+      if (!ex.length && !qz.length) { gradesBody.appendChild(note("مفيش امتحانات أو تدريبات مسلّمة.")); return; }
       function avg(rows) {
         var t = rows.filter(function (x) { return x.total > 0; });
         if (!t.length) return 0;
@@ -166,7 +166,7 @@
     planCard.appendChild(planBody);
     host.appendChild(planCard);
     (function () {
-      if (!grade) { planBody.appendChild(note("صفك مش محدد، فمفيش خطة تخصك لسه.")); return; }
+      if (!grade) { planBody.appendChild(note("صفك مش محدد، فمفيش خطة تخصك.")); return; }
       Promise.all([
         client.from("weekly_lesson_plan").select("id,lesson_id,week_start,position").eq("grade", grade).order("week_start").order("position"),
         client.from("lessons").select("id,title").limit(2000),
@@ -228,7 +228,7 @@
         var count = Array.isArray(mis) ? mis.length : (mis && mis.length) || 0;
         /* my_mistakes بترجّع بنك الأخطاء الشائعة لصف الطالب (مش أخطاءه الشخصية)،
            فالكلام بيوصف البنك مش عدّاد الطالب. */
-        wordsBody.appendChild(note(count ? ("بنك الأخطاء لصفك فيه " + count + " خطأ شائع، تقدر تراجعهم من صفحة الدرس.") : "بنك الأخطاء لصفك لسه فاضي."));
+        wordsBody.appendChild(note(count ? ("بنك الأخطاء لصفك فيه " + count + " خطأ شائع، تقدر تراجعهم من صفحة الدرس.") : "بنك الأخطاء لصفك فاضي."));
       }, function () { wordsBody.appendChild(note("تعذر تحميل الكلمات دلوقتي.")); });
     })();
 

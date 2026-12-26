@@ -279,7 +279,7 @@
           c1.appendChild(head2("مش داخلين من " + idleDays + " يوم", idleRows.length ? idleRows.length + " طالب من " + students.length : "مفيش حد غايب " + idleDays + " يوم — " + students.length + " طالب"));
           if (idleRows.length) {
             var idleHead = ["الطالب", "الصف", "غايب من", "آخر نشاط", "دروس خلّصها", "امتحانات", "متوسط %"];
-            var idleCells = idleRows.map(function (s) { return [s.name, s.grade, s.days == null ? "لسه مبدأش" : s.days + " يوم", s.last, s.done, s.exams, s.avg == null ? "—" : s.avg]; });
+            var idleCells = idleRows.map(function (s) { return [s.name, s.grade, s.days == null ? "مبدأش" : s.days + " يوم", s.last, s.done, s.exams, s.avg == null ? "—" : s.avg]; });
             c1.appendChild(table(idleHead, idleCells));
             c1.appendChild(csvBtn("مش-داخلين", idleHead, idleCells));
           }
@@ -293,9 +293,9 @@
             c2.appendChild(table(stuckHead, stuckCells));
             c2.appendChild(csvBtn("دروس-متعثرة", stuckHead, stuckCells));
           } else {
-            c2.appendChild(note("لسه محدش حل كويزات دروس، فمفيش بيانات تعثّر لحد دلوقتي."));
+            c2.appendChild(note("محدش حل كويزات دروس، فمفيش بيانات تعثّر لحد دلوقتي."));
           }
-          if (untouched.length) c2.appendChild(note("فيه " + untouched.length + " درس لسه محدش حل كويزهم خالص."));
+          if (untouched.length) c2.appendChild(note("فيه " + untouched.length + " درس محدش حل كويزهم خالص."));
           cards.push(c2);
 
           var c3 = el("section", "adm-card");

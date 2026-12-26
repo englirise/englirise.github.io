@@ -30,7 +30,7 @@
         list.textContent = "";
         if (r.error) { list.appendChild(el("p", "adm-hint bad", "مش قادر أجيب القواعد: " + r.error.message)); return; }
         rows = r.data || [];
-        if (!rows.length) { list.appendChild(el("p", "adm-hint", "مفيش قواعد لسه.")); return; }
+        if (!rows.length) { list.appendChild(el("p", "adm-hint", "مفيش قواعد.")); return; }
         rows.forEach(function (g) { list.appendChild(card(g)); });
       });
     }

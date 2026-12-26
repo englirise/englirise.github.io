@@ -229,7 +229,7 @@
       list.textContent = "";
       var rows = (!r.error && r.data) || [];
       if (!rows.length) {
-        var p = el("p", "", "مفيش رسايل من مستر كريم لسه.");
+        var p = el("p", "", "مفيش رسايل من مستر كريم.");
         p.style.cssText = "font-size:.85rem;color:var(--muted);margin:0";
         list.appendChild(p);
         return;
@@ -313,7 +313,7 @@
   }
 
   /* ---------- «الرسائل» المباشرة: رقم المدرس ----------
-     الرقم بيعد الرسايل اللي الطلبة لسه مقروهاش (read_at = null)، مش اللي
+     الرقم بيعد الرسايل اللي الطلبة مقروهاش (read_at = null)، مش اللي
      المدرس شافها — دي الحاجة اللي بتهمه فعلاً. */
   function paintMessagesNav(n) {
     var btn = document.querySelector('#adm-nav .adm-navbtn[data-screen="messages"]');

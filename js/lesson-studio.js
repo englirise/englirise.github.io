@@ -113,7 +113,7 @@
     ui.desc.id = "ls-desc"; ui.desc.maxLength = 200; ui.desc.placeholder = "وصف الدرس في سطر (اختياري)";
     basics.appendChild(ui.desc);
     ui.yt = mk("input", "");
-    ui.yt.id = "ls-yt"; ui.yt.type = "url"; ui.yt.placeholder = "رابط فيديو يوتيوب (Unlisted) — سيبه فاضي لو لسه مفيش فيديو";
+    ui.yt.id = "ls-yt"; ui.yt.type = "url"; ui.yt.placeholder = "رابط فيديو يوتيوب (Unlisted) — سيبه فاضي لو مفيش فيديو";
     basics.appendChild(ui.yt);
     var freeWrap = mk("label", "chk");
     ui.free = mk("input", ""); ui.free.type = "checkbox";
@@ -786,7 +786,7 @@
   function saveVideo() {
     var d = db();
     var id = ui.pickLesson.value;
-    if (!d) { vidSay("المنصة لسه بتفتح، جرّب تاني بعد لحظة.", true); return; }
+    if (!d) { vidSay("المنصة بتفتح، جرّب تاني بعد لحظة.", true); return; }
     if (!id) { vidSay("اختار الدرس الأول.", true); return; }
     var yid = youtubeId(ui.vid.value);
     if (!yid) { vidSay("الرابط ده مش رابط يوتيوب صحيح. الصق رابط زي https://www.youtube.com/watch?v=XXXXXXXXXXX أو https://youtu.be/XXXXXXXXXXX", true); return; }
@@ -815,7 +815,7 @@
   function save(publish) {
     if (LS.busy) return;
     var d = db();
-    if (!d) { say("المنصة لسه بتفتح، جرّب تاني بعد لحظة.", "error"); return; }
+    if (!d) { say("المنصة بتفتح، جرّب تاني بعد لحظة.", "error"); return; }
     var problems = [];
     var id = LS.mode === "existing" ? ui.pickLesson.value : "";
     if (LS.mode === "new") {

@@ -231,7 +231,7 @@
         } else if (prev) {
           note.textContent = T("تم التسليم - في انتظار تصحيح المدرس.", "Submitted - waiting for the teacher to mark it.");
         } else if (notOpen) {
-          note.textContent = T("الامتحان لسه مفتحش.", "This exam has not opened yet.");
+          note.textContent = T("الامتحان مفتحش.", "This exam has not opened yet.");
         } else if (closed) {
           note.textContent = T("الامتحان اتقفل.", "This exam is closed.");
         }

@@ -96,7 +96,7 @@
   async function printExam() {
     var select = document.getElementById("adm-exam-select");
     var client = sb();
-    if (!client) return say("الصفحة لسه بتحمّل. جرّب تاني بعد لحظة.", true);
+    if (!client) return say("الصفحة بتحمّل. جرّب تاني بعد لحظة.", true);
     var id = select && select.value;
     if (!id) return say("اختار الامتحان من القائمة الأول.", true);
     var box = document.getElementById(BOX_ID);
@@ -112,7 +112,7 @@
     if (!examRes.data) return say("الامتحان مش موجود.", true);
     if (qRes.error) return say("تعذر تحميل الأسئلة: " + qRes.error.message, true);
     var questions = qRes.data || [];
-    if (!questions.length) return say("الامتحان ده لسه مفيش فيه أسئلة.", true);
+    if (!questions.length) return say("الامتحان ده مفيش فيه أسئلة.", true);
     var answers = {};
     (aRes.data || []).forEach(function (row) { answers[row.question_id] = row.correct_index; });
     if (withKey && aRes.error) return say("تعذر تحميل مفتاح الإجابة: " + aRes.error.message, true);
@@ -121,7 +121,7 @@
     if (!w) return say("المتصفح منع فتح نافذة الطباعة. اسمح بالنوافذ المنبثقة للموقع وجرّب تاني.", true);
     w.document.write(buildSheet(examRes.data, questions, answers, withKey));
     w.document.close();
-    say(withKey && missing ? ("الورقة اتفتحت، بس " + missing + " سؤال لسه من غير إجابة محفوظة في المفتاح.") : "");
+    say(withKey && missing ? ("الورقة اتفتحت، بس " + missing + " سؤال من غير إجابة محفوظة في المفتاح.") : "");
   }
 
   function hook() {

@@ -93,7 +93,7 @@ window.engDeleteLessonFiles = function (c, lessonId) {
         state.courses = cr.data || [];
         if (!state.courses.length) {
           listHost.textContent = "";
-          listHost.appendChild(el("p", "adm-hint bad", "مفيش كورس للصف ده لسه."));
+          listHost.appendChild(el("p", "adm-hint bad", "مفيش كورس للصف ده."));
           return;
         }
         state.course = state.courses[0];
@@ -394,7 +394,7 @@ window.engDeleteLessonFiles = function (c, lessonId) {
       function paint() {
         listBox.textContent = "";
         var rows = state.files[lesson.id] || [];
-        if (!rows.length) { listBox.appendChild(el("p", "adm-hint", "مفيش ملفات للدرس ده لسه.")); return; }
+        if (!rows.length) { listBox.appendChild(el("p", "adm-hint", "مفيش ملفات للدرس ده.")); return; }
         rows.forEach(function (f) {
           var row = el("div", "adm-item");
           var t = el("div", "adm-item-t");

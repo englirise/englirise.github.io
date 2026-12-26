@@ -69,7 +69,7 @@ function adminUI(box){
  Promise.all([fetchAll("exam_attempt_answers","question_id,is_correct"),fetchAll("exam_questions","id,question,difficulty")]).then(function(a){
   var st={};a[0].forEach(function(x){var s=st[x.question_id]=st[x.question_id]||{n:0,w:0};s.n++;if(!x.is_correct)s.w++;});
   var rows=a[1].filter(function(q){return st[q.id]&&st[q.id].n>=1;}).map(function(q){return{q:q,n:st[q.id].n,r:Math.round(100*st[q.id].w/st[q.id].n)};}).sort(function(x,y){return y.r-x.r;});
-  if(!rows.length){yl.textContent="مفيش إجابات كفاية لسه.";return;}
+  if(!rows.length){yl.textContent="مفيش إجابات كفاية.";return;}
   yl.appendChild(h("p",{text:"أصعب سؤال: "+rows[0].q.question.slice(0,120)+" ("+rows[0].r+"% غلط من "+rows[0].n+")"}));
   rows.slice(0,10).forEach(function(x){var d=h("div");d.style.cssText="border-top:1px solid var(--navy-800);padding:6px 0";d.appendChild(h("p",{text:x.r+"% غلط ("+x.n+") — "+x.q.question.slice(0,100)}));var s=sel();[["","بدون تصنيف"],["easy","سهل"],["medium","متوسط"],["hard","صعب"]].forEach(function(o){opt(s,o[0],o[1]);});s.value=x.q.difficulty||"";var m=h("span");s.addEventListener("change",function(){db.from("exam_questions").update({difficulty:s.value||null}).eq("id",x.q.id).then(function(r){r.error?msg(m,r.error.message,1):msg(m,"تم");});});d.appendChild(s);d.appendChild(m);if(x.r>=60&&x.q.difficulty==="easy")d.appendChild(h("p",{text:"⚠️ مصنف سهل لكن أغلب الطلاب غلطوا فيه"}));yl.appendChild(d);});});
  // 6) link question -> lesson

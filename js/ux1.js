@@ -137,7 +137,7 @@
     var t = document.createElement('b');
     var d = document.createElement('span');
     if (kind === 'empty') {
-      t.textContent = 'الترتيب لسه فاضي';
+      t.textContent = 'الترتيب فاضي';
       d.textContent = 'أول ما تخلص دروس وامتحانات هتظهر هنا نقاطك وترتيبك بين زمايلك.';
     } else {
       t.textContent = 'مش قادرين نحمّل الترتيب';
@@ -162,7 +162,7 @@
     for (var i = 0; i < nodes.length; i++) {
       var el = nodes[i], txt = (el.textContent || '').trim();
       var kind = /جارٍ تحميل الترتيب/.test(txt) ? 'load'
-        : /لسه مفيش نتائج/.test(txt) ? 'empty'
+        : /مفيش نتائج/.test(txt) ? 'empty'
         : /تعذر تحميل الترتيب/.test(txt) ? 'error' : '';
       if (!kind) continue;
       el.replaceWith(build(kind));

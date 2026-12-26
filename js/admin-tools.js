@@ -88,7 +88,7 @@
     var unit = select([["", "الوحدة (اختياري)"]].concat([1, 2, 3, 4, 5, 6].map(function (n) { return [String(n), "الوحدة " + n]; })));
     var title = U.input({ placeholder: "اسم الدرس" });
     var desc = U.input({ placeholder: "وصف الدرس في سطر واحد (اختياري)" });
-    var yt = U.input({ placeholder: "رابط فيديو يوتيوب (Unlisted) — اتركه فاضي لو لسه مفيش فيديو" });
+    var yt = U.input({ placeholder: "رابط فيديو يوتيوب (Unlisted) — اتركه فاضي لو مفيش فيديو" });
     var free = check("درس مجاني (يظهر لأي زائر بدون تسجيل)", false);
     var pub = check("نشر الدرس للطلاب", true);
     var btn = U.button("إضافة الدرس", "", function () { submit(); });
@@ -178,7 +178,7 @@
       window.__sb.from("lesson_files").select("id,title,url,position").eq("lesson_id", lesson.value).order("position").then(function (r) {
         if (r.error) { list.appendChild(U.el("p", "adm-hint bad", "مش قادر أجيب الملفات: " + r.error.message)); return; }
         var rows = r.data || [];
-        if (!rows.length) { list.appendChild(U.el("p", "adm-hint", "مفيش ملفات للدرس ده لسه.")); return; }
+        if (!rows.length) { list.appendChild(U.el("p", "adm-hint", "مفيش ملفات للدرس ده.")); return; }
         rows.forEach(function (f) {
           var row = U.el("div", "adm-card");
           var head = U.el("div", "adm-card-head");
@@ -342,7 +342,7 @@
       window.__sb.from("exams").select("id,grade,title,published,opens_at,closes_at,duration_minutes,position").order("position", { ascending: false }).then(function (r) {
         if (r.error) { list.appendChild(U.el("p", "adm-hint bad", "مش قادر أجيب الامتحانات: " + r.error.message)); return; }
         var rows = r.data || [];
-        if (!rows.length) { list.appendChild(U.el("p", "adm-hint", "مفيش امتحانات لسه.")); return; }
+        if (!rows.length) { list.appendChild(U.el("p", "adm-hint", "مفيش امتحانات.")); return; }
         window.__sb.from("exam_questions").select("exam_id").then(function (cr) {
           var counts = {};
           ((cr && cr.data) || []).forEach(function (x) { counts[x.exam_id] = (counts[x.exam_id] || 0) + 1; });
@@ -483,7 +483,7 @@
       window.__sb.from("exam_questions").select("id,position,question,options,unit,difficulty,exam_question_explanations(explanation)").eq("exam_id", examSel.value).order("position").then(function (r) {
         if (r.error) { list.appendChild(U.el("p", "adm-hint bad", "مش قادر أجيب الأسئلة: " + r.error.message)); return; }
         var rows = r.data || [];
-        if (!rows.length) { list.appendChild(U.el("p", "adm-hint", "مفيش أسئلة في الامتحان ده لسه.")); return; }
+        if (!rows.length) { list.appendChild(U.el("p", "adm-hint", "مفيش أسئلة في الامتحان ده.")); return; }
         var ids = rows.map(function (x) { return x.id; });
         window.__sb.from("exam_answers").select("question_id,correct_index").in("question_id", ids).then(function (ar) {
           var keys = {};
@@ -506,7 +506,7 @@
             var exRow = q.exam_question_explanations;
             if (Array.isArray(exRow)) exRow = exRow[0];
             var exText = (exRow && exRow.explanation) || "";
-            var exBox = U.el("div", exText ? "adm-hint" : "adm-hint", exText ? ("الشرح: " + exText) : "مفيش شرح للسؤال ده لسه.");
+            var exBox = U.el("div", exText ? "adm-hint" : "adm-hint", exText ? ("الشرح: " + exText) : "مفيش شرح للسؤال ده.");
             if (!exText) exBox.style.opacity = ".7";
             var exBtn = U.button(exText ? "تعديل الشرح" : "أضف شرح", "ghost", function () {
               var wrap = U.el("div", "adm-field");
@@ -924,7 +924,7 @@
         var first = document.createElement("option");
         first.value = ""; first.textContent = "عرض تسليمات واجب…";
         subsSel.appendChild(first);
-        if (!rows.length) { list.appendChild(U.el("p", "adm-hint", "مفيش واجبات لسه.")); return; }
+        if (!rows.length) { list.appendChild(U.el("p", "adm-hint", "مفيش واجبات.")); return; }
         rows.forEach(function (a) {
           var o = document.createElement("option");
           o.value = a.id; o.textContent = (U.grade(a.grade) || "") + " — " + a.title;
@@ -989,7 +989,7 @@
         if (r.error) { subs.appendChild(U.el("p", "adm-hint bad", "تعذر التحميل: " + r.error.message)); return; }
         var rows = r.data || [];
         if (aid !== subsSel.value) return;
-        if (!rows.length) { subs.appendChild(U.el("p", "adm-hint", "مفيش تسليمات لسه.")); return; }
+        if (!rows.length) { subs.appendChild(U.el("p", "adm-hint", "مفيش تسليمات.")); return; }
         var ids = rows.map(function (x) { return x.user_id; });
         window.__sb.from("profiles").select("id,full_name").in("id", ids).then(function (pr) {
           var names = {};
@@ -1103,7 +1103,7 @@
       window.__sb.from("live_sessions").select("id,grade,title,starts_at,duration_minutes,capacity,published").order("starts_at", { ascending: false }).limit(20).then(function (r) {
         if (r.error) { list.appendChild(U.el("p", "adm-hint bad", "مش قادر أجيب الحصص: " + r.error.message)); return; }
         var rows = r.data || [];
-        if (!rows.length) { list.appendChild(U.el("p", "adm-hint", "مفيش حصص لسه.")); return; }
+        if (!rows.length) { list.appendChild(U.el("p", "adm-hint", "مفيش حصص.")); return; }
         rows.forEach(function (s) {
           var c = U.el("div", "adm-card");
           var head = U.el("div", "adm-card-head");
@@ -1274,7 +1274,7 @@
       window.__sb.from("lesson_quiz_questions").select("id,question,options,position").eq("lesson_id", lesson.value).order("position").then(function (r) {
         if (r.error) { list.appendChild(U.el("p", "adm-hint bad", "مش قادر أجيب الأسئلة: " + r.error.message)); return; }
         var rows = r.data || [];
-        if (!rows.length) { list.appendChild(U.el("p", "adm-hint", "مفيش أسئلة للدرس ده لسه.")); return; }
+        if (!rows.length) { list.appendChild(U.el("p", "adm-hint", "مفيش أسئلة للدرس ده.")); return; }
         rows.forEach(function (q, i) {
           var c = U.el("div", "adm-card");
           var head = U.el("div", "adm-card-head");
@@ -1397,7 +1397,7 @@
       window.__sb.from("placement_questions").select("id,question,options,position").order("position").then(function (r) {
         if (r.error) { list.appendChild(U.el("p", "adm-hint bad", "مش قادر أجيب الأسئلة: " + r.error.message)); return; }
         var rows = r.data || [];
-        if (!rows.length) { list.appendChild(U.el("p", "adm-hint", "مفيش أسئلة لسه.")); return; }
+        if (!rows.length) { list.appendChild(U.el("p", "adm-hint", "مفيش أسئلة.")); return; }
         rows.forEach(function (q, i) {
           var c = U.el("div", "adm-card");
           var head = U.el("div", "adm-card-head");
@@ -1478,7 +1478,7 @@
         if (r.error) { list.textContent = ""; list.appendChild(U.el("p", "adm-hint bad", "تعذر تحميل الأسئلة: " + r.error.message)); return; }
         var rows = r.data || [];
         list.textContent = "";
-        if (!rows.length) { list.appendChild(U.el("p", "adm-hint", "مفيش أسئلة من الطلاب لسه.")); return; }
+        if (!rows.length) { list.appendChild(U.el("p", "adm-hint", "مفيش أسئلة من الطلاب.")); return; }
         var uids = rows.map(function (x) { return x.user_id; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
         var lids = rows.map(function (x) { return x.lesson_id; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
         Promise.all([
@@ -1548,7 +1548,7 @@
   function weeklyCard(say) {
     var box = U.el("section", "adm-card");
     box.appendChild(U.el("h3", null, "التقرير الأسبوعي لولي الأمر"));
-    box.appendChild(U.el("p", "adm-sub", "بيجهّز رسالة لولي الأمر من بيانات الأسبوع (دروس خلّصها، دروس متأخرة، امتحانات سلّمها، امتحانات لسه). مفيش حاجة بتتبعت لوحدها — إنت اللي بتنقلها أو تفتح واتساب."));
+    box.appendChild(U.el("p", "adm-sub", "بيجهّز رسالة لولي الأمر من بيانات الأسبوع (دروس خلّصها، دروس متأخرة، امتحانات سلّمها، امتحانات ). مفيش حاجة بتتبعت لوحدها — إنت اللي بتنقلها أو تفتح واتساب."));
 
     var grade = select([["", "كل الصفوف"]].concat(EXAM_GRADES));
     var student = select([["", "اختار الطالب"]]);
@@ -1660,7 +1660,7 @@
       out.setAttribute("data-phone", phoneRow && phoneRow.parent_phone ? phoneRow.parent_phone : "");
       out.appendChild(U.el("p", "adm-sub", phoneRow && phoneRow.parent_phone ? "رقم ولي الأمر: " + phoneRow.parent_phone : "مفيش رقم ولي أمر مسجل للطالب ده."));
       var sent = (data.log || []).filter(function (x) { return x.student_id === prof.id && x.week_start === ws; })[0];
-      out.appendChild(U.el("p", "adm-sub", sent ? "الأسبوع ده متسجل إنه اتبعت في " + new Date(sent.sent_at).toLocaleString("ar-EG-u-nu-latn") : "لسه مفيش تسجيل إن الأسبوع ده اتبعت."));
+      out.appendChild(U.el("p", "adm-sub", sent ? "الأسبوع ده متسجل إنه اتبعت في " + new Date(sent.sent_at).toLocaleString("ar-EG-u-nu-latn") : "مفيش تسجيل إن الأسبوع ده اتبعت."));
       var ta = document.createElement("textarea");
       ta.className = "adm-search"; ta.rows = 10; ta.value = L.join("\n");
       out.appendChild(ta);
@@ -1747,7 +1747,7 @@
   function reminderCard(say) {
     var box = U.el("section", "adm-card");
     box.appendChild(U.el("h3", null, "تذكير بالامتحان"));
-    box.appendChild(U.el("p", "adm-sub", "تختار امتحان منشور، وتشوف طلبة صفه اللي لسه ما سلّموه، ورسالة جاهزة لكل طالب. مفيش حاجة بتتبعت لوحدها — إنت اللي تنسخ أو تفتح واتساب."));
+    box.appendChild(U.el("p", "adm-sub", "تختار امتحان منشور، وتشوف طلبة صفه اللي ما سلّموه، ورسالة جاهزة لكل طالب. مفيش حاجة بتتبعت لوحدها — إنت اللي تنسخ أو تفتح واتساب."));
 
     var examSel = select([["", "اختار الامتحان"]]);
     var out = U.el("div", "adm-list");
@@ -1774,11 +1774,11 @@
       var gradeStudents = data.profiles.filter(function (p) { return p.grade === exam.grade; });
       var todo = gradeStudents.filter(function (p) { return !taken[p.id]; })
         .sort(function (a, b) { return String(a.full_name || "").localeCompare(String(b.full_name || ""), "ar"); });
-      out.appendChild(U.el("p", "adm-sub", "لم يسلّم: " + todo.length + " من " + gradeStudents.length + " طالب في " + (U.grade(exam.grade) || "") + ". «لم يسلّم» يعني لسه ما حلّهوش — مفيش موعد نهائي."));
+      out.appendChild(U.el("p", "adm-sub", "لم يسلّم: " + todo.length + " من " + gradeStudents.length + " طالب في " + (U.grade(exam.grade) || "") + ". «لم يسلّم» يعني ما حلّهوش — مفيش موعد نهائي."));
       if (!todo.length) return;
       var tpl = document.createElement("textarea");
       tpl.className = "adm-search"; tpl.rows = 4;
-      tpl.value = "السلام عليكم، تذكير بسيط إن الطالب/ة {name} لسه ما حلّش امتحان \"" + exam.title + "\" على منصة Englirise. ياريت يحله في أقرب وقت. شكرًا.\nمستر كريم فراج";
+      tpl.value = "السلام عليكم، تذكير بسيط إن الطالب/ة {name} ما حلّش امتحان \"" + exam.title + "\" على منصة Englirise. ياريت يحله في أقرب وقت. شكرًا.\nمستر كريم فراج";
       out.appendChild(U.el("span", "adm-label", "نص الرسالة ({name} بيتبدل باسم الطالب)"));
       out.appendChild(tpl);
       todo.forEach(function (p) {
@@ -1811,7 +1811,7 @@
   function followupCard(say) {
     var box = U.el("section", "adm-card");
     box.appendChild(U.el("h3", null, "طلاب محتاجين متابعة"));
-    box.appendChild(U.el("p", "adm-sub", "الإشارات: مفيش نشاط من 7 أيام أو أكتر، أو آخر امتحان نازل عن مستواه، أو امتحانين+ لسه ما سلّمهم. «نشاط» = ضغط زر إنهاء درس أو تسليم امتحان (المنصة ما بتسجّلش الدخول أو المشاهدة)."));
+    box.appendChild(U.el("p", "adm-sub", "الإشارات: مفيش نشاط من 7 أيام أو أكتر، أو آخر امتحان نازل عن مستواه، أو امتحانين+ ما سلّمهم. «نشاط» = ضغط زر إنهاء درس أو تسليم امتحان (المنصة ما بتسجّلش الدخول أو المشاهدة)."));
 
     var grade = select([["", "كل الصفوف"]].concat(EXAM_GRADES));
     var out = U.el("div", "adm-list");
@@ -1856,9 +1856,9 @@
       rows.forEach(function (r) {
         var p = r.p;
         var parts = ["السلام عليكم، بخصوص الطالب/ة " + (p.full_name || "الطالب") + " على منصة Englirise:"];
-        if (r.flags.indexOf("idle") >= 0) parts.push(r.last ? "- لم يسجّل نشاطًا على المنصة من " + r.idle + " يوم." : "- لسه ما بدأش في الدروس أو الامتحانات على المنصة.");
+        if (r.flags.indexOf("idle") >= 0) parts.push(r.last ? "- لم يسجّل نشاطًا على المنصة من " + r.idle + " يوم." : "- ما بدأش في الدروس أو الامتحانات على المنصة.");
         if (r.drop) parts.push("- مستواه في آخر امتحان نزل عن المعتاد (" + Math.round(r.drop.cur) + "% بعد متوسط " + Math.round(r.drop.avg) + "%).");
-        if (r.flags.indexOf("missing") >= 0) parts.push("- لسه ما سلّمش: " + r.missing.map(function (e) { return e.title; }).join("، ") + ".");
+        if (r.flags.indexOf("missing") >= 0) parts.push("- ما سلّمش: " + r.missing.map(function (e) { return e.title; }).join("، ") + ".");
         parts.push("ياريت نتابع معاه الفترة الجاية، وأنا موجود لأي سؤال.", "مستر كريم فراج");
         var c = U.el("div", "adm-card");
         var head = U.el("div", "adm-card-head");
@@ -1980,7 +1980,7 @@
   function dashboardCard(say) {
     var box = U.el("section", "adm-card");
     box.appendChild(U.el("h3", null, "لوحة متابعة الطلاب"));
-    box.appendChild(U.el("p", "adm-sub", "صورة سريعة لكل طالب: عدد الدروس اللي خلّصها، متوسط درجاته، آخر نشاط، وعدد الامتحانات اللي لسه ما سلّمهاش."));
+    box.appendChild(U.el("p", "adm-sub", "صورة سريعة لكل طالب: عدد الدروس اللي خلّصها، متوسط درجاته، آخر نشاط، وعدد الامتحانات اللي ما سلّمهاش."));
 
     var grade = select([["", "كل الصفوف"]].concat(EXAM_GRADES));
     var out = U.el("div", "adm-list");
@@ -2060,7 +2060,7 @@
       wrap.appendChild(liveCard(say));
       wrap.appendChild(courseCard(c, say, function () { reload(); }));
       if (!courses.length) {
-        wrap.appendChild(U.el("p", "adm-hint", "مفيش كورسات لسه — أضف كورس الأول وبعدها تقدر تضيف دروس وملفات."));
+        wrap.appendChild(U.el("p", "adm-hint", "مفيش كورسات — أضف كورس الأول وبعدها تقدر تضيف دروس وملفات."));
         return;
       }
       wrap.appendChild(lessonCard(say, courses));

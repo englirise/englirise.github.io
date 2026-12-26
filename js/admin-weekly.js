@@ -84,7 +84,7 @@
           var row = el("div", "adm-row");
           row.appendChild(el("b", null, a.full_name || "طالب"));
           row.appendChild(U.chip(GRADES[a.grade] || a.grade));
-          row.appendChild(el("span", null, a.last_seen ? ("آخر نشاط: " + U.shortDate(a.last_seen)) : "لسه مفتحش حاجة"));
+          row.appendChild(el("span", null, a.last_seen ? ("آخر نشاط: " + U.shortDate(a.last_seen)) : "مفتحش حاجة"));
           body.appendChild(row);
         });
 

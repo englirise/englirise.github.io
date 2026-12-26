@@ -92,7 +92,7 @@
         var bar2 = el("div", "adm-bar");
         bar2.appendChild(U.button("+ كتاب جديد", "", function () { editBook(null, rows.length + 1); }));
         listWrap.appendChild(bar2);
-        if (!rows.length) { listWrap.appendChild(el("p", "adm-hint", "مفيش كتب لسه.")); return; }
+        if (!rows.length) { listWrap.appendChild(el("p", "adm-hint", "مفيش كتب.")); return; }
         rows.forEach(function (b) {
           var c = el("div", "adm-card");
           var top = el("div", "adm-row");
@@ -229,7 +229,7 @@
             sum.appendChild(U.chip(STATUS[k] + " · " + (counts[k] || 0), k === "canceled" ? "off" : "info"));
           });
           host2.appendChild(sum);
-          if (!lastOrders.length) { host2.appendChild(el("p", "adm-hint", "مفيش طلبات لسه.")); return; }
+          if (!lastOrders.length) { host2.appendChild(el("p", "adm-hint", "مفيش طلبات.")); return; }
           lastOrders.forEach(function (o) {
             var c = el("div", "adm-card");
             var top = el("div", "adm-row");

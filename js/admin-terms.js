@@ -178,7 +178,7 @@
         warn.style.marginTop = "10px";
         warn.style.borderRadius = "12px";
         warn.style.padding = "10px 12px";
-        warn.textContent = "الترم " + (t === 1 ? "الأول" : "التاني") + " مفيهوش دروس منشورة لسه — لو حفظت كده الطالب هيدخل يلاقي المنهج فاضي. الأفضل تسيبه على «الاتنين» لحد ما الدروس تنزل.";
+        warn.textContent = "الترم " + (t === 1 ? "الأول" : "التاني") + " مفيهوش دروس منشورة — لو حفظت كده الطالب هيدخل يلاقي المنهج فاضي. الأفضل تسيبه على «الاتنين» لحد ما الدروس تنزل.";
         card.appendChild(warn);
       }
       return card;
@@ -230,7 +230,7 @@
       var bar = el("div", "adm-bar");
       var save = U.button("احفظ", "", function () { save(); });
       bar.appendChild(save);
-      if (state.dirty) bar.appendChild(el("span", "adm-chip", "فيه تغييرات لسه متحفظتش"));
+      if (state.dirty) bar.appendChild(el("span", "adm-chip", "فيه تغييرات متحفظتش"));
       body.appendChild(bar);
 
       var note = el("p", "adm-hint");

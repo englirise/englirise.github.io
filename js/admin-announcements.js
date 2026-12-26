@@ -45,7 +45,7 @@
         list.innerHTML = "";
         if (r && r.error) { list.appendChild(el("p", "adm-hint", "مش قادرين نجيب الإعلانات: " + r.error.message)); return; }
         var rows = (r && r.data) || [];
-        if (!rows.length) { list.appendChild(el("p", "adm-hint", "مفيش إعلانات لسه.")); return; }
+        if (!rows.length) { list.appendChild(el("p", "adm-hint", "مفيش إعلانات.")); return; }
         rows.forEach(function (a) {
           var card = el("div", "adm-card");
           var top = el("div", "adm-row");

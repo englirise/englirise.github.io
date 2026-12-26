@@ -46,7 +46,7 @@
 
     var gradesBox = el("div", "adm-card");
     gradesBox.appendChild(el("h3", null, "الصفوف"));
-    gradesBox.appendChild(el("p", "adm-hint", "«ظاهر» معناها إن كارت الصف بيظهر في صفحة مرحلته. السطر التعريفي والملاحظة بيظهروا على صفحة الصف نفسها. لو الصف لسه من غير دروس، الصفحة بتقول للطالب إن المحتوى جاي قريب."));
+    gradesBox.appendChild(el("p", "adm-hint", "«ظاهر» معناها إن كارت الصف بيظهر في صفحة مرحلته. السطر التعريفي والملاحظة بيظهروا على صفحة الصف نفسها. لو الصف من غير دروس، الصفحة بتقول للطالب إن المحتوى جاي قريب."));
     body = el("div", "gp-adm-list");
     gradesBox.appendChild(body);
     host.appendChild(gradesBox);

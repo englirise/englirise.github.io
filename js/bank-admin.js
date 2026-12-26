@@ -182,7 +182,7 @@
             examSel.appendChild(new Option(label, exam.id));
           });
           if (!exams.length) {
-            examSel.appendChild(new Option("مفيش امتحانات لسه", ""));
+            examSel.appendChild(new Option("مفيش امتحانات", ""));
             return;
           }
           fillForm();

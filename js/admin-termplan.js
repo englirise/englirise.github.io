@@ -150,7 +150,7 @@
           card.appendChild(row);
         });
 
-        /* زوّد درس من اللي لسه مش في الخطة */
+        /* زوّد درس من اللي مش في الخطة */
         var used = {};
         draft.forEach(function (x) { x.ids.forEach(function (id) { used[id] = 1; }); });
         var free = (known || lessons).filter(function (l) { return !used[l.id]; });

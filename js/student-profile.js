@@ -88,7 +88,7 @@
     var rn = rank && rank.me != null ? Number(rank.me) : null;
     /* ترتيب «#1 من 1» مش معنى — بنعرض حالة فاضية لحد ما يبقى في طلبة فعلاً */
     if (rn && Number(rank.of) <= 1) {
-      box.replaceChildren(h, el("p", "pf-note", "لسه مفيش ترتيب — أول ما يبقى في طلبة تانيين بيحلّوا، ترتيبك هيظهر هنا."));
+      box.replaceChildren(h, el("p", "pf-note", "مفيش ترتيب — أول ما يبقى في طلبة تانيين بيحلّوا، ترتيبك هيظهر هنا."));
       return;
     }
     var big = el("div", "pf-big", rn ? "#" + num(rn) : "—");
@@ -117,8 +117,8 @@
     }
     if (!rn) {
       var msg = Number(rank && rank.need) > 0
-        ? "لسه مفيش ترتيب — محتاج " + num(rank.need) + " نقطة تدخل أفضل " + top + "."
-        : "لسه مفيش ترتيب — بيتحدّث يوميًا.";
+        ? "مفيش ترتيب — محتاج " + num(rank.need) + " نقطة تدخل أفضل " + top + "."
+        : "مفيش ترتيب — بيتحدّث يوميًا.";
       box.replaceChildren(el("p", "pf-empty", msg));
       return;
     }
@@ -145,7 +145,7 @@
     var total = Number(ex && ex.total) || 0;
     var head = el("h2", "pf-h", "الدرجات");
     if (!total) {
-      box.replaceChildren(head, el("p", "pf-empty", "لسه مفيش امتحانات متصححة. أول امتحان تخلصه هتلاقي درجتك هنا."));
+      box.replaceChildren(head, el("p", "pf-empty", "مفيش امتحانات متصححة. أول امتحان تخلصه هتلاقي درجتك هنا."));
       return;
     }
     var chips = el("div", "pf-ex");
@@ -181,7 +181,7 @@
     box.removeAttribute("aria-busy");
     var head = el("h2", "pf-h", "آخر الحصص");
     if (!list || !list.length) {
-      box.replaceChildren(head, el("p", "pf-empty", "لسه مفتحتش حصة. ابدأ من كورساتي وهتلاقي آخر حصصك هنا."));
+      box.replaceChildren(head, el("p", "pf-empty", "مفتحتش حصة. ابدأ من كورساتي وهتلاقي آخر حصصك هنا."));
       return;
     }
     var rows = el("div", "pf-rows");
@@ -204,7 +204,7 @@
     box.removeAttribute("aria-busy");
     var head = el("h2", "pf-h", "النقاط");
     if (!list || !list.length) {
-      box.replaceChildren(head, el("p", "pf-empty", "مفيش حركة نقاط لسه. كل درس تخلصه وكل امتحان تنجح فيه بيسجل هنا."));
+      box.replaceChildren(head, el("p", "pf-empty", "مفيش حركة نقاط. كل درس تخلصه وكل امتحان تنجح فيه بيسجل هنا."));
       return;
     }
     var kindLabel = { lesson: "درس", exam: "امتحان", study: "مذاكرة" };

@@ -71,7 +71,7 @@
 
     function draw() {
       list.textContent = "";
-      if (!state.exams.length) { list.appendChild(el("p", "adm-hint", "مفيش امتحانات للصف ده لسه.")); return; }
+      if (!state.exams.length) { list.appendChild(el("p", "adm-hint", "مفيش امتحانات للصف ده.")); return; }
       state.exams.forEach(function (e) { list.appendChild(card(e)); });
     }
 

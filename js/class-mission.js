@@ -98,7 +98,7 @@
           client.rpc("claim_class_mission").then(function (x) {
             var d = (x && x.data) || {};
             if (d.ok) { st.textContent = "اتضافت +" + d.bonus + " نقطة ✓"; b.remove(); }
-            else { b.disabled = false; st.textContent = d.reason === "not_finished" ? "لازم تخلّص الدرس الأول." : "الهدف لسه ما اتحققش."; }
+            else { b.disabled = false; st.textContent = d.reason === "not_finished" ? "لازم تخلّص الدرس الأول." : "الهدف ما اتحققش."; }
           }, function () { b.disabled = false; st.textContent = "مش قادر أستلم دلوقتي، جرّب تاني."; });
         });
         body.appendChild(b);

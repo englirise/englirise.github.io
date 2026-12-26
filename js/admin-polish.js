@@ -129,7 +129,7 @@
   add("nc-bell-script", "js/notify-center.js");
   add("ps-store-script", "js/points-store.js");
   /* أدوات المدرّس: مش بتتحمّل غير لو الحساب أدمن. portal.js بيعلن الحالة في
-     window.__engIsAdmin؛ لو ماعلنهاش (زائر أو لسه) مانحمّلش حاجة — دي شاشات
+     window.__engIsAdmin؛ لو ماعلنهاش (زائر أو ) مانحمّلش حاجة — دي شاشات
      إدارية وملهاش لازمة على جهاز الطالب. */
   function loadAdminModules() {
     add("adm-console-script", "js/admin-console.js");

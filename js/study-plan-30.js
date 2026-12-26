@@ -117,7 +117,7 @@
         client.from("courses").select("id,title,description,position,grade").eq("published", true).order("grade").order("position").then(function (courseRes) {
           if (courseRes && courseRes.error) { body.appendChild(el("p", "muted", "مش قادرين نحمّل كورسات صفك دلوقتي.")); return; }
           var courseIds = ((courseRes && courseRes.data) || []).filter(function (x) { return x.grade === S.grade; }).map(function (x) { return x.id; });
-          if (!courseIds.length) { body.appendChild(el("p", "muted", "لسه مفيش دروس منشورة لصفك.")); return; }
+          if (!courseIds.length) { body.appendChild(el("p", "muted", "مفيش دروس منشورة لصفك.")); return; }
           /* كورس واحد؟ نفس استعلام صفحة الدروس بالحرف. أكتر من واحد؟ استعلام واحد بالـin. */
           var lessonsQ = courseIds.length === 1
             ? client.from("lessons").select("id,title,position,unit,created_at,has_video").eq("course_id", courseIds[0]).eq("published", true).order("position")

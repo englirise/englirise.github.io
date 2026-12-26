@@ -99,7 +99,7 @@
      بنفس الرسالة اللي بيبعتها من تاب الشهور — من غير ما يسيب حسابه. */
   function ctaLabel(opts, monthNo) {
     var p = (opts.pairs || [])[monthNo - 1] || {};
-    return (opts.signedIn ? "اشترك في " : "سجّل دخولك واشترك في ") + (p.code || MONTH_NAMES[monthNo - 1]);
+    return (opts.signedIn ? "اشترك في " : "سجّل دخولك واشترك في") + (p.code || MONTH_NAMES[monthNo - 1]);
   }
   function ctaHref(opts, monthNo, units) {
     if (!opts.signedIn || !opts.joinHref) return opts.loginHref + "&month=" + monthNo;
@@ -188,7 +188,7 @@
     var d = opts.data || { units: 6, lessons: 0, questions: 0, files: 0 };
     var vp = el("div", "ex-vp");
     var stats = el("div", "ex-stats");
-    /* البيانات لسه ما وصلتش: منعرضش أصفار كاذبة، بنستنى الأرقام الحقيقية */
+    /* البيانات ما وصلتش: منعرضش أصفار كاذبة، بنستنى الأرقام الحقيقية */
     if (d.ok === false) {
       vp.appendChild(el("p", "ex-sub", "بنجهّز أرقام الكورس…"));
     }
@@ -209,7 +209,7 @@
     });
     vp.appendChild(stats);
     /* الصف الفاضي بيشرح حالته في المربع اللي تحت، مش هنا. */
-    /* الوعد ده بيظهر لما يبقى في محتوى فعلي (ملفات أو أسئلة)، مش لما الدروس لسه فاضية */
+    /* الوعد ده بيظهر لما يبقى في محتوى فعلي (ملفات أو أسئلة)، مش لما الدروس فاضية */
     if (Number(d.files) > 0 || Number(d.questions) > 0) {
       vp.appendChild(el("p", "ex-note", TXT("course.inside.note", "كل درس فيه شرح وملف PDF وتدريب بتصحيح فوري — الدروس بتيجي بفيديو شرح أو بمذكرة مكتوبة وكويز، والامتحانات بتتصحح فورًا.")));
     }
@@ -237,7 +237,7 @@
       var empty = el("div", "ex-empty");
       empty.appendChild(el("p", "ex-empty-h", d.ok === false
         ? "مش قادرين نجيب بيانات المنهج دلوقتي."
-        : "منهج " + (opts.gradeName || "") + " لسه مفيش فيه دروس منشورة."));
+        : "منهج " + (opts.gradeName || "") + " مفيش فيه دروس منشورة."));
       empty.appendChild(el("p", "ex-empty-p", d.ok === false
         ? "جرّب تحديث الصفحة بعد شوية. ولو المشكلة فضلت، كلّم أ/ كريم على واتساب."
         : "المنهج " + (Number(d.units) || 6) + " وحدات، وأول ما الدروس تنزل هتظهر هنا بأسمائها على طول."));
@@ -318,7 +318,7 @@
   /* النصوص المحفوظة من البانل بتوصل بعد رسم الصفحة، فبنعيد الرسم مرة واحدة. */
   document.addEventListener("eng-text-ready", function () {
     if (!lastOpts || !lastRoot || !lastRoot.parentNode) return;
-    /* render() بيعيّن lastRoot للعقدة الجديدة اللي لسه مش في الصفحة، فبنحفظ
+    /* render() بيعيّن lastRoot للعقدة الجديدة اللي مش في الصفحة، فبنحفظ
        القديمة قبل الرسم — غير كده replaceChild بيتنادى على null. */
     var oldRoot = lastRoot;
     var fresh = render(lastOpts);

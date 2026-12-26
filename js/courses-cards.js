@@ -157,7 +157,7 @@
 
     /* الترم: لو المستر قافل ترم، بنعرض شهور الترم الظاهر بس، وبنحط عنوان فوق
        شهور كل ترم. لو الترم الظاهر مفيهوش دروس خالص، كارت واحد واضح أحسن من
-       تلات كروت فاضية. كورس لسه فاضي بالكامل بيفضل زي ما هو. */
+       تلات كروت فاضية. كورس فاضي بالكامل بيفضل زي ما هو. */
     var tGrade = (rows[0] && rows[0].getAttribute("data-grade")) || "";
     var tState = (window.engTerm && tGrade) ? window.engTerm.grade(tGrade) : null;
     var visibleRows = rows;
@@ -173,7 +173,7 @@
       else if (!withContent.length) {
         var panel = document.createElement("div");
         panel.className = "tg-grid-empty";
-        panel.innerHTML = "<h3>محتوى " + window.engTerm.termName(tState.visible) + " لسه بينزل</h3>" +
+        panel.innerHTML = "<h3>محتوى " + window.engTerm.termName(tState.visible) + " بينزل</h3>" +
           "<p>أول ما الدروس تتنزّل هتلاقيها هنا. لو محتاج حاجة من الترم اللي فات، كلّم مستر كريم.</p>" +
           '<a href="' + (window.engWa ? window.engWa() : "https://wa.me/201558582141") + '" target="_blank" rel="noopener noreferrer">كلّم مستر كريم</a>';
         grid.appendChild(panel);
@@ -249,7 +249,7 @@
       var body = document.createElement("div");
       body.className = "cc-body";
       if (!total) {
-        /* شهر مفيهوش دروس لسه: «0 درس · مكتمل 0٪» شكل فاضي. بنعرض أسماء
+        /* شهر مفيهوش دروس: «0 درس · مكتمل 0٪» شكل فاضي. بنعرض أسماء
            وحداته، وبنسيب سطر واحد يقول حالته بدل شريط تقدّم على صفر. */
         var names = [];
         try {
@@ -479,7 +479,7 @@
   async function paintMonths(list, rows) {
     if (list.dataset.ccDone) return;
     /* إعداد الترم لازم يكون معروف قبل رسم الشهور — الكاش بيرجّعه فورًا.
-       الملف بيتحمّل من site-text.js بشكل غير متزامن، فبنستناه لو لسه مجاش. */
+       الملف بيتحمّل من site-text.js بشكل غير متزامن، فبنستناه لو مجاش. */
     if (!window.engTerm) {
       await new Promise(function (res) {
         var t = setTimeout(res, 1800);

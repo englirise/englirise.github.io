@@ -489,7 +489,7 @@
     card.appendChild(row);
     card.appendChild(key);
     card.appendChild(status);
-    card.appendChild(el("p", "hw-note", "نموذج الإجابة بيظهر بعد التسليم بس. إجابتك محفوظة على جهازك — التسليم للمدرس على المنصة لسه مش مفعّل."));
+    card.appendChild(el("p", "hw-note", "نموذج الإجابة بيظهر بعد التسليم بس. إجابتك محفوظة على جهازك — التسليم للمدرس على المنصة مش مفعّل."));
     return card;
   }
 

@@ -29,7 +29,7 @@
         list.textContent = "";
         if (r.error) { list.appendChild(el("p", "adm-hint bad", "مش قادر أجيب النماذج: " + r.error.message)); return; }
         var rows = r.data || [];
-        if (!rows.length) { list.appendChild(el("p", "adm-hint", "مفيش نماذج لسه.")); return; }
+        if (!rows.length) { list.appendChild(el("p", "adm-hint", "مفيش نماذج.")); return; }
         rows.forEach(function (w) { list.appendChild(card(w)); });
       });
     }

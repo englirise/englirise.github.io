@@ -175,7 +175,7 @@
       ta.disabled = false;
       save.disabled = false;
       ta.value = (r && r.data && r.data.content) || "";
-      if (!ta.value) ta.placeholder = "لسه مفيش شرح مكتوب للدرس ده. اكتب هنا.";
+      if (!ta.value) ta.placeholder = "مفيش شرح مكتوب للدرس ده. اكتب هنا.";
     }, function () { ta.disabled = false; ta.value = ""; });
   }
 
@@ -333,7 +333,7 @@
       var bad = rs.filter(function (r) { return r && r.error; })[0];
       if (bad) return say(status, errText(bad), 1);
       var rows = (rs[0] && rs[0].data) || [];
-      if (!rows.length) { list.appendChild(note("مفيش تسجيلات لسه.")); return; }
+      if (!rows.length) { list.appendChild(note("مفيش تسجيلات.")); return; }
       var names = {}, lessons = {};
       (cache.profiles || []).forEach(function (p) { names[p.id] = p.full_name || "طالب"; });
       (cache.lessons || []).forEach(function (l) { lessons[l.id] = l.title || ""; });
@@ -853,7 +853,7 @@
       client.from("payment_codes").select("code,kind,course_id,month_no,amount,status,used_by,used_at,expires_at,created_at").order("created_at", { ascending: false }).limit(60).then(function (r) {
         if (r.error) return say(status, errText(r), 1);
         var rows = r.data || [];
-        if (!rows.length) { list.appendChild(note("مفيش أكواد لسه.")); return; }
+        if (!rows.length) { list.appendChild(note("مفيش أكواد.")); return; }
         var tbl = el("table", "ac-tbl");
         var head = el("tr");
         ["الكود", "المبلغ", "بيفتح", "الحالة", "استخدمه", ""].forEach(function (h) { head.appendChild(el("th", null, h)); });
@@ -1031,7 +1031,7 @@
       client.from("student_messages").select("id,user_id,body,created_at").order("created_at", { ascending: false }).limit(15).then(function (r) {
         if (r.error) return say(status, errText(r), 1);
         var rows = r.data || [];
-        if (!rows.length) { list.appendChild(note("مفيش رسائل لسه.")); return; }
+        if (!rows.length) { list.appendChild(note("مفيش رسائل.")); return; }
         rows.forEach(function (m) {
           var prof = (cache.profiles || []).filter(function (p) { return p.id === m.user_id; })[0];
           var row = el("div", "ac-item");
