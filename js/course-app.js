@@ -160,20 +160,44 @@ function lsAnsSet(key, val){
 }
 
 function lsMatch(pairs, label, onDone, key){
-  const wrap = document.createElement('div'); wrap.className = 'ls-mwrap';
-  const box = document.createElement('div'); box.className = 'ls-match';
-  const colL = document.createElement('div'); colL.className = 'ls-mcol';
-  const colR = document.createElement('div'); colR.className = 'ls-mcol';
-  const st = document.createElement('p'); st.className = 'ls-score';
-  let selL = null, selR = null, done = 0;
-  st.textContent = label + ': وصّلت 0 من ' + pairs.length;
-  function mk(text, idx, side, ltr){
+  /* شكل جديد للعبة التوصيل (كريم 26 ديسمبر): شريط تقدم أخضر رفيع + X،
+     عنوان في النص، عمودين كروت داكنة، إطار للكارت المختار، أخضر للزوج الصح
+     وأحمر بيرجع لوحده للغلط، شارة «على التوالي»، وزرار متابعة تحت. */
+  const wrap = document.createElement('div'); wrap.className = 'lsm';
+  const top = document.createElement('div'); top.className = 'lsm-top';
+  const x = document.createElement('button');
+  x.type = 'button'; x.className = 'lsm-x'; x.setAttribute('aria-label', 'اقفل التمرين'); x.textContent = '✕';
+  const prog = document.createElement('div'); prog.className = 'lsm-prog';
+  const fill = document.createElement('i'); prog.appendChild(fill);
+  top.append(x, prog);
+  const streak = document.createElement('span'); streak.className = 'lsm-streak'; streak.hidden = true;
+  const title = document.createElement('p'); title.className = 'lsm-title'; title.textContent = 'اضغط على الأزواج المتطابقة';
+  const box = document.createElement('div'); box.className = 'lsm-grid';
+  const colL = document.createElement('div'); colL.className = 'lsm-col';
+  const colR = document.createElement('div'); colR.className = 'lsm-col';
+  const st = document.createElement('p'); st.className = 'lsm-live'; st.setAttribute('aria-live', 'polite');
+  const doneMsg = document.createElement('p'); doneMsg.className = 'lsm-done'; doneMsg.textContent = 'أحسنت عملًا!'; doneMsg.hidden = true;
+  const go = document.createElement('button'); go.type = 'button'; go.className = 'lsm-go'; go.textContent = 'متابعة'; go.hidden = true;
+
+  let selL = null, selR = null, done = 0, run = 0;
+  function paint(){
+    const pct = pairs.length ? (done / pairs.length) * 100 : 0;
+    fill.style.width = pct + '%';
+    st.textContent = (label ? label + ': ' : '') + 'وصّلت ' + arDigits(done) + ' من ' + arDigits(pairs.length);
+    if (run >= 2) { streak.hidden = false; streak.textContent = arDigits(run) + ' على التوالي'; }
+    else { streak.hidden = true; }
+    if (done === pairs.length) {
+      doneMsg.hidden = false; go.hidden = false;
+      try { go.focus({ preventScroll: true }); } catch (e) {}
+      if (onDone) onDone();
+    }
+  }
+  function mk(text, idx, side){
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'ls-mbtn'; b.dataset.i = String(idx); b.dataset.side = side;
-    if (ltr) b.dir = 'ltr';
+    b.type = 'button'; b.className = 'lsm-card'; b.dataset.i = String(idx); b.dataset.side = side; b.dir = 'ltr';
     b.textContent = text;
     b.addEventListener('click', function () {
-      if (b.disabled) return;
+      if (b.disabled || b.classList.contains('ok')) return;
       if (side === 'l') { if (selL && selL !== b) selL.classList.remove('sel'); selL = b; }
       else { if (selR && selR !== b) selR.classList.remove('sel'); selR = b; }
       b.classList.add('sel');
@@ -183,38 +207,34 @@ function lsMatch(pairs, label, onDone, key){
         a.classList.remove('sel'); c.classList.remove('sel');
         a.classList.add('ok'); c.classList.add('ok');
         a.disabled = true; c.disabled = true;
-        done++;
-        st.textContent = label + ': وصّلت ' + done + ' من ' + pairs.length;
+        done++; run++;
         if (key) { const got = lsAnsGet(key) || []; if (got.indexOf(a.dataset.i) < 0) { got.push(a.dataset.i); lsAnsSet(key, got); } }
-        if (done === pairs.length && onDone) onDone();
+        paint();
       } else {
+        run = 0;
         a.classList.add('bad'); c.classList.add('bad');
+        paint();
         setTimeout(function () {
-          a.classList.remove('bad'); c.classList.remove('bad');
-          a.classList.remove('sel'); c.classList.remove('sel');
-        }, 600);
+          a.classList.remove('bad', 'sel'); c.classList.remove('bad', 'sel');
+        }, 620);
       }
     });
     return b;
   }
-  lsShuffle(pairs.map(function (p, i) { return [p[0], i]; })).forEach(function (x) { colL.appendChild(mk(x[0], x[1], 'l', true)); });
-  lsShuffle(pairs.map(function (p, i) { return [p[1], i]; })).forEach(function (x) { colR.appendChild(mk(x[0], x[1], 'r', true)); });
+  lsShuffle(pairs.map(function (p, i) { return [p[0], i]; })).forEach(function (x2) { colL.appendChild(mk(x2[0], x2[1], 'l')); });
+  lsShuffle(pairs.map(function (p, i) { return [p[1], i]; })).forEach(function (x2) { colR.appendChild(mk(x2[0], x2[1], 'r')); });
   box.append(colL, colR);
-  wrap.append(box, st);
+  x.addEventListener('click', function () { wrap.dispatchEvent(new CustomEvent('lsm-close', { bubbles: true })); wrap.classList.toggle('is-min'); });
+  wrap.append(top, streak, title, box, st, doneMsg, go);
   if (key) {
     const saved = lsAnsGet(key) || [];
     saved.forEach(function (idx) {
-      Array.prototype.forEach.call(box.querySelectorAll('.ls-mbtn'), function (b) {
-        if (b.dataset.i === String(idx) && !b.disabled) {
-          b.classList.add('ok'); b.disabled = true; done++;
-        }
+      Array.prototype.forEach.call(box.querySelectorAll('.lsm-card'), function (b) {
+        if (b.dataset.i === String(idx) && !b.disabled) { b.classList.add('ok'); b.disabled = true; done++; }
       });
     });
-    if (done) {
-      st.textContent = label + ': وصّلت ' + done + ' من ' + pairs.length;
-      if (done === pairs.length && onDone) onDone();
-    }
   }
+  paint();
   return wrap;
 }
 /* تمرين خطوة بخطوة: كلمة واحدة على الشاشة، ٣ اختيارات معنى، الطالب يدوس،
