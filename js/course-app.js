@@ -2381,7 +2381,7 @@ function lsModeSentence(u, L) {
     const a = String(pair[1] || '').trim();
     if (a.split(/\s+/).filter(Boolean).length < 4) return;
     if (!/[A-Za-z]/.test(a)) return;
-    found.push({ q: q, a: a });
+    found.push({ q: q, a: a, d: (pair[2] || []).slice() });
   }
   /* بعض المصادر جاية [الجملة الإنجليزية، المعنى] — بناخد العنصر الأول كإجابة. */
   function takeAnswer(pair) {
@@ -2389,7 +2389,7 @@ function lsModeSentence(u, L) {
     const a = String(pair[0] || '').trim();
     if (a.split(/\s+/).filter(Boolean).length < 4) return;
     if (!/[A-Za-z]/.test(a)) return;
-    found.push({ q: '', a: a });
+    found.push({ q: '', a: a, d: [] });
   }
   const qm = window.__lsQMap && window.__lsQMap[u];
   if (qm && qm.q && qm.q.length) qm.q.forEach(take);
@@ -2437,6 +2437,39 @@ function engMount(box, pair) {
     hint: 'دوس على الكلمات بالترتيب. الفراغ رقم ١ على الشمال.'
   }));
   box.appendChild(window.engDictation(pair.a));
+  var dist = (pair.d || []).filter(function (x) { return String(x || '').trim(); });
+  /* نفس الجملة بنمطين سماع: اختيار من متعدد، واختار كلمات سمعتها.
+     الاتنين بيقروا الجملة بصوت المتصفح — مفيش اعتماد على ملف المقطع. */
+  if (dist.length && window.engListenMcq) {
+    var opts = [pair.a].concat(dist.slice(0, 2));
+    for (var i = opts.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = opts[i]; opts[i] = opts[j]; opts[j] = tmp;
+    }
+    box.appendChild(window.engListenMcq({
+      title: 'اسمع واختار',
+      question: pair.q || 'اختار الإجابة الصح',
+      options: opts,
+      correct: opts.indexOf(pair.a),
+      audio: pair.q || pair.a
+    }));
+  }
+  if (window.engPickWords) {
+    var words = pair.a.split(/\s+/).filter(function (w) { return /[A-Za-z]/.test(w); });
+    if (words.length >= 4) {
+      var need = 3;
+      var correctWords = words.slice(0, need);
+      var pool = dist.join(' ').split(/\s+/).map(function (w) { return w.replace(/[^A-Za-z']/g, ''); })
+        .filter(function (w) { return w && correctWords.indexOf(w) < 0; });
+      var bank = correctWords.concat(pool.slice(0, need));
+      if (bank.length >= 5) {
+        box.appendChild(window.engPickWords({
+          question: 'اختار ' + need + ' كلمات سمعتها في الجملة',
+          words: bank, need: need, correct: correctWords, audio: pair.a
+        }));
+      }
+    }
+  }
 }
 function ukModeBlock(u, L) {
   const pair = lsModeSentence(u, L);
