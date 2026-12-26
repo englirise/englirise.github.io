@@ -21,27 +21,24 @@
     return n;
   }
 
+  /* صفحة المرحلة مفيهاش عميل سوبابيز (public-auth.js مش بينشئه هنا)، فبنقرا
+     جلسة الطالب من التخزين ونضرب REST مباشرة — عشان شارة «صفّك» تظهر. */
   function myGrade(cb) {
-    var sb = window.__sb;
-    /* العميل بيتجهّز في public-auth.js بعدنا بشوية — بنستناه بدل ما الشارة
-       تضيع (صفّك مكانتش بتظهر في صفحة المرحلة). */
-    if (!sb) {
-      var tries = 0;
-      var iv = setInterval(function () {
-        if (window.__sb || ++tries > 12) { clearInterval(iv); myGrade(cb); }
-      }, 250);
-      return;
-    }
-    sb.auth.getSession().then(function (s) {
-      var u = s && s.data && s.data.session && s.data.session.user;
-      if (!u) { cb(""); return; }
-      sb.from("admins").select("user_id").eq("user_id", u.id).maybeSingle().then(function (a) {
-        if (a && a.data && !a.error) { cb(""); return; }
-        sb.from("profiles").select("grade").eq("id", u.id).maybeSingle().then(function (p) {
-          cb((p && p.data && p.data.grade) || "");
-        }, function () { cb(""); });
-      }, function () { cb(""); });
-    }, function () { cb(""); });
+    try {
+      var raw = localStorage.getItem("sb-muylazfwejossqxfxgis-auth-token");
+      if (!raw) { cb(""); return; }
+      var s2 = JSON.parse(raw);
+      var tok = s2 && (s2.access_token || (s2.currentSession && s2.currentSession.access_token));
+      var uid = s2 && s2.user && s2.user.id;
+      if (!tok || !uid) { cb(""); return; }
+      var API = "https://muylazfwejossqxfxgis.supabase.co";
+      var KEY = "sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp";
+      fetch(API + "/rest/v1/profiles?select=grade&id=eq." + encodeURIComponent(uid),
+        { headers: { apikey: KEY, Authorization: "Bearer " + tok } })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (rows) { cb((rows && rows[0] && rows[0].grade) || ""); })
+        .catch(function () { cb(""); });
+    } catch (e) { cb(""); }
   }
 
   function draw(grade) {
