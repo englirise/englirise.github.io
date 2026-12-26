@@ -6004,11 +6004,20 @@ async function showLesson(id, routeToken){
         const again = await readLesson();
         if (again && again.data) l = again;
       } else {
-        for (let i = 0; i < 6 && (!l || !l.data); i++) {
-          await new Promise(function (r) { setTimeout(r, 500); });
-          const again = await readLesson();
-          if (again && again.data) { l = again; break; }
+        /* الجلسة بتتحمّل من التخزين بعد أول رسم، وعلى نت بطيء بتاخد ثواني.
+           بنستنى لحد ١٢ ثانية وبنعرض «بنجهّز الدرس» بدل ما نطلع رسالة اشتراك. */
+        show(h('div',{class:'gate'}, h('p',{}, 'بنجهّز الدرس…')));
+        for (let i = 0; i < 20 && (!l || !l.data); i++) {
+          await new Promise(function (r) { setTimeout(r, 600); });
+          const st = await db.auth.getSession();
+          if (st && st.data && st.data.session) {
+            const again = await readLesson();
+            if (again && again.data) { l = again; break; }
+            break; /* الجلسة موجودة والصف مش مقروء = مش مشترك فعلاً */
+          }
         }
+        if (isStaleRoute()) return;
+        if (!l || !l.data) { /* لسه من غير جلسة: نكمل للقفل العادي */ }
       }
     } catch (e) {}
     if (isStaleRoute()) return;
