@@ -847,7 +847,7 @@
       nameCell.appendChild(chev);
       /* الرقم اللي كان بيظهر لوحده جنب الاسم على الموبايل هو تاريخ إضافة الامتحان — بنوضّحه. */
       if (exam.created_at) {
-        const sub = mk("small", "exam-name-sub", t("أُضيف في", "Added ") + new Date(exam.created_at).toLocaleDateString(locale) + t(" · النجاح من ", " · Pass mark ") + Number(exam.pass_pct || 50) + "٪");
+        const sub = mk("small", "exam-name-sub", t("النجاح من " + Number(exam.pass_pct || 50) + "٪", "Pass mark " + Number(exam.pass_pct || 50) + "%"));
         sub.style.display = "block";
         sub.style.color = "var(--muted, #8FA3B8)";
         sub.style.fontSize = ".72rem";

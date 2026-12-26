@@ -2078,3 +2078,7 @@ header.hero .btn.ghost{background:transparent;color:#eaf7fb;border:1.5px solid r
 .exam-table th:nth-child(6){width:19%}
 .exam-table td{overflow-wrap:anywhere;vertical-align:top}
 .exam-td-score .exam-chip{display:block;margin-top:4px}
+
+/* سطر «النجاح من» تحت اسم الامتحان: صغير ومالوش سكرول */
+.exam-table .exam-name-sub{white-space:normal;overflow-wrap:anywhere}
+.exam-table .exam-name-cell{overflow:hidden}
