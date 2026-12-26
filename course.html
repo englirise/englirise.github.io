@@ -4296,10 +4296,9 @@ function listeningCards(levelFilter){
     });
     grid.appendChild(card);
   });
-  wrap.append(bar, grid);
-  const note = document.createElement('p'); note.className = 'ls-note';
-  note.textContent = 'المقاطع شغالة جوه المنصة، مفيش داعي تفتح تليجرام.';
-  wrap.appendChild(note);
+  /* ملاحظة «مفيش داعي تفتح تليجرام» اتشالت: كريم مش عايز أي ذكر لتليجرام في
+     صفحة الاستماع — المقاطع كلها بتشتغل جوه المنصة أصلاً. */
+  wrap.appendChild(grid);
   return wrap;
 }
 
