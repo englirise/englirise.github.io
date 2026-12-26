@@ -7007,7 +7007,13 @@ function clearSlowBootNote(){ const n = document.getElementById('slow-boot-note'
   profile = p.data;
   isAdmin = !!(adm.data && !adm.error) || (bootAdminRpc === true);
   try { window.__isAdmin = isAdmin; } catch (e) {}
-  setTimeout(function () { try { loadStudentExamsBlock(); } catch (e) {} }, 50);
+  /* البروفايل ممكن يتأخر لحظة؛ بنحاول لحد ما الصف يبقى معروف. */
+  (function tryExams(n){
+    setTimeout(function () {
+      try { loadStudentExamsBlock(); } catch (e) {}
+      if ((!profile || !profile.grade) && n < 25) tryExams(n + 1);
+    }, 200);
+  })(0);
   writeBoot(profile);
   /* الصلاحيات بتحمّل في الخلفية: مش شرط ترسم الشاشة. كانت بتأخّر أول رسم
      رحلة شبكة كاملة بعد البروفايل. */
