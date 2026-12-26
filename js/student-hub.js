@@ -226,7 +226,9 @@
           wordsBody.appendChild(list);
         }
         var count = Array.isArray(mis) ? mis.length : (mis && mis.length) || 0;
-        wordsBody.appendChild(note(count ? ("عندك " + count + " خطأ متسجّل في بنك الأخطاء، تقدر تراجعهم من صفحة الدرس.") : "مفيش أخطاء متسجّلة لحد دلوقتي."));
+        /* my_mistakes بترجّع بنك الأخطاء الشائعة لصف الطالب (مش أخطاءه الشخصية)،
+           فالكلام بيوصف البنك مش عدّاد الطالب. */
+        wordsBody.appendChild(note(count ? ("بنك الأخطاء لصفك فيه " + count + " خطأ شائع، تقدر تراجعهم من صفحة الدرس.") : "بنك الأخطاء لصفك لسه فاضي."));
       }, function () { wordsBody.appendChild(note("تعذر تحميل الكلمات دلوقتي.")); });
     })();
 
