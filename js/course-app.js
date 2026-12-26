@@ -2523,8 +2523,20 @@ function ukLesson(x){
         s1b.appendChild(sc);
       }
     });
+    /* نفس نمط «ابنِ الجملة واسمعها» في الدروس اللي من غير كلمات تمهيدية —
+       الدروس دي بتخرج من هنا بدري، فكانت بتخلو من النمط. */
+    const modeBox0 = ukModeBlock(x.u, L);
+    const parts0 = [s0, s1b];
+    if (modeBox0) {
+      const sM0 = lsStep(3, 'ابنِ الجملة واسمعها');
+      const mh0 = document.createElement('p'); mh0.className = 'ls-hint';
+      mh0.textContent = 'جملة من المقطع: رتّب كلماتها بالترتيب، وبعدها اسمعها واكتبها.';
+      sM0.append(mh0, modeBox0);
+      parts0.push(sM0);
+    }
     const cr0 = document.createElement('p'); cr0.className = 'ls-credit'; cr0.textContent = L.credit;
-    wrap.append(s0, s1b, cr0);
+    parts0.push(cr0);
+    wrap.append.apply(wrap, parts0);
     if (UK_SCRIPTS[x.u]) wrap.appendChild(ukScript(x.u));
     return wrap;
   }
