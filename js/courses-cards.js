@@ -451,9 +451,11 @@
 
       var go = document.createElement("span");
       go.className = "cc-go" + (state === "muted" ? " ghost" : "");
-      go.textContent = (state === "on" || unknown) ? "ادخل الكورس"
+      /* مهارات اللغة مفتوحة للكل، فزرارها مايقولش «اشترك وابدأ» أبدًا. */
+      go.textContent = isSkills ? "افتح المهارات"
+        : (state === "on" || unknown) ? "ادخل الكورس"
         : (state === "off" ? "اشترك وابدأ"
-          : (isSkills ? "افتح المهارات" : (isGradeCourse ? "شوف الكورس" : "افتح الكورس")));
+          : (isGradeCourse ? "شوف الكورس" : "افتح الكورس"));
       body.appendChild(go);
       card.appendChild(body);
       grid.appendChild(card);
