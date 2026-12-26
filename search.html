@@ -8,8 +8,8 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="css/styles.css?v=799">
-<link rel="stylesheet" href="css/app.css?v=799">
+<link rel="stylesheet" href="css/styles.css?v=800">
+<link rel="stylesheet" href="css/app.css?v=800">
 <style>
   .sr-wrap{max-width:820px;margin:0 auto;padding:18px 16px 90px}
   .sr-head{display:flex;gap:10px;align-items:center;margin:6px 0 14px}
@@ -42,7 +42,7 @@
   </div>
   <div id="sr-out"></div>
 </main>
-<script src="vendor/supabase.min.js?v=799"></script>
+<script src="vendor/supabase.min.js?v=800"></script>
 <script>
 (function () {
   "use strict";
@@ -52,10 +52,7 @@
   var input = document.getElementById("sr-q");
   var sb = window.supabase.createClient(API, KEY);
   var t = null, last = "";
-  /* البحث بيرجّع للزائر الدروس المجانية بس؛ لو مفيش نتايج ولسه مسجلش دخول،
-     لازم نقول له كده بدل «مفيش نتايج» اللي بتوحي إن المنصة مفيهاش حاجة. */
-  var signedIn = false;
-  sb.auth.getSession().then(function (s) { signedIn = !!(s && s.data && s.data.session); });
+
 
   var LABELS = { lesson: "دروس", exam: "امتحانات", word: "كلمات الوحدات", question: "أسئلة التمارين" };
   var ORDER = ["lesson", "exam", "word", "question"];
@@ -66,9 +63,17 @@
 
   function render(rows) {
     if (!rows || !rows.length) {
-      msg(signedIn
-        ? "مفيش نتايج للكلمة دي. جرّب كلمة أقصر أو بالإنجليزي."
-        : 'مفيش نتايج في الدروس المجانية. البحث في كل دروسك وامتحاناتك بيشتغل بعد تسجيل الدخول — <a href="login.html">سجّل دخولك</a>.');
+      /* لو مفيش نتايج: بنسأل السيرفر لو فيه حساب شغّال (مش بس توكن محفوظ)،
+         عشان الزائر يعرف إن البحث الكامل بعد تسجيل الدخول. */
+      msg("بندوّر…");
+      sb.auth.getUser().then(function (u) {
+        var ok = !!(u && u.data && u.data.user);
+        msg(ok
+          ? "مفيش نتايج للكلمة دي. جرّب كلمة أقصر أو بالإنجليزي."
+          : 'مفيش نتايج في الدروس المجانية. البحث في كل دروسك وامتحاناتك بيشتغل بعد تسجيل الدخول — <a href="login.html">سجّل دخولك</a>.');
+      }).catch(function () {
+        msg('مفيش نتايج في الدروس المجانية. البحث في كل دروسك وامتحاناتك بيشتغل بعد تسجيل الدخول — <a href="login.html">سجّل دخولك</a>.');
+      });
       return;
     }
     var by = {};
@@ -124,8 +129,8 @@
   }
 })();
 </script>
-<script src="js/bottom-nav.js?v=799" defer></script>
-<script src="js/ar-digits.js?v=799" defer></script>
-<script src="js/site-font.js?v=799"></script>
+<script src="js/bottom-nav.js?v=800" defer></script>
+<script src="js/ar-digits.js?v=800" defer></script>
+<script src="js/site-font.js?v=800"></script>
 </body>
 </html>
