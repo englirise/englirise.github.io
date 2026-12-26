@@ -90,6 +90,8 @@ body.adm-navopen{overflow:hidden}
   display:inline-flex; align-items:center; justify-content:center; min-height:46px; padding:10px 18px;
   border-radius:12px; background:var(--adm-cyan); color:var(--adm-cyan-ink); text-decoration:none; font-weight:700;
 }
+/* لينك الموقع العام كان بيغلب لون نص الزرار، فكان بيطلع أزرق على أزرق في شاشة الدخول */
+a.adm-btn:not(.ghost):not(.danger){color:var(--adm-cyan-ink)!important}
 
 /* ---------- إعادة تنسيق لوحة التحكم القديمة جوه الشِل الجديد ---------- */
 #admin-panel{display:block; width:100%; max-width:100%; border:0 !important; border-radius:0 !important; padding:0 !important; background:transparent !important}
