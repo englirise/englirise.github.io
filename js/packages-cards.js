@@ -24,7 +24,7 @@
     ".pc-chip{align-self:flex-start;font-size:.72rem;font-weight:700;border-radius:99px;padding:2px 10px;border:1px solid var(--edge,#1B2D42);color:var(--muted,#8FA3B8)}",
     ".pc-acts{display:flex;gap:8px;margin-top:6px}",
     ".pc-a{flex:1 1 0;text-align:center;padding:9px 12px;border-radius:12px;font-weight:700;font-size:.88rem;text-decoration:none;border:1px solid var(--accent,var(--brand-500))}",
-    ".pc-a.primary{background:var(--accent,var(--brand-500));color:var(--navy-900)}",
+    ".pc-a.primary{background:var(--accent,var(--brand-500));color:var(--onc,#04121C)}",
     ".pc-a.ghost{color:var(--accent,var(--brand-500))}"
   ].join("");
 
