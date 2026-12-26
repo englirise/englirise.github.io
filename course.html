@@ -1229,6 +1229,26 @@ html[data-theme="dark"] .lp-prev{background:#12293A;border-color:#22475B;color:#
 html[data-theme="dark"] .lp-stepsrow{background:#0F2431;border-color:#1E3B4B}
 html[data-theme="dark"] .lp-menu .lp-stepsrow .lp-cell{border-inline-start-color:#1E3B4B!important;color:#E7F1F6}
 html[data-theme="dark"] .lp-menu .lp-stepsrow .lp-cell.is-on{background:#12313F!important;color:#7FE3F0}
+/* شاشة كاملة لكل خلية من الأربعة: هيدر بسهم رجوع وعنوان في النص، والرجوع
+   بيرجّعك لصفحة الدرس زي ما كنت — من غير تحميل ولا فقدان مكان. */
+.lp-screen{position:fixed;inset:0;z-index:140;background:var(--surface,#F6F9FB);
+  display:flex;flex-direction:column;overflow:hidden}
+.lp-screen[hidden]{display:none!important}
+.lp-schead{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#fff;
+  border-bottom:1px solid #E6EFF4;flex:none}
+.lp-scback{width:38px;height:38px;flex:none;border-radius:12px;border:1px solid #E6EFF4;background:#fff;
+  color:#0B2230;font-size:1.15rem;font-weight:800;line-height:1;display:grid;place-items:center;cursor:pointer;
+  padding:0}
+.lp-scback:active{transform:scale(.96)}
+.lp-sctitle{flex:1;margin:0;text-align:center;font-size:1rem;font-weight:800;color:#0B2230;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lp-scspacer{width:38px;flex:none}
+.lp-scbody{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px 16px 44px}
+.lp-scbody>.lx{margin:0}
+html[data-theme="dark"] .lp-screen{background:#0A1A24}
+html[data-theme="dark"] .lp-schead{background:#0F2431;border-bottom-color:#1E3B4B}
+html[data-theme="dark"] .lp-scback{background:#0F2431;border-color:#1E3B4B;color:#E7F1F6}
+html[data-theme="dark"] .lp-sctitle{color:#E7F1F6}
 html[data-theme="dark"] .lp-menu .lp-panel{border-bottom-color:#1E3B4B}
 .lp-on .ls-step{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;margin:0!important;
   border-bottom:1px solid #E7F0F5!important;width:100%}
@@ -3462,15 +3482,68 @@ function lsLesson(file, seriesTitle, partLabel){
   flow.__lpStart = function () { openStep(1); if (flow.__lpBegin) flow.__lpBegin(); };
   flow.__lpNext = function () { openStep(2); };
 
+  /* ===== كل خلية من الأربعة بتفتح شاشة كاملة لوحدها =====
+     هيدر بسهم رجوع وعنوان في النص، والمحتوى جوّه الشاشة. الرجوع بيرجّعك
+     لصفحة الدرس في نفس مكانك (الصفحة مش بتتعمل من الأول). */
+  let openScreen = null;
+  function lpScreen(title, build, onOpen) {
+    const sc = document.createElement('div'); sc.className = 'lp-screen'; sc.hidden = true;
+    const head = document.createElement('div'); head.className = 'lp-schead';
+    const back = document.createElement('button'); back.type = 'button'; back.className = 'lp-scback';
+    back.setAttribute('aria-label', '\u0631\u062c\u0648\u0639'); back.textContent = '\u2192';
+    const h = document.createElement('h2'); h.className = 'lp-sctitle'; h.textContent = title;
+    const sp = document.createElement('span'); sp.className = 'lp-scspacer'; sp.setAttribute('aria-hidden', 'true');
+    const body = document.createElement('div'); body.className = 'lp-scbody';
+    head.append(back, h, sp); sc.append(head, body);
+    const api = { el: sc, body: body };
+    api.close = function () {
+      sc.hidden = true;
+      if (openScreen === api) openScreen = null;
+      if (api.onClose) api.onClose();
+    };
+    api.open = function () {
+      if (openScreen && openScreen !== api) openScreen.close();
+      if (!sc.dataset.built) { build(body); sc.dataset.built = '1'; }
+      sc.hidden = false; openScreen = api;
+      body.scrollTop = 0;
+      if (onOpen) onOpen(body);
+    };
+    back.addEventListener('click', function () { api.close(); });
+    wrap.appendChild(sc);
+    return api;
+  }
+
+  const scrScript = lpScreen('\u0627\u0644\u0633\u0643\u0631\u064a\u0628\u062a', B[2]);
+  const scrWords = lpScreen('\u0627\u0644\u0643\u0644\u0645\u0627\u062a', B[3]);
+  const scrTask = lpScreen('\u0645\u0647\u0645\u062a\u0643', B[4]);
+  const scrQuiz = lpScreen('\u0627\u0644\u0627\u062e\u062a\u0628\u0627\u0631', function (body) {
+    body.appendChild(flow);
+    flow.hidden = false; flow.__inStage = false;
+  }, function () {
+    if (flow.__lpBegin) flow.__lpBegin();
+  });
+  scrQuiz.onClose = function () {
+    /* المشغّل بيرجع مكانه في صفحة الدرس لما الشاشة تقفل. */
+    if (flow.parentNode !== wrap) wrap.insertBefore(flow, stepsRow);
+    flow.hidden = false; flow.__inStage = false;
+  };
+
+  wrap.__lpOpenStep = function (n) {
+    if (n === 4) return scrScript.open();
+    if (n === 5) return scrWords.open();
+    if (n === 6) return scrTask.open();
+    if (n === 1) return scrQuiz.open();
+    return openStep(n);
+  };
+  /* نتيجة التمرين بتظهر جوه شاشة الاختبار نفسها، مش بتروح لخطوة تانية. */
+  flow.__lpNext = null;
+
   /* الاختبار بقى خلية رابعة في نفس الصف — مش زرار بارز لوحده. */
   const quizCell = document.createElement('button');
   quizCell.type = 'button'; quizCell.className = 'ls-locked lp-cell';
   quizCell.innerHTML = '<span class="lp-sicon" aria-hidden="true">' + lpSVG('quiz') + '</span>'
     + '<span class="ls-secname">\u0627\u0644\u0627\u062e\u062a\u0628\u0627\u0631</span>';
-  quizCell.addEventListener('click', function () {
-    openStep(1);
-    if (flow.__lpBegin) flow.__lpBegin();
-  });
+  quizCell.addEventListener('click', function () { scrQuiz.open(); });
   stepsRow.appendChild(quizCell);
 
   wrap.append(stepper, flow, stepsRow, panels);
