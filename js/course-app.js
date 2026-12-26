@@ -1204,7 +1204,16 @@ function lsLesson(file, seriesTitle, partLabel, inline, showShadow){
        فبنلزق الشادوينج تاني في آخر النص كل مرة المحتوى يتغيّر. */
     const attach = function () {
       if (body.querySelector('.ls-shadow-inline')) return;
-      body.appendChild(shadowInline(sents));
+      /* دروس LSLESS نصها بيوصل من جدول السكريبت بعد كده، فبناخد الجمل من
+         النص المعروض نفسه لو مفيش جمل جاهزة. */
+      let list = sents.slice();
+      if (!list.length) {
+        const raw = String(body.innerText || '').replace(/\s+/g, ' ').trim();
+        list = raw.split(/(?<=[.!?])\s+/).map(function (x) { return x.trim(); })
+          .filter(function (t) { return t.length >= 8 && /[A-Za-z]/.test(t) && !/^\[/.test(t) && !/read aloud/i.test(t); });
+      }
+      if (list.length < 3) return;
+      body.appendChild(shadowInline(list));
     };
     try { new MutationObserver(attach).observe(body, { childList: true }); } catch (e) {}
     attach();
