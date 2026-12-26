@@ -4434,3 +4434,11 @@ header.hero .hs span{display:block;margin-top:3px;font-size:clamp(11px,3vw,13px)
 :root[data-theme="light"] main a:not(.btn):not(.btn-outline):not(.stg-chip):not(.gcard):not(.course),
 :root[data-theme="light"] .back,
 :root[data-theme="light"] .sr-empty{color:var(--brand-700,#0A7C8C)}
+
+/* كارت الدرس في الاستماع: سطر المعلومة كان بيتكسر على سطرين («4 سؤال فهم»
+   تنزل لوحدها). بقى سطر واحد منظّم، والسهم بيلف لما الكارت يتفتح عشان يبان
+   إنه مفتوح. */
+.ls-om{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.ls-card.is-open .ls-arrow{transform:rotate(-90deg)}
+.ls-arrow{transition:transform .18s ease}
+@media(max-width:420px){.ls-om{font-size:.72rem}}
