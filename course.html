@@ -6352,8 +6352,9 @@ function levelSkills(track, code){
   const sh = (typeof SHADOW !== 'undefined' && SHADOW.rows) ? SHADOW.rows : [];
   const wr = (typeof WRITING !== 'undefined' && WRITING.rows) ? WRITING.rows : [];
   const shLv = sh.filter(function (r) { return String(r.level || '').toUpperCase() === code; });
+  const wrLv = wr.filter(function (r) { return String(r.level || '').toUpperCase() === code; });
   return { listen:c.listen, speak:shLv.length, read: booksOf(code).length + readingCountOf(code),
-           write:wr.length, grammar: grCountOf(code), words: c.idioms };
+           write:wrLv.length, grammar: grCountOf(code), words: c.idioms };
 }
 /* الجرامر موزّع على المستويات حسب صعوبة القاعدة (قرار كريم). المفتاح هو slug
    القاعدة من جدول grammar_ref، فأي قاعدة جديدة بتتضاف من غير ما نلمس الكود:
@@ -6533,7 +6534,7 @@ function loadWriting(){
   if (WRITING.promise) return WRITING.promise;
   const sb = window.__sb;
   if (!sb || typeof sb.from !== 'function') { WRITING.rows = []; return Promise.resolve([]); }
-  WRITING.promise = sb.from('writing_models').select('slug,title,kind,words,position')
+  WRITING.promise = sb.from('writing_models').select('slug,title,kind,words,position,level')
     .eq('published', true).order('position')
     .then(function (r) { WRITING.rows = (r && r.data) ? r.data : []; return WRITING.rows; })
     .catch(function () { WRITING.rows = []; return WRITING.rows; });
@@ -6589,7 +6590,10 @@ function showLevel(track, code, wantTab){
      محتوى للمستوى ده. التاب الفاضي بيفتح على سطر واحد بيقول الحقيقة. */
   const idiomGroups = levelIdiomGroups(lv[0]);
   const idiomN = levelIdiomCount(lv[0]);
-  const wRows = WRITING.rows || [];
+  /* نماذج الكتابة موزّعة على المستويات (writing_models.level) — كل مستوى يشوف نماذجه. */
+  const wRows = (WRITING.rows || []).filter(function (r) {
+    return String(r.level || '').toUpperCase() === lv[0];
+  });
   /* المحادثة بتتعرض لمستوى الطالب بس (قرار كريم ٢٦ ديسمبر): كل مستوى له دروسه. */
   const shRows = (SHADOW.rows || []).filter(function (l) {
     return String(l.level || '').toUpperCase() === lv[0];
@@ -6716,7 +6720,7 @@ function showLevel(track, code, wantTab){
     if (active === 'write') {
       /* الكتابة = نماذج إجابات كاملة من writing_models، وكل واحد بيفتح النموذج
          نفسه في writing.html. */
-      if (!wRows.length) { pane.appendChild(h('p',{class:'pane-empty'},'نماذج الكتابة لسه مش منزّلة. أول ما تنزل هتلاقيها هنا.')); return; }
+      if (!wRows.length) { pane.appendChild(h('p',{class:'pane-empty'},'نماذج الكتابة لمستوى ' + lv[0] + ' لسه مش منزّلة. أول ما تنزل هتلقاها هنا.')); return; }
       const sec = h('section',{class:'gr-sec'});
       sec.appendChild(h('h3',{class:'id-sech'},
         h('b',{},'نماذج الكتابة'),
