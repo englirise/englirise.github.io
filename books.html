@@ -13,7 +13,10 @@
 <link rel="preconnect" href="https://muylazfwejossqxfxgis.supabase.co" crossorigin>
 <script>try{var _th=localStorage.getItem("theme");if(_th==="light"||_th==="dark")document.documentElement.setAttribute("data-theme",_th);}catch(e){}</script>
 <style>
-  :root{--bg:var(--navy-900);--panel:var(--navy-900);--edge:var(--navy-700);--ink:#F2F7FB;--muted:#9BB0C2;--cyan:#3ED6E6;--soft:#0B2230;--bar:rgba(10,22,34,.92);color-scheme:dark}
+  /* الصفحة دي مابتحملش styles.css، فمتغيرات الألوان الأساسية لازم تتعرّف هنا؛
+     من غيرها الخلفية بتبقى بيضا في الوضع الليلي والنص فاتح = مايتقراش. */
+  :root{--navy-900:#0A1622;--navy-800:#0D1E2B;--navy-700:#1E3B4B;--brand-600:#0A7C8C;--brand-500:#12C8DC;
+    --bg:var(--navy-900);--panel:var(--navy-900);--edge:var(--navy-700);--ink:#F2F7FB;--muted:#9BB0C2;--cyan:#3ED6E6;--soft:#0B2230;--bar:rgba(10,22,34,.92);color-scheme:dark}
   html[data-theme="light"]{--bg:#f4f8fb;--panel:#fff;--edge:#dbe6ef;--ink:#12212e;--muted:#5b7183;--cyan:var(--brand-600);--soft:#e3f4f5;--bar:rgba(255,255,255,.92);color-scheme:light}
   *{box-sizing:border-box}
   body{margin:0;background:radial-gradient(ellipse at 50% -12%,rgba(18,200,220,.14),transparent 46%),var(--bg);color:var(--ink);font-family:"Cairo","Tajawal",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;line-height:1.8}
