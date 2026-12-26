@@ -3769,28 +3769,40 @@ async function showCourses(){
 
 /* تاب «الترتيب» في الشريط السفلي بيفتح #tab-rank — كان بيفتح الصفحة عند
    الوحدات ويسيب الترتيب على بعد ٣٠٠٠px تحت، فالطالب يحس إن التاب مش شغال.
-   الصفحة بترسم على مراحل (والطول بيكبر)، فبنعيد الضبط لحد ما القسم يثبت. */
+   الصفحة بترسم على مراحل، فبنعيد الضبط مع كل تغيير في DOM (بحد أقصى ٤٠ ثانية)
+   بدل مؤقت ثابت بيخلص قبل ما الصفحة تخلص. */
 (function () {
-  function aligned(el) { return Math.abs(el.getBoundingClientRect().top - 84) <= 60; }
+  var until = 0, last = 0, obs = null;
+  function aligned(el) { return Math.abs(el.getBoundingClientRect().top - 84) <= 40; }
   function jump() {
-    if (!/#tab-rank\b/.test(location.hash)) return true;
+    if (!/#tab-rank\b/.test(location.hash)) { stop(); return; }
     var el = document.getElementById('sec-rank');
-    if (!el) return false;
-    if (!aligned(el)) {
-      try { el.scrollIntoView({ block: 'start' }); } catch (e) { window.scrollTo(0, el.offsetTop - 84); }
+    if (!el) return;
+    if (aligned(el)) return;
+    var now = Date.now();
+    if (now - last < 250) return;
+    last = now;
+    try { el.scrollIntoView({ block: 'start' }); } catch (e) { window.scrollTo(0, el.offsetTop - 84); }
+  }
+  function stop() {
+    if (obs) { obs.disconnect(); obs = null; }
+    until = 0;
+  }
+  function start() {
+    if (!/#tab-rank\b/.test(location.hash)) return;
+    until = Date.now() + 40000;
+    if (!obs) {
+      obs = new MutationObserver(function () {
+        if (Date.now() > until) { stop(); return; }
+        jump();
+      });
+      try { obs.observe(document.body, { childList: true, subtree: true }); } catch (e) {}
     }
-    return true;
+    jump();
   }
-  function poll() {
-    var n = 0, ok = 0;
-    var iv = setInterval(function () {
-      if (jump()) { ok++; } else { ok = 0; }
-      if (ok > 8 || ++n > 70) clearInterval(iv);
-    }, 400);
-  }
-  window.addEventListener('hashchange', poll);
-  window.addEventListener('load', poll);
-  poll();
+  window.addEventListener('hashchange', function () { setTimeout(start, 120); });
+  window.addEventListener('load', function () { setTimeout(start, 300); });
+  setTimeout(start, 600);
 })();
 
 const SKILLS = [['listening','استماع','🎧','افهم الإنجليزي وهو بيتقال'],['reading','قراءة','📖','نصوص وأسئلة فهم'],['writing','كتابة','✍️','اكتب جُمل وفقرات صح'],['speaking','محادثة','🎤','انطق وتكلم بثقة'],['idioms','كلمات وتعبيرات','💬','إيديومز ونطق واختصارات من فيديوهات أ/ كريم'],['accent-us','الأكسنت الأمريكي','US','نطق أمريكي'],['accent-uk','الأكسنت البريطاني','GB','نطق بريطاني']];
