@@ -637,7 +637,10 @@ window.addEventListener("load", function () {
   /* كروت لوحة الطالب/الأدمن — مالهاش لازمة لزائر لسه بيدخل، وبتتحمّل بس لو
      فيه جلسة سارية على الجهاز. الطالب اللي بيسجّل دخول بيتحوّل على «كورساتي»
      على طول، فالصفحة دي مش هي اللي بترسم كروته. */
-  var REST = ["student-admin","extras","extras2","extras3","monthly-export","extras4","extras5","extras6","ux1","admin-grades","admin-polish"];
+  /* features-bundle فيه زراير نتيجة الامتحان (نموذج الإجابة، أخطائي، ونموذجين
+     الإجابة المقالية). من غيره الصفحة دي كانت بتعرض الزراير ميتة والزرارين
+     المقاليين مبيظهروش خالص. */
+  var REST = ["features-bundle","student-admin","extras","extras2","extras3","monthly-export","extras4","extras5","extras6","ux1","admin-grades","admin-polish"];
   var LATE = CORE;
   function load() {
     try { if (window.engStoredSession && window.engStoredSession()) LATE = CORE.concat(REST); } catch (e) {}

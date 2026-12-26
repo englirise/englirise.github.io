@@ -705,6 +705,16 @@
     if (!studentExams || !examPlayer || !examList) return;
     const isStale = function () { return generation !== undefined && !isCurrentProfile(generation, userId); };
     studentGrade = grade || null;
+    /* الصف ممكن مايكونش وصل لسه وقت النداء الأول (البروفايل بيتحمّل بالتوازي)،
+       فالقسم كان بيفضل مقفول للأبد والطالب مش شايف امتحاناته خالص. بنحاول
+       نجيبه من البروفايل قبل ما نقفل القسم. */
+    if (!studentGrade && userId) {
+      try {
+        const pr = await client.from("profiles").select("grade").eq("id", userId).maybeSingle();
+        if (pr && pr.data && pr.data.grade) studentGrade = pr.data.grade;
+      } catch (e) {}
+      if (isStale()) return;
+    }
     studentExams.hidden = !studentGrade;
     examPlayer.hidden = true;
     if (!studentGrade) return;
