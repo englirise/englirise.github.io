@@ -209,6 +209,10 @@
     try {
       if (!snap || snap.status < 200 || snap.status >= 300) return;
       if (!snap.body || snap.body.length > 300000) return;
+      /* رد فاضي ([]) ميتحفظش على الجهاز: ده أكتر رد بيتغيّر — كورس جديد، درس
+         جديد، أو صف الطالب اللي الأستاذ لسه ظابطه. كان بيتحفظ، فالطالب يفضل
+         شايف «مفيش حاجة» لحد ما مدة الكاش تخلص حتى بعد ما البيانات تتضاف. */
+      if (snap.body === "[]") return;
       var store = window.localStorage;
       var index = [];
       try { index = JSON.parse(store.getItem(PERSIST_PREFIX + "__index") || "[]"); } catch (e) { index = []; }
