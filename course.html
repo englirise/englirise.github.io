@@ -1033,6 +1033,11 @@ body.ls-focus .ls-focus-bar .ls-focus-title{font-weight:800;font-size:.92rem;col
 .ls-save{margin-top:8px;padding:11px 16px;border:0;border-radius:12px;background:#0A7C8C;color:#fff;font:inherit;font-weight:800;cursor:pointer}
 .ls-locked{width:100%;padding:14px;border-radius:12px;border:1.5px dashed #C7DCE6;background:#F6FAFC;font:inherit;font-weight:800;color:#5b7183;cursor:pointer}
 .ls-locked[data-open="1"]{border-style:solid;border-color:#0A7C8C;color:#0A7C8C;background:#EAF7FA}
+.ls-locked{display:flex;align-items:center;justify-content:center;gap:8px}
+.ls-locked .ls-caret{display:inline-block;transition:transform .18s ease;font-size:.9em;line-height:1}
+.ls-locked[data-open="1"] .ls-caret{transform:rotate(180deg)}
+html[data-theme="dark"] .ls-locked{background:#12293A;border-color:#22475B;color:#9fb8c6}
+html[data-theme="dark"] .ls-locked[data-open="1"]{background:#0F3240;border-color:#12A9BC;color:#8FE6F2}
 .ls-credit{margin:12px 0 0;font-size:.76rem;color:#8aa0ae}
 /* الأدمن مش بيشترك: شيب «متاح للاشتراك / مش مشترك» مالوش لازمة في صفحته. */
 .is-admin-view .cc-status.muted,.is-admin-view .cc-status.off{display:none!important}
@@ -2987,17 +2992,19 @@ function lsLesson(file, seriesTitle, partLabel){
   let lockBtn = null, locked = null, gate = null, transBox = null;
   function refresh(){
     if (!lockBtn) return;
-    const open = true;
+    const open = !gate || !gate.hidden;
     lockBtn.dataset.open = open ? '1' : '0';
-    lockBtn.disabled = !open;
-    lockBtn.textContent = 'افتح السكريبت والكلمات والمهمة';
+    lockBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    lockBtn.innerHTML = '<span aria-hidden="true" class="ls-caret">▾</span>'
+      + (open ? 'اقفل السكريبت والكلمات والمهمة' : 'اعرض السكريبت والكلمات والمهمة');
   }
 
   locked = lsStep('', 'السكريبت وكلمات المقطع ومهمتك');
   const lh = document.createElement('p'); lh.className = 'ls-hint';
-  lh.textContent = 'الجزء ده بيفتح مرة واحدة بعد ما تجاوب الأسئلة كلها: السكريبت اللي سمعته، والكلمات والمصطلحات اللي جوه المقطع، ومهمة صغيرة تتكلم أو تكتب فيها.';
+  lh.textContent = 'السكريبت اللي سمعته، والكلمات والمصطلحات اللي جوه المقطع، ومهمة صغيرة تتكلم أو تكتب فيها. الزرار بيفتح ويقفل.';
   lockBtn = document.createElement('button');
-  lockBtn.type = 'button'; lockBtn.className = 'ls-locked'; lockBtn.dataset.open = '0'; lockBtn.disabled = true;
+  lockBtn.type = 'button'; lockBtn.className = 'ls-locked'; lockBtn.dataset.open = '0';
+  lockBtn.setAttribute('aria-expanded', 'false');
   locked.append(lh, lockBtn);
 
   gate = document.createElement('div'); gate.className = 'ls-gate'; gate.hidden = true;
@@ -3037,11 +3044,18 @@ function lsLesson(file, seriesTitle, partLabel){
   s6.append(sp, wr, ta, save, saved);
 
   gate.append(s4, s5, s6);
+  /* الزرار بيفتح ويقفل: ضغطة تفتح السكريبت والكلمات والمهمة، وضغطة تانية تقفلهم
+     من غير ما الصفحة تنط لتحت أو لفوق. */
   lockBtn.addEventListener('click', function () {
-    if (lockBtn.dataset.open !== '1') return;
-    transBox.textContent = lsDecode(L.t);
-    gate.hidden = false;
-    locked.hidden = true;
+    const willOpen = gate.hidden;
+    if (willOpen) {
+      if (!transBox.textContent) transBox.textContent = lsDecode(L.t);
+      gate.hidden = false;
+    } else {
+      gate.hidden = true;
+    }
+    refresh();
+    try { lockBtn.scrollIntoView({ block: 'nearest' }); } catch (e) {}
   });
 
   wrap.append(flow, locked, gate);
