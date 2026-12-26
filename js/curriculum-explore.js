@@ -83,6 +83,13 @@
       ".ex-empty-h{margin:0 0 6px;font-weight:700;font-size:1.02rem}",
       ".ex-empty-p{margin:0 0 12px;color:var(--muted);font-size:.9rem;line-height:1.7}",
       ".ex-empty .ex-cta{margin-top:0}",
+      ".ex-units{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 18px}",
+      ".ex-units-h{margin:0 0 10px;font-weight:800;font-size:.95rem}",
+      ".ex-unit-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}",
+      ".ex-unit-row:first-of-type{border-top:0}",
+      ".ex-unit-n{flex:0 0 30px;height:30px;border-radius:50%;background:rgba(18,200,220,.14);color:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.85rem}",
+      ".ex-unit-t{flex:1 1 auto;font-weight:700;font-size:.92rem;line-height:1.5}",
+      ".ex-unit-soon{flex:0 0 auto;font-size:.75rem;color:var(--muted);font-weight:700}",
       "@media(max-width:760px){.ex-cards{grid-template-columns:1fr}.ex-stats{grid-template-columns:repeat(2,1fr)}}",
       ".ex-free{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}",
       ".ex-free-tag{background:rgba(18,200,220,.14);color:var(--accent);font-size:.78rem;font-weight:700;padding:3px 10px;border-radius:999px}",
@@ -247,6 +254,22 @@
         : (opts.loginHref || "login.html");
       empty.appendChild(ask);
       root.appendChild(empty);
+      /* الهيكل بيفضل ظاهر: أسماء وحدات المنهج موجودة، والدروس هتنزل جواها.
+         صف من غير دروس كان بيطلع رسالة بس، والزائر مش شايف إن المنهج متقسّم
+         وحدات ولا إيه أسماؤها. */
+      var names = (opts.unitNames && opts.unitNames.length) ? opts.unitNames : [];
+      if (names.length) {
+        var ubox = el("div", "ex-units");
+        ubox.appendChild(el("p", "ex-units-h", "هيكل المنهج — " + arNoun(names.length, "وحدة", "وحدتين", "وحدات", "وحدة")));
+        names.forEach(function (nm, i) {
+          var row = el("div", "ex-unit-row");
+          row.appendChild(el("span", "ex-unit-n", String(i + 1)));
+          row.appendChild(el("span", "ex-unit-t", String(nm || "")));
+          row.appendChild(el("span", "ex-unit-soon", "الدروس هتنزل هنا"));
+          ubox.appendChild(row);
+        });
+        root.appendChild(ubox);
+      }
       var footE = el("div", "ex-foot");
       var freeE = el("a", "", "جرّب دروس مجانية بدون تسجيل");
       freeE.href = opts.freeHref || "free.html";
