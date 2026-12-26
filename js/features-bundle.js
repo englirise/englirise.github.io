@@ -3014,11 +3014,18 @@
     mount: function (host, examId) {
       var c = client();
       if (!c || !host || !examId) return;
-      /* الأسئلة المقالية المتسلَّمة بس هي اللي بتفتح الزرارين: الدالة دي بترجع
-         صفوف للطالب بعد ما يسلّم، وبترجع فاضي قبل كده. */
-      c.rpc("written_model_answers", { p_exam_id: examId }).then(function (r) {
-        if (r && r.error) return;
-        if (!Array.isArray(r.data) || !r.data.length) return;
+      /* الزرارين بيظهروا بس لو الامتحان فيه أسئلة مقالية **والطالب سلّمها**:
+         بنشوف سؤاله المقالي، وبعده إجابته المسجلة في exam_written_answers
+         (اللي بتتكتب لحظة التسليم). امتحان من غير مقالي أو من غير تسليم
+         ما بيشوفش الزرارين خالص. */
+      Promise.all([
+        c.from("exam_written_questions").select("id").eq("exam_id", examId).limit(1),
+        c.from("exam_written_answers").select("question_id").eq("exam_id", examId).limit(1)
+      ]).then(function (rs) {
+        var qs = rs[0] && !rs[0].error ? rs[0].data : null;
+        var mine = rs[1] && !rs[1].error ? rs[1].data : null;
+        if (!Array.isArray(qs) || !qs.length) return;
+        if (!Array.isArray(mine) || !mine.length) return;
         if (host.querySelector(".exam-essay-model")) return;
         [1, 2].forEach(function (w) {
           var b = document.createElement("button");
