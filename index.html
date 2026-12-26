@@ -125,45 +125,24 @@
 <!-- شريط الكتب: بانر واحد قصير قبل الفوتر — غلاف + عنوان + سطر قيمة + زرار.
      الستايل inline عن قصد عشان مايتكسرش لو الـCSS جاء من كاش قديم. -->
 <section class="books-band" id="books-band" aria-labelledby="bb-title">
-  <style>
-    #books-band{padding:6px 0 26px}
-    #books-band .bb-in{max-width:1120px;margin:0 auto;padding:0 16px}
-    #books-band .bb-card{display:flex;align-items:center;gap:16px;padding:16px;border:1px solid var(--line,#CFE0EA);border-radius:18px;background:linear-gradient(120deg,rgba(18,200,220,.10),rgba(18,200,220,0) 62%),var(--panel,#fff)}
-    #books-band .bb-cover{flex:0 0 auto;width:74px;height:100px;border-radius:8px;background:linear-gradient(140deg,#0A93A6,#0B2230);color:#EAFcFF;display:grid;place-items:center;text-align:center;padding:6px;font-size:.62rem;font-weight:800;line-height:1.35;box-shadow:0 8px 20px rgba(9,26,40,.18)}
-    #books-band .bb-cover span{display:block;max-width:100%;overflow:hidden}
-    #books-band .bb-body{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px;text-align:start}
-    #books-band .bb-title{margin:0;font-size:1.02rem;font-weight:800}
-    #books-band .bb-line{margin:0;font-size:.84rem;line-height:1.6;color:var(--muted,#496075)}
-    #books-band .bb-cta{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;padding:11px 16px;border-radius:12px;background:var(--brand-600,#0A93A6);color:#fff;font-weight:800;font-size:.9rem;text-decoration:none;white-space:nowrap}
-    @media(max-width:560px){
-      #books-band .bb-card{flex-wrap:wrap;gap:12px;padding:14px}
-      #books-band .bb-cover{width:60px;height:82px}
-      #books-band .bb-cta{width:100%;padding:12px 16px}
-    }
-    [data-theme="dark"] #books-band .bb-card{background:linear-gradient(120deg,rgba(18,200,220,.14),rgba(18,200,220,0) 62%),rgba(255,255,255,.03);border-color:rgba(255,255,255,.10)}
-    /* غلاف الكتاب بيتعرض كمصغّرة جوه الكارت (مش خلفية للبانر كله) عشان مفيش نص متراكب */
-    #books-band .bb-card{gap:18px;padding:18px 20px}
-    #books-band .bb-cover.has-img{background-size:cover;background-position:center;box-shadow:0 10px 24px rgba(9,26,40,.22)}
-    #books-band .bb-cover.has-img span{display:none}
-    [data-theme="dark"] #books-band .bb-line{color:#9DB0C2}
-    /* غلاف الكتاب أكبر: ديسكتوب أفقي بغلاف أوضح، وموبايل عمودي بغلاف بارز في النص */
-    #books-band .bb-cover{width:96px;height:130px;border-radius:9px}
-    @media(max-width:560px){
-      #books-band .bb-card{flex-direction:column;align-items:center;gap:14px;padding:20px 16px}
-      #books-band .bb-cover{width:132px;height:176px;border-radius:10px;padding:8px;font-size:.72rem}
-      #books-band .bb-body{align-items:center;text-align:center}
-      #books-band .bb-title{font-size:1.12rem}
-      #books-band .bb-cta{width:100%;padding:13px 16px;margin-top:2px}
-    }
-  </style>
-  <div class="bb-in">
-    <div class="bb-card">
-      <div class="bb-cover" id="bb-cover" aria-hidden="true"><span>Englirise<br>Books</span></div>
-      <div class="bb-body">
-        <h2 class="bb-title" id="bb-title" data-txt="home.books.band.title">كتب مستر كريم</h2>
-        <p class="bb-line" data-txt="home.books.band.line">شرح المنهج كامل، تدريبات وامتحانات، نسخة مطبوعة — استلام من السنتر أو توصيل لكل المحافظات.</p>
-      </div>
-      <a class="bb-cta" href="books.html" data-txt="home.books.band.cta">اعرف التفاصيل واحجز</a>
+  <div class="wrap">
+    <div class="grid">
+      <article class="course gcard books-card" data-tone="b">
+        <div class="gcover">
+          <img src="assets/books-cover.svg?v=1" alt="كتب مستر كريم" width="1600" height="900" loading="lazy" decoding="async">
+          <span class="bb-ribbon" aria-hidden="true"></span>
+          <span class="bb-tag" aria-hidden="true">كتاب</span>
+        </div>
+        <div class="ghead">
+          <span class="gnum gicon" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.2c2.6-1 5.2-1 8 .6 2.8-1.6 5.4-1.6 8-.6v12.6c-2.6-1-5.2-1-8 .6-2.8-1.6-5.4-1.6-8-.6z"/><path d="M12 5.8v12.6"/></svg></span>
+          <div class="gtitles"><h3 id="bb-title" data-txt="home.books.band.title">كتب مستر كريم</h3></div>
+        </div>
+        <div class="cb">
+          <p data-txt="home.books.band.line">شرح المنهج كامل، تدريبات وامتحانات، نسخة مطبوعة — استلام من السنتر أو توصيل لكل المحافظات.</p>
+          <div class="grade-meta"><span>نسخة PDF</span><span>نسخة مطبوعة</span><span>توصيل لكل المحافظات</span></div>
+          <div class="course-actions"><a class="btn" href="books.html" data-txt="home.books.band.cta">اعرف التفاصيل واحجز</a></div>
+        </div>
+      </article>
     </div>
   </div>
 </section>
@@ -187,39 +166,7 @@
 
 
 
-<script>
-/* صورة بانر الكتب: لو كريم رفع صورة من اللوحة (site_images → books.banner)
-   بتظهر هنا؛ وإلا غلاف أول كتاب؛ وإلا الشكل الافتراضي. */
-(function () {
-  function boot() {
-    var box = document.getElementById("bb-cover");
-    if (!box) return;
-    var API = "https://muylazfwejossqxfxgis.supabase.co/rest/v1/";
-    var KEY = "sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp";
-    var H = { apikey: KEY, Authorization: "Bearer " + KEY };
-    function apply(url) {
-      if (!url) return;
-      var clean = String(url).replace(/[')]/g, "");
-      box.style.backgroundImage = "url('" + clean + "')";
-      box.classList.add("has-img");
-      var sp = box.querySelector("span");
-      if (sp) sp.style.display = "none";
-    }
-    fetch(API + "site_images?select=url&key=eq.books.banner", { headers: H })
-      .then(function (r) { return r.json(); })
-      .then(function (rows) {
-        var u = Array.isArray(rows) && rows[0] && rows[0].url;
-        if (u) { apply(u); return; }
-        return fetch(API + "books?select=cover_url&available=eq.true&cover_url=not.is.null&order=position&limit=1", { headers: H })
-          .then(function (r) { return r.json(); })
-          .then(function (b) { if (Array.isArray(b) && b[0] && b[0].cover_url) apply(b[0].cover_url); });
-      })
-      .catch(function () {});
-  }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
-  else boot();
-})();
-</script>
+
 <footer>
   <div class="wrap">
     <div>© <span id="year"></span> <span data-txt="footer.copy">Englirise Kareem Farrag. جميع الحقوق محفوظة.</span> · <a href="privacy.html" style="color:inherit;text-decoration:underline">سياسة الخصوصية</a> · <a href="terms.html" style="color:inherit;text-decoration:underline">شروط الاستخدام</a> · <a href="policy.html" style="color:inherit;text-decoration:underline">سياسة الاشتراك</a> · <a href="books.html" style="color:inherit;text-decoration:underline">الكتب</a> · <a href="login.html" style="color:inherit;text-decoration:underline">تسجيل الدخول</a></div>

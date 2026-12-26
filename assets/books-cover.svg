@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img" aria-label="كتب مستر كريم">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0B2230"/>
+      <stop offset="0.55" stop-color="#0A3B4A"/>
+      <stop offset="1" stop-color="#0A7C8C"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.22" cy="0.18" r="0.62">
+      <stop offset="0" stop-color="#12C8DC" stop-opacity="0.30"/>
+      <stop offset="1" stop-color="#12C8DC" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F4DCA0"/>
+      <stop offset="1" stop-color="#D79B2B"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#bg)"/>
+  <rect width="1600" height="900" fill="url(#glow)"/>
+  <g fill="none" stroke="url(#gold)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="470" y="620" width="660" height="120" rx="18"/>
+    <path d="M560 620v120M610 620v120"/>
+    <rect x="520" y="486" width="620" height="120" rx="18"/>
+    <path d="M600 486v120M650 486v120"/>
+    <rect x="575" y="352" width="560" height="120" rx="18"/>
+    <path d="M575 410h560"/>
+    <path d="M660 352v120"/>
+  </g>
+  <path d="M960 352h62v128l-31-26-31 26z" fill="url(#gold)"/>
+  <g fill="#7FE6F6" opacity="0.55">
+    <path d="M1180 300l10 24 24 10-24 10-10 24-10-24-24-10 24-10z"/>
+    <path d="M420 430l7 17 17 7-17 7-7 17-7-17-17-7 17-7z"/>
+    <path d="M1250 610l6 15 15 6-15 6-6 15-6-15-15-6 15-6z"/>
+  </g>
+</svg>
