@@ -1233,6 +1233,10 @@ html[data-theme="dark"] .lp-menu .lp-stepsrow .lp-cell{border-inline-start-color
 html[data-theme="dark"] .lp-menu .lp-stepsrow .lp-cell.is-on{background:#12313F!important;color:#7FE3F0}
 /* شاشة كاملة لكل خلية من الأربعة: هيدر بسهم رجوع وعنوان في النص، والرجوع
    بيرجّعك لصفحة الدرس زي ما كنت — من غير تحميل ولا فقدان مكان. */
+.ls-shadow-go{display:inline-flex;align-items:center;justify-content:center;gap:6px;margin-top:6px;padding:10px 18px;
+  border:0;border-radius:12px;background:#0A7C8C;color:#fff;font:inherit;font-size:.86rem;font-weight:800;cursor:pointer}
+.ls-shadow-go:active{transform:scale(.98)}
+html[data-theme="dark"] .ls-shadow-go{background:#12A0B4;color:#04222B}
 .lp-screen{position:fixed;inset:0;z-index:140;background:var(--surface,#F6F9FB);
   display:flex;flex-direction:column;overflow:hidden}
 .lp-screen[hidden]{display:none!important}
@@ -3311,7 +3315,7 @@ function lsFlow(file, L, vocab, title, partLabel, sents){
   return root;
 }
 
-function lsLesson(file, seriesTitle, partLabel){
+function lsLesson(file, seriesTitle, partLabel, inline){
   const L = LSLESS[file];
   let data = {};
   try { data = JSON.parse(lsDecode(L.m) || '{}'); } catch (e) { data = {}; }
@@ -3320,8 +3324,10 @@ function lsLesson(file, seriesTitle, partLabel){
   const wrap = document.createElement('div'); wrap.className = 'ls-lesson lp-menu';
   const stepsRow = document.createElement('div'); stepsRow.className = 'lp-stepsrow';
   const panels = document.createElement('div'); panels.className = 'lp-panels';
-  wrap.appendChild(lpTop({ series: seriesTitle || '\u0627\u0644\u0627\u0633\u062a\u0645\u0627\u0639', level: partLabel || '' }));
-  wrap.appendChild(lpHead({
+  wrap.appendChild(lpTop({ series: seriesTitle || 'الاستماع', level: partLabel || '' }));
+  /* جوّه القائمة (الكارت المفتوح): كارت الدرس برّا بيعرض العنوان والأرقام
+     والمشغّل خلاص — فمفيش داعي نكررهم جوّه تاني. */
+  if (!inline) wrap.appendChild(lpHead({
     iconTitle: seriesTitle || '',
     ar: lsArTitle(seriesTitle) || seriesTitle || '',
     en: lsArTitle(seriesTitle) ? cleanLsTitle(seriesTitle) : '',
@@ -3528,7 +3534,7 @@ function lsLesson(file, seriesTitle, partLabel){
       + '<h2>تدريب شادوينج</h2>'
       + '<span class="ls-sub">كرر بعد المتحدث جملة جملة</span></div>'
       + '<p class="ls-hint">بتسمع الجملة من المقطع، بتكررها، وبيتحسب لك في تقدمك.</p>';
-    const shBtn = document.createElement('button'); shBtn.type = 'button'; shBtn.className = 'lx-primary';
+    const shBtn = document.createElement('button'); shBtn.type = 'button'; shBtn.className = 'ls-shadow-go';
     shBtn.textContent = 'ابدأ تدريب الشادوينج';
     shBtn.addEventListener('click', function () { scrShadow.open(); });
     shCard.appendChild(shBtn);
@@ -3756,7 +3762,7 @@ function lsPlayer(series, p){
     }
     li.dataset.built = '1';
     if (UK_LESSONS[file] && UK_LESSONS[file].track === 'us') { li.appendChild(ukLesson({ u: file, lv: UK_LESSONS[file].level, t: series.title })); return; }
-    if (LSLESS[file]) { li.appendChild(lsLesson(file, series.title, series.parts.length > 1 ? ('جزء ' + arDigits(p.part || 1)) : '')); return; }
+    if (LSLESS[file]) { li.appendChild(lsLesson(file, series.title, series.parts.length > 1 ? ('جزء ' + arDigits(p.part || 1)) : '', true)); return; }
     const au = document.createElement('audio');
     au.className = 'ls-audio'; au.controls = true; au.preload = 'none'; au.dir = 'ltr'; au.hidden = true;
     const btn = document.createElement('button');
