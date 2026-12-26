@@ -968,6 +968,8 @@ body.ls-focus .ls-focus-bar a{display:inline-flex;align-items:center;gap:6px;fon
   color:#0A7C8C;text-decoration:none;background:#fff;border:1px solid #D6E4EC;border-radius:999px;padding:8px 14px}
 body.ls-focus .ls-focus-bar .ls-focus-title{font-weight:800;font-size:.92rem;color:#0B2230;overflow:hidden;
   text-overflow:ellipsis;white-space:nowrap;flex:1;text-align:left;direction:rtl}
+@media(max-width:520px){body.ls-focus .ls-focus-bar .ls-focus-title{white-space:normal;line-height:1.45;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:.86rem}}
 @media(max-width:420px){body.ls-focus #app{padding:10px 12px 60px}}
 </style>
 <style>
@@ -3513,6 +3515,26 @@ function lsLesson(file, seriesTitle, partLabel){
     return api;
   }
 
+  /* دروس المهارات: الشادوينج كارت جوّه الدرس تحت الأربع خلايا،
+     وبس لو الدرس فيه مقطع صوت (جمل السكريبت موجودة). */
+  const shSents = lsSentences(file, L);
+  let scrShadow = null, shCard = null;
+  if (shSents.length) {
+    scrShadow = lpScreen('تدريب شادوينج', function (body) {
+      body.appendChild(lsShadowBlock(file, shSents));
+    });
+    shCard = document.createElement('section'); shCard.className = 'ls-step ls-shadow-card';
+    shCard.innerHTML = '<div class="ls-step-h"><span class="ls-num">🎧</span>'
+      + '<h2>تدريب شادوينج</h2>'
+      + '<span class="ls-sub">كرر بعد المتحدث جملة جملة</span></div>'
+      + '<p class="ls-hint">بتسمع الجملة من المقطع، بتكررها، وبيتحسب لك في تقدمك.</p>';
+    const shBtn = document.createElement('button'); shBtn.type = 'button'; shBtn.className = 'lx-primary';
+    shBtn.textContent = 'ابدأ تدريب الشادوينج';
+    shBtn.addEventListener('click', function () { scrShadow.open(); });
+    shCard.appendChild(shBtn);
+    wrap.appendChild(shCard);
+  }
+
   const scrScript = lpScreen('\u0627\u0644\u0633\u0643\u0631\u064a\u0628\u062a', B[2]);
   const scrWords = lpScreen('\u0627\u0644\u0643\u0644\u0645\u0627\u062a', B[3]);
   const scrTask = lpScreen('\u0645\u0647\u0645\u062a\u0643', B[4]);
@@ -4942,6 +4964,15 @@ function ukCards(level){
   return wrap;
 }
 function arDigits(n){ return String(n).replace(/[0-9]/g, function (d) { return '0123456789'[+d]; }); }
+
+/* الجمع بالعربي: 1 تعبير، 2 تعبيرين، 3-10 تعبيرات، 11+ تعبير. */
+function exprWord(n){
+  n = Number(n) || 0;
+  if (n === 1) return 'تعبير واحد';
+  if (n === 2) return 'تعبيرين';
+  if (n >= 3 && n <= 10) return arDigits(n) + ' تعبيرات';
+  return arDigits(n) + ' تعبير';
+}
 /* أسماء دروس الاستماع بالعربي — العنوان الكبير في الكارت، والإنجليزي الأصلي
    بيفضل سطر صغير تحته لأن الصوت إنجليزي. المفتاح هو العنوان الإنجليزي بحروف
    صغيرة، فأي فرق في حالة الحروف أو المسافات مش بيكسر المطابقة. */
@@ -5533,7 +5564,7 @@ function showIdioms(){
       sec.className = 'id-sec'; sec.id = 'idiom-' + gi;
       const hd = document.createElement('h3'); hd.className = 'id-sech';
       const bb = document.createElement('b'); bb.textContent = g.t;
-      const sm = document.createElement('small'); sm.textContent = arDigits(g.rows.length) + ' تعبير';
+      const sm = document.createElement('small'); sm.textContent = exprWord(g.rows.length);
       hd.append(bb, sm); sec.appendChild(hd);
       const grid = document.createElement('div'); grid.className = 'id-grid';
       g.rows.forEach(function (r) { grid.appendChild(idiomCard(r, open)); });
@@ -6403,7 +6434,7 @@ function showLevel(track, code, wantTab){
         const sec = h('section',{class:'id-sec'});
         sec.appendChild(h('h3',{class:'id-sech'},
           h('b',{}, g.t),
-          h('small',{}, arDigits(g.rows.length) + ' تعبير')));
+          h('small',{}, exprWord(g.rows.length))));
         const grid = h('div',{class:'id-grid'});
         g.rows.forEach(function (r) { grid.appendChild(idiomCard(r)); });
         sec.appendChild(grid);
@@ -8037,18 +8068,25 @@ const fileLink = x => { if (!/^storage:/.test(x.url)) return h('a',{class:'file'
   const focusBar = h('div',{class:'ls-focus-bar'},
     h('a',{href:'#c-'+d.course_id},'→ رجوع للدروس'),
     h('span',{class:'ls-focus-title'}, d.title || ''));
+  /* الشادوينج أداة درس مش زرار واقف لوحده: بيظهر كخطوة جوّه الدرس،
+     وبس لو الدرس فيه فيديو أو صوت. */
+  function mkShadowSection(){
+    return h('section',{class:'ls-step',id:'ls-shadow'},
+      stepHead('🎧','تدريب شادوينج','كرر بعد المتحدث جملة جملة'),
+      h('p',{class:'ls-hint'},'بتسمع الجملة، بتكررها، وبيتحسب لك في تقدمك.'),
+      h('a',{class:'btn',href:'shadow.html',style:'display:inline-block'},'ابدأ تدريب الشادوينج'));
+  }
+  const shadowStep = mkShadowSection();
   show(
     focusBar,
     h('div',{class:'ls-hero'},
-      h('a',{class:'back',href:'#c-'+d.course_id},'رجوع للدروس'),
       h('div',{class:'ls-hero-top'}, h('h1',{}, titleNodes(d.title)), doneOK ? btn : ''),
-    h('p',{style:'margin:8px 0 0'},
-      h('a',{class:'btn',href:'shadow.html',style:'display:inline-block;font-size:.9rem'},'🎧 تدريب شادوينج على الدرس')),
       h('nav',{class:'ls-chips','aria-label':'محتويات الدرس'},
         isBiz ? '' : (hasVid ? chip('1','فيديو','ls-video') : ''),
         isBiz ? '' : chip(nSheet,'ملزمة','ls-sheet'), isBiz ? '' : chip(nQuiz,'تمرين','ls-quiz'), isBiz ? '' : chip(nVoice,'تسميع','ls-voice'),
         isBiz ? '' : (hasHW ? chip(nHw,'واجب','ls-hw') : ''))),
     isBiz ? bizSlots : '',
+    shadowStep,
     (hasVid && !isBiz) ? h('section',{class:'ls-step',id:'ls-video'},
       stepHead('1','فيديو الدرس',''),
       vidFrame,
@@ -8108,7 +8146,7 @@ const fileLink = x => { if (!/^storage:/.test(x.url)) return h('a',{class:'file'
                  على طول، والنتيجة بتظهر له سطر بسطر. المحتوى هو نفسه الكلمات،
                  فمفيش حاجة إضافية الأستاذ بيكتبها. */
               wordsPractice(items));
-            note = items.length ? (items.length + ' تعبير') : '';
+            note = items.length ? exprWord(items.length) : '';
           } else if (kind === 'listening') {
             if (row && row.url) {
               const lines = (row.body && row.body.lines) || [];
@@ -8140,7 +8178,7 @@ const fileLink = x => { if (!/^storage:/.test(x.url)) return h('a',{class:'file'
             h('span',{class:'ls-slot-ico'},def[1]),
             h('b',{},def[2]),
             h('span',{class:'ls-slot-en'},def[3]),
-            h('span',{class:'ls-slot-soon'}, ready ? (note || 'متاح') : 'لم يُضف بعد'));
+            h('span',{class:'ls-slot-soon'}, ready ? (note || 'متاح') : 'قريبًا'));
           if (ready) {
             const sid = 'ls-slot-' + kind;
             card.addEventListener('click', function () {
@@ -8152,6 +8190,20 @@ const fileLink = x => { if (!/^storage:/.test(x.url)) return h('a',{class:'file'
           }
           grid.appendChild(card);
         });
+        /* الشادوينج خانة جوّه «محتويات الدرس»، وبس لو فيه فيديو أو صوت. */
+        if (hasVid || (by.listening && by.listening.url)) {
+          const shSec = mkShadowSection();
+          body.appendChild(shSec);
+          const shCard = h('div',{class:'ls-slot is-on'},
+            h('span',{class:'ls-slot-ico'},'🎧'),
+            h('b',{},'تدريب شادوينج'),
+            h('span',{class:'ls-slot-en'},'Shadowing'),
+            h('span',{class:'ls-slot-soon'},'كرر بعد المتحدث'));
+          shCard.addEventListener('click', function () {
+            try { shSec.scrollIntoView({behavior:'smooth', block:'start'}); } catch (e) {}
+          });
+          grid.appendChild(shCard);
+        }
         bizBox.replaceChildren(grid, body);
       }, function () { bizBox.textContent = ''; });
   })();
