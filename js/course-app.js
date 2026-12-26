@@ -5,6 +5,7 @@ const db = (window.__sb && typeof window.__sb.from === 'function') ? window.__sb
   { auth: { persistSession: true, autoRefreshToken: true, storage: window.localStorage,
             lock: function (name, acquireTimeout, fn) { return fn(); } } }
 );
+try { window.__engDb = db; } catch (e) {}
 // Share the course Supabase client with permission and monthly-access modules.
 window.__sb = db;
 const app = document.getElementById('app');
@@ -5949,6 +5950,24 @@ const fileLink = x => { if (!/^storage:/.test(x.url)) return h('a',{class:'file'
     if (error) { btn.textContent = 'ماتحفظش، جرّب تاني'; return; }
     if (had) doneSet.delete(d.id); else { doneSet.add(d.id); try { localStorage.removeItem('ytpos-' + d.id); } catch (e) {} }
     paint();
+    /* شاشة نهاية الدرس (js/lesson-end.js): دقة · كلمات جديدة · XP · «كمّل». */
+    const oldEnd = document.getElementById('ls-end');
+    if (had) { if (oldEnd) oldEnd.remove(); }
+    else if (typeof window.EngLessonEnd === 'function') {
+      try {
+        const card = window.EngLessonEnd({
+          lessonId: d.id,
+          grade: window.__bizGrade || (profile && profile.grade) || '',
+          unit: d.unit,
+          courseId: d.course_id
+        });
+        const hero = document.querySelector('.ls-hero');
+        if (card && hero && hero.parentNode && !oldEnd) {
+          hero.parentNode.insertBefore(card, hero.nextSibling);
+          card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      } catch (e) {}
+    }
     /* خلّص الدرس؟ يبقى وقته يقيّمه. لسه؟ الكارت يرجع يستخبى. */
     const rateCard = document.getElementById('ls-rate');
     if (rateCard) {
