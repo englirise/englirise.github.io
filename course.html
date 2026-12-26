@@ -599,7 +599,7 @@ body.on-courses #extras-box,body.on-courses #extras2-box,body.on-courses #extras
 .ls-chip{display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.85rem;font-weight:600;cursor:pointer}
 .ls-chip b{width:22px;height:22px;border-radius:50%;background:rgba(34,211,238,.16);color:var(--brand-300);display:inline-flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:800}
 .ls-chip:hover,.ls-chip:focus-visible{border-color:var(--brand-300);outline:none}
-.ls-step{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px 18px 16px;margin:0 0 14px}
+.ls-step{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px 16px 14px;margin:0 0 10px}
 .ls-step-h{display:flex;align-items:center;gap:10px;margin:0 0 14px}
 .ls-num{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--brand-300),var(--brand-600));color:#04141C;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;font-size:.95rem}
 .ls-step-h h2{margin:0;font-size:1.08rem;line-height:1.4}
@@ -1115,7 +1115,10 @@ html[data-theme="dark"] .ls-phar{color:#9BB0C2}
 
 /* خطوة «كرر بعد المتحدث»: نفس لغة باقي شاشات التمرين (نفس الحدود والألوان
    والأزرار) عشان تبان امتداد للتمرين مش حاجة غريبة عنه. */
-.lx-playerbar{margin:0 0 10px;padding:8px 10px 6px;border:1px solid #DCE8EF;border-radius:16px;background:#fff}
+.lx-playerbar{margin:0 0 8px;padding:10px 12px 8px;border:1px solid #DCE8EF;border-radius:16px;background:#fff}
+.lx-introrow{margin-top:10px;padding-top:10px;border-top:1px solid #EDF4F8}
+.lx-lead{text-align:center;margin:0 0 2px}
+html[data-theme="dark"] .lx-introrow{border-top-color:#1E3B4B}
 html[data-theme="dark"] .lx-playerbar{background:#0F2431;border-color:#1E3B4B}
 .lx-startcard{margin-top:10px;padding:12px 14px}
 .lx-startcard .lx-primary{margin:0}
@@ -1141,6 +1144,125 @@ html[data-theme="dark"] .lx-shbtn.is-on{background:#B3261E;color:#fff}
 .lx-playwrap{display:grid!important;grid-template-columns:1fr auto;align-items:center;gap:14px;flex-wrap:nowrap}
 .lx-playbig{order:0!important}
 .lx-wave{width:auto!important;min-width:0!important;flex:none!important}
+</style>
+
+<style>
+/* ===== صفحة الدرس: نسختين بصريتين (?lpv=a الافتراضي | ?lpv=b) ===== */
+.lp-top{display:flex;align-items:center;gap:8px;padding:2px 2px 12px}
+.lp-back{flex:none;width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;
+  border-radius:50%;border:1px solid #DCE8EF;background:#fff;color:#0A7C8C;font:inherit;font-size:1rem;
+  font-weight:800;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.lp-back:active{background:#EAF7FA}
+.lp-ctx{flex:1;min-width:0;font-size:.78rem;font-weight:800;color:#5b7183;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap;text-align:start}
+.lp-lvl{flex:none;font-size:.72rem;font-weight:800;color:#0A7C8C;background:rgba(18,200,220,.14);
+  border:1px solid rgba(18,200,220,.45);border-radius:999px;padding:5px 10px;white-space:nowrap}
+.lp-hero{display:grid;grid-template-columns:48px 1fr;gap:0 12px;padding:14px;background:#fff;
+  border:1px solid #DCE8EF;border-radius:16px;box-shadow:0 1px 2px rgba(11,34,48,.04)}
+.lp-icw{grid-column:1;grid-row:1;display:flex;align-items:flex-start}
+.lp-icw .ls-ic{width:48px;height:48px;margin:0;border-radius:14px}
+.lp-icw .ls-ic svg{width:24px;height:24px}
+.lp-txt{grid-column:2;grid-row:1;min-width:0}
+.lp-ar{margin:0;font-size:1.02rem;font-weight:800;color:#0B2230;line-height:1.35}
+.lp-en{margin:3px 0 0;font-size:.76rem;font-weight:700;color:#7C8FA0;direction:ltr;text-align:end}
+.lp-desc{margin:8px 0 0;font-size:.82rem;color:#5b7183;line-height:1.5}
+.lp-nums{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}
+.lp-num{font-size:.73rem;font-weight:800;color:#5b7183;background:#F2F7FA;border:1px solid #E1ECF2;
+  border-radius:999px;padding:4px 9px}
+/* الكارت بقى هو الصفحة: الهيدر المكرر بيتشال، والمشغّل بيلزق تحت الكارت */
+.ls-card.lp-on{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;margin:0 0 4px}
+.ls-card.lp-on>.ls-open{display:none}
+.ls-card.lp-on .ls-body{border-top:0}
+.lp-on .lx-playerbar{margin:-1px 0 0;border-radius:0 0 16px 16px;border-top:0;box-shadow:0 1px 2px rgba(11,34,48,.04)}
+.lp-on .lx-introrow{margin:14px 0 0;padding:0;border:0}
+.lp-on .lx-introrow .lx-primary{min-height:56px}
+.lx-startbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.2}
+.lx-startbtn .lx-btntxt{font-size:1rem;font-weight:800}
+.lx-startbtn .lx-btnsub{font-size:.74rem;font-weight:700;opacity:.88}
+.lp-on .lx-lead{display:none}
+/* الخطوات صفوف */
+.lp-stepper{margin:16px 0 0}
+.lp-progbar{height:4px;border-radius:999px;background:#E3EEF4;overflow:hidden}
+.lp-progbar i{display:block;height:100%;width:25%;background:linear-gradient(90deg,#12C8DC,#0A7C8C);border-radius:999px;transition:width .25s ease}
+.lp-progtop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 12px}
+.lp-progline{font-size:.8rem;font-weight:800;color:#0A7C8C}
+.lp-close{flex:none;width:32px;height:32px;border-radius:50%;border:1px solid #DCE8EF;background:#fff;color:#5b7183;font:inherit;font-size:.85rem;font-weight:800;cursor:pointer}
+.lp-stage{min-height:120px}
+.lp-stagebody{padding:0 0 4px}
+.lp-nav{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 4px}
+.lp-prev,.lp-next{min-height:50px;border-radius:14px;font:inherit;font-weight:800;font-size:.95rem;cursor:pointer;border:0}
+.lp-prev{background:#fff;border:1.5px solid #D6E4EC;color:#0A7C8C}
+.lp-prev:disabled{opacity:.45;cursor:default}
+.lp-next{background:linear-gradient(135deg,#19d3e6,#0A7C8C);color:#fff;box-shadow:0 10px 22px rgba(10,124,140,.18)}
+html[data-theme="dark"] .lp-progbar{background:#1E3B4B}
+html[data-theme="dark"] .lp-close{background:#12293A;border-color:#22475B;color:#9fb8c6}
+html[data-theme="dark"] .lp-prev{background:#12293A;border-color:#22475B;color:#8FE6F2}
+.lp-stepsrow{display:grid;grid-template-columns:repeat(3,1fr);margin:18px 0 0;background:#fff;
+  border:1px solid #E7F0F5;border-radius:14px;overflow:hidden;box-shadow:0 1px 2px rgba(11,34,48,.03)}
+.lp-menu .lp-stepsrow .lp-cell{border:0!important;background:transparent!important;border-radius:0!important;
+  display:flex!important;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;
+  padding:12px 4px!important;min-height:84px;text-align:center;font-weight:700;font-size:.78rem;color:#0B2230;
+  border-inline-start:1px solid #EDF4F8!important}
+.lp-menu .lp-stepsrow .lp-cell:first-child{border-inline-start:0!important}
+.lp-menu .lp-stepsrow .lp-cell .ls-secname{white-space:normal;text-align:center;line-height:1.3;font-size:.78rem;flex:none}
+.lp-menu .lp-stepsrow .lp-cell .lp-sicon{width:36px;height:36px;border-radius:11px}
+.lp-menu .lp-stepsrow .lp-cell .lp-sicon svg{width:19px;height:19px}
+.lp-menu .lp-stepsrow .lp-cell.is-on{background:#EAF7FA!important;color:#0A7C8C}
+.lp-panels{margin-top:10px}
+.lp-menu .lp-panel{padding:0 2px 14px!important;border-bottom:1px solid #E7F0F5}
+html[data-theme="dark"] .lp-stepsrow{background:#0F2431;border-color:#1E3B4B}
+html[data-theme="dark"] .lp-menu .lp-stepsrow .lp-cell{border-inline-start-color:#1E3B4B!important;color:#E7F1F6}
+html[data-theme="dark"] .lp-menu .lp-stepsrow .lp-cell.is-on{background:#12313F!important;color:#7FE3F0}
+html[data-theme="dark"] .lp-menu .lp-panel{border-bottom-color:#1E3B4B}
+.lp-on .ls-step{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;margin:0!important;
+  border-bottom:1px solid #E7F0F5!important;width:100%}
+.lp-on .ls-step.lp-first{border-top:1px solid #E7F0F5}
+.lp-on .ls-locked{border:0!important;background:transparent!important;justify-content:flex-start;text-align:start;
+  padding:13px 4px!important;border-radius:0!important;font-weight:700;font-size:.9rem;color:#0B2230;gap:10px;width:100%}
+.lp-on .ls-locked[data-open="1"]{background:transparent!important;border:0!important;color:#0A7C8C}
+.lp-sicon{flex:none;width:30px;height:30px;border-radius:9px;background:#EAF7FA;color:#0A7C8C;
+  display:inline-flex;align-items:center;justify-content:center}
+.lp-sicon svg{width:17px;height:17px;display:block}
+.ls-secname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:start}
+.lp-on .ls-caret{margin-inline-start:auto;color:#9FB3C0;font-size:.85em}
+.lp-menu .ls-stept{display:none}
+.lp-on .ls-step>.ls-stept+*{margin-top:0}
+.lp-on .ls-secbody{padding:0 4px 14px;margin-top:0}
+/* النسخة ب: رأس ميديا + خط زمني للخطوات */
+html.lpv-b .lp-hero{display:block;padding:0;text-align:center}
+html.lpv-b .lp-icw{justify-content:center;padding:20px 0 12px;
+  background:linear-gradient(160deg,rgba(25,211,230,.20),rgba(10,124,140,.05));
+  border-bottom:1px solid rgba(18,200,220,.16)}
+html.lpv-b .lp-icw .ls-ic{width:56px;height:56px;border-radius:18px}
+html.lpv-b .lp-icw .ls-ic svg{width:27px;height:27px}
+html.lpv-b .lp-txt{padding:14px 14px 0}
+html.lpv-b .lp-ar{font-size:1.1rem}
+html.lpv-b .lp-en{text-align:center}
+html.lpv-b .lp-nums{justify-content:center;padding:0 14px 14px;margin:10px 0 0}
+html.lpv-b .lp-on .ls-step{border-bottom:0;position:relative}
+html.lpv-b .lp-on .ls-step::before{content:'';position:absolute;top:0;bottom:0;inset-inline-start:18px;
+  width:2px;background:#E7F0F5}
+html.lpv-b .lp-on .ls-step.lp-first::before{top:15px}
+html.lpv-b .lp-on .ls-step.lp-last::before{bottom:15px}
+html.lpv-b .lp-on .ls-locked{padding:12px 4px;gap:12px}
+html.lpv-b .lp-sicon{position:relative;z-index:1;background:#fff;border:1.5px solid #CFE4EC}
+html.lpv-b .lp-on .ls-locked[data-open="1"] .lp-sicon{background:#EAF7FA;border-color:#0A7C8C}
+/* الوضع الليلي */
+html[data-theme="dark"] .lp-hero{background:#0F2431;border-color:#1E3B4B}
+html[data-theme="dark"] .lp-ar{color:#E7F1F6}
+html[data-theme="dark"] .lp-en{color:#8aa2b1}
+html[data-theme="dark"] .lp-desc{color:#9fb8c6}
+html[data-theme="dark"] .lp-num{background:#12293A;border-color:#22475B;color:#9fb8c6}
+html[data-theme="dark"] .lp-back{background:#12293A;border-color:#22475B;color:#8FE6F2}
+html[data-theme="dark"] .lp-ctx{color:#9fb8c6}
+html[data-theme="dark"] .lp-on .ls-step{border-bottom-color:#1E3B4B!important}
+html[data-theme="dark"] .lp-on .ls-locked{background:transparent!important;color:#E7F1F6}
+html[data-theme="dark"] .ls-card.lp-on{background:transparent!important}
+html[data-theme="dark"] .lp-on .ls-locked{color:#E7F1F6}
+html[data-theme="dark"] .lp-sicon{background:#12313F;color:#7FE3F0}
+html[data-theme="dark"] html.lpv-b .lp-sicon{background:#0F2431;border-color:#22475B}
+html[data-theme="dark"] html.lpv-b .lp-on .ls-step::before{background:#1E3B4B}
+html[data-theme="dark"] .lp-on .lx-playerbar{border-color:#1E3B4B}
 </style>
 </head>
 <body>
@@ -2607,6 +2729,71 @@ function lsTopicIcon(title) {
   return wrap;
 }
 
+
+/* ===== صفحة الدرس: هيدر واحد + كارت + زر بدء + خطوات كصفوف ===== */
+var LPV = (function () {
+  try { var m = location.search.match(/[?&]lpv=([ab])/i); return m ? m[1].toLowerCase() : 'a'; }
+  catch (e) { return 'a'; }
+})();
+if (LPV === 'b') { try { document.documentElement.classList.add('lpv-b'); } catch (e) {} }
+function lpSVG(key) {
+  var P = {
+    exercise: ['M8 6h8', 'M8 12h8', 'M8 18h5', 'M4.5 4.5h15v15h-15z'],
+    script: ['M7 3.5h7l4 4v13H7z', 'M14 3.5v4h4', 'M9.5 12.5h5', 'M9.5 16h5'],
+    words: ['M4.5 7h8', 'M4.5 12h8', 'M4.5 17h5', 'M15.5 9.5l3 9', 'M18.5 9.5l-3 9'],
+    task: ['M4.5 19.5h15', 'M6.5 16.5l9-9 2.5 2.5-9 9H6.5z']
+  };
+  var d = P[key] || P.exercise, out = '';
+  for (var i = 0; i < d.length; i++) out += '<path d="' + d[i] + '"/>';
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + out + '</svg>';
+}
+function lpTop(o) {
+  var bar = document.createElement('div'); bar.className = 'lp-top';
+  var back = document.createElement('button');
+  back.type = 'button'; back.className = 'lp-back'; back.setAttribute('aria-label', 'رجوع للدروس');
+  back.textContent = '→';
+  back.addEventListener('click', function () {
+    var card = bar.closest('.ls-card');
+    if (card) {
+      card.classList.remove('lp-on');
+      var h = card.querySelector('.ls-open');
+      if (h && h.getAttribute('aria-expanded') === 'true') h.click();
+    }
+    var body = bar.closest('.ls-body');
+    if (body) body.hidden = true;
+  });
+  var ctx = document.createElement('span'); ctx.className = 'lp-ctx'; ctx.textContent = o.series || '';
+  bar.append(back, ctx);
+  if (o.level) { var lv = document.createElement('span'); lv.className = 'lp-lvl'; lv.textContent = o.level; bar.appendChild(lv); }
+  return bar;
+}
+function lpHead(o) {
+  var box = document.createElement('div'); box.className = 'lp-hero';
+  var icw = document.createElement('div'); icw.className = 'lp-icw';
+  icw.appendChild(lsTopicIcon(o.iconTitle || ''));
+  var txt = document.createElement('div'); txt.className = 'lp-txt';
+  var ar = document.createElement('p'); ar.className = 'lp-ar'; ar.textContent = o.ar || o.en || '';
+  txt.appendChild(ar);
+  if (o.en && o.en !== o.ar) { var en = document.createElement('p'); en.className = 'lp-en'; en.dir = 'ltr'; en.textContent = o.en; txt.appendChild(en); }
+  if (o.desc) { var ds = document.createElement('p'); ds.className = 'lp-desc'; ds.textContent = o.desc; txt.appendChild(ds); }
+  box.append(icw, txt);
+  var nums = document.createElement('div'); nums.className = 'lp-nums';
+  function chip(t) { if (!t) return; var c = document.createElement('span'); c.className = 'lp-num'; c.textContent = t; nums.appendChild(c); }
+  if (o.words) chip(arDigits(o.words) + ' كلمة');
+  if (o.qs) chip(arDigits(o.qs) + ' سؤال فهم');
+  if (o.mins) chip(arDigits(o.mins) + ' دقايق');
+  if (nums.children.length) box.appendChild(nums);
+  return box;
+}
+function lpStepsLabel() {
+  var p = document.createElement('p'); p.className = 'lp-steps'; p.textContent = 'خطوات الدرس';
+  return p;
+}
+function lpMins(txt) {
+  var w = String(txt || '').replace(/\[[^\]]*\]/g, ' ').trim().split(/\s+/).filter(Boolean).length;
+  if (!w) return 0;
+  return Math.max(2, Math.round(w / 130));
+}
 function lsFlow(file, L, vocab, title, partLabel, sents){
   const root = document.createElement('div'); root.className = 'lx';
   /* المشغّل بيفضل ظاهر فوق كل خطوات التمرين: كان جوه كارت البداية، وأول ما
@@ -2615,6 +2802,8 @@ function lsFlow(file, L, vocab, title, partLabel, sents){
   const playerBar = document.createElement('div'); playerBar.className = 'lx-playerbar';
   playerBar.appendChild(lxPlayer(file));
   function show() {
+    const old = playerBar.querySelector('.lx-introrow');
+    if (old) old.remove();
     const kids = [playerBar];
     for (let k = 0; k < arguments.length; k++) kids.push(arguments[k]);
     root.replaceChildren.apply(root, kids);
@@ -2664,21 +2853,31 @@ function lsFlow(file, L, vocab, title, partLabel, sents){
 
   function renderIntro() {
     st.phase = 'intro';
-    const card = document.createElement('div'); card.className = 'lx-card';
-    const kick = document.createElement('p'); kick.className = 'lx-kicker';
-    kick.textContent = 'درس استماع' + (L.level ? ' · مستوى ' + L.level : '');
-    const t = document.createElement('h3'); t.className = 'lx-title'; t.textContent = cleanLsTitle(title || 'درس استماع');
-    const sub = document.createElement('p'); sub.className = 'lx-sub';
-    sub.textContent = (partLabel ? partLabel + ' · ' : '') + arDigits(total) + ' كلمة · '
-      + arDigits((L.q || []).length) + ' أسئلة · مستوى ' + (L.level || 'A1');
-    const go = document.createElement('button'); go.type = 'button'; go.className = 'lx-primary';
-    go.textContent = 'ابدأ';
-    go.addEventListener('click', function () { st.phase = 'word'; st.i = 0; st.right = 0; st.wrong = []; savePos(); paint(); });
-    /* المشغّل في كارته، و«ابدأ» في كارت لوحده تحته — كانوا مزحومين في كارت واحد. */
-    card.append(t, sub);
-    const startCard = document.createElement('div'); startCard.className = 'lx-card lx-startcard';
-    startCard.appendChild(go);
-    show(card, startCard);
+    /* العنوان والأرقام موجودين في هيدر كارت الدرس فوق خلاص، فمفيش داعي نكررهم تاني.
+       المشغّل و«ابدأ» في كتلة واحدة، والخطوات بعدهم مباشرة. */
+    const hint = document.createElement('p'); hint.className = 'lx-hint lx-lead';
+    hint.textContent = 'اسمع المقطع مرة واحدة، وبعدين ابدأ. المشغّل بيفضل معاك في كل خطوة.';
+    show(hint);
+    const row = document.createElement('div'); row.className = 'lx-introrow';
+    const go = document.createElement('button'); go.type = 'button'; go.className = 'lx-primary lx-startbtn';
+    /* «ابدأ» لوحدها كانت مبهمة — الزر بيقول دلوقتي هو بيبدأ إيه، وتحته سطر
+       صغير بعدد أسئلة الفهم عشان الطالب يعرف مستني منه إيه. */
+    go.innerHTML = '<span class="lx-btntxt">\u0627\u0628\u062f\u0623 \u0627\u0644\u062f\u0631\u0633</span>';
+    (function () {
+      const qn = (L && L.q) ? L.q.length : 0;
+      if (!qn) return;
+      const sub = document.createElement('span'); sub.className = 'lx-btnsub';
+      sub.textContent = arDigits(qn) + ' \u0623\u0633\u0626\u0644\u0629 \u0641\u0647\u0645';
+      go.appendChild(sub);
+    })();
+    go.addEventListener('click', function () {
+      /* على صفحة الدرس: الزرار بيفتح سلسلة الدرس من أولها. جوه السلسلة:
+         بيبدأ التمرين نفسه. */
+      if (root.__lpStart && !root.__inStage) { root.__lpStart(); return; }
+      st.phase = 'word'; st.i = 0; st.right = 0; st.wrong = []; savePos(); paint();
+    });
+    row.appendChild(go);
+    playerBar.appendChild(row);
   }
 
   function renderWord() {
@@ -3064,8 +3263,19 @@ function lsLesson(file, seriesTitle, partLabel){
   try { data = JSON.parse(lsDecode(L.m) || '{}'); } catch (e) { data = {}; }
   const vocab = data.v || [];
   const sent = data.sm || [];
-  const wrap = document.createElement('div'); wrap.className = 'ls-lesson';
-
+  const wrap = document.createElement('div'); wrap.className = 'ls-lesson lp-menu';
+  const stepsRow = document.createElement('div'); stepsRow.className = 'lp-stepsrow';
+  const panels = document.createElement('div'); panels.className = 'lp-panels';
+  wrap.appendChild(lpTop({ series: seriesTitle || '\u0627\u0644\u0627\u0633\u062a\u0645\u0627\u0639', level: partLabel || '' }));
+  wrap.appendChild(lpHead({
+    iconTitle: seriesTitle || '',
+    ar: lsArTitle(seriesTitle) || seriesTitle || '',
+    en: lsArTitle(seriesTitle) ? cleanLsTitle(seriesTitle) : '',
+    desc: '\u0627\u0633\u0645\u0639 \u0627\u0644\u0645\u0642\u0637\u0639\u060c \u0627\u062a\u0639\u0644\u0651\u0645 \u0627\u0644\u0643\u0644\u0645\u0627\u062a\u060c \u0648\u0628\u0639\u062f\u0647\u0627 \u062c\u0631\u0651\u0628 \u0627\u0644\u0645\u0647\u0645\u0629.',
+    words: vocab.length,
+    qs: (L.q || []).length,
+    mins: lpMins(lsDecode(L.t))
+  }));
 
   let player = null, sentBox = null, review = null, listenHint = null;
 
@@ -3087,37 +3297,45 @@ function lsLesson(file, seriesTitle, partLabel){
   let transBox = null;
 
   /* \u0643\u0644 \u0642\u0633\u0645 \u0644\u0648\u062d\u062f\u0647 \u0628\u0632\u0631\u0627\u0631\u0647: \u0627\u0644\u0633\u0643\u0631\u064a\u0628\u062a\u060c \u0627\u0644\u0643\u0644\u0645\u0627\u062a \u0627\u0644\u0645\u0647\u0645\u0629\u060c \u0627\u0644\u0645\u0647\u0645\u0629 \u2014 \u0648\u0643\u0644 \u0648\u0627\u062d\u062f \u064a\u0641\u062a\u062d \u0648\u064a\u0642\u0641\u0644 \u0644\u0648\u062d\u062f\u0647. */
-  function lsSection(n, title, build) {
-    const sec = lsStep(n, title);
+  /* الأقسام بقت خلايا في صف واحد (أيقونة فوق والنص تحتها)، والمحتوى بيفتح
+     في لوحة بعرض الصفحة تحت الصف — عشان النص مايتقطعش في خلية تلت الشاشة. */
+  function lsSection(n, title, build, iconKey, short) {
     const btn = document.createElement('button');
-    btn.type = 'button'; btn.className = 'ls-locked'; btn.dataset.open = '0';
-    const body = document.createElement('div'); body.className = 'ls-secbody'; body.hidden = true;
+    btn.type = 'button'; btn.className = 'ls-locked lp-cell'; btn.dataset.open = '0';
+    const body = document.createElement('div'); body.className = 'ls-secbody lp-panel'; body.hidden = true;
     function label(open) {
-      btn.innerHTML = '<span aria-hidden="true" class="ls-caret">\u25be</span>'
-        + (open ? '\u0627\u0642\u0641\u0644 ' + title : '\u0627\u0639\u0631\u0636 ' + title);
+      btn.innerHTML = '<span class="lp-sicon" aria-hidden="true">' + lpSVG(iconKey) + '</span>'
+        + '<span class="ls-secname">' + (short || title) + '</span>';
       btn.dataset.open = open ? '1' : '0';
       btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      btn.setAttribute('aria-label', (open ? '\u0627\u0642\u0641\u0644 ' : '\u0627\u0639\u0631\u0636 ') + title);
+      btn.classList.toggle('is-on', open);
     }
     label(false);
     btn.addEventListener('click', function () {
+      /* الخلية بقت اختصار: بتفتح العرض على الخطوة بتاعتها. لو العرض مش موجود
+         (نسخة قديمة) بترجع للسلوك القديم: تفتح المحتوى تحت الصف. */
+      if (typeof wrap.__lpOpenStep === 'function') { wrap.__lpOpenStep(n); return; }
       const willOpen = body.hidden;
       if (willOpen && !body.dataset.built) { build(body); body.dataset.built = '1'; }
       body.hidden = !willOpen;
       label(willOpen);
       try { btn.scrollIntoView({ block: 'nearest' }); } catch (e) {}
     });
-    sec.append(btn, body);
-    return sec;
+    stepsRow.appendChild(btn);
+    panels.appendChild(body);
+    return btn;
   }
 
-  const s4 = lsSection(4, '\u0627\u0644\u0633\u0643\u0631\u064a\u0628\u062a', function (body) {
+  const B = {};
+  const s4 = lsSection(4, '\u0627\u0644\u0633\u0643\u0631\u064a\u0628\u062a', B[2] = function (body) {
     transBox = document.createElement('div'); transBox.className = 'ls-trans'; transBox.dir = 'ltr';
     transBox.textContent = lsDecode(L.t);
     body.appendChild(transBox);
     if (L.note) { const nt = document.createElement('p'); nt.className = 'ls-hint'; nt.textContent = L.note; body.appendChild(nt); }
-  });
+  }, 'script', '\u0627\u0644\u0633\u0643\u0631\u064a\u0628\u062a');
 
-  const s5 = lsSection(5, '\u0627\u0644\u0643\u0644\u0645\u0627\u062a \u0627\u0644\u0645\u0647\u0645\u0629', function (body) {
+  const s5 = lsSection(5, '\u0627\u0644\u0643\u0644\u0645\u0627\u062a \u0627\u0644\u0645\u0647\u0645\u0629', B[3] = function (body) {
     const ph = document.createElement('div'); ph.className = 'ls-phs';
     (L.p || []).forEach(function (x) {
       const row = document.createElement('div'); row.className = 'ls-ph';
@@ -3134,9 +3352,9 @@ function lsLesson(file, seriesTitle, partLabel){
       ph.appendChild(row);
     });
     body.appendChild(ph);
-  });
+  }, 'words', '\u0627\u0644\u0643\u0644\u0645\u0627\u062a');
 
-  const s6 = lsSection(6, '\u0645\u0647\u0645\u062a\u0643', function (body) {
+  const s6 = lsSection(6, '\u0645\u0647\u0645\u062a\u0643', B[4] = function (body) {
     const sp = document.createElement('p'); sp.className = 'ls-task';
     sp.dir = 'ltr'; sp.append('Speak: '); sp.append(L.speak);
     const wr = document.createElement('p'); wr.className = 'ls-task';
@@ -3154,9 +3372,66 @@ function lsLesson(file, seriesTitle, partLabel){
       catch (e) { saved.textContent = '\u0627\u0644\u0645\u062a\u0635\u0641\u062d \u0645\u0634 \u0633\u0627\u0645\u062d \u0628\u0627\u0644\u062d\u0641\u0638.'; }
     });
     body.append(sp, wr, ta, save, saved);
-  });
+  }, 'task', '\u0645\u0647\u0645\u062a\u0643');
 
-  wrap.append(flow, s4, s5, s6);
+  /* ===== سلسلة الدرس: خطوة واحدة في المرة =====
+     «ابدأ الدرس» بيفتح عرض من ٤ خطوات: الصوت والأسئلة ← السكريبت ← الكلمات
+     المهمة ← مهمتك. المشغّل بيفضل فوق في كل خطوة، والتنقل بدون تحميل صفحة. */
+  const STEP_TITLES = ['\u0627\u0644\u0635\u0648\u062a \u0648\u0627\u0644\u0623\u0633\u0626\u0644\u0629', '\u0627\u0644\u0633\u0643\u0631\u064a\u0628\u062a', '\u0627\u0644\u0643\u0644\u0645\u0627\u062a \u0627\u0644\u0645\u0647\u0645\u0629', '\u0645\u0647\u0645\u062a\u0643'];
+  const stepper = document.createElement('div'); stepper.className = 'lp-stepper'; stepper.hidden = true;
+  const progbar = document.createElement('div'); progbar.className = 'lp-progbar';
+  const progi = document.createElement('i'); progbar.appendChild(progi);
+  const progtop = document.createElement('div'); progtop.className = 'lp-progtop';
+  const progline = document.createElement('span'); progline.className = 'lp-progline';
+  const closeBtn = document.createElement('button'); closeBtn.type = 'button'; closeBtn.className = 'lp-close';
+  closeBtn.setAttribute('aria-label', '\u0627\u0642\u0641\u0644 \u0627\u0644\u0639\u0631\u0636'); closeBtn.textContent = '\u2715';
+  progtop.append(progline, closeBtn);
+  const stage = document.createElement('div'); stage.className = 'lp-stage';
+  const nav = document.createElement('div'); nav.className = 'lp-nav';
+  const prevB = document.createElement('button'); prevB.type = 'button'; prevB.className = 'lp-prev';
+  prevB.textContent = '\u0627\u0644\u0633\u0627\u0628\u0642';
+  const nextB = document.createElement('button'); nextB.type = 'button'; nextB.className = 'lp-next';
+  nextB.textContent = '\u0627\u0644\u062a\u0627\u0644\u064a';
+  nav.append(prevB, nextB);
+  stepper.append(progbar, progtop, stage, nav);
+  const cache = {};
+  let cur = 1;
+  function openStep(n) {
+    cur = n;
+    stepper.hidden = false;
+    progi.style.width = Math.round(n / 4 * 100) + '%';
+    progline.textContent = '\u0627\u0644\u062e\u0637\u0648\u0629 ' + arDigits(n) + ' \u0645\u0646 ' + arDigits(4) + ' \u00b7 ' + STEP_TITLES[n - 1];
+    prevB.disabled = (n === 1);
+    nextB.textContent = (n === 4) ? '\u0625\u0646\u0647\u0627\u0621' : '\u0627\u0644\u062a\u0627\u0644\u064a';
+    const pb = flow.querySelector('.lx-playerbar');
+    if (n === 1) {
+      if (pb && pb.parentNode !== flow) flow.insertBefore(pb, flow.firstChild);
+      flow.hidden = false; flow.__inStage = true;
+      stage.replaceChildren(flow);
+    } else {
+      flow.hidden = true;
+      if (!cache[n]) { const d = document.createElement('div'); d.className = 'lp-stagebody'; B[n](d); cache[n] = d; }
+      if (pb) stage.replaceChildren(pb, cache[n]); else stage.replaceChildren(cache[n]);
+    }
+    try { stepper.scrollIntoView({ block: 'start' }); } catch (e) {}
+  }
+  function closeStep() {
+    stepper.hidden = true;
+    const pb = flow.querySelector('.lx-playerbar');
+    if (pb && pb.parentNode !== flow) flow.insertBefore(pb, flow.firstChild);
+    flow.hidden = false; flow.__inStage = false;
+    if (flow.parentNode !== wrap) wrap.insertBefore(flow, stepsRow);
+    try { wrap.scrollIntoView({ block: 'start' }); } catch (e) {}
+  }
+  nextB.addEventListener('click', function () { if (cur >= 4) closeStep(); else openStep(cur + 1); });
+  prevB.addEventListener('click', function () { if (cur > 1) openStep(cur - 1); });
+  closeBtn.addEventListener('click', closeStep);
+  wrap.__lpOpenStep = openStep;
+  flow.__lpStart = function () { openStep(1); };
+
+  wrap.append(stepper, flow, stepsRow, panels);
+  stepsRow.setAttribute('role', 'group');
+  stepsRow.setAttribute('aria-label', '\u062e\u0637\u0648\u0627\u062a \u0627\u0644\u062f\u0631\u0633');
   return wrap;
 }
 /* روابط الاستماع: الرابط الموقّع بيعيش 7 أيام، فبنحفظه في الذاكرة وفي
@@ -4328,9 +4603,16 @@ function ukLesson(x){
   const L = UK_LESSONS[x.u];
   let mSeq = 0, tSeq = 0;
   const wrap = document.createElement('div'); wrap.className = 'ls-lesson';
-  const lvl = document.createElement('p'); lvl.className = 'ls-level';
-  lvl.textContent = 'درس استماع · ' + (L.level || x.lv);
-  wrap.appendChild(lvl);
+  wrap.appendChild(lpTop({ series: 'الاستماع البريطاني', level: (L.level || x.lv) || '' }));
+  wrap.appendChild(lpHead({
+    iconTitle: x.t || '',
+    ar: lsArTitle(x.t) || cleanLsTitle(x.t) || '',
+    en: lsArTitle(x.t) ? cleanLsTitle(x.t) : '',
+    desc: 'اسمع المقطع، اتعلّم الكلمات، وبعدها جرّب المهمة.',
+    words: (L.p || []).length,
+    qs: (L.q || []).length,
+    mins: (typeof x.d === 'number' && x.d > 0) ? x.d : 4
+  }));
 
   let pbtn = null, hint = null;
 
@@ -4534,6 +4816,7 @@ function ukCards(level){
       const willOpen = body.hidden;
       body.hidden = !willOpen;
       card.classList.toggle('is-open', willOpen);
+      if (willOpen) card.classList.add('lp-on');
       open.setAttribute('aria-expanded', String(willOpen));
     });
     grid.appendChild(card);
@@ -4772,6 +5055,7 @@ function listeningCards(levelFilter){
       const willOpen = body.hidden;
       body.hidden = !willOpen;
       card.classList.toggle('is-open', willOpen);
+      if (willOpen) card.classList.add('lp-on');
       open.setAttribute('aria-expanded', String(willOpen));
       if (willOpen) {
         ul.querySelectorAll('.ls-item').forEach(function (li) {
