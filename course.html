@@ -2877,12 +2877,16 @@ function lsFlow(file, L, vocab, title, partLabel, sents){
     const go = document.createElement('button'); go.type = 'button'; go.className = 'lx-primary lx-startbtn';
     /* «ابدأ» لوحدها كانت مبهمة — الزر بيقول دلوقتي هو بيبدأ إيه، وتحته سطر
        صغير بعدد أسئلة الفهم عشان الطالب يعرف مستني منه إيه. */
-    go.innerHTML = '<span class="lx-btntxt">\u0627\u0628\u062f\u0623 \u0627\u0644\u062f\u0631\u0633</span>';
+    /* مفيش كلمة «ابدأ» في صفحة الدرس: الزرار بيقول هو إيه — اختبار الدرس. */
+    go.innerHTML = '<span class="lx-btntxt">\u0627\u062e\u062a\u0628\u0627\u0631 \u0627\u0644\u062f\u0631\u0633</span>';
     (function () {
+      const bits = [];
+      if (total > 1) bits.push(arDigits(total) + ' \u0643\u0644\u0645\u0629');
       const qn = (L && L.q) ? L.q.length : 0;
-      if (!qn) return;
+      if (qn) bits.push(arDigits(qn) + ' \u0633\u0624\u0627\u0644');
+      if (!bits.length) return;
       const sub = document.createElement('span'); sub.className = 'lx-btnsub';
-      sub.textContent = arDigits(qn) + ' \u0623\u0633\u0626\u0644\u0629 \u0641\u0647\u0645';
+      sub.textContent = bits.join(' \u00b7 ');
       go.appendChild(sub);
     })();
     go.addEventListener('click', function () {
