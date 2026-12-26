@@ -2823,6 +2823,7 @@ function lsFlow(file, L, vocab, title, partLabel, sents){
     root.replaceChildren.apply(root, kids);
   }
   let words = (vocab || []).slice();
+  let lxAuto = null;
   const total = Math.max(1, words.length);
   const st = { phase: 'intro', i: 0, right: 0, wrong: [], round: 0, rounds: [] };
   const posKey = 'lxPos:' + file, doneKey = 'lxDone:' + file;
@@ -2897,7 +2898,8 @@ function lsFlow(file, L, vocab, title, partLabel, sents){
   function renderWord() {
     st.phase = 'word';
     const pair = words[st.i];
-    if (!pair) { st.phase = 'listen'; st.round = 0; st.rounds = makeRounds(); savePos(); return renderListen(); }
+    /* خلصت الكلمات ← أسئلة الفهم على طول. */
+    if (!pair) { st.phase = 'q'; st.qi = 0; savePos(); return renderQ(); }
     const scr = document.createElement('div'); scr.className = 'lx-screen';
     scr.appendChild(progress('word'));
     const body = document.createElement('div'); body.className = 'lx-body';
@@ -2924,12 +2926,12 @@ function lsFlow(file, L, vocab, title, partLabel, sents){
         lxSay(pair[0]);
         const panel = document.createElement('div'); panel.className = 'lx-panel';
         const line = document.createElement('p'); line.className = 'lx-explain';
-        line.textContent = good ? ('صح — ' + pair[0] + ' = ' + pair[1]) : ('الصح: ' + pair[1]);
-        const next = document.createElement('button'); next.type = 'button'; next.className = 'lx-primary';
-        next.textContent = 'كمّل';
-        next.addEventListener('click', function () { st.i++; savePos(); paint(); });
-        panel.append(line, next);
+        line.textContent = good ? ('صح \u2014 ' + pair[0] + ' = ' + pair[1]) : ('\u0627\u0644\u0635\u062d: ' + pair[1]);
+        panel.append(line);
         body.appendChild(panel);
+        /* مفيش زرار «كمّل»: الكلمة اللي بعدها بتيجي لوحدها بعد ما يشوف التصحيح. */
+        clearTimeout(lxAuto);
+        lxAuto = setTimeout(function () { st.i++; savePos(); paint(); }, good ? 900 : 1600);
       });
       opts.appendChild(b);
     });
@@ -3035,7 +3037,9 @@ function lsFlow(file, L, vocab, title, partLabel, sents){
         if (good) { st.right++; lxBeep(true); } else lxBeep(false);
         const panel = document.createElement('div'); panel.className = 'lx-panel';
         const line = document.createElement('p'); line.className = 'lx-explain';
-        line.textContent = good ? 'صح ✓' : ('الصح: ' + q[1]);
+        line.textContent = good ? 'صح ✓' : ('\u0627\u0644\u0635\u062d: ' + q[1]);
+        clearTimeout(lxAuto);
+        lxAuto = setTimeout(function () { st.qi = (st.qi || 0) + 1; savePos(); paint(); }, good ? 900 : 1600);
         const next = document.createElement('button'); next.type = 'button'; next.className = 'lx-primary';
         next.textContent = ((st.qi || 0) + 1 >= qs.length) ? 'النتيجة' : 'كمّل';
         next.addEventListener('click', function () { st.qi = (st.qi || 0) + 1; savePos(); paint(); });
@@ -3188,7 +3192,11 @@ function lsFlow(file, L, vocab, title, partLabel, sents){
     redo.addEventListener('click', function () { sh.i = 0; sh.done = 0; sh.seen = {}; savePos(); paint(); });
     const go = document.createElement('button'); go.type = 'button'; go.className = 'lx-primary';
     go.textContent = 'النتيجة';
-    go.addEventListener('click', function () { st.shadowDone = true; st.phase = 'result'; savePos(); paint(); });
+    go.addEventListener('click', function () {
+      st.shadowDone = true; st.phase = 'result'; savePos();
+      if (root.__lpNext) { root.__lpNext(); return; }
+      paint();
+    });
     acts.append(go, redo);
     card.append(h, p, acts);
     show(card);
@@ -3258,6 +3266,7 @@ function lsFlow(file, L, vocab, title, partLabel, sents){
     show(card);
   }
 
+  root.__lpBegin = function () { st.phase = 'word'; st.i = 0; st.right = 0; st.wrong = []; savePos(); paint(); };
   function paint() {
     if (st.phase === 'intro') return renderIntro();
     if (st.phase === 'word') return renderWord();
@@ -3441,7 +3450,8 @@ function lsLesson(file, seriesTitle, partLabel){
   prevB.addEventListener('click', function () { if (cur > 1) openStep(cur - 1); });
   closeBtn.addEventListener('click', closeStep);
   wrap.__lpOpenStep = openStep;
-  flow.__lpStart = function () { openStep(1); };
+  flow.__lpStart = function () { openStep(1); if (flow.__lpBegin) flow.__lpBegin(); };
+  flow.__lpNext = function () { openStep(2); };
 
   wrap.append(stepper, flow, stepsRow, panels);
   stepsRow.setAttribute('role', 'group');
