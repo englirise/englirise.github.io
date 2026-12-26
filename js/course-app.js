@@ -1185,10 +1185,8 @@ function lsLesson(file, seriesTitle, partLabel, inline, showShadow){
     const scrModes = lpScreen('ابنِ الجملة واسمعها', function (body) {
       const box = document.createElement('div'); box.className = 'ls-modebox';
       body.appendChild(box);
-      engLoad(function () {
-        if (window.engBuild && window.engDictation) engMount(box, modePair);
-        else box.textContent = 'التمرين مش راضي يحمّل — اقفل وافتح تاني.';
-      });
+      engSkeleton(box);
+      engLoad(function (ok) { if (ok) engMount(box, modePair); else engFail(box, modePair); });
     });
     modeCard = document.createElement('section'); modeCard.className = 'ls-step ls-shadow-card';
     modeCard.innerHTML = '<div class="ls-step-h"><span class="ls-num">✍️</span>'
@@ -2415,17 +2413,35 @@ function lsModeSentence(u, L) {
 /* المحرّك (js/match-game.js) مش مضمون إنه متحمّل لحظة بناء الدرس — الصفحات
    بتحمّله defer/عند الطلب. فالكارت بيتبني عادي، والتمرين بيركب أول ما المحرّك
    يبقى موجود (بنحمّله إحنا لو لزم). */
+function engReady() { return !!(window.engBuild && window.engDictation); }
 function engLoad(cb) {
-  if (window.engBuild && window.engDictation) { cb(); return; }
+  if (engReady()) { cb(true); return; }
   var fired = false;
-  function go() { if (fired) return; fired = true; cb(); }
+  function go() { if (fired) return; fired = true; cb(engReady()); }
   var s = document.createElement('script');
   s.src = 'js/match-game.js?late=' + Date.now();
   s.async = true;
   s.onload = go;
   s.onerror = go;
   document.head.appendChild(s);
-  setTimeout(go, 5000);
+  setTimeout(go, 6000);
+}
+/* التمرين بيفتح لوحده. السكيلتون ده بس للحظة التحميل — مفيش زرار في الحالة العادية. */
+function engSkeleton(box) {
+  box.innerHTML = '<div class="lsm-skel" dir="rtl"><span class="lsm-spin" aria-hidden="true"></span>'
+    + '<p>بنجهّز التمرين…</p></div>';
+}
+function engFail(box, pair) {
+  box.innerHTML = '';
+  var p = document.createElement('p'); p.className = 'lsm-fail';
+  p.textContent = 'تعذّر تحميل التمرين — حاول تحدّث الصفحة.';
+  var b = document.createElement('button');
+  b.type = 'button'; b.className = 'lsm-check'; b.textContent = 'إعادة المحاولة';
+  b.addEventListener('click', function () {
+    engSkeleton(box);
+    engLoad(function (ok) { if (ok) engMount(box, pair); else engFail(box, pair); });
+  });
+  box.append(p, b);
 }
 function engMount(box, pair) {
   if (box.dataset.mounted === '1') return;
@@ -2475,17 +2491,8 @@ function ukModeBlock(u, L) {
   const pair = lsModeSentence(u, L);
   if (!pair) return null;
   const box = document.createElement('div'); box.className = 'ls-modebox';
-  if (window.engBuild && window.engDictation) { engMount(box, pair); return box; }
-  const start = document.createElement('button');
-  start.type = 'button'; start.className = 'lsm-check'; start.textContent = 'ابدأ التمرين';
-  start.addEventListener('click', function () {
-    start.disabled = true; start.textContent = 'بنجهّز التمرين…';
-    engLoad(function () {
-      if (window.engBuild && window.engDictation) { engMount(box, pair); return; }
-      start.disabled = false; start.textContent = 'جرّب تاني';
-    });
-  });
-  box.appendChild(start);
+  engSkeleton(box);
+  engLoad(function (ok) { if (ok) engMount(box, pair); else engFail(box, pair); });
   return box;
 }
 function ukLesson(x){
