@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="css/styles.css?v=688">
+<link rel="stylesheet" href="css/styles.css?v=689">
 <style>
   [hidden]{display:none!important}
   .pt-wrap{max-width:900px;margin:0 auto;padding:18px 16px 70px}
@@ -24,7 +24,8 @@
   .pt-here{background:var(--panel,#fff);border:1px solid var(--line,#DCE7EF);border-radius:18px;padding:16px;margin-bottom:18px}
   .pt-here h2{margin:0 0 6px;font-size:1.05rem}
   .pt-here p{margin:0 0 12px;color:var(--muted,#5A7288);line-height:1.8;font-size:.92rem}
-  .pt-here .pt-btn{display:inline-block;font-weight:700;padding:11px 18px;border-radius:12px;background:var(--accent,#12C8DC);color:#04121C;text-decoration:none}
+  /* لينك الموقع العام كان بيغلب لون نص الزرار، فكان بيطلع تركواز على تركواز */
+  .pt-btn{display:inline-block;font-weight:700;padding:11px 18px;border-radius:12px;background:var(--accent,#12C8DC);color:#04121C!important;text-decoration:none}
   .pt-sec{margin:0 0 8px}
   .pt-lv{display:flex;align-items:center;gap:10px;margin:22px 0 10px}
   .pt-lv b{font-size:1.1rem}
@@ -43,7 +44,7 @@
   .pt-note{margin:10px 0;font-size:.85rem;color:var(--muted,#5A7288)}
   .pt-gate{background:var(--panel,#fff);border:1px solid var(--line,#DCE7EF);border-radius:16px;padding:22px;text-align:center}
 </style>
-<link rel="stylesheet" href="css/dark.css?v=688">
+<link rel="stylesheet" href="css/dark.css?v=689">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-title" content="Englirise">
 <meta name="mobile-web-app-capable" content="yes">
@@ -72,9 +73,9 @@
   <div id="pt-list"></div>
 </main>
 
-<script src="js/theme.js?v=688"></script>
-<script src="vendor/supabase.min.js?v=688" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
-<script src="js/sb-public.js?v=688"></script>
+<script src="js/theme.js?v=689"></script>
+<script src="vendor/supabase.min.js?v=689" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
+<script src="js/sb-public.js?v=689"></script>
 <script>
 (function () {
   "use strict";
@@ -209,11 +210,11 @@
   }, function () { document.getElementById('pt-gate').hidden = false; });
 })();
 </script>
-<script src="js/site-text.js?v=688"></script>
-<script src="js/site-font.js?v=688"></script>
-<script src="js/ar-digits.js?v=688" defer></script>
-<script src="js/pwa.js?v=688" defer></script>
-<script src="js/public-auth.js?v=688" defer></script>
-<script src="js/nav-compact.js?v=688" defer></script>
+<script src="js/site-text.js?v=689"></script>
+<script src="js/site-font.js?v=689"></script>
+<script src="js/ar-digits.js?v=689" defer></script>
+<script src="js/pwa.js?v=689" defer></script>
+<script src="js/public-auth.js?v=689" defer></script>
+<script src="js/nav-compact.js?v=689" defer></script>
 </body>
 </html>
