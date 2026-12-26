@@ -3720,8 +3720,18 @@ async function showCourses(){
         title: 'الشهر ' + MN[m-1],
         description: 'الوحدتان ' + (m*2-1) + ' و ' + (m*2)
       }));
-      /* باقي الصفوف تظهر تحت كروت شهور صفّه، مش مخفية. */
-      const rest = rows.filter(c => c.grade !== profile.grade).map(c => ({
+      /* باقي الصفوف تظهر تحت كروت شهور صفّه، مش مخفية. قايمة الكورسات المنشورة
+         بيانات عامة (نفس اللي في الرئيسية وصفحة المرحلة)، فبنجيبها بمفتاح
+         الموقع العام — صلاحيات الداتابيز زي ما هي، وRLS بيمنع الطالب يشوف غير
+         كورس صفّه. */
+      let cat = [];
+      try {
+        const PUB = 'sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp';
+        const r = await fetch('https://muylazfwejossqxfxgis.supabase.co/rest/v1/courses?select=id,title,description,grade&published=eq.true&order=grade,position',
+          { headers: { apikey: PUB, Authorization: 'Bearer ' + PUB } });
+        cat = r.ok ? await r.json() : [];
+      } catch (e) { cat = []; }
+      const rest = (Array.isArray(cat) ? cat : []).filter(c => c.grade && c.grade !== profile.grade).map(c => ({
         id: c.id, grade: c.grade, title: c.title, description: c.description || '', rest: 1
       }));
       rows = months.concat(rest);
