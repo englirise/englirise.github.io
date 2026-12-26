@@ -4413,3 +4413,9 @@ header.hero .hs span{display:block;margin-top:3px;font-size:clamp(11px,3vw,13px)
 /* الوضع الفاتح: شارة «مميز/الأوفر» كانت أبيض على سماوي فاتح */
 .ribbon{background:var(--brand-600,#0A93A6)!important;color:#fff!important}
 :root[data-theme="light"] .hub-badge{color:var(--su-muted,#5A7183)}
+
+/* لينك الدروس في لوحة الطالب: كان بالسماوي الفاتح على خلفية بيضاء (2.0:1 في
+   الوضع الفاتح). بقى تيل أغمق يقرأ (4.6:1) من غير ما يلمس الأزرار. */
+:root[data-theme="light"] #student-dashboard a:not(.btn):not(.btn-outline){color:var(--brand-700,#0A7C8C)}
+/* زرار «حفظ» في بلوك الأدمن اللي بيظهر على صفحات عامة: كان أبيض على أبيض. */
+.adm .row button:not(.btn):not(.btn-outline){color:#fff;background:var(--brand-600,#0A93A6);border:1px solid var(--brand-600,#0A93A6);border-radius:8px;padding:6px 12px;font-weight:700}
