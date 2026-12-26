@@ -120,6 +120,13 @@
   }
 
   const myCourses = document.getElementById("my-courses");
+  /* الحاوية اللي حوالين كورساتي اتولدت في v372 وهي مخفية في الماركب نفسه، ومفيش
+     حاجة كانت بتفتحها، فالكروت والامتحانات مكانت بتظهر خالص على صفحة الدخول. */
+  const coursesHolder = document.getElementById("login-courses-holder");
+  function showCourses(v) {
+    myCourses.hidden = !v;
+    if (coursesHolder) coursesHolder.hidden = !v;
+  }
   const coursesList = document.getElementById("courses-list");
   const player = document.getElementById("lesson-player");
 
@@ -594,7 +601,7 @@
     const { data: courses, error } = await client
       .from("courses").select("id, title, description").eq("published", true).neq("grade", "skills").order("position");
     if (isStale()) return;
-    if (error) { myCourses.hidden = true; adminPanel.hidden = true; return; }
+    if (error) { showCourses(false); adminPanel.hidden = true; return; }
     const { data: lessons } = await client
       .from("lessons").select("id, course_id, title, has_video").eq("published", true).order("position");
     if (isStale()) return;
@@ -632,7 +639,7 @@
       coursesList.appendChild(card);
     });
     paint();
-    myCourses.hidden = false;
+    showCourses(true);
   }
 
   const adminPanel = (document.getElementById("admin-panel") || ghostEl());
@@ -3841,7 +3848,7 @@
     setDailyReminderAccount(null);
     if (window.__liveCdTimer) { window.clearInterval(window.__liveCdTimer); window.__liveCdTimer = null; }
     dashboard.hidden = true;
-    myCourses.hidden = true; adminPanel.hidden = true;
+    showCourses(false); adminPanel.hidden = true;
     setSignedInView(false);
     if (window.EnglirisePerm) window.EnglirisePerm.reset();
     weeklyPlan.hidden = true; weeklyPlanEntries = []; weeklyPlanList.textContent = "";
@@ -3877,7 +3884,7 @@
       activeProfileUid = null;
       setDailyReminderAccount(null);
       if (window.__liveCdTimer) { window.clearInterval(window.__liveCdTimer); window.__liveCdTimer = null; }
-      myCourses.hidden = true; adminPanel.hidden = true;
+      showCourses(false); adminPanel.hidden = true;
       if (window.EnglirisePerm) window.EnglirisePerm.reset();
       weeklyPlan.hidden = true; weeklyPlanEntries = []; weeklyPlanList.textContent = "";
       recoveryForm.hidden = true;

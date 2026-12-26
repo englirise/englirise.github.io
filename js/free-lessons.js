@@ -56,7 +56,6 @@
       if (l.description) c.appendChild(el("p", "", l.description));
       var v = safeVideo(l.video_url);
       if (v) { var a = el("a", "btn", "شاهد الفيديو"); a.href = v; a.target = "_blank"; a.rel = "noopener noreferrer"; a.style.alignSelf = "flex-start"; c.appendChild(a); }
-      else c.appendChild(el("span", "free-soon", "الفيديو قريبًا"));
       box.appendChild(c);
     });
   }
@@ -81,7 +80,7 @@
         login.href = "login.html?signup=1";
         login.style.alignSelf = "flex-start";
         c.appendChild(login);
-      } else if (!v) c.appendChild(el("span", "free-soon", "المذكرة قريبًا"));
+      }
       var s = samples(l.samples);
       if (s) c.appendChild(s);
       box.appendChild(c);

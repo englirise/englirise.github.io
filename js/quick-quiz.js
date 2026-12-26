@@ -52,7 +52,7 @@
         err = true;
       }
       if (err) { box.textContent = ""; box.appendChild(el("p", "best", "الكويز مش متاح دلوقتي، جرّب بعد شوية.")); go.disabled = false; return; }
-      if (!all.length) { box.textContent = ""; box.appendChild(el("p", "best", "لسه مفيش أسئلة كفاية للكويز. قريبًا إن شاء الله ✨")); go.disabled = false; return; }
+      if (!all.length) { box.textContent = ""; box.hidden = true; go.disabled = false; return; }
       run(shuffle(all).slice(0, COUNT));
     });
 

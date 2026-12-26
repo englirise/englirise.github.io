@@ -116,7 +116,8 @@
       meta.appendChild(s1);
       if (c.units > 0) meta.appendChild(el("span", null, "وحدات: " + c.units));
     } else {
-      meta.appendChild(el("span", "stg-soon", "قريبًا"));
+      /* صف مفيهوش دروس: الكارت يتخفي بدل ما يتحط عليه شارة «قريبًا». */
+      card.style.display = "none";
     }
   }
 

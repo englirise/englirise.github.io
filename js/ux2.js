@@ -124,7 +124,7 @@
       go.disabled = false;
       var rows = (r && !r.error && Array.isArray(r.data)) ? r.data.filter(function (m) { return Array.isArray(m.options); }) : [];
       if (r && r.error) { qbox.appendChild(el("p", "best", "التدريب مش متاح دلوقتي، جرّب بعد شوية.")); return; }
-      if (!rows.length) { qbox.appendChild(el("p", "best", "لسه مفيش أسئلة تدريب للوحدة دي. قريبًا إن شاء الله ✨")); return; }
+      if (!rows.length) { qbox.textContent = ""; qbox.hidden = true; return; }
       rows.forEach(function (m) { m.id = null; });
       mistakesQuiz(qbox, rows);
     });

@@ -6634,11 +6634,12 @@ function showLevel(track, code, wantTab){
     }
     pane.appendChild(h('p',{class:'pane-empty'},'الكتابة في مستوى ' + lv[0] + ' لسه مش منزّلة. أول ما تنزل هتلاقيها هنا.'));
   };
-  tabs.forEach(function (t) {
-    const b = h('button',{class:'lvl-tab' + (t.n ? '' : ' is-soon'),'type':'button','role':'tab','data-tab':t.id},
+  /* المهارة اللي مفيهاش محتوى مبتظهرش خالص — مفيش كارت فاضي ولا شارة «قريبًا». */
+  tabs.filter(function (t) { return t.n; }).forEach(function (t) {
+    const b = h('button',{class:'lvl-tab','type':'button','role':'tab','data-tab':t.id},
       h('span',{class:'lvl-ico','aria-hidden':'true'}, SKILL_ICO[t.id] || '\u2728'),
       h('b',{},SKILL_LABEL[t.id]),
-      h('small',{}, t.sub != null ? t.sub : (t.n ? arDigits(t.n) + ' ' + SKILL_UNIT[t.id] : 'قريبًا')));
+      h('small',{}, t.sub != null ? t.sub : (t.n ? arDigits(t.n) + ' ' + SKILL_UNIT[t.id] : '')));
     b.addEventListener('click', function () { active = t.id; LVL_TAB = t.id; paintPane(); });
     buttons[t.id] = b;
     strip.appendChild(b);
@@ -6847,7 +6848,7 @@ function pairCard(label, cover, lessons, names, isNew){
       lessons.length ? h('div',{class:'pair-meta'}, lessons.length + ' درس') : '',
       lessons.length
         ? h('div',{class:'pair-list'}, lessons.map((x,i) => h('a',{class:'row'+(lockMap.has(x.id)?' locked':''),href:'#l-'+x.id,'data-title':x.title,'data-done':String(doneSet.has(x.id)),'data-new':String(!!(isNew && isNew(x))),title:lockMap.has(x.id)?lockMap.get(x.id).text:''}, h('span',{class:'n'}, String(i+1)), h('span',{class:'t'}, x.title), isNew && isNew(x) ? h('span',{class:'new-badge'},'جديد') : '', lockMap.has(x.id) ? h('span',{class:'lock','aria-label':'مقفول'},'🔒') : '', doneSet.has(x.id) ? h('span',{class:'tick','aria-label':'خلصت'},'✓') : '')))
-        : h('p',{class:'pair-soon'},'قريبًا، الدروس هتتضاف هنا')));
+        : ''));
 }
 
 function progressBar(lessons){
@@ -8367,7 +8368,8 @@ const fileLink = x => { if (!/^storage:/.test(x.url)) return h('a',{class:'file'
             h('span',{class:'ls-slot-ico'},def[1]),
             h('b',{},def[2]),
             h('span',{class:'ls-slot-en'},def[3]),
-            h('span',{class:'ls-slot-soon'}, ready ? (note || 'متاح') : 'قريبًا'));
+            h('span',{class:'ls-slot-soon'}, note || 'متاح'));
+          if (!ready) card.style.display = 'none';
           if (ready) {
             const sid = 'ls-slot-' + kind;
             card.addEventListener('click', function () {
@@ -8922,7 +8924,6 @@ async function showPublic(opts){
       priceNode: (g === 'business')
         ? h('div',{class:'vp-price'},
             h('div',{class:'vp-row'},
-              h('b',{},'قريبًا'),
               h('span',{},'الكورس لسه بيتجهز — الاشتراك هيتفتح لما أول مستوى ينزل. حسابك مجاني من دلوقتي.')))
         : publicPrice(!!opts.signedIn),
       selectedMonth: Number(q.get('month')) || 1,
