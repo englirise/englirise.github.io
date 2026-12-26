@@ -2175,8 +2175,8 @@ html[data-theme="dark"] .lsm-live{color:#9BB0C2}
 .ls-shadow-inline .ls-hint{margin:0 0 12px}
 
 /* الامتحان: سؤال واحد في الشاشة + عدّاد وشريط تقدّم */
-.exam-form:not(.review) .exam-question{display:none}
-.exam-form:not(.review) .exam-question.cur{display:block}
+.exam-form:not(.review) .exam-question{display:none !important}
+.exam-form:not(.review) .exam-question.cur{display:block !important}
 .exam-form:not(.review) .exam-section{display:none}
 .exam-qbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--surface,#fff);border:1px solid var(--line,#DCE7EE);border-radius:14px;padding:10px 12px;margin:0 0 14px}
 .exam-qcount{font-weight:800;font-size:.92rem;color:var(--text,#0B1A28);flex:1 1 auto;text-align:center}
