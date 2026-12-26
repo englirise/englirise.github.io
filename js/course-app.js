@@ -3137,19 +3137,19 @@ function idiomCard(r){
   let les = null;
   if (r[4]) {
     les = document.createElement('div');
-    les.style.cssText = 'display:grid;gap:8px;padding:10px 12px 12px;border-top:1px solid var(--line);text-align:right';
+    les.style.cssText = 'display:grid;gap:8px;padding:10px 12px 12px;border-top:1px solid var(--line);text-align:right;grid-template-columns:minmax(0,1fr);min-width:0';
     const mean = document.createElement('p');
     mean.dir = 'ltr'; mean.lang = 'en';
-    mean.style.cssText = 'margin:0;font-size:.86rem;line-height:1.6;color:var(--text)';
+    mean.style.cssText = 'margin:0;font-size:.86rem;line-height:1.6;color:var(--text);text-align:left;width:100%;max-width:100%;overflow-wrap:anywhere';
     mean.textContent = r[4];
     les.appendChild(mean);
     const qs = document.createElement('p');
     qs.dir = 'ltr'; qs.lang = 'en';
-    qs.style.cssText = 'margin:0;font-size:.86rem;font-weight:700;line-height:1.55;color:var(--text)';
+    qs.style.cssText = 'margin:0;font-size:.86rem;font-weight:700;line-height:1.55;color:var(--text);text-align:left;width:100%;max-width:100%;overflow-wrap:anywhere';
     qs.textContent = r[5];
     les.appendChild(qs);
     const opts = document.createElement('div');
-    opts.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px';
+    opts.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;min-width:0';
     const note = document.createElement('span');
     note.style.cssText = 'font-size:.78rem;font-weight:700;min-height:1em';
     (r[6] || []).forEach(function (o, oi) {
@@ -3168,7 +3168,7 @@ function idiomCard(r){
     });
     les.appendChild(opts);
     const gap = document.createElement('div');
-    gap.style.cssText = 'display:flex;gap:6px;align-items:center';
+    gap.style.cssText = 'display:flex;gap:6px;align-items:center;min-width:0';
     const gi = document.createElement('input');
     gi.type = 'text'; gi.dir = 'ltr'; gi.lang = 'en';
     gi.placeholder = 'كمّل الجملة…';
@@ -3187,7 +3187,7 @@ function idiomCard(r){
     gap.append(gi, gb, gn);
     const gt = document.createElement('p');
     gt.dir = 'ltr'; gt.lang = 'en';
-    gt.style.cssText = 'margin:0;font-size:.8rem;color:var(--muted)';
+    gt.style.cssText = 'margin:0;font-size:.8rem;color:var(--muted);text-align:left;width:100%;max-width:100%;overflow-wrap:anywhere';
     gt.textContent = r[8];
     les.append(gt, gap, note);
   }
