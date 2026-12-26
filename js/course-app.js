@@ -6002,12 +6002,15 @@ async function showLesson(id, routeToken){
     let hasStored = false;
     try { hasStored = !!localStorage.getItem('sb-muylazfwejossqxfxgis-auth-token'); } catch (e) {}
     if (hasStored) show(h('div',{class:'gate'}, h('p',{}, 'بنجهّز الدرس…')));
-    for (let i = 0; i < 4 && (!l || !l.data); i++) {
+    /* خطأ شبكة بيعدي لوحده، فبنعيد المحاولة لحد ٩ ثواني؛ وأول ما القراءة ترجع
+       سليمة (بصف أو من غير صف) بنقف ونحكم على طول. */
+    for (let i = 0; i < 10 && (!l || !l.data); i++) {
       await new Promise(function (r) { setTimeout(r, i ? 900 : 400); });
       if (isStaleRoute()) return;
       const again = await readLesson();
       if (again && again.data) { l = again; break; }
       if (again && !again.error) { l = again; break; } /* قراءة سليمة وفاضية = مقفول فعلاً */
+      if (again && again.error && !/fetch|network|load failed|timeout/i.test(String(again.error.message||again.error))) { l = again; break; }
     }
     if (isStaleRoute()) return;
   }
@@ -6018,7 +6021,7 @@ async function showLesson(id, routeToken){
       h('a',{class:'back',href:backToCourses().href},backToCourses().label),
       h('h1',{}, 'الدرس مش راضي يتحمّل'),
       h('div',{class:'gate'},
-        h('p',{}, 'النت فصل أو السيرفر مش راضي يرد. جرّب تحديث الصفحة.'),
+        h('p',{title: String((l.error && (l.error.message || l.error)) || '')}, 'النت فصل أو السيرفر مش راضي يرد. جرّب تحديث الصفحة.'),
         h('a',{class:'gate-btn',href:location.href},'حدّث الصفحة')
       )
     );
