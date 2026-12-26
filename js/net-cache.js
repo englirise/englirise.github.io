@@ -205,6 +205,21 @@
     var tag = (parts[1] || "").slice(-10);
     return PERSIST_PREFIX + parts[0] + (tag ? "#" + tag : "");
   }
+  /* تنظيف مرة واحدة عند الفتح: أي رد فاضي محفوظ من نسخة قديمة (قبل ما نمنع
+     حفظ الردود الفاضية) بيتمسح، عشان الطالب اللي عنده نسخة قديمة مايفضلش
+     شايف «مفيش حاجة» لحد ما مدة الكاش تخلص. */
+  (function purgeEmptySaved() {
+    try {
+      var store = window.localStorage, kill = [];
+      for (var i = 0; i < store.length; i++) {
+        var k = store.key(i);
+        if (!k || k.indexOf(PERSIST_PREFIX) !== 0) continue;
+        var v = store.getItem(k);
+        if (v && v.indexOf('"body":"[]"') !== -1) kill.push(k);
+      }
+      kill.forEach(function (k) { try { store.removeItem(k); } catch (e) {} });
+    } catch (e) {}
+  })();
   function saveRead(pk, snap, sel) {
     try {
       if (!snap || snap.status < 200 || snap.status >= 300) return;
