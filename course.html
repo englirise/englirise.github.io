@@ -1181,6 +1181,22 @@ html[data-theme="dark"] .lx-shbtn.is-on{background:#B3261E;color:#fff}
 .lx-startbtn .lx-btnsub{font-size:.74rem;font-weight:700;opacity:.88}
 .lp-on .lx-lead{display:none}
 /* الخطوات صفوف */
+.lp-stepper{margin:16px 0 0}
+.lp-progbar{height:4px;border-radius:999px;background:#E3EEF4;overflow:hidden}
+.lp-progbar i{display:block;height:100%;width:25%;background:linear-gradient(90deg,#12C8DC,#0A7C8C);border-radius:999px;transition:width .25s ease}
+.lp-progtop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 12px}
+.lp-progline{font-size:.8rem;font-weight:800;color:#0A7C8C}
+.lp-close{flex:none;width:32px;height:32px;border-radius:50%;border:1px solid #DCE8EF;background:#fff;color:#5b7183;font:inherit;font-size:.85rem;font-weight:800;cursor:pointer}
+.lp-stage{min-height:120px}
+.lp-stagebody{padding:0 0 4px}
+.lp-nav{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 4px}
+.lp-prev,.lp-next{min-height:50px;border-radius:14px;font:inherit;font-weight:800;font-size:.95rem;cursor:pointer;border:0}
+.lp-prev{background:#fff;border:1.5px solid #D6E4EC;color:#0A7C8C}
+.lp-prev:disabled{opacity:.45;cursor:default}
+.lp-next{background:linear-gradient(135deg,#19d3e6,#0A7C8C);color:#fff;box-shadow:0 10px 22px rgba(10,124,140,.18)}
+html[data-theme="dark"] .lp-progbar{background:#1E3B4B}
+html[data-theme="dark"] .lp-close{background:#12293A;border-color:#22475B;color:#9fb8c6}
+html[data-theme="dark"] .lp-prev{background:#12293A;border-color:#22475B;color:#8FE6F2}
 .lp-stepsrow{display:grid;grid-template-columns:repeat(3,1fr);margin:18px 0 0;background:#fff;
   border:1px solid #E7F0F5;border-radius:14px;overflow:hidden;box-shadow:0 1px 2px rgba(11,34,48,.03)}
 .lp-menu .lp-stepsrow .lp-cell{border:0!important;background:transparent!important;border-radius:0!important;
@@ -2854,7 +2870,12 @@ function lsFlow(file, L, vocab, title, partLabel, sents){
       sub.textContent = arDigits(qn) + ' \u0623\u0633\u0626\u0644\u0629 \u0641\u0647\u0645';
       go.appendChild(sub);
     })();
-    go.addEventListener('click', function () { st.phase = 'word'; st.i = 0; st.right = 0; st.wrong = []; savePos(); paint(); });
+    go.addEventListener('click', function () {
+      /* على صفحة الدرس: الزرار بيفتح سلسلة الدرس من أولها. جوه السلسلة:
+         بيبدأ التمرين نفسه. */
+      if (root.__lpStart && !root.__inStage) { root.__lpStart(); return; }
+      st.phase = 'word'; st.i = 0; st.right = 0; st.wrong = []; savePos(); paint();
+    });
     row.appendChild(go);
     playerBar.appendChild(row);
   }
@@ -3292,6 +3313,9 @@ function lsLesson(file, seriesTitle, partLabel){
     }
     label(false);
     btn.addEventListener('click', function () {
+      /* الخلية بقت اختصار: بتفتح العرض على الخطوة بتاعتها. لو العرض مش موجود
+         (نسخة قديمة) بترجع للسلوك القديم: تفتح المحتوى تحت الصف. */
+      if (typeof wrap.__lpOpenStep === 'function') { wrap.__lpOpenStep(n); return; }
       const willOpen = body.hidden;
       if (willOpen && !body.dataset.built) { build(body); body.dataset.built = '1'; }
       body.hidden = !willOpen;
@@ -3303,14 +3327,15 @@ function lsLesson(file, seriesTitle, partLabel){
     return btn;
   }
 
-  const s4 = lsSection(4, '\u0627\u0644\u0633\u0643\u0631\u064a\u0628\u062a', function (body) {
+  const B = {};
+  const s4 = lsSection(4, '\u0627\u0644\u0633\u0643\u0631\u064a\u0628\u062a', B[2] = function (body) {
     transBox = document.createElement('div'); transBox.className = 'ls-trans'; transBox.dir = 'ltr';
     transBox.textContent = lsDecode(L.t);
     body.appendChild(transBox);
     if (L.note) { const nt = document.createElement('p'); nt.className = 'ls-hint'; nt.textContent = L.note; body.appendChild(nt); }
   }, 'script', '\u0627\u0644\u0633\u0643\u0631\u064a\u0628\u062a');
 
-  const s5 = lsSection(5, '\u0627\u0644\u0643\u0644\u0645\u0627\u062a \u0627\u0644\u0645\u0647\u0645\u0629', function (body) {
+  const s5 = lsSection(5, '\u0627\u0644\u0643\u0644\u0645\u0627\u062a \u0627\u0644\u0645\u0647\u0645\u0629', B[3] = function (body) {
     const ph = document.createElement('div'); ph.className = 'ls-phs';
     (L.p || []).forEach(function (x) {
       const row = document.createElement('div'); row.className = 'ls-ph';
@@ -3329,7 +3354,7 @@ function lsLesson(file, seriesTitle, partLabel){
     body.appendChild(ph);
   }, 'words', '\u0627\u0644\u0643\u0644\u0645\u0627\u062a');
 
-  const s6 = lsSection(6, '\u0645\u0647\u0645\u062a\u0643', function (body) {
+  const s6 = lsSection(6, '\u0645\u0647\u0645\u062a\u0643', B[4] = function (body) {
     const sp = document.createElement('p'); sp.className = 'ls-task';
     sp.dir = 'ltr'; sp.append('Speak: '); sp.append(L.speak);
     const wr = document.createElement('p'); wr.className = 'ls-task';
@@ -3349,7 +3374,62 @@ function lsLesson(file, seriesTitle, partLabel){
     body.append(sp, wr, ta, save, saved);
   }, 'task', '\u0645\u0647\u0645\u062a\u0643');
 
-  wrap.append(flow, stepsRow, panels);
+  /* ===== سلسلة الدرس: خطوة واحدة في المرة =====
+     «ابدأ الدرس» بيفتح عرض من ٤ خطوات: الصوت والأسئلة ← السكريبت ← الكلمات
+     المهمة ← مهمتك. المشغّل بيفضل فوق في كل خطوة، والتنقل بدون تحميل صفحة. */
+  const STEP_TITLES = ['\u0627\u0644\u0635\u0648\u062a \u0648\u0627\u0644\u0623\u0633\u0626\u0644\u0629', '\u0627\u0644\u0633\u0643\u0631\u064a\u0628\u062a', '\u0627\u0644\u0643\u0644\u0645\u0627\u062a \u0627\u0644\u0645\u0647\u0645\u0629', '\u0645\u0647\u0645\u062a\u0643'];
+  const stepper = document.createElement('div'); stepper.className = 'lp-stepper'; stepper.hidden = true;
+  const progbar = document.createElement('div'); progbar.className = 'lp-progbar';
+  const progi = document.createElement('i'); progbar.appendChild(progi);
+  const progtop = document.createElement('div'); progtop.className = 'lp-progtop';
+  const progline = document.createElement('span'); progline.className = 'lp-progline';
+  const closeBtn = document.createElement('button'); closeBtn.type = 'button'; closeBtn.className = 'lp-close';
+  closeBtn.setAttribute('aria-label', '\u0627\u0642\u0641\u0644 \u0627\u0644\u0639\u0631\u0636'); closeBtn.textContent = '\u2715';
+  progtop.append(progline, closeBtn);
+  const stage = document.createElement('div'); stage.className = 'lp-stage';
+  const nav = document.createElement('div'); nav.className = 'lp-nav';
+  const prevB = document.createElement('button'); prevB.type = 'button'; prevB.className = 'lp-prev';
+  prevB.textContent = '\u0627\u0644\u0633\u0627\u0628\u0642';
+  const nextB = document.createElement('button'); nextB.type = 'button'; nextB.className = 'lp-next';
+  nextB.textContent = '\u0627\u0644\u062a\u0627\u0644\u064a';
+  nav.append(prevB, nextB);
+  stepper.append(progbar, progtop, stage, nav);
+  const cache = {};
+  let cur = 1;
+  function openStep(n) {
+    cur = n;
+    stepper.hidden = false;
+    progi.style.width = Math.round(n / 4 * 100) + '%';
+    progline.textContent = '\u0627\u0644\u062e\u0637\u0648\u0629 ' + arDigits(n) + ' \u0645\u0646 ' + arDigits(4) + ' \u00b7 ' + STEP_TITLES[n - 1];
+    prevB.disabled = (n === 1);
+    nextB.textContent = (n === 4) ? '\u0625\u0646\u0647\u0627\u0621' : '\u0627\u0644\u062a\u0627\u0644\u064a';
+    const pb = flow.querySelector('.lx-playerbar');
+    if (n === 1) {
+      if (pb && pb.parentNode !== flow) flow.insertBefore(pb, flow.firstChild);
+      flow.hidden = false; flow.__inStage = true;
+      stage.replaceChildren(flow);
+    } else {
+      flow.hidden = true;
+      if (!cache[n]) { const d = document.createElement('div'); d.className = 'lp-stagebody'; B[n](d); cache[n] = d; }
+      if (pb) stage.replaceChildren(pb, cache[n]); else stage.replaceChildren(cache[n]);
+    }
+    try { stepper.scrollIntoView({ block: 'start' }); } catch (e) {}
+  }
+  function closeStep() {
+    stepper.hidden = true;
+    const pb = flow.querySelector('.lx-playerbar');
+    if (pb && pb.parentNode !== flow) flow.insertBefore(pb, flow.firstChild);
+    flow.hidden = false; flow.__inStage = false;
+    if (flow.parentNode !== wrap) wrap.insertBefore(flow, stepsRow);
+    try { wrap.scrollIntoView({ block: 'start' }); } catch (e) {}
+  }
+  nextB.addEventListener('click', function () { if (cur >= 4) closeStep(); else openStep(cur + 1); });
+  prevB.addEventListener('click', function () { if (cur > 1) openStep(cur - 1); });
+  closeBtn.addEventListener('click', closeStep);
+  wrap.__lpOpenStep = openStep;
+  flow.__lpStart = function () { openStep(1); };
+
+  wrap.append(stepper, flow, stepsRow, panels);
   stepsRow.setAttribute('role', 'group');
   stepsRow.setAttribute('aria-label', '\u062e\u0637\u0648\u0627\u062a \u0627\u0644\u062f\u0631\u0633');
   return wrap;
