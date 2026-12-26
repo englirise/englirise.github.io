@@ -115,13 +115,20 @@
       var card = el("div", "pc-card");
       card.appendChild(el("h4", "", c.title));
       var meta = el("div", "pc-meta");
+      /* العدد اللي قيمته صفر مايتكتبش خالص — «0 امتحان في الصف» بتزحم الكارت
+         وبتوحي إن حاجة ناقصة. لو كل الأعداد أصفار، سطر الميتا كله يختفي. */
+      function metaCount(n, label) {
+        n = Number(n) || 0;
+        if (n <= 0) return;
+        var s = el("span", ""); var b = el("b", "", txt(n));
+        s.appendChild(b); s.appendChild(document.createTextNode(" " + label)); meta.appendChild(s);
+      }
       if (c.grade === "skills") {
         /* كورس المهارات مش وحدات دروس: عدده من skill_lessons، ومفيش امتحانات صف. */
-        var sk = el("span", ""); var skb = el("b", "", txt((counts && counts.skills) || 0));
-        sk.appendChild(skb); sk.appendChild(document.createTextNode(" درس مهارات")); meta.appendChild(sk);
+        metaCount((counts && counts.skills) || 0, "درس مهارات");
       } else {
-        var a = el("span", ""); var b = el("b", "", txt(per[c.id] || 0)); a.appendChild(b); a.appendChild(document.createTextNode(" درس")); meta.appendChild(a);
-        var e2 = el("span", ""); var b2 = el("b", "", txt(exPer[c.grade] || 0)); e2.appendChild(b2); e2.appendChild(document.createTextNode(" امتحان في الصف")); meta.appendChild(e2);
+        metaCount(per[c.id] || 0, "درس");
+        metaCount(exPer[c.grade] || 0, "امتحان في الصف");
       }
       card.appendChild(meta);
       var started = (mine[c.id] || 0) > 0;
