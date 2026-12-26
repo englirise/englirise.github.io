@@ -36,6 +36,15 @@
     return box;
   }
 
+  /* نص المقدمة بيتظبط على عدد الدروس الفعلي: واحد = مفرد، أكتر من واحد = جمع. */
+  function introFor(n) {
+    var p = document.querySelector('[data-txt="free.t2"]');
+    if (!p) return;
+    p.textContent = n === 1
+      ? "جرّب الشرح قبل ما تسجّل. الدرس ده مفتوح لأي حد من غير حساب."
+      : "جرّب الشرح قبل ما تسجّل. الدروس دي مفتوحة لأي حد من غير حساب.";
+  }
+
   async function load() {
     if (!window.supabase) return say("تعذر تحميل الدروس دلوقتي. جرّب تاني بعد شوية.");
     var db = window.supabase.createClient("https://muylazfwejossqxfxgis.supabase.co", "sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp");
@@ -49,6 +58,7 @@
     rows = rows.filter(function (l) { return !isWrong(l.video_url); });
     if (!rows.length) return say("مفيش درس مجاني متاح دلوقتي. اعمل حساب مجاني واختار صفك، وابدأ من كورسات صفك.");
     box.textContent = "";
+    introFor(rows.length);
     rows.forEach(function (l) {
       var c = el("article", "free-card");
       c.appendChild(el("span", "free-tag", "مجاني"));
@@ -61,6 +71,7 @@
   }
   function renderKit(db, rows) {
     box.textContent = "";
+    introFor(rows.length);
     rows.forEach(function (l) {
       var c = el("article", "free-card");
       c.appendChild(el("span", "free-tag", "مجاني"));
