@@ -130,7 +130,23 @@
       if (sec.h) body.appendChild(el("h2", null, sec.h));
       if (sec.lines && sec.lines.length) {
         var ul = el("ul", "lines");
-        sec.lines.forEach(function (l) { ul.appendChild(el("li", null, l)); });
+        /* السطر بيبقى «ليبل عربي: جملة إنجليزية». من غير عزل، النقطة بتروح أول
+           السطر على الشمال — فبنعزل الجزء الإنجليزي في <bdi dir="ltr">. */
+        sec.lines.forEach(function (l) {
+          var m = String(l == null ? "" : l).match(/^([^A-Za-z]*?[:：])\s*([A-Za-z][\s\S]*)$/);
+          var li = el("li");
+          if (m) {
+            li.appendChild(document.createTextNode(m[1] + " "));
+            var bd = document.createElement("bdi");
+            bd.setAttribute("dir", "ltr");
+            bd.style.unicodeBidi = "isolate";
+            bd.textContent = m[2];
+            li.appendChild(bd);
+          } else {
+            li.textContent = l;
+          }
+          ul.appendChild(li);
+        });
         body.appendChild(ul);
       }
       (sec.examples || []).forEach(function (ex) {
