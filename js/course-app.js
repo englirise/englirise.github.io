@@ -3276,6 +3276,40 @@ function showIdioms(){
     wrap
   );
 }
+/* امتحانات صفك في صفحة الكورس: البلوك جاي من HTML مخفي، واللي بيملاه كان
+   في portal.js اللي مابيتحمّلش على course.html — فالطالب مكانش بيشوف امتحانات
+   صفه خالص (كريم 26 ديسمبر). بنملاها هنا بنفس بيانات المنصة، واللينك بيفتح
+   مشغّل الامتحان الموجود (login.html?exam=<id>). */
+function loadStudentExamsBlock(){
+  const sec = document.getElementById('student-exams');
+  const list = document.getElementById('exam-list');
+  if (!sec || !list) return;
+  if (!profile || !profile.grade) return;
+  if (list.getAttribute('data-eng-loaded') === '1') { sec.hidden = false; return; }
+  list.setAttribute('data-eng-loaded', '1');
+  db.from('exams').select('id,title,duration_minutes,opens_at,closes_at')
+    .eq('published', true).eq('grade', profile.grade).order('position')
+    .then(function (r) {
+      const rows = (r && !r.error && Array.isArray(r.data)) ? r.data : [];
+      const now = Date.now();
+      list.textContent = '';
+      rows.forEach(function (e) {
+        const opens = e.opens_at ? Date.parse(e.opens_at) : 0;
+        const closes = e.closes_at ? Date.parse(e.closes_at) : 0;
+        if (opens && opens > now) return;          /* لسه مفتحش */
+        if (closes && closes < now) return;        /* اتقفل */
+        const mins = Number(e.duration_minutes) || 30;
+        const a = h('a',{class:'exam-row', href:'login.html?exam=' + encodeURIComponent(e.id)},
+          h('b',{}, e.title || 'امتحان'),
+          h('span',{}, mins + ' دقيقة'));
+        list.appendChild(a);
+      });
+      if (!list.children.length) {
+        list.appendChild(h('p',{class:'exam-muted'},'مفيش امتحانات متاحة لصفك دلوقتي.'));
+      }
+      sec.hidden = false;
+    });
+}
 function putIn(key, node){ if (node) PANES[key].sec.insertBefore(node, PANES[key].note); }
 putIn('exams', HUB['student-exams']);
 putIn('assign', HUB['assign-card']); putIn('assign', HUB['live-card']);
@@ -6973,6 +7007,7 @@ function clearSlowBootNote(){ const n = document.getElementById('slow-boot-note'
   profile = p.data;
   isAdmin = !!(adm.data && !adm.error) || (bootAdminRpc === true);
   try { window.__isAdmin = isAdmin; } catch (e) {}
+  setTimeout(function () { try { loadStudentExamsBlock(); } catch (e) {} }, 50);
   writeBoot(profile);
   /* الصلاحيات بتحمّل في الخلفية: مش شرط ترسم الشاشة. كانت بتأخّر أول رسم
      رحلة شبكة كاملة بعد البروفايل. */

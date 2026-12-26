@@ -2380,3 +2380,9 @@ html.id-modal-open{overflow:hidden}
 
 /* قسم الترتيب لما الشريط السفلي يفتحه: مساحة للهيدر اللاصق */
 #sec-rank{scroll-margin-top:84px}
+
+/* صفوف امتحانات صفك في صفحة الكورس */
+.exam-grid .exam-row{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--line,#DCE9EF);border-radius:14px;background:var(--panel,#fff);color:inherit;text-decoration:none;min-height:52px}
+.exam-grid .exam-row b{font-weight:800;font-size:.95rem;flex:1 1 auto;min-width:0}
+.exam-grid .exam-row span{flex:none;font-size:.78rem;font-weight:700;color:var(--muted,#5B7484)}
+.exam-grid .exam-row:hover{border-color:var(--brand-500,#12C8DC);box-shadow:0 8px 18px rgba(9,26,40,.08)}
