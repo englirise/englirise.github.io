@@ -150,3 +150,76 @@ begin
   return jsonb_build_object('score',v_score,'total',v_total);
 end;
 $function$;
+
+-- استيراد أسئلة الامتحان بأنواعها (mcq / tf / short) من لوحة المدرسة.
+-- نفس قواعد admin_import_exam_questions: أدمن بس، امتحان مسودة بس، 1..100 سؤال،
+-- وكل السطور بتترفض لو سطر واحد فيه مشكلة.
+create or replace function public.admin_import_exam_questions_v2(p_exam_id uuid, p_questions jsonb, p_save_to_bank boolean default false)
+returns integer language plpgsql security definer set search_path to 'pg_catalog'
+as $function$
+declare
+  v_grade text; v_published boolean; v_item jsonb; v_qtype text; v_question text; v_options jsonb;
+  v_correct integer; v_answer text; v_explanation text; v_unit integer; v_difficulty text;
+  v_position integer; v_qid uuid; v_inserted integer := 0; v_i integer := 0;
+begin
+  if auth.uid() is null or not public.is_admin() then raise exception using errcode='42501', message='admin_only'; end if;
+  if p_exam_id is null then raise exception using errcode='22023', message='exam_id_required'; end if;
+  if p_questions is null or jsonb_typeof(p_questions) is distinct from 'array' then
+    raise exception using errcode='22023', message='import_must_be_an_array'; end if;
+  if jsonb_array_length(p_questions) < 1 or jsonb_array_length(p_questions) > 100 then
+    raise exception using errcode='22023', message='import_must_contain_1_to_100_questions'; end if;
+  select e.grade, e.published into v_grade, v_published from public.exams e where e.id = p_exam_id for update;
+  if not found then raise exception using errcode='23503', message='exam_not_found'; end if;
+  if v_published then raise exception using errcode='55000', message='exam_must_be_unpublished_before_import'; end if;
+
+  for v_item in select * from jsonb_array_elements(p_questions) loop
+    v_i := v_i + 1;
+    v_qtype := coalesce(nullif(v_item->>'qtype',''), 'mcq');
+    if v_qtype not in ('mcq','tf','short') then
+      raise exception using errcode='22023', message='bad_question_type_at_'||v_i; end if;
+    v_question := btrim(coalesce(v_item->>'question',''));
+    if v_question = '' then raise exception using errcode='22023', message='empty_question_at_'||v_i; end if;
+    v_explanation := nullif(btrim(coalesce(v_item->>'explanation','')), '');
+    v_unit := nullif(v_item->>'unit','')::integer;
+    v_difficulty := nullif(btrim(coalesce(v_item->>'difficulty','')), '');
+
+    if v_qtype = 'short' then
+      v_answer := btrim(coalesce(v_item->>'answer_text',''));
+      if v_answer = '' then raise exception using errcode='22023', message='short_answer_required_at_'||v_i; end if;
+      v_options := '[]'::jsonb;
+      v_correct := 0;   -- مكان محجوز: التصحيح للنوع ده بالنص
+    elsif v_qtype = 'tf' then
+      v_options := coalesce(nullif(v_item->'options','null'::jsonb), '["صح","غلط"]'::jsonb);
+      if jsonb_array_length(v_options) <> 2 then raise exception using errcode='22023', message='tf_needs_two_options_at_'||v_i; end if;
+      v_correct := coalesce((v_item->>'correct_index')::integer, 0);
+      if v_correct not in (0,1) then raise exception using errcode='22023', message='tf_correct_index_0_or_1_at_'||v_i; end if;
+      v_answer := null;
+    else
+      v_options := coalesce(v_item->'options','[]'::jsonb);
+      if jsonb_typeof(v_options) <> 'array' or jsonb_array_length(v_options) < 2 then
+        raise exception using errcode='22023', message='mcq_needs_two_options_at_'||v_i; end if;
+      v_correct := coalesce((v_item->>'correct_index')::integer, -1);
+      if v_correct < 0 or v_correct >= jsonb_array_length(v_options) then
+        raise exception using errcode='22023', message='mcq_correct_index_out_of_range_at_'||v_i; end if;
+      v_answer := null;
+    end if;
+
+    select coalesce(max(position),0) + 1 into v_position from public.exam_questions where exam_id = p_exam_id;
+    insert into public.exam_questions (exam_id, position, question, options, unit, difficulty, marks, qtype)
+      values (p_exam_id, v_position, v_question, v_options, v_unit, v_difficulty, 1, v_qtype)
+      returning id into v_qid;
+    insert into public.exam_answers (question_id, correct_index, answer_text) values (v_qid, v_correct, v_answer);
+    if v_explanation is not null then
+      insert into public.exam_question_explanations (question_id, explanation) values (v_qid, v_explanation)
+        on conflict (question_id) do update set explanation = excluded.explanation, updated_at = now();
+    end if;
+    /* بنك الأسئلة لسه بيفهم mcq بس (مالوش عمود نوع)، فبنحفظ فيه أسئلة الاختيار بس. */
+    if p_save_to_bank and v_qtype = 'mcq' then
+      insert into public.exam_question_bank (grade, unit, difficulty, question, options, correct_index, explanation)
+        values (v_grade, v_unit, v_difficulty, v_question, v_options, v_correct, v_explanation);
+    end if;
+    v_inserted := v_inserted + 1;
+  end loop;
+  return v_inserted;
+end;
+$function$;

@@ -649,24 +649,44 @@
     var headers = rows[0].map(function (v) { return String(v).trim().toLowerCase(); });
     var col = {};
     headers.forEach(function (h, i) { if (col[h] === undefined) col[h] = i; });
-    if (col.question === undefined || col.correct_index === undefined) throw new Error("رأس الملف لازم يكون فيه question و correct_index.");
+    if (col.question === undefined) throw new Error("رأس الملف لازم يكون فيه question.");
     var optCols = [];
     for (var n = 1; n <= 8; n += 1) if (col["option" + n] !== undefined) optCols.push(n);
-    if (optCols.length < 2) throw new Error("لازم عمودين اختيارات على الأقل: option1 و option2 …");
+    /* نوع السؤال: mcq (افتراضي) أو tf (صح/غلط) أو short (أكمل).
+       «أكمل» بياخد عمود answer بدل الاختيارات. */
+    var hasType = col.type !== undefined;
+    if (!hasType && col.correct_index === undefined) throw new Error("رأس الملف لازم يكون فيه question و correct_index (أو عمود type).");
+    if (!hasType && optCols.length < 2) throw new Error("لازم عمودين اختيارات على الأقل: option1 و option2 …");
     if (rows.length - 1 > 100) throw new Error("الحد الأقصى 100 سؤال في المرة.");
     var out = [];
     rows.slice(1).forEach(function (cells, idx) {
       var line = idx + 2;
       var get = function (k) { return col[k] === undefined ? "" : String(cells[col[k]] || "").trim(); };
       var q = get("question");
-      var options = optCols.map(function (k) { return get("option" + k); });
-      while (options.length && !options[options.length - 1]) options.pop();
       if (!q) throw new Error("السطر " + line + ": نص السؤال فاضي.");
-      if (options.length < 2 || options.some(function (o) { return !o; })) throw new Error("السطر " + line + ": لازم اختيارين على الأقل وكلهم مليانين.");
-      var raw = arabicDigits(get("correct_index"));
-      if (!/^[1-8]$/.test(raw)) throw new Error("السطر " + line + ": correct_index رقم الاختيار الصح ويبدأ من 1.");
-      var correct = Number(raw) - 1;
-      if (correct >= options.length) throw new Error("السطر " + line + ": رقم الإجابة أكبر من عدد الاختيارات.");
+      var qtype = (get("type") || "mcq").toLowerCase();
+      if (["mcq", "tf", "short"].indexOf(qtype) < 0) throw new Error("السطر " + line + ": type لازم يكون mcq أو tf أو short.");
+      var options, correct;
+      if (qtype === "short") {
+        var ans = get("answer");
+        if (!ans) throw new Error("السطر " + line + ": سؤال «أكمل» محتاج عمود answer فيه الإجابة الصح.");
+        options = [];
+        correct = 0;
+      } else if (qtype === "tf") {
+        options = ["صح", "غلط"];
+        var rawTf = arabicDigits(get("correct_index"));
+        if (rawTf === "1" || /^صح$/.test(get("answer"))) correct = 0;
+        else if (rawTf === "2" || /^غلط$/.test(get("answer"))) correct = 1;
+        else throw new Error("السطر " + line + ": صح/غلط محتاج correct_index 1 (صح) أو 2 (غلط).");
+      } else {
+        options = optCols.map(function (k) { return get("option" + k); });
+        while (options.length && !options[options.length - 1]) options.pop();
+        if (options.length < 2 || options.some(function (o) { return !o; })) throw new Error("السطر " + line + ": لازم اختيارين على الأقل وكلهم مليانين.");
+        var raw = arabicDigits(get("correct_index"));
+        if (!/^[1-8]$/.test(raw)) throw new Error("السطر " + line + ": correct_index رقم الاختيار الصح ويبدأ من 1.");
+        correct = Number(raw) - 1;
+        if (correct >= options.length) throw new Error("السطر " + line + ": رقم الإجابة أكبر من عدد الاختيارات.");
+      }
       var unit = arabicDigits(get("unit"));
       if (unit && unit !== "null" && !/^[1-6]$/.test(unit)) throw new Error("السطر " + line + ": الوحدة من 1 لـ 6 أو فاضية.");
       var diff = get("difficulty").toLowerCase();
@@ -677,6 +697,8 @@
         question: q,
         options: options,
         correct_index: correct,
+        qtype: qtype,
+        answer_text: qtype === "short" ? get("answer") : null,
         unit: unit && unit !== "null" ? unit : null,
         difficulty: diff || null,
         explanation: get("explanation") || null
@@ -748,7 +770,7 @@
       if (!parsed || !parsed.length) { say("اختار ملف فيه أسئلة.", true); return; }
       importBtn.disabled = true;
       say("جارٍ الاستيراد…");
-      window.__sb.rpc("admin_import_exam_questions", {
+      window.__sb.rpc("admin_import_exam_questions_v2", {
         p_exam_id: examSel.value,
         p_questions: parsed,
         p_save_to_bank: toBank.input.checked
