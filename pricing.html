@@ -79,7 +79,7 @@
     footer a{display:inline-block;padding-block:10px}
   }
 </style>
-<link rel="stylesheet" href="css/dark.css?v=792">
+<link rel="stylesheet" href="css/dark.css?v=793">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-title" content="Englirise">
 <meta name="mobile-web-app-capable" content="yes">
@@ -128,11 +128,11 @@
 <footer>Englirise — <a href="login.html">دخول الطلاب</a> · <a href="faq.html">أسئلة شائعة</a></footer>
 
 <script>(function(){var b=document.getElementById("theme-btn");if(!b)return;b.addEventListener("click",function(){var cur=document.documentElement.getAttribute("data-theme")==="light"?"dark":"light";document.documentElement.setAttribute("data-theme",cur);try{localStorage.setItem("theme",cur);}catch(e){}});})();</script>
-<script src="js/theme.js?v=792"></script>
-<script src="js/site-text.js?v=792"></script>
-<script src="js/site-font.js?v=792"></script>
-<script src="js/ar-digits.js?v=792" defer></script>
-<script src="vendor/supabase.min.js?v=792"></script>
+<script src="js/theme.js?v=793"></script>
+<script src="js/site-text.js?v=793"></script>
+<script src="js/site-font.js?v=793"></script>
+<script src="js/ar-digits.js?v=793" defer></script>
+<script src="vendor/supabase.min.js?v=793"></script>
 <script>
 (function () {
   "use strict";
@@ -148,11 +148,11 @@
 
   var COURSES = [
     { slug: "month1", title: "كورس الشهر الأول", sub: "وحدتين من الترم الأول، شرح وحل وامتحانات على المنهج.",
-      inc: ["شرح فيديو لكل درس في الوحدتين", "ملزمة PDF لكل درس", "امتحانات على المنهج بتصحيح فوري", "مفردات وتدريبات الوحدة", "متابعة تقدمك من حسابك"] },
+      inc: ["شرح فيديو لكل درس في الوحدتين", "ملزمة PDF لكل درس", "امتحانات على المنهج: الاختيار المتعدد بيتصحح فورًا، والمقالي بيصححه المستر", "مفردات وتدريبات الوحدة", "متابعة تقدمك من حسابك"] },
     { slug: "month2", title: "كورس الشهر الثاني", sub: "الوحدتين اللي بعدهم، بنفس النظام من أول درس.",
-      inc: ["شرح فيديو لكل درس في الوحدتين", "ملزمة PDF لكل درس", "امتحانات على المنهج بتصحيح فوري", "مفردات وتدريبات الوحدة", "متابعة تقدمك من حسابك"] },
+      inc: ["شرح فيديو لكل درس في الوحدتين", "ملزمة PDF لكل درس", "امتحانات على المنهج: الاختيار المتعدد بيتصحح فورًا، والمقالي بيصححه المستر", "مفردات وتدريبات الوحدة", "متابعة تقدمك من حسابك"] },
     { slug: "month3", title: "كورس الشهر الثالث", sub: "الوحدتين 5 و6، آخر شهر في الترم الأول.",
-      inc: ["شرح فيديو لكل درس في الوحدتين", "ملزمة PDF لكل درس", "امتحانات على المنهج بتصحيح فوري", "مفردات وتدريبات الوحدة", "متابعة تقدمك من حسابك"] }
+      inc: ["شرح فيديو لكل درس في الوحدتين", "ملزمة PDF لكل درس", "امتحانات على المنهج: الاختيار المتعدد بيتصحح فورًا، والمقالي بيصححه المستر", "مفردات وتدريبات الوحدة", "متابعة تقدمك من حسابك"] }
   ];
 
   var BUNDLES = [
@@ -171,7 +171,7 @@
     { slug: "revision", title: "المراجعة النهائية", sub: "لمّ المنهج قبل الامتحان في خطة محددة.",
       inc: ["خطة مراجعة 7 أيام، كل يوم شغل محدد", "بنك الـ30 غلطة الشائعة مع التصحيح", "نماذج إجابة الكتابة ومعايير التصحيح", "امتحان تجريبي بتوقيت الامتحان"] },
     { slug: "trial", title: "أسبوع تجربة", sub: "جرّب المنصة قبل ما تشترك، من غير أي التزام.",
-      inc: ["أسبوع كامل تجرب فيه الموقع", "دروس مختارة من كل وحدة", "امتحانات بتصحيح فوري", "من غير أي التزام"], free: true }
+      inc: ["أسبوع كامل تجرب فيه الموقع", "دروس مختارة من كل وحدة", "امتحانات بتصحيح فوري للاختيار المتعدد، والمقالي بيصححه المستر", "من غير أي التزام"], free: true }
   ];
 
   /* النصوص دي بتتقرا من «نصوص الموقع» في لوحة التحكم، والقيم اللي تحت هي الأصلية. */
@@ -284,7 +284,7 @@
       "@context": "https://schema.org",
       "@type": "Product",
       name: "Englirise — كورسات إنجليزي الثانوي",
-      description: "كورسات إنجليزي للمرحلة الثانوية: شرح فيديو لكل درس، ملفات ومذكرات، امتحانات بتصحيح فوري، ومتابعة تقدم.",
+      description: "كورسات إنجليزي للمرحلة الثانوية: شرح فيديو لكل درس، ملفات ومذكرات، امتحانات بتصحيح فوري للاختيار المتعدد، والمقالي بيصححه المستر، ومتابعة تقدم.",
       image: ["https://englirise.github.io/og-image.jpg"],
       brand: { "@type": "Brand", name: "Englirise" },
       offers: offers
@@ -395,11 +395,11 @@
   }).catch(function () {});
 })();
 </script>
-<script src="js/bottom-nav.js?v=792" defer></script>
-<script src="js/packages-cards.js?v=792" defer></script>
-<script src="js/pwa.js?v=792" defer></script>
-<script src="js/public-auth.js?v=792" defer></script>
-<script src="js/nav-compact.js?v=792" defer></script>
-<script src="js/admin-no-pay.js?v=792" defer></script>
+<script src="js/bottom-nav.js?v=793" defer></script>
+<script src="js/packages-cards.js?v=793" defer></script>
+<script src="js/pwa.js?v=793" defer></script>
+<script src="js/public-auth.js?v=793" defer></script>
+<script src="js/nav-compact.js?v=793" defer></script>
+<script src="js/admin-no-pay.js?v=793" defer></script>
 </body>
 </html>
