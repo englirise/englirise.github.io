@@ -6518,17 +6518,29 @@ function showLevel(track, code, wantTab){
   const idiomN = levelIdiomCount(lv[0]);
   const wRows = WRITING.rows || [];
   const shRows = SHADOW.rows || [];
+  /* الجرامر موزّع على المستويات حسب صعوبة القاعدة (قرار كريم). المفتاح هو slug
+     القاعدة من جدول grammar_ref، فأي قاعدة جديدة بتتضاف من غير ما نلمس الكود:
+     اللي مش في الخريطة بينزل على B1. */
+  const GR_LEVEL = {
+    'present-simple':'A1','articles':'A1','prepositions-time':'A1','comparatives':'A1',
+    'present-continuous':'A2','past-simple':'A2','quantifiers':'A2','future':'A2',
+    'present-perfect':'B1','modals':'B1','used-to':'B1','too-enough':'B1',
+    'past-continuous':'B2','conditionals':'B2','passive':'B2',
+    'past-perfect':'C1','relative-clauses':'C1','gerund-infinitive':'C1',
+    'reported-speech':'C2','question-tags':'C2'
+  };
+  const gRowsAll = GRAMMAR.rows || [];
+  const gRows = gRowsAll.filter(function (r) { return (GR_LEVEL[r.slug] || 'B1') === lv[0]; });
+  /* الست خانات بتظهر كلها في كل مستوى: استماع · محادثة · كتابة · قراءة · جرامر ·
+     تعبيرات. اللي مفيهوش محتوى بيفضل ظاهر من غير رقم ومن غير أي كلمة بديلة. */
   const tabs = [
     { id:'listen', n:s.listen },
     { id:'speak', n:shRows.length, sub:shRows.length ? lessonWord(shRows.length) : null },
     { id:'read', n:s.read },
-    { id:'write', n:wRows.length, sub:wRows.length ? modelWord(wRows.length) : null }
+    { id:'write', n:wRows.length, sub:wRows.length ? modelWord(wRows.length) : null },
+    { id:'grammar', n:gRows.length, sub:gRows.length ? topicWord(gRows.length) : null },
+    { id:'words', n:idiomN, sub:idiomN ? exprWord(idiomN) : null }
   ];
-  /* الجرامر كارت خامس في نفس الشبكة (نفس المقاس والشكل)، وبيظهر بس لما عدد
-     المواضيع يوصل من الداتا. */
-  const gRows = GRAMMAR.rows || [];
-  if (gRows.length) tabs.push({ id:'grammar', n:gRows.length, sub:topicWord(gRows.length) });
-  if (idiomN) tabs.push({ id:'words', n:idiomN });
   const has = tabs.filter(function (t) { return t.n; }).map(function (t) { return t.id; });
   const wanted = wantTab || LVL_TAB;
   let active = has.indexOf(wanted) >= 0 ? wanted : (has[0] || 'listen');
