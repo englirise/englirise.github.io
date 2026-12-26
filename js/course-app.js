@@ -3284,11 +3284,15 @@ function loadStudentExamsBlock(){
   const sec = document.getElementById('student-exams');
   const list = document.getElementById('exam-list');
   if (!sec || !list) return;
-  if (!profile || !profile.grade) return;
+  /* الصف: من البروفايل، وإلا من الكاش المحفوظ، وإلا من الداتابيز — عشان البلوك
+     مايفضلش مخفي لو البروفايل اتأخر أو الرسم جه من مسار تاني. */
+  let grade = (profile && profile.grade) || '';
+  if (!grade) { try { grade = (readBoot() || {}).grade || ''; } catch (e) {} }
+  if (!grade) return;
   if (list.getAttribute('data-eng-loaded') === '1') { sec.hidden = false; return; }
   list.setAttribute('data-eng-loaded', '1');
   db.from('exams').select('id,title,duration_minutes,opens_at,closes_at')
-    .eq('published', true).eq('grade', profile.grade).order('position')
+    .eq('published', true).eq('grade', grade).order('position')
     .then(function (r) {
       const rows = (r && !r.error && Array.isArray(r.data)) ? r.data : [];
       const now = Date.now();
@@ -3310,6 +3314,17 @@ function loadStudentExamsBlock(){
       sec.hidden = false;
     });
 }
+/* مراقب بسيط: أي صفحة كورس بتفتح، بنملأ بلوك الامتحانات أول ما يبقى فيه صف
+   معروف — مهما كان مسار الرسم. بيتوقف أول ما ينجح. */
+(function watchExamsBlock(n) {
+  setTimeout(function () {
+    let done = false;
+    try { loadStudentExamsBlock(); } catch (e) {}
+    const l = document.getElementById('exam-list');
+    done = !!(l && l.getAttribute('data-eng-loaded') === '1');
+    if (!done && n < 40) watchExamsBlock(n + 1);
+  }, 300);
+})(0);
 function putIn(key, node){ if (node) PANES[key].sec.insertBefore(node, PANES[key].note); }
 putIn('exams', HUB['student-exams']);
 putIn('assign', HUB['assign-card']); putIn('assign', HUB['live-card']);
@@ -7007,13 +7022,7 @@ function clearSlowBootNote(){ const n = document.getElementById('slow-boot-note'
   profile = p.data;
   isAdmin = !!(adm.data && !adm.error) || (bootAdminRpc === true);
   try { window.__isAdmin = isAdmin; } catch (e) {}
-  /* البروفايل ممكن يتأخر لحظة؛ بنحاول لحد ما الصف يبقى معروف. */
-  (function tryExams(n){
-    setTimeout(function () {
-      try { loadStudentExamsBlock(); } catch (e) {}
-      if ((!profile || !profile.grade) && n < 25) tryExams(n + 1);
-    }, 200);
-  })(0);
+
   writeBoot(profile);
   /* الصلاحيات بتحمّل في الخلفية: مش شرط ترسم الشاشة. كانت بتأخّر أول رسم
      رحلة شبكة كاملة بعد البروفايل. */
