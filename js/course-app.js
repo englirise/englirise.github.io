@@ -5992,39 +5992,23 @@ async function showLesson(id, routeToken){
      للطالب المشترك رسالة «الدرس ده بعد الاشتراك» وهو مشترك. بنستنى الجلسة
      ونجرب القراءة تاني قبل أي حكم على الاشتراك. */
   if ((l.error || !l.data) && !isAdmin) {
-    /* أول قراءة بتحصل قبل ما التوكن يتركّب على العميل، فبترجع فاضية والطالب
-       المشترك بيشوف رسالة اشتراك. بنعيد القراءة: مرة على طول لو الجلسة موجودة،
-       ولو الجلسة لسه بتتحمّل بنستنى لحد ٣ ثواني قبل ما نحكم. */
+    /* أول قراءة للدرس بتحصل قبل ما التوكن يتركّب على العميل أو قبل ما الشبكة
+       تستقر، فبترجع فاضية أو بخطأ — والطالب المشترك كان بيشوف رسالة اشتراك.
+       بنعيد المحاولة شوية قبل أي حكم: بنقف على طول لو القراءة نجحت وفاضية
+       (يعني القفل حقيقي)، وبنسيب الطلب اللي بيفشل لحد ٤ محاولات. */
     const readLesson = function () {
       return db.from('lessons').select('id,course_id,title,content,position,requires_quiz_pass').eq('id', id).maybeSingle();
     };
-    try {
-      const s = await db.auth.getSession();
-      if (s && s.data && s.data.session) {
-        const again = await readLesson();
-        if (again && again.data) l = again;
-      } else {
-        /* الجلسة بتتحمّل من التخزين بعد أول رسم، وعلى نت بطيء بتاخد ثواني.
-           بنستنى لحد ١٢ ثانية وبنعرض «بنجهّز الدرس» بدل ما نطلع رسالة اشتراك. */
-        /* بنستنى بس لو فيه توكن محفوظ (طالب مسجّل). الزائر من غير توكن بياخد
-           رسالة الزيارة على طول من غير أي انتظار. */
-        let hasStored = false;
-        try { hasStored = !!localStorage.getItem('sb-muylazfwejossqxfxgis-auth-token'); } catch (e) {}
-        if (!hasStored) { /* مفيش جلسة محفوظة: نكمل للقفل العادي */ }
-        else show(h('div',{class:'gate'}, h('p',{}, 'بنجهّز الدرس…')));
-        for (let i = 0; hasStored && i < 20 && (!l || !l.data); i++) {
-          await new Promise(function (r) { setTimeout(r, 600); });
-          const st = await db.auth.getSession();
-          if (st && st.data && st.data.session) {
-            const again = await readLesson();
-            if (again && again.data) { l = again; break; }
-            break; /* الجلسة موجودة والصف مش مقروء = مش مشترك فعلاً */
-          }
-        }
-        if (isStaleRoute()) return;
-        if (!l || !l.data) { /* لسه من غير جلسة: نكمل للقفل العادي */ }
-      }
-    } catch (e) {}
+    let hasStored = false;
+    try { hasStored = !!localStorage.getItem('sb-muylazfwejossqxfxgis-auth-token'); } catch (e) {}
+    if (hasStored) show(h('div',{class:'gate'}, h('p',{}, 'بنجهّز الدرس…')));
+    for (let i = 0; i < 4 && (!l || !l.data); i++) {
+      await new Promise(function (r) { setTimeout(r, i ? 900 : 400); });
+      if (isStaleRoute()) return;
+      const again = await readLesson();
+      if (again && again.data) { l = again; break; }
+      if (again && !again.error) { l = again; break; } /* قراءة سليمة وفاضية = مقفول فعلاً */
+    }
     if (isStaleRoute()) return;
   }
   /* طلب فشل (شبكة/سيرفر) مش معناه إن الطالب مش مشترك: بنقول له جرّب تحديث
