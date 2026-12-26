@@ -145,6 +145,10 @@ h1{margin:0 0 10px;color:var(--ink);font-size:clamp(30px,6vw,48px);line-height:1
 :root[data-theme="dark"]{
   color-scheme:dark;
   --bg:#0B1620;--panel:#121F2B;--panel-2:#16242F;--ink:#E8F1F6;--muted:#9FB4C4;--edge:#27394B;
+  /* --surface و--line كانوا معرّفين للوضع الفاتح بس، فكل عنصر بيستخدمهم
+     (صناديق الأمثلة، كروت المراحل، الجداول) كان بيفضل أبيض في الوضع الداكن
+     ونصه بياخد اللون الفاتح → نص فاتح على خلفية فاتحة. */
+  --surface:#16242F;--surface-2:#132430;--line:#27394B;
 }
 :root[data-theme="dark"] body{background:radial-gradient(ellipse at 50% -10%,rgba(18,200,220,.10),transparent 42%),var(--bg)}
 :root[data-theme="dark"] .public-top{background:rgba(18,31,43,.92);box-shadow:0 8px 24px rgba(0,0,0,.35)}
