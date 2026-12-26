@@ -13,8 +13,10 @@
      عايز تضيف سلوت جديد؟ زوّد سطر هنا، وحُط قرايته في js/course-cover.js. */
   var ITEMS = [
     { key: "teacher", label: "صورة المستر", w: 600, h: 600, path: "site-teacher.jpg",
+      fallback: "hero-photo.webp",
       hint: "الصورة الدائرية في أول الصفحة الرئيسية. أفضل مقاس مربّع 600×600 (الوش في النص)." },
     { key: "logo", label: "اللوجو (EK)", w: 512, h: 512, path: "site-logo.png", raw: true,
+      fallback: "ek-logo.webp",
       hint: "اللوجو الصغير اللي في شريط الصفحات. الأفضل صورة مربّعة بخلفية شفافة (PNG) 512×512. بيتحفظ زي ما هو من غير قص." },
   ];
   var MAX = 8 * 1024 * 1024;
@@ -75,9 +77,31 @@
         var empty = U.el("span", "adm-cover-empty", "الصورة الأصلية");
         prev.appendChild(img);
         prev.appendChild(empty);
+        /* الكادر كان بيفضل فاضي (أسود) لو مفيش صورة مرفوعة، فكريم يفتكر الموقع
+           بايظ. دلوقتي بيعرض الصورة الأصلية اللي في الريبو نفسها — اللي الزوار
+           شايفينها فعلاً — وشارة صغيرة تقول إن دي الأصلية. */
+        empty.style.position = "absolute";
+        empty.style.bottom = "8px";
+        empty.style.insetInlineStart = "8px";
+        empty.style.background = "rgba(4,12,20,.62)";
+        empty.style.color = "#fff";
+        empty.style.padding = "2px 9px";
+        empty.style.borderRadius = "999px";
+        empty.style.fontSize = "11.5px";
+        empty.style.fontWeight = "800";
+        empty.style.display = "block";
         function paint(url) {
-          if (url) { img.src = url; img.style.display = "block"; empty.style.display = "none"; }
-          else { img.removeAttribute("src"); img.style.display = "none"; empty.style.display = "block"; }
+          if (url) {
+            img.src = url;
+            img.style.display = "block";
+            img.style.opacity = "1";
+            empty.style.display = "none";
+            return;
+          }
+          img.src = it.fallback || "";
+          img.style.display = it.fallback ? "block" : "none";
+          img.style.opacity = ".92";
+          empty.style.display = "block";
         }
         paint(byKey[it.key]);
         card.appendChild(prev);
