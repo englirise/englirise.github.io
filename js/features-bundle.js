@@ -95,8 +95,14 @@
     h.textContent = T("الحساب مفتوح على جهاز تاني", "This account is open on another device");
     h.style.cssText = "font-size:1.1rem;margin:0 0 8px;color:#F2F7FB";
     var p = document.createElement("p");
-    p.textContent = T("كل حساب بيشتغل على جهاز واحد. لو غيّرت موبايلك أو مسحت بيانات المتصفح، ابعت طلب فتح ومستر كريم هيوافق عليه.",
-      "Each account works on one device. If you changed your phone, send an unlock request and your teacher will approve it.");
+    p.textContent = T("كل حساب مسموح له بجهازين (موبايل + لابتوب مثلًا). الجهاز الجديد بيقفل الحساب لحد ما مستر كريم يوافق، عشان الحساب ما يتشاركش بين طلبة تانية.",
+      "Each account may use two devices (a phone and a laptop, for example). A new device locks the account until your teacher approves, so the account is not shared between students.");
+    var steps = document.createElement("ol");
+    steps.style.cssText = "text-align:start;font-size:.85rem;line-height:1.9;color:#9BB0C2;margin:0 0 12px;padding-inline-start:20px";
+    [T("دوس «اطلب فتح على الجهاز الجديد».", "Tap “Request unlock for this device”."),
+     T("مستر كريم بيوصله الطلب على طول، وبيوافق عليه.", "Your teacher gets the request right away and approves it."),
+     T("أول ما يوافق، الصفحة بتفتح لوحدها من غير ما تعمل حاجة.", "Once approved, the page opens by itself.")
+    ].forEach(function (line) { var li = document.createElement("li"); li.textContent = line; steps.appendChild(li); });
     p.style.cssText = "font-size:.9rem;line-height:1.8;color:#9BB0C2;margin:0 0 12px";
     var meta = document.createElement("p");
     meta.textContent = info && info.since ? T("مربوط من", "bound since ") + fmt(info.since) : "";
@@ -123,7 +129,7 @@
         else { localStorage.removeItem("sb-muylazfwejossqxfxgis-auth-token"); location.href = "login.html"; }
       } catch (e) { location.href = "login.html"; }
     });
-    card.appendChild(icon); card.appendChild(h); card.appendChild(p); card.appendChild(meta);
+    card.appendChild(icon); card.appendChild(h); card.appendChild(p); card.appendChild(steps); card.appendChild(meta);
     card.appendChild(note); card.appendChild(ask); card.appendChild(wa); card.appendChild(out);
     wrap.appendChild(card);
     document.body.appendChild(wrap);
