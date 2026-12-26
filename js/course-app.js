@@ -5992,11 +5992,24 @@ async function showLesson(id, routeToken){
      للطالب المشترك رسالة «الدرس ده بعد الاشتراك» وهو مشترك. بنستنى الجلسة
      ونجرب القراءة تاني قبل أي حكم على الاشتراك. */
   if ((l.error || !l.data) && !isAdmin) {
+    /* أول قراءة بتحصل قبل ما التوكن يتركّب على العميل، فبترجع فاضية والطالب
+       المشترك بيشوف رسالة اشتراك. بنعيد القراءة: مرة على طول لو الجلسة موجودة،
+       ولو الجلسة لسه بتتحمّل بنستنى لحد ٣ ثواني قبل ما نحكم. */
+    const readLesson = function () {
+      return db.from('lessons').select('id,course_id,title,content,position,requires_quiz_pass').eq('id', id).maybeSingle();
+    };
     try {
       const s = await db.auth.getSession();
-      if (!(s && s.data && s.data.session)) await new Promise(function (r) { setTimeout(r, 700); });
-      const again = await db.from('lessons').select('id,course_id,title,content,position,requires_quiz_pass').eq('id', id).maybeSingle();
-      if (again && again.data) l = again;
+      if (s && s.data && s.data.session) {
+        const again = await readLesson();
+        if (again && again.data) l = again;
+      } else {
+        for (let i = 0; i < 6 && (!l || !l.data); i++) {
+          await new Promise(function (r) { setTimeout(r, 500); });
+          const again = await readLesson();
+          if (again && again.data) { l = again; break; }
+        }
+      }
     } catch (e) {}
     if (isStaleRoute()) return;
   }
