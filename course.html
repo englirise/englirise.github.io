@@ -3319,7 +3319,7 @@ function lsFlow(file, L, vocab, title, partLabel, sents){
   return root;
 }
 
-function lsLesson(file, seriesTitle, partLabel, inline){
+function lsLesson(file, seriesTitle, partLabel, inline, showShadow){
   const L = LSLESS[file];
   let data = {};
   try { data = JSON.parse(lsDecode(L.m) || '{}'); } catch (e) { data = {}; }
@@ -3529,7 +3529,7 @@ function lsLesson(file, seriesTitle, partLabel, inline){
      وبس لو الدرس فيه مقطع صوت (جمل السكريبت موجودة). */
   const shSents = lsSentences(file, L);
   let scrShadow = null, shCard = null;
-  if (shSents.length) {
+  if (shSents.length && showShadow !== false) {
     scrShadow = lpScreen('تدريب شادوينج', function (body) {
       body.appendChild(lsShadowBlock(file, shSents));
     });
@@ -3766,7 +3766,7 @@ function lsPlayer(series, p){
     }
     li.dataset.built = '1';
     if (UK_LESSONS[file] && UK_LESSONS[file].track === 'us') { li.appendChild(ukLesson({ u: file, lv: UK_LESSONS[file].level, t: series.title })); return; }
-    if (LSLESS[file]) { li.appendChild(lsLesson(file, series.title, series.parts.length > 1 ? ('جزء ' + arDigits(p.part || 1)) : '', true)); return; }
+    if (LSLESS[file]) { li.appendChild(lsLesson(file, series.title, series.parts.length > 1 ? ('جزء ' + arDigits(p.part || 1)) : '', true, (p.part || 1) >= series.parts.length)); return; }
     const au = document.createElement('audio');
     au.className = 'ls-audio'; au.controls = true; au.preload = 'none'; au.dir = 'ltr'; au.hidden = true;
     const btn = document.createElement('button');
