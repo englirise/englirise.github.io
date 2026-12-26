@@ -1442,6 +1442,28 @@
       chips.appendChild(chip);
     });
     card.appendChild(chips);
+    /* توزيع الدرجة: الاختيار المتعدد ٧٠٪ والمقالي ٣٠٪ (قرار كريم). بنجيب
+       الأرقام من exam_final_score عشان تفضل نفس الحساب اللي الشهادة بتستخدمه. */
+    const weightBox = mk("div", "score-weights");
+    weightBox.appendChild(mk("p", "score-weights-rule", t("الاختيار المتعدد ٧٠٪ · المقالي ٣٠٪ (بيتصحح من مستر كريم)", "Multiple choice 70% · Written 30% (marked by Mr Kareem)")));
+    const weightLines = mk("p", "score-weights-nums", t("بنحسب درجتك…", "Working out your score…"));
+    weightBox.appendChild(weightLines);
+    card.appendChild(weightBox);
+    try {
+      client.rpc("exam_final_score", { p_exam: exam.id }).then(function (r) {
+        const w = r && !r.error ? r.data : null;
+        if (!w) { weightLines.textContent = ""; return; }
+        const bits = [];
+        if (w.mcq_pct !== null && w.mcq_pct !== undefined) bits.push(t("اختيار متعدد: ", "Multiple choice: ") + w.mcq_score + "/" + w.mcq_total + " (" + w.mcq_pct + "%)");
+        if (Number(w.written_total) > 0) {
+          bits.push(Number(w.written_pending) > 0
+            ? t("مقالي: لسه بيتصحح (" + w.written_total + " درجة)", "Written: waiting for marking (out of " + w.written_total + ")")
+            : t("مقالي: " + w.written_earned + "/" + w.written_total + " (" + w.written_pct + "%)", "Written: " + w.written_earned + "/" + w.written_total + " (" + w.written_pct + "%)"));
+        }
+        if (w.final_pct !== null && w.final_pct !== undefined) bits.push(t("درجتك الحالية: " + w.final_pct + "%", "Your score so far: " + w.final_pct + "%"));
+        weightLines.textContent = bits.join(" · ");
+      }).catch(function () { weightLines.textContent = ""; });
+    } catch (e) { weightLines.textContent = ""; }
     /* نماذج الإجابة جنب النتيجة: «مختصر» أرقام وحروف بس، و«مفصل» السؤال
        باختياراته والإجابة الصحيحة وشرحها. */
     const LETTERS = ["أ", "ب", "ج", "د", "هـ", "و"];
