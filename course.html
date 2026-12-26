@@ -599,7 +599,7 @@ body.on-courses #extras-box,body.on-courses #extras2-box,body.on-courses #extras
 .ls-chip{display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.85rem;font-weight:600;cursor:pointer}
 .ls-chip b{width:22px;height:22px;border-radius:50%;background:rgba(34,211,238,.16);color:var(--brand-300);display:inline-flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:800}
 .ls-chip:hover,.ls-chip:focus-visible{border-color:var(--brand-300);outline:none}
-.ls-step{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px 18px 16px;margin:0 0 14px}
+.ls-step{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px 16px 14px;margin:0 0 10px}
 .ls-step-h{display:flex;align-items:center;gap:10px;margin:0 0 14px}
 .ls-num{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--brand-300),var(--brand-600));color:#04141C;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;font-size:.95rem}
 .ls-step-h h2{margin:0;font-size:1.08rem;line-height:1.4}
@@ -1115,7 +1115,10 @@ html[data-theme="dark"] .ls-phar{color:#9BB0C2}
 
 /* خطوة «كرر بعد المتحدث»: نفس لغة باقي شاشات التمرين (نفس الحدود والألوان
    والأزرار) عشان تبان امتداد للتمرين مش حاجة غريبة عنه. */
-.lx-playerbar{margin:0 0 10px;padding:8px 10px 6px;border:1px solid #DCE8EF;border-radius:16px;background:#fff}
+.lx-playerbar{margin:0 0 8px;padding:10px 12px 8px;border:1px solid #DCE8EF;border-radius:16px;background:#fff}
+.lx-introrow{margin-top:10px;padding-top:10px;border-top:1px solid #EDF4F8}
+.lx-lead{text-align:center;margin:0 0 2px}
+html[data-theme="dark"] .lx-introrow{border-top-color:#1E3B4B}
 html[data-theme="dark"] .lx-playerbar{background:#0F2431;border-color:#1E3B4B}
 .lx-startcard{margin-top:10px;padding:12px 14px}
 .lx-startcard .lx-primary{margin:0}
@@ -2615,6 +2618,8 @@ function lsFlow(file, L, vocab, title, partLabel, sents){
   const playerBar = document.createElement('div'); playerBar.className = 'lx-playerbar';
   playerBar.appendChild(lxPlayer(file));
   function show() {
+    const old = playerBar.querySelector('.lx-introrow');
+    if (old) old.remove();
     const kids = [playerBar];
     for (let k = 0; k < arguments.length; k++) kids.push(arguments[k]);
     root.replaceChildren.apply(root, kids);
@@ -2664,21 +2669,17 @@ function lsFlow(file, L, vocab, title, partLabel, sents){
 
   function renderIntro() {
     st.phase = 'intro';
-    const card = document.createElement('div'); card.className = 'lx-card';
-    const kick = document.createElement('p'); kick.className = 'lx-kicker';
-    kick.textContent = 'درس استماع' + (L.level ? ' · مستوى ' + L.level : '');
-    const t = document.createElement('h3'); t.className = 'lx-title'; t.textContent = cleanLsTitle(title || 'درس استماع');
-    const sub = document.createElement('p'); sub.className = 'lx-sub';
-    sub.textContent = (partLabel ? partLabel + ' · ' : '') + arDigits(total) + ' كلمة · '
-      + arDigits((L.q || []).length) + ' أسئلة · مستوى ' + (L.level || 'A1');
+    /* العنوان والأرقام موجودين في هيدر كارت الدرس فوق خلاص، فمفيش داعي نكررهم تاني.
+       المشغّل و«ابدأ» في كتلة واحدة، والخطوات بعدهم مباشرة. */
+    const hint = document.createElement('p'); hint.className = 'lx-hint lx-lead';
+    hint.textContent = 'اسمع المقطع مرة واحدة، وبعدين ابدأ. المشغّل بيفضل معاك في كل خطوة.';
+    show(hint);
+    const row = document.createElement('div'); row.className = 'lx-introrow';
     const go = document.createElement('button'); go.type = 'button'; go.className = 'lx-primary';
     go.textContent = 'ابدأ';
     go.addEventListener('click', function () { st.phase = 'word'; st.i = 0; st.right = 0; st.wrong = []; savePos(); paint(); });
-    /* المشغّل في كارته، و«ابدأ» في كارت لوحده تحته — كانوا مزحومين في كارت واحد. */
-    card.append(t, sub);
-    const startCard = document.createElement('div'); startCard.className = 'lx-card lx-startcard';
-    startCard.appendChild(go);
-    show(card, startCard);
+    row.appendChild(go);
+    playerBar.appendChild(row);
   }
 
   function renderWord() {
