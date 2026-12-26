@@ -462,10 +462,6 @@
       if (u) mount(u);
       return;
     }).catch(function () {});
-    client.auth.getSession().then(function (s) {
-      var session = s && s.data && s.data.session;
-      if (session && session.user) mount(session.user);
-    }).catch(function () {});
     client.auth.onAuthStateChange(function (event, session) {
       if (session && session.user) {
         if (event !== "TOKEN_REFRESHED") mount(session.user);
