@@ -6955,6 +6955,7 @@ function clearSlowBootNote(){ const n = document.getElementById('slow-boot-note'
   }
   profile = p.data;
   isAdmin = !!(adm.data && !adm.error) || (bootAdminRpc === true);
+  try { window.__isAdmin = isAdmin; } catch (e) {}
   writeBoot(profile);
   /* الصلاحيات بتحمّل في الخلفية: مش شرط ترسم الشاشة. كانت بتأخّر أول رسم
      رحلة شبكة كاملة بعد البروفايل. */

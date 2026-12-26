@@ -375,7 +375,10 @@
          بنسيب الحالة معلّقة ونخلي الزرار يفتح الكورس (الصفحة نفسها بتتحقق). */
       var accessKnown = !!(out[3] || (out[5] && out[5].length));
       var unknown = !active && !accessKnown && !!uid;
-      var state = active ? "on" : (unknown ? "muted" : (isMine ? "off" : "muted"));
+      /* المدير مش طالب: مفيش «مش لصفك» ولا «مش مشترك» على كروت الكورسات،
+         وبيفتح أي كورس. بيانه بس شارة «صفّك» على كارت صفه. */
+      var isAdminUser = !!window.__isAdmin;
+      var state = isAdminUser ? "on" : (active ? "on" : (unknown ? "muted" : (isMine ? "off" : "muted")));
 
       var card = document.createElement("a");
       card.className = "cc-card" + (state === "muted" ? " is-off" : "");
@@ -399,7 +402,7 @@
       if (title.indexOf(kicker.textContent) < 0) top.appendChild(kicker);
       /* شارة «صفّك» على كارت صفّ الطالب */
       if (isMineRow) { var mchip = chip("صفّك", "on"); mchip.className += " cc-mine"; top.appendChild(mchip); }
-      top.appendChild(chip(
+      if (!isAdminUser) top.appendChild(chip(
         state === "on" ? "اشتراكك مفعّل"
           : unknown ? "بنحدّث حالتك…"
           : (isSkills ? "مفتوح للكل" : (state === "off" ? "مش مشترك" : (isGradeCourse ? "مش لصفك" : "متاح للاشتراك"))),

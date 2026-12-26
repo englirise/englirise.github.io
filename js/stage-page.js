@@ -23,7 +23,15 @@
 
   function myGrade(cb) {
     var sb = window.__sb;
-    if (!sb) { cb(""); return; }
+    /* العميل بيتجهّز في public-auth.js بعدنا بشوية — بنستناه بدل ما الشارة
+       تضيع (صفّك مكانتش بتظهر في صفحة المرحلة). */
+    if (!sb) {
+      var tries = 0;
+      var iv = setInterval(function () {
+        if (window.__sb || ++tries > 12) { clearInterval(iv); myGrade(cb); }
+      }, 250);
+      return;
+    }
     sb.auth.getSession().then(function (s) {
       var u = s && s.data && s.data.session && s.data.session.user;
       if (!u) { cb(""); return; }
