@@ -47,7 +47,7 @@
       "#pwa-tip #pwa-howto{order:2;background:transparent!important;border:0!important;color:inherit!important;" +
       "opacity:.72;text-decoration:underline;text-underline-offset:3px;" +
       "font:600 11.5px/1.4 Cairo,Tahoma,system-ui,sans-serif!important;padding:4px 2px!important;white-space:nowrap}" +
-      "#pwa-tip #pwa-install{order:3;background:#0A93A6;color:#fff;font-weight:800;height:34px;padding:0 15px;white-space:nowrap}" +
+      "#pwa-tip #pwa-install{order:3;background:#0A7C8C;color:#fff;font-weight:800;height:34px;padding:0 15px;white-space:nowrap}" +
       "#pwa-tip #pwa-close{order:4;background:transparent;color:inherit;opacity:.65;font-size:15px;padding:6px;line-height:1}" +
       "html[data-theme=dark] #pwa-tip{background:#0F2A38;border-bottom-color:#1B3448;color:#F2F7FB}" +
       "@media(max-width:430px){#pwa-tip{padding:7px 12px;gap:8px;font-size:12px}" +
