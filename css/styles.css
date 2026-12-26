@@ -2104,8 +2104,10 @@ html[data-theme="dark"] .lsm-card{background:#16242F;color:#F2F7FB}
 html[data-theme="light"] .lsm-card{background:#0F2233;color:#F2F7FB}
 .lsm-card:active{transform:scale(.98)}
 .lsm-card.sel{border-color:var(--brand-500,#22B8CF)}
-.lsm-card.ok{background:#12B76A;color:#fff;border-color:#12B76A}
-.lsm-card.bad{background:#E5484D;color:#fff;border-color:#E5484D}
+/* الصح والغلط لازم يبانوا حتى لو ستايل أزرار الصفحة (أو :disabled) بيغلب،
+   زي صفحة ملف الطالب اللي فيها قواعد أزرار عامة. */
+.lsm-card.ok,.lsm-card.ok:disabled,.lsm-card.ok[disabled]{background:#12B76A!important;color:#fff!important;border-color:#12B76A!important;opacity:1!important}
+.lsm-card.bad,.lsm-card.bad:disabled,.lsm-card.bad[disabled]{background:#E5484D!important;color:#fff!important;border-color:#E5484D!important;opacity:1!important}
 .lsm-live{font-size:.76rem;color:#44586A;text-align:center;margin:8px 0 0;font-weight:600}
 html[data-theme="dark"] .lsm-live{color:#9BB0C2}
 .lsm-done{text-align:center;font-weight:800;color:#0E9F5B;margin:10px 0 2px}
