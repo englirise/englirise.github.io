@@ -4019,36 +4019,78 @@ function ukLesson(x){
   return wrap;
 }
 function ukCards(level){
+  /* نفس كارت المسار الأمريكي بالحرف (نفس .ls-card و.ls-grid و.ls-open):
+     رقم في مربع + عنوان عربي وتحته الإنجليزي + سطر المعلومة + سهم، والضغط
+     بيفتح الدرس جوه الكارت. قبل كده البريطاني كان لستة صفوف بشريط وزر
+     تشغيل منفصل، فالمسارين كانوا شكلين مختلفين لنفس الحاجة. */
   const rows = UK_LISTEN.filter(function (x) { return x.lv === level; });
   const wrap = document.createElement('div'); wrap.className = 'ls-wrap';
   if (!rows.length) {
-    wrap.appendChild(h('p',{class:'pane-empty'},'المستوى ده لسه مفيش فيه مقاطع.'));
+    const empty = document.createElement('p');
+    empty.className = 'ls-lead';
+    empty.textContent = 'المستوى ده لسه مفيش فيه مقاطع.';
+    wrap.appendChild(empty);
     return wrap;
   }
-  const lead = document.createElement('p'); lead.className = 'ls-lead';
-  lead.textContent = 'دوس تشغيل واسمع المقطع.';
-  wrap.appendChild(lead);
-  const ul = document.createElement('ul'); ul.className = 'ls-uk';
-  rows.forEach(function (x) {
+  const grid = document.createElement('div'); grid.className = 'ls-grid';
+  rows.forEach(function (x, i) {
+    const card = document.createElement('article'); card.className = 'ls-card';
+    const open = document.createElement('button');
+    open.type = 'button'; open.className = 'ls-open'; open.setAttribute('aria-expanded', 'false');
+    const num = document.createElement('span'); num.className = 'ls-num-badge';
+    num.textContent = arDigits(i + 1);
+    const col = document.createElement('span'); col.className = 'ls-oc';
+    const enTitle = cleanLsTitle(x.t);
+    const arTitle = lsArTitle(x.t);
+    const name = document.createElement('span'); name.className = 'ls-ot';
+    name.textContent = arTitle || enTitle;
+    if (arTitle) { name.lang = 'ar'; name.dir = 'rtl'; } else { name.lang = 'en'; name.dir = 'ltr'; }
+    col.appendChild(name);
+    if (arTitle) {
+      const en = document.createElement('span'); en.className = 'ls-oe'; en.lang = 'en'; en.dir = 'ltr';
+      en.textContent = enTitle;
+      col.appendChild(en);
+    }
+    const meta = document.createElement('span'); meta.className = 'ls-om';
+    const bits = [];
+    if (x.d) bits.push(String(x.d));
+    const L0 = UK_LESSONS[x.u];
+    if (L0 && L0.q && L0.q.length) bits.push(arDigits(L0.q.length) + ' سؤال فهم');
+    meta.textContent = bits.join(' · ');
+    col.appendChild(meta);
+    const arrow = document.createElement('span'); arrow.className = 'ls-arrow';
+    arrow.setAttribute('aria-hidden', 'true'); arrow.textContent = '←';
+    open.append(num, col, arrow);
+    card.appendChild(open);
+
+    const body = document.createElement('div'); body.className = 'ls-body'; body.hidden = true;
+    const holder = document.createElement('ul'); holder.className = 'ls-parts';
     const li = document.createElement('li'); li.className = 'ls-item';
-    const head = document.createElement('div'); head.className = 'ls-row';
-    const name = document.createElement('span'); name.className = 'ls-n'; name.dir = 'ltr';
-    name.textContent = arDigits(x.n) + '. ' + x.t;
-    const dur = document.createElement('span'); dur.className = 'ls-meta'; dur.dir = 'ltr'; dur.textContent = x.d;
-    head.append(name, dur);
-    if (UK_LESSONS[x.u]) { li.appendChild(head); li.appendChild(ukLesson(x)); ul.appendChild(li); return; }
-    const au = document.createElement('audio');
-    au.className = 'ls-audio'; au.controls = true; au.preload = 'none'; au.dir = 'ltr'; au.hidden = true;
-    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'ls-play';
-    btn.textContent = lsGuest ? '🔒 سجّل دخول عشان تسمع المقطع' : '▶ شغّل المقطع';
-    btn.addEventListener('click', function () {
-      if (lsGuest) { location.href = 'login.html'; return; }
-      lsPlayUk(x.u, au, btn);
+    if (UK_LESSONS[x.u]) {
+      li.appendChild(ukLesson(x));
+    } else {
+      const au = document.createElement('audio');
+      au.className = 'ls-audio'; au.controls = true; au.preload = 'none'; au.dir = 'ltr'; au.hidden = true;
+      const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'ls-play';
+      btn.textContent = lsGuest ? '🔒 سجّل دخول عشان تسمع المقطع' : '▶ شغّل المقطع';
+      btn.addEventListener('click', function () {
+        if (lsGuest) { location.href = 'login.html'; return; }
+        lsPlayUk(x.u, au, btn);
+      });
+      li.append(btn, au);
+    }
+    holder.appendChild(li);
+    body.appendChild(holder);
+    card.appendChild(body);
+    open.addEventListener('click', function () {
+      const willOpen = body.hidden;
+      body.hidden = !willOpen;
+      card.classList.toggle('is-open', willOpen);
+      open.setAttribute('aria-expanded', String(willOpen));
     });
-    li.append(head, btn, au);
-    ul.appendChild(li);
+    grid.appendChild(card);
   });
-  wrap.appendChild(ul);
+  wrap.appendChild(grid);
   return wrap;
 }
 function arDigits(n){ return String(n).replace(/[0-9]/g, function (d) { return '0123456789'[+d]; }); }
