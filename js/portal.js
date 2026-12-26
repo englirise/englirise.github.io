@@ -3654,6 +3654,9 @@
     if (/not confirmed/i.test(msg)) return "الحساب لسه مش مفعّل. كلّم الأستاذ.";
     if (/password should be/i.test(msg)) return "كلمة المرور ضعيفة. اكتب 8 أحرف على الأقل.";
     if (/rate limit|too many/i.test(msg)) return "محاولات كتير. استنى شوية وجرّب تاني.";
+    if (/banned|blocked|disabled/i.test(msg)) return "الحساب ده موقوف. كلّم الأستاذ.";
+    if (/user not found|no user/i.test(msg)) return "الرقم ده مش مسجّل عندنا. اعمل حساب جديد.";
+    if (/captcha/i.test(msg)) return "مشكلة في التحقق الأمني من السيرفر. كلّم الأستاذ.";
     if (/invalid/i.test(msg) && /email/i.test(msg)) return "تعذر إنشاء الحساب (خطأ في إعداد النظام). ابلغ الأستاذ.";
     return msg;
   }
@@ -3683,48 +3686,26 @@
        الصفحة مفتوحة شوية أو المحاولة الأولى فشلت، التوكن يبقى مستعمل والسيرفر
        بيرفضه برسالة captcha. قبل كده كنا بنعيد المحاولة بنفس التوكن فبتفشل تاني
        والطالب يشوف رسالة إنجليزي مش مفهومة. دلوقتي بنعمل reset ونجيب توكن جديد. */
-    function isCaptchaError(e) {
-      if (!e) return false;
-      return /captcha/i.test(String(e.message || "") + " " + String(e.code || "") + " " + String(e.status || ""));
-    }
     let signIn = null;
-    let capTries = 0;
-    /* أربع محاولات: التحقق الأمني (Turnstile) بياخد وقت على خط بطيء — اتقاس
-       ١٨٫٨ ثانية — والطلب من غير توكن بيترفض على السيرفر على طول. فبنستنى
-       التوكن (٣٠ ثانية في الأولى، ٢٠ بعد كده) بدل ما نبعت طلب فاشل من أصله،
-       وبنجيب توكن جديد قبل كل محاولة بعد الأولى لأن التوكن بيتصرف مرة واحدة. */
-    for (let attempt = 0; attempt < 4; attempt++) {
+    /* التحقق الأمني (Cloudflare Turnstile) اتقفل من سوبابيز بقرار كريم
+       (٢٦ ديسمبر ٢٠٢٦): كان بيوقف الدخول على شبكات كتير لأنه بياخد ١٨+ ثانية
+       يدّي توكن، والطلب من غيره بيترفض. فمفيش توكن، ومفيش انتظار، ومفيش أي
+       رسالة تحقق أمني في صفحة الدخول. بنعيد المحاولة مرة واحدة لو ده عطل
+       مؤقت في الشبكة (مش كلمة مرور غلط). */
+    for (let attempt = 0; attempt < 3; attempt++) {
       try {
-        var capTok = null;
-        var waitNote = null;
-        if (window.engCaptchaToken) {
-          if (attempt > 0 && window.engCaptchaReset) window.engCaptchaReset();
-          waitNote = setTimeout(function () { say("بنتأكد إنك مش روبوت… لو ظهر مربع تحقق تحت اضغط عليه.", ""); }, 1200);
-          capTok = await window.engCaptchaToken({ waitMs: attempt === 0 ? 30000 : 20000 });
-          clearTimeout(waitNote);
-          if (!capTok) return say("التحقق الأمني (Cloudflare) واقف ومش بيرسل. اضغط على المربع لو ظاهر، أو جرّب من شبكة تانية واعمل تحديث للصفحة.", "error");
-        }
         var slowNote = setTimeout(function () {
           say("السيرفر بطيء دلوقتي… لسه بنحاول، استنى شوية.", "");
         }, 10000);
         signIn = await withTimeout(client.auth.signInWithPassword({
           email: id.email,
-          password: String(form.get("password")),
-          options: capTok ? { captchaToken: capTok } : undefined
+          password: String(form.get("password"))
         }), "auth_timeout", 45000).finally(function () { clearTimeout(slowNote); });
       } catch (e) {
         signIn = null;
         if (attempt >= 2) break;
         say("السيرفر مشغول… بنحاول تاني.", "");
         await new Promise(function (r) { setTimeout(r, 800); });
-        continue;
-      }
-      if (signIn && signIn.error && isCaptchaError(signIn.error)) {
-        capTries++;
-        if (capTries > 2) return say("التحقق الأمني اترفض كذا مرة. اعمل تحديث للصفحة وجرّب تاني.", "error");
-        say("بنجهّز تحقق الأمان من جديد…", "");
-        await new Promise(function (r) { setTimeout(r, 600); });
-        signIn = null;
         continue;
       }
       if (signIn && signIn.error && temporary(signIn.error) && attempt < 1) {
@@ -3743,10 +3724,7 @@
     /* التوكن بيتصرف مرة واحدة: بعد أي محاولة فاشلة (كلمة مرور غلط مثلًا) لازم
        نجيب توكن جديد، وإلا المحاولة اللي بعدها تترفض كـ«captcha» وتستنى دورة
        إعادة محاولة كاملة. ده كان أهم سبب إن الدخول «بيتأخر». */
-    if (error) {
-      if (window.engCaptchaReset) window.engCaptchaReset();
-      return say(arErr(error.message), "error");
-    }
+    if (error) return say(arErr(error.message), "error");
     await loadProfile(data.user);
     /* بعد الدخول بنفضل على كارت الحساب — مفيش تحويل تلقائي (قرار كريم). */
   });
@@ -3771,29 +3749,15 @@
       if (!parentId) return say("رقم ولي الأمر مش مظبوط (11 رقم يبدأ بـ 01). سيبه فاضي لو مش عايز تكتبه.", "error");
       if (parentId.phone === id.phone) return say("رقم ولي الأمر لازم يكون غير رقم موبايلك.", "error");
     }
-    const signupOpts = function (tok) {
-      return {
-        email: id.email,
-        password: password,
-        options: {
-          captchaToken: tok || undefined,
-          data: { full_name: fullName, grade: grade, phone: id.phone, parent_phone: parentId ? parentId.phone : undefined, policy_version: POLICY_VERSION }
-        }
-      };
-    };
-    let capTokUp = window.engCaptchaToken ? await window.engCaptchaToken({ waitMs: 30000 }) : null;
-    if (window.engCaptchaToken && !capTokUp) return say("التحقق الأمني (Cloudflare) واقف ومش بيرسل. اضغط على المربع لو ظاهر، أو جرّب من شبكة تانية واعمل تحديث للصفحة.", "error");
-    let upRes = await client.auth.signUp(signupOpts(capTokUp));
-    /* نفس حكاية الدخول: التوكن المستعمل/المنتهي بيترفض — بنعمله reset ونجيب واحد جديد */
-    if (upRes && upRes.error && /captcha/i.test(String(upRes.error.message || ""))) {
-      if (window.engCaptchaReset) window.engCaptchaReset();
-      await new Promise(function (r) { setTimeout(r, 1600); });
-      capTokUp = window.engCaptchaToken ? await window.engCaptchaToken({ waitMs: 20000 }) : null;
-      upRes = await client.auth.signUp(signupOpts(capTokUp));
-      if (upRes && upRes.error && /captcha/i.test(String(upRes.error.message || ""))) {
-        return say("تحقق الأمان خلص صلاحيته — اعمل تحديث للصفحة وجرّب تاني.", "error");
+    /* التسجيل من غير توكن تحقق كمان — التحقق الأمني اتقفل من سوبابيز
+       (قرار كريم، ٢٦ ديسمبر ٢٠٢٦) عشان الدخول ما يتعطّلش على شبكات بطيئة. */
+    const upRes = await client.auth.signUp({
+      email: id.email,
+      password: password,
+      options: {
+        data: { full_name: fullName, grade: grade, phone: id.phone, parent_phone: parentId ? parentId.phone : undefined, policy_version: POLICY_VERSION }
       }
-    }
+    });
     const { data, error } = upRes;
     if (error) return say(arErr(error.message), "error");
     if (data.session) {
