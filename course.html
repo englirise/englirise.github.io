@@ -2371,6 +2371,7 @@ html[data-theme="dark"] .lp-on .lx-playerbar{border-color:#1E3B4B}
 <!-- صفحة «استكشف المنهج» للزائر: وحدات وأسماء دروس وسعر قبل التسجيل. -->
 <script src="js/config-i18n.js?v=704"></script>
 <script src="js/idioms.js?v=704"></script>
+<script src="js/reading.js?v=704"></script>
 <script>
 const db = (window.__sb && typeof window.__sb.from === 'function') ? window.__sb : supabase.createClient(
   'https://muylazfwejossqxfxgis.supabase.co',
@@ -6348,7 +6349,7 @@ function levelSkills(track, code){
   const c = levelCounts(code, track);
   const sh = (typeof SHADOW !== 'undefined' && SHADOW.rows) ? SHADOW.rows : [];
   const wr = (typeof WRITING !== 'undefined' && WRITING.rows) ? WRITING.rows : [];
-  return { listen:c.listen, speak:sh.length, read: booksOf(code).length,
+  return { listen:c.listen, speak:sh.length, read: booksOf(code).length + readingCountOf(code),
            write:wr.length, grammar: grCountOf(code), words: c.idioms };
 }
 /* الجرامر موزّع على المستويات حسب صعوبة القاعدة (قرار كريم). المفتاح هو slug
@@ -6446,11 +6447,60 @@ function idiomsCard(){
 let LVL_TAB = '';
 /* تعبيرات المستوى: نفس مجموعات «كلمات وتعبيرات» بس كل مستوى بيشوف تعبيراته هو،
    من غير تكرار ولا فلتر — التجميع بالموضوع زي ما هو. */
+function readingWord(n){ return arDigits(n) + ' ' + (n === 1 ? 'قطعة' : n === 2 ? 'قطعتين' : 'قطع'); }
 function levelIdiomGroups(code){
   return IDIOMS.filter(function (g) { return g.level === code && g.rows.length; });
 }
 function levelIdiomCount(code){
   return levelIdiomGroups(code).reduce(function (n, g) { return n + g.rows.length; }, 0);
+}
+/* دروس القراءة (js/reading.js): قطعة + سؤالين + كلمات، والعدد بيتقرا من البيانات. */
+function readingRowsOf(code){
+  return (window.ENG_READING_ALL || []).filter(function (r) { return r.level === code; });
+}
+function readingCountOf(code){ return readingRowsOf(code).length; }
+function readingCard(r){
+  const card = h('article',{class:'id-card'});
+  const head = h('div',{class:'id-meta'},
+    h('b',{dir:'ltr',lang:'en'}, r.title),
+    h('span',{dir:'ltr',class:'id-lvl'}, r.level));
+  head.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px';
+  const body = h('div');
+  body.style.cssText = 'display:grid;gap:10px;padding:10px 12px 12px;border-top:1px solid var(--line)';
+  const pass = h('p',{dir:'ltr',lang:'en'}, r.passage);
+  pass.style.cssText = 'margin:0;font-size:.86rem;line-height:1.75;color:var(--text)';
+  body.appendChild(pass);
+  r.qs.forEach(function (q) {
+    const qp = h('p',{dir:'ltr',lang:'en'}, q.stem);
+    qp.style.cssText = 'margin:4px 0 0;font-size:.85rem;font-weight:700;color:var(--text)';
+    const row = h('div');
+    row.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px';
+    const note = h('span');
+    note.style.cssText = 'font-size:.78rem;font-weight:700;min-height:1em';
+    q.opts.forEach(function (o, i) {
+      const b = h('button',{type:'button',dir:'ltr',lang:'en'}, o);
+      b.style.cssText = 'padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--text);font:inherit;font-size:.8rem;cursor:pointer';
+      b.addEventListener('click', function () {
+        const right = i === q.ans;
+        note.textContent = right ? '✓' : '✗';
+        note.style.color = right ? '#0A93A6' : '#C0392B';
+        b.style.borderColor = right ? '#0A93A6' : '#C0392B';
+      });
+      row.appendChild(b);
+    });
+    body.append(qp, row, note);
+  });
+  if (r.vocab && r.vocab.length) {
+    const v = h('div');
+    v.style.cssText = 'display:grid;gap:4px;border-top:1px dashed var(--line);padding-top:8px';
+    r.vocab.forEach(function (x) {
+      v.appendChild(h('small',{dir:'ltr',lang:'en'}, x[0] + ' — ' + x[1]));
+    });
+    v.style.fontSize = '.8rem';
+    body.appendChild(v);
+  }
+  card.append(head, body);
+  return card;
 }
 /* مرجع الجرامر: نفس جدول grammar.html (public.grammar_ref). الكارت في شبكة
    المهارات بياخد عدد المواضيع الحقيقي من الداتا، والمواضيع نفسها بتفتح من جوه
@@ -6545,7 +6595,7 @@ function showLevel(track, code, wantTab){
   const tabs = [
     { id:'listen', n:s.listen },
     { id:'speak', n:shRows.length, sub:shRows.length ? lessonWord(shRows.length) : null },
-    { id:'read', n:s.read },
+    { id:'read', n:s.read, sub: readingCountOf(lv[0]) ? readingWord(readingCountOf(lv[0])) : null },
     { id:'write', n:wRows.length, sub:wRows.length ? modelWord(wRows.length) : null },
     { id:'grammar', n:gRows.length, sub:gRows.length ? topicWord(gRows.length) : null },
     { id:'words', n:idiomN, sub:idiomN ? exprWord(idiomN) : null }
@@ -6591,6 +6641,17 @@ function showLevel(track, code, wantTab){
       return;
     }
     if (active === 'read') {
+      const rows = readingRowsOf(lv[0]);
+      if (rows.length) {
+        const sec = h('section',{class:'id-sec'});
+        sec.appendChild(h('h3',{class:'id-sech'},
+          h('b',{},'قطع القراءة'),
+          h('small',{}, readingWord(rows.length))));
+        const grid = h('div',{class:'id-grid'});
+        rows.forEach(function (r) { grid.appendChild(readingCard(r)); });
+        sec.appendChild(grid);
+        pane.appendChild(sec);
+      }
       const m = h('div',{class:'id-grid','data-read-level':lv[0]});
       pane.appendChild(m);
       levelBooks(lv[0], m);
