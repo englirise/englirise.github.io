@@ -999,6 +999,7 @@ function lsFlow(file, L, vocab, title, partLabel, sents){
 }
 
 function lsLesson(file, seriesTitle, partLabel, inline, showShadow){
+  loadArDefs();
   const L = LSLESS[file];
   let data = {};
   try { data = JSON.parse(lsDecode(L.m) || '{}'); } catch (e) { data = {}; }
@@ -1084,6 +1085,11 @@ function lsLesson(file, seriesTitle, partLabel, inline, showShadow){
   }, 'script', '\u0627\u0644\u0633\u0643\u0631\u064a\u0628\u062a');
 
   const s5 = lsSection(5, '\u0627\u0644\u0643\u0644\u0645\u0627\u062a \u0627\u0644\u0645\u0647\u0645\u0629', B[3] = function (body) {
+    /* الشرح العربي ممكن ييجي بعد ما القسم يترسم — بنعيد بناءه مرة واحدة بس لما يوصل. */
+    if (!window.LS_AR_DEFS && body.dataset.arRetry !== '1') {
+      body.dataset.arRetry = '1';
+      loadArDefs().then(function () { if (window.LS_AR_DEFS && body.dataset.built === '1') { body.textContent = ''; B[3](body); } });
+    }
     const ph = document.createElement('div'); ph.className = 'ls-phs';
     (L.p || []).forEach(function (x) {
       const row = document.createElement('div'); row.className = 'ls-ph';
@@ -4061,7 +4067,44 @@ function levelIdiomCount(code){
 function readingRowsOf(code){
   return (window.ENG_READING_ALL || []).filter(function (r) { return r.level === code; });
 }
-function readingCountOf(code){ return readingRowsOf(code).length; }
+/* ملف دروس القراءة (js/reading.js) بيتحمّل أول ما الطالب يفتح تاب القراءة،
+   والأعداد بتظهر من js/reading-counts.js قبل كده عشان الكارت يفضل فيه رقم. */
+var readingReq = null, readingTried = false;
+function loadReading(){
+  if (window.ENG_READING_ALL || readingTried) return readingReq || Promise.resolve();
+  readingTried = true;
+  readingReq = new Promise(function(res){
+    var s = document.createElement('script');
+    s.src = 'js/reading.js?v=725';
+    s.async = true;
+    s.onload = function(){ res(); };
+    s.onerror = function(){ readingTried = false; res(); };
+    document.head.appendChild(s);
+    setTimeout(res, 8000);
+  });
+  return readingReq;
+}
+/* الشرح العربي للكلمات (js/ls-ar-defs.js) بيتحمّل أول ما درس استماع يفتح. */
+function loadArDefs(){
+  if (window.LS_AR_DEFS) return Promise.resolve();
+  if (window.__arDefsReq) return window.__arDefsReq;
+  window.__arDefsReq = new Promise(function(res){
+    var s = document.createElement('script');
+    s.src = 'js/ls-ar-defs.js?v=725';
+    s.async = true;
+    s.onload = function(){ res(); };
+    s.onerror = function(){ window.__arDefsReq = null; res(); };
+    document.head.appendChild(s);
+    setTimeout(res, 8000);
+  });
+  return window.__arDefsReq;
+}
+function readingCountOf(code){
+  const rows = readingRowsOf(code);
+  if (rows.length) return rows.length;
+  const c = window.ENG_READING_COUNTS || {};
+  return c[code] || 0;
+}
 function readingCard(r){
   const card = h('article',{class:'id-card'});
   const head = h('div',{class:'id-meta'},
@@ -4250,6 +4293,7 @@ function showLevel(track, code, wantTab){
       return;
     }
     if (active === 'read') {
+      if (!window.ENG_READING_ALL) loadReading().then(function () { if (active === 'read') paintPane(); });
       const rows = readingRowsOf(lv[0]);
       if (rows.length) {
         const sec = h('section',{class:'id-sec'});
