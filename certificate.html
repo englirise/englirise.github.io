@@ -33,6 +33,13 @@
   .f .ln{display:block;white-space:nowrap}
   .f.ltr{direction:ltr}
   .cer-empty{background:#fff;border:1px solid #d7e6ef;border-radius:18px;padding:26px;text-align:center;max-width:720px;margin:40px auto}
+  /* التكبير: نسخة كبيرة من نفس الورقة جوه طبقة فوق الصفحة، تتسحب بالإصبع وتتكبر باللمس.
+     اللفّة ٩٠° اتشالت — الموبايل قافل رأسي فالورقة تفضل عدلة وبعرض الشاشة. */
+  .cer-zoom{position:fixed;inset:0;z-index:9999;background:#0b1622;display:flex;flex-direction:column}
+  .cer-zoom[hidden]{display:none!important}
+  .cer-zoom-bar{display:flex;gap:10px;justify-content:space-between;padding:10px 12px;background:#0b1622}
+  .cer-zoom-body{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom;padding:0 8px 14px}
+  .cer-zoom-body .stage{margin:0 auto}
   @media print{
     html,body{background:#fff!important;margin:0!important;padding:0!important}
     .cer-bar,.ek-tabs,.skip,.no-print{display:none!important}
@@ -48,9 +55,17 @@
 <body>
 <div class="cer-bar no-print">
   <a class="cer-btn ghost" href="course.html" data-txt="cert.back">رجوع للكورسات</a>
+  <button class="cer-btn ghost" type="button" id="zoom-btn" aria-label="تكبير الشهادة">تكبير</button>
   <button class="cer-btn" type="button" id="print-btn" data-txt="cert.print">تنزيل PDF / طباعة</button>
 </div>
 <div class="cer-hold"><div class="cer-frame" id="cer-body"><div class="cer-empty" data-txt="cert.loading">بنجيب الشهادة…</div></div></div>
+<div class="cer-zoom no-print" id="cer-zoom" hidden>
+  <div class="cer-zoom-bar">
+    <a class="cer-btn ghost" id="cer-verify" href="verify.html" target="_blank" rel="noopener">صفحة التحقق</a>
+    <button class="cer-btn" type="button" id="cer-zoom-close">إغلاق</button>
+  </div>
+  <div class="cer-zoom-body" id="cer-zoom-body"></div>
+</div>
 <script src="js/site-text.js?v=807"></script>
 <script src="js/site-font.js?v=807"></script>
 <script src="js/ar-digits.js?v=807" defer></script>
@@ -135,19 +150,6 @@ function txtKey(k, f) { try { return (window.engText && window.engText(k)) || f;
     if (!stage) return;
     var frame = stage.parentElement;
     var avail = frame.clientWidth || document.documentElement.clientWidth;
-    /* الموبايل بالطول: الورقة كانت بتصغّر لعرض الشاشة فتطلع صغيرة ومش مقروءة.
-       بنلفّها ٩٠° ونكبّرها على قد طول الشاشة، فالورقة تبقى أكبر بكتير (كريم 26 ديسمبر). */
-    var vw = document.documentElement.clientWidth || window.innerWidth;
-    var vh = window.innerHeight || 800;
-    if (vw <= 640 && vh > vw) {
-      var s2 = Math.min((vh - 120) / 3508, (vw - 12) / 2480);
-      stage.style.transformOrigin = "top left";
-      stage.style.transform = "translateX(" + Math.round(2480 * s2) + "px) rotate(90deg) scale(" + s2 + ")";
-      frame.style.height = Math.round(3508 * s2) + "px";
-      frame.style.width = Math.round(2480 * s2) + "px";
-      frame.style.margin = "0 auto";
-      return;
-    }
     frame.style.width = "";
     frame.style.margin = "";
     var scale = Math.min(1, avail / 3508);
@@ -191,6 +193,34 @@ function txtKey(k, f) { try { return (window.engText && window.engText(k)) || f;
       }
     });
   }
+
+  /* ===== تكبير ===== */
+  var zoomBtn = document.getElementById("zoom-btn");
+  var zoomBox = document.getElementById("cer-zoom");
+  var zoomBody = document.getElementById("cer-zoom-body");
+  var zoomClose = document.getElementById("cer-zoom-close");
+  var verifyLink = document.getElementById("cer-verify");
+  if (verifyLink && serial) verifyLink.href = "verify.html?c=" + encodeURIComponent(serial);
+  function openZoom() {
+    var src = document.getElementById("stage");
+    if (!src) return;
+    var big = src.cloneNode(true);
+    big.removeAttribute("id");
+    var w = document.documentElement.clientWidth || window.innerWidth;
+    var scale = Math.max(1.6, Math.min(3.4, (w * 2.4) / 3508));
+    var holder = document.createElement("div");
+    holder.style.cssText = "width:" + Math.round(3508 * scale) + "px;height:" + Math.round(2480 * scale) + "px;position:relative";
+    big.style.transformOrigin = "top left";
+    big.style.transform = "scale(" + scale + ")";
+    holder.appendChild(big);
+    zoomBody.innerHTML = "";
+    zoomBody.appendChild(holder);
+    zoomBox.hidden = false;
+  }
+  function closeZoom() { zoomBox.hidden = true; zoomBody.innerHTML = ""; }
+  if (zoomBtn) zoomBtn.addEventListener("click", openZoom);
+  if (zoomClose) zoomClose.addEventListener("click", closeZoom);
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeZoom(); });
 
   if (previewMode) {
     /* جوّه إطار المعاينة في اللوحة: من غير شريط الأزرار ولا الشريط السفلي. */
