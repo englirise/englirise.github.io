@@ -43,9 +43,11 @@
   }
   function renderOpts() {
     var o = { sitekey: CFG.sitekey, theme: capTheme() };
-    /* Turnstile بس: الودجت يفضل مخفي وبيظهر لو Cloudflare احتاج تفاعل فعلي.
-       ده بيمنع إنه ياخد مساحة في الفورم وهو شغال في الخلفية. */
-    if (provider() === "turnstile") o.appearance = "interaction-only";
+    /* الودجت ظاهر دايمًا. كان «interaction-only» (مخفي لحد ما Cloudflare يطلب
+       تفاعل)، وده كان بيخلي الطالب في نص شاشة «بنتأكد إنك مش روبوت» من غير أي
+       حاجة يضغطها وهو مستني توكن مش جاي. لما يكون ظاهر: لو Cloudflare حلّها
+       لوحده مش هيبان، ولو احتاج ضغطة الطالب بيشوف المربع ويضغطه. */
+    if (provider() === "turnstile") { o.appearance = "always"; o.size = "flexible"; }
     return o;
   }
   function renderOne(i) {

@@ -4351,3 +4351,7 @@ header.hero .hs span{display:block;margin-top:3px;font-size:clamp(11px,3vw,13px)
   .lx-wronglist li,.cc-meta,.cc-pct{font-size:15px!important;line-height:1.7}
   .cc-kicker,.lx-kicker,.ls-count,.lq-count{font-size:12.5px!important}
 }
+
+/* خانة التحقق الأمني: مساحة صغيرة فوق زرار الدخول عشان الودجت ما يزقّش الفورم */
+.cap-slot{margin:12px 0 4px;display:flex;justify-content:center}
+.cap-slot iframe,.cap-slot>div{max-width:100%}

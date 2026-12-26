@@ -3699,10 +3699,10 @@
         var waitNote = null;
         if (window.engCaptchaToken) {
           if (attempt > 0 && window.engCaptchaReset) window.engCaptchaReset();
-          waitNote = setTimeout(function () { say("بنتأكد إنك مش روبوت… استنى ثانية.", ""); }, 1200);
+          waitNote = setTimeout(function () { say("بنتأكد إنك مش روبوت… لو ظهر مربع تحقق تحت اضغط عليه.", ""); }, 1200);
           capTok = await window.engCaptchaToken({ waitMs: attempt === 0 ? 30000 : 20000 });
           clearTimeout(waitNote);
-          if (!capTok) return say("التحقق الأمني مش خلص. اضغط على مربع التحقق لو ظهر، أو اعمل تحديث للصفحة وجرّب تاني.", "error");
+          if (!capTok) return say("التحقق الأمني (Cloudflare) واقف ومش بيرسل. اضغط على المربع لو ظاهر، أو جرّب من شبكة تانية واعمل تحديث للصفحة.", "error");
         }
         var slowNote = setTimeout(function () {
           say("السيرفر بطيء دلوقتي… لسه بنحاول، استنى شوية.", "");
@@ -3782,7 +3782,7 @@
       };
     };
     let capTokUp = window.engCaptchaToken ? await window.engCaptchaToken({ waitMs: 30000 }) : null;
-    if (window.engCaptchaToken && !capTokUp) return say("التحقق الأمني مش خلص. اضغط على مربع التحقق لو ظهر، أو اعمل تحديث للصفحة وجرّب تاني.", "error");
+    if (window.engCaptchaToken && !capTokUp) return say("التحقق الأمني (Cloudflare) واقف ومش بيرسل. اضغط على المربع لو ظاهر، أو جرّب من شبكة تانية واعمل تحديث للصفحة.", "error");
     let upRes = await client.auth.signUp(signupOpts(capTokUp));
     /* نفس حكاية الدخول: التوكن المستعمل/المنتهي بيترفض — بنعمله reset ونجيب واحد جديد */
     if (upRes && upRes.error && /captcha/i.test(String(upRes.error.message || ""))) {
