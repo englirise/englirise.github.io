@@ -4,37 +4,21 @@
   var hadController = !!navigator.serviceWorker.controller;
   var shown = false;
   function en() { return document.documentElement.lang === "en"; }
-  function show() {
-    if (shown || !document.body) return;
-    shown = true;
-    var bar = document.createElement("div");
-    bar.id = "update-bar";
-    bar.setAttribute("role", "status");
-    bar.dir = en() ? "ltr" : "rtl";
-    var hdr = document.querySelector("header");
-    var off = hdr ? Math.round(hdr.getBoundingClientRect().bottom) + 8 : 10;
-    bar.style.cssText = "position:fixed;top:" + off + "px;left:50%;transform:translateX(-50%);z-index:99999;max-width:94vw;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;background:var(--navy-900);color:#F2F7FB;border:1px solid var(--brand-500);border-radius:14px;padding:10px 14px;box-shadow:0 8px 30px rgba(0,0,0,.45);font:600 14px/1.5 Cairo,system-ui,sans-serif";
-    var msg = document.createElement("span");
-    var inExam = Array.prototype.some.call(document.querySelectorAll(".exam-form"), function (f) { return f.offsetParent !== null; });
-    msg.textContent = en() ? "A new version is ready" + (inExam ? " (your exam answers are saved)" : "") : "فيه تحديث جديد للمنصة ✨" + (inExam ? " (إجاباتك محفوظة)" : "");
-    var go = document.createElement("button");
-    go.type = "button";
-    go.textContent = en() ? "Update now" : "حدّث دلوقتي";
-    go.style.cssText = "background:var(--brand-500);color:#04121C;border:0;border-radius:10px;padding:7px 14px;font:700 14px Cairo,system-ui,sans-serif;cursor:pointer";
-    go.addEventListener("click", function () { location.reload(); });
-    var later = document.createElement("button");
-    later.type = "button";
-    later.textContent = en() ? "Later" : "بعدين";
-    later.style.cssText = "background:transparent;color:#9BB0C2;border:0;padding:7px 6px;font:600 13px Cairo,system-ui,sans-serif;cursor:pointer";
-    later.addEventListener("click", function () { bar.remove(); });
-    bar.append(msg, go, later);
-    document.body.appendChild(bar);
+  /* مفيش بانر تحديث بيطلع فوق الصفحة: كان بيظهر مستطيل غامق
+     لمحة كل ما ينزل تحديث للموقع. بدله النسخة الجديدة بتتفعّل
+     بهدوو والمستخدم مش في الصفحة (أو لما يسيبها)، فمفيش أي عنصر بيتحرك. */
+  function activateQuietly(reg) {
+    try { if (reg && reg.waiting) reg.waiting.postMessage("SKIP_WAITING"); } catch (e) {}
   }
-  navigator.serviceWorker.addEventListener("controllerchange", function () { if (hadController) show(); });
   navigator.serviceWorker.getRegistration().then(function (reg) {
     if (!reg) return;
-    if (reg.waiting && hadController) show();
-    document.addEventListener("visibilitychange", function () { if (!document.hidden) reg.update().catch(function () {}); });
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) { activateQuietly(reg); return; }
+      reg.update().catch(function () {});
+      reg = navigator.serviceWorker.getRegistration ? reg : reg;
+    });
+    window.addEventListener("pagehide", function () { activateQuietly(reg); });
+    if (reg.waiting) setTimeout(function () { activateQuietly(reg); }, 1200);
   }).catch(function () {});
 })();
 
