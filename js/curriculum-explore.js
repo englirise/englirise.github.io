@@ -245,9 +245,12 @@
       empty.appendChild(el("p", "ex-empty-h", d.ok === false
         ? "مش قادرين نجيب بيانات المنهج دلوقتي."
         : "منهج " + (opts.gradeName || "") + " مفيش فيه دروس منشورة."));
-      empty.appendChild(el("p", "ex-empty-p", d.ok === false
-        ? "جرّب تحديث الصفحة بعد شوية. ولو المشكلة فضلت، كلّم أ/ كريم على واتساب."
-        : "المنهج " + (Number(d.units) || 6) + " وحدات، وأول ما الدروس تنزل هتظهر هنا بأسمائها على طول."));
+      var hasNames = !!(opts.unitNames && opts.unitNames.length);
+      if (d.ok === false) {
+        empty.appendChild(el("p", "ex-empty-p", "جرّب تحديث الصفحة بعد شوية. ولو المشكلة فضلت، كلّم أ/ كريم على واتساب."));
+      } else if (!hasNames) {
+        empty.appendChild(el("p", "ex-empty-p", "المنهج " + (Number(d.units) || 6) + " وحدات، وأول ما الدروس تنزل هتظهر هنا بأسمائها على طول."));
+      }
       var ask = el("a", "ex-cta", opts.signedIn ? "اسأل أ/ كريم على واتساب" : "سجّل دخولك واعمل حساب");
       ask.href = (opts.signedIn && opts.joinHref)
         ? opts.joinHref + encodeURIComponent("أهلاً، عايز أعرف إمتى دروس " + (opts.gradeName || "") + " هتنزل")
@@ -260,7 +263,7 @@
       var names = (opts.unitNames && opts.unitNames.length) ? opts.unitNames : [];
       if (names.length) {
         var ubox = el("div", "ex-units");
-        ubox.appendChild(el("p", "ex-units-h", "هيكل المنهج — " + arNoun(names.length, "وحدة", "وحدتين", "وحدات", "وحدة")));
+        ubox.appendChild(el("p", "ex-units-h", "هيكل المنهج — " + names.length + " " + arNoun(names.length, "وحدة", "وحدتين", "وحدات", "وحدة")));
         names.forEach(function (nm, i) {
           var row = el("div", "ex-unit-row");
           row.appendChild(el("span", "ex-unit-n", String(i + 1)));
