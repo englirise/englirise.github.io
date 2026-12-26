@@ -1038,6 +1038,7 @@ body.ls-focus .ls-focus-bar .ls-focus-title{font-weight:800;font-size:.92rem;col
 .ls-locked[data-open="1"] .ls-caret{transform:rotate(180deg)}
 html[data-theme="dark"] .ls-locked{background:#12293A;border-color:#22475B;color:#9fb8c6}
 html[data-theme="dark"] .ls-locked[data-open="1"]{background:#0F3240;border-color:#12A9BC;color:#8FE6F2}
+.ls-secbody{margin-top:10px}
 .ls-credit{margin:12px 0 0;font-size:.76rem;color:#8aa0ae}
 /* الأدمن مش بيشترك: شيب «متاح للاشتراك / مش مشترك» مالوش لازمة في صفحته. */
 .is-admin-view .cc-status.muted,.is-admin-view .cc-status.off{display:none!important}
@@ -2523,6 +2524,7 @@ function lsSentences(file, L){
     if (!t) return;
     if (t.length < 4) return;                 /* حروف المتحدثين لوحدها: A / B */
     if (!/[A-Za-z]/.test(t)) return;
+    if (/^\[/.test(t) || /read aloud/i.test(t)) return;   /* علامات النص مش جمل */
     if (out.length < 40) out.push(t);
   });
   return out;
@@ -2995,77 +2997,71 @@ function lsLesson(file, seriesTitle, partLabel){
 
   /* أسئلة الفهم بقت خطوة جوه التمرين نفسه (سؤال واحد في الشاشة) — مفيش
      قايمة أسئلة مكوّمة تحت التمرين. */
-  let lockBtn = null, locked = null, gate = null, transBox = null;
-  function refresh(){
-    if (!lockBtn) return;
-    const open = !gate || !gate.hidden;
-    lockBtn.dataset.open = open ? '1' : '0';
-    lockBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    lockBtn.innerHTML = '<span aria-hidden="true" class="ls-caret">▾</span>'
-      + (open ? 'اقفل السكريبت والكلمات والمهمة' : 'اعرض السكريبت والكلمات والمهمة');
+  let transBox = null;
+
+  /* \u0643\u0644 \u0642\u0633\u0645 \u0644\u0648\u062d\u062f\u0647 \u0628\u0632\u0631\u0627\u0631\u0647: \u0627\u0644\u0633\u0643\u0631\u064a\u0628\u062a\u060c \u0627\u0644\u0643\u0644\u0645\u0627\u062a \u0627\u0644\u0645\u0647\u0645\u0629\u060c \u0627\u0644\u0645\u0647\u0645\u0629 \u2014 \u0648\u0643\u0644 \u0648\u0627\u062d\u062f \u064a\u0641\u062a\u062d \u0648\u064a\u0642\u0641\u0644 \u0644\u0648\u062d\u062f\u0647. */
+  function lsSection(n, title, build) {
+    const sec = lsStep(n, title);
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'ls-locked'; btn.dataset.open = '0';
+    const body = document.createElement('div'); body.className = 'ls-secbody'; body.hidden = true;
+    function label(open) {
+      btn.innerHTML = '<span aria-hidden="true" class="ls-caret">\u25be</span>'
+        + (open ? '\u0627\u0642\u0641\u0644 ' + title : '\u0627\u0639\u0631\u0636 ' + title);
+      btn.dataset.open = open ? '1' : '0';
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    label(false);
+    btn.addEventListener('click', function () {
+      const willOpen = body.hidden;
+      if (willOpen && !body.dataset.built) { build(body); body.dataset.built = '1'; }
+      body.hidden = !willOpen;
+      label(willOpen);
+      try { btn.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+    });
+    sec.append(btn, body);
+    return sec;
   }
 
-  locked = lsStep('', 'السكريبت وكلمات المقطع ومهمتك');
-  const lh = document.createElement('p'); lh.className = 'ls-hint';
-  lh.textContent = 'السكريبت اللي سمعته، والكلمات والمصطلحات اللي جوه المقطع، ومهمة صغيرة تتكلم أو تكتب فيها. الزرار بيفتح ويقفل.';
-  lockBtn = document.createElement('button');
-  lockBtn.type = 'button'; lockBtn.className = 'ls-locked'; lockBtn.dataset.open = '0';
-  lockBtn.setAttribute('aria-expanded', 'false');
-  locked.append(lh, lockBtn);
-
-  gate = document.createElement('div'); gate.className = 'ls-gate'; gate.hidden = true;
-
-  const s4 = lsStep(4, 'السكريبت');
-  transBox = document.createElement('div'); transBox.className = 'ls-trans'; transBox.dir = 'ltr';
-  s4.appendChild(transBox);
-  if (L.note) { const nt = document.createElement('p'); nt.className = 'ls-hint'; nt.textContent = L.note; s4.appendChild(nt); }
-
-  const s5 = lsStep(5, 'كلمات ومصطلحات من المقطع');
-  const ph = document.createElement('div'); ph.className = 'ls-phs';
-  L.p.forEach(function (x) {
-    const row = document.createElement('div'); row.className = 'ls-ph';
-    const b = document.createElement('b'); b.dir = 'ltr'; b.textContent = x[0];
-    const ar = document.createElement('span'); ar.dir = 'ltr'; ar.textContent = x[1];
-    row.append(b, ar); ph.appendChild(row);
-  });
-  s5.appendChild(ph);
-
-  const s6 = lsStep(6, 'مهمتك');
-  const sp = document.createElement('p'); sp.className = 'ls-task';
-  sp.dir = 'ltr'; sp.append('Speak: '); sp.append(L.speak);
-  const wr = document.createElement('p'); wr.className = 'ls-task';
-  wr.dir = 'ltr'; wr.append('Write: '); wr.append(L.write);
-  const ta = document.createElement('textarea'); ta.className = 'ls-ta'; ta.dir = 'ltr';
-  ta.placeholder = 'Write your answer here…';
-  const save = document.createElement('button'); save.type = 'button'; save.className = 'ls-save'; save.textContent = 'احفظ إجابتي';
-  const saved = document.createElement('p'); saved.className = 'ls-score';
-  try {
-    const prev = localStorage.getItem('lsTask:' + file);
-    if (prev) { ta.value = prev; saved.textContent = 'عندك إجابة محفوظة على الجهاز ده.'; }
-  } catch (e) {}
-  save.addEventListener('click', function () {
-    try { localStorage.setItem('lsTask:' + file, ta.value); saved.textContent = 'اتحفظت على الجهاز ده.'; }
-    catch (e) { saved.textContent = 'المتصفح مش سامح بالحفظ.'; }
-  });
-  s6.append(sp, wr, ta, save, saved);
-
-  gate.append(s4, s5, s6);
-  /* الزرار بيفتح ويقفل: ضغطة تفتح السكريبت والكلمات والمهمة، وضغطة تانية تقفلهم
-     من غير ما الصفحة تنط لتحت أو لفوق. */
-  lockBtn.addEventListener('click', function () {
-    const willOpen = gate.hidden;
-    if (willOpen) {
-      if (!transBox.textContent) transBox.textContent = lsDecode(L.t);
-      gate.hidden = false;
-    } else {
-      gate.hidden = true;
-    }
-    refresh();
-    try { lockBtn.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+  const s4 = lsSection(4, '\u0627\u0644\u0633\u0643\u0631\u064a\u0628\u062a', function (body) {
+    transBox = document.createElement('div'); transBox.className = 'ls-trans'; transBox.dir = 'ltr';
+    transBox.textContent = lsDecode(L.t);
+    body.appendChild(transBox);
+    if (L.note) { const nt = document.createElement('p'); nt.className = 'ls-hint'; nt.textContent = L.note; body.appendChild(nt); }
   });
 
-  wrap.append(flow, locked, gate);
-  refresh();
+  const s5 = lsSection(5, '\u0627\u0644\u0643\u0644\u0645\u0627\u062a \u0627\u0644\u0645\u0647\u0645\u0629', function (body) {
+    const ph = document.createElement('div'); ph.className = 'ls-phs';
+    (L.p || []).forEach(function (x) {
+      const row = document.createElement('div'); row.className = 'ls-ph';
+      const b = document.createElement('b'); b.dir = 'ltr'; b.textContent = x[0];
+      const ar = document.createElement('span'); ar.dir = 'ltr'; ar.textContent = x[1];
+      row.append(b, ar); ph.appendChild(row);
+    });
+    body.appendChild(ph);
+  });
+
+  const s6 = lsSection(6, '\u0645\u0647\u0645\u062a\u0643', function (body) {
+    const sp = document.createElement('p'); sp.className = 'ls-task';
+    sp.dir = 'ltr'; sp.append('Speak: '); sp.append(L.speak);
+    const wr = document.createElement('p'); wr.className = 'ls-task';
+    wr.dir = 'ltr'; wr.append('Write: '); wr.append(L.write);
+    const ta = document.createElement('textarea'); ta.className = 'ls-ta'; ta.dir = 'ltr';
+    ta.placeholder = 'Write your answer here\u2026';
+    const save = document.createElement('button'); save.type = 'button'; save.className = 'ls-save'; save.textContent = '\u0627\u062d\u0641\u0638 \u0625\u062c\u0627\u0628\u062a\u064a';
+    const saved = document.createElement('p'); saved.className = 'ls-score';
+    try {
+      const prev = localStorage.getItem('lsTask:' + file);
+      if (prev) { ta.value = prev; saved.textContent = '\u0639\u0646\u062f\u0643 \u0625\u062c\u0627\u0628\u0629 \u0645\u062d\u0641\u0648\u0638\u0629 \u0639\u0644\u0649 \u0627\u0644\u062c\u0647\u0627\u0632 \u062f\u0647.'; }
+    } catch (e) {}
+    save.addEventListener('click', function () {
+      try { localStorage.setItem('lsTask:' + file, ta.value); saved.textContent = '\u0627\u062a\u062d\u0641\u0638\u062a \u0639\u0644\u0649 \u0627\u0644\u062c\u0647\u0627\u0632 \u062f\u0647.'; }
+      catch (e) { saved.textContent = '\u0627\u0644\u0645\u062a\u0635\u0641\u062d \u0645\u0634 \u0633\u0627\u0645\u062d \u0628\u0627\u0644\u062d\u0641\u0638.'; }
+    });
+    body.append(sp, wr, ta, save, saved);
+  });
+
+  wrap.append(flow, s4, s5, s6);
   return wrap;
 }
 /* روابط الاستماع: الرابط الموقّع بيعيش 7 أيام، فبنحفظه في الذاكرة وفي
