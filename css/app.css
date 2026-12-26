@@ -2368,3 +2368,6 @@ html.id-modal-open{overflow:hidden}
    بيفرض عرض أكبر من الكارت فيتقص من الجناب. */
 .id-card{grid-template-columns:minmax(0,1fr)}
 .id-meta,.id-meta b,.id-meta span{min-width:0;max-width:100%}
+
+/* جُمل الأمثلة جوه كارت الكلمة كانت <p> من غير قيد، فتطلع أوسع من الكارت وتتقص. */
+.id-card p{min-width:0;max-width:100%;overflow-wrap:anywhere;white-space:normal}
