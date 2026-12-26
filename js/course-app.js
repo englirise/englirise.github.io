@@ -1164,14 +1164,14 @@ function lsLesson(file, seriesTitle, partLabel, inline, showShadow){
   /* الشادوينج مكانه جوه تاب السكريبت، ملزوق في النص نفسه — مش بلوك منفصل
      في صفحة الدرس (كريم، ٢٦ ديسمبر: «شادوينج يبقى جمب الاسكريبت»). */
   const shadowOn = shSents.length > 0 && showShadow !== false;
-  function shadowInline(){
+  function shadowInline(sents){
     const box = document.createElement('div'); box.className = 'ls-shadow-inline';
     const head = document.createElement('div'); head.className = 'ls-step-h';
     head.innerHTML = '<span class="ls-num">🎧</span><h2>تدريب شادوينج</h2>'
       + '<span class="ls-sub">كرر بعد المتحدث جملة جملة</span>';
     const hint = document.createElement('p'); hint.className = 'ls-hint';
     hint.textContent = 'بتسمع الجملة من المقطع، بتكررها، وبيتحسب لك في تقدمك.';
-    box.append(head, hint, lsShadowBlock(file, shSents));
+    box.append(head, hint, lsShadowBlock(file, sents || shSents));
     return box;
   }
 
@@ -1195,12 +1195,16 @@ function lsLesson(file, seriesTitle, partLabel, inline, showShadow){
 
   const scrScript = lpScreen('\u0627\u0644\u0633\u0643\u0631\u064a\u0628\u062a', function (body) {
     B[2](body);
-    if (!shadowOn) return;
+    /* الجمل بتتحسب وقت الفتح، مش وقت بناء الدرس: نص الحوار وبيانات الاستماع
+       ممكن تكون لسه ما وصلتش. */
+    const liveSents = (typeof lsSentences === 'function') ? lsSentences(file, L) : [];
+    const sents = (liveSents && liveSents.length) ? liveSents : shSents;
+    if (!sents.length || showShadow === false) return;
     /* نص الحوار بيوصل بعد كده (تحميل غير متزامن) وبيستبدل محتوى الشاشة،
        فبنلزق الشادوينج تاني في آخر النص كل مرة المحتوى يتغيّر. */
     const attach = function () {
       if (body.querySelector('.ls-shadow-inline')) return;
-      body.appendChild(shadowInline());
+      body.appendChild(shadowInline(sents));
     };
     try { new MutationObserver(attach).observe(body, { childList: true }); } catch (e) {}
     attach();
