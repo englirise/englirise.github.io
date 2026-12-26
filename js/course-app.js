@@ -3615,7 +3615,16 @@ async function showCourses(){
     try {
       if (document.querySelector('.dg-strip')) return;
       const strip = window.EngDailyGoal();
-      if (strip && sub && sub.insertAdjacentElement) sub.insertAdjacentElement('afterend', strip);
+      if (!strip) return;
+      /* المسار اللي بيرسم من الكاش مبينشئش sub، فبنلزقها بعد سطر الصف الموجود
+         في الصفحة، ولو مفيش، في أول #app. */
+      const anchorEl = (sub && sub.isConnected) ? sub
+        : (document.querySelector('#app .sub') || document.querySelector('#app h1'));
+      if (anchorEl && anchorEl.insertAdjacentElement) anchorEl.insertAdjacentElement('afterend', strip);
+      else {
+        const app = document.getElementById('app');
+        if (app) app.insertBefore(strip, app.firstChild);
+      }
     } catch (e) {}
   }
   function paint(rows){
