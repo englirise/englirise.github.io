@@ -6013,6 +6013,18 @@ async function showLesson(id, routeToken){
     } catch (e) {}
     if (isStaleRoute()) return;
   }
+  /* طلب فشل (شبكة/سيرفر) مش معناه إن الطالب مش مشترك: بنقول له جرّب تحديث
+     بدل ما نطلب منه يشترك وهو مشترك. القفل بيتقال بس لما القراءة تنجح وفاضية. */
+  if (l.error && !isAdmin && hasSession()) {
+    return show(
+      h('a',{class:'back',href:backToCourses().href},backToCourses().label),
+      h('h1',{}, 'الدرس مش راضي يتحمّل'),
+      h('div',{class:'gate'},
+        h('p',{}, 'النت فصل أو السيرفر مش راضي يرد. جرّب تحديث الصفحة.'),
+        h('a',{class:'gate-btn',href:location.href},'حدّث الصفحة')
+      )
+    );
+  }
   if ((l.error || !l.data) && !isAdmin) {
     if (!hasSession()) return visitorGate('الدروس');
     /* الصف مش متاح = محتوى مدفوع والطالب مش مشترك: رسالة واضحة وزرار اشتراك،
