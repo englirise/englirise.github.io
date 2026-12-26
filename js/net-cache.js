@@ -877,36 +877,52 @@
        أول انقطاع. دلوقتي كل محاولة ليها سقف زمني (45 ثانية للملفات الصوتية)،
        ولو اتأخرت أو الشبكة قطعت بنجرّب مرة تانية برابط جديد بدل ما نقول للطالب
        «مش راضي يحمّل» من أول مرة. */
-    function fetchWithTimeout(url, ms) {
-      var ctrl = (typeof AbortController === "function") ? new AbortController() : null;
-      var timer = setTimeout(function () { if (ctrl) { try { ctrl.abort(); } catch (e) {} } }, ms);
-      return fetch(url, { credentials: "omit", signal: ctrl ? ctrl.signal : undefined })
-        .then(function (r) { clearTimeout(timer); return r; },
-              function (e) { clearTimeout(timer); throw e; });
-    }
+    /* الملف الصوتي على شبكة بطيئة كان بياخد سقف زمني ثابت ٤٥ ثانية للتحميل
+       كله، فملف ٢ ميجا على خط بطيء بيتقتل في نص الطريق وهو شغال، ويتجرّب مرة
+       تانية من الأول وياخد ٤٥ ثانية كمان ويفشل — والطالب يشوف «مش راضي يحمّل».
+       دلوقتي السقف على السكوت مش على المدة: طالما فيه بايتات بتوصل التحميل
+       مكمّل، ولو الشبكة سكتت ٢٥ ثانية بنجرّب من جديد برابط جديد. */
     function fetchSigned(bucket, path, ttl, onProgress, client) {
       var who = client || window.__sb;
-      var budget = /(^|\/)(listening|audio|voice)\//.test(path) || /\.mp3$|\.m4a$|\.wav$/i.test(path) ? 45000 : 20000;
+      var isAudio = /(^|\/)(listening|audio|voice)\//.test(path) || /\.mp3$|\.m4a$|\.wav$/i.test(path);
+      var firstByte = isAudio ? 25000 : 15000;  /* مهلة أول رد من السيرفر */
+      var overall = isAudio ? 300000 : 90000;   /* سقف أمان للمحاولة الواحدة */
       function attempt(tries) {
         return ask(who, bucket, path, ttl).then(function (url) {
           if (!url) return null;
-          return fetchWithTimeout(url, budget).then(function (res) {
+          var ctrl = (typeof AbortController === "function") ? new AbortController() : null;
+          function kill() { if (ctrl) { try { ctrl.abort(); } catch (e) {} } }
+          var tFirst = setTimeout(kill, firstByte), tAll = setTimeout(kill, overall);
+          /* كل بايت جديد بيصفّر عدّاد السكوت وبياخد وقت إضافي للمحاولة */
+          var prog = function (p) {
+            clearTimeout(tFirst);
+            clearTimeout(tAll);
+            tAll = setTimeout(kill, overall);
+            if (onProgress) { try { onProgress(p); } catch (e) {} }
+          };
+          return fetch(url, { credentials: "omit", signal: ctrl ? ctrl.signal : undefined }).then(function (res) {
+            clearTimeout(tFirst);
             if (res && (res.status === 400 || res.status === 402 || res.status === 403)) {
+              clearTimeout(tAll);
               if (tries > 0) return null;
               window.engSignForget(bucket, path);
               return attempt(0);
             }
-            if (!res || !res.ok) return null;
-            return readAll(res, onProgress);
-          }, function () {
-            /* انقطاع أو سقف زمني: رابط جديد ومحاولة تانية واحدة. */
-            if (tries <= 0) return null;
-            window.engSignForget(bucket, path);
-            return attempt(tries - 1);
-          });
+            if (!res || !res.ok) { clearTimeout(tAll); return null; }
+            return readAll(res, prog).then(function (b) { clearTimeout(tAll); return b; },
+                                            function (e) { clearTimeout(tAll); throw e; });
+          }, function (e) { clearTimeout(tFirst); clearTimeout(tAll); throw e; });
         });
       }
-      return attempt(1);
+      /* انقطاع أو سكوت أو سقف: رابط جديد ومحاولة تانية واحدة (زي الأول) */
+      function retryOnce(tries) {
+        return attempt(tries).then(function (b) { return b; }, function () {
+          if (tries <= 0) return null;
+          window.engSignForget(bucket, path);
+          return attempt(tries - 1).then(function (b) { return b; }, function () { return null; });
+        });
+      }
+      return retryOnce(1);
     }
     function store(c, bucket, path, b) {
       try {
