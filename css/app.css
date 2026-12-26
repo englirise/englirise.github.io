@@ -457,7 +457,7 @@ html[dir="ltr"] .why div{text-align:left}
 @media(max-width:600px){.student-insight-row{grid-template-columns:1fr}.student-insight-bar{grid-column:auto}}
 
 /* student tools live inside the course page (course.html) */
-#my-courses #weekly-plan,#my-courses #student-exams,#my-courses #class-board,#my-courses #placement-card,#my-courses #daily-card,#my-courses #assign-card,#my-courses #live-card,#my-courses #ach-card,#my-courses #lesson-player,#my-courses #lesson-done,#my-courses #courses-list .lesson-btn,#my-courses #courses-list .cprog,#my-courses #courses-list .cnote{display:none!important}
+#my-courses #weekly-plan,#my-courses #class-board,#my-courses #placement-card,#my-courses #daily-card,#my-courses #assign-card,#my-courses #live-card,#my-courses #ach-card,#my-courses #lesson-player,#my-courses #lesson-done,#my-courses #courses-list .lesson-btn,#my-courses #courses-list .cprog,#my-courses #courses-list .cnote{display:none!important}
 .course-open{margin-top:10px}
 
 /* Admin polish: floating tools button, toasts, smooth transitions */
@@ -1551,7 +1551,7 @@ html[dir="ltr"] .why div{text-align:left}
 @media(max-width:600px){.student-insight-row{grid-template-columns:1fr}.student-insight-bar{grid-column:auto}}
 
 /* student tools live inside the course page (course.html) */
-#my-courses #weekly-plan,#my-courses #student-exams,#my-courses #class-board,#my-courses #placement-card,#my-courses #daily-card,#my-courses #assign-card,#my-courses #live-card,#my-courses #ach-card,#my-courses #lesson-player,#my-courses #lesson-done,#my-courses #courses-list .lesson-btn,#my-courses #courses-list .cprog,#my-courses #courses-list .cnote{display:none!important}
+#my-courses #weekly-plan,#my-courses #class-board,#my-courses #placement-card,#my-courses #daily-card,#my-courses #assign-card,#my-courses #live-card,#my-courses #ach-card,#my-courses #lesson-player,#my-courses #lesson-done,#my-courses #courses-list .lesson-btn,#my-courses #courses-list .cprog,#my-courses #courses-list .cnote{display:none!important}
 .course-open{margin-top:10px}
 
 /* Admin polish: floating tools button, toasts, smooth transitions */
