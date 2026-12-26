@@ -97,7 +97,7 @@
       ".ex-free-head b{font-size:.95rem;margin:0;flex:1 1 auto;min-width:0}",
       ".ex-free-head .ex-free-tag{flex:0 0 auto;margin-top:2px}",
       ".ex-free-sub{color:var(--muted);font-size:.82rem;flex:1 1 60%}",
-      "".ex-free-btn{background:linear-gradient(135deg,#12C8DC,#0A93A6);color:#04222B !important;border-radius:10px;padding:8px 16px;font-size:.86rem;font-weight:800;text-decoration:none;white-space:nowrap}"
+      ".ex-free-btn{background:linear-gradient(135deg,#12C8DC,#0A93A6);color:#04222B !important;border-radius:10px;padding:8px 16px;font-size:.86rem;font-weight:800;text-decoration:none;white-space:nowrap}"
     ].join("\n");
     document.head.appendChild(s);
   }
