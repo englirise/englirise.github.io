@@ -1177,6 +1177,32 @@ function lsLesson(file, seriesTitle, partLabel, inline, showShadow){
     shCard.appendChild(shBtn);
   }
 
+  /* نمط زيادة في دروس الاستماع: بناء الجملة من الكلمات + الإملاء.
+     بيظهر بس لما المقطع فيه جملة كاملة (listening_questions أو أسئلة الدرس). */
+  const modePair = lsModeSentence(file, L);
+  let modeCard = null;
+  if (modePair && window.engBuild && window.engDictation) {
+    const scrModes = lpScreen('ابنِ الجملة واسمعها', function (body) {
+      const box = document.createElement('div'); box.className = 'ls-modebox';
+      box.appendChild(window.engBuild({
+        prompt: modePair.q,
+        answer: modePair.a,
+        hint: 'دوس على الكلمات بالترتيب. الفراغ رقم ١ على الشمال.'
+      }));
+      box.appendChild(window.engDictation(modePair.a));
+      body.appendChild(box);
+    });
+    modeCard = document.createElement('section'); modeCard.className = 'ls-step ls-shadow-card';
+    modeCard.innerHTML = '<div class="ls-step-h"><span class="ls-num">✍️</span>'
+      + '<h2>ابنِ الجملة واسمعها</h2>'
+      + '<span class="ls-sub">رتّب الكلمات، وبعدها اسمعها واكتبها</span></div>'
+      + '<p class="ls-hint">جملة من المقطع نفسه: بترتّب كلماتها بالترتيب الصح، وبعدها بتسمعها وبتكتبها.</p>';
+    const mBtn = document.createElement('button'); mBtn.type = 'button'; mBtn.className = 'ls-shadow-go';
+    mBtn.textContent = 'ابدأ التمرين';
+    mBtn.addEventListener('click', function () { scrModes.open(); });
+    modeCard.appendChild(mBtn);
+  }
+
   const scrScript = lpScreen('\u0627\u0644\u0633\u0643\u0631\u064a\u0628\u062a', B[2]);
   const scrWords = lpScreen('\u0627\u0644\u0643\u0644\u0645\u0627\u062a', B[3]);
   const scrTask = lpScreen('\u0645\u0647\u0645\u062a\u0643', B[4]);
@@ -1213,6 +1239,7 @@ function lsLesson(file, seriesTitle, partLabel, inline, showShadow){
   wrap.append(stepper, flow, stepsRow, panels);
   /* كارت الشادوينج تحت الأربع خلايا — جوّه محتوى الدرس، مش فوقه. */
   if (shCard) wrap.appendChild(shCard);
+  if (modeCard) wrap.appendChild(modeCard);
   stepsRow.setAttribute('role', 'group');
   stepsRow.setAttribute('aria-label', '\u062e\u0637\u0648\u0627\u062a \u0627\u0644\u062f\u0631\u0633');
   return wrap;
@@ -2344,6 +2371,37 @@ function lsShadowBlock(key, sents){
   return box;
 }
 
+/* ===== نمط زيادة: بناء الجملة من الكلمات + الإملاء =====
+   الجملة بتيجي من listening_questions الأول (السؤال + الإجابة كجملة)، وبعده من
+   أسئلة المقطع نفسها. لو الدرس مفيهوش جملة كاملة، النمطين ما يظهروش خالص —
+   مفيش جمل مخترعة. */
+function lsModeSentence(u, L) {
+  const found = [];
+  function take(pair) {
+    if (!pair) return;
+    const q = String(pair[0] || '').trim();
+    const a = String(pair[1] || '').trim();
+    if (a.split(/\s+/).filter(Boolean).length < 4) return;
+    if (!/[A-Za-z]/.test(a)) return;
+    found.push({ q: q, a: a });
+  }
+  const qm = window.__lsQMap && window.__lsQMap[u];
+  if (qm && qm.q && qm.q.length) qm.q.forEach(take);
+  if (!found.length && L && L.q && L.q.length) L.q.forEach(take);
+  return found[0] || null;
+}
+function ukModeBlock(u, L) {
+  const pair = lsModeSentence(u, L);
+  if (!pair || !window.engBuild || !window.engDictation) return null;
+  const box = document.createElement('div'); box.className = 'ls-modebox';
+  box.appendChild(window.engBuild({
+    prompt: pair.q,
+    answer: pair.a,
+    hint: 'دوس على الكلمات بالترتيب. الفراغ رقم ١ على الشمال.'
+  }));
+  box.appendChild(window.engDictation(pair.a));
+  return box;
+}
 function ukLesson(x){
   const L = UK_LESSONS[x.u];
   let mSeq = 0, tSeq = 0;
@@ -2483,12 +2541,25 @@ function ukLesson(x){
     }
   });
 
+  /* خطوة زيادة بالنمطين الجداد — بتبان بس لما يكون في جملة حقيقية للمقطع. */
+  const modeBox = ukModeBlock(x.u, L);
+  let sModes = null;
+  if (modeBox) {
+    sModes = lsStep(4, 'ابنِ الجملة واسمعها');
+    const mh = document.createElement('p'); mh.className = 'ls-hint';
+    mh.textContent = 'جملة من المقطع: رتّب كلماتها بالترتيب، وبعدها اسمعها واكتبها.';
+    sModes.append(mh, modeBox);
+  }
+
   const cr = document.createElement('p'); cr.className = 'ls-credit'; cr.textContent = L.credit;
-  const sShadow = lsStep(4, 'كرر بعد المتحدث');
+  const sShadow = lsStep(modeBox ? 5 : 4, 'كرر بعد المتحدث');
   const shHint = document.createElement('p'); shHint.className = 'ls-hint';
   shHint.textContent = 'جملة جملة: اسمع الأصل، سجّل صوتك، واسمع نفسك جنبه. مفيش تقييم نطق آلي — المهم إنك تكرر كل الجمل.';
   sShadow.append(shHint, lsShadowBlock(x.u, lsSentences(x.u, L)));
-  wrap.append(s1, s2, s3, sShadow, cr);
+  const parts = [s1, s2, s3];
+  if (modeBox) parts.push(sModes);
+  parts.push(sShadow, cr);
+  wrap.append.apply(wrap, parts);
   if (UK_SCRIPTS[x.u]) wrap.appendChild(ukScript(x.u));
   return wrap;
 }

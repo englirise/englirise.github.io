@@ -2133,6 +2133,14 @@ html[data-theme="dark"] .lsm-live{color:#9BB0C2}
 .lsm-slot-n{position:absolute;top:3px;inset-inline-start:6px;font-size:10px;font-weight:800;color:#7C8FA0}
 .lsm-slot-w{display:block}
 .lsm-bank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 14px}
+.lsm-bank-wide{justify-content:flex-start}
+.lsm-opts{display:flex;flex-direction:column;gap:8px;margin:0 0 12px}
+.lsm-opt{display:block;width:100%;text-align:start;border-radius:14px;border:1px solid #CFE3EC;background:#fff;
+  color:#0B2230;font:800 15px/1.4 inherit;padding:13px 14px;min-height:48px;cursor:pointer}
+.lsm-opt:hover{background:#F2F8FB}
+.lsm-opt.ok{border-color:#12B76A;background:rgba(18,183,106,.1)}
+.lsm-opt.bad{border-color:#E5484D;background:rgba(229,72,77,.08)}
+.lsm-opt:disabled{cursor:default}
 .lsm-chip{border-radius:999px;border:1px solid #CFE3EC;background:#fff;color:#0B2230;font:800 15px/1 inherit;
   padding:12px 16px;min-height:44px;cursor:pointer}
 .lsm-chip:hover{background:#F2F8FB}
