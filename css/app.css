@@ -2392,9 +2392,11 @@ html.id-modal-open{overflow:hidden}
    وزرار الحالة يبانوا كاملين على ٣٩٠px. */
 @media(max-width:560px){
   .exam-table{min-width:0;width:100%;table-layout:fixed;font-size:.78rem}
-  .exam-table th:nth-child(1){width:52%}
-  .exam-table th:nth-child(5){width:20%}
-  .exam-table th:nth-child(6){width:28%}
+  .exam-table th:nth-child(1){width:44%}
+  .exam-table th:nth-child(5){width:18%}
+  .exam-table th:nth-child(6){width:38%}
+  .exam-table .exam-act{padding:7px 8px;font-size:.72rem;white-space:nowrap;max-width:100%}
+  .exam-table .exam-name-btn{font-size:.78rem;overflow-wrap:anywhere}
   .exam-table th:nth-child(2),.exam-table th:nth-child(3),.exam-table th:nth-child(4){display:none}
   .exam-table .exam-td-date,.exam-table .exam-td-time,.exam-table .exam-td-count{display:none}
   .exam-table td,.exam-table th{padding:9px 6px;white-space:normal}
