@@ -53,9 +53,14 @@
     /* الصفحة بتعيد رسم #app كل ما الحالة تتغير، فبنرجّع الكارت لو اتشال. */
     if (window.__certObs) window.__certObs.disconnect();
     window.__certObs = new MutationObserver(function () {
-      if (!document.getElementById("cert-card") && document.getElementById("app")) {
-        place(document.getElementById("app"), box);
-      }
+      var a = document.getElementById("app");
+      if (!a) return;
+      var c = document.getElementById("cert-card");
+      if (!c) { place(a, box); return; }
+      /* الصفحة بتبني خطوات الدرس بعد الكارت، فبنرجّعه دايمًا قبل آخر خطوة. */
+      var steps = a.querySelectorAll(".ls-step");
+      var last = steps.length ? steps[steps.length - 1] : null;
+      if (last && last !== c) a.insertBefore(c, last);
     });
     window.__certObs.observe(app, { childList: true });
 
