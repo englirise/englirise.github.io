@@ -5580,9 +5580,10 @@ function idiomCard(r){
     gt.style.cssText = 'margin:0;font-size:.8rem;color:var(--muted)';
     gt.textContent = r[8];
     les.append(gt, gap, note);
-    card.appendChild(les);
   }
+  /* الصورة والعنوان فوق، والدرس تحته — مش العكس. */
   card.append(btn, meta);
+  if (les) card.appendChild(les);
   return card;
 }
 /* كلمات وتعبيرات: كل الإيديومز في مكان واحد، ببحث وفلتر مستوى وترتيب
