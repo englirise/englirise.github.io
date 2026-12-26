@@ -3785,7 +3785,7 @@ async function showCourses(){
     var n = 0, ok = 0;
     var iv = setInterval(function () {
       if (jump()) { ok++; } else { ok = 0; }
-      if (ok > 3 || ++n > 30) clearInterval(iv);
+      if (ok > 8 || ++n > 70) clearInterval(iv);
     }, 400);
   }
   window.addEventListener('hashchange', poll);
