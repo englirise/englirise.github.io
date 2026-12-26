@@ -3,7 +3,7 @@
 // أي طلب لسوبابيز أو لأي دومين تاني بيعدي على الشبكة زي ما هو — مفيش أي كاش
 // لطلبات الداتابيز ولا لبيانات طالب. الكاش محدود بـ60 ملف بالكتير، وأي إصدار
 // جديد بياخد مكان القديم على طول (skipWaiting + clients.claim).
-var VERSION = "englirise-v691-20261226";
+var VERSION = "englirise-v692-20261226";
 var CACHE = VERSION;
 var MAX_ENTRIES = 60;
 var MEDIA = "media-" + VERSION;
@@ -25,7 +25,13 @@ self.addEventListener("install", function (e) {
 self.addEventListener("activate", function (e) {
   e.waitUntil(
     caches.keys().then(function (keys) {
-      return Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
+      /* بنمسح كاش الإصدارات القديمة والوسائط القديمة بس.
+         الدروس اللي الطالب نزّلها للأوفلاين (offline-lessons) مالهاش علاقة
+         بالإصدار، وكانت بتتمسح مع كل نشر — يعني الطالب كان بيفقد دروسه
+         المحمّلة كل مرة المنصة تتحدّث، من غير أي رسالة. */
+      return Promise.all(keys.filter(function (k) {
+        return k !== CACHE && k !== OFFLINE && k !== MEDIA;
+      }).map(function (k) { return caches.delete(k); }));
     }).then(function () { return self.clients.claim(); })
   );
 });
