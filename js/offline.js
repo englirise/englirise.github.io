@@ -128,7 +128,8 @@
 
   function mountButton() {
     if (document.getElementById("eng-off-btn")) return;
-    var host = document.querySelector(".ls-hero, .ls-wrap, #lesson, .lesson-view, .pl-card");
+    /* بس صفحة الدرس — .pl-card كانت بتخلي الزرار يطلع في صفحات عامة (زي الامتحان). */
+    var host = document.querySelector(".ls-hero, .ls-wrap, #lesson, .lesson-view");
     if (!host) return;
     var box = document.createElement("div");
     box.style.cssText = "display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0";
