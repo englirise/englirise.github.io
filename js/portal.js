@@ -872,7 +872,8 @@
           const w = r && !r.error ? r.data : null;
           if (!w || w.final_pct === null || w.final_pct === undefined || !(Number(w.written_total) > 0)) return;
           const fin = Number(w.final_pct);
-          scoreCell.textContent = fin + "٪" + (Number(w.written_pending) > 0 ? t(" (مؤقتة)", " (provisional)") : "");
+          scoreCell.textContent = fin + "٪";
+          if (Number(w.written_pending) > 0) scoreCell.appendChild(mk("span", "exam-prov", t(" (مؤقتة)", " (provisional)")));
           const chip = scoreCell.querySelector(".exam-chip");
           if (chip) {
             const okNow = fin >= passPct;

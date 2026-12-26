@@ -2408,3 +2408,9 @@ html.id-modal-open{overflow:hidden}
    بنرجّع الجدول جدول. */
 .exam-table .exam-row{display:table-row}
 .exam-table td{display:table-cell}
+
+/* على الموبايل عمود النتيجة ضيق: الرقم بس، وكلمة «مؤقتة» تختفي (الكارت بيشرح) */
+@media(max-width:560px){
+  .exam-table .exam-td-score{font-size:.74rem;line-height:1.35}
+  .exam-table .exam-prov{display:none}
+}
