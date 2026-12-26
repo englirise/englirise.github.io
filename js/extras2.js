@@ -125,10 +125,8 @@ function studentUI(box){
    area.appendChild(info);area.appendChild(btn("🔊 أعد",function(){speak(m==="dict"?cur.example:cur.word);}));area.appendChild(i);
    area.appendChild(btn("تحقق",function(){var a=i.value.trim().toLowerCase().replace(/[^a-z0-9' ]/g,""),c=(m==="dict"?cur.example:cur.word).toLowerCase().replace(/[^a-z0-9' ]/g,"").trim();n++;if(a===c){sc++;msg(fb,"✅ صح! ("+sc+"/"+n+")");}else msg(fb,"❌ الصح: "+(m==="dict"?cur.example:cur.word)+" ("+sc+"/"+n+")",1);}));
    area.appendChild(btn("التالي",nextQ));area.appendChild(fb);nextQ();}
-  if(m==="match"){var set=shuffle(w).slice(0,5),sel=null,done=0;var l=h("div"),r=h("div");l.style.cssText=r.style.cssText="display:inline-block;vertical-align:top;width:48%";var st=h("p");
-   shuffle(set).forEach(function(x){var b=btn(x.word,function(){sel=x;b.style.outline="2px solid var(--brand-500)";});b.setAttribute("dir","ltr");l.appendChild(b);l.appendChild(h("br"));});
-   shuffle(set).forEach(function(x){var b=btn(x.meaning,function(){if(!sel)return;if(sel.id===x.id){b.disabled=true;b.style.opacity=.4;[].slice.call(l.children).forEach(function(c){if(c.textContent===sel.word){c.disabled=true;c.style.opacity=.4;}});done++;msg(st,done===5?"🎉 ممتاز! خلصت":"✅ صح",0);}else msg(st,"❌ جرب تاني",1);sel=null;[].slice.call(l.children).forEach(function(c){c.style.outline="";});});r.appendChild(b);r.appendChild(h("br"));});
-   area.appendChild(l);area.appendChild(r);area.appendChild(st);}
+  if(m==="match"){var set=shuffle(w).slice(0,5);
+   area.appendChild(window.engMatch(set.map(function(x){return [x.word,x.meaning];}),"توصيل",null,null));}
   area.appendChild(btn("رجوع",function(){area.textContent="";}));});}
  // study plan
  var pc=card("📅 خطة مذاكرتي");box.appendChild(pc);var di=h("input",{type:"date"});di.style.cssText="padding:8px;border-radius:8px";di.value=localStorage.getItem("exam_date")||"";var po=h("div");
