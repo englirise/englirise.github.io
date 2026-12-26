@@ -89,7 +89,24 @@
     return el;
   };
 
-  /* أي تشغيل من أي مكان (زرار المنصة، كنترول المتصفح، مشغّل تاني) بيوقف اللي قبله */
+  /* الحارس الأساسي: بنلفّ play() نفسها على مستوى الصفحة كلها، فأي تشغيل —
+     من كود المنصة، من كنترول المتصفح، من أي مشغّل تاني — بيعدّي من هنا.
+     ده أضمن من الاعتماد على حدث play لوحده (الحدث مش بيتضمن إن الكود بتاعنا
+     هو اللي بدأ التشغيل، وممكن يتوه لو العنصر في سياق تاني). */
+  try {
+    var proto = window.HTMLMediaElement && window.HTMLMediaElement.prototype;
+    if (proto && !proto.__engOneWrapped) {
+      var origPlay = proto.play;
+      proto.play = function () {
+        if (playing && playing !== this) stop(playing);
+        playing = this;
+        return origPlay.apply(this, arguments);
+      };
+      proto.__engOneWrapped = true;
+    }
+  } catch (e) {}
+
+  /* وأي تشغيل من أي مكان (زرار المنصة، كنترول المتصفح، مشغّل تاني) بيوقف اللي قبله */
   document.addEventListener("play", function (e) {
     var t = e.target;
     if (!t || (t.tagName !== "AUDIO" && t.tagName !== "VIDEO")) return;
