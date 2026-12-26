@@ -3608,6 +3608,16 @@ async function showCourses(){
   const gradeBar = '';
   let currentList = null;
   function rowsFor(rows){ return courseRowsNode(rows, admG); }
+  /* حلقة الهدف اليومي والسلسلة تحت سطر الصف مباشرة (js/daily-goal.js).
+     بتتحط كمان في المسار اللي بيرسم من الكاش من غير إعادة رسم. */
+  function placeGoal(){
+    if (typeof window.EngDailyGoal !== 'function' || isAdmin) return;
+    try {
+      if (document.querySelector('.dg-strip')) return;
+      const strip = window.EngDailyGoal();
+      if (strip && sub && sub.insertAdjacentElement) sub.insertAdjacentElement('afterend', strip);
+    } catch (e) {}
+  }
   function paint(rows){
     /* تاب «كورساتي» كروت الصفوف بس: مفيش بانرات ولا إحصائيات ولا بحث حواليهم.
        الحاجات الزيادة مكانها جوه صفحة الكورس نفسها. */
@@ -3624,13 +3634,7 @@ async function showCourses(){
     }
     else { body = rowsFor(rows); currentList = body; }
     show(head, sub, gradeBar, noGradeBar, body);
-    /* حلقة الهدف اليومي والسلسلة تحت سطر الصف مباشرة (js/daily-goal.js). */
-    if (typeof window.EngDailyGoal === 'function' && !isAdmin) {
-      try {
-        const strip = window.EngDailyGoal();
-        if (strip && sub && sub.insertAdjacentElement) sub.insertAdjacentElement('afterend', strip);
-      } catch (e) {}
-    }
+    placeGoal();
   }
 
   // A student with one course never sees this list: hand straight over to the course,
@@ -3654,6 +3658,7 @@ async function showCourses(){
   if (earlySame) { window.__earlyCoursesSig = null; }
   else if (cached && Array.isArray(cached.rows)) paint(cached.rows);
   else paint(null);
+  placeGoal();
 
   let q;
   if (window.__coursesPrefetch) { q = window.__coursesPrefetch; window.__coursesPrefetch = null; }
