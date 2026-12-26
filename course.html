@@ -8455,11 +8455,25 @@ function clearSlowBootNote(){ const n = document.getElementById('slow-boot-note'
   if (app && window.MutationObserver) {
     new MutationObserver(function(){ if (!settled) { settled = true; clearPillTimer(); pill(false); } }).observe(app, {childList:true});
   }
+  /* الحبيبة بتطلع بس لو الصفحة فضية فعلًا (مفيش محتوى أو لسه بتحمّل). التنقل جوّا الصفحة
+     بين المستويات مبيعدش يطلّعها خالص، فمفيش مستطيل غامق بيلمع والطالب بينزل. */
+  function appBusy() {
+    var a = document.getElementById('app');
+    if (!a) return true;
+    var t = (a.textContent || '').trim();
+    return !t || t.indexOf('جاري التحميل') >= 0;
+  }
   window.addEventListener('hashchange', function(){
-    settled = false;
     clearPillTimer();
-    pillTimer = setTimeout(function(){ if (!settled) pill(true); }, 500);
-    setTimeout(function(){ if (!settled) pill(false); }, 15000);
+    if (!appBusy()) { settled = true; pill(false); return; }
+    settled = false;
+    pillTimer = setTimeout(function(){ if (!settled && appBusy()) pill(true); }, 500);
+    var stop = Date.now() + 15000;
+    (function watch() {
+      if (!appBusy()) { settled = true; pill(false); return; }
+      if (Date.now() > stop) { pill(false); return; }
+      setTimeout(watch, 200);
+    })();
   });
   var t0 = Date.now();
   var note = null;
