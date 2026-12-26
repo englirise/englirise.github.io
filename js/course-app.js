@@ -3769,18 +3769,24 @@ async function showCourses(){
 
 /* تاب «الترتيب» في الشريط السفلي بيفتح #tab-rank — كان بيفتح الصفحة عند
    الوحدات ويسيب الترتيب على بعد ٣٠٠٠px تحت، فالطالب يحس إن التاب مش شغال.
-   بننزّل لقسم الترتيب نفسه بعد الرسم. */
+   الصفحة بترسم متأخر، فبنحاول لحد ما القسم يظهر (بحد أقصى ٢٠ ثانية). */
 (function () {
-  function jumpRank() {
-    try {
-      if (!/#tab-rank\b/.test(location.hash)) return;
-      var el = document.getElementById('sec-rank');
-      if (el) el.scrollIntoView({ block: 'start' });
-    } catch (e) {}
+  function jump() {
+    if (!/#tab-rank\b/.test(location.hash)) return true;
+    var el = document.getElementById('sec-rank');
+    if (!el) return false;
+    try { el.scrollIntoView({ block: 'start' }); } catch (e) { window.scrollTo(0, el.offsetTop - 84); }
+    return true;
   }
-  window.addEventListener('hashchange', function () { setTimeout(jumpRank, 350); });
-  window.addEventListener('load', function () { setTimeout(jumpRank, 900); });
-  setTimeout(jumpRank, 1600);
+  function poll() {
+    var n = 0;
+    var iv = setInterval(function () {
+      if (jump() || ++n > 40) clearInterval(iv);
+    }, 500);
+  }
+  window.addEventListener('hashchange', poll);
+  window.addEventListener('load', poll);
+  poll();
 })();
 
 const SKILLS = [['listening','استماع','🎧','افهم الإنجليزي وهو بيتقال'],['reading','قراءة','📖','نصوص وأسئلة فهم'],['writing','كتابة','✍️','اكتب جُمل وفقرات صح'],['speaking','محادثة','🎤','انطق وتكلم بثقة'],['idioms','كلمات وتعبيرات','💬','إيديومز ونطق واختصارات من فيديوهات أ/ كريم'],['accent-us','الأكسنت الأمريكي','US','نطق أمريكي'],['accent-uk','الأكسنت البريطاني','GB','نطق بريطاني']];
