@@ -25,6 +25,15 @@
     return null;
   }
 
+  /* الكارت مكانه قبل «الدرس اللي بعده» — آخر خطوة في الدرس هي الخروج، والشهادة
+     جزء من نتيجة الدرس مش حاجة تحتيه. لو مفيش خطوات، بيرجع آخر الصفحة. */
+  function place(app, box) {
+    var steps = app.querySelectorAll(".ls-step");
+    var last = steps.length ? steps[steps.length - 1] : null;
+    if (last && last !== box) app.insertBefore(box, last);
+    else app.appendChild(box);
+  }
+
   function card(cid) {
     if (done || document.getElementById("cert-card")) return;
     var app = document.getElementById("app");
@@ -40,12 +49,12 @@
       '<p style="margin:0 0 12px;color:var(--muted,#5b7183)">بتطلع لما تخلّص كل دروس الكورس وتعدّي امتحانات صفك. الشهادة عليها اسمك ورقم تتأكد منه في أي وقت.</p>' +
       '<button type="button" class="btn" id="cert-claim" style="min-height:44px">استلم شهادتك</button>' +
       '<p id="cert-msg" style="margin:10px 0 0;font-size:.9rem"></p>';
-    app.appendChild(box);
+    place(app, box);
     /* الصفحة بتعيد رسم #app كل ما الحالة تتغير، فبنرجّع الكارت لو اتشال. */
     if (window.__certObs) window.__certObs.disconnect();
     window.__certObs = new MutationObserver(function () {
       if (!document.getElementById("cert-card") && document.getElementById("app")) {
-        document.getElementById("app").appendChild(box);
+        place(document.getElementById("app"), box);
       }
     });
     window.__certObs.observe(app, { childList: true });

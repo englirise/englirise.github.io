@@ -1663,9 +1663,13 @@
     const list = document.getElementById("top-board-list");
     const opt = document.getElementById("top-board-optout");
     if (!box || !list || !opt) return;
-    box.hidden = true;
+    /* البلوك بيبان فورًا بسطر «بنحسب» لحد ما الترتيب يرجع، عشان الطالب مايشوفش
+       «مفيش نتائج» وهو لسه مستني، ولا يلاقي البلوك مخفي كأنه مش موجود. */
+    box.hidden = false;
+    list.textContent = "";
+    list.appendChild(mk("li", "exam-muted", t("بنحسب ترتيب الأسبوع…", "Loading this week's board…")));
     const { data, error } = await client.rpc("weekly_top_students");
-    if (error) return; // function not installed yet or failed: show nothing
+    if (error) { box.hidden = true; return; } // function not installed yet or failed: show nothing
     const me = (await client.auth.getUser()).data.user;
     let optedOut = false;
     if (me) {
