@@ -776,6 +776,24 @@
         qCountByExam[r.exam_id] = Number(r.q_count || 0);
       });
     }
+    /* لينك مباشر لامتحان: login.html?exam=<id> (بييجي من صفحة الكورس وصفحة الشهر
+       وصفحة exam.html). بنبدأ نفس الامتحان لو موجود في قايمة الطالب — والقايمة
+       والبدء الاتنين بيتحققوا من الوصول على السيرفر. */
+    try {
+      var wantExam = new URLSearchParams(location.search).get("exam");
+      if (wantExam && !window.__examAutoStarted) {
+        var target = (exams || []).filter(function (e) { return String(e.id) === String(wantExam); })[0];
+        if (target) {
+          window.__examAutoStarted = 1;
+          try {
+            var u = new URL(location.href);
+            u.searchParams.delete("exam");
+            history.replaceState(null, "", u.pathname + (u.search || "") + (u.hash || ""));
+          } catch (e) {}
+          startExam(target);
+        }
+      }
+    } catch (e) {}
     examOpenTimers.forEach(window.clearTimeout); examOpenTimers = [];
     if (!(exams || []).length) {
       examList.appendChild(mk("p", "exam-muted", t("مفيش امتحانات متاحة لصفك دلوقتي.", "No exams are available for your grade yet.")));

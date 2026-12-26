@@ -20,7 +20,7 @@
 
 <meta property="og:title" content="امتحان | Englirise">
 <meta property="og:description" content="صفحة امتحان من منصة Englirise.">
-<link rel="stylesheet" href="css/styles.css?v=705">
+<link rel="stylesheet" href="css/styles.css?v=706">
 <style>
   :root{--bg:#f4f8fb;--panel:#fff;--edge:#dbe6ef;--ink:#12212e;--muted:#5b7183;--cyan:#0f8a99;--soft:#e3f4f5}
   html[data-theme="dark"]{--bg:#0a1622;--panel:#0f2233;--edge:#1b3042;--ink:#f2f7fb;--muted:#9bb0c2;--cyan:#22b8cf;--soft:#0b2230;--onc:#04121C}
@@ -58,11 +58,11 @@
     <div class="pl-list" id="pl-more"></div>
   </section>
 </main>
-<script src="js/site-text.js?v=705"></script>
-<script src="js/site-font.js?v=705"></script>
-<script src="js/ar-digits.js?v=705" defer></script>
-<script src="js/offline.js?v=705" defer></script>
-<script src="js/eg-title.js?v=705"></script>
+<script src="js/site-text.js?v=706"></script>
+<script src="js/site-font.js?v=706"></script>
+<script src="js/ar-digits.js?v=706" defer></script>
+<script src="js/offline.js?v=706" defer></script>
+<script src="js/eg-title.js?v=706"></script>
 <script>
 (function () {
   "use strict";
@@ -126,13 +126,28 @@
     if (l.questions) meta.appendChild(span(l.questions + " سؤال"));
     sum.textContent = l.seo_description || ("امتحان على وحدة من منهج " + (GRADES[l.grade] || "صفك") + "، بيتصحح فورًا وجواه شرح الإجابات. سجّل دخولك وحله من صفحة الامتحانات في كورس صفك.");
     sum.classList.remove("pl-empty");
-    /* الزائر بيتوجه لتسجيل الدخول، والطالب المسجّل بيدخل كورس صفه على طول. */
+    /* الطالب المسجّل اللي عنده وصول فعّال لشهر الامتحان بيتحوّل على الامتحان نفسه
+       في بوابة الطالب (نفس شرط صفحة الشهر: صفّ الامتحان + صف student_month_access
+       سارٍ). غير كده بيفضل على البوابة زي الزائر. القراءات كلها بصلاحية الطالب
+       نفسه (RLS)، ومفيش أي إجابة بتوصل للصفحة قبل التسليم. */
     var cta = document.getElementById("pl-cta");
     if (cta) {
-      var signed = false;
-      try { signed = !!localStorage.getItem("sb-muylazfwejossqxfxgis-auth-token"); } catch (e) {}
-      if (signed && l.grade) { cta.removeAttribute("data-txt"); cta.href = "course.html?grade=" + encodeURIComponent(l.grade); cta.textContent = "احله من كورس صفك"; }
-      else { cta.removeAttribute("data-txt"); cta.href = "login.html" + (l.grade ? "?grade=" + encodeURIComponent(l.grade) : ""); cta.textContent = "سجّل دخولك واحله"; }
+      var sess = null;
+      try { sess = JSON.parse(localStorage.getItem("sb-muylazfwejossqxfxgis-auth-token") || "null"); } catch (e) { sess = null; }
+      var signed = !!(sess && sess.access_token);
+      if (signed) {
+        cta.removeAttribute("data-txt");
+        cta.textContent = "جارٍ فتح الامتحان…";
+        examAccess(sess, l).then(function (ok) {
+          if (ok) { location.replace("login.html?exam=" + encodeURIComponent(id)); return; }
+          cta.href = "login.html" + (l.grade ? "?grade=" + encodeURIComponent(l.grade) : "");
+          cta.textContent = "سجّل دخولك واحله";
+        });
+      } else {
+        cta.removeAttribute("data-txt");
+        cta.href = "login.html" + (l.grade ? "?grade=" + encodeURIComponent(l.grade) : "");
+        cta.textContent = "سجّل دخولك واحله";
+      }
     }
     jsonld({
       "@context": "https://schema.org",
@@ -146,6 +161,35 @@
     });
   });
   function span(t) { var s = document.createElement("span"); s.textContent = t; return s; }
+
+  /* هل الطالب عنده وصول فعّال للشهر اللي الامتحان تابع له؟ نفس شرط صفحة الشهر:
+     الشهر = plan_month لو محدّد، وإلا (bank_unit+1)/2 مقرّبة لأعلى. */
+  function examAccess(sess, examInfo) {
+    var uid = "";
+    try { uid = (JSON.parse(atob(sess.access_token.split(".")[1])) || {}).sub || ""; } catch (e) { uid = ""; }
+    if (!uid) return Promise.resolve(false);
+    var H = { apikey: KEY, Authorization: "Bearer " + sess.access_token };
+    var get = function (path) {
+      return fetch(API + "/rest/v1/" + path, { headers: H }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+    };
+    return get("exams?select=id,grade,bank_unit,plan_month&id=eq." + encodeURIComponent(id)).then(function (rows) {
+      var e = (rows && rows[0]) || null;
+      if (!e) return false;
+      var grade = e.grade || (examInfo && examInfo.grade) || "";
+      if (!grade) return false;
+      var month = Number(e.plan_month) || Math.ceil((Number(e.bank_unit) || 1) / 2);
+      return get("courses?select=id&grade=eq." + encodeURIComponent(grade)).then(function (cs) {
+        var cid = cs && cs[0] && cs[0].id;
+        if (!cid) return false;
+        return get("student_month_access?select=month_no,expires_at&user_id=eq." + encodeURIComponent(uid) + "&course_id=eq." + encodeURIComponent(cid)).then(function (acc) {
+          var now = Date.now();
+          return (acc || []).some(function (a) {
+            return Number(a.month_no) === Number(month) && a.expires_at && new Date(a.expires_at).getTime() > now;
+          });
+        });
+      });
+    });
+  }
 
   rpc("public_content_ids", {}).then(function (d) {
     var more = document.getElementById("pl-more");
