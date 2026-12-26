@@ -101,7 +101,7 @@
     _sum.textContent = T("exam.noid.sub","الامتحان بيتفتح من لينك كامل. اختار امتحان من كورس صفك وحله من هناك.");
     _sum.classList.remove("pl-empty");
     var _cta0 = document.getElementById("pl-cta");
-    if (_cta0) { _cta0.href = "courses.html"; _cta0.textContent = T("exam.noid.cta","اختار امتحان من كورس صفك"); }
+    if (_cta0) { _cta0.removeAttribute("data-txt"); _cta0.href = "courses.html"; _cta0.textContent = T("exam.noid.cta","اختار امتحان من كورس صفك"); }
   }
   if (id) canonical();
   if (id) rpc("public_exam", { p_id: id }).then(function (l) {
@@ -113,7 +113,7 @@
       sum.textContent = T("exam.notfound.sub","الامتحان ده مش منشور أو اتحذف. اختار امتحان تاني من كورس صفك.");
       sum.classList.remove("pl-empty");
       var _c = document.getElementById("pl-cta");
-      if (_c) { _c.href = "courses.html"; _c.textContent = "اختار امتحان من كورس صفك"; }
+      if (_c) { _c.removeAttribute("data-txt"); _c.href = "courses.html"; _c.textContent = "اختار امتحان من كورس صفك"; }
       return;
     }
     if (window.egTitle) window.egTitle(title, l.title); else title.textContent = l.title;
@@ -130,8 +130,8 @@
     if (cta) {
       var signed = false;
       try { signed = !!localStorage.getItem("sb-muylazfwejossqxfxgis-auth-token"); } catch (e) {}
-      if (signed && l.grade) { cta.href = "course.html?grade=" + encodeURIComponent(l.grade); cta.textContent = "احله من كورس صفك"; }
-      else { cta.href = "login.html" + (l.grade ? "?grade=" + encodeURIComponent(l.grade) : ""); cta.textContent = "سجّل دخولك واحله"; }
+      if (signed && l.grade) { cta.removeAttribute("data-txt"); cta.href = "course.html?grade=" + encodeURIComponent(l.grade); cta.textContent = "احله من كورس صفك"; }
+      else { cta.removeAttribute("data-txt"); cta.href = "login.html" + (l.grade ? "?grade=" + encodeURIComponent(l.grade) : ""); cta.textContent = "سجّل دخولك واحله"; }
     }
     jsonld({
       "@context": "https://schema.org",

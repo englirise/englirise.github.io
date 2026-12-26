@@ -21,7 +21,7 @@
        font-family:"Cairo","Tajawal",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;line-height:1.7}
   a{color:var(--cyan);text-decoration:none}
   .wrap{max-width:900px;margin:0 auto;padding:18px 16px 64px}
-  header.bar{background:#fff;border-bottom:1px solid var(--edge);position:sticky;top:0;z-index:5}
+  header.bar{background:var(--panel);border-bottom:1px solid var(--edge);position:sticky;top:0;z-index:5}
   header.bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px}
   header.bar .brand{white-space:nowrap;font-size:1rem}
   header.bar .btn{white-space:nowrap;font-size:.8rem;padding:7px 12px}
@@ -33,7 +33,7 @@
   .brand span{color:var(--cyan)}
   .btn{display:inline-block;background:var(--cyan);color:#fff;border:0;border-radius:10px;
        padding:11px 20px;font:inherit;font-weight:700;cursor:pointer}
-  .btn.ghost{background:#fff;color:var(--cyan);border:1px solid var(--cyan)}
+  .btn.ghost{background:var(--panel);color:var(--cyan);border:1px solid var(--cyan)}
   .card{background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:18px;margin-top:14px}
   .pricebox{margin-top:14px;padding:14px;border:1px solid var(--edge);border-radius:12px;background:var(--cyan-soft)}
   .price-line{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -43,13 +43,13 @@
   h1{font-size:1.5rem;margin:.2em 0 .3em}
   .muted{color:var(--muted);font-size:.9rem}
   .grades{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
-  .grades button{font:inherit;background:#fff;border:1px solid var(--edge);border-radius:999px;
+  .grades button{font:inherit;background:var(--panel);border:1px solid var(--edge);border-radius:999px;
                  padding:7px 16px;cursor:pointer;color:inherit}
   .grades button[aria-pressed="true"]{background:var(--cyan-soft);border-color:var(--cyan);color:var(--cyan);font-weight:700}
   .u-num{display:inline-block;font:700 12px/1 "Cairo",system-ui;letter-spacing:.4px;color:#0b7f8f;background:rgba(18,200,220,.14);border:1px solid rgba(18,200,220,.35);border-radius:999px;padding:4px 9px;margin-inline-end:8px}
   ul.units{list-style:none;padding:0;margin:0;display:grid;gap:10px}
   ul.units li a{display:flex;justify-content:space-between;gap:12px;align-items:center;
-                background:#fff;border:1px solid var(--edge);border-radius:12px;padding:13px 16px;color:inherit}
+                background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:13px 16px;color:inherit}
   ul.units li a:hover{border-color:var(--cyan)}
   .q{border-top:1px dashed var(--edge);padding-top:14px;margin-top:14px}
   .q:first-of-type{border-top:0;margin-top:0;padding-top:0}
@@ -395,7 +395,7 @@
     adm.rpc("am_i_admin").then(function (r) {
       if (!(r && !r.error && r.data === true)) return;
       var box = el("div", "card");
-      box.style.cssText = "margin-top:14px;border:1px dashed var(--cyan,var(--brand-600));background:#fff";
+      box.style.cssText = "margin-top:14px;border:1px dashed var(--cyan,var(--brand-600));background:var(--panel)";
       box.appendChild(el("b", null, "تعديل الصفحة (الإدارة)"));
       var t = document.createElement("input");
       t.value = d.title || "";
