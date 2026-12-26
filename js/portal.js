@@ -1120,6 +1120,44 @@
       });
       form.appendChild(field);
     });
+    /* سؤال واحد في الشاشة (كريم، ٢٦ ديسمبر): عدّاد «سؤال ٣ من ١٥» + شريط
+       تقدّم + السابق/التالي، وزرار «مراجعة إجاباتي» قبل التسليم. الإجابات
+       بتتحفظ زي ما هي، والمؤقت والتسليم والتصحيح ما اتغيروش. */
+    const qFields = Array.prototype.slice.call(form.querySelectorAll(".exam-question"));
+    let qIndex = 0, inReview = false;
+    const qBar = mk("div", "exam-qbar");
+    const qCount = mk("span", "exam-qcount", "");
+    const qProg = mk("div", "exam-qprog");
+    const qProgFill = document.createElement("i");
+    qProg.appendChild(qProgFill);
+    const qPrev = mk("button", "exam-qnav", t("السابق", "Previous")); qPrev.type = "button";
+    const qNext = mk("button", "exam-qnav", t("التالي", "Next")); qNext.type = "button";
+    qBar.append(qPrev, qCount, qNext, qProg);
+    function showQ(i) {
+      if (!qFields.length) return;
+      inReview = false;
+      form.classList.remove("review");
+      qIndex = Math.max(0, Math.min(qFields.length - 1, i));
+      qFields.forEach(function (f, idx) { f.classList.toggle("cur", idx === qIndex); });
+      qCount.textContent = t("سؤال " + AN(qIndex + 1) + " من " + AN(qFields.length), "Question " + (qIndex + 1) + " of " + qFields.length);
+      qProgFill.style.width = Math.round(((qIndex + 1) / qFields.length) * 100) + "%";
+      qPrev.disabled = qIndex === 0;
+      qNext.textContent = (qIndex === qFields.length - 1) ? t("مراجعة إجاباتي", "Review my answers") : t("التالي", "Next");
+      try { qBar.scrollIntoView({ block: "start", behavior: "smooth" }); } catch (e) {}
+    }
+    function reviewAll() {
+      inReview = true;
+      form.classList.add("review");
+      qFields.forEach(function (f) { f.classList.remove("cur"); });
+      qCount.textContent = t("مراجعة إجاباتك — " + AN(qFields.length) + " سؤال", "Reviewing all " + qFields.length + " questions");
+      qProgFill.style.width = "100%";
+      qNext.textContent = t("رجوع للسؤال الحالي", "Back to the current question");
+      try { form.scrollIntoView({ block: "start", behavior: "smooth" }); } catch (e) {}
+    }
+    qPrev.addEventListener("click", function () { showQ(qIndex - 1); });
+    qNext.addEventListener("click", function () { if (inReview) showQ(qIndex); else if (qIndex === qFields.length - 1) reviewAll(); else showQ(qIndex + 1); });
+    form.appendChild(qBar);
+    showQ(0);
     /* إجابات الطالب كانت عايشة في الصفحة بس: أي ريفريش أو قفل متصفح في نص
        الامتحان كان بيضيّعها والوقت بيفضل ماشي. بنحفظ الاختيار أول بأول في
        sessionStorage ونرجّعه لما الصفحة تفتح تاني — ونمسحه بعد التسليم. */

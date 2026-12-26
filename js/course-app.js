@@ -314,6 +314,16 @@ function lxPlayer(file){
 }
 /* جمل السكريبت اللي بتتبني عليها خطوة «كرر بعد المتحدث». بنستخدم السكريبت
    المتخزّن للدرس لو موجود، وإلا بنقسّم نص المقطع لجمل. */
+/* ماركرات داخلية في نص السكريبت زي «[title read aloud]» أو «[music]» مش جزء
+   من الحوار، ومالهاش لازمة للطالب. بنشيلها من العرض بس — النص الأصلي في
+   الملف/الداتابيز زي ما هو. */
+function lsCleanScript(t){
+  return String(t == null ? '' : t).split('\n').map(function (line) {
+    var marker = /^\s*\[[^\]]{1,60}\]\s*$/.test(line);
+    if (marker) return '';
+    return line.replace(/^\s*\[[^\]]{1,60}\]\s*/, '');
+  }).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+}
 function lsSentences(file, L){
   const out = [];
   const uk = (typeof UK_SCRIPTS !== 'undefined' && UK_SCRIPTS) ? UK_SCRIPTS[file] : null;
@@ -1017,7 +1027,7 @@ function lsLesson(file, seriesTitle, partLabel, inline, showShadow){
   const B = {};
   const s4 = lsSection(4, '\u0627\u0644\u0633\u0643\u0631\u064a\u0628\u062a', B[2] = function (body) {
     transBox = document.createElement('div'); transBox.className = 'ls-trans'; transBox.dir = 'ltr';
-    transBox.textContent = lsDecode(L.t);
+    transBox.textContent = lsCleanScript(lsDecode(L.t));
     body.appendChild(transBox);
     if (L.note) {
       const nt = document.createElement('p'); nt.className = 'ls-hint';
