@@ -2168,3 +2168,8 @@ html[data-theme="dark"] .lsm-live{color:#9BB0C2}
 .ls-pptitle{font-size:.98rem;font-weight:800;color:var(--text,#0B1A28);flex:1 1 auto;text-align:start}
 .ls-ppbody{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:40px}
 .ls-ppbody .ls-lesson{padding:12px 12px 0}
+
+/* الشادوينج جوه تاب السكريبت: مسافة بسيطة تفصله عن نص الحوار. */
+.ls-shadow-inline{margin:18px 0 6px;padding:14px 12px;border-radius:16px;background:var(--surface,#fff);border:1px solid var(--line,#DCE7EE)}
+.ls-shadow-inline .ls-step-h{margin-bottom:6px}
+.ls-shadow-inline .ls-hint{margin:0 0 12px}

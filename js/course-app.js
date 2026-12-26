@@ -1161,20 +1161,18 @@ function lsLesson(file, seriesTitle, partLabel, inline, showShadow){
   /* دروس المهارات: الشادوينج كارت جوّه الدرس تحت الأربع خلايا،
      وبس لو الدرس فيه مقطع صوت (جمل السكريبت موجودة). */
   const shSents = lsSentences(file, L);
-  let scrShadow = null, shCard = null;
-  if (shSents.length && showShadow !== false) {
-    scrShadow = lpScreen('تدريب شادوينج', function (body) {
-      body.appendChild(lsShadowBlock(file, shSents));
-    });
-    shCard = document.createElement('section'); shCard.className = 'ls-step ls-shadow-card';
-    shCard.innerHTML = '<div class="ls-step-h"><span class="ls-num">🎧</span>'
-      + '<h2>تدريب شادوينج</h2>'
-      + '<span class="ls-sub">كرر بعد المتحدث جملة جملة</span></div>'
-      + '<p class="ls-hint">بتسمع الجملة من المقطع، بتكررها، وبيتحسب لك في تقدمك.</p>';
-    const shBtn = document.createElement('button'); shBtn.type = 'button'; shBtn.className = 'ls-shadow-go';
-    shBtn.textContent = 'ابدأ تدريب الشادوينج';
-    shBtn.addEventListener('click', function () { scrShadow.open(); });
-    shCard.appendChild(shBtn);
+  /* الشادوينج مكانه جوه تاب السكريبت، ملزوق في النص نفسه — مش بلوك منفصل
+     في صفحة الدرس (كريم، ٢٦ ديسمبر: «شادوينج يبقى جمب الاسكريبت»). */
+  const shadowOn = shSents.length > 0 && showShadow !== false;
+  function shadowInline(){
+    const box = document.createElement('div'); box.className = 'ls-shadow-inline';
+    const head = document.createElement('div'); head.className = 'ls-step-h';
+    head.innerHTML = '<span class="ls-num">🎧</span><h2>تدريب شادوينج</h2>'
+      + '<span class="ls-sub">كرر بعد المتحدث جملة جملة</span>';
+    const hint = document.createElement('p'); hint.className = 'ls-hint';
+    hint.textContent = 'بتسمع الجملة من المقطع، بتكررها، وبيتحسب لك في تقدمك.';
+    box.append(head, hint, lsShadowBlock(file, shSents));
+    return box;
   }
 
   /* نمط زيادة في دروس الاستماع: بناء الجملة من الكلمات + الإملاء.
@@ -1182,24 +1180,23 @@ function lsLesson(file, seriesTitle, partLabel, inline, showShadow){
   const modePair = lsModeSentence(file, L);
   let modeCard = null;
   if (modePair) {
-    const scrModes = lpScreen('ابنِ الجملة واسمعها', function (body) {
-      const box = document.createElement('div'); box.className = 'ls-modebox';
-      body.appendChild(box);
-      engSkeleton(box);
-      engLoad(function (ok) { if (ok) engMount(box, modePair); else engFail(box, modePair); });
-    });
     modeCard = document.createElement('section'); modeCard.className = 'ls-step ls-shadow-card';
     modeCard.innerHTML = '<div class="ls-step-h"><span class="ls-num">✍️</span>'
       + '<h2>ابنِ الجملة واسمعها</h2>'
       + '<span class="ls-sub">رتّب الكلمات، وبعدها اسمعها واكتبها</span></div>'
       + '<p class="ls-hint">جملة من المقطع نفسه: بترتّب كلماتها بالترتيب الصح، وبعدها بتسمعها وبتكتبها.</p>';
-    const mBtn = document.createElement('button'); mBtn.type = 'button'; mBtn.className = 'ls-shadow-go';
-    mBtn.textContent = 'ابدأ التمرين';
-    mBtn.addEventListener('click', function () { scrModes.open(); });
-    modeCard.appendChild(mBtn);
+    /* التمرين بيركب في مكانه على طول: سكيلتون لحد ما المحرّك يوصل، وبعدها
+       التمرين نفسه. مفيش زرار «ابدأ التمرين». */
+    const modeBox = document.createElement('div'); modeBox.className = 'ls-modebox';
+    engSkeleton(modeBox);
+    engLoad(function (ok) { if (ok) engMount(modeBox, modePair); else engFail(modeBox, modePair); });
+    modeCard.appendChild(modeBox);
   }
 
-  const scrScript = lpScreen('\u0627\u0644\u0633\u0643\u0631\u064a\u0628\u062a', B[2]);
+  const scrScript = lpScreen('\u0627\u0644\u0633\u0643\u0631\u064a\u0628\u062a', function (body) {
+    B[2](body);
+    if (shadowOn) body.appendChild(shadowInline());
+  });
   const scrWords = lpScreen('\u0627\u0644\u0643\u0644\u0645\u0627\u062a', B[3]);
   const scrTask = lpScreen('\u0645\u0647\u0645\u062a\u0643', B[4]);
   const scrQuiz = lpScreen('\u0627\u0644\u0627\u062e\u062a\u0628\u0627\u0631', function (body) {
@@ -1234,7 +1231,6 @@ function lsLesson(file, seriesTitle, partLabel, inline, showShadow){
 
   wrap.append(stepper, flow, stepsRow, panels);
   /* كارت الشادوينج تحت الأربع خلايا — جوّه محتوى الدرس، مش فوقه. */
-  if (shCard) wrap.appendChild(shCard);
   if (modeCard) wrap.appendChild(modeCard);
   stepsRow.setAttribute('role', 'group');
   stepsRow.setAttribute('aria-label', '\u062e\u0637\u0648\u0627\u062a \u0627\u0644\u062f\u0631\u0633');
