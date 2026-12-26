@@ -3768,41 +3768,23 @@ async function showCourses(){
 }
 
 /* تاب «الترتيب» في الشريط السفلي بيفتح #tab-rank — كان بيفتح الصفحة عند
-   الوحدات ويسيب الترتيب على بعد ٣٠٠٠px تحت، فالطالب يحس إن التاب مش شغال.
-   الصفحة بترسم على مراحل، فبنعيد الضبط مع كل تغيير في DOM (بحد أقصى ٤٠ ثانية)
-   بدل مؤقت ثابت بيخلص قبل ما الصفحة تخلص. */
+   الوحدات ويسيب الترتيب على بعد ٣٠٠٠px تحت. بننزل من خطاف «بعد الرسم» بتاع
+   الصفحة نفسها (__engAfterRender)، يعني بعد ما التخطيط يستقر، مش بمؤقت ثابت. */
 (function () {
-  var until = 0, last = 0, obs = null;
-  function aligned(el) { return Math.abs(el.getBoundingClientRect().top - 84) <= 40; }
   function jump() {
-    if (!/#tab-rank\b/.test(location.hash)) { stop(); return; }
+    if (!/#tab-rank\b/.test(location.hash)) return;
     var el = document.getElementById('sec-rank');
     if (!el) return;
-    if (aligned(el)) return;
-    var now = Date.now();
-    if (now - last < 250) return;
-    last = now;
+    if (Math.abs(el.getBoundingClientRect().top - 84) <= 40) return;
     try { el.scrollIntoView({ block: 'start' }); } catch (e) { window.scrollTo(0, el.offsetTop - 84); }
   }
-  function stop() {
-    if (obs) { obs.disconnect(); obs = null; }
-    until = 0;
-  }
-  function start() {
+  function afterRender() {
     if (!/#tab-rank\b/.test(location.hash)) return;
-    until = Date.now() + 40000;
-    if (!obs) {
-      obs = new MutationObserver(function () {
-        if (Date.now() > until) { stop(); return; }
-        jump();
-      });
-      try { obs.observe(document.body, { childList: true, subtree: true }); } catch (e) {}
-    }
-    jump();
+    [0, 350, 900, 1800, 3000].forEach(function (ms) { setTimeout(jump, ms); });
   }
-  window.addEventListener('hashchange', function () { setTimeout(start, 120); });
-  window.addEventListener('load', function () { setTimeout(start, 300); });
-  setTimeout(start, 600);
+  (window.__engAfterRender = window.__engAfterRender || []).push(afterRender);
+  window.addEventListener('hashchange', afterRender);
+  window.addEventListener('load', afterRender);
 })();
 
 const SKILLS = [['listening','استماع','🎧','افهم الإنجليزي وهو بيتقال'],['reading','قراءة','📖','نصوص وأسئلة فهم'],['writing','كتابة','✍️','اكتب جُمل وفقرات صح'],['speaking','محادثة','🎤','انطق وتكلم بثقة'],['idioms','كلمات وتعبيرات','💬','إيديومز ونطق واختصارات من فيديوهات أ/ كريم'],['accent-us','الأكسنت الأمريكي','US','نطق أمريكي'],['accent-uk','الأكسنت البريطاني','GB','نطق بريطاني']];
@@ -5808,7 +5790,7 @@ async function renderVoice(lessonId, target){
         pendingBlob = blob; previewUrl = URL.createObjectURL(blob);
         previewAudio.src = previewUrl; previewAudio.hidden = false;
         retryBtn.hidden = false; sendBtn.hidden = false;
-        status.textContent = 'اسمع التسجيل قبل الإرسال. تقدر تعيده، ولسه ما اترفعش.';
+        status.textContent = 'اسمع التسجيل قبل الإرسال. تقدر تعيده، وما اترفعش.';
       };
       current.start(); recBtn.disabled = false;
       recBtn.classList.add('stop'); recBtn.textContent = 'وقف التسجيل';
@@ -6877,7 +6859,7 @@ function slowBootNote(){
   n.setAttribute('role', 'status');
   n.className = 'resume-note';
   n.style.cssText = 'margin:0 0 12px;font-size:.85rem;color:var(--muted)';
-  n.textContent = 'بنعرض آخر بيانات محفوظة على جهازك، ولسه بنجيب الأحدث. هيتحدّث لوحده أول ما يوصل.';
+  n.textContent = 'بنعرض آخر بيانات محفوظة على جهازك، وبنجيب الأحدث. هيتحدّث لوحده أول ما يوصل.';
   box.insertBefore(n, box.firstChild);
 }
 function clearSlowBootNote(){ const n = document.getElementById('slow-boot-note'); if (n && n.parentNode) n.parentNode.removeChild(n); }

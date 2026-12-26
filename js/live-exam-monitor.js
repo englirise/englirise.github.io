@@ -138,7 +138,7 @@
     head.appendChild(pill);
     card.appendChild(head);
 
-    card.appendChild(el("p", "lem-sub", "مين فاتح امتحان دلوقتي ولسه ما سلّمش. البطاقة بتحدّث نفسها كل 20 ثانية."));
+    card.appendChild(el("p", "lem-sub", "مين فاتح امتحان دلوقتي وما سلّمش. البطاقة بتحدّث نفسها كل 20 ثانية."));
 
     var bar = el("div", "lem-bar");
     sel = el("select", "lem-sel");

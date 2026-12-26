@@ -56,7 +56,7 @@ function studentUI(u,box){
   if(vids.length)db.from("vocab_words").select("word,meaning").in("id",vids).then(function(v){(v.data||[]).forEach(function(x){fv.appendChild(h("p",{text:"🔤 "+x.word+" = "+x.meaning}));});});});
  var wr=card("🎯 مراجعة الأسبوع");wr.hidden=true;box.appendChild(wr);
  db.from("mistake_notebook").select("question,correct_index,options").eq("reviewed",false).order("created_at",{ascending:false}).limit(5).then(function(r){
-  if(r.error||!r.data||!r.data.length)return;wr.appendChild(h("p",{text:"أضعف نقطة عندك الأسبوع ده: الأسئلة اللي غلطت فيها ولسه ماراجعتهاش. راجعها من دفتر الأخطاء."}));
+  if(r.error||!r.data||!r.data.length)return;wr.appendChild(h("p",{text:"أضعف نقطة عندك الأسبوع ده: الأسئلة اللي غلطت فيها وماراجعتهاش. راجعها من دفتر الأخطاء."}));
   r.data.forEach(function(m){var o=Array.isArray(m.options)?m.options[m.correct_index]:"";wr.appendChild(h("p",{text:"• "+m.question+(o?" ← "+o:"")}));});wr.hidden=false;});
 }
 /* ---------- admin ---------- */
