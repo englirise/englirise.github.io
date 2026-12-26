@@ -2400,3 +2400,9 @@ html.id-modal-open{overflow:hidden}
   .exam-table td,.exam-table th{padding:9px 6px;white-space:normal}
   .exam-table .exam-name-cell{min-width:0}
 }
+
+/* الجدول كان بيقع لأن صفوفه بتاخد display:flex من قاعدة .exam-grid .exam-row
+   (القايمة الأب كلها exam-grid)، فخلايا الصف بتتحول بلوكات والأعمدة تتكسر.
+   بنرجّع الجدول جدول. */
+.exam-table .exam-row{display:table-row}
+.exam-table td{display:table-cell}
