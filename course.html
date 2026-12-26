@@ -667,7 +667,21 @@ details.ls-more .ls-more-body{padding:0 18px 16px}
 .ls-speak{margin:6px 0 0;padding-inline-start:20px;display:grid;gap:8px}
 .ls-speak .en{font-weight:700}
 .ls-speak small{color:var(--muted)}
-.ls-handout{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:11px 18px;border-radius:12px;background:var(--accent);color:#04121C;font-weight:800;text-decoration:none}
+.ls-handout{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 20px;border-radius:12px;
+  background:#0A7C8C;color:#fff;font-weight:800;text-decoration:none;box-shadow:0 8px 18px rgba(10,124,140,.20)}
+.ls-handout:active{transform:scale(.99)}
+/* تدريب صوتي: زر تسجيل حقيقي بدل قايمة أسئلة ساكتة */
+.ls-speakrec .sp-rec{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;margin:14px 0 0;
+  border:0;border-radius:14px;background:linear-gradient(135deg,#19d3e6,#0A7C8C);color:#fff;font:inherit;font-weight:800;font-size:.95rem;
+  cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:0 10px 22px rgba(10,124,140,.18)}
+.ls-speakrec .sp-rec.is-on{background:#D93B3B;box-shadow:0 10px 22px rgba(217,59,59,.22)}
+.ls-speakrec .sp-status{margin:10px 0 0;font-size:.83rem;color:#5b7183;text-align:center;line-height:1.5}
+.ls-speakrec .sp-play{margin:12px 0 0;display:grid;gap:10px}
+.ls-speakrec .sp-play audio{width:100%}
+.ls-speakrec .sp-again{min-height:46px;border:1px solid #D6E4EC;border-radius:12px;background:#fff;color:#0A7C8C;font:inherit;font-weight:800;cursor:pointer}
+.ls-speakrec .sp-tip{margin:10px 0 0;font-size:.76rem;color:#7C8FA0;text-align:center}
+html[data-theme="dark"] .ls-speakrec .sp-again{background:#12293A;border-color:#22475B;color:#8FE6F2}
+html[data-theme="dark"] .ls-speakrec .sp-status{color:#9fb8c6}
 .ls-hint{margin:0 0 8px;color:var(--muted);font-size:.88rem}
 .ls-video-box{position:relative;width:100%;aspect-ratio:16/9}
 .ls-video-box iframe{width:100%;height:100%;border:0;border-radius:12px}
@@ -6853,6 +6867,80 @@ async function renderQA(lessonId, target){
   loadList();
 }
 
+/* التدريب الصوتي: الطالب بيقرا الأسئلة، بيتكلم، وبيسجّل إجابته مرة واحدة
+   ويسمعها. الميكروفون بيتطلب لحظة الضغط بس، ولو مرفوض بيقول له بالعربي
+   يعمل إيه — بدل ما الزر يفضل ساكت من غير أي تفسير. */
+function speakPractice(qs, prompt){
+  const box = h('div',{class:'ls-practice ls-speakrec'});
+  if (prompt) box.appendChild(h('p',{class:'ls-hint'}, prompt));
+  if (Array.isArray(qs) && qs.length) {
+    box.appendChild(h('ol',{class:'ls-speak'}, qs.map(function (q) {
+      return h('li',{}, h('span',{class:'en',dir:'ltr'}, q.en), q.ar ? h('small',{}, ' — ' + q.ar) : '');
+    })));
+  }
+  const rec = h('button',{class:'sp-rec',type:'button'}, '\uD83C\uDF99 \u0627\u0628\u062F\u0623 \u0627\u0644\u062A\u0633\u062C\u064A\u0644');
+  const status = h('p',{class:'sp-status',hidden:''}, '');
+  const play = h('div',{class:'sp-play',hidden:''});
+  const au = h('audio',{controls:'',preload:'auto',dir:'ltr'});
+  const again = h('button',{class:'sp-again',type:'button'}, '\u0633\u062C\u0651\u0644 \u062A\u0627\u0646\u064A');
+  play.append(au, again);
+  const tip = h('p',{class:'sp-tip'}, '\u0645\u0634 \u0644\u0627\u0632\u0645 \u062A\u0633\u062C\u0644 \u0643\u0644 \u062D\u0627\u062C\u0629 \u2014 \u0627\u062A\u0643\u0644\u0645 \u0661\u0665\u2013\u0662\u0660 \u062B\u0627\u0646\u064A\u0629 \u0639\u0644\u0649 \u0643\u0644 \u0633\u0624\u0627\u0644.');
+  box.append(rec, status, play, tip);
+
+  let mr = null, chunks = [], url = null, tick = null, t0 = 0;
+  function setRec(on) {
+    rec.classList.toggle('is-on', on);
+    rec.textContent = on ? '\u23F9 \u0648\u0642\u0651\u0641 \u0627\u0644\u062A\u0633\u062C\u064A\u0644' : '\uD83C\uDF99 \u0627\u0628\u062F\u0623 \u0627\u0644\u062A\u0633\u062C\u064A\u0644';
+  }
+  function stop() {
+    clearInterval(tick);
+    if (mr && mr.state === 'recording') { try { mr.stop(); } catch (e) {} }
+  }
+  rec.addEventListener('click', function () {
+    if (mr && mr.state === 'recording') { stop(); return; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+      status.hidden = false;
+      status.textContent = '\u0627\u0644\u0645\u062A\u0635\u0641\u062D \u062F\u0647 \u0645\u0634 \u0628\u064A\u062F\u0639\u0645 \u0627\u0644\u062A\u0633\u062C\u064A\u0644 \u2014 \u0627\u0641\u062A\u062D \u0627\u0644\u0635\u0641\u062D\u0629 \u0645\u0646 \u0643\u0631\u0648\u0645 \u0623\u0648 \u0633\u0641\u0627\u0631\u064A.';
+      return;
+    }
+    status.hidden = false; status.textContent = '\u0628\u0646\u062C\u0647\u0651\u0632 \u0627\u0644\u0645\u064A\u0643\u0631\u0648\u0641\u0648\u0646\u2026';
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+      chunks = [];
+      mr = new MediaRecorder(stream);
+      mr.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+      mr.onstop = function () {
+        try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+        clearInterval(tick); mr = null; setRec(false);
+        if (!chunks.length) { status.textContent = '\u0645\u0641\u064A\u0634 \u0635\u0648\u062A \u0627\u062A\u0633\u062C\u0644 \u2014 \u062C\u0631\u0651\u0628 \u062A\u0627\u0646\u064A.'; return; }
+        if (url) { try { URL.revokeObjectURL(url); } catch (e) {} }
+        url = URL.createObjectURL(new Blob(chunks, { type: 'audio/webm' }));
+        au.src = url; play.hidden = false;
+        status.textContent = '\u062A\u0645\u0627\u0645 \u2014 \u0627\u0633\u0645\u0639 \u0646\u0641\u0633\u0643\u060C \u0648\u0644\u0648 \u0639\u0627\u064A\u0632 \u062A\u0633\u062C\u0644 \u062A\u0627\u0646\u064A \u062F\u0648\u0633 \u00AB\u0633\u062C\u0651\u0644 \u062A\u0627\u0646\u064A\u00BB.';
+      };
+      mr.start();
+      setRec(true); play.hidden = true;
+      t0 = Date.now();
+      status.textContent = '\u0628\u0646\u0633\u062C\u0651\u0644\u2026 \u0627\u062A\u0643\u0644\u0645 \u0628\u0635\u0648\u062A \u0648\u0627\u0636\u062D.';
+      clearInterval(tick);
+      tick = setInterval(function () {
+        const sec = Math.round((Date.now() - t0) / 1000);
+        status.textContent = '\u0628\u0646\u0633\u062C\u0651\u0644\u2026 ' + arDigits(sec) + ' \u062B\u0627\u0646\u064A\u0629';
+        if (sec >= 90) stop();
+      }, 500);
+    }).catch(function (err) {
+      const n = (err && err.name) || '';
+      status.hidden = false;
+      status.textContent = (n === 'NotAllowedError' || n === 'PermissionDeniedError' || n === 'SecurityError')
+        ? '\u0645\u062D\u062A\u0627\u062C \u062A\u0633\u0645\u062D \u0644\u0644\u0645\u062A\u0635\u0641\u062D \u0628\u0627\u0644\u0645\u064A\u0643\u0631\u0648\u0641\u0648\u0646: \u062F\u0648\u0633 \u0639\u0644\u0649 \u0639\u0644\u0627\u0645\u0629 \u0627\u0644\u0642\u0641\u0644 \u062C\u0646\u0628 \u0639\u0646\u0648\u0627\u0646 \u0627\u0644\u0635\u0641\u062D\u0629 \u2190 \u0627\u0644\u0645\u064A\u0643\u0631\u0648\u0641\u0648\u0646 \u2190 \u0633\u0645\u0627\u062D\u060C \u0648\u0628\u0639\u062F\u0647\u0627 \u062C\u0631\u0651\u0628 \u062A\u0627\u0646\u064A.'
+        : (n === 'NotFoundError' || n === 'DevicesNotFoundError')
+          ? '\u0645\u0641\u064A\u0634 \u0645\u064A\u0643\u0631\u0648\u0641\u0648\u0646 \u0645\u062A\u0627\u062D \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632 \u062F\u0647 \u2014 \u0648\u0635\u0651\u0644 \u0645\u064A\u0643\u0631\u0648\u0641\u0648\u0646 \u0648\u062C\u0631\u0651\u0628 \u062A\u0627\u0646\u064A.'
+          : '\u0627\u0644\u0645\u064A\u0643\u0631\u0648\u0641\u0648\u0646 \u0645\u0634 \u0631\u0627\u0636\u064A \u064A\u0641\u062A\u062D \u2014 \u0627\u0642\u0641\u0644 \u0623\u064A \u0628\u0631\u0646\u0627\u0645\u062C \u062A\u0627\u0646\u064A \u0634\u063A\u0627\u0644 \u0628\u064A\u0647 \u0648\u062C\u0631\u0651\u0628 \u062A\u0627\u0646\u064A.';
+    });
+  });
+  again.addEventListener('click', function () { if (mr && mr.state === 'recording') { stop(); return; } rec.click(); });
+  return box;
+}
+
 function esc(s){ return String(s || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 function openCertificate(info){
   const name = esc(info.student_name || (profile && profile.full_name) || 'طالب Englirise');
@@ -7935,11 +8023,7 @@ const fileLink = x => { if (!/^storage:/.test(x.url)) return h('a',{class:'file'
             }
           } else if (kind === 'speaking') {
             const qs = (row && row.body && row.body.questions) || [];
-            if (qs.length) content = h('div',{},
-              (row.body && row.body.prompt) ? h('p',{class:'ls-hint'}, row.body.prompt) : '',
-              h('ol',{class:'ls-speak'}, qs.map(function (q) {
-                return h('li',{}, h('span',{class:'en',dir:'ltr'}, q.en), q.ar ? h('small',{}, ' — ' + q.ar) : '');
-              })));
+            if (qs.length) content = speakPractice(qs, (row.body && row.body.prompt) || '');
             note = qs.length ? (qs.length + ' أسئلة') : '';
           } else if (kind === 'handout') {
             if (row && row.url) content = h('a',{class:'ls-handout',href:row.url,target:'_blank',rel:'noopener'}, 'افتح الملزمة PDF');
