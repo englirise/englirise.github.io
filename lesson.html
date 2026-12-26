@@ -46,7 +46,9 @@
   .lp-file{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--edge);border-radius:12px;background:var(--bg);color:var(--ink);font-size:.92rem;min-height:48px}
   .lp-file b{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .lp-actions{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 0}
-  .lp-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 18px;border-radius:12px;background:var(--cyan);color:#fff;font-weight:800;font-size:.95rem}
+  /* أبيض على السماوي الفاتح كان 2.38:1 — بنستخدم التيل الأغمق */
+  .lp-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 18px;border-radius:12px;background:var(--brand-600,#0A93A6);color:#fff;font-weight:800;font-size:.95rem}
+  .lp-btn:hover{filter:brightness(.94)}
   @media(max-width:390px){.lp-wrap{padding:14px 12px 90px}.lp-head h1{font-size:1.3rem}.lp-card{padding:16px 14px}}
 </style>
 </head>
