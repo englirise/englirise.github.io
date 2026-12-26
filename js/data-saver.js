@@ -341,15 +341,21 @@
      بيطلع بعد الجولة التعريفية (مش معاها)، ومرة واحدة بس لكل حساب. */
   function armLessonIntro() {
     if (seenIntro()) return;
-    var obs = new MutationObserver(function () {
+    var fired = false;
+    function maybe() {
+      if (fired || seenIntro()) return;
       if (!document.querySelector("iframe.video") && !document.querySelector(".ds-facade")) return;
-      obs.disconnect();
-      if (seenIntro()) return;
+      fired = true;
+      try { obs.disconnect(); } catch (e) {}
       whenTourClosed(function () {
         setTimeout(function () { if (!seenIntro()) showIntro(); }, 900);
       });
-    });
+    }
+    var obs = new MutationObserver(maybe);
     try { obs.observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+    maybe();
+    window.addEventListener("hashchange", function () { setTimeout(maybe, 1200); });
+    if (window.engOnChange) { try { window.engOnChange(function () { setTimeout(maybe, 800); }); } catch (e) {} }
   }
 
   function start() {
