@@ -1043,6 +1043,8 @@ html[data-theme="dark"] .ls-ic{background:#12313F;color:#7FE3F0}
 html[data-theme="dark"] .ls-locked{background:#12293A;border-color:#22475B;color:#9fb8c6}
 html[data-theme="dark"] .ls-locked[data-open="1"]{background:#0F3240;border-color:#12A9BC;color:#8FE6F2}
 .ls-secbody{margin-top:10px}
+.ls-phar{display:block;margin-top:2px;font-size:.82rem;line-height:1.7;color:var(--muted,#6C7F8D);font-weight:600}
+html[data-theme="dark"] .ls-phar{color:#9BB0C2}
 .ls-credit{margin:12px 0 0;font-size:.76rem;color:#8aa0ae}
 /* الأدمن مش بيشترك: شيب «متاح للاشتراك / مش مشترك» مالوش لازمة في صفحته. */
 .is-admin-view .cc-status.muted,.is-admin-view .cc-status.off{display:none!important}
@@ -3121,7 +3123,15 @@ function lsLesson(file, seriesTitle, partLabel){
       const row = document.createElement('div'); row.className = 'ls-ph';
       const b = document.createElement('b'); b.dir = 'ltr'; b.textContent = x[0];
       const ar = document.createElement('span'); ar.dir = 'ltr'; ar.textContent = x[1];
-      row.append(b, ar); ph.appendChild(row);
+      row.append(b, ar);
+      /* السطر العربي تحت التعريف الإنجليزي — في قسم الكلمات بس، والتمارين تفضل إنجليزي. */
+      const arDef = (window.LS_AR_DEFS || {})[x[1]];
+      if (arDef) {
+        const tr = document.createElement('span'); tr.className = 'ls-phar';
+        tr.dir = 'rtl'; tr.lang = 'ar'; tr.textContent = arDef;
+        row.appendChild(tr);
+      }
+      ph.appendChild(row);
     });
     body.appendChild(ph);
   });
@@ -8593,6 +8603,7 @@ function clearSlowBootNote(){ const n = document.getElementById('slow-boot-note'
   }, true);
 })();
 </script>
+<script src="js/ls-ar-defs.js" defer></script>
 <script src="js/ar-digits.js" defer></script>
 <script src="js/lesson-kind.js" defer></script>
 <script src="js/ach-profile.js" defer></script>
