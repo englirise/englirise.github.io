@@ -64,6 +64,9 @@
 
   function show(uid) {
     if (document.getElementById(ID)) return;
+    /* «مرة واحدة بس»: بنعلّم إنها اتشافت أول ما تظهر، فلو الطالب قفل الصفحة
+       من غير ما يخلصها مش هترجع له تاني في كل تحميل. */
+    try { localStorage.setItem(doneKey(uid), "1"); } catch (e) {}
     var step = 0;
 
     var back = document.createElement("div");
@@ -101,6 +104,9 @@
 
     back.appendChild(card);
     document.body.appendChild(back);
+    /* دوس برّه الكارت أو Esc يقفلها فورًا */
+    back.addEventListener("click", function (e) { if (e.target === back) finish(uid); });
+    back.addEventListener("keydown", function (e) { if (e.key === "Escape") finish(uid); });
 
     function paint() {
       var s = STEPS[step];
@@ -141,6 +147,8 @@
   }
 
   function boot() {
+    if (window.__tourBooted) return;
+    window.__tourBooted = 1;
     var s = session();
     if (!s) return;
     var key = doneKey(s.uid);
