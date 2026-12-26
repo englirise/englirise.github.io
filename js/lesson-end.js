@@ -56,13 +56,29 @@
     /* الدقة من نتيجة تمرين الدرس (آخر محاولة)، والكلمات من كلمات وحدة الدرس. */
     var quizP = db.from("lesson_quiz_results").select("score,total")
       .eq("lesson_id", opts.lessonId).order("created_at", { ascending: false }).limit(1);
-    var vocabP = opts.grade && opts.unit
-      ? db.from("vocab_words").select("id").eq("grade", opts.grade).eq("unit", opts.unit)
-      : Promise.resolve({ data: [] });
+    /* الدرس اللي جاي من الصفحة ممكن ميكونش معاه وحدة/صف، فبنجيبهم من صف الدرس نفسه. */
+    var metaP = (opts.grade && opts.unit)
+      ? Promise.resolve({ data: [{ grade: opts.grade, unit: opts.unit }] })
+      : db.from("lessons").select("grade,unit,course_id").eq("id", opts.lessonId).limit(1);
 
-    Promise.all([quizP, vocabP]).then(function (res) {
-      var q = (res[0] && res[0].data && res[0].data[0]) || null;
-      var words = ((res[1] && res[1].data) || []).length;
+    Promise.all([quizP, metaP]).then(function (res) {
+      var meta = (res[1] && res[1].data && res[1].data[0]) || {};
+      var grade = opts.grade || meta.grade || (window.__bizGrade || "");
+      var unit = (opts.unit != null && opts.unit !== "") ? opts.unit : meta.unit;
+      if (!grade && meta.course_id) {
+        return db.from("courses").select("grade").eq("id", meta.course_id).limit(1).then(function (c) {
+          return { q: res[0], grade: ((c && c.data && c.data[0]) || {}).grade || "", unit: unit };
+        });
+      }
+      return { q: res[0], grade: grade, unit: unit };
+    }).then(function (ctx) {
+      var q = (ctx.q && ctx.q.data && ctx.q.data[0]) || null;
+      var grade = ctx.grade, unit = ctx.unit;
+      if (!grade || unit == null) return { q: q, words: 0 };
+      return db.from("vocab_words").select("id").eq("grade", grade).eq("unit", unit)
+        .then(function (v) { return { q: q, words: ((v && v.data) || []).length }; });
+    }).then(function (out) {
+      var q = out.q, words = out.words || 0;
       var pct = q && q.total ? Math.round(q.score * 100 / q.total) : null;
       var bonus = q && q.total ? Math.round(q.score * 30 / q.total) : 0;
       var xp = 10 + bonus;
