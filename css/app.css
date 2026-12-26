@@ -480,8 +480,8 @@ html[dir="ltr"] .why div{text-align:left}
 .prog[role="progressbar"]{display:none!important}
 
 /* --- review fixes, Dec 9 2026 --- */
-.exam-question{position:relative;padding-top:24px}
-.exam-question legend{position:absolute;top:-11px;inset-inline-start:12px;background:var(--bg);padding:0 8px;font-weight:700;border-radius:8px;max-width:calc(100% - 24px)}
+.exam-question{position:relative;padding:16px 14px 14px}
+.exam-question legend{position:static;display:block;width:100%;background:none;padding:0 0 10px;margin:0;font-weight:700;line-height:1.55;border-radius:0}
 .exam-choice span{flex:1;min-width:0;overflow-wrap:anywhere}
 .ag-stabs{position:sticky;top:0;z-index:25;background:var(--bg);padding-top:6px}
 .ag-ctx{flex-wrap:wrap;line-height:1.5}
@@ -1574,8 +1574,8 @@ html[dir="ltr"] .why div{text-align:left}
 .prog[role="progressbar"]{display:none!important}
 
 /* --- review fixes, Dec 9 2026 --- */
-.exam-question{position:relative;padding-top:24px}
-.exam-question legend{position:absolute;top:-11px;inset-inline-start:12px;background:var(--bg);padding:0 8px;font-weight:700;border-radius:8px;max-width:calc(100% - 24px)}
+.exam-question{position:relative;padding:16px 14px 14px}
+.exam-question legend{position:static;display:block;width:100%;background:none;padding:0 0 10px;margin:0;font-weight:700;line-height:1.55;border-radius:0}
 .exam-choice span{flex:1;min-width:0;overflow-wrap:anywhere}
 .ag-stabs{position:sticky;top:0;z-index:25;background:var(--bg);padding-top:6px}
 .ag-ctx{flex-wrap:wrap;line-height:1.5}
