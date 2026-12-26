@@ -2349,3 +2349,15 @@ html.id-modal-open{overflow:hidden}
 .ls-om{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .ls-arrow{transition:transform .18s ease}
 @media(max-width:420px){.ls-om{font-size:.72rem}}
+
+/* كروت كلمات وتعبيرات / القراءة على الموبايل: عمود واحد بعرض كامل، وصورة أفقية
+   بدل ٩:١٦ الطويلة. متحطة في آخر الملف عشان تكسب نسخة القواعد المكررة فوق. */
+@media(max-width:900px){.id-card{flex:1 1 calc(50% - 10px);max-width:calc(50% - 10px)}}
+@media(max-width:600px){
+  .id-card{flex:1 1 100%;max-width:100%}
+  .id-thumb{aspect-ratio:16/9}
+  .id-meta{padding:12px 14px 15px;gap:5px}
+  .id-meta b{font-size:1rem}
+  .id-meta span{font-size:.88rem}
+  .id-grid{gap:12px}
+}
