@@ -6006,8 +6006,13 @@ async function showLesson(id, routeToken){
       } else {
         /* الجلسة بتتحمّل من التخزين بعد أول رسم، وعلى نت بطيء بتاخد ثواني.
            بنستنى لحد ١٢ ثانية وبنعرض «بنجهّز الدرس» بدل ما نطلع رسالة اشتراك. */
-        show(h('div',{class:'gate'}, h('p',{}, 'بنجهّز الدرس…')));
-        for (let i = 0; i < 20 && (!l || !l.data); i++) {
+        /* بنستنى بس لو فيه توكن محفوظ (طالب مسجّل). الزائر من غير توكن بياخد
+           رسالة الزيارة على طول من غير أي انتظار. */
+        let hasStored = false;
+        try { hasStored = !!localStorage.getItem('sb-muylazfwejossqxfxgis-auth-token'); } catch (e) {}
+        if (!hasStored) { /* مفيش جلسة محفوظة: نكمل للقفل العادي */ }
+        else show(h('div',{class:'gate'}, h('p',{}, 'بنجهّز الدرس…')));
+        for (let i = 0; hasStored && i < 20 && (!l || !l.data); i++) {
           await new Promise(function (r) { setTimeout(r, 600); });
           const st = await db.auth.getSession();
           if (st && st.data && st.data.session) {
