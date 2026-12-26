@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://muylazfwejossqxfxgis.supabase.co" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="css/styles.css?v=698">
+<link rel="stylesheet" href="css/styles.css?v=699">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap">
 <noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet"></noscript>
 <style>
@@ -152,6 +152,9 @@
 .gr-card b{font-size:.95rem;font-weight:800;color:var(--text);line-height:1.45}
 .gr-card small{font-size:.8rem;font-weight:600;color:var(--muted);line-height:1.6}
 .gr-card .gr-go{font-size:.78rem;font-weight:800;color:var(--accent)}
+.gr-hd{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.gr-lvl{font-style:normal;font-size:.7rem;font-weight:800;padding:1px 8px;border-radius:999px;
+  background:rgba(18,200,220,.14);color:var(--accent);border:1px solid rgba(18,200,220,.35)}
 /* شبكة المهارات على الموبايل عمودين: الكارت الأخير لو طلع لوحده بيمتد بعرض
    الصف بدل ما يبان جنبه فراغ. */
 @media(max-width:759px){.lvl-tabs.is-cards>.lvl-tab:last-child:nth-child(odd){grid-column:1 / -1}}
@@ -706,7 +709,7 @@ html[data-theme="dark"] .ls-speakrec .sp-status{color:#9fb8c6}
 .ls-video-box iframe{width:100%;height:100%;border:0;border-radius:12px}
 :root[data-theme='light'] .ls-slot{background:#F7FBFD}
 </style>
-<link rel="stylesheet" href="lesson-layout-v2.css?v=698">
+<link rel="stylesheet" href="lesson-layout-v2.css?v=699">
 <style id="eng-course-refresh">
 /* ===== Englirise — course page visual refresh (presentation only) =====
    No markup, data or behaviour changes: same tabs, same month cards,
@@ -969,9 +972,9 @@ function wrapCourseHero(){
   if(side.children.length) hero.appendChild(side); else hero.classList.add('noside');
 }
 </script>
-<link rel="stylesheet" href="css/design-system.css?v=698">
-<link rel="stylesheet" href="css/dark.css?v=698">
-<link rel="stylesheet" href="css/video-fs.css?v=698">
+<link rel="stylesheet" href="css/design-system.css?v=699">
+<link rel="stylesheet" href="css/dark.css?v=699">
+<link rel="stylesheet" href="css/video-fs.css?v=699">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-title" content="Englirise">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1466,17 +1469,17 @@ html[data-theme="dark"] .lp-on .lx-playerbar{border-color:#1E3B4B}
 
 </div>
 
-<script src="vendor/supabase.min.js?v=698" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
+<script src="vendor/supabase.min.js?v=699" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
 <script>window.__openLesson=function(id){location.hash='#l-'+id;};</script>
 <script>window.__reopenCourse=function(id){try{return showLessons(id);}catch(e){}};</script>
-<script src="js/access-mode.js?v=698"></script>
-<script src="js/media-guard.js?v=698"></script>
-<script src="js/login-log.js?v=698"></script>
-<script src="js/streak-freeze.js?v=698"></script>
-<script src="js/week-strip.js?v=698"></script>
-<script src="js/permissions.js?v=698"></script>
-<script src="js/net-cache.js?v=698"></script>
-<script src="js/view-cache.js?v=698"></script>
+<script src="js/access-mode.js?v=699"></script>
+<script src="js/media-guard.js?v=699"></script>
+<script src="js/login-log.js?v=699"></script>
+<script src="js/streak-freeze.js?v=699"></script>
+<script src="js/week-strip.js?v=699"></script>
+<script src="js/permissions.js?v=699"></script>
+<script src="js/net-cache.js?v=699"></script>
+<script src="js/view-cache.js?v=699"></script>
 <script>
 /* كروت «كورساتي» كانت بتتحمّل عن طريق layers.js. layers نفسه اتأجل، فبنحمّل
    الكروت مباشرة هنا — هي أول حاجة التاب محتاجها. */
@@ -1484,7 +1487,7 @@ html[data-theme="dark"] .lp-on .lx-playerbar{border-color:#1E3B4B}
   if (document.getElementById("courses-cards-js")) return;
   var s = document.createElement("script");
   s.id = "courses-cards-js";
-  s.src = "js/courses-cards.js?v=698";
+  s.src = "js/courses-cards.js?v=699";
   s.defer = true;
   document.head.appendChild(s);
   /* شبكة أمان: لو الملف ماجاش لأي سبب، القايمة الخام تبان بدل ما التاب يفضل فاضي. */
@@ -1502,12 +1505,12 @@ html[data-theme="dark"] .lp-on .lx-playerbar{border-color:#1E3B4B}
 <!-- قفل الجهاز: كل حساب على جهاز واحد، والمدرس بيفكّه من اللوحة -->
 <!-- شارات «جديد» على التذاكر + زرار «اسأل عن الدرس» -->
 <!-- تسجيل دقايق المذاكرة في الخلفية: مفيش أي واجهة، كتابة كل 5 دقايق -->
-<script src="js/account-center.js?v=698"></script>
-<script src="js/site-text.js?v=698" defer></script>
-<script src="js/video-fs.js?v=698" defer></script>
-<script src="js/data-saver.js?v=698" defer></script>
-<script src="js/home-prices.js?v=698" defer></script>
-<script src="js/site-font.js?v=698" defer></script>
+<script src="js/account-center.js?v=699"></script>
+<script src="js/site-text.js?v=699" defer></script>
+<script src="js/video-fs.js?v=699" defer></script>
+<script src="js/data-saver.js?v=699" defer></script>
+<script src="js/home-prices.js?v=699" defer></script>
+<script src="js/site-font.js?v=699" defer></script>
 <script>window.ENG_GRADE_BUNDLE=true;</script>
 <!-- الإملاء القديم اتشال: بقى جزء من خطوة التسميع (js/lesson-recitation.js) -->
 <script>
@@ -2364,9 +2367,9 @@ html[data-theme="dark"] .lp-on .lx-playerbar{border-color:#1E3B4B}
 })();
 
 </script>
-<script src="lesson-layout-v2.js?v=698" defer></script>
+<script src="lesson-layout-v2.js?v=699" defer></script>
 <!-- صفحة «استكشف المنهج» للزائر: وحدات وأسماء دروس وسعر قبل التسجيل. -->
-<script src="js/config-i18n.js?v=698"></script>
+<script src="js/config-i18n.js?v=699"></script>
 <script>
 const db = (window.__sb && typeof window.__sb.from === 'function') ? window.__sb : supabase.createClient(
   'https://muylazfwejossqxfxgis.supabase.co',
@@ -2464,7 +2467,7 @@ function lsLoadData(){
     return new Promise(function (resolve, reject) {
       const s = document.createElement('script');
       /* محاولة تانية بتتخطى الكاش عشان الطلب اللي اتقطع ميتكررش زي ما هو. */
-      s.src = 'js/listening-data.js?v=698' + LS_DATA_V + (n > 1 ? '&r=' + Date.now() : '');
+      s.src = 'js/listening-data.js?v=699' + LS_DATA_V + (n > 1 ? '&r=' + Date.now() : '');
       s.async = true;
       /* طلب بيعلّق من غير ما يرد ولا يفشل: بنعتبره فشل بعد 8 ثواني عشان المحاولة التانية تشتغل. */
       const t = setTimeout(function () { reject(new Error("listening data timeout")); }, 20000);
@@ -3772,7 +3775,7 @@ function loadUsLessons(cb){
   if (!__usLessonsP) {
     __usLessonsP = new Promise(function (resolve) {
       var s = document.createElement('script');
-      s.src = 'js/us-lessons.js?v=698';
+      s.src = 'js/us-lessons.js?v=699';
       s.onload = function () { window.__usLessonsReady = true; resolve(); };
       s.onerror = function () { resolve(); };
       document.head.appendChild(s);
@@ -6436,6 +6439,48 @@ function topicWord(n){
   if (n >= 3 && n <= 10) return arDigits(n) + ' مواضيع';
   return arDigits(n) + ' موضوع';
 }
+/* نماذج الكتابة: نفس جدول writing.html (public.writing_models). الكارت بياخد
+   العدد الحقيقي من الداتا، والقايمة بتفتح النموذج نفسه في writing.html. */
+const WRITING = { rows:null, promise:null };
+function loadWriting(){
+  if (WRITING.promise) return WRITING.promise;
+  const sb = window.__sb;
+  if (!sb || typeof sb.from !== 'function') { WRITING.rows = []; return Promise.resolve([]); }
+  WRITING.promise = sb.from('writing_models').select('slug,title,kind,words,position')
+    .eq('published', true).order('position')
+    .then(function (r) { WRITING.rows = (r && r.data) ? r.data : []; return WRITING.rows; })
+    .catch(function () { WRITING.rows = []; return WRITING.rows; });
+  return WRITING.promise;
+}
+/* دروس الشادوينج: نفس جدول shadow.html (public.shadowing_lessons). */
+const SHADOW = { rows:null, promise:null };
+function loadShadow(){
+  if (SHADOW.promise) return SHADOW.promise;
+  const sb = window.__sb;
+  if (!sb || typeof sb.from !== 'function') { SHADOW.rows = []; return Promise.resolve([]); }
+  SHADOW.promise = sb.from('shadowing_lessons').select('id,level,title,subtitle,position,published').order('position')
+    .then(function (r) {
+      SHADOW.rows = ((r && r.data) || []).filter(function (l) { return l.published !== false; });
+      return SHADOW.rows;
+    })
+    .catch(function () { SHADOW.rows = []; return SHADOW.rows; });
+  return SHADOW.promise;
+}
+function lessonWord(n){
+  n = Number(n) || 0;
+  if (n === 1) return 'درس واحد';
+  if (n === 2) return 'درسين';
+  if (n >= 3 && n <= 10) return arDigits(n) + ' دروس';
+  return arDigits(n) + ' درس';
+}
+function modelWord(n){
+  n = Number(n) || 0;
+  if (n === 1) return 'نموذج واحد';
+  if (n === 2) return 'نموذجين';
+  if (n >= 3 && n <= 10) return arDigits(n) + ' نماذج';
+  return arDigits(n) + ' نموذج';
+}
+const WRITE_KIND = { email:'إيميل', paragraph:'فقرة', essay:'مقال', story:'قصة' };
 function showLevel(track, code, wantTab){
   const myHash = location.hash;
   paint();
@@ -6446,15 +6491,24 @@ function showLevel(track, code, wantTab){
   const s = levelSkills(track, lv[0]);
   /* الجرامر بيتحمّل مع رسم المستوى؛ أول ما يوصل بنعيد الرسم عشان الكارت يطلع
      بعدده الحقيقي بدل ما يطلع صفر أو «قريبًا» كدب. */
-  if (!GRAMMAR.rows) loadGrammar().then(function () { if (location.hash === myHash) paint(); });
+  const again = function () { if (location.hash === myHash) paint(); };
+  if (!GRAMMAR.rows) loadGrammar().then(again);
+  /* الكتابة والمحادثة بيجيبوا عددهم الحقيقي من الداتا؛ الكارت بيفضل «قريبًا»
+     لو الجدول فاضي، مش بيعرض رقم من دماغه. */
+  if (!WRITING.rows) loadWriting().then(again);
+  if (!SHADOW.rows) loadShadow().then(again);
   const open = { frame: null };
   /* التابات: الأربع مهارات بالترتيب، وكلمات وتعبيرات في الآخر لما يكون فيها
      محتوى للمستوى ده. التاب الفاضي بيفتح على سطر واحد بيقول الحقيقة. */
   const idiomGroups = levelIdiomGroups(lv[0]);
   const idiomN = levelIdiomCount(lv[0]);
+  const wRows = WRITING.rows || [];
+  const shRows = SHADOW.rows || [];
   const tabs = [
-    { id:'listen', n:s.listen }, { id:'speak', n:s.speak },
-    { id:'read', n:s.read }, { id:'write', n:s.write }
+    { id:'listen', n:s.listen },
+    { id:'speak', n:shRows.length, sub:shRows.length ? lessonWord(shRows.length) : null },
+    { id:'read', n:s.read },
+    { id:'write', n:wRows.length, sub:wRows.length ? modelWord(wRows.length) : null }
   ];
   /* الجرامر كارت خامس في نفس الشبكة (نفس المقاس والشكل)، وبيظهر بس لما عدد
      المواضيع يوصل من الداتا. */
@@ -6536,7 +6590,48 @@ function showLevel(track, code, wantTab){
       pane.appendChild(sec);
       return;
     }
-    if (active === 'speak') { pane.appendChild(h('p',{class:'pane-empty'},'المحادثة في مستوى ' + lv[0] + ' لسه مش منزّلة. أول ما تنزل هتلاقيها هنا.')); return; }
+    if (active === 'speak') {
+      /* المحادثة = تدريب الشادوينج: اسمع، ركّب، قول. الدروس المتاحة بتظهر كلها
+         من أي مستوى، وكل درس عليه شيب مستواه. */
+      if (!shRows.length) { pane.appendChild(h('p',{class:'pane-empty'},'تدريب المحادثة لسه مش منزّل. أول ما ينزل هتلاقيه هنا.')); return; }
+      const sec = h('section',{class:'gr-sec'});
+      sec.appendChild(h('h3',{class:'id-sech'},
+        h('b',{},'تدريب المحادثة'),
+        h('small',{}, lessonWord(shRows.length))));
+      const grid = h('div',{class:'gr-grid'});
+      shRows.forEach(function (l) {
+        grid.appendChild(h('a',{class:'gr-card',href:'shadow.html#l-' + l.id},
+          ...[h('span',{class:'gr-hd'},
+                h('b',{}, l.title || ''),
+                l.level ? h('i',{class:'gr-lvl',dir:'ltr'}, l.level) : null),
+              l.subtitle ? h('small',{}, l.subtitle) : null,
+              h('span',{class:'gr-go'},'ابدأ التدريب')].filter(Boolean)));
+      });
+      sec.appendChild(grid);
+      pane.appendChild(sec);
+      return;
+    }
+    if (active === 'write') {
+      /* الكتابة = نماذج إجابات كاملة من writing_models، وكل واحد بيفتح النموذج
+         نفسه في writing.html. */
+      if (!wRows.length) { pane.appendChild(h('p',{class:'pane-empty'},'نماذج الكتابة لسه مش منزّلة. أول ما تنزل هتلاقيها هنا.')); return; }
+      const sec = h('section',{class:'gr-sec'});
+      sec.appendChild(h('h3',{class:'id-sech'},
+        h('b',{},'نماذج الكتابة'),
+        h('small',{}, modelWord(wRows.length))));
+      const grid = h('div',{class:'gr-grid'});
+      wRows.forEach(function (r) {
+        const meta = [WRITE_KIND[r.kind] || r.kind || '', r.words ? arDigits(r.words) + ' كلمة' : '']
+          .filter(Boolean).join(' · ');
+        grid.appendChild(h('a',{class:'gr-card',href:'writing.html#' + r.slug},
+          ...[h('b',{}, r.title || ''),
+              meta ? h('small',{}, meta) : null,
+              h('span',{class:'gr-go'},'افتح النموذج')].filter(Boolean)));
+      });
+      sec.appendChild(grid);
+      pane.appendChild(sec);
+      return;
+    }
     pane.appendChild(h('p',{class:'pane-empty'},'الكتابة في مستوى ' + lv[0] + ' لسه مش منزّلة. أول ما تنزل هتلاقيها هنا.'));
   };
   tabs.forEach(function (t) {
@@ -8787,7 +8882,7 @@ async function showPublic(opts){
       if (have) { res(); return; }
       var sc = document.createElement('script');
       sc.id = 'curriculum-explore-js';
-      sc.src = 'js/curriculum-explore.js?v=698';
+      sc.src = 'js/curriculum-explore.js?v=699';
       sc.async = false;
       sc.onload = res; sc.onerror = res;
       document.head.appendChild(sc);
@@ -8807,7 +8902,7 @@ async function showPublic(opts){
     if (!window.__unitNamesLoaded) {
       await new Promise(function (res) {
         var sc = document.createElement('script');
-        sc.src = 'js/unit-names.js?v=698'; sc.async = false;
+        sc.src = 'js/unit-names.js?v=699'; sc.async = false;
         sc.onload = res; sc.onerror = res;
         document.head.appendChild(sc);
         setTimeout(res, 2500);
@@ -9134,8 +9229,8 @@ function clearSlowBootNote(){ const n = document.getElementById('slow-boot-note'
   }, 1500);
 })();
 </script>
-<script src="js/bottom-nav.js?v=698" defer></script>
-<script src="js/pwa.js?v=698" defer></script>
+<script src="js/bottom-nav.js?v=699" defer></script>
+<script src="js/pwa.js?v=699" defer></script>
 <!-- سكربتات الأستاذ بس (لوحة الدرجات، أدوات التحرير، تصدير الشهور، تغطية الأسئلة،
      خريطة النواقص) مش محتاجة تتحمّل لأي طالب أو زائر. بتتحمّل بس لما يبان إن
      الحساب أدمن — وده بيشيل 7 طلبات من كل فتحة صفحة عادية. -->
@@ -9162,8 +9257,8 @@ function clearSlowBootNote(){ const n = document.getElementById('slow-boot-note'
 })();
 </script>
 
-<script src="js/onboarding.js?v=698" defer></script>
-<script src="js/notify-center.js?v=698" defer></script>
+<script src="js/onboarding.js?v=699" defer></script>
+<script src="js/notify-center.js?v=699" defer></script>
 <script>
 /* سكربتات صفحة الكورس (وحدات، تسميع، مراجعات، واجبات، خطة، شهادة، مهارات،
    تدريب امتحان) مش لازمة لتاب «كورساتي». كانت بتتحمّل كلها قبل أول رسم،
@@ -9224,11 +9319,11 @@ function clearSlowBootNote(){ const n = document.getElementById('slow-boot-note'
   }, true);
 })();
 </script>
-<script src="js/ls-ar-defs.js?v=698" defer></script>
-<script src="js/ar-digits.js?v=698" defer></script>
-<script src="js/lesson-kind.js?v=698" defer></script>
-<script src="js/ach-profile.js?v=698" defer></script>
-<script src="js/offline.js?v=698" defer></script>
+<script src="js/ls-ar-defs.js?v=699" defer></script>
+<script src="js/ar-digits.js?v=699" defer></script>
+<script src="js/lesson-kind.js?v=699" defer></script>
+<script src="js/ach-profile.js?v=699" defer></script>
+<script src="js/offline.js?v=699" defer></script>
 </body>
   </html>
 
