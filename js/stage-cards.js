@@ -115,9 +115,8 @@
       var s1 = el("span", null, c.lessons + " " + plural(c.lessons, "درس", "درسان", "دروس", "درس"));
       meta.appendChild(s1);
       if (c.units > 0) meta.appendChild(el("span", null, "وحدات: " + c.units));
-    } else {
-      meta.appendChild(el("span", "stg-soon", "قريبًا"));
     }
+    /* صف مفيهوش دروس: الكارت بيفضل زي ما هو، من غير كلمة «قريبًا». */
   }
 
   function gradeCard(g, i, mineGrade) {
