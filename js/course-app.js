@@ -2387,7 +2387,21 @@ function lsModeSentence(u, L) {
   }
   const qm = window.__lsQMap && window.__lsQMap[u];
   if (qm && qm.q && qm.q.length) qm.q.forEach(take);
-  if (!found.length && L && L.q && L.q.length) L.q.forEach(take);
+  if (!found.length && L) {
+    if (L.q && L.q.length) L.q.forEach(take);
+    /* دروس المسار البريطاني أسئلتها في المهام (mcq) مش في L.q — بناخد السؤال
+       والإجابة الصح منه، وبعده أزواج المطابقة. */
+    if (!found.length && L.after) {
+      L.after.forEach(function (t) {
+        if (t && t.kind === 'mcq' && t.items) t.items.forEach(take);
+      });
+    }
+    if (!found.length && L.after) {
+      L.after.forEach(function (t) {
+        if (t && t.kind === 'match' && t.pairs) t.pairs.forEach(take);
+      });
+    }
+  }
   return found[0] || null;
 }
 function ukModeBlock(u, L) {
