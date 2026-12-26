@@ -779,8 +779,11 @@ footer .wrap>div:last-child{border-top:1px solid var(--edge);padding-top:16px;fo
    وهو الزرار الوحيد اللي الطالب لازم يدوسه. صغّرناه ورفعناه شوية، وسبنا مساحة
    تحت فورم الدخول، وبينخفي خالص وهو فاتح بوابة الطالب. */
 @media (max-width:600px){
-  #wa-float{width:48px;height:48px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px)}
-  #wa-float svg{width:26px;height:26px}
+  /* زرار الشات العايم كان بيغطي شارات الكروت وطرف الأزرار على 390px؛
+     بقى أصغر وبعيد عن الحافة، والصفحة خدت مساحة سفلية تخليها فاضية. */
+  #wa-float{width:44px;height:44px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);right:12px}
+  #wa-float svg{width:22px;height:22px}
+  body{padding-bottom:72px}
   #student-auth{padding-bottom:96px}
   body:has(#student-hub:target) #wa-float{display:none}
   body.hub-in-view #wa-float{display:none}
