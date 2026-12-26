@@ -3769,20 +3769,24 @@ async function showCourses(){
 
 /* تاب «الترتيب» في الشريط السفلي بيفتح #tab-rank — كان بيفتح الصفحة عند
    الوحدات ويسيب الترتيب على بعد ٣٠٠٠px تحت، فالطالب يحس إن التاب مش شغال.
-   الصفحة بترسم متأخر، فبنحاول لحد ما القسم يظهر (بحد أقصى ٢٠ ثانية). */
+   الصفحة بترسم على مراحل (والطول بيكبر)، فبنعيد الضبط لحد ما القسم يثبت. */
 (function () {
+  function aligned(el) { return Math.abs(el.getBoundingClientRect().top - 84) <= 60; }
   function jump() {
     if (!/#tab-rank\b/.test(location.hash)) return true;
     var el = document.getElementById('sec-rank');
     if (!el) return false;
-    try { el.scrollIntoView({ block: 'start' }); } catch (e) { window.scrollTo(0, el.offsetTop - 84); }
+    if (!aligned(el)) {
+      try { el.scrollIntoView({ block: 'start' }); } catch (e) { window.scrollTo(0, el.offsetTop - 84); }
+    }
     return true;
   }
   function poll() {
-    var n = 0;
+    var n = 0, ok = 0;
     var iv = setInterval(function () {
-      if (jump() || ++n > 40) clearInterval(iv);
-    }, 500);
+      if (jump()) { ok++; } else { ok = 0; }
+      if (ok > 3 || ++n > 30) clearInterval(iv);
+    }, 400);
   }
   window.addEventListener('hashchange', poll);
   window.addEventListener('load', poll);
