@@ -5982,11 +5982,24 @@ async function showLesson(id, routeToken){
   const isStaleRoute = () => routeToken !== lessonRouteToken;
   await loadDone();
   if (isStaleRoute()) return;
-  const [l, f] = await Promise.all([
+  let l, f;
+  [l, f] = await Promise.all([
     db.from('lessons').select('id,course_id,title,content,position,requires_quiz_pass').eq('id', id).maybeSingle(),
     db.from('lesson_files').select('id,title,url,position').eq('lesson_id', id).order('position')
   ]);
   if (isStaleRoute()) return;
+  /* الصفحة بترسم قبل ما الجلسة تتقري، فأول قراءة للدرس بترجع فاضية وبنطلع
+     للطالب المشترك رسالة «الدرس ده بعد الاشتراك» وهو مشترك. بنستنى الجلسة
+     ونجرب القراءة تاني قبل أي حكم على الاشتراك. */
+  if ((l.error || !l.data) && !isAdmin) {
+    try {
+      const s = await db.auth.getSession();
+      if (!(s && s.data && s.data.session)) await new Promise(function (r) { setTimeout(r, 700); });
+      const again = await db.from('lessons').select('id,course_id,title,content,position,requires_quiz_pass').eq('id', id).maybeSingle();
+      if (again && again.data) l = again;
+    } catch (e) {}
+    if (isStaleRoute()) return;
+  }
   if ((l.error || !l.data) && !isAdmin) {
     if (!hasSession()) return visitorGate('الدروس');
     /* الصف مش متاح = محتوى مدفوع والطالب مش مشترك: رسالة واضحة وزرار اشتراك،
