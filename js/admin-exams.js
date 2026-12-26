@@ -33,6 +33,12 @@
     var list = el("div", "adm-list");
 
     host.appendChild(el("p", "adm-hint", "كل امتحان هنا بيظهر للطلبة في تبويب الامتحانات. «الأسئلة» بتفتح محرر الأسئلة الموجود في أدوات متقدمة — الأسئلة نفسها مابتتلمسش من هنا."));
+    /* حاوية تصحيح الأسئلة المقالية (exam-marking.js) — الجزء اللي بيدخل منه
+       المدرس درجة كل طالب في كل سؤال مقالي. */
+    var markHost = el("div");
+    markHost.id = "pane-exams";
+    host.appendChild(markHost);
+    if (window.__examMarkingBoot) setTimeout(function () { try { window.__examMarkingBoot(); } catch (e) {} }, 0);
     host.appendChild(tabs);
     bar.appendChild(U.button("+ امتحان جديد", "", function () { sheet(null); }));
     host.appendChild(bar);

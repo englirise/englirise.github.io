@@ -605,6 +605,10 @@
     try { await render(); } catch (e) { state.loading = false; }
   }
 
+  /* الشاشة دي مكانها تبويب «الامتحانات» في لوحة التحكم؛ بنعرض boot عشان
+     الشاشة تناديها أول ما تعمل الحاوية بتاعتها. */
+  window.__examMarkingBoot = boot;
+
   if (window.__sb && window.__sb.auth && window.__sb.auth.onAuthStateChange) {
     window.__sb.auth.onAuthStateChange(function () { setTimeout(boot, 0); });
   }
