@@ -2414,3 +2414,6 @@ html.id-modal-open{overflow:hidden}
   .exam-table .exam-td-score{font-size:.74rem;line-height:1.35}
   .exam-table .exam-prov{display:none}
 }
+
+/* نص السؤال والخيارات الإنجليزية معزول عن اتجاه الصفحة العربي (bidi) */
+.q-num,.q-txt,.q-opt{unicode-bidi:isolate}.q-txt,.q-opt{text-align:start}.exam-choice>span,.q>label>span{flex:1 1 auto;min-width:0}

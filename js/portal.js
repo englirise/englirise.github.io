@@ -1084,13 +1084,19 @@
       const field = document.createElement("fieldset");
       field.className = "exam-question";
       const legend = document.createElement("legend");
-      legend.textContent = (index + 1) + ". " + q.question;
+      const qNum = mk("b", "q-num", (index + 1) + ".");
+      qNum.setAttribute("dir", "ltr");
+      const qText = mk("span", "q-txt", String(q.question || ""));
+      qText.setAttribute("dir", "auto");
+      legend.append(qNum, document.createTextNode(" "), qText);
       field.appendChild(legend);
       q.displayOptions.forEach(function (choice, choiceIndex) {
         const label = mk("label", "exam-choice");
         const radio = document.createElement("input");
         radio.type = "radio"; radio.name = "question-" + q.id; radio.value = String(choiceIndex); radio.required = true;
-        label.append(radio, mk("span", "", String(choice.text)));
+        const optText = mk("span", "q-opt", String(choice.text));
+        optText.setAttribute("dir", "auto");
+        label.append(radio, optText);
         field.appendChild(label);
       });
       form.appendChild(field);
@@ -1602,7 +1608,13 @@
     if (!questions || !questions.length) form.appendChild(mk("p", "exam-muted", t("أضف أسئلة إلى المسودة لعرض معاينة الطالب.", "Add questions to this draft to preview the student view.")));
     (questions || []).forEach(function (question, index) {
       const field = document.createElement("fieldset"); field.className = "exam-question";
-      const legend = document.createElement("legend"); legend.textContent = (index + 1) + ". " + question.question; field.appendChild(legend);
+      const legend = document.createElement("legend");
+      const pNum = mk("b", "q-num", (index + 1) + ".");
+      pNum.setAttribute("dir", "ltr");
+      const pText = mk("span", "q-txt", String(question.question || ""));
+      pText.setAttribute("dir", "auto");
+      legend.append(pNum, document.createTextNode(" "), pText);
+      field.appendChild(legend);
       (Array.isArray(question.options) ? question.options : []).forEach(function (option, optionIndex) {
         const label = mk("label", "exam-choice");
         const radio = document.createElement("input"); radio.type = "radio"; radio.name = "preview-" + question.id; radio.value = String(optionIndex);
@@ -1709,7 +1721,13 @@
     box.appendChild(mk("p", "exam-muted", t("حفظنا أخطاءك على جهازك — هتلاقيها في صفحة الامتحانات تحت «أخطائي المحفوظة».", "We saved these mistakes on your device — find them on the exams page under \"My saved mistakes\".")));
     rows.forEach(function (row, index) {
       const item = mk("div", "exam-review-item");
-      item.appendChild(mk("p", "exam-review-q", (index + 1) + ". " + row.question));
+      const rq = mk("p", "exam-review-q", "");
+      const rqNum = mk("b", "q-num", (index + 1) + ".");
+      rqNum.setAttribute("dir", "ltr");
+      const rqText = mk("span", "q-txt", String(row.question || ""));
+      rqText.setAttribute("dir", "auto");
+      rq.append(rqNum, document.createTextNode(" "), rqText);
+      item.appendChild(rq);
       const opts = Array.isArray(row.options) ? row.options : [];
       item.appendChild(mk("p", "exam-review-wrong", t("إجابتك: ", "Your answer: ") + String(opts[row.selected_index] !== undefined ? opts[row.selected_index] : "")));
       if (row.correct_index !== null && row.correct_index !== undefined && opts[row.correct_index] !== undefined) {

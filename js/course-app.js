@@ -4929,9 +4929,9 @@ async function renderQuiz(lessonId, target){
   const form = h('form',{});
   questions.forEach((q, i) => {
     const box = h('fieldset',{class:'q'});
-    box.append(h('legend',{}, (i+1) + '. ' + q.question));
+    box.append(h('legend',{}, h('b',{dir:'ltr',class:'q-num'}, (i+1) + '.'), ' ', h('span',{dir:'auto',class:'q-txt'}, q.question)));
     (Array.isArray(q.options) ? q.options : []).forEach((opt, oi) => {
-      box.append(h('label',{}, h('input',{type:'radio',name:'q-'+q.id,value:String(oi)}), h('span',{}, String(opt))));
+      box.append(h('label',{}, h('input',{type:'radio',name:'q-'+q.id,value:String(oi)}), h('span',{dir:'auto',class:'q-opt'}, String(opt))));
     });
     form.append(box);
   });
