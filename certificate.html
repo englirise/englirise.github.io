@@ -66,9 +66,9 @@
   </div>
   <div class="cer-zoom-body" id="cer-zoom-body"></div>
 </div>
-<script src="js/site-text.js?v=808"></script>
-<script src="js/site-font.js?v=808"></script>
-<script src="js/ar-digits.js?v=808" defer></script>
+<script src="js/site-text.js?v=809"></script>
+<script src="js/site-font.js?v=809"></script>
+<script src="js/ar-digits.js?v=809" defer></script>
 <script>
 function txtKey(k, f) { try { return (window.engText && window.engText(k)) || f; } catch (e) { return f; } }
 (function () {
@@ -208,10 +208,12 @@ function txtKey(k, f) { try { return (window.engText && window.engText(k)) || f;
     big.removeAttribute("id");
     var w = document.documentElement.clientWidth || window.innerWidth;
     var scale = Math.max(1.6, Math.min(3.4, (w * 2.4) / 3508));
+    /* zoom مش transform: بيكبّر العنصر في التخطيط نفسه، فالسكرول بيلاقي المقاس الكبير
+       صح والورقة بتطلع كاملة بدل شرايح. */
+    big.style.transform = "none";
+    big.style.zoom = scale;
     var holder = document.createElement("div");
-    holder.style.cssText = "width:" + Math.round(3508 * scale) + "px;height:" + Math.round(2480 * scale) + "px;position:relative";
-    big.style.transformOrigin = "top left";
-    big.style.transform = "scale(" + scale + ")";
+    holder.style.cssText = "display:inline-block";
     holder.appendChild(big);
     zoomBody.innerHTML = "";
     zoomBody.appendChild(holder);
