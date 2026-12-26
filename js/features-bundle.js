@@ -2868,6 +2868,44 @@
     window.__examPaperWin = w;
     w.document.write(html); w.document.close();
   }
+  /* ورقة المقالي بتفتح جوه الصفحة. window.open بيتبحجب على موبايلات كتير،
+     فالطالب كان بيدوس الزرار ومفيش حاجة بتحصل. */
+  function essaySheet(title, inner) {
+    var old = document.getElementById("essay-sheet");
+    if (old) old.remove();
+    if (!document.getElementById("essay-sheet-css")) {
+      var st = document.createElement("style");
+      st.id = "essay-sheet-css";
+      st.textContent =
+        "#essay-sheet{position:fixed;inset:0;z-index:99999;background:rgba(11,22,34,.55);display:flex;align-items:flex-start;justify-content:center;padding:14px;overflow:auto;direction:rtl}" +
+        "#essay-sheet .es-card{background:#fff;color:#111827;max-width:720px;width:100%;border-radius:16px;padding:16px 15px 22px;box-shadow:0 18px 50px rgba(0,0,0,.3)}" +
+        "#essay-sheet .es-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;font:800 15px/1.4 inherit;color:#0B2230}" +
+        "#essay-sheet .es-x{border:1px solid #CFE3EC;background:#fff;color:#0B2230;border-radius:12px;padding:8px 14px;font:800 13px/1 inherit;cursor:pointer;min-height:40px}" +
+        "#essay-sheet .score{font-weight:800;color:#0B2230;margin:6px 0 12px}" +
+        "#essay-sheet .q{border:1px solid #E3EEF4;border-radius:12px;padding:10px 12px;margin:0 0 10px}" +
+        "#essay-sheet .qtext{font-weight:800;margin-bottom:4px;color:#0B2230}" +
+        "#essay-sheet .mine{font-size:.9rem;margin:6px 0 2px;color:#8a1c1c}" +
+        "#essay-sheet .right{font-size:.9rem;margin:2px 0;color:#0b6b33;font-weight:700}" +
+        "#essay-sheet .why{font-size:.88rem;margin:4px 0 0;color:#334155}" +
+        "#essay-sheet .empty{font-size:.95rem;color:#334155;margin-top:12px}";
+      document.head.appendChild(st);
+    }
+    var back = document.createElement("div");
+    back.id = "essay-sheet";
+    var card = document.createElement("div"); card.className = "es-card";
+    var bar = document.createElement("div"); bar.className = "es-bar";
+    var h = document.createElement("span"); h.textContent = title || "الأسئلة المقالية";
+    var x = document.createElement("button"); x.type = "button"; x.className = "es-x"; x.textContent = "إغلاق";
+    function close() { back.remove(); document.body.style.overflow = ""; }
+    x.addEventListener("click", close);
+    back.addEventListener("click", function (e) { if (e.target === back) close(); });
+    bar.append(h, x);
+    var body = document.createElement("div"); body.innerHTML = inner;
+    card.append(bar, body); back.appendChild(card);
+    document.body.appendChild(back);
+    document.body.style.overflow = "hidden";
+    return back;
+  }
   function build(examId, mode) {
     var c = client();
     if (!c || !examId) return Promise.resolve();
@@ -2967,7 +3005,7 @@
         return '<div class="q"><div class="qtext">' + (i + 1) + ". " + esc(q.question) + "</div>" +
           '<p class="why">الدرجة: ' + esc(q.max_mark) + "</p>" + mineLine + modelBlock + "</div>";
       }).join("");
-      openWin(shell(exam, '<p class="score">الأسئلة المقالية — ' + essayWhichLabel(w) + "</p>" + rows));
+      essaySheet((exam && exam.title) || "الأسئلة المقالية", '<p class="score">الأسئلة المقالية — ' + essayWhichLabel(w) + "</p>" + rows);
     });
   }
 
@@ -2976,7 +3014,9 @@
     mount: function (host, examId) {
       var c = client();
       if (!c || !host || !examId) return;
-      c.from("exam_written_questions").select("id").eq("exam_id", examId).limit(1).then(function (r) {
+      /* الأسئلة المقالية المتسلَّمة بس هي اللي بتفتح الزرارين: الدالة دي بترجع
+         صفوف للطالب بعد ما يسلّم، وبترجع فاضي قبل كده. */
+      c.rpc("written_model_answers", { p_exam_id: examId }).then(function (r) {
         if (r && r.error) return;
         if (!Array.isArray(r.data) || !r.data.length) return;
         if (host.querySelector(".exam-essay-model")) return;
