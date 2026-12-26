@@ -865,7 +865,23 @@
         passCell.appendChild(mk("span", "exam-chip " + (passed ? "ok" : "off"), passed ? t("ناجح", "Passed") : t("مش ناجح", "Below")));
       }
       tr.appendChild(passCell);
-      tr.appendChild(mk("td", "exam-td-score", done ? pctOf(done) + "٪" : "—"));
+      const scoreCell = mk("td", "exam-td-score", done ? pctOf(done) + "٪" : "—");
+      tr.appendChild(scoreCell);
+      /* عمود النتيجة لازم يقول نفس رقم كارت النتيجة: الدرجة النهائية ٧٠/٣٠. */
+      if (done) {
+        client.rpc("exam_final_score", { p_exam: exam.id }).then(function (r) {
+          const w = r && !r.error ? r.data : null;
+          if (!w || w.final_pct === null || w.final_pct === undefined || !(Number(w.written_total) > 0)) return;
+          const fin = Number(w.final_pct);
+          scoreCell.textContent = fin + "٪" + (Number(w.written_pending) > 0 ? t(" (مؤقتة)", " (provisional)") : "");
+          const chip = passCell.querySelector(".exam-chip");
+          if (chip) {
+            const okNow = fin >= passPct;
+            chip.className = "exam-chip " + (okNow ? "ok" : "off");
+            chip.textContent = okNow ? t("ناجح", "Passed") : t("مش ناجح", "Below");
+          }
+        }).catch(function () {});
+      }
 
       const statusCell = mk("td", "exam-td-status");
       if (done) {
@@ -1418,30 +1434,52 @@
     const card = mk("div", "score-card");
     const ring = mk("div", "score-ring");
     ring.style.setProperty("--p", pct);
-    ring.appendChild(mk("span", "score-pct", pct + "%"));
+    const pctSpan = mk("span", "score-pct", pct + "%");
+    ring.appendChild(pctSpan);
     card.appendChild(ring);
+    /* الدرجة النهائية (٧٠٪ اختيار متعدد + ٣٠٪ مقالي) هي الرقم الكبير؛ ولحد ما
+       المقالي يتصحح بنكتب جنبها «مؤقتة» عشان مفيش رقمين يتناقضوا. */
+    const provisional = mk("p", "score-provisional", t("مؤقتة — المقالي لسه بيتصحح", "Provisional — the written part is still being marked"));
+    provisional.hidden = true;
+    card.appendChild(provisional);
+    let livePct = pct;
     /* الإيموجي كان بيطلع مربع فاضي على الأجهزة اللي مفيهاش خط إيموجي،
        فشلناه وسيبنا سطر التشجيع لوحده. */
 
-    card.appendChild(mk("h4", "score-title", t(chosen[1], chosen[2])));
+    const titleEl = mk("h4", "score-title", t(chosen[1], chosen[2]));
+    card.appendChild(titleEl);
     /* خمس شرايط بالأرقام الأساسية: الكل، النسبة، المحلولة، الصحيحة، الخاطئة.
        الخاطئة = الكل - الصحيحة (مش رقم مخزّن، فمستحيل يتناقض). */
     const answered = result.answers && typeof result.answers === "object" ? Object.keys(result.answers).length : total;
     const wrong = Math.max(total - score, 0);
     const chips = mk("div", "score-chips");
+    let resultChipVal = null;
     [
       ["c-blue", t("عدد الأسئلة", "Questions"), String(total)],
       ["c-green", t("النتيجة", "Result"), pct + "%"],
       ["c-amber", t("عدد الأسئلة المحلولة", "Answered"), String(answered)],
       ["c-teal", t("عدد الأسئلة الصحيحة", "Correct"), String(score)],
       ["c-pink", t("عدد الأسئلة الخاطئة", "Wrong"), String(wrong)]
-    ].forEach(function (x) {
+    ].forEach(function (x, xi) {
       const chip = mk("div", "score-chip " + x[0]);
-      chip.appendChild(mk("b", "", x[2]));
+      const val = mk("b", "", x[2]);
+      chip.appendChild(val);
       chip.appendChild(mk("span", "", x[1]));
+      if (xi === 1) resultChipVal = val;
       chips.appendChild(chip);
     });
     card.appendChild(chips);
+    /* بنعيد رسم الرقم الكبير لما الدرجة النهائية توصل من السيرفر. */
+    function setPct(p) {
+      const v = Math.max(0, Math.min(100, Math.round(Number(p) || 0)));
+      livePct = v;
+      ring.style.setProperty("--p", v);
+      pctSpan.textContent = v + "%";
+      if (resultChipVal) resultChipVal.textContent = v + "%";
+      const tr = tiers.find(function (x) { return v >= x[0]; });
+      const pool2 = [[tr[1], tr[2], tr[3]]].concat(more[tr[0]] || []);
+      titleEl.textContent = t(pool2[0][1], pool2[0][2]);
+    }
     /* توزيع الدرجة: الاختيار المتعدد ٧٠٪ والمقالي ٣٠٪ (قرار كريم). بنجيب
        الأرقام من exam_final_score عشان تفضل نفس الحساب اللي الشهادة بتستخدمه. */
     const weightBox = mk("div", "score-weights");
@@ -1462,6 +1500,10 @@
         }
         if (w.final_pct !== null && w.final_pct !== undefined) bits.push(t("درجتك الحالية: " + w.final_pct + "%", "Your score so far: " + w.final_pct + "%"));
         weightLines.textContent = bits.join(" · ");
+        if (w.final_pct !== null && w.final_pct !== undefined && Number(w.written_total) > 0) {
+          setPct(w.final_pct);
+          provisional.hidden = !(Number(w.written_pending) > 0);
+        }
       }).catch(function () { weightLines.textContent = ""; });
     } catch (e) { weightLines.textContent = ""; }
     /* نماذج الإجابة جنب النتيجة: «مختصر» أرقام وحروف بس، و«مفصل» السؤال
