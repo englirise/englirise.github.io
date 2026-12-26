@@ -2185,3 +2185,7 @@ html[data-theme="dark"] .lsm-live{color:#9BB0C2}
 .exam-qprog{flex:1 0 100%;height:6px;border-radius:99px;background:rgba(10,124,140,.12);overflow:hidden}
 .exam-qprog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#12C8DC,#0A93A6);transition:width .2s ease}
 .exam-form.review .exam-question{display:block;margin-bottom:10px}
+
+/* أنواع الأسئلة: إجابة قصيرة */
+.exam-short,.q-short{display:block;width:100%;box-sizing:border-box;margin-top:8px;padding:12px 14px;border:1px solid var(--line,#DCE7EE);border-radius:12px;font:inherit;background:var(--surface,#fff);color:var(--text,#0B1A28);min-height:46px}
+.exam-short:focus,.q-short:focus{outline:2px solid rgba(18,200,220,.5);border-color:var(--accent,#0A7C8C)}

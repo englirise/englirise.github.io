@@ -5107,7 +5107,7 @@ function wordsPractice(items){
 }
 
 async function renderQuiz(lessonId, target){
-  const qr = await db.from('lesson_quiz_questions').select('id,question,options,position').eq('lesson_id', lessonId).order('position');
+  const qr = await db.from('lesson_quiz_questions').select('id,question,options,position,qtype').eq('lesson_id', lessonId).order('position');
   const questions = (!qr.error && qr.data) || [];
   if (!questions.length) return;
   const sec = h('section',{class:'quiz'}, h('h2',{},'تدريب سريع على الدرس'));
@@ -5119,9 +5119,17 @@ async function renderQuiz(lessonId, target){
   questions.forEach((q, i) => {
     const box = h('fieldset',{class:'q'});
     box.append(h('legend',{}, h('b',{dir:'ltr',class:'q-num'}, (i+1) + '.'), ' ', h('span',{dir:'auto',class:'q-txt'}, q.question)));
-    (Array.isArray(q.options) ? q.options : []).forEach((opt, oi) => {
-      box.append(h('label',{}, h('input',{type:'radio',name:'q-'+q.id,value:String(oi)}), h('span',{dir:'auto',class:'q-opt'}, String(opt))));
-    });
+    const qt = q.qtype || 'mcq';
+    if (qt === 'short') {
+      /* «أكمل»: إجابة قصيرة، والتصحيح بمطابقة مرنة على السيرفر. */
+      box.append(h('input',{type:'text',class:'q-short',name:'q-'+q.id,dir:'auto',autocomplete:'off',placeholder:'اكتب الإجابة…'}));
+    } else {
+      const list = (qt === 'tf' && (!Array.isArray(q.options) || q.options.length < 2))
+        ? ['صح', 'غلط'] : (Array.isArray(q.options) ? q.options : []);
+      list.forEach((opt, oi) => {
+        box.append(h('label',{}, h('input',{type:'radio',name:'q-'+q.id,value:String(oi)}), h('span',{dir:'auto',class:'q-opt'}, String(opt))));
+      });
+    }
     form.append(box);
   });
   const submit = h('button',{class:'done-btn',type:'submit'},'سلّم الإجابات');
@@ -5164,14 +5172,21 @@ async function renderQuiz(lessonId, target){
     if (submitting) return;
     const answers = {};
     let missing = false;
+    const hasTyped = questions.some(q => (q.qtype || 'mcq') !== 'mcq');
     questions.forEach(q => {
+      if ((q.qtype || 'mcq') === 'short') {
+        const box = form.querySelector('input[name="q-'+q.id+'"]');
+        const val = box ? String(box.value || '').trim() : '';
+        if (!val) missing = true; else answers[q.id] = val;
+        return;
+      }
       const sel = form.querySelector('input[name="q-'+q.id+'"]:checked');
       if (!sel) missing = true; else answers[q.id] = Number(sel.value);
     });
     if (missing) { out.textContent = 'جاوب على كل الأسئلة الأول.'; return; }
     submitting = true;
     submit.disabled = true;
-    const r = await db.rpc('submit_lesson_quiz', { p_lesson_id: lessonId, p_answers: answers });
+    const r = await db.rpc(hasTyped ? 'submit_lesson_quiz_mixed' : 'submit_lesson_quiz', { p_lesson_id: lessonId, p_answers: answers });
     if (r.error || !r.data) { submitting = false; submit.disabled = false; out.textContent = 'ماتحفظش، جرّب تاني.'; return; }
     /* «أفضل نتيجة ليك» جنب نتيجة المحاولة (كريم 26 ديسمبر): الجدول بيحفظ أعلى درجة،
        فاللي بيتعرض هو الأفضل بعد المحاولة دي — لو المحاولة دي أحسن من اللي قبلها

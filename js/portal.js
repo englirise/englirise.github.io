@@ -1049,7 +1049,7 @@
       });
     } else {
       const questionsRes = await client.from("exam_questions")
-        .select("id, position, question, options, unit, section, marks")
+        .select("id, position, question, options, unit, section, marks, qtype")
         .eq("exam_id", exam.id).order("position");
       questions = questionsRes.data; error = questionsRes.error;
     }
@@ -1109,15 +1109,28 @@
       qText.setAttribute("dir", "auto");
       legend.append(qNum, document.createTextNode(" "), qText);
       field.appendChild(legend);
-      q.displayOptions.forEach(function (choice, choiceIndex) {
-        const label = mk("label", "exam-choice");
-        const radio = document.createElement("input");
-        radio.type = "radio"; radio.name = "question-" + q.id; radio.value = String(choiceIndex); radio.required = true;
-        const optText = mk("span", "q-opt", String(choice.text));
-        optText.setAttribute("dir", "auto");
-        label.append(radio, optText);
-        field.appendChild(label);
-      });
+      const qtype = q.qtype || "mcq";
+      if (qtype === "short") {
+        /* «أكمل»: الطالب بيكتب الإجابة، والتصحيح بمطابقة مرنة على السيرفر. */
+        const inp = document.createElement("input");
+        inp.type = "text"; inp.className = "exam-short"; inp.name = "question-" + q.id;
+        inp.setAttribute("dir", "auto"); inp.autocomplete = "off"; inp.required = true;
+        inp.placeholder = t("اكتب الإجابة…", "Type your answer…");
+        field.appendChild(inp);
+      } else {
+        const opts = (qtype === "tf" && q.displayOptions.length < 2)
+          ? [{ text: t("صح", "True"), originalIndex: 0 }, { text: t("غلط", "False"), originalIndex: 1 }]
+          : q.displayOptions;
+        opts.forEach(function (choice, choiceIndex) {
+          const label = mk("label", "exam-choice");
+          const radio = document.createElement("input");
+          radio.type = "radio"; radio.name = "question-" + q.id; radio.value = String(choiceIndex); radio.required = true;
+          const optText = mk("span", "q-opt", String(choice.text));
+          optText.setAttribute("dir", "auto");
+          label.append(radio, optText);
+          field.appendChild(label);
+        });
+      }
       form.appendChild(field);
     });
     /* سؤال واحد في الشاشة (كريم، ٢٦ ديسمبر): عدّاد «سؤال ٣ من ١٥» + شريط
@@ -1221,12 +1234,19 @@
       submit.disabled = true;
       status.textContent = t("جارٍ تصحيح إجاباتك وحفظ النتيجة...", "Grading your answers and saving the result...");
       const answers = safeQuestions.map(function (q) {
+        if ((q.qtype || "mcq") === "short") {
+          const box = form.querySelector('input[name="question-' + q.id + '"]');
+          return { question_id: q.id, position: q.position, answer_text: box ? String(box.value || "") : "" };
+        }
         const selected = form.querySelector('input[name="question-' + q.id + '"]:checked');
         const selectedChoice = selected ? q.displayOptions[Number(selected.value)] : null;
         return { question_id: q.id, position: q.position, selected_index: selectedChoice ? selectedChoice.originalIndex : -1 };
       });
+      const hasTyped = safeQuestions.some(function (q) { return (q.qtype || "mcq") !== "mcq"; });
       let submitResult;
-      if (isBankExam) {
+      if (hasTyped && !isBankExam) {
+        submitResult = await client.rpc("submit_exam_mixed", { p_exam_id: exam.id, p_answers: answers });
+      } else if (isBankExam) {
         const bankAnswers = {};
         answers.forEach(function (a) { bankAnswers[String(a.position)] = a.selected_index; });
         submitResult = await client.rpc("submit_bank_exam", { p_exam_id: exam.id, p_answers: bankAnswers });
