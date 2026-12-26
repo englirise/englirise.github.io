@@ -1396,13 +1396,34 @@ function loadUsLessons(cb){
   }
   __usLessonsP.then(cb);
 }
+/* صفحة الجزء: الجزء بيفتح لوحده على الشاشة كلها، وقايمة الأجزاء تفضل تحته.
+   كريم (٢٦ ديسمبر): «كل حاجة أضغط عليها تفتح صفحة لوحدها، والدروس التانية
+   متبانش». الرجوع بيرجّعك للقايمة زي ما هي. */
+function lsPartPage(title, build){
+  const ov = document.createElement('div'); ov.className = 'ls-partpage';
+  const bar = document.createElement('div'); bar.className = 'ls-ppbar';
+  const back = document.createElement('button'); back.type = 'button'; back.className = 'ls-ppback';
+  back.setAttribute('aria-label', 'رجوع'); back.textContent = '→';
+  const h = document.createElement('b'); h.className = 'ls-pptitle'; h.textContent = title || '';
+  bar.append(back, h);
+  const body = document.createElement('div'); body.className = 'ls-ppbody';
+  ov.append(bar, body);
+  function close(){ ov.remove(); document.body.style.overflow = ''; document.removeEventListener('keydown', onKey); }
+  function onKey(e){ if (e.key === 'Escape') close(); }
+  back.addEventListener('click', close);
+  document.addEventListener('keydown', onKey);
+  document.body.appendChild(ov); document.body.style.overflow = 'hidden';
+  try { build(body); } catch (e) {}
+  body.scrollTop = 0;
+  return ov;
+}
 function lsPlayer(series, p){
   const li = document.createElement('li'); li.className = 'ls-item';
   const file = LSF[p.id];
   /* الأجزاء بس هي اللي ليها سطر «جزء ١»؛ الدرس اللي جزء واحد بيفتح من كارت
      الدرس نفسه، فمفيش سطر فاضي مكرر. */
   let head = null;
-  if (false) {
+  if (series.parts.length > 1) {
     head = document.createElement('button'); head.type = 'button'; head.className = 'ls-row';
     const n = document.createElement('span'); n.className = 'ls-n';
     n.textContent = 'جزء ' + arDigits(p.part || 1);
@@ -1412,17 +1433,18 @@ function lsPlayer(series, p){
   }
   if (!file) return li;
   lsWarm(file);
-  function fill(){
-    if (li.dataset.built) return;
+  function fill(target){
+    target = target || li;
+    if (target.dataset.built) return;
     if (!UK_LESSONS[file] && window.US_LESSON_IDS && window.US_LESSON_IDS.indexOf(file) >= 0) {
-      li.dataset.built = '';
-      li.__lsFill = fill;
-      loadUsLessons(function () { fill(); });
+      target.dataset.built = '';
+      target.__lsFill = fill;
+      loadUsLessons(function () { fill(target); });
       return;
     }
-    li.dataset.built = '1';
-    if (UK_LESSONS[file] && UK_LESSONS[file].track === 'us') { li.appendChild(ukLesson({ u: file, lv: UK_LESSONS[file].level, t: series.title })); return; }
-    if (LSLESS[file]) { li.appendChild(lsLesson(file, series.title, series.parts.length > 1 ? ('جزء ' + arDigits(p.part || 1)) : '', true, (p.part || 1) >= series.parts.length)); return; }
+    target.dataset.built = '1';
+    if (UK_LESSONS[file] && UK_LESSONS[file].track === 'us') { target.appendChild(ukLesson({ u: file, lv: UK_LESSONS[file].level, t: series.title })); return; }
+    if (LSLESS[file]) { target.appendChild(lsLesson(file, series.title, series.parts.length > 1 ? ('جزء ' + arDigits(p.part || 1)) : '', true, (p.part || 1) >= series.parts.length)); return; }
     const au = document.createElement('audio');
     au.className = 'ls-audio'; au.controls = true; au.preload = 'none'; au.dir = 'ltr'; au.hidden = true;
     const btn = document.createElement('button');
@@ -1432,10 +1454,16 @@ function lsPlayer(series, p){
       if (lsGuest) { location.href = 'login.html'; return; }
       lsPlay(file, au, btn);
     });
-    li.append(btn, au);
+    target.append(btn, au);
   }
-  if (head) head.addEventListener('click', fill);
-  if (LS_IO) { li.__lsFill = fill; LS_IO.observe(li); } else { fill(); }
+  /* الجزء بيفتح في صفحة لوحده. الدرس اللي جزء واحد بيفضل زي ما هو جوه القايمة
+     عشان الكارت نفسه هو الدرس. */
+  if (head) {
+    head.addEventListener('click', function () {
+      lsPartPage(series.title + ' · جزء ' + arDigits(p.part || 1), function (body) { fill(body); });
+    });
+  } else if (LS_IO) { li.__lsFill = function () { fill(li); }; LS_IO.observe(li); }
+  else { fill(li); }
   return li;
 }
 /* ---- الاستماع البريطاني: 36 مقطع بأكسنت بريطاني، A1 (12) وA2 (12) وB1 (12).

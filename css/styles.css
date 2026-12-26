@@ -2160,3 +2160,11 @@ html[data-theme="dark"] .lsm-live{color:#9BB0C2}
 .lsm-hint{margin:0 0 8px;text-align:center;font-size:.78rem;color:#5B7183}
 .lsm-link{display:block;margin:8px auto 0;background:none;border:0;color:#0A7C8C;font:700 13px/1.4 inherit;
   text-decoration:underline;cursor:pointer;padding:6px}
+
+/* صفحة الجزء: بتفتح لوحدها فوق القايمة، وليها شريط رجوع ثابت. */
+.ls-partpage{position:fixed;inset:0;z-index:120;background:var(--bg,#F5FAFC);display:flex;flex-direction:column;overflow:hidden}
+.ls-ppbar{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--surface,#fff);border-bottom:1px solid var(--line,#DCE7EE)}
+.ls-ppback{border:0;background:transparent;font:inherit;font-size:1.2rem;font-weight:800;color:var(--accent,#0A7C8C);cursor:pointer;padding:4px 10px;min-width:44px;min-height:44px;line-height:1}
+.ls-pptitle{font-size:.98rem;font-weight:800;color:var(--text,#0B1A28);flex:1 1 auto;text-align:start}
+.ls-ppbody{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:40px}
+.ls-ppbody .ls-lesson{padding:12px 12px 0}
