@@ -542,7 +542,9 @@
         : await q.insert({ lesson_id: lessonId });
       if (!isCurrentProfile(generation, userId)) return;
       if (error) {
-        say("تعذر حفظ التقدّم: " + error.message, "error");
+        /* رسالة الطالب عربي بسيط — التفاصيل التقنية في الكونسول بس. */
+        say("تعذر حفظ التقدّم دلوقتي — جرّب تاني بعد لحظة.", "error");
+        try { console.error(error); } catch (e) {}
         return;
       }
       if (had) progress.delete(lessonId); else progress.add(lessonId);
@@ -3108,7 +3110,7 @@
         }
         /* مش بنعيد رسم الكارت هنا: إعادة الرسم بتقرا التسليمات من السيرفر
            وبتشيل البلوك اللي لسه ضايفينه لو القراءة سبقت الكتابة. */
-        if (ue) alert("تعذر التسليم: " + ue.message);
+        if (ue) { alert("تعذر التسليم دلوقتي — جرّب تاني بعد لحظة."); try { console.error(ue); } catch (e) {} }
       });
       item.appendChild(btn);
       body.appendChild(item);
@@ -3166,7 +3168,7 @@
           b.disabled = true;
           const { error: be } = await client.from("live_bookings").insert({ session_id: s.id });
           if (isStale()) return;
-          if (be) { b.disabled = false; alert("تعذر الحجز: " + be.message); }
+          if (be) { b.disabled = false; alert("تعذر الحجز دلوقتي — جرّب تاني بعد لحظة."); try { console.error(be); } catch (e) {} }
           else loadLiveSessions(admin, generation, userId);
         });
         b.disabled = !!full;
