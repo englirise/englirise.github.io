@@ -1208,7 +1208,7 @@ function lsLesson(file, seriesTitle, partLabel, inline, showShadow){
          النص المعروض نفسه لو مفيش جمل جاهزة. */
       let list = sents.slice();
       if (!list.length) {
-        const raw = String(body.innerText || '').replace(/\s+/g, ' ').trim();
+        const raw = String(body.textContent || '').replace(/\s+/g, ' ').trim();
         list = raw.split(/(?<=[.!?])\s+/).map(function (x) { return x.trim(); })
           .filter(function (t) { return t.length >= 8 && /[A-Za-z]/.test(t) && !/^\[/.test(t) && !/read aloud/i.test(t); });
       }
