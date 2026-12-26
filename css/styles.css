@@ -4419,3 +4419,18 @@ header.hero .hs span{display:block;margin-top:3px;font-size:clamp(11px,3vw,13px)
 :root[data-theme="light"] #student-dashboard a:not(.btn):not(.btn-outline){color:var(--brand-700,#0A7C8C)}
 /* زرار «حفظ» في بلوك الأدمن اللي بيظهر على صفحات عامة: كان أبيض على أبيض. */
 .adm .row button:not(.btn):not(.btn-outline){color:#fff;background:var(--brand-600,#0A93A6);border:1px solid var(--brand-600,#0A93A6);border-radius:8px;padding:6px 12px;font-weight:700}
+
+/* ===== دفعة ٢ من تصحيحات المود =====
+   صناديق الأمثلة في القواعد والنماذج في الكتابة كانت `background:#fafdfd` ثابت،
+   ونصها بياخد لون الوضع الداكن (فاتح) → 1.12:1. بقت بمتغيرات المود. */
+:root[data-theme="dark"] .ex{background:var(--surface,#16232E);border-inline-start-color:var(--brand-500,#12C8DC)}
+:root[data-theme="dark"] .ex b,
+:root[data-theme="dark"] .ex p,
+:root[data-theme="dark"] .ex span{color:var(--ink,#E9F2F7)}
+/* الأزرار الشفافة في الدارك كانت بتاخد `--cyan` على خلفية فاتحة أحيانًا (1.13:1) */
+:root[data-theme="dark"] .btn-outline{color:#7FE6F6;border-color:rgba(127,230,246,.6)}
+:root[data-theme="dark"] .sr-empty{color:var(--muted,#9DB0C2)}
+/* لينكات المحتوى في الوضع الفاتح: السماوي الفاتح على أبيض كان 1.88:1 */
+:root[data-theme="light"] main a:not(.btn):not(.btn-outline):not(.stg-chip):not(.gcard):not(.course),
+:root[data-theme="light"] .back,
+:root[data-theme="light"] .sr-empty{color:var(--brand-700,#0A7C8C)}
