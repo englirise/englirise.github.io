@@ -4387,3 +4387,29 @@ header.hero .hs span{display:block;margin-top:3px;font-size:clamp(11px,3vw,13px)
   #books-band .ghead h3{font-size:18px}
 }
 [data-theme="dark"] #books-band .course.gcard{background:linear-gradient(180deg,rgba(18,200,220,.08),transparent 46%),rgba(255,255,255,.03)}
+
+/* ===== تصحيحات التباين: عناصر خلفيتها فاتحة ثابتة ونصّها بيتغيّر مع المود =====
+   المشكلة اللي كريم شافها: كروت بيفضل خلفيتها #fff أو #F4F9FB في الوضع الداكن،
+   والنص جواها بياخد لون الوضع الداكن (فاتح) → نص فاتح على خلفية فاتحة.
+   الحل هنا بمتغيرات المود مش بألوان ثابتة، والـfallback للوضع الفاتح زي ما هو. */
+:root[data-theme="dark"]{
+  --su-card-2: rgba(255,255,255,.055);
+  --su-line: rgba(255,255,255,.12);
+  --su-ink: #E9F2F7;
+  --su-muted: #9DB0C2;
+}
+:root[data-theme="dark"] .stg-hero-body{background:var(--panel,#12212E)}
+:root[data-theme="dark"] .stg-hero-name{color:var(--ink,#E9F2F7)}
+:root[data-theme="dark"] .stg-hero-note{color:var(--muted,#9DB0C2)}
+:root[data-theme="dark"] .stg-chip{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.16);color:var(--ink,#E9F2F7)}
+:root[data-theme="dark"] .stg-chip.is-mine{background:var(--brand-500,#12C8DC);border-color:var(--brand-500,#12C8DC);color:#04121C}
+:root[data-theme="dark"] .hub-link,
+:root[data-theme="dark"] .hub-row,
+:root[data-theme="dark"] .hub-tile{background:var(--su-card-2);border-color:var(--su-line);color:var(--su-ink)}
+:root[data-theme="dark"] .hub-link{color:var(--su-ink)}
+:root[data-theme="dark"] .hub-link:hover,:root[data-theme="dark"] .hub-link:focus-visible{color:#7FE6F6}
+:root[data-theme="dark"] .hub-badge{color:var(--su-muted);border-color:var(--su-line)}
+:root[data-theme="dark"] .hub-chip{color:var(--su-muted);border-color:var(--su-line)}
+/* الوضع الفاتح: شارة «مميز/الأوفر» كانت أبيض على سماوي فاتح */
+.ribbon{background:var(--brand-600,#0A93A6)!important;color:#fff!important}
+:root[data-theme="light"] .hub-badge{color:var(--su-muted,#5A7183)}
