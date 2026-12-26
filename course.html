@@ -1108,6 +1108,9 @@ html[data-theme="dark"] .ls-locked[data-open="1"]{background:#0F3240;border-colo
 
 /* خطوة «كرر بعد المتحدث»: نفس لغة باقي شاشات التمرين (نفس الحدود والألوان
    والأزرار) عشان تبان امتداد للتمرين مش حاجة غريبة عنه. */
+.lx-startcard{margin-top:10px;padding:12px 14px}
+.lx-startcard .lx-primary{margin:0}
+.lx-card .lx-playwrap{margin-top:6px}
 .lx-shline{text-align:left;font-weight:700;line-height:1.65;background:#F5FBFD;border:1px solid #E1EEF5;border-radius:14px;padding:12px 14px;width:100%;box-sizing:border-box;margin:0}
 .lx-shrow{display:flex;gap:8px;width:100%}
 .lx-shbtn{flex:1 1 0;min-width:0;min-height:48px;border:1.5px solid #CDE7EE;background:#F2FBFD;color:#0A7C8C;border-radius:14px;font:inherit;font-weight:800;font-size:.92rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 10px}
@@ -2582,8 +2585,11 @@ function lsFlow(file, L, vocab, title, partLabel, sents){
     const go = document.createElement('button'); go.type = 'button'; go.className = 'lx-primary';
     go.textContent = 'ابدأ';
     go.addEventListener('click', function () { st.phase = 'word'; st.i = 0; st.right = 0; st.wrong = []; savePos(); paint(); });
-    card.append(t, sub, player, go);
-    root.replaceChildren(card);
+    /* المشغّل في كارته، و«ابدأ» في كارت لوحده تحته — كانوا مزحومين في كارت واحد. */
+    card.append(t, sub, player);
+    const startCard = document.createElement('div'); startCard.className = 'lx-card lx-startcard';
+    startCard.appendChild(go);
+    root.replaceChildren(card, startCard);
   }
 
   function renderWord() {
