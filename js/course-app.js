@@ -1181,16 +1181,14 @@ function lsLesson(file, seriesTitle, partLabel, inline, showShadow){
      بيظهر بس لما المقطع فيه جملة كاملة (listening_questions أو أسئلة الدرس). */
   const modePair = lsModeSentence(file, L);
   let modeCard = null;
-  if (modePair && window.engBuild && window.engDictation) {
+  if (modePair) {
     const scrModes = lpScreen('ابنِ الجملة واسمعها', function (body) {
       const box = document.createElement('div'); box.className = 'ls-modebox';
-      box.appendChild(window.engBuild({
-        prompt: modePair.q,
-        answer: modePair.a,
-        hint: 'دوس على الكلمات بالترتيب. الفراغ رقم ١ على الشمال.'
-      }));
-      box.appendChild(window.engDictation(modePair.a));
       body.appendChild(box);
+      engLoad(function () {
+        if (window.engBuild && window.engDictation) engMount(box, modePair);
+        else box.textContent = 'التمرين مش راضي يحمّل — اقفل وافتح تاني.';
+      });
     });
     modeCard = document.createElement('section'); modeCard.className = 'ls-step ls-shadow-card';
     modeCard.innerHTML = '<div class="ls-step-h"><span class="ls-num">✍️</span>'
@@ -2385,6 +2383,14 @@ function lsModeSentence(u, L) {
     if (!/[A-Za-z]/.test(a)) return;
     found.push({ q: q, a: a });
   }
+  /* بعض المصادر جاية [الجملة الإنجليزية، المعنى] — بناخد العنصر الأول كإجابة. */
+  function takeAnswer(pair) {
+    if (!pair) return;
+    const a = String(pair[0] || '').trim();
+    if (a.split(/\s+/).filter(Boolean).length < 4) return;
+    if (!/[A-Za-z]/.test(a)) return;
+    found.push({ q: '', a: a });
+  }
   const qm = window.__lsQMap && window.__lsQMap[u];
   if (qm && qm.q && qm.q.length) qm.q.forEach(take);
   if (!found.length && L) {
@@ -2398,22 +2404,55 @@ function lsModeSentence(u, L) {
     }
     if (!found.length && L.after) {
       L.after.forEach(function (t) {
-        if (t && t.kind === 'match' && t.pairs) t.pairs.forEach(take);
+        if (t && t.kind === 'match' && t.pairs) t.pairs.forEach(takeAnswer);
       });
     }
+    /* آخر مصدر: أزواج كلمات المقطع (vocab pairs) — أحسن من إن النمط يختفي. */
+    if (!found.length && L.prep && L.prep.pairs) L.prep.pairs.forEach(takeAnswer);
   }
   return found[0] || null;
 }
-function ukModeBlock(u, L) {
-  const pair = lsModeSentence(u, L);
-  if (!pair || !window.engBuild || !window.engDictation) return null;
-  const box = document.createElement('div'); box.className = 'ls-modebox';
+/* المحرّك (js/match-game.js) مش مضمون إنه متحمّل لحظة بناء الدرس — الصفحات
+   بتحمّله defer/عند الطلب. فالكارت بيتبني عادي، والتمرين بيركب أول ما المحرّك
+   يبقى موجود (بنحمّله إحنا لو لزم). */
+function engLoad(cb) {
+  if (window.engBuild && window.engDictation) { cb(); return; }
+  var fired = false;
+  function go() { if (fired) return; fired = true; cb(); }
+  var s = document.createElement('script');
+  s.src = 'js/match-game.js?late=' + Date.now();
+  s.async = true;
+  s.onload = go;
+  s.onerror = go;
+  document.head.appendChild(s);
+  setTimeout(go, 5000);
+}
+function engMount(box, pair) {
+  if (box.dataset.mounted === '1') return;
+  box.dataset.mounted = '1';
+  box.replaceChildren();
   box.appendChild(window.engBuild({
     prompt: pair.q,
     answer: pair.a,
     hint: 'دوس على الكلمات بالترتيب. الفراغ رقم ١ على الشمال.'
   }));
   box.appendChild(window.engDictation(pair.a));
+}
+function ukModeBlock(u, L) {
+  const pair = lsModeSentence(u, L);
+  if (!pair) return null;
+  const box = document.createElement('div'); box.className = 'ls-modebox';
+  if (window.engBuild && window.engDictation) { engMount(box, pair); return box; }
+  const start = document.createElement('button');
+  start.type = 'button'; start.className = 'lsm-check'; start.textContent = 'ابدأ التمرين';
+  start.addEventListener('click', function () {
+    start.disabled = true; start.textContent = 'بنجهّز التمرين…';
+    engLoad(function () {
+      if (window.engBuild && window.engDictation) { engMount(box, pair); return; }
+      start.disabled = false; start.textContent = 'جرّب تاني';
+    });
+  });
+  box.appendChild(start);
   return box;
 }
 function ukLesson(x){
