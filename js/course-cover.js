@@ -16,7 +16,7 @@
      فلو الغلاف المحفوظ بيشاور على الملف القديم بنستخدم الصورة الجديدة.
      أي صورة يرفعها كريم من اللوحة بعد كده بترجع تكسب على طول. */
   var LEGACY_SKILLS = /course-covers\/skills\.jpg/i;
-  var NEW_SKILLS = "assets/skill-levels/card-skills.jpg?v=4";
+  var NEW_SKILLS = "assets/skill-levels/card-skills.webp?v=4";
   function fixSkills(grade, url) {
     if (grade === "skills" && url && LEGACY_SKILLS.test(url)) return NEW_SKILLS;
     return url;
