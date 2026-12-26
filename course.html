@@ -6345,24 +6345,42 @@ function levelBooks(level, mount){
    بالمستوى جواها بيوصّل الطالب لمستواه من غير تكرار. */
 function levelSkills(track, code){
   const c = levelCounts(code, track);
-  return { listen:c.listen, read: booksOf(code).length, speak:0, write:0 };
+  const sh = (typeof SHADOW !== 'undefined' && SHADOW.rows) ? SHADOW.rows : [];
+  const wr = (typeof WRITING !== 'undefined' && WRITING.rows) ? WRITING.rows : [];
+  return { listen:c.listen, speak:sh.length, read: booksOf(code).length,
+           write:wr.length, grammar: grCountOf(code), words: c.idioms };
 }
+/* الجرامر موزّع على المستويات حسب صعوبة القاعدة (قرار كريم). المفتاح هو slug
+   القاعدة من جدول grammar_ref، فأي قاعدة جديدة بتتضاف من غير ما نلمس الكود:
+   اللي مش في الخريطة بينزل على B1. */
+const GR_LEVEL = {
+  'present-simple':'A1','articles':'A1','prepositions-time':'A1','comparatives':'A1',
+  'present-continuous':'A2','past-simple':'A2','quantifiers':'A2','future':'A2',
+  'present-perfect':'B1','modals':'B1','used-to':'B1','too-enough':'B1',
+  'past-continuous':'B2','conditionals':'B2','passive':'B2',
+  'past-perfect':'C1','relative-clauses':'C1','gerund-infinitive':'C1',
+  'reported-speech':'C2','question-tags':'C2'
+};
+function grLevelOf(slug) { return GR_LEVEL[slug] || 'B1'; }
+function grCountOf(code) { return (GRAMMAR.rows || []).filter(function (r) { return grLevelOf(r.slug) === code; }).length; }
 /* كارت مستوى واحد: العنوان + المهارات الأربع جواه + زرار الفتح. */
 function levelCard(track, lv, i){
   const code = lv[0], name = lv[1];
   const s = levelSkills(track, code);
-  const total = s.listen + s.read + s.speak + s.write;
+  const total = s.listen + s.read + s.speak + s.write + s.grammar + s.words;
   /* لو الكارت عليه صورة، الصورة نفسها بتقول المستوى، فبنشيل شارة الكود من فوق
      عشان الكارت مايبقاش مكرر. */
   const top = h('div',{class:'acc-top'},
     (TRACK_IMGS && TRACK_IMGS[track + ':' + code]) || 'assets/skill-levels/lv-' + code.toLowerCase() + '.jpg' ? '' : h('span',{class:'acc-code',dir:'ltr'}, code),
     h('span',{class:'acc-name'}, name),
-    (i === 0 && total) ? h('span',{class:'acc-start'},'ابدأ من هنا') : (total ? '' : h('span',{class:'acc-empty-tag'},'لسه فاضي')));
+    (i === 0 && total) ? h('span',{class:'acc-start'},'ابدأ من هنا') : '');
   const sks = h('div',{class:'acc-sks'});
-  [['listen',s.listen],['speak',s.speak],['read',s.read],['write',s.write]].forEach(function (r) {
+  /* ست خانات زي جوه المستوى: استماع · محادثة · قراءة · كتابة · جرامر · تعبيرات.
+     الخانة الفاضية بتفضل ظاهرة من غير أي كلمة بديلة. */
+  [['listen',s.listen],['speak',s.speak],['read',s.read],['write',s.write],['grammar',s.grammar],['words',s.words]].forEach(function (r) {
     sks.appendChild(h('span',{class:'acc-sk' + (r[1] ? ' has' : '')},
       h('b',{},SKILL_LABEL[r[0]]),
-      h('small',{}, r[1] ? arDigits(r[1]) : 'لسه')));
+      h('small',{}, r[1] ? arDigits(r[1]) : '')));
   });
   const body = h('div',{class:'acc-body'},
     h('span',{class:'acc-counts'}, total ? 'المهارات جوه المستوى' : 'المستوى ده لسه بيتجهّز'),
@@ -6519,19 +6537,8 @@ function showLevel(track, code, wantTab){
   const idiomN = levelIdiomCount(lv[0]);
   const wRows = WRITING.rows || [];
   const shRows = SHADOW.rows || [];
-  /* الجرامر موزّع على المستويات حسب صعوبة القاعدة (قرار كريم). المفتاح هو slug
-     القاعدة من جدول grammar_ref، فأي قاعدة جديدة بتتضاف من غير ما نلمس الكود:
-     اللي مش في الخريطة بينزل على B1. */
-  const GR_LEVEL = {
-    'present-simple':'A1','articles':'A1','prepositions-time':'A1','comparatives':'A1',
-    'present-continuous':'A2','past-simple':'A2','quantifiers':'A2','future':'A2',
-    'present-perfect':'B1','modals':'B1','used-to':'B1','too-enough':'B1',
-    'past-continuous':'B2','conditionals':'B2','passive':'B2',
-    'past-perfect':'C1','relative-clauses':'C1','gerund-infinitive':'C1',
-    'reported-speech':'C2','question-tags':'C2'
-  };
   const gRowsAll = GRAMMAR.rows || [];
-  const gRows = gRowsAll.filter(function (r) { return (GR_LEVEL[r.slug] || 'B1') === lv[0]; });
+  const gRows = gRowsAll.filter(function (r) { return grLevelOf(r.slug) === lv[0]; });
   /* الست خانات بتظهر كلها في كل مستوى: استماع · محادثة · كتابة · قراءة · جرامر ·
      تعبيرات. اللي مفيهوش محتوى بيفضل ظاهر من غير رقم ومن غير أي كلمة بديلة. */
   const tabs = [
@@ -6726,8 +6733,7 @@ function showAccent(key){
         return h('div',{class:'tk-stat'}, h('b',{}, st[0]), h('span',{}, st[1]));
       })),
       h('div',{class:'tk-cta'},
-        h('a',{class:'btn',href:'pricing.html'},'اشترك وابدأ'),
-        h('a',{class:'btn ghost',href:'#level-' + trkKey(key) + '-' + firstLevel},'جرّب أول مستوى مجانًا'))));
+        h('a',{class:'btn',href:'pricing.html'},'اشترك وابدأ'))));
   fillTrackPrice();
   show(
     h('a',{class:'back',href:'#skills'},'مهارات اللغة'),
