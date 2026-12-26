@@ -6634,8 +6634,8 @@ function showLevel(track, code, wantTab){
     }
     pane.appendChild(h('p',{class:'pane-empty'},'الكتابة في مستوى ' + lv[0] + ' لسه مش منزّلة. أول ما تنزل هتلاقيها هنا.'));
   };
-  /* المهارة اللي مفيهاش محتوى مبتظهرش خالص — مفيش كارت فاضي ولا شارة «قريبًا». */
-  tabs.filter(function (t) { return t.n; }).forEach(function (t) {
+  /* المهارة الفاضية بتفضل ظاهرة زي أي كارت، بس من غير كلمة «قريبًا». */
+  tabs.forEach(function (t) {
     const b = h('button',{class:'lvl-tab','type':'button','role':'tab','data-tab':t.id},
       h('span',{class:'lvl-ico','aria-hidden':'true'}, SKILL_ICO[t.id] || '\u2728'),
       h('b',{},SKILL_LABEL[t.id]),
@@ -8369,7 +8369,6 @@ const fileLink = x => { if (!/^storage:/.test(x.url)) return h('a',{class:'file'
             h('b',{},def[2]),
             h('span',{class:'ls-slot-en'},def[3]),
             h('span',{class:'ls-slot-soon'}, note || 'متاح'));
-          if (!ready) card.style.display = 'none';
           if (ready) {
             const sid = 'ls-slot-' + kind;
             card.addEventListener('click', function () {
