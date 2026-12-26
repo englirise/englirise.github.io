@@ -5127,6 +5127,35 @@ async function renderQuiz(lessonId, target){
   const submit = h('button',{class:'done-btn',type:'submit'},'سلّم الإجابات');
   const out = h('p',{class:'result',role:'status'});
   const review = h('div',{class:'quiz-review'});
+  /* مراجعة آخر تسليم بتفضل ظاهرة: كانت بتضيع لو القسم اترسم تاني (تنقّل بين
+     الخلايا أو رجوع للدرس)، والطالب كان لازم يسلّم تاني عشان يشوفها. */
+  const REVIEW_KEY = 'quiz-review:' + lessonId;
+  function savedReview(){
+    try { const raw = sessionStorage.getItem(REVIEW_KEY); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
+  }
+  function applyReview(data){
+    if (!data || !data.answers) return false;
+    questions.forEach(q => {
+      const idx = data.answers[q.id];
+      if (idx == null) return;
+      const inp = form.querySelector('input[name="q-' + q.id + '"][value="' + idx + '"]');
+      if (inp) { inp.checked = true; inp.disabled = true; }
+    });
+    submit.hidden = true;
+    if (review.parentNode !== form) form.append(review);
+    renderQuizReview(review, lessonId, questions, data.answers);
+    out.textContent = 'نتيجتك: ' + data.score + ' من ' + data.total + ' — بص على المراجعة تحت، كل غلطة فيها شرح.';
+    const again2 = h('button',{class:'done-btn',type:'button'},'حاول تاني');
+    again2.addEventListener('click', function () {
+      try { sessionStorage.removeItem(REVIEW_KEY); } catch (e) {}
+      submitting = false;
+      form.querySelectorAll('input').forEach(x => { x.disabled = false; x.checked = false; });
+      out.textContent = ''; review.textContent = '';
+      again2.remove(); submit.hidden = false; submit.disabled = false;
+    });
+    form.append(again2);
+    return true;
+  }
   let submitting = false;
   form.addEventListener('submit', async ev => {
     ev.preventDefault();
@@ -5147,6 +5176,7 @@ async function renderQuiz(lessonId, target){
     /* «أفضل نتيجة ليك» جنب نتيجة المحاولة (كريم 26 ديسمبر): الجدول بيحفظ أعلى درجة،
        فاللي بيتعرض هو الأفضل بعد المحاولة دي — لو المحاولة دي أحسن من اللي قبلها
        الرقم بيطلع هو نفسه، ولو أقل الطالب بيشوف الفرق على طول. */
+    try { sessionStorage.setItem(REVIEW_KEY, JSON.stringify({ answers: answers, score: r.data.score, total: r.data.total })); } catch (e) {}
     const bestNow = Math.max(r.data.score, best.data ? best.data.score : 0);
     out.textContent = 'نتيجتك: ' + r.data.score + ' من ' + r.data.total + (r.data.score === r.data.total ? ' — برافو عليك! 🎉' : ' — بص على المراجعة تحت، كل غلطة ليها شرح.') +
       ' · أفضل نتيجة ليك: ' + bestNow + ' من ' + r.data.total;
@@ -5157,6 +5187,7 @@ async function renderQuiz(lessonId, target){
     renderQuizReview(review, lessonId, questions, answers);
     const again = h('button',{class:'done-btn',type:'button'},'حاول تاني');
     again.addEventListener('click', () => {
+      try { sessionStorage.removeItem(REVIEW_KEY); } catch (e) {}
       submitting = false;
       form.querySelectorAll('input').forEach(x => { x.disabled = false; x.checked = false; });
       out.textContent = '';
@@ -5168,6 +5199,7 @@ async function renderQuiz(lessonId, target){
     form.append(again);
   });
   form.append(submit, out);
+  applyReview(savedReview());
   sec.append(form);
   (target || app).append(sec);
 }
