@@ -14,8 +14,8 @@
 <link rel="preconnect" href="https://muylazfwejossqxfxgis.supabase.co" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="css/styles.css?v=803">
-<link rel="stylesheet" href="css/app.css?v=803">
+<link rel="stylesheet" href="css/styles.css?v=804">
+<link rel="stylesheet" href="css/app.css?v=804">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap">
 <noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet"></noscript>
 <style>
@@ -712,7 +712,7 @@ html[data-theme="dark"] .ls-speakrec .sp-status{color:#9fb8c6}
 .ls-video-box iframe{width:100%;height:100%;border:0;border-radius:12px}
 :root[data-theme='light'] .ls-slot{background:#F7FBFD}
 </style>
-<link rel="stylesheet" href="lesson-layout-v2.css?v=803">
+<link rel="stylesheet" href="lesson-layout-v2.css?v=804">
 <style id="eng-course-refresh">
 /* ===== Englirise — course page visual refresh (presentation only) =====
    No markup, data or behaviour changes: same tabs, same month cards,
@@ -975,9 +975,9 @@ function wrapCourseHero(){
   if(side.children.length) hero.appendChild(side); else hero.classList.add('noside');
 }
 </script>
-<link rel="stylesheet" href="css/design-system.css?v=803">
-<link rel="stylesheet" href="css/dark.css?v=803">
-<link rel="stylesheet" href="css/video-fs.css?v=803">
+<link rel="stylesheet" href="css/design-system.css?v=804">
+<link rel="stylesheet" href="css/dark.css?v=804">
+<link rel="stylesheet" href="css/video-fs.css?v=804">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-title" content="Englirise">
 <meta name="mobile-web-app-capable" content="yes">
@@ -999,16 +999,16 @@ body.ls-focus .ls-focus-bar .ls-focus-title{font-weight:800;font-size:.92rem;col
 </style>
 <style>
 /* رقم درس الاستماع جوه المستوى */
-.ls-ic{flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;margin-inline-end:8px;border-radius:12px;background:#EAF7FA;color:#0A7C8C;align-self:center}
+.ls-ic{flex:none;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;margin-inline-end:8px;border-radius:11px;background:#EAF7FA;color:#0A7C8C;align-self:center}
 .ls-ic svg{display:block}
 html[data-theme="dark"] .ls-ic{background:#12313F;color:#7FE3F0}
-@media(max-width:380px){.ls-ic{width:34px;height:34px;margin-inline-end:6px;border-radius:10px}.ls-ic svg{width:19px;height:19px}}
-.ls-num-badge{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;margin-inline-end:8px;
-  border-radius:8px;background:rgba(18,200,220,.14);border:1px solid rgba(18,200,220,.45);color:#0A7C8C;font-weight:800;font-size:.8rem}
+@media(max-width:380px){.ls-ic{width:36px;height:36px;margin-inline-end:6px;border-radius:11px}.ls-ic svg{width:20px;height:20px}}
+.ls-num-badge{display:inline-flex;align-items:center;justify-content:center;min-width:20px;width:20px;height:20px;margin-inline-end:2px;
+  border-radius:50%;background:#F1F7FA;border:1px solid #E1EBF1;color:#5b7183;font-weight:800;font-size:.7rem;flex:none}
 /* كارت الدرس: رقم + عنوان + سطر معلومة + سهم */
 .ls-card{background:#fff;border:1px solid #DCE8EF;border-radius:16px;margin:0 0 10px;overflow:hidden;box-shadow:0 1px 2px rgba(11,34,48,.04)}
 .ls-card.is-open{border-color:#9FD9E3;box-shadow:0 8px 20px rgba(11,34,48,.08)}
-.ls-open{display:flex;align-items:center;gap:10px;width:100%;padding:13px 14px;background:transparent;border:0;text-align:start;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s}
+.ls-open{display:flex;align-items:center;gap:9px;width:100%;padding:12px 14px 11px;background:transparent;border:0;text-align:start;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s}
 .ls-open:active{background:#EAF7FA}
 .ls-open .ls-oc{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
 .ls-open .ls-ot{font-weight:800;font-size:.98rem;color:#0B2230;overflow:hidden;line-height:1.45;
@@ -1016,7 +1016,17 @@ html[data-theme="dark"] .ls-ic{background:#12313F;color:#7FE3F0}
 .ls-open .ls-om{font-size:.78rem;color:#5b7183;font-weight:600;white-space:normal;overflow:visible;line-height:1.45}
 @media(max-width:430px){.ls-open{gap:8px;padding:12px}.ls-open .ls-ot{font-size:.94rem}
   .ls-num-badge{min-width:24px;height:24px;margin-inline-end:4px;font-size:.8rem}}
-.ls-arrow{flex:none;font-weight:800;color:#0A7C8C;font-size:1rem;line-height:1}
+.ls-arrow{display:none}
+/* زرار «ابدأ/كمّل» + شريط التقدم + شارة الإكمال (كريم 26 ديسمبر) */
+.ls-go{flex:none;border:1px solid rgba(18,200,220,.5);background:rgba(18,200,220,.10);color:#0A7C8C;
+  font-weight:800;font-size:.76rem;padding:5px 12px;border-radius:999px;white-space:nowrap}
+html[data-theme="dark"] .ls-go{background:rgba(18,200,220,.16);color:#7FE3F0;border-color:rgba(18,200,220,.45)}
+.ls-prog{display:block;height:3px;width:100%;background:#EDF3F7;overflow:hidden}
+.ls-prog i{display:block;height:3px;background:#12B76A}
+html[data-theme="dark"] .ls-prog{background:#1B2B38}
+.ls-done{position:absolute;top:7px;left:7px;width:17px;height:17px;border-radius:50%;background:#12B76A;color:#fff;
+  font-size:10px;line-height:17px;text-align:center;font-weight:800}
+.ls-card{position:relative}
 .ls-body{border-top:1px solid #E7F0F5}
 /* كارت الخطوة لازم ياخد عرض الصفحة كامل: كان بيضيق ويلزق ناحية واحدة لأن
    عنصر القايمة كان flex وبيقلّص ابنه على قد محتواه. */
@@ -1472,17 +1482,17 @@ html[data-theme="dark"] .lp-on .lx-playerbar{border-color:#1E3B4B}
 
 </div>
 
-<script src="vendor/supabase.min.js?v=803" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
+<script src="vendor/supabase.min.js?v=804" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
 <script>window.__openLesson=function(id){location.hash='#l-'+id;};</script>
 <script>window.__reopenCourse=function(id){try{return showLessons(id);}catch(e){}};</script>
-<script src="js/access-mode.js?v=803"></script>
-<script src="js/media-guard.js?v=803"></script>
-<script src="js/login-log.js?v=803"></script>
-<script src="js/streak-freeze.js?v=803"></script>
-<script src="js/week-strip.js?v=803"></script>
-<script src="js/permissions.js?v=803"></script>
-<script src="js/net-cache.js?v=803"></script>
-<script src="js/view-cache.js?v=803"></script>
+<script src="js/access-mode.js?v=804"></script>
+<script src="js/media-guard.js?v=804"></script>
+<script src="js/login-log.js?v=804"></script>
+<script src="js/streak-freeze.js?v=804"></script>
+<script src="js/week-strip.js?v=804"></script>
+<script src="js/permissions.js?v=804"></script>
+<script src="js/net-cache.js?v=804"></script>
+<script src="js/view-cache.js?v=804"></script>
 <script>
 /* كروت «كورساتي» كانت بتتحمّل عن طريق layers.js. layers نفسه اتأجل، فبنحمّل
    الكروت مباشرة هنا — هي أول حاجة التاب محتاجها. */
@@ -1490,7 +1500,7 @@ html[data-theme="dark"] .lp-on .lx-playerbar{border-color:#1E3B4B}
   if (document.getElementById("courses-cards-js")) return;
   var s = document.createElement("script");
   s.id = "courses-cards-js";
-  s.src = "js/courses-cards.js?v=803";
+  s.src = "js/courses-cards.js?v=804";
   s.defer = true;
   document.head.appendChild(s);
   /* شبكة أمان: لو الملف ماجاش لأي سبب، القايمة الخام تبان بدل ما التاب يفضل فاضي. */
@@ -1508,12 +1518,12 @@ html[data-theme="dark"] .lp-on .lx-playerbar{border-color:#1E3B4B}
 <!-- قفل الجهاز: كل حساب على جهاز واحد، والمدرس بيفكّه من اللوحة -->
 <!-- شارات «جديد» على التذاكر + زرار «اسأل عن الدرس» -->
 <!-- تسجيل دقايق المذاكرة في الخلفية: مفيش أي واجهة، كتابة كل 5 دقايق -->
-<script src="js/account-center.js?v=803"></script>
-<script src="js/site-text.js?v=803" defer></script>
-<script src="js/video-fs.js?v=803" defer></script>
-<script src="js/data-saver.js?v=803" defer></script>
-<script src="js/home-prices.js?v=803" defer></script>
-<script src="js/site-font.js?v=803" defer></script>
+<script src="js/account-center.js?v=804"></script>
+<script src="js/site-text.js?v=804" defer></script>
+<script src="js/video-fs.js?v=804" defer></script>
+<script src="js/data-saver.js?v=804" defer></script>
+<script src="js/home-prices.js?v=804" defer></script>
+<script src="js/site-font.js?v=804" defer></script>
 <script>window.ENG_GRADE_BUNDLE=true;</script>
 <!-- الإملاء القديم اتشال: بقى جزء من خطوة التسميع (js/lesson-recitation.js) -->
 <script>
@@ -2370,14 +2380,14 @@ html[data-theme="dark"] .lp-on .lx-playerbar{border-color:#1E3B4B}
 })();
 
 </script>
-<script src="lesson-layout-v2.js?v=803" defer></script>
+<script src="lesson-layout-v2.js?v=804" defer></script>
 <!-- صفحة «استكشف المنهج» للزائر: وحدات وأسماء دروس وسعر قبل التسجيل. -->
-<script src="js/config-i18n.js?v=803"></script>
-<script src="js/idioms.js?v=803"></script>
-<script src="js/reading-counts.js?v=803"></script>
-<script src="js/daily-goal.js?v=803" defer></script>
-<script src="js/lesson-end.js?v=803" defer></script>
-<script src="js/course-app.js?v=803"></script>
+<script src="js/config-i18n.js?v=804"></script>
+<script src="js/idioms.js?v=804"></script>
+<script src="js/reading-counts.js?v=804"></script>
+<script src="js/daily-goal.js?v=804" defer></script>
+<script src="js/lesson-end.js?v=804" defer></script>
+<script src="js/course-app.js?v=804"></script>
 
 <script>
 /* polish 2026-12-05: never leave the page on a silent spinner; 2026-12-11: warn calmly instead of wiping the page */
@@ -2448,8 +2458,8 @@ html[data-theme="dark"] .lp-on .lx-playerbar{border-color:#1E3B4B}
   }, 1500);
 })();
 </script>
-<script src="js/bottom-nav.js?v=803" defer></script>
-<script src="js/pwa.js?v=803" defer></script>
+<script src="js/bottom-nav.js?v=804" defer></script>
+<script src="js/pwa.js?v=804" defer></script>
 <!-- سكربتات الأستاذ بس (لوحة الدرجات، أدوات التحرير، تصدير الشهور، تغطية الأسئلة،
      خريطة النواقص) مش محتاجة تتحمّل لأي طالب أو زائر. بتتحمّل بس لما يبان إن
      الحساب أدمن — وده بيشيل 7 طلبات من كل فتحة صفحة عادية. -->
@@ -2476,8 +2486,8 @@ html[data-theme="dark"] .lp-on .lx-playerbar{border-color:#1E3B4B}
 })();
 </script>
 
-<script src="js/onboarding.js?v=803" defer></script>
-<script src="js/notify-center.js?v=803" defer></script>
+<script src="js/onboarding.js?v=804" defer></script>
+<script src="js/notify-center.js?v=804" defer></script>
 <script>
 /* سكربتات صفحة الكورس (وحدات، تسميع، مراجعات، واجبات، خطة، شهادة، مهارات،
    تدريب امتحان) مش لازمة لتاب «كورساتي». كانت بتتحمّل كلها قبل أول رسم،
@@ -2538,10 +2548,10 @@ html[data-theme="dark"] .lp-on .lx-playerbar{border-color:#1E3B4B}
   }, true);
 })();
 </script>
-<script src="js/ar-digits.js?v=803" defer></script>
-<script src="js/lesson-kind.js?v=803" defer></script>
-<script src="js/ach-profile.js?v=803" defer></script>
-<script src="js/offline.js?v=803" defer></script>
+<script src="js/ar-digits.js?v=804" defer></script>
+<script src="js/lesson-kind.js?v=804" defer></script>
+<script src="js/ach-profile.js?v=804" defer></script>
+<script src="js/offline.js?v=804" defer></script>
 </body>
   </html>
 

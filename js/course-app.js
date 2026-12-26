@@ -2750,7 +2750,7 @@ function lsSeriesMeta(s){
   if (s.parts.length > 1) bits.push(arDigits(s.parts.length) + ' أجزاء');
   const id = s.parts[0] && s.parts[0].id;
   const f = id != null ? LSF[id] : null;
-  try { if (f && localStorage.getItem('lxDone:' + f)) bits.unshift('✓ مكتمل'); } catch (e) {}
+  /* «✓ مكتمل» اتشالت من سطر الأرقام وبقت شارة في ركن الكارت (كريم 26 ديسمبر). */
   const L = f ? LSLESS[f] : null;
   if (L) {
     let d = {};
@@ -2855,9 +2855,21 @@ function listeningCards(levelFilter){
       col.append(en);
     }
     col.append(meta);
-    const arrow = document.createElement('span'); arrow.className = 'ls-arrow'; arrow.setAttribute('aria-hidden', 'true'); arrow.textContent = '←';
-    open.append(icon, num, col, arrow);
+    /* زرار صغير «ابدأ/كمّل» بدل السهم الشارد، وشريط تقدم رفيع تحت الكارت،
+       وعلامة ✓ في ركن الكارت بدل ما تتلخبط مع أرقام الدرس. */
+    const go = document.createElement('span'); go.className = 'ls-go';
+    let doneParts = 0;
+    s.parts.forEach(function (p) { const f = LSF[p.id]; if (f) { try { if (localStorage.getItem('lxDone:' + f)) doneParts++; } catch (e) {} } });
+    const allDone = doneParts >= s.parts.length;
+    go.textContent = allDone ? 'راجع' : (doneParts ? 'كمّل' : 'ابدأ');
+    open.append(icon, num, col, go);
     card.appendChild(open);
+    if (allDone) { const tick = document.createElement('span'); tick.className = 'ls-done'; tick.textContent = '✓'; tick.setAttribute('aria-label', 'مكتمل'); card.appendChild(tick); }
+    const prog = document.createElement('span'); prog.className = 'ls-prog';
+    const fill = document.createElement('i');
+    fill.style.width = Math.round((doneParts / s.parts.length) * 100) + '%';
+    prog.appendChild(fill);
+    card.appendChild(prog);
     const body = document.createElement('div'); body.className = 'ls-body'; body.hidden = true;
     const ul = document.createElement('ul'); ul.className = 'ls-parts';
     s.parts.forEach(function (p) { ul.appendChild(lsPlayer(s, p)); });
