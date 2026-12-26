@@ -1109,6 +1109,8 @@ html[data-theme="dark"] .ls-locked[data-open="1"]{background:#0F3240;border-colo
 
 /* خطوة «كرر بعد المتحدث»: نفس لغة باقي شاشات التمرين (نفس الحدود والألوان
    والأزرار) عشان تبان امتداد للتمرين مش حاجة غريبة عنه. */
+.lx-playerbar{margin:0 0 10px;padding:8px 10px 6px;border:1px solid #DCE8EF;border-radius:16px;background:#fff}
+html[data-theme="dark"] .lx-playerbar{background:#0F2431;border-color:#1E3B4B}
 .lx-startcard{margin-top:10px;padding:12px 14px}
 .lx-startcard .lx-primary{margin:0}
 .lx-card .lx-playwrap{margin-top:6px}
@@ -2493,6 +2495,7 @@ function lxPlayer(file){
   for (let k = 0; k < 14; k++) wave.appendChild(document.createElement('i'));
   const status = document.createElement('p'); status.className = 'lx-status';
   big.addEventListener('click', function () {
+    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
     if (au.dataset.ready && au.src) {
       if (au.paused) au.play().catch(function () {}); else au.pause();
       return;
@@ -2531,6 +2534,16 @@ function lsSentences(file, L){
 }
 function lsFlow(file, L, vocab, title, partLabel, sents){
   const root = document.createElement('div'); root.className = 'lx';
+  /* المشغّل بيفضل ظاهر فوق كل خطوات التمرين: كان جوه كارت البداية، وأول ما
+     الطالب يدوس «ابدأ» الكارت بيتغيّر فالمشغّل يختفي ومش يقدر يسمع المقطع
+     تاني. دلوقتي هو شريط ثابت فوق الشاشات كلها. */
+  const playerBar = document.createElement('div'); playerBar.className = 'lx-playerbar';
+  playerBar.appendChild(lxPlayer(file));
+  function show() {
+    const kids = [playerBar];
+    for (let k = 0; k < arguments.length; k++) kids.push(arguments[k]);
+    root.replaceChildren.apply(root, kids);
+  }
   let words = (vocab || []).slice();
   const total = Math.max(1, words.length);
   const st = { phase: 'intro', i: 0, right: 0, wrong: [], round: 0, rounds: [] };
@@ -2583,15 +2596,14 @@ function lsFlow(file, L, vocab, title, partLabel, sents){
     const sub = document.createElement('p'); sub.className = 'lx-sub';
     sub.textContent = (partLabel ? partLabel + ' · ' : '') + arDigits(total) + ' كلمة · '
       + arDigits((L.q || []).length) + ' أسئلة · مستوى ' + (L.level || 'A1');
-    const player = lxPlayer(file);
     const go = document.createElement('button'); go.type = 'button'; go.className = 'lx-primary';
     go.textContent = 'ابدأ';
     go.addEventListener('click', function () { st.phase = 'word'; st.i = 0; st.right = 0; st.wrong = []; savePos(); paint(); });
     /* المشغّل في كارته، و«ابدأ» في كارت لوحده تحته — كانوا مزحومين في كارت واحد. */
-    card.append(t, sub, player);
+    card.append(t, sub);
     const startCard = document.createElement('div'); startCard.className = 'lx-card lx-startcard';
     startCard.appendChild(go);
-    root.replaceChildren(card, startCard);
+    show(card, startCard);
   }
 
   function renderWord() {
@@ -2635,7 +2647,7 @@ function lsFlow(file, L, vocab, title, partLabel, sents){
     });
     body.appendChild(opts);
     scr.appendChild(body);
-    root.replaceChildren(scr);
+    show(scr);
   }
 
   function makeRounds() {
@@ -2693,7 +2705,7 @@ function lsFlow(file, L, vocab, title, partLabel, sents){
     });
     body.appendChild(opts);
     scr.appendChild(body);
-    root.replaceChildren(scr);
+    show(scr);
     setTimeout(function () { lxSay(r.word); }, 350);
   }
 
@@ -2746,7 +2758,7 @@ function lsFlow(file, L, vocab, title, partLabel, sents){
     });
     body.appendChild(opts);
     scr.appendChild(body);
-    root.replaceChildren(scr);
+    show(scr);
     setTimeout(function () { lxSay(q[0]); }, 300);
   }
 
@@ -2873,7 +2885,7 @@ function lsFlow(file, L, vocab, title, partLabel, sents){
 
     body.append(kick, txt, hint, row1, status, row2, next);
     scr.appendChild(body);
-    root.replaceChildren(scr);
+    show(scr);
   }
 
   function renderShadowDone() {
@@ -2891,7 +2903,7 @@ function lsFlow(file, L, vocab, title, partLabel, sents){
     go.addEventListener('click', function () { st.shadowDone = true; st.phase = 'result'; savePos(); paint(); });
     acts.append(go, redo);
     card.append(h, p, acts);
-    root.replaceChildren(card);
+    show(card);
   }
 
   function renderResult() {
@@ -2955,7 +2967,7 @@ function lsFlow(file, L, vocab, title, partLabel, sents){
     });
     acts.appendChild(back);
     card.appendChild(acts);
-    root.replaceChildren(card);
+    show(card);
   }
 
   function paint() {
