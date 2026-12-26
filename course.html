@@ -3248,12 +3248,16 @@ const LS_AUDIO = (function () {
     if (have) { if (onProgress) onProgress(1); return Promise.resolve(have); }
     if (inflight.has(k)) return inflight.get(k);
     const cacheKey = track === 'uk' ? 'uk:' + file : file;
-    const p = lsFetchBlob(pathOf(track, file), cacheKey, onProgress).then(function (b) {
+    /* سقف زمني: لو الشبكة اتعلّقت، الطالب كان بيفضل شايف «بنحمّل المقطع… 0%»
+       والزرار مقفول للأبد. بعد ٢٢ ثانية بنسلّم null فالمشغّل يقول «دوس تاني». */
+    const work = lsFetchBlob(pathOf(track, file), cacheKey, onProgress).then(function (b) {
       if (!b) return null;
       const u = URL.createObjectURL(b);
       blobs.set(k, u);
       return u;
-    }).then(function (u) { inflight.delete(k); return u; }, function () { inflight.delete(k); return null; });
+    });
+    const guard = new Promise(function (res) { setTimeout(function () { res(null); }, 22000); });
+    const p = Promise.race([work, guard]).then(function (u) { inflight.delete(k); return u; }, function () { inflight.delete(k); return null; });
     inflight.set(k, p);
     return p;
   }
