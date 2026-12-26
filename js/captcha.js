@@ -86,16 +86,60 @@
     if (p === "turnstile") {
       ready = loadScript("https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit")
         .then(whenLib)
-        .then(function () { slots.forEach(function (_, i) { renderOne(i); }); })
+        .then(function () { slots.forEach(function (_, i) { renderOne(i); }); warmStart(); })
         .catch(function () {});
     } else {
       ready = loadScript("https://js.hcaptcha.com/1/api.js?render=explicit&onload=engCapReady")
         .then(whenLib)
-        .then(function () { slots.forEach(function (_, i) { renderOne(i); }); })
+        .then(function () { slots.forEach(function (_, i) { renderOne(i); }); warmStart(); })
         .catch(function () {});
     }
     return ready;
   }
+
+  /* ------------------------------------------------------------------
+     التوكن الجاهز (warm token).
+
+     Turnstile بياخد وقت لحد ما يحل نفسه: اتقاس ١٨٫٨ ثانية على خط بطيء.
+     الصفحة كانت بتستنى ٨ ثواني بس لحظة الضغط على «دخول»، وبعدها تبعت الطلب
+     من غير توكن — والسيرفر بيرفضه (captcha)، فالدخول بيفشل كذا مرة ورا بعض
+     والطالب يشوف «تحقق الأمان خلص صلاحيته». الحل: التحقق يبدأ أول ما الصفحة
+     تفتح، والتوكن يبقى جاهز قبل ما الطالب يكتب رقمه وكلمة سره.
+     توكن Turnstile بيخلص بعد ٥ دقايق، فبنعمله reset قبل ما يقرب يخلص عشان
+     ما نبعتهوش منتهي.
+  ------------------------------------------------------------------ */
+  var TOKEN_LIFE = 240000; /* أقل من ٣٠٠ ثانية (صلاحية توكن Turnstile) */
+  var warm = { tok: null, at: 0, slot: -1, timer: null };
+
+  function libNow() { return provider() === "turnstile" ? window.turnstile : window.hcaptcha; }
+  function tokenOf(i) {
+    var lib = libNow();
+    if (!lib || i == null || ids[i] == null) return null;
+    try { return lib.getResponse(ids[i]) || null; } catch (e) { return null; }
+  }
+  function remember(i, tok) {
+    if (!tok) return;
+    if (tok !== warm.tok) { warm.tok = tok; warm.at = Date.now(); warm.slot = i; }
+  }
+  /* بيراقب التوكن في الخلفية: بيسجّل وقت ظهوره، ولو قرب يخلص بيطلبه من جديد. */
+  function warmStart() {
+    if (warm.timer || !enabled()) return;
+    warm.timer = setInterval(function () {
+      var i = pickVisible();
+      if (i < 0) return;
+      var tok = tokenOf(i);
+      if (!tok) { warm.tok = null; warm.at = 0; return; }
+      if (tok === warm.tok) {
+        if (Date.now() - warm.at > TOKEN_LIFE) {
+          try { libNow().reset(ids[i]); } catch (e) {}
+          warm.tok = null; warm.at = 0;
+        }
+        return;
+      }
+      remember(i, tok);
+    }, 700);
+  }
+  window.engCaptchaWarm = function () { if (enabled()) render().then(warmStart); };
 
   /* التوكن اللي بيتاخد قبل أي نداء تسجيل. بيرجع null لو مفيش حماية متظبطة. */
   window.engCaptchaToken = function (opts) {
@@ -104,27 +148,29 @@
     return render().then(function () {
       var i = pickVisible();
       if (i < 0) return null;
-      var lib = provider() === "turnstile" ? window.turnstile : window.hcaptcha;
+      var lib = libNow();
       if (!lib) return null;
       /* لو الودجت لسه ما اتعملش (المكتبة وصلت متأخر) بنعمله دلوقتي */
       if (ids[i] == null) renderOne(i);
       if (ids[i] == null) return null;
-      var id = ids[i];
+      /* توكن جاهز وطازج من التحضير اللي بدأ مع فتح الصفحة؟ رجّعه على طول */
+      var ready = tokenOf(i);
+      if (ready && ready === warm.tok && warm.slot === i && Date.now() - warm.at < TOKEN_LIFE) return ready;
       var t0 = Date.now();
       return new Promise(function (res) {
         (function tick() {
-          var tok = null;
-          try { tok = lib.getResponse(id); } catch (e) {}
-          if (tok) return res(tok);
+          var tok = tokenOf(i);
+          if (tok) { remember(i, tok); return res(tok); }
           if (Date.now() - t0 >= waitMs) return res(null);
-          setTimeout(tick, 120);
+          setTimeout(tick, 150);
         })();
       });
     });
   };
   window.engCaptchaReset = function () {
+    warm.tok = null; warm.at = 0;
     try {
-      var lib = provider() === "turnstile" ? window.turnstile : window.hcaptcha;
+      var lib = libNow();
       var i = pickVisible();
       if (lib && i >= 0 && ids[i] != null) lib.reset(ids[i]);
     } catch (e) {}

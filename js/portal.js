@@ -3670,9 +3670,6 @@
        not answer) is retried twice with a pause: it is usually the box, not the
        password. A wrong password or an unknown number is the server answering, so
        that is never retried. */
-    const slowNotice = setTimeout(function () {
-      say("السيرفر بطيء دلوقتي… لسه بنحاول، استنى شوية.", "");
-    }, 10000);
     /* A stale session from another account makes the new sign-in fight it. */
     const staleSession = window.engStoredSession ? window.engStoredSession() : null;
     if (staleSession && staleSession.user && String(staleSession.user.email || "") !== id.email) clearStoredSession();
@@ -3692,23 +3689,29 @@
     }
     let signIn = null;
     let capTries = 0;
+    /* أربع محاولات: التحقق الأمني (Turnstile) بياخد وقت على خط بطيء — اتقاس
+       ١٨٫٨ ثانية — والطلب من غير توكن بيترفض على السيرفر على طول. فبنستنى
+       التوكن (٣٠ ثانية في الأولى، ٢٠ بعد كده) بدل ما نبعت طلب فاشل من أصله،
+       وبنجيب توكن جديد قبل كل محاولة بعد الأولى لأن التوكن بيتصرف مرة واحدة. */
     for (let attempt = 0; attempt < 4; attempt++) {
       try {
-        /* بنستنى التوكن لحد 8 ثواني بدل ما ناخد اللي موجود في اللحظة دي:
-           الودجت ساعات لسه بيحل، وقبل كده كنا بنبعت من غير توكن والسيرفر
-           يرفضه ونستنى دورة إعادة محاولة كاملة. */
         var capTok = null;
         var waitNote = null;
         if (window.engCaptchaToken) {
-          waitNote = setTimeout(function () { say("بنتأكد إنك مش روبوت… لحظة.", ""); }, 500);
-          capTok = await window.engCaptchaToken({ waitMs: attempt === 0 ? 8000 : 5000 });
+          if (attempt > 0 && window.engCaptchaReset) window.engCaptchaReset();
+          waitNote = setTimeout(function () { say("بنتأكد إنك مش روبوت… استنى ثانية.", ""); }, 1200);
+          capTok = await window.engCaptchaToken({ waitMs: attempt === 0 ? 30000 : 20000 });
           clearTimeout(waitNote);
+          if (!capTok) return say("التحقق الأمني مش خلص. اضغط على مربع التحقق لو ظهر، أو اعمل تحديث للصفحة وجرّب تاني.", "error");
         }
+        var slowNote = setTimeout(function () {
+          say("السيرفر بطيء دلوقتي… لسه بنحاول، استنى شوية.", "");
+        }, 10000);
         signIn = await withTimeout(client.auth.signInWithPassword({
           email: id.email,
           password: String(form.get("password")),
           options: capTok ? { captchaToken: capTok } : undefined
-        }), "auth_timeout", 45000);
+        }), "auth_timeout", 45000).finally(function () { clearTimeout(slowNote); });
       } catch (e) {
         signIn = null;
         if (attempt >= 2) break;
@@ -3718,10 +3721,9 @@
       }
       if (signIn && signIn.error && isCaptchaError(signIn.error)) {
         capTries++;
-        if (window.engCaptchaReset) window.engCaptchaReset();
-        if (capTries > 1) return say("تحقق الأمان خلص صلاحيته — اعمل تحديث للصفحة وجرّب تاني.", "error");
+        if (capTries > 2) return say("التحقق الأمني اترفض كذا مرة. اعمل تحديث للصفحة وجرّب تاني.", "error");
         say("بنجهّز تحقق الأمان من جديد…", "");
-        await new Promise(function (r) { setTimeout(r, 500); });
+        await new Promise(function (r) { setTimeout(r, 600); });
         signIn = null;
         continue;
       }
@@ -3733,7 +3735,6 @@
       }
       break;
     }
-    clearTimeout(slowNotice);
     if (!signIn) {
       say("السيرفر مش بيرد دلوقتي. جرّب تاني بعد شوية.", "error");
       return;
@@ -3780,13 +3781,14 @@
         }
       };
     };
-    let capTokUp = window.engCaptchaToken ? await window.engCaptchaToken({ waitMs: 8000 }) : null;
+    let capTokUp = window.engCaptchaToken ? await window.engCaptchaToken({ waitMs: 30000 }) : null;
+    if (window.engCaptchaToken && !capTokUp) return say("التحقق الأمني مش خلص. اضغط على مربع التحقق لو ظهر، أو اعمل تحديث للصفحة وجرّب تاني.", "error");
     let upRes = await client.auth.signUp(signupOpts(capTokUp));
     /* نفس حكاية الدخول: التوكن المستعمل/المنتهي بيترفض — بنعمله reset ونجيب واحد جديد */
     if (upRes && upRes.error && /captcha/i.test(String(upRes.error.message || ""))) {
       if (window.engCaptchaReset) window.engCaptchaReset();
       await new Promise(function (r) { setTimeout(r, 1600); });
-      capTokUp = window.engCaptchaToken ? await window.engCaptchaToken({ waitMs: 6000 }) : null;
+      capTokUp = window.engCaptchaToken ? await window.engCaptchaToken({ waitMs: 20000 }) : null;
       upRes = await client.auth.signUp(signupOpts(capTokUp));
       if (upRes && upRes.error && /captcha/i.test(String(upRes.error.message || ""))) {
         return say("تحقق الأمان خلص صلاحيته — اعمل تحديث للصفحة وجرّب تاني.", "error");
