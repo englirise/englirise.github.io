@@ -2386,3 +2386,17 @@ html.id-modal-open{overflow:hidden}
 .exam-grid .exam-row b{font-weight:800;font-size:.95rem;flex:1 1 auto;min-width:0}
 .exam-grid .exam-row span{flex:none;font-size:.78rem;font-weight:700;color:var(--muted,#5B7484)}
 .exam-grid .exam-row:hover{border-color:var(--brand-500,#12C8DC);box-shadow:0 8px 18px rgba(9,26,40,.08)}
+
+/* موبايل: جدول الامتحانات كان بيسحب أفقيًا لأن min-width:660px ثابت. بنلغي
+   الحد ونشيل الأعمدة الثانوية (التاريخ/الوقت/عدد الأسئلة) عشان الاسم والنتيجة
+   وزرار الحالة يبانوا كاملين على ٣٩٠px. */
+@media(max-width:560px){
+  .exam-table{min-width:0;width:100%;table-layout:fixed;font-size:.78rem}
+  .exam-table th:nth-child(1){width:52%}
+  .exam-table th:nth-child(5){width:20%}
+  .exam-table th:nth-child(6){width:28%}
+  .exam-table th:nth-child(2),.exam-table th:nth-child(3),.exam-table th:nth-child(4){display:none}
+  .exam-table .exam-td-date,.exam-table .exam-td-time,.exam-table .exam-td-count{display:none}
+  .exam-table td,.exam-table th{padding:9px 6px;white-space:normal}
+  .exam-table .exam-name-cell{min-width:0}
+}
