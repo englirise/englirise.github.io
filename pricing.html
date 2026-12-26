@@ -12,8 +12,8 @@
 <link rel="preconnect" href="https://muylazfwejossqxfxgis.supabase.co" crossorigin>
 <script>try{var _th=localStorage.getItem("theme");if(_th==="light"||_th==="dark")document.documentElement.setAttribute("data-theme",_th);}catch(e){}</script>
 <style>
-  :root{--bg:var(--navy-900);--panel:var(--navy-900);--edge:var(--navy-700);--ink:#F2F7FB;--muted:#9BB0C2;--cyan:var(--brand-500);--soft:#0B2230;--gold:var(--brand-600);--bar:rgba(10,22,34,.92);--goldbg:#241c05;--goldedge:#5c4708;color-scheme:dark}
-  html[data-theme="light"]{--bg:#f4f8fb;--panel:#fff;--edge:#dbe6ef;--ink:#12212e;--muted:#5b7183;--cyan:var(--brand-600);--soft:#e3f4f5;--gold:var(--brand-600);--bar:rgba(255,255,255,.92);--goldbg:#fdf6e3;--goldedge:#f0dfae;color-scheme:light}
+  :root{--bg:var(--navy-900);--panel:var(--navy-900);--edge:var(--navy-700);--ink:#F2F7FB;--muted:#9BB0C2;--cyan:var(--brand-500);--soft:#0B2230;--gold:var(--brand-600);--bar:rgba(10,22,34,.92);--goldbg:#241c05;--goldedge:#5c4708;--brand-500:#12C8DC;--brand-600:#0A93A6;--onc:#04121C;color-scheme:dark}
+  html[data-theme="light"]{--bg:#f4f8fb;--panel:#fff;--edge:#dbe6ef;--ink:#12212e;--muted:#5b7183;--cyan:var(--brand-600);--soft:#e3f4f5;--gold:var(--brand-600);--bar:rgba(255,255,255,.92);--goldbg:#fdf6e3;--goldedge:#f0dfae;--brand-500:#12C8DC;--brand-600:#0A93A6;--onc:#FFFFFF;color-scheme:light}
   *{box-sizing:border-box}
   body{margin:0;background:radial-gradient(ellipse at 50% -12%,rgba(18,200,220,.14),transparent 46%),var(--bg);color:var(--ink);font-family:"Cairo","Tajawal",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;line-height:1.8}
   a{color:var(--cyan);text-decoration:none}
@@ -46,7 +46,7 @@
   .meta{padding:10px 16px 0;display:flex;flex-wrap:wrap;gap:6px}
   .badge{background:var(--soft);color:var(--cyan);border:1px solid var(--cyan);border-radius:999px;padding:1px 10px;font-size:.74rem;font-weight:700}
   .badge.gold{background:var(--goldbg);border-color:var(--goldedge);color:var(--gold)}
-  .cta{margin:14px 16px 16px;margin-top:auto;display:block;text-align:center;background:var(--cyan);color:#fff;border-radius:11px;padding:11px 16px;font-weight:700}
+  .cta{margin:14px 16px 16px;margin-top:auto;display:block;text-align:center;background:var(--cyan,#0A93A6);color:var(--onc,#fff);border-radius:11px;padding:11px 16px;font-weight:700}
   .cta.ghost{background:var(--panel);color:var(--cyan);border:1px solid var(--cyan)}
   .ribbon{position:absolute;top:12px;inset-inline-end:12px;background:var(--brand-600,#0A93A6);color:#fff;font-size:.7rem;font-weight:700;border-radius:999px;padding:2px 10px}
   h2.sec{font-size:1.15rem;margin:30px 0 4px}
@@ -79,7 +79,7 @@
     footer a{display:inline-block;padding-block:10px}
   }
 </style>
-<link rel="stylesheet" href="css/dark.css?v=689">
+<link rel="stylesheet" href="css/dark.css?v=690">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-title" content="Englirise">
 <meta name="mobile-web-app-capable" content="yes">
@@ -128,11 +128,11 @@
 <footer>Englirise — <a href="login.html">دخول الطلاب</a> · <a href="faq.html">أسئلة شائعة</a></footer>
 
 <script>(function(){var b=document.getElementById("theme-btn");if(!b)return;b.addEventListener("click",function(){var cur=document.documentElement.getAttribute("data-theme")==="light"?"dark":"light";document.documentElement.setAttribute("data-theme",cur);try{localStorage.setItem("theme",cur);}catch(e){}});})();</script>
-<script src="js/theme.js?v=689"></script>
-<script src="js/site-text.js?v=689"></script>
-<script src="js/site-font.js?v=689"></script>
-<script src="js/ar-digits.js?v=689" defer></script>
-<script src="vendor/supabase.min.js?v=689"></script>
+<script src="js/theme.js?v=690"></script>
+<script src="js/site-text.js?v=690"></script>
+<script src="js/site-font.js?v=690"></script>
+<script src="js/ar-digits.js?v=690" defer></script>
+<script src="vendor/supabase.min.js?v=690"></script>
 <script>
 (function () {
   "use strict";
@@ -395,11 +395,11 @@
   }).catch(function () {});
 })();
 </script>
-<script src="js/bottom-nav.js?v=689" defer></script>
-<script src="js/packages-cards.js?v=689" defer></script>
-<script src="js/pwa.js?v=689" defer></script>
-<script src="js/public-auth.js?v=689" defer></script>
-<script src="js/nav-compact.js?v=689" defer></script>
-<script src="js/admin-no-pay.js?v=689" defer></script>
+<script src="js/bottom-nav.js?v=690" defer></script>
+<script src="js/packages-cards.js?v=690" defer></script>
+<script src="js/pwa.js?v=690" defer></script>
+<script src="js/public-auth.js?v=690" defer></script>
+<script src="js/nav-compact.js?v=690" defer></script>
+<script src="js/admin-no-pay.js?v=690" defer></script>
 </body>
 </html>
