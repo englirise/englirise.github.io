@@ -2141,6 +2141,8 @@ html[data-theme="dark"] .lsm-live{color:#9BB0C2}
 .lsm-done{display:flex;flex-direction:column;gap:4px;align-items:center;margin:10px 0 4px;padding:12px;border-radius:14px;
   background:rgba(18,183,106,.1);border:1px solid rgba(18,183,106,.35);color:#0B2230;font-weight:800}
 .lsm-mean{font-weight:700;font-size:.9rem;color:#44586A}
+/* [hidden] بيتغلب على display:flex، فالبانل الأخضر كان بيبان فاضي قبل ما الطالب يخلص */
+.lsm-done[hidden],.lsm-go[hidden],.lsm-streak[hidden],.lsm-audio-txt[hidden]{display:none!important}
 .lsm-hint{margin:0 0 8px;text-align:center;font-size:.78rem;color:#5B7183}
 .lsm-link{display:block;margin:8px auto 0;background:none;border:0;color:#0A7C8C;font:700 13px/1.4 inherit;
   text-decoration:underline;cursor:pointer;padding:6px}
