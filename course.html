@@ -980,6 +980,7 @@ body.ls-focus .ls-focus-bar .ls-focus-title{font-weight:800;font-size:.92rem;col
 .ls-step .ls-player,.ls-step .ls-hint,.ls-step .ls-qq,.ls-step .ls-opts,.ls-step .lq,.ls-step .ls-sub,.ls-step .ls-phs,.ls-step .ls-trans,.ls-step .ls-task,.ls-step .ls-ta{width:100%;box-sizing:border-box}
 .ls-step .ls-player .ls-audio,.ls-step audio.ls-audio{width:100%}
 .ls-step .ls-opt{width:100%;box-sizing:border-box}
+.ls-oe{display:block;margin-top:1px;font-size:.72rem;font-weight:600;color:#7C8FA0;line-height:1.35;letter-spacing:0}
 .ls-row{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:10px 14px;background:#F7FBFD;border:0;border-bottom:1px solid #EDF4F8;font:inherit;font-size:.82rem;font-weight:800;color:#0A7C8C;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .ls-row:active{background:#E6F4F8}
 /* تمرين «كلمة واحدة في المرة» */
@@ -4051,6 +4052,70 @@ function ukCards(level){
   return wrap;
 }
 function arDigits(n){ return String(n).replace(/[0-9]/g, function (d) { return '0123456789'[+d]; }); }
+/* أسماء دروس الاستماع بالعربي — العنوان الكبير في الكارت، والإنجليزي الأصلي
+   بيفضل سطر صغير تحته لأن الصوت إنجليزي. المفتاح هو العنوان الإنجليزي بحروف
+   صغيرة، فأي فرق في حالة الحروف أو المسافات مش بيكسر المطابقة. */
+const LS_AR = {
+  "at home": "في البيت",
+  "my favorite photographs": "صوري المفضلة",
+  "location": "المكان",
+  "color": "الألوان",
+  "no questions": "من غير أسئلة",
+  "short answer": "إجابة قصيرة",
+  "telephone call": "مكالمة تليفون",
+  "what's a grant?": "إيه هي المنحة؟",
+  "i'm busy on friday": "أنا مشغول يوم الجمعة",
+  "bless you": "ربنا يعافيك",
+  "i don't feel well": "مش حاسس إني كويس",
+  "can you help me?": "ممكن تساعدني؟",
+  "taking a cab": "ركوب تاكسي",
+  "i hate to get up": "مش بحب أصحى بدري",
+  "a hot day": "يوم حر",
+  "phone out of order": "التليفون عطلان",
+  "getting a visa": "استخراج فيزا",
+  "employing a new member": "تعيين موظف جديد",
+  "a date": "خروجة مع حد",
+  "what did you do yesterday?": "عملت إيه امبارح؟",
+  "travelling by air": "السفر بالطيارة",
+  "at the customs": "في الجمارك",
+  "a new baby": "مولود جديد",
+  "is english difficult?": "الإنجليزي صعب؟",
+  "washing his car": "بيغسل عربيته",
+  "at the restaurant": "في المطعم",
+  "when's the baby due?": "البيبي هييجي إمتى؟",
+  "bus stop": "موقف الأتوبيس",
+  "gardening": "شغل الجنينة",
+  "a lazy boy": "ولد كسول",
+  "can i drive there?": "أقدر أسوق لحد هناك؟",
+  "a new dress": "فستان جديد",
+  "a picnic": "نزهة",
+  "i'm going skiing": "هروح أتزحلق على الجليد",
+  "traffic rules": "قواعد المرور",
+  "housework": "شغل البيت",
+  "oral exams": "امتحانات شفهية",
+  "would you call me?": "ممكن تتصل بيّا؟",
+  "can i let you know?": "أقولك بعدين؟",
+  "on the phone-a less formal call": "على التليفون — مكالمة عادية",
+  "a cup of coffee": "فنجان قهوة",
+  "how about a drink?": "إيه رأيك في مشروب؟",
+  "i have a sore throat": "زوري بيوجعني",
+  "on sale": "في تخفيضات",
+  "not a cloud in the sky": "السما صافية",
+  "cold and windy": "برد وهوا",
+  "it's beginning to snow.": "الثلج بدأ ينزل",
+  "a house at the shore": "بيت على البحر",
+  "a soccer game": "ماتش كورة",
+  "not so young": "مش شباب قوي",
+  "is she single?": "هي مش متجوزة؟",
+  "to buy a birthday present": "شراء هدية عيد ميلاد",
+  "telephone": "التليفون",
+  "a light eater": "أكله قليل",
+  "a nice flat": "شقة حلوة"
+};
+function lsArTitle(t) {
+  const k = String(t == null ? '' : t).trim().toLowerCase().replace(/\s+/g, ' ');
+  return LS_AR[k] || LS_AR[k.replace(/^\d+\s*[-.)]?\s*/, '')] || '';
+}
 /* عنوان الدرس زي ما هو من المصدر: بنشيل الرقم اللي التصق بأوله («2at home»). */
 function cleanLsTitle(t){
   let x = String(t == null ? '' : t).trim();
@@ -4108,9 +4173,8 @@ function listeningCards(levelFilter){
     wrap.appendChild(emptyLead);
     return wrap;
   }
-  const lead = document.createElement('p'); lead.className = 'ls-lead';
-  lead.textContent = 'اختار درس من القايمة: تسمع المقطع، وتحل أسئلة الفهم، والسكريبت بيفتح بعد ما تحل.';
-  wrap.appendChild(lead);
+  /* القايمة القديمة (شريط السلاسل + سطر «اختار درس من القايمة») اتشالت:
+     كانت بتكرر نفس الدروس اللي الكروت تحت بتعرضها. الكروت هي الشكل الوحيد. */
   /* شريط السلاسل: قفزة سريعة بدل سكرول طويل. الضغط على سلسلة بيبني دروسها لو
      لسه مابنتتش (عشان القفزة توصل لمكانها الصح) وبعدين ينطّ لها. */
   const bar = document.createElement('div'); bar.className = 'ls-bar';
@@ -4143,7 +4207,7 @@ function listeningCards(levelFilter){
       chip.append(ct);
     }
     chip.addEventListener('click', function () { lsPick(i); });
-    chips.push(chip); bar.appendChild(chip);
+    chips.push(chip);
 
     const card = document.createElement('article'); card.className = 'ls-card';
     /* كارت الدرس: رقم + عنوان + سطر معلومة (كام كلمة وكام سؤال) + سهم،
@@ -4153,11 +4217,22 @@ function listeningCards(levelFilter){
     const num = document.createElement('span'); num.className = 'ls-num-badge';
     num.textContent = arDigits(i + 1);
     const col = document.createElement('span'); col.className = 'ls-oc';
-    const en = document.createElement('span'); en.className = 'ls-ot'; en.lang = 'en'; en.dir = 'ltr';
-    en.textContent = cleanLsTitle(s.title);
+    /* العربي هو العنوان الكبير، والإنجليزي الأصلي سطر صغير تحته — الصوت
+       بالإنجليزي فالطالب لازم يشوف الاسم اللي هيسمعه. */
+    const enTitle = cleanLsTitle(s.title);
+    const arTitle = lsArTitle(s.title);
+    const name = document.createElement('span'); name.className = 'ls-ot';
+    name.textContent = arTitle || enTitle;
+    if (arTitle) { name.lang = 'ar'; name.dir = 'rtl'; } else { name.lang = 'en'; name.dir = 'ltr'; }
     const meta = document.createElement('span'); meta.className = 'ls-om';
     meta.textContent = lsSeriesMeta(s);
-    col.append(en, meta);
+    col.append(name);
+    if (arTitle) {
+      const en = document.createElement('span'); en.className = 'ls-oe'; en.lang = 'en'; en.dir = 'ltr';
+      en.textContent = enTitle;
+      col.append(en);
+    }
+    col.append(meta);
     const arrow = document.createElement('span'); arrow.className = 'ls-arrow'; arrow.setAttribute('aria-hidden', 'true'); arrow.textContent = '←';
     open.append(num, col, arrow);
     card.appendChild(open);
