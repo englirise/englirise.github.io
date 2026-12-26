@@ -2370,6 +2370,7 @@ html[data-theme="dark"] .lp-on .lx-playerbar{border-color:#1E3B4B}
 <script src="lesson-layout-v2.js?v=701" defer></script>
 <!-- صفحة «استكشف المنهج» للزائر: وحدات وأسماء دروس وسعر قبل التسجيل. -->
 <script src="js/config-i18n.js?v=701"></script>
+<script src="js/idioms.js?v=701"></script>
 <script>
 const db = (window.__sb && typeof window.__sb.from === 'function') ? window.__sb : supabase.createClient(
   'https://muylazfwejossqxfxgis.supabase.co',
@@ -5433,53 +5434,8 @@ function showListening(){
    (youtube-nocookie) فوق الصفحة، من غير ما الطالب يسيب المنصة.
    مفيش أقفال ولا امتحانات ولا تسلسل: المقاطع مفتوحة لكل الصفوف من غير اشتراك.
    العنصر الرابع في أي مقطع اختياري: 'ar' لما العنوان الأساسي عربي. */
-const IDIOMS = [
-  { t:'بتوصف شخص', level:'A2', rows:[
-    ['wJkSlL5af1M','Class Clown','بهلوان الفصل'],
-    ['r8oHWUM0bqQ',"Teacher's Pet",'المدلل عند المدرس'],
-    ['4aborEL9iAs','Bookworm','دودة كتب — بيقرا كتير'],
-    ['SPldTFI5pd4','Wimp','شخص ضعيف / جبان']
-  ]},
-  { t:'مشاعر ومواقف', level:'B1', rows:[
-    ['eOCIxQ4iM9M',"Achilles' Heel",'نقطة ضعفك'],
-    ['BAuOjIGYM7s','Crocodile Tears','دموع تماسيح'],
-    ['WOr2tIqYciY','Smell a Rat','حسّ إن في حاجة غلط'],
-    ['ttXmXNKNuB0','Kick the Bucket','يموت (بالعامية)']
-  ]},
-  { t:'فلوس ووقت', level:'B1', rows:[
-    ['QYlCd6M9hQU','Bread and Butter','مصدر رزقك'],
-    ['7rQpn45zyww','Big Bucks','فلوس كتير — بدل Big Money'],
-    ['-ScGw-5F2t4','Once in a Blue Moon','كل فين وفين'],
-    ['3hHX9wPaB8Y','When Pigs Fly','في المشمش — عمرو ما يحصل']
-  ]},
-  { t:'كلام يومي', level:'A2', rows:[
-    ['z5ydIydcriQ','Raining Cats and Dogs','بتمطر بغزارة'],
-    ['6dwyU2UTMNg','Spill the Tea','افشي السر'],
-    ['NDFiFpIJu9E','You Crack Me Up','بتضحكني'],
-    ['Om-rERv5220',"Don't Sass Me",'متتكلمش وقح معايا'],
-    ['Is_eeRCh5is','Eeny, Meeny, Miny, Moe','عدّاد الأطفال']
-  ]},
-  { t:'كلمات ومفردات', level:'A2', rows:[
-    ['L_GatIS38zI','Hungry · Famished · Starving','درجات الجوع'],
-    ['FCO0OX-cGZw','Hypocrite','إزاي تقول منافق'],
-    ['bUtAr7AQduw','Surrounded by Idiots','هل انت محاط بـ idiots؟'],
-    ['O2K6P_6SKwE',"Where's My Phone?",'مشهد قصير: فين تليفوني؟']
-  ]},
-  { t:'النطق', level:'A2', rows:[
-    ['1ClIfTWq188','Quarter','النطق الصح: كوورتر'],
-    ['YYP7i3Y4J-k','Common Mispronunciations','كلمات كلنا بنغلط في نطقها'],
-    ['j4M0PA0GDVY','Today · Tonight · Together · Tomorrow','اتحداك تنطقهم صح'],
-    ['OKtKk3CQJLs','Homophones','كلمات نفس النطق ومعاني مختلفة']
-  ]},
-  { t:'اختصارات ومصطلحات', level:'A2', rows:[
-    ['6IawUYscYsA','English Contractions','أهم اختصارات الإنجليزي'],
-    ['Rd6GdbzPfOg','Lemme','ليه بيقولوا lemme بدل let me'],
-    ['woNrAuJYTZE','Wanna','ليه بيقولوا wanna بدل want to']
-  ]},
-  { t:'أمثال', level:'B1', rows:[
-    ['NFsPTGV8wps','English Proverbs','أمثال لازم تكون في حصيلتك']
-  ]}
-];
+/* التعبيرات بقت في js/idioms.js — بيانات بس، وإضافة تعبير جديد سطر واحد هناك. */
+const IDIOMS = (window.ENG_IDIOMS || []);
 const IDIOM_COUNT = IDIOMS.reduce(function (n, g) { return n + g.rows.length; }, 0);
 /* مشغّل الشورت: طبقة فوق الصفحة بمقاس 9:16، بيتقفل بـ Esc أو بالضغط برّه.
    المقطع بيتشال من الصفحة عند القفل، فالصوت بيقف على طول. */
@@ -5568,6 +5524,64 @@ function idiomCard(r){
     }
     openIdVideo(id, main, btn);
   });
+  /* الدرس نفسه: معنى بالإنجليزي، سؤال اختيار، وجملة ناقصة — كله جوه الكارت. */
+  if (r[4]) {
+    const les = document.createElement('div');
+    les.style.cssText = 'display:grid;gap:8px;padding:10px 12px 12px;border-top:1px solid var(--line);text-align:right';
+    const mean = document.createElement('p');
+    mean.dir = 'ltr'; mean.lang = 'en';
+    mean.style.cssText = 'margin:0;font-size:.86rem;line-height:1.6;color:var(--text)';
+    mean.textContent = r[4];
+    les.appendChild(mean);
+    const qs = document.createElement('p');
+    qs.dir = 'ltr'; qs.lang = 'en';
+    qs.style.cssText = 'margin:0;font-size:.86rem;font-weight:700;line-height:1.55;color:var(--text)';
+    qs.textContent = r[5];
+    les.appendChild(qs);
+    const opts = document.createElement('div');
+    opts.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px';
+    const note = document.createElement('span');
+    note.style.cssText = 'font-size:.78rem;font-weight:700;min-height:1em';
+    (r[6] || []).forEach(function (o, oi) {
+      const ob = document.createElement('button');
+      ob.type = 'button';
+      ob.dir = 'ltr'; ob.lang = 'en';
+      ob.style.cssText = 'padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--text);font:inherit;font-size:.82rem;cursor:pointer';
+      ob.textContent = o;
+      ob.addEventListener('click', function () {
+        const right = oi === r[7];
+        note.textContent = right ? '✓ صح' : '✗ جرّب تاني';
+        note.style.color = right ? '#0A93A6' : '#C0392B';
+        ob.style.borderColor = right ? '#0A93A6' : '#C0392B';
+      });
+      opts.appendChild(ob);
+    });
+    les.appendChild(opts);
+    const gap = document.createElement('div');
+    gap.style.cssText = 'display:flex;gap:6px;align-items:center';
+    const gi = document.createElement('input');
+    gi.type = 'text'; gi.dir = 'ltr'; gi.lang = 'en';
+    gi.placeholder = 'كمّل الجملة…';
+    gi.setAttribute('aria-label', 'كمّل الجملة الناقصة');
+    gi.style.cssText = 'flex:1;min-width:0;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);font:inherit;font-size:.84rem';
+    const gb = document.createElement('button');
+    gb.type = 'button'; gb.textContent = 'تحقّق';
+    gb.style.cssText = 'padding:7px 12px;border:0;border-radius:10px;background:var(--accent);color:#fff;font:inherit;font-size:.8rem;font-weight:800;cursor:pointer';
+    const gn = document.createElement('span');
+    gn.style.cssText = 'font-size:.78rem;font-weight:700';
+    gb.addEventListener('click', function () {
+      const ok = String(gi.value || '').trim().toLowerCase().replace(/\s+/g, ' ') === String(r[9] || '').toLowerCase();
+      gn.textContent = ok ? '✓' : '✗';
+      gn.style.color = ok ? '#0A93A6' : '#C0392B';
+    });
+    gap.append(gi, gb, gn);
+    const gt = document.createElement('p');
+    gt.dir = 'ltr'; gt.lang = 'en';
+    gt.style.cssText = 'margin:0;font-size:.8rem;color:var(--muted)';
+    gt.textContent = r[8];
+    les.append(gt, gap, note);
+    card.appendChild(les);
+  }
   card.append(btn, meta);
   return card;
 }
