@@ -9,8 +9,11 @@
 #   SUPABASE_URL=... SUPABASE_SERVICE_KEY=... ./scripts/compress-lesson-media.sh --apply
 # من غير --apply بيطبع الخطة والأحجام المتوقعة وبس، ومش بينزّل ولا بيرفع حاجة.
 #
-# الصوت: 64kbps أحادي (كافي للاستماع وتدريبات الفهم)
-# الفيديو: 480p H.264 CRF 28 + صوت 64kbps
+# الصوت: الملفات أصلًا 64kbps أحادي، فإعادة الترميز بتخسّر جودة من غير أي توفير.
+#        التوفير الحقيقي هو صورة الغلاف (APIC) المدمجة جوه الملف: بنشيلها
+#        بـstream copy (‎-map 0:a -c:a copy) فالصوت نفسه ما بيتلمسش خالص.
+#        أي ملف مالهوش غلاف بيتخطى ولا بيتحمّل ولا بيترفع.
+# الفيديو: 480p H.264 CRF 28 + صوت 64kbps (المصدر 1080p — العيّنة المقاسة -82.6%)
 set -euo pipefail
 APPLY=0
 [ "${1:-}" = "--apply" ] && APPLY=1
@@ -35,16 +38,26 @@ while IFS='|' read -r name size; do
   src="$WORK/$base"; out="$WORK/out-$base"
   if [ "$APPLY" = "0" ]; then
     case "$name" in
-      *.mp3) echo "would compress  $name  $((size/1024))KB -> ~$((size/1024*55/100))KB (64k mono)" ;;
-      *.mp4) echo "would compress  $name  $((size/1024))KB -> ~$((size/1024*45/100))KB (480p crf28)" ;;
+      *.mp3) echo "would strip artwork  $name  $((size/1024))KB -> ~$(( (size>58500 ? size-58500 : size)/1024 ))KB (audio untouched; skipped if no artwork)" ;;
+      *.mp4) echo "would compress  $name  $((size/1024))KB -> ~$((size/1024*17/100))KB (480p crf28 + 64k audio)" ;;
     esac
-    total_before=$((total_before+size)); total_after=$((total_after + size*50/100))
+    total_before=$((total_before+size))
+    case "$name" in
+      *.mp3) total_after=$((total_after + (size>58500 ? size-58500 : size))) ;;
+      *.mp4) total_after=$((total_after + size*17/100)) ;;
+    esac
     continue
   fi
   curl -sf "$SUPABASE_URL/storage/v1/object/$BUCKET/$name" \
     -H "Authorization: Bearer $SUPABASE_SERVICE_KEY" -o "$src"
   case "$name" in
-    *.mp3) ffmpeg -hide_banner -loglevel error -y -i "$src" -ac 1 -b:a 64k "$out" ;;
+    *.mp3)
+      # مفيش غلاف؟ مفيش أي توفير ممكن من غير خسارة جودة — بنتخطى الملف.
+      if ! head -c 4096 "$src" | grep -qa APIC; then
+        echo "skip (no artwork)  $name  $((size/1024))KB"
+        total_before=$((total_before+size)); total_after=$((total_after+size)); continue
+      fi
+      ffmpeg -hide_banner -loglevel error -y -i "$src" -map 0:a -c:a copy "$out" ;;
     *.mp4) ffmpeg -hide_banner -loglevel error -y -i "$src" -vf scale=-2:480 -c:v libx264 -crf 28 -preset slow -c:a aac -b:a 64k "$out" ;;
   esac
   new=$(stat -c%s "$out"); old=$(stat -c%s "$src")
