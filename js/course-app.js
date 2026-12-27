@@ -6187,6 +6187,22 @@ function renderTools(d, hasVid){
   }
 }
 window.addEventListener('hashchange', function(){ document.body.classList.remove('quiet'); });
+/* كويز الدرس السابق يعتبر نجاح لو نتيجته أفضل من نسبة النجاح. الدالة بتقرا
+   من lesson_quiz_results بصلاحية الطالب نفسه، لأن القفل على السيرفر مش شايف
+   نتايج الكويزات (27 ديسمبر): الطالب ينجح والدرس يفضل مقفول. القفل بوابة عرض
+   مش حاجز أمني، فالتحقق في العميل مقبول. */
+async function quizPassFallback(d){
+  try {
+    const pr = await db.from('lessons').select('id')
+      .eq('course_id', d.course_id).eq('published', true)
+      .lt('position', d.position).order('position', {ascending:false}).limit(1).maybeSingle();
+    if (pr.error) return false;
+    if (!pr.data) return true; // أول درس في الكورس مش مقفول أبدًا
+    const r = await db.from('lesson_quiz_results').select('score,total').eq('lesson_id', pr.data.id).maybeSingle();
+    if (r.error || !r.data || !r.data.total) return false;
+    return (r.data.score * 100 / r.data.total) >= 50;
+  } catch (e) { return false; }
+}
 async function showLessonLocked(d, isStaleRoute){
   let prev = null;
   try {
@@ -6290,7 +6306,10 @@ async function showLesson(id, routeToken){
   if (!isAdmin) {
     const st = await db.rpc('my_lesson_state', { p_lesson: d.id });
     if (isStaleRoute()) return;
-    if (!st.error && st.data === 'locked') return showLessonLocked(d, isStaleRoute);
+    if (!st.error && st.data === 'locked' && !(await quizPassFallback(d))) {
+      if (isStaleRoute()) return;
+      return showLessonLocked(d, isStaleRoute);
+    }
   }
   const vres = await db.rpc('lesson_video', { p_lesson: d.id });
   if (isStaleRoute()) return;

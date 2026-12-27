@@ -207,9 +207,21 @@
         d.rpc("my_lesson_state", { p_lesson: id }).then(function (s) {
           delete statePending[id];
           if (!s || s.error) return;
-          stateCache[id] = { v: s.data === "locked" ? "locked" : "open", t: Date.now() };
-          if (s.data !== "locked") return;
-          lockRow(row, prev ? prev.title : null, prev ? prev.id : null);
+          if (s.data !== "locked") {
+            stateCache[id] = { v: "open", t: Date.now() };
+            return;
+          }
+          /* القفل على السيرفر مش بيقرا نتايج الكويزات (27 ديسمبر)، فبنشوف
+             نتيجة الطالب في الدرس السابق بنفسه قبل ما نقفل الصف. */
+          var mark = function (open) {
+            stateCache[id] = { v: open ? "open" : "locked", t: Date.now() };
+            if (!open) lockRow(row, prev ? prev.title : null, prev ? prev.id : null);
+          };
+          if (!prev) { mark(true); return; }
+          d.from("lesson_quiz_results").select("score,total").eq("lesson_id", prev.id).maybeSingle().then(function (q) {
+            if (q && !q.error && q.data && q.data.total && (q.data.score * 100 / q.data.total) >= 50) { mark(true); return; }
+            mark(false);
+          }).catch(function () { mark(false); });
         }).catch(function () {
           // A rejected request must not leave this lesson permanently marked pending.
           delete statePending[id];
