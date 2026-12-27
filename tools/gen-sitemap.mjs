@@ -10,7 +10,7 @@ const KEY = "sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp";
 const STATIC_PAGES = [
   "", "courses.html", "faq.html", "stats.html", "english-study-guide.html",
   "free.html", "quiz.html", "pricing.html", "for-teachers.html", "parent.html",
-  "grammar.html", "writing.html", "library.html", "terms.html", "privacy.html", "policy.html", "verify.html"
+  "library.html", "terms.html", "privacy.html", "policy.html", "verify.html"
 ];
 
 async function rpc(name, body = {}) {
