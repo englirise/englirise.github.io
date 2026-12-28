@@ -82,6 +82,8 @@
      الرابط، عشان ما نعتمدش على قراءة جدول الدروس اللي قاعدة الوصول بتمنعها.
      قاعدة الوصول نفسها ما اتغيّرتش: الصف لازم يطابق. */
   function gradePrompt(client, lid) {
+    /* الأدمن بيفتح صفوف مش صفه عشان يراجع شغله، فالتنبيه ده كان بيقابله كل مرة. */
+    try { if (window.EnglirisePerm && window.EnglirisePerm.isAdmin && window.EnglirisePerm.isAdmin()) return; } catch (e) {}
     client.auth.getUser().then(function (u) {
       var uid = u && u.data && u.data.user && u.data.user.id;
       if (!uid) return;
