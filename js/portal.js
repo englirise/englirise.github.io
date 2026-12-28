@@ -734,15 +734,31 @@
     /* الأدمن بيشوف امتحانات كل الصفوف مش صفه بس — حساب المدرس مش مربوط بصف. */
     const adminView = window.__engIsAdmin === true;
     let examsQuery = client.from("exams")
-      .select("id, grade, title, description, position, created_at, opens_at, closes_at, duration_minutes, shuffle_questions, shuffle_options, bank_draw_count, pass_pct")
+      .select("id, grade, title, description, position, created_at, opens_at, closes_at, duration_minutes, shuffle_questions, shuffle_options, bank_draw_count, bank_unit, pass_pct")
       .eq("published", true);
     if (!adminView) examsQuery = examsQuery.eq("grade", studentGrade);
-    const { data: exams, error } = await examsQuery.order("position");
+    let { data: exams, error } = await examsQuery.order("position");
     if (isStale()) return;
     examList.textContent = "";
     if (error) {
       examList.appendChild(mk("p", "exam-muted", t("تعذر تحميل الامتحانات. حاول مرة أخرى بعد قليل.", "Could not load exams. Please try again shortly.")));
       return;
+    }
+    /* الامتحان يظهر بس لو وحدته فيها دروس منشورة — نفس قاعدة بلوك «امتحانات صفك»
+       في صفحة الكورس (v848)، كانت ناقصة هنا فالبوابة كانت بتعرض ست امتحانات
+       لأولى ثانوي ووحداتها فاضية (كريم 28 ديسمبر). */
+    if (!adminView && (exams || []).length) {
+      try {
+        const cr = await client.from("courses").select("id").eq("grade", studentGrade);
+        const cids = ((cr && cr.data) || []).map(function (c) { return c.id; });
+        if (cids.length) {
+          const lr = await client.from("lessons").select("unit").in("course_id", cids).eq("published", true);
+          const units = {};
+          ((lr && lr.data) || []).forEach(function (x) { if (x.unit != null) units[x.unit] = 1; });
+          exams = (exams || []).filter(function (e) { return e.bank_unit == null || units[e.bank_unit]; });
+        }
+      } catch (e) {}
+      if (isStale()) return;
     }
     examTitleById = {};
     // نتايج الطالب ومحاولاته وعدد أسئلة كل امتحان. كلها قراءات للطالب نفسه؛
