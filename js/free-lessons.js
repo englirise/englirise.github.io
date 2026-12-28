@@ -16,6 +16,50 @@
       return x.href;
     } catch (e) { return ""; }
   }
+  /* صورة الفيديو نفسه (مش صورة مخترعة) + زرار تشغيل، عشان الكارت مايبقاش نص
+     فاضي على الشاشات الكبيرة. الصورة من يوتيوب لنفس الفيديو. */
+  function ytId(u) {
+    try {
+      var x = new URL(u);
+      if (/youtu\.be$/i.test(x.hostname)) return x.pathname.replace(/^\//, "").split("/")[0];
+      if (x.searchParams.get("v")) return x.searchParams.get("v");
+      var m = x.pathname.match(/\/(embed|shorts)\/([\w-]{6,})/);
+      return m ? m[2] : "";
+    } catch (e) { return ""; }
+  }
+  function thumb(v) {
+    var id = ytId(v);
+    if (!id) return null;
+    var a = el("a", "free-thumb");
+    a.href = v; a.target = "_blank"; a.rel = "noopener noreferrer";
+    a.setAttribute("aria-label", "شاهد الفيديو على يوتيوب");
+    var img = document.createElement("img");
+    img.src = "https://i.ytimg.com/vi/" + encodeURIComponent(id) + "/hqdefault.jpg";
+    img.alt = ""; img.loading = "lazy"; img.decoding = "async";
+    a.appendChild(img);
+    a.appendChild(el("span", "free-play", "▶"));
+    return a;
+  }
+  /* رأس الكارت: صورة الفيديو شمال والنص يمين (على الموبايل تحت بعض). */
+  function headFor(l, v, extra) {
+    var head = el("div", "free-head");
+    var t = thumb(v);
+    if (t) head.appendChild(t);
+    var txt = el("div", "free-head-txt");
+    txt.appendChild(el("span", "free-tag", "مجاني"));
+    txt.appendChild(el("h2", "", l.title || ""));
+    if (l.description) txt.appendChild(el("p", "", l.description));
+    if (v) {
+      var a = el("a", "btn", "شاهد الفيديو");
+      a.href = v; a.target = "_blank"; a.rel = "noopener noreferrer";
+      a.style.alignSelf = "flex-start";
+      txt.appendChild(a);
+    }
+    if (extra) extra.forEach(function (b) { txt.appendChild(b); });
+    head.appendChild(txt);
+    return head;
+  }
+
   /* 3 أسئلة عيّنة من كويز الدرس: السؤال والاختيارات بس — مفيش مفاتيح إجابة
      ولا باقي الأسئلة، والدالة على السيرفر بترجّع 3 كحد أقصى. */
   function samples(list) {
@@ -69,11 +113,8 @@
     introFor(rows.length);
     rows.forEach(function (l) {
       var c = el("article", "free-card");
-      c.appendChild(el("span", "free-tag", "مجاني"));
-      c.appendChild(el("h2", "", l.title));
-      if (l.description) c.appendChild(el("p", "", l.description));
       var v = safeVideo(l.video_url);
-      if (v) { var a = el("a", "btn", "شاهد الفيديو"); a.href = v; a.target = "_blank"; a.rel = "noopener noreferrer"; a.style.alignSelf = "flex-start"; c.appendChild(a); }
+      c.appendChild(headFor(l, v));
       box.appendChild(c);
     });
   }
@@ -82,24 +123,17 @@
     introFor(rows.length);
     rows.forEach(function (l) {
       var c = el("article", "free-card");
-      c.appendChild(el("span", "free-tag", "مجاني"));
-      c.appendChild(el("h2", "", l.title || ""));
-      if (l.description) c.appendChild(el("p", "", l.description));
       var v = safeVideo(l.video_url);
-      if (v) {
-        var a = el("a", "btn", "شاهد الفيديو");
-        a.href = v; a.target = "_blank"; a.rel = "noopener noreferrer";
-        a.style.alignSelf = "flex-start";
-        c.appendChild(a);
-      }
+      var extra = [];
       /* المذكرة للطلبة المسجلين بس (قرار كريم): الزائر بيشوف العنوان والوصف
          والأسئلة العيّنة، ولما يدوس على المذكرة بيودوه يعمل حساب. */
       if (l.has_memo) {
         var login = el("a", "btn btn-outline", "سجّل حسابك لتحميل المذكرة");
         login.href = "login.html?signup=1";
         login.style.alignSelf = "flex-start";
-        c.appendChild(login);
+        extra.push(login);
       }
+      c.appendChild(headFor(l, v, extra));
       var s = samples(l.samples);
       if (s) c.appendChild(s);
       box.appendChild(c);

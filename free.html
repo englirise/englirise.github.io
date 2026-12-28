@@ -20,10 +20,17 @@
 <meta name="twitter:title" content="دروس مجانية | Englirise">
 <meta name="twitter:description" content="جرّب دروس مجانية من Englirise بدون تسجيل: إنجليزي للثانوية العامة مع أ/ كريم فراج.">
 <meta name="theme-color" content="var(--navy-900)">
-<link rel="stylesheet" href="css/public-pages.css?v=874">
+<link rel="stylesheet" href="css/public-pages.css?v=875">
 <style>
 .free-list{display:grid;gap:14px;margin:24px 0}
-.free-card{display:flex;flex-direction:column;gap:6px;padding:18px 20px;border:1px solid var(--edge);border-radius:18px;background:var(--panel)}
+.free-card{display:flex;flex-direction:column;gap:6px;padding:18px 20px;border:1px solid var(--edge);border-radius:18px;background:var(--panel);max-width:900px;margin-inline:auto;width:100%}
+/* رأس الكارت: صورة الفيديو شمال والنص يمين — الكارت كان بيتمدد بعرض الصفحة والنص كله مزنوق على اليمين وفاضل فراغ أبيض شمال. */
+.free-head{display:grid;gap:14px;align-items:start}
+.free-head-txt{display:flex;flex-direction:column;gap:6px;min-width:0}
+.free-thumb{position:relative;display:block;border-radius:14px;overflow:hidden;aspect-ratio:16/9;background:#0B1A28;line-height:0}
+.free-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.free-play{position:absolute;inset:0;margin:auto;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:rgba(11,26,40,.62);color:#fff;font-size:18px;line-height:1;padding-inline-start:3px}
+@media(min-width:760px){.free-head{grid-template-columns:280px minmax(0,1fr)}}
 .free-card h2{margin:0;font-size:20px}
 .free-card p{margin:0;color:var(--muted);font-size:15px}
 .free-tag{align-self:flex-start;padding:2px 12px;border-radius:999px;background:rgba(18,200,220,.12);color:#0A6E7C;font-size:13px;font-weight:700}
@@ -38,7 +45,7 @@
 .free-card .btn{align-self:flex-start}
 
 </style>
-<link rel="stylesheet" href="css/dark.css?v=874">
+<link rel="stylesheet" href="css/dark.css?v=875">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-title" content="Englirise">
 <meta name="mobile-web-app-capable" content="yes">
@@ -66,13 +73,13 @@
 <section class="section-card"><h2 data-txt="free.t4">عايز باقي الدروس والامتحانات؟</h2><p data-txt="free.t5">سجّل حساب مجاني واختار صفّك، وابدأ من كورسات صفّك.</p><div class="page-actions"><a class="btn" href="login.html" data-txt="free.cta1">سجّل دلوقتي</a><a class="btn btn-outline" href="courses.html" data-txt="free.cta2">استكشف الكورسات</a></div></section>
 <footer class="public-footer">© Englirise Kareem Farrag · <a href="stats.html">أرقام المنصة</a></footer>
 </main>
-<script src="js/theme.js?v=874"></script>
-<script src="vendor/supabase.min.js?v=874" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
-<script src="js/site-text.js?v=874"></script>
-<script src="js/site-font.js?v=874"></script>
-<script src="js/ar-digits.js?v=874" defer></script>
-<script src="js/free-lessons.js?v=874"></script>
-<script src="js/pwa.js?v=874" defer></script>
-<script src="js/public-auth.js?v=874" defer></script>
-<script src="js/nav-compact.js?v=874" defer></script>
+<script src="js/theme.js?v=875"></script>
+<script src="vendor/supabase.min.js?v=875" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
+<script src="js/site-text.js?v=875"></script>
+<script src="js/site-font.js?v=875"></script>
+<script src="js/ar-digits.js?v=875" defer></script>
+<script src="js/free-lessons.js?v=875"></script>
+<script src="js/pwa.js?v=875" defer></script>
+<script src="js/public-auth.js?v=875" defer></script>
+<script src="js/nav-compact.js?v=875" defer></script>
 </body></html>
