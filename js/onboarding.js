@@ -168,7 +168,13 @@
       if (flags.tour === false) return;
       /* لو شيت «توفير النت» مفتوح، الجولة بتستنى لما يقفل: نافذة واحدة بس في المرة. */
       var tries = 0;
+      /* الجولة بتظهر على صفحة الكورس بس: خطواتها كلها عن الكورس والامتحان،
+         ولو ظهرت على صفحة درس بتغطي رسالة «الدرس مقفول» (28 ديسمبر). */
+      function onCourseHome() {
+        return /course\.html$/.test(location.pathname) && !/^#l-/.test(location.hash || "");
+      }
       function showWhenFree() {
+        if (!onCourseHome()) return;
         if (document.querySelector(".ds-back")) {
           if (++tries > 40) return;
           setTimeout(showWhenFree, 1000);

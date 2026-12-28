@@ -34,6 +34,9 @@
   function say(text, type) {
     message.textContent = text;
     message.className = "auth-message" + (type ? " " + type : "");
+    /* رسالة الخطأ كانت بتتكتب في عنصر فوق الفورم، فالطالب واقف عند خطوة 2
+       مكانش يشوفها ويحس إن الزرار ميت. بنوديه عليها. */
+    if (text) { try { message.scrollIntoView({ block: "nearest" }); } catch (e) {} }
   }
 
   function showTab(tab) {
@@ -3626,7 +3629,17 @@
     try { justSignedUp = sessionStorage.getItem("eng_just_signup") === "1"; } catch (e) {}
     if (justSignedUp && !admin) {
       try { sessionStorage.removeItem("eng_just_signup"); } catch (e) {}
-      if (data.grade) { location.replace("course.html?grade=" + encodeURIComponent(data.grade)); return; }
+      /* صف الطالب ممكن ما يكونش لسه رجع في البروفايل بعد التسجيل مباشرة، فبنقع
+         على الصف اللي اختاره في التسجيل. من غير صف خالص مش بنوديه على كورس:
+         بنوديه صفحة الكورسات يختار صفه (28 ديسمبر). */
+      let signupGrade = "";
+      try { signupGrade = sessionStorage.getItem("eng_signup_grade") || ""; } catch (e) {}
+      try { sessionStorage.removeItem("eng_signup_grade"); } catch (e) {}
+      const g = data.grade || signupGrade;
+      if (g) { location.replace("course.html?grade=" + encodeURIComponent(g)); return; }
+      say(t("حسابك اتعمل ✓ — اختار صفّك عشان نفتح لك دروسك.", "Account created ✓ — pick your grade to open your lessons."), "success");
+      location.replace("courses.html");
+      return;
       say(t("حسابك اتعمل ✓ — كلّم مستر كريم يحدد صفّك عشان تفتح دروسك.", "Account created ✓ — ask Mr. Kareem to set your grade to open your lessons."), "success");
     }
     await loadCourses(generation, user.id);
@@ -3946,6 +3959,10 @@
     if (!id) return say("اكتب رقم موبايل مصري صحيح (11 رقم يبدأ بـ 01).", "error");
     const fullName = String(form.get("full_name")).trim();
     const grade = String(form.get("grade"));
+    /* الصف اللي الطالب اختاره في الخطوة الأولى بنحفظه، لأن البروفايل بعد التسجيل
+       ممكن يرجع من غير grade فيتحول الطالب على course.html من غير صف ويقعد
+       على «جاري التحميل» للأبد (28 ديسمبر). */
+    try { sessionStorage.setItem("eng_signup_grade", grade || ""); } catch (e) {}
     const password = String(form.get("password"));
     const parentRaw = String(form.get("parent_phone") || "").trim();
     let parentId = null;
