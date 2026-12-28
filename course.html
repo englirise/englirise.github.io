@@ -1993,20 +1993,25 @@ html[data-theme="dark"] .lp-on .lx-playerbar{border-color:#1E3B4B}
 
       var sum = el("div", "cu-sum");
       var nums = el("div", "cu-sum-nums");
-      nums.appendChild(el("span", "", ""));
-      nums.lastChild.innerHTML = "<b>" + lessons.length + "</b> درس";
-      var n2 = el("span", ""); n2.innerHTML = "<b>" + totalFiles + "</b> ملف"; nums.appendChild(n2);
-      var n3 = el("span", ""); n3.innerHTML = "<b>" + totalQuizzes + "</b> تدريب"; nums.appendChild(n3);
+      function sumChip(n, one, many) {
+        if (!n) return null;
+        var s = el("span", "");
+        s.innerHTML = (n === 1) ? one : ("<b>" + n + "</b> " + many);
+        return s;
+      }
+      var c1 = sumChip(lessons.length, "درس واحد", "دروس"); if (c1) nums.appendChild(c1);
+      var c2 = sumChip(totalFiles, "ملف واحد", "ملفات"); if (c2) nums.appendChild(c2);
+      var c3 = sumChip(totalQuizzes, "تدريب واحد", "تدريبات"); if (c3) nums.appendChild(c3);
       /* «امتحان» كان بيعدّ جدول exams بس، والجدول فاضي لتالتة ثانوي فكان بيطلع
          صفر مع إن فيه أسئلة وتدريبات. لو مفيش امتحانات مجدولة بنعدّ الأسئلة
          المتاحة فعلاً في بنك أسئلة الصف. */
       var n4 = el("span", ""); nums.appendChild(n4);
-      if (totalExams) n4.innerHTML = "<b>" + totalExams + "</b> امتحان";
+      if (totalExams) n4.innerHTML = (totalExams === 1) ? "امتحان واحد" : ("<b>" + totalExams + "</b> امتحان");
       else if (opts.grade && typeof db !== "undefined") {
         db.from("exam_question_bank").select("id", { count: "exact", head: true }).eq("grade", opts.grade)
           .then(function (r) {
             var n = (r && !r.error && r.count) || 0;
-            n4.innerHTML = n ? ("<b>" + n + "</b> سؤال متاح") : "";
+            n4.innerHTML = n ? ((n === 1) ? "سؤال متاح" : ("<b>" + n + "</b> سؤال متاح")) : "";
           }, function () { n4.innerHTML = ""; });
       }
       var prog = el("div", "cu-sum-prog");

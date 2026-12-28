@@ -63,13 +63,24 @@
     if (video) {
       var vid = ytId(video);
       if (vid) {
+        /* الفيديو كان بيتحمّل مع الصفحة نفسها: إطار يوتيوب كامل بيتفتح قبل ما
+           الطالب يضغط حاجة، وده كان بيقفل الـmain thread في المتصفح وبطّأ
+           الصفحة على الموبايل. دلوقتي الصفحة بتعرض صورة الفيديو وزرار،
+           والإطار بيتحمّل بس لما الطالب يدوس. */
         var box = el("div", "lp-video");
-        var f = document.createElement("iframe");
-        f.src = "https://www.youtube-nocookie.com/embed/" + vid + "?rel=0&playsinline=1";
-        f.title = d.title || "فيديو الدرس";
-        f.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture");
-        f.setAttribute("allowfullscreen", "");
-        box.appendChild(f);
+        var play = el("button", "lp-play", "▶ شغّل فيديو الدرس");
+        play.type = "button";
+        play.style.backgroundImage = "url(https://i.ytimg.com/vi/" + vid + "/hqdefault.jpg)";
+        play.addEventListener("click", function () {
+          var f = document.createElement("iframe");
+          f.src = "https://www.youtube-nocookie.com/embed/" + vid + "?rel=0&playsinline=1&autoplay=1";
+          f.title = d.title || "فيديو الدرس";
+          f.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture");
+          f.setAttribute("allowfullscreen", "");
+          box.textContent = "";
+          box.appendChild(f);
+        });
+        box.appendChild(play);
         app.appendChild(box);
       }
     }
