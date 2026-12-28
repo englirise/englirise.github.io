@@ -1012,7 +1012,7 @@
       } else if (!closesMs || closesMs > Date.now()) {
         if (isBankRow && !bankAvail) {
           /* بنك أسئلة الوحدة فاضي: مانفتحش امتحان فاضي. رسالة واضحة بدل زرار بيفشل. */
-          statusCell.appendChild(mk("span", "exam-muted exam-notready", t("مش جاهز", "Not ready")));
+          statusCell.appendChild(mk("span", "exam-muted exam-notready", t("لسه", "Not yet")));
         } else {
           const b = mk("button", "btn exam-act", t("ابدأ الامتحان", "Start"));
           b.type = "button";
