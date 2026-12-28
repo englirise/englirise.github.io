@@ -4233,7 +4233,9 @@ window.ENG_READING_COUNTS = {"A1": 13, "A2": 12, "B1": 12, "B2": 6, "C1": 6, "C2
         try { if (getComputedStyle(wrap).position === "static") wrap.style.position = "relative"; } catch (e) {}
         badge = document.createElement("span");
         badge.className = "eng-net-badge";
-        badge.style.cssText = "position:absolute;top:8px;inset-inline-start:8px;z-index:4;pointer-events:none;" +
+        var _top = 8;
+        try { var _wr = wrap.getBoundingClientRect(), _fr = f.getBoundingClientRect(); _top = Math.max(8, Math.round(_fr.top - _wr.top) + 8); } catch (e) {}
+        badge.style.cssText = "position:absolute;top:" + _top + "px;inset-inline-start:8px;z-index:4;pointer-events:none;" +
           "font:800 11px/1 Cairo,system-ui,sans-serif;padding:6px 9px;border-radius:999px;letter-spacing:.2px;" +
           "background:rgba(11,34,48,.88);color:#fff;display:inline-flex;align-items:center;gap:4px";
         wrap.appendChild(badge);
