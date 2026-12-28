@@ -9687,13 +9687,14 @@ const fileLink = x => { if (!/^storage:/.test(x.url)) return h('a',{class:'file'
       h('a',{class:'btn',href:'shadow.html',style:'display:inline-block'},'ابدأ تدريب الشادوينج'));
   }
   const shadowStep = mkShadowSection();
+  const hasSheet = !!(files.length || paras.length);
   show(
     focusBar,
     h('div',{class:'ls-hero'},
       h('div',{class:'ls-hero-top'}, h('h1',{}, titleNodes(d.title)), doneOK ? btn : ''),
       h('nav',{class:'ls-chips','aria-label':'محتويات الدرس'},
         isBiz ? '' : (hasVid ? chip('1','فيديو','ls-video') : ''),
-        isBiz ? '' : chip(nSheet,'ملزمة','ls-sheet'), isBiz ? '' : chip(nQuiz,'تمرين','ls-quiz'), isBiz ? '' : chip(nVoice,'تسميع','ls-voice'),
+        isBiz || !hasSheet ? '' : chip(nSheet,'ملزمة','ls-sheet'), isBiz ? '' : chip(nQuiz,'تمرين','ls-quiz'), isBiz ? '' : chip(nVoice,'تسميع','ls-voice'),
         isBiz ? '' : (hasHW ? chip(nHw,'واجب','ls-hw') : ''))),
     isBiz ? bizSlots : '',
     shadowStep,
@@ -9702,11 +9703,10 @@ const fileLink = x => { if (!/^storage:/.test(x.url)) return h('a',{class:'file'
       vidFrame,
       h('p',{class:'resume-note',id:'resume-note',hidden:''},'كمّلنا الفيديو من آخر مكان وقفت عنده ⏯'),
       h('div',{id:'vtools',class:'vtools'})) : '',
-    isBiz ? '' : h('section',{class:'ls-step',id:'ls-sheet'},
-      stepHead(nSheet,'ملزمة الدرس', files.length ? (files.length === 1 ? 'ملف واحد' : files.length + ' ملفات') : ''),
+    isBiz || !hasSheet ? '' : h('section',{class:'ls-step',id:'ls-sheet'},
+      stepHead(nSheet,'ملزمة الدرس', files.length === 1 ? 'ملف واحد' : files.length + ' ملفات'),
       files.length ? h('div',{class:'files'}, files.map(fileLink)) : '',
       paras.length ? h('div',{class:'body'}, paras) : '',
-      (!files.length && !paras.length) ? h('p',{class:'ls-empty'},'مفيش ملزمة مرفوعة للدرس ده.') : '',
       ),
     isBiz ? '' : quizStep,
     isBiz ? '' : voiceStep,
@@ -9854,7 +9854,9 @@ const fileLink = x => { if (!/^storage:/.test(x.url)) return h('a',{class:'file'
     if (oldDict && oldDict.parentNode) oldDict.parentNode.removeChild(oldDict);
     Object.keys(ADOPT_IN).forEach(id => {
       const c = document.getElementById(id), t = document.getElementById(ADOPT_IN[id]);
-      if (c && t && !t.contains(c)) t.appendChild(c);
+      if (!c) return;
+      if (t) { if (!t.contains(c)) t.appendChild(c); return; }
+      if (document.querySelector('.ls-chips')) { try { c.remove(); } catch (e) {} }
     });
     /* كارت الملزمة بيعرض نفس ملفات الـ PDF، فبنشيل اللينكات المكررة بتاعتنا. */
     if (document.getElementById('lpdf-card')) {
