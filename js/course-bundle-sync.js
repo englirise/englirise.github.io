@@ -9633,6 +9633,14 @@ const fileLink = x => { if (!/^storage:/.test(x.url)) return h('a',{class:'file'
   const hasVid = !!vid;
   /* واجب البيت بقى خطوة لوحده في الدرس (فيديو ← ملزمة ← واجب ← تمرين ← تسميع)
      زي ما نير طلب: كل حاجة تخص الدرس في شاشة واحدة. */
+  /* موديول الواجب (lesson-homework.js) بيتحمّل بعد فتح الكورس، وممكن الدرس يرسم
+     قبله فيختفي تاب «واجب» من غير سبب. بنستنى الموديول نفسه (مش المحتوى) قبل
+     ما نقرر إن الدرس مالوش واجب. */
+  if (!window.EngLessonHW) {
+    for (let _i = 0; _i < 30 && !window.EngLessonHW; _i++) {
+      await new Promise((_r) => setTimeout(_r, 100));
+    }
+  }
   const hwEl = (window.EngLessonHW ? window.EngLessonHW.build(d) : null) || null;
   /* درجة الكورس: الصفحة مش دايمًا بتبقى محمّلة الكورس لما الدرس يتفتح من لينك
      مباشر، فبنسأل الداتابيز قبل ما نرسم شكل الدرس. */
