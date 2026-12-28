@@ -592,7 +592,7 @@
   /* الدفعة الواحدة لازم تكون كلها بنفس الجلسة: لو أول طلب فيها كان بلا توكن،
      الفانكشن كانت بتتنفّذ كـ anon وترجع [] لكل الجداول المحمية، والرد الفاضي
      ده كان بيتخزن تحت مفتاح الطالب المسجّل. عشان كده كل جلسة ليها طابور لوحدها. */
-  var bundleQ = {}, bundleTimer = null, bundleBroken = false;
+  var bundleQ = {}, bundleTimer = null, bundleBroken = false, BUNDLE_WAIT = 1500;
   var FILTER_OPS = { eq: 1, neq: 1, gt: 1, gte: 1, lt: 1, lte: 1, is: 1, like: 1, ilike: 1 };
 
   function bundleable(url, init, sel) {
@@ -676,12 +676,17 @@
       }
       var slot = bundleAuth(init);
       var q = bundleQ[slot] || (bundleQ[slot] = []);
+      if (!bundleQ.firstAt) bundleQ.firstAt = Date.now();
       q.push({ item: item, url: url, init: init, settle: settle });
       if (q.length >= BUNDLE_MAX) return flushBundle();
       /* في فترة الفتح القراءات بتيجي متفرقة على ثانية تقريبًا؛ نافذة أوسع
          بتلمّها في نداء واحد بدل خمسة، وده اللي بيوفر مسارات على شبكة بطيئة. */
-      var gap = BUNDLE_GAP;
-      if (!bundleTimer) bundleTimer = setTimeout(flushBundle, gap);
+      /* كل قراءة جديدة بتعيد تشغيل النافذة، بس بحد أقصى BUNDLE_WAIT من أول
+         عنصر: قراءات الفتحة بتيجي متفرقة على ثانية، والنافذة الثابتة كانت
+         بتقفل قبل ما الدفعة تكمّل فبتطلع ٧-١١ نداء بدل واحد. */
+      var age = Date.now() - (bundleQ.firstAt || Date.now());
+      if (bundleTimer) clearTimeout(bundleTimer);
+      bundleTimer = setTimeout(flushBundle, Math.max(60, Math.min(BUNDLE_GAP, BUNDLE_WAIT - age)));
     });
   }
 
@@ -1025,6 +1030,48 @@
     var isRest = url.indexOf("/rest/v1/") !== -1;
     var isAuthUser = url.indexOf("/auth/v1/user") !== -1;
     if (!isRest && !isAuthUser) return origFetch(input, init);
+
+    if (isRest && url.indexOf("/site_images") !== -1 && String((init && init.method) || "GET").toUpperCase() === "GET") {
+      var siP = siteImageAnswer(url, init);
+      if (siP) return siP;
+    }
+
+  /* site_images بيتقرأ من ٥ موديولات (نص الموقع، الخط، نوع الدرس، خريطة الوصول،
+     الكورس) وكل واحد بيطلب مفتاح واحد — خمس رحلات لجدول صغير. هنا بنقراه مرة
+     واحدة (key,url) وكل مستدعي بياخد صفه من النسخة دي. */
+  var SI_TTL = 300000, siCache = null;
+  function siteImageAnswer(url, init) {
+    var q = url.indexOf("?") === -1 ? "" : url.slice(url.indexOf("?") + 1);
+    var m = /(?:^|&)key=eq\.([^&]+)/.exec(q);
+    if (!m) return null;
+    var wantKey;
+    try { wantKey = decodeURIComponent(m[1]); } catch (e) { return null; }
+    var urlOnly = /(?:^|&)select=url(?:&|$)/.test(q);
+    var single = false;
+    try {
+      var hh = init && init.headers, acc = "";
+      if (hh && typeof hh.get === "function") acc = hh.get("accept") || "";
+      else if (hh) acc = hh.Accept || hh.accept || "";
+      single = /pgrst\.object/.test(acc);
+    } catch (e) {}
+    var om = /^https?:\/\/[^/]+/.exec(url);
+    if (!om) return null;
+    var now = Date.now();
+    if (!siCache || now - siCache.t > SI_TTL) {
+      siCache = { t: now, p: origFetch(om[0] + "/rest/v1/site_images?select=key,url", { headers: init && init.headers })
+        .then(function (r) { return r.ok ? r.json() : []; })
+        .then(function (rows) { return Array.isArray(rows) ? rows : []; }, function () { return []; }) };
+    }
+    return siCache.p.then(function (rows) {
+      var hit = rows.filter(function (r) { return r && r.key === wantKey; });
+      var json = { "Content-Type": "application/json" };
+      if (single) {
+        if (!hit.length) return new Response(JSON.stringify({ code: "PGRST116", message: "no rows" }), { status: 406, headers: new Headers(json) });
+        return new Response(JSON.stringify(urlOnly ? { url: hit[0].url } : hit[0]), { status: 200, headers: new Headers(json) });
+      }
+      return new Response(JSON.stringify(hit.map(function (r) { return urlOnly ? { url: r.url } : r; })), { status: 200, headers: new Headers(json) });
+    });
+  }
 
     /* قراءات الطالب فقط: لا نمنع أي GET عام ولا أي POST/كتابة. */
     var requestMethod = String((init && init.method) || (input && input.method) || "GET").toUpperCase();
