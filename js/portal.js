@@ -761,7 +761,7 @@
           if (!Object.keys(units).length) {
             try {
               const pc = await client.rpc("public_curriculum", { p_grade: studentGrade });
-              const cu = (pc && pc.units) || [];
+              const cu = (pc && pc.data && pc.data.units) || [];
               cu.forEach(function (u) { if (u && u.u != null) units[u.u] = 1; });
             } catch (e) {}
           }
