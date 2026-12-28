@@ -1,12 +1,12 @@
 /* Englirise — دمج وتجميع النداءات المتكررة (2026-12-29).
    1) site_images + دوال قراءة محددة: النداء الجاري المتطابق واحد (٣ ثواني).
-   2) read_bundle_rpcs: الشاشة كانت بتنده ٥ مرات بأسماء مختلفة في نفس اللحظة.
-      هنا بنجمع الأسماء المطلوبة في نافذة ٤٠ مللي ثانية وبنعمل نداء واحد،
-      وبعدها بنرجّع لكل طالب نتيجته هو بس. لو النداء المدموج فشل، كل طلب
-      بيتكرر لوحده زي الأول. الدوال اللي بتكتب مش بتتلمس خالص. */
+   2) read_bundle_rpcs: خمس نداءات بأسماء مختلفة في نفس اللحظة -> نداء واحد
+      بأسماء مدموجة، وكل طالب بياخد نتيجته. لو أي خطوة فشلت، كل طلب بيتكرر
+      لوحده زي الأول. الدوال اللي بتكتب مش بتتلمس. */
 (function () {
-  if (window.__engFetchDedupe2) return;
-  window.__engFetchDedupe2 = 1;
+  if (window.__engFetchDedupe3) return;
+  window.__engFetchDedupe3 = 1;
+  window.__engBatch = { merged: 0, split: 0, failed: 0 };
   var orig = window.fetch;
   if (typeof orig !== "function") return;
   var live = {};
@@ -14,32 +14,32 @@
   var BATCH_RPC = /\/rest\/v1\/rpc\/read_bundle_rpcs$/;
 
   var q = [], timer = null;
-  function urlOf(input) {
-    try { return typeof input === "string" ? input : (input && input.url) || ""; } catch (e) { return ""; }
-  }
   function flush() {
     timer = null;
     var items = q; q = [];
     if (!items.length) return;
     var names = [];
     items.forEach(function (it) { it.names.forEach(function (n) { if (names.indexOf(n) < 0) names.push(n); }); });
-    var again = function (it) { return orig.call(window, it.url, it.init); };
-    orig.call(window, items[0].url, {
-      method: "POST",
-      headers: items[0].headers,
-      body: JSON.stringify({ p_names: names })
-    }).then(function (r) {
-      if (!r || !r.ok) { items.forEach(function (it) { it.resolve(again(it)); }); return; }
-      return r.json().then(function (all) {
-        items.forEach(function (it) {
-          var sub = {};
-          it.names.forEach(function (n) { if (all && Object.prototype.hasOwnProperty.call(all, n)) sub[n] = all[n]; });
-          it.resolve(new Response(JSON.stringify(sub), { status: 200, headers: { "Content-Type": "application/json" } }));
+    function again(it) { try { return orig.call(window, it.url, it.init); } catch (e) { return Promise.reject(e); } }
+    var hdrs = {};
+    try { var h = items[0].init && items[0].init.headers; if (h && typeof h.forEach === "function") h.forEach(function (v, k) { hdrs[k] = v; }); else if (h) { for (var kk in h) if (Object.prototype.hasOwnProperty.call(h, kk)) hdrs[kk] = h[kk]; } } catch (e) {}
+    orig.call(window, items[0].url, { method: "POST", headers: hdrs, body: JSON.stringify({ p_names: names }) })
+      .then(function (r) {
+        if (!r || !r.ok) { window.__engBatch.failed++; items.forEach(function (it) { it.resolve(again(it)); }); return null; }
+        return r.text().then(function (txt) {
+          var all = null;
+          try { all = JSON.parse(txt); } catch (e) { all = null; }
+          if (!all || typeof all !== "object") { window.__engBatch.failed++; items.forEach(function (it) { it.resolve(again(it)); }); return null; }
+          window.__engBatch.merged++;
+          items.forEach(function (it) {
+            var sub = {};
+            it.names.forEach(function (n) { if (Object.prototype.hasOwnProperty.call(all, n)) sub[n] = all[n]; });
+            it.resolve(new Response(JSON.stringify(sub), { status: 200, headers: { "Content-Type": "application/json" } }));
+          });
+          return null;
         });
-      });
-    }).catch(function () {
-      items.forEach(function (it) { it.resolve(again(it)); });
-    });
+      })
+      .catch(function () { window.__engBatch.failed++; items.forEach(function (it) { it.resolve(again(it)); }); });
   }
 
   function keyOf(url, init) {
@@ -48,19 +48,20 @@
     return null;
   }
   window.fetch = function (input, init) {
-    var url = urlOf(input);
+    var url = "";
+    try { url = typeof input === "string" ? input : (input && input.url) || ""; } catch (e) { url = ""; }
     var method = ((init && init.method) || (input && input.method) || "GET").toUpperCase();
     if (method !== "GET" && method !== "POST") return orig.apply(this, arguments);
 
     if (BATCH_RPC.test(url) && method === "POST") {
       var names = [];
       try { names = (JSON.parse((init && init.body) || "{}").p_names) || []; } catch (e) { names = []; }
-      if (!names.length) return orig.apply(this, arguments);
-      var headers = (init && init.headers) || {};
-      return new Promise(function (resolve) {
-        q.push({ url: url, init: init, headers: headers, names: names, resolve: resolve });
-        if (!timer) timer = setTimeout(flush, 40);
-      });
+      if (names.length) {
+        return new Promise(function (resolve) {
+          q.push({ url: url, init: init, names: names, resolve: resolve });
+          if (!timer) timer = setTimeout(flush, 40);
+        });
+      }
     }
 
     var key = keyOf(url, init);
