@@ -1094,6 +1094,16 @@
         /* النداءات دي كانت بتروح كل واحد لوحده: ٢٠ مسار و٢٠ اتصال على شبكة
            بطيئة، وكلهم بيقعدوا يستنوا بعض. الدالة read_bundle_rpcs بتنفّذهم
            مرة واحدة، فبنجمّعهم هنا بدل ما نسيب كل موديول يفتح اتصاله. */
+        /* قراءات الجداول الخاصة (exams, lesson_progress, site_images…) كانت
+           برضه بتروح كل واحدة لوحدها، مع إن read_bundle بيقرأها كلها في نداء
+           واحد. هنا بنمرّرها على نفس التجميع. */
+        if (requestMethod === "GET") {
+          var selM = /[?&]select=([^&]*)/.exec(url);
+          var selV = null;
+          try { selV = selM ? decodeURIComponent(selM[1]) : null; } catch (e) { selV = null; }
+          var bit = selV ? bundleable(url, init, selV) : null;
+          if (bit) return bundleRequest(bit, url, init, null);
+        }
         var mp;
         var qn = requestMethod === "POST"
           ? (/(my_[a-z_]+|am_i_admin|am_assistant|current_story|weekly_[a-z_]+|daily_word|review_due|top_wrong_questions)/.exec(url) || [])[0]
