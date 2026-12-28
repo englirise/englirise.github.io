@@ -751,11 +751,22 @@
     document.head.appendChild(st);
   }
 
-  function quizTabOpen() {
+  /* قسم «تمرين» في نفس الصفحة (مش تاب) — بنخبّي الزرار العائم وهو في الشاشة
+     عشان مايغطيش آخر اختيار (كريم 28 ديسمبر). */
+  function quizInView() {
+    var q = document.getElementById("ls-quiz");
+    return !!(q && q.__askInView);
+  }
+  function watchQuiz() {
+    var q = document.getElementById("ls-quiz");
+    if (!q || q.__askWatched || typeof IntersectionObserver !== "function") return;
+    q.__askWatched = 1;
     try {
-      var act = document.querySelector('[role="tab"][aria-selected="true"], .lesson-tab.active, .tabs button.active, .tab.active');
-      return !!(act && /تمرين/.test(act.textContent || ""));
-    } catch (e) { return false; }
+      new IntersectionObserver(function (es) {
+        es.forEach(function (en) { q.__askInView = !!(en.isIntersecting && en.intersectionRatio > 0.12); });
+        refresh();
+      }, { threshold: [0, 0.12, 0.4] }).observe(q);
+    } catch (e) {}
   }
   document.addEventListener("click", function () { setTimeout(refresh, 80); }, true);
   function refresh() {
@@ -773,7 +784,8 @@
     }
     /* زرار «اسأل عن الدرس» العائم كان بيعدّي على آخر اختيار في تاب التمرين.
        بنخبّيه وهو فاتح التمرين ويرجع في باقي التابات (كريم 28 ديسمبر). */
-    fab.style.display = (s && id && !quizTabOpen()) ? "inline-block" : "none";
+    watchQuiz();
+    fab.style.display = (s && id && !quizInView()) ? "inline-block" : "none";
     if (!id) close();
   }
 
