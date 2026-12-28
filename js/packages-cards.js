@@ -131,7 +131,9 @@
     });
     /* الزائر: الجدولين مقفولين عليه، فبناخد الأعداد من الدالة. */
     if (!lessons.length && counts.lessons) { per = counts.lessons; }
-    if (!exams.length && counts.exams) { exPer = counts.exams; }
+    /* عدد الامتحانات مابقاش ييجي من public_counts: العدد هناك غير مفلتر (كان بيعرض ٦
+       لصف وحداته فاضية). بنحسبه من جدول exams بعد فلتر الوحدات، ولو الجدول مش متاح
+       (زائر) بنسيب العدد مخفي بدل ما نكتب رقم غلط (كريم 28 ديسمبر). */
 
     var wrap = el("section", "pc-wrap");
     wrap.appendChild(el("h2", "pc-h", "كورسات مش مشترك فيها"));
