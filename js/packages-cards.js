@@ -126,7 +126,7 @@
     exams.forEach(function (e) {
       if (grade && e.grade !== grade) return;
       var u = unitsByGrade[e.grade];
-      if (e.bank_unit != null && u && !u[e.bank_unit]) return;
+      if (e.bank_unit != null && !(u && u[e.bank_unit])) return;
       exPer[e.grade] = (exPer[e.grade] || 0) + 1;
     });
     /* الزائر: الجدولين مقفولين عليه، فبناخد الأعداد من الدالة. */
