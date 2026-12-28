@@ -1,3 +1,31 @@
+/* Englirise — دمج نداءات site_images المتكررة (2026-12-29).
+   كل موديول كان بيعمل fetch لوحده لنفس الجدول بنفس الاستعلام، فالصفحة كانت
+   بتعمل ٧ نداءات متطابقة. هنا بنخلي النداء الجاري واحد، وبنحتفظ بالنتيجة
+   ٣ ثواني بس بعد ما تخلص — كفاية تدمج نداءات تحميل الصفحة، ومش بتخزّن
+   بيانات قديمة للوحة التحكم لما حد يعدّل نص ويرجع يقرأ. */
+(function () {
+  if (window.__engSiteImagesDedupe) return;
+  window.__engSiteImagesDedupe = 1;
+  var orig = window.fetch;
+  if (typeof orig !== "function") return;
+  var live = {};
+  window.fetch = function (input, init) {
+    var url = "";
+    try { url = typeof input === "string" ? input : (input && input.url) || ""; } catch (e) { url = ""; }
+    var hit = /\/rest\/v1\/site_images(\?|$)/.test(url);
+    if (!hit) return orig.apply(this, arguments);
+    var key = url;
+    if (live[key]) return live[key].then(function (r) { return r.clone(); });
+    var p = orig.apply(this, arguments).then(function (r) {
+      if (!r || !r.ok) { delete live[key]; return r; }
+      setTimeout(function () { delete live[key]; }, 3000);
+      return r;
+    }, function (e) { delete live[key]; throw e; });
+    live[key] = p;
+    return p.then(function (r) { return r.clone(); });
+  };
+})();
+
 /* نصوص الموقع القابلة للتعديل من لوحة التحكم.
    التخزين: جدول site_images (مفتاح/قيمة نصية) بمفاتيح بادئتها «text.» — نفس
    الجدول اللي «صور الموقع» بتستخدمه، وقراءته متاحة للزوار من غير تسجيل.
