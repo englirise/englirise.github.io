@@ -1012,7 +1012,7 @@
       } else if (!closesMs || closesMs > Date.now()) {
         if (isBankRow && !bankAvail) {
           /* بنك أسئلة الوحدة فاضي: مانفتحش امتحان فاضي. رسالة واضحة بدل زرار بيفشل. */
-          statusCell.appendChild(mk("span", "exam-muted", t("الامتحان مش جاهز — الأسئلة لسه بتتنزّل", "Not ready yet — questions are still being added")));
+          statusCell.appendChild(mk("span", "exam-muted exam-notready", t("مش جاهز", "Not ready")));
         } else {
           const b = mk("button", "btn exam-act", t("ابدأ الامتحان", "Start"));
           b.type = "button";
@@ -1051,7 +1051,9 @@
       if (isBankRow) {
         details.appendChild(mk("p", "exam-muted", t("امتحان من بنك الأسئلة: كل طالب بياخد أسئلة مختلفة.", "Question-bank exam: each student gets a different paper.")));
         /* لو المتاح أقل من المطلوب: نقول الحقيقة بدل ما نوعد برقم مش موجود. */
-        if (bankAvail && bankAvail < Number(exam.bank_draw_count)) {
+        if (!bankAvail) {
+          details.appendChild(mk("p", "exam-muted", t("الامتحان مش جاهز لسه — الأسئلة بتتنزّل، وهيفتح أول ما تخلص.", "This exam is not ready yet — questions are being added and it will open as soon as they are in.")));
+        } else if (bankAvail < Number(exam.bank_draw_count)) {
           details.appendChild(mk("p", "exam-muted", t("المتاح دلوقتي " + AN(bankAvail) + " سؤال من " + AN(Number(exam.bank_draw_count)) + " — الامتحان هيتحل بالمتاح.", "Only " + bankAvail + " of " + Number(exam.bank_draw_count) + " questions are available now — you will get what is there.")));
         }
       }
