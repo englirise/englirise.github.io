@@ -36,7 +36,7 @@
     ".cc-empty-ico{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;background:rgba(18,200,220,.13);color:var(--brand-500,#0e8fa3);font-size:26px;margin-bottom:4px}",
     ".cc-empty h2{margin:0;font-size:1.15rem;line-height:1.5}",
     ".cc-empty p{margin:0;color:var(--muted,#5b7183);font-size:.9rem;line-height:1.8;max-width:44ch}",
-    ".cc-empty a.cc-empty-btn{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:11px 22px;border-radius:12px;background:var(--brand-500,#0e8fa3)!important;color:#fff!important;font:700 .9rem/1.2 inherit;text-decoration:none;opacity:1}",
+    ".cc-empty a.cc-empty-btn{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:11px 22px;border-radius:12px;background:var(--brand-500,#0e8fa3)!important;color:#fff!important;font-weight:700!important;font-size:.9rem;line-height:1.2;font-family:inherit;text-decoration:none;opacity:1}",
     ".cc-empty a.cc-empty-btn:hover{filter:brightness(1.06);color:#fff}",
     "@media(min-width:720px){.cc-grid{grid-template-columns:repeat(2,1fr);gap:16px}}",
     "@media(min-width:1080px){.cc-grid{grid-template-columns:repeat(3,1fr)}}",
@@ -504,21 +504,7 @@
        وزرار يرجّعه للكورسات. (كريم ٢٨ ديسمبر) */
     var anyLessons = ids.some(function (k) { return (perCourse[k] || {}).total > 0; });
     if (!anyLessons && rows.length === 1) {
-      var gName = GRADES[(rows[0].getAttribute("data-grade") || "").toLowerCase()] || "";
-      var emp = document.createElement("section");
-      emp.className = "cc-empty";
-      var ico = document.createElement("div");
-      ico.className = "cc-empty-ico";
-      ico.textContent = "📚";
-      var h2 = document.createElement("h2");
-      h2.textContent = gName ? ("كورس " + gName + " بيتجهّز") : "الكورس ده بيتجهّز";
-      var p1 = document.createElement("p");
-      p1.textContent = "الدروس بتنزل أول بأول، وأول ما الكورس يفتح هتلاقيه هنا وفي صفحة كورساتك. مش محتاج تعمل حاجة.";
-      var back = document.createElement("a");
-      back.className = "cc-empty-btn";
-      back.href = "courses.html";
-      back.textContent = "ارجع للكورسات";
-      emp.appendChild(ico); emp.appendChild(h2); emp.appendChild(p1); emp.appendChild(back);
+      var emp = emptyState(rows[0].getAttribute("data-grade"));
       list.dataset.ccDone = "1";
       try {
         if (list.parentNode) list.parentNode.replaceChild(emp, list);
@@ -539,6 +525,27 @@
       }
     } catch (e) {}
     return grid;
+  }
+
+  /* كورس مفيهوش ولا درس منشور: حالة فاضية واضحة بدل كارت صغير أو كروت شهور
+     مضلّلة. بتستخدم في مسار الكروت ومسار الشهور (كريم ٢٨ ديسمبر). */
+  function emptyState(gradeAttr) {
+    var gName = GRADES[(gradeAttr || "").toLowerCase()] || "";
+    var emp = document.createElement("section");
+    emp.className = "cc-empty";
+    var ico = document.createElement("div");
+    ico.className = "cc-empty-ico";
+    ico.textContent = "📚";
+    var h2 = document.createElement("h2");
+    h2.textContent = gName ? ("كورس " + gName + " بيتجهّز") : "الكورس ده بيتجهّز";
+    var p1 = document.createElement("p");
+    p1.textContent = "الدروس بتنزل أول بأول، وأول ما الكورس يفتح هتلاقيه هنا وفي صفحة كورساتك. مش محتاج تعمل حاجة.";
+    var back = document.createElement("a");
+    back.className = "cc-empty-btn";
+    back.href = "courses.html";
+    back.textContent = "ارجع للكورسات";
+    emp.appendChild(ico); emp.appendChild(h2); emp.appendChild(p1); emp.appendChild(back);
+    return emp;
   }
 
   async function paintMonths(list, rows) {
@@ -612,6 +619,19 @@
     } catch (e) {}
     d.term = termSig;
     if (hadCache && JSON.stringify(cached.d) === JSON.stringify(d)) return;   /* نفس اللي على الشاشة */
+    /* الكورس اللي مفيهوش ولا درس منشور: كروت الشهور مضلّلة، فنعرض الحالة
+       الفاضية بدلها. لو القراءة نفسها فشلت منعرضهاش (مش معناه إن الكورس فاضي). */
+    if (!d.failed && !(d.lessons && d.lessons.length)) {
+      var emp = emptyState(rows[0].getAttribute("data-grade"));
+      list.dataset.ccDone = "1";
+      try {
+        var shownE = document.querySelector(".cc-grid:not(.cc-skel)");
+        if (shownE && shownE.parentNode) shownE.parentNode.replaceChild(emp, shownE);
+        else if (current && current.parentNode) current.parentNode.replaceChild(emp, current);
+        else if (host) host.replaceChild(emp, list);
+      } catch (e) {}
+      return;
+    }
     var grid = buildMonthsGrid(list, rows, d);
     list.dataset.ccDone = "1";
     /* بنحفظ الأول: حتى لو الصفحة أعادت الرسم في النص، النسخة الجديدة بتفضل
