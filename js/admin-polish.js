@@ -82,12 +82,23 @@
 /* استوديو الدرس: loads js/lesson-studio.js (one-screen lesson upload + quiz quick-add).
    Kept as a loader so the studio file can ship without touching course.html. */
 (function () {
-  if (document.getElementById("ls-studio-script")) return;
-  var s = document.createElement("script");
-  s.id = "ls-studio-script";
-  s.src = "js/lesson-studio.js";
-  s.defer = true;
-  document.head.appendChild(s);
+  function loadStudio() {
+    if (document.getElementById("ls-studio-script")) return;
+    var s = document.createElement("script");
+    s.id = "ls-studio-script";
+    s.src = "js/lesson-studio.js";
+    s.defer = true;
+    document.head.appendChild(s);
+  }
+  /* استوديو الدرس أداة مدرّس: مبيتحمّلش غير لما portal.js يعلن إن الحساب أدمن. */
+  if (window.__engIsAdmin === true) return loadStudio();
+  if (window.__engIsAdmin === false) return;
+  var n = 0;
+  var iv = setInterval(function () {
+    n++;
+    if (window.__engIsAdmin === true) { clearInterval(iv); loadStudio(); }
+    else if (window.__engIsAdmin === false || n > 120) clearInterval(iv);
+  }, 250);
 })();
 
 /* Batch Dec 7: وضع البيانات الأقل + تنبيهات المنصة + تقرير المتابعة.
@@ -107,9 +118,6 @@
   if (onCourse) add("lpdf-script", "js/lesson-pdf.js");
   if (onCourse) add("la-card-script", "js/live-attendance-card.js");
   if (onHome) add("qt-teaser-script", "js/quiz-teaser.js");
-  if (onCourse) add("ab-book-script", "js/accounts-book.js");
-  if (onCourse) add("cq-script", "js/correction-queue.js");
-  if (onCourse) add("asb-script", "js/assistant-board.js");
   if (onCourse) add("vr-script", "js/voice-reply.js");
   if (onCourse) add("cm-script", "js/class-mission.js");
   if (onCourse) add("cx-script", "js/cosmetics.js");
@@ -139,6 +147,12 @@
     add("sn-notes-script", "js/student-notes.js");
     add("qq-quiz-script", "js/quick-quiz.js");
     add("pe-sim-script", "js/practice-exam.js");
+  if (onCourse) add("ab-book-script", "js/accounts-book.js");
+  if (onCourse) add("cq-script", "js/correction-queue.js");
+  if (onCourse) add("asb-script", "js/assistant-board.js");
+  add("me-missed-script", "js/missed-exams.js");
+  add("lem-script", "js/live-exam-monitor.js");
+  add("bb-script", "js/bank-browse.js");
   }
   if (onCourse) {
     (function waitAdmin(tries) {
@@ -146,16 +160,13 @@
       if (window.__engIsAdmin === false) return;
       if (tries <= 0) return;
       setTimeout(function () { waitAdmin(tries - 1); }, 250);
-    })(24);
-    add("me-missed-script", "js/missed-exams.js");
-    add("lem-script", "js/live-exam-monitor.js");
-    add("ca-class-script", "js/class-average.js");
+    })(120);
+        add("ca-class-script", "js/class-average.js");
     add("pp-script", "js/past-papers.js");
     add("sa-script", "js/skill-analysis.js");
     add("sp30-script", "js/study-plan-30.js");
     add("sg-script", "js/study-groups.js");
-    add("bb-script", "js/bank-browse.js");
-  }
+    }
 })();
 
 /* QR للدرس: يتحمّل بس لما استوديو الدرس يبان، عشان باقي الصفحات ما تنزّلش حاجة زيادة. */
