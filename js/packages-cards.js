@@ -87,7 +87,7 @@
       /* الزائر مالوش صلاحية على الجدولين، فمش بنبعت النداء أصلًا (كان بيرجع 401
          في الكونسول من غير فايدة) — الأعداد بتيجي من rpcCounts تحت. */
       (uid && tok) ? q("lessons?select=id,course_id&published=eq.true&course_id=in.(" + ids.join(",") + ")", tok).catch(function () { return null; }) : Promise.resolve([]),
-      (uid && tok) ? q("exams?select=id,grade&published=eq.true", tok).catch(function () { return null; }) : Promise.resolve([]),
+      (uid && tok) ? q("exams?select=id,grade,bank_unit&published=eq.true", tok).catch(function () { return null; }) : Promise.resolve([]),
       rpcCounts(tok).catch(function () { return null; }),
       (uid && tok) ? q("lesson_progress?select=lesson_id&user_id=eq." + uid, tok).catch(function () { return null; }) : Promise.resolve([])
     ]);
@@ -101,8 +101,34 @@
       per[l.course_id] = (per[l.course_id] || 0) + 1;
       if (done[l.id]) mine[l.course_id] = (mine[l.course_id] || 0) + 1;
     });
+    /* الامتحان بيتعدّ بس لو وحدته فيها درس منشور — نفس قاعدة v861 في كروت الكورسات.
+       من غيرها صفحة الأسعار كانت بتقول «٦ امتحان» لصف وحداته فاضية (كريم 28 ديسمبر). */
+    var unitsByGrade = {};
+    lessons.forEach(function (l) {
+      var c = null;
+      for (var i = 0; i < courses.length; i++) { if (courses[i].id === l.course_id) { c = courses[i]; break; } }
+      if (!c || l.unit == null) return;
+      (unitsByGrade[c.grade] = unitsByGrade[c.grade] || {})[l.unit] = 1;
+    });
+    for (var gi = 0; gi < courses.length; gi++) {
+      var gcode = courses[gi].grade;
+      if (gcode === "skills" || Object.keys(unitsByGrade[gcode] || {}).length) continue;
+      try {
+        var pcg = await fetch(SUPABASE_URL + "/rest/v1/rpc/public_curriculum", { method: "POST", headers: { apikey: SUPABASE_ANON, "Content-Type": "application/json" }, body: JSON.stringify({ p_grade: gcode }) }).then(function (r) { return r.ok ? r.json() : null; });
+        var pu = (pcg && pcg.units) || [];
+        if (pu.length) {
+          unitsByGrade[gcode] = {};
+          pu.forEach(function (u) { if (u && u.u != null) unitsByGrade[gcode][u.u] = 1; });
+        }
+      } catch (e) {}
+    }
     var exPer = {};
-    exams.forEach(function (e) { if (!grade || e.grade === grade) exPer[e.grade] = (exPer[e.grade] || 0) + 1; });
+    exams.forEach(function (e) {
+      if (grade && e.grade !== grade) return;
+      var u = unitsByGrade[e.grade];
+      if (e.bank_unit != null && u && !u[e.bank_unit]) return;
+      exPer[e.grade] = (exPer[e.grade] || 0) + 1;
+    });
     /* الزائر: الجدولين مقفولين عليه، فبناخد الأعداد من الدالة. */
     if (!lessons.length && counts.lessons) { per = counts.lessons; }
     if (!exams.length && counts.exams) { exPer = counts.exams; }
