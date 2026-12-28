@@ -3478,10 +3478,22 @@ function loadStudentExamsBlock(){
   if (!grade) return;
   if (list.getAttribute('data-eng-loaded') === '1') { sec.hidden = false; return; }
   list.setAttribute('data-eng-loaded', '1');
-  db.from('exams').select('id,title,duration_minutes,opens_at,closes_at')
-    .eq('published', true).eq('grade', grade).order('position')
-    .then(function (r) {
-      const rows = (r && !r.error && Array.isArray(r.data)) ? r.data : [];
+  /* الامتحان بيظهر بس لو وحدته فيها دروس منشورة. تالتة ثانوي عندها ٦ امتحانات
+     و٠ دروس، وأولى ثانوي درس واحد و٦ امتحانات — الطالب كان بيدخل يمتحن في منهج
+     مفيهوش ولا درس (28 ديسمبر). */
+  db.from('courses').select('id').eq('grade', grade).then(function (cr) {
+    const cids = (cr && !cr.error && cr.data) ? cr.data.map(function (c) { return c.id; }) : [];
+    if (!cids.length) return { data: [], error: null };
+    return db.from('lessons').select('unit').in('course_id', cids).eq('published', true);
+  }).then(function (lr) {
+    const units = {};
+    ((lr && lr.data) || []).forEach(function (x) { if (x.unit != null) units[x.unit] = 1; });
+    return db.from('exams').select('id,title,duration_minutes,opens_at,closes_at,bank_unit')
+      .eq('published', true).eq('grade', grade).order('position')
+      .then(function (r) { return { rows: (r && !r.error && Array.isArray(r.data)) ? r.data : [], units: units }; });
+  })
+    .then(function (res) {
+      const rows = res.rows.filter(function (e) { return e.bank_unit == null || res.units[e.bank_unit]; });
       const now = Date.now();
       list.textContent = '';
       rows.forEach(function (e) {
@@ -3496,7 +3508,7 @@ function loadStudentExamsBlock(){
         list.appendChild(a);
       });
       if (!list.children.length) {
-        list.appendChild(h('p',{class:'exam-muted'},'مفيش امتحانات متاحة لصفك دلوقتي.'));
+        list.appendChild(h('p',{class:'exam-muted'},'مفيش امتحانات متاحة لصفك دلوقتي — الامتحانات بتفتح مع دروس وحدتها.'));
       }
       sec.hidden = false;
     });
