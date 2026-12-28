@@ -784,6 +784,41 @@
       } catch (e) {}
       if (isStale()) return;
     }
+    /* امتحان من بنك الأسئلة: الرقم اللي الطالب بيشوفه لازم يكون المتاح فعلاً في بنك
+       وحدته، مش bank_draw_count المكتوب في إعداد الامتحان. كان بيعرض «—» أو يوعد
+       بـ15 وفي البنك 8. (كريم ٢٩ ديسمبر) */
+    /* امتحان من بنك الأسئلة: الرقم اللي الطالب بيشوفه لازم يكون المتاح فعلاً في بنك
+       وحدته، مش bank_draw_count المكتوب في إعداد الامتحان. بنحسبها لكل صف على حدة
+       (مش لصف الطالب بس) عشان الأدمن يشوف نفس الأرقام. (كريم ٢٩ ديسمبر) */
+    const bankAvailByGradeUnit = {};
+    try {
+      const bankGrades = {};
+      (exams || []).forEach(function (e) {
+        if (Number(e.bank_draw_count) > 0 && e.grade && e.bank_unit != null) bankGrades[e.grade] = 1;
+      });
+      const gList = Object.keys(bankGrades);
+      if (gList.length) {
+        const cs = await client.from("courses").select("id, grade").in("grade", gList).eq("published", true);
+        const gradeOf = {};
+        ((cs && cs.data) || []).forEach(function (c) { gradeOf[c.id] = c.grade; });
+        const cids = Object.keys(gradeOf);
+        if (cids.length) {
+          const ls = await client.from("lessons").select("id, unit, course_id").in("course_id", cids).eq("published", true);
+          const keyOf = {};
+          ((ls && ls.data) || []).forEach(function (l) {
+            if (l.unit != null && gradeOf[l.course_id]) keyOf[l.id] = gradeOf[l.course_id] + "|" + l.unit;
+          });
+          const lids = Object.keys(keyOf);
+          if (lids.length) {
+            const qq = await client.from("lesson_quiz_questions").select("lesson_id").in("lesson_id", lids);
+            ((qq && qq.data) || []).forEach(function (q) {
+              const k = keyOf[q.lesson_id];
+              bankAvailByGradeUnit[k] = (bankAvailByGradeUnit[k] || 0) + 1;
+            });
+          }
+        }
+      }
+    } catch (e) {}
     examTitleById = {};
     // نتايج الطالب ومحاولاته وعدد أسئلة كل امتحان. كلها قراءات للطالب نفسه؛
     // ولو أي واحدة فشلت الشاشة بتكمل من غير الأرقام بدل ما توقف.
@@ -876,7 +911,11 @@
       const attempt = attemptsByExam[exam.id] || null;
       const pctOf = function (r) { return r && r.total ? Math.round((r.score / r.total) * 100) : 0; };
       const bestPct = results.length ? Math.max.apply(null, results.map(pctOf)) : null;
-      const qCount = qCountByExam[exam.id] || 0;
+      const isBankRow = Number(exam.bank_draw_count) > 0;
+      const bankAvail = isBankRow ? (bankAvailByGradeUnit[(exam.grade || '') + '|' + exam.bank_unit] || 0) : 0;
+      const qCount = isBankRow
+        ? (bankAvail ? Math.min(Number(exam.bank_draw_count), bankAvail) : 0)
+        : (qCountByExam[exam.id] || 0);
       const done = results[0] || null;
       const locale = document.documentElement.lang === "en" ? "en-US" : "ar-EG-u-nu-latn";
       const opensMs = exam.opens_at ? new Date(exam.opens_at).getTime() : 0;
@@ -971,10 +1010,15 @@
       } else if (attemptExpired) {
         statusCell.appendChild(mk("span", "exam-muted", t("انتهى الوقت", "Time is up")));
       } else if (!closesMs || closesMs > Date.now()) {
-        const b = mk("button", "btn exam-act", t("ابدأ الامتحان", "Start"));
-        b.type = "button";
-        b.addEventListener("click", function () { startExam(exam, b); });
-        statusCell.appendChild(b);
+        if (isBankRow && !bankAvail) {
+          /* بنك أسئلة الوحدة فاضي: مانفتحش امتحان فاضي. رسالة واضحة بدل زرار بيفشل. */
+          statusCell.appendChild(mk("span", "exam-muted", t("الامتحان مش جاهز — الأسئلة لسه بتتنزّل", "Not ready yet — questions are still being added")));
+        } else {
+          const b = mk("button", "btn exam-act", t("ابدأ الامتحان", "Start"));
+          b.type = "button";
+          b.addEventListener("click", function () { startExam(exam, b); });
+          statusCell.appendChild(b);
+        }
       } else {
         statusCell.appendChild(mk("span", "exam-muted", t("انتهى", "Closed")));
       }
@@ -1004,7 +1048,13 @@
       if (exam.description) details.appendChild(mk("p", "", exam.description));
       if (exam.opens_at) details.appendChild(mk("p", "exam-muted", t("يفتح: ", "Opens: ") + new Date(exam.opens_at).toLocaleString(locale)));
       if (exam.closes_at) details.appendChild(mk("p", "exam-muted", t("متاح حتى: ", "Available until: ") + new Date(exam.closes_at).toLocaleString(locale)));
-      if (Number(exam.bank_draw_count) > 0) details.appendChild(mk("p", "exam-muted", t("امتحان من بنك الأسئلة: كل طالب بياخد أسئلة مختلفة.", "Question-bank exam: each student gets a different paper.")));
+      if (isBankRow) {
+        details.appendChild(mk("p", "exam-muted", t("امتحان من بنك الأسئلة: كل طالب بياخد أسئلة مختلفة.", "Question-bank exam: each student gets a different paper.")));
+        /* لو المتاح أقل من المطلوب: نقول الحقيقة بدل ما نوعد برقم مش موجود. */
+        if (bankAvail && bankAvail < Number(exam.bank_draw_count)) {
+          details.appendChild(mk("p", "exam-muted", t("المتاح دلوقتي " + AN(bankAvail) + " سؤال من " + AN(Number(exam.bank_draw_count)) + " — الامتحان هيتحل بالمتاح.", "Only " + bankAvail + " of " + Number(exam.bank_draw_count) + " questions are available now — you will get what is there.")));
+        }
+      }
       if (inProgress) details.appendChild(mk("p", "exam-muted", t("المحاولة مفتوحة — تقدمك ووقتك محفوظين، تقدر تكمّل من نفس المكان.", "Your attempt is open — your progress and time are saved, continue where you left off.")));
       dcell.appendChild(details);
       drow.appendChild(dcell);
