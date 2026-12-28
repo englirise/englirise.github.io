@@ -1033,59 +1033,6 @@
       var g = deferGate();
       if (g) return g.then(function () { return window.fetch(input, init); });
     }
-    var privateRead = isRest && (
-      (requestMethod === "GET" && privateTableReadRe.test(url)) ||
-      (requestMethod === "POST" && privateRpcReadRe.test(url))
-    );
-    if (privateRead) {
-      return getSessionDecision().then(function (signedIn) {
-        if (!signedIn) return emptyPrivateRead();
-        var memoKey = null;
-        if (requestMethod === "POST" && IDENTITY_RPC.test(url)) {
-          var mbody = "";
-          try { mbody = typeof init.body === "string" ? init.body : ""; } catch (e) {}
-          memoKey = normalize(url) + "|" + authOf(init) + "|" + mbody;
-          var mhit = idMemo.get(memoKey);
-          if (mhit && Date.now() - mhit.t < ID_MEMO_TTL) return mhit.p.then(function (r) { return r.clone(); });
-        }
-        var mp = origFetch(input, init);
-        if (!memoKey) return mp;
-        idMemo.set(memoKey, { t: Date.now(), p: mp });
-        mp.then(function (r) { if (!r || !r.ok) idMemo.delete(memoKey); }, function () { idMemo.delete(memoKey); });
-        if (idMemo.size > 40) {
-          var oldest = null;
-          idMemo.forEach(function (v, k) { if (!oldest || v.t < oldest.t) oldest = { k: k, t: v.t }; });
-          if (oldest) idMemo.delete(oldest.k);
-        }
-        return mp.then(function (r) { return r.clone(); });
-      });
-    }
-
-    /* Identity lookups: the page has ~20 cards and each one used to ask the
-       auth server who is signed in. Same token, same answer, so share it for a
-       few seconds. A different token is a different key, and a write clears it. */
-    if (isAuthUser) {
-      if (methodOf(init) !== "GET") return origFetch(input, init);
-      var akey = normalize(url) + "|" + authOf(init);
-      var anow = Date.now();
-      var ahit = cache.get(akey);
-      if (ahit && anow - ahit.t < AUTH_TTL) return ahit.p.then(function (r) { return r.clone(); });
-      var ap = queuedRead(function () { return origFetch(input, init); }, null).then(snapshot).then(function (snap) { return rebuild(snap); });
-      cache.set(akey, { t: anow, p: ap });
-      ap.catch(function () { cache.delete(akey); });
-      return ap.then(function (r) { return r.clone(); });
-    }
-
-    /* Identity reads (am_i_admin, my_bonus, current_story, my_permissions,
-       weekly_challenge_board) are POST rpcs, so they never hit the GET cache.
-       The dashboard shows them being called hundreds of times an hour, and each
-       one is a database query on a box that is already out of memory. Two rules:
-       never send one without a session (that was the 401 storm), and share the
-       answer for the whole session. */
-    /* ---- قراءات الهوية في مسار واحد ----
-       ~20 نداء rpc/my_* كل واحد مسار مختلف، وكل مسار جديد بيدفع تمن اتصال
-       كامل على شبكة بطيئة. الدالة read_bundle_rpcs بتنفّذهم مرة واحدة
-       بجلسة الطالب نفسه (security invoker) وبترجّع نتيجة كل واحد بمفتاحه. */
     var IDQ = window.__engIdq || (window.__engIdq = { q: [], timer: null, broken: false });
     function idFlush() {
       if (IDQ.timer) { clearTimeout(IDQ.timer); IDQ.timer = null; }
@@ -1129,6 +1076,72 @@
         if (!IDQ.timer) IDQ.timer = setTimeout(idFlush, 200);
       });
     }
+    var privateRead = isRest && (
+      (requestMethod === "GET" && privateTableReadRe.test(url)) ||
+      (requestMethod === "POST" && privateRpcReadRe.test(url))
+    );
+    if (privateRead) {
+      return getSessionDecision().then(function (signedIn) {
+        if (!signedIn) return emptyPrivateRead();
+        var memoKey = null;
+        if (requestMethod === "POST" && IDENTITY_RPC.test(url)) {
+          var mbody = "";
+          try { mbody = typeof init.body === "string" ? init.body : ""; } catch (e) {}
+          memoKey = normalize(url) + "|" + authOf(init) + "|" + mbody;
+          var mhit = idMemo.get(memoKey);
+          if (mhit && Date.now() - mhit.t < ID_MEMO_TTL) return mhit.p.then(function (r) { return r.clone(); });
+        }
+        /* النداءات دي كانت بتروح كل واحد لوحده: ٢٠ مسار و٢٠ اتصال على شبكة
+           بطيئة، وكلهم بيقعدوا يستنوا بعض. الدالة read_bundle_rpcs بتنفّذهم
+           مرة واحدة، فبنجمّعهم هنا بدل ما نسيب كل موديول يفتح اتصاله. */
+        var mp;
+        var qn = requestMethod === "POST"
+          ? (/(my_[a-z_]+|am_i_admin|am_assistant|current_story|weekly_[a-z_]+|daily_word|review_due|top_wrong_questions)/.exec(url) || [])[0]
+          : "";
+        var qb = init && init.body;
+        var qnoArgs = !qb || qb === "{}" || qb === "null" || qb === "";
+        if (qn && qnoArgs && !IDQ.broken) {
+          mp = idQueue(qn, input, init).then(snapshot).then(rebuild);
+        } else {
+          mp = origFetch(input, init);
+        }
+        if (!memoKey) return mp;
+        idMemo.set(memoKey, { t: Date.now(), p: mp });
+        mp.then(function (r) { if (!r || !r.ok) idMemo.delete(memoKey); }, function () { idMemo.delete(memoKey); });
+        if (idMemo.size > 40) {
+          var oldest = null;
+          idMemo.forEach(function (v, k) { if (!oldest || v.t < oldest.t) oldest = { k: k, t: v.t }; });
+          if (oldest) idMemo.delete(oldest.k);
+        }
+        return mp.then(function (r) { return r.clone(); });
+      });
+    }
+
+    /* Identity lookups: the page has ~20 cards and each one used to ask the
+       auth server who is signed in. Same token, same answer, so share it for a
+       few seconds. A different token is a different key, and a write clears it. */
+    if (isAuthUser) {
+      if (methodOf(init) !== "GET") return origFetch(input, init);
+      var akey = normalize(url) + "|" + authOf(init);
+      var anow = Date.now();
+      var ahit = cache.get(akey);
+      if (ahit && anow - ahit.t < AUTH_TTL) return ahit.p.then(function (r) { return r.clone(); });
+      var ap = queuedRead(function () { return origFetch(input, init); }, null).then(snapshot).then(function (snap) { return rebuild(snap); });
+      cache.set(akey, { t: anow, p: ap });
+      ap.catch(function () { cache.delete(akey); });
+      return ap.then(function (r) { return r.clone(); });
+    }
+
+    /* Identity reads (am_i_admin, my_bonus, current_story, my_permissions,
+       weekly_challenge_board) are POST rpcs, so they never hit the GET cache.
+       The dashboard shows them being called hundreds of times an hour, and each
+       one is a database query on a box that is already out of memory. Two rules:
+       never send one without a session (that was the 401 storm), and share the
+       answer for the whole session. */
+    /* ---- قراءات الهوية في مسار واحد ----
+       ~20 نداء rpc/my_* كل واحد مسار مختلف، وكل مسار جديد بيدفع تمن اتصال
+       كامل على شبكة بطيئة. الدالة read_bundle_rpcs بتنفّذهم مرة واحدة
+       بجلسة الطالب نفسه (security invoker) وبترجّع نتيجة كل واحد بمفتاحه. */
     if (methodOf(init) !== "GET" && IDENTITY_RPC.test(url)) {
       var hasSession = !!window.engStoredSession();
       if (!hasSession && window.__engReady) return Promise.resolve(identityEmpty());
