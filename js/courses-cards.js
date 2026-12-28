@@ -31,6 +31,13 @@
     ".cc-skel-card,.cc-skel-line,.cc-skel-bar,.cc-skel-btn{animation:cc-skel-pulse 1.4s ease-in-out infinite}",
     "@keyframes cc-skel-pulse{0%,100%{opacity:.55}50%{opacity:1}}",
     ".cc-grid:has(> .cc-card:only-child){max-width:560px;grid-template-columns:1fr}",
+    /* كورس لسه مفيهوش دروس: حالة فاضية مقصودة بدل كارت صغير في صفحة فاضية. */
+    ".cc-empty{max-width:560px;margin:0 auto 18px;background:var(--surface,#fff);border:1px solid var(--edge,var(--line));border-radius:20px;padding:30px 22px;text-align:center;display:grid;justify-items:center;gap:8px;box-shadow:0 10px 26px rgba(9,26,40,.06)}",
+    ".cc-empty-ico{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;background:rgba(18,200,220,.13);color:var(--brand-500,#0e8fa3);font-size:26px;margin-bottom:4px}",
+    ".cc-empty h2{margin:0;font-size:1.15rem;line-height:1.5}",
+    ".cc-empty p{margin:0;color:var(--muted,#5b7183);font-size:.9rem;line-height:1.8;max-width:44ch}",
+    ".cc-empty-btn{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:11px 22px;border-radius:12px;background:var(--brand-500,#0e8fa3);color:#fff;font:700 .9rem/1.2 inherit;text-decoration:none}",
+    ".cc-empty-btn:hover{filter:brightness(1.06)}",
     "@media(min-width:720px){.cc-grid{grid-template-columns:repeat(2,1fr);gap:16px}}",
     "@media(min-width:1080px){.cc-grid{grid-template-columns:repeat(3,1fr)}}",
     ".cc-card{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--edge,var(--line));border-radius:18px;overflow:hidden;text-decoration:none;color:inherit;transition:border-color .18s,transform .18s,box-shadow .18s}",
@@ -491,6 +498,33 @@
       card.appendChild(body);
       grid.appendChild(card);
     });
+
+    /* كورس مفيهوش ولا درس منشور (زي تالتة ثانوي دلوقتي): كارت واحد صغير في
+       صفحة فاضية بيبان مكسور. بنحط مكانه حالة فاضية واضحة — الكورس بيتجهّز،
+       وزرار يرجّعه للكورسات. (كريم ٢٨ ديسمبر) */
+    var anyLessons = Object.keys(perCourse).some(function (k) { return (perCourse[k] || {}).total > 0; });
+    if (!anyLessons && rows.length === 1) {
+      var gName = GRADES[(rows[0].getAttribute("data-grade") || "").toLowerCase()] || "";
+      var emp = document.createElement("section");
+      emp.className = "cc-empty";
+      var ico = document.createElement("div");
+      ico.className = "cc-empty-ico";
+      ico.textContent = "📚";
+      var h2 = document.createElement("h2");
+      h2.textContent = gName ? ("كورس " + gName + " بيتجهّز") : "الكورس ده بيتجهّز";
+      var p1 = document.createElement("p");
+      p1.textContent = "الدروس بتنزل أول بأول، وأول ما الكورس يفتح هتلاقيه هنا وفي صفحة كورساتك. مش محتاج تعمل حاجة.";
+      var back = document.createElement("a");
+      back.className = "cc-empty-btn";
+      back.href = "courses.html";
+      back.textContent = "ارجع للكورسات";
+      emp.appendChild(ico); emp.appendChild(h2); emp.appendChild(p1); emp.appendChild(back);
+      list.dataset.ccDone = "1";
+      try {
+        if (list.parentNode) list.parentNode.replaceChild(emp, list);
+      } catch (e) {}
+      return emp;
+    }
 
     /* الكروت لازم تتحط في الصفحة: المسار ده (كروت الصفوف في لوحة المدرس، وأي
        صف مالوش كارت شهور) كان بيبني الشبكة ويرجّعها من غير ما يعرضها، فالصفحة

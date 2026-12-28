@@ -141,13 +141,28 @@ a.adm-btn:not(.ghost):not(.danger){color:var(--adm-cyan-ink)!important}
     display:flex; flex-direction:column; flex-wrap:nowrap; gap:6px;
     padding:16px 12px; border-bottom:0; border-inline-start:1px solid var(--adm-edge);
     min-height:0; max-height:calc(100dvh - 60px); overflow:auto; overscroll-behavior:contain;
+    /* القايمة بتسكرول لوحدها (٤٠ قسم مش بيدخلوا في شاشة)، بس شريط السكرول
+       بتاعها كان بيبان جنب شريط الصفحة فبقى فيه سكرولين. بنخفي شريطها
+       ونسيب تلاشي تحت بيقول إن فيه باقي — يبقى شريط واحد ظاهر. */
+    scrollbar-width:none; -ms-overflow-style:none;
+  }
+  .adm-nav::-webkit-scrollbar{width:0; height:0}
+  .adm-nav::after{
+    content:""; position:sticky; bottom:0; display:block; flex:0 0 auto;
+    height:24px; margin:2px -12px -16px; pointer-events:none;
+    background:linear-gradient(to top, var(--adm-bg) 30%, transparent);
   }
   .adm-navbtn{width:100%; text-align:start; border-radius:12px; white-space:normal}
   /* العمود كان ضيق (٨٤٠px على شاشة ١٤٤٠) والسكرول كان جوه العمود وجوه السايدبار
      كمان، فبقى فيه سكرولين. بقى سكرول واحد للصفحة، والسايدبار ثابت، والعمود
      بياخد كل المساحة الفاضية. */
   body.adm{grid-template-columns:260px minmax(0,1fr); max-width:none; width:100%; align-items:start}
-  .adm-main{grid-column:2; padding:22px 24px 40px; max-width:none; width:100%; height:auto; min-height:calc(100dvh - 60px); overflow:visible; overscroll-behavior:auto}
+  /* المحتوى بياخد كل المساحة ويملا الطول، فالكارت مايفضلش عايم في نص صفحة
+     فاضية على الشاشات الكبيرة (كريم ٢٨ ديسمبر). */
+  .adm-main{grid-column:2; padding:22px 24px 26px; max-width:none; width:100%; height:auto; min-height:calc(100dvh - 60px); overflow:visible; overscroll-behavior:auto; display:flex; flex-direction:column}
+  #admin-panel:has(> #ac-console){flex:1 1 auto; display:flex; flex-direction:column; min-height:0}
+  #admin-panel #ac-console{flex:1 1 auto; display:flex; flex-direction:column; min-height:0; margin-bottom:0}
+  #admin-panel #ac-console .ac-body{flex:1 1 auto; align-content:start}
   #admin-panel #ac-console .ac-btn{flex:0 0 auto; min-width:66px}
   #admin-panel #ac-console .ac-item{flex-wrap:nowrap; align-items:center; gap:8px}
   #admin-panel #ac-console .ac-item .ac-t{flex:1 1 auto; min-width:0}
