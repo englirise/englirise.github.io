@@ -86,7 +86,7 @@ window.__ENG_DICT = (function () {
     "نزّل الملزمة قبل الحصة. الملف PDF وبيفتح على أي جهاز.":"Download the sheet before class. It is a PDF and opens on any device.",
     "ملف واحد":"One file",
     "مفيش ملزمة مرفوعة للدرس ده.":"No sheet has been uploaded for this lesson yet.",
-    "جاوب وشوف نتيجتك على طول":"Answer and see your score right away",
+    "حل الأسئلة وسلّم عشان تشوف نتيجتك ومراجعة كل سؤال":"Answer the questions and submit to see your score and a review of each one",
     "كلمات الوحدة · النجاح من 60٪":"Unit words · 60% to pass",
     "رأيك في الدرس":"Your feedback on the lesson",
     "دقيقة من وقتك تساعدنا نحسّن الدرس":"A minute of your time helps us improve the lesson",

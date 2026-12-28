@@ -6443,7 +6443,7 @@ const fileLink = x => { if (!/^storage:/.test(x.url)) return h('a',{class:'file'
   const nVoice = String(_n++);
   const nHw = hasHW ? String(_n) : '';   /* واجب البيت آخر خطوة (طلب كريم 20 ديسمبر) */
   const quizStep = h('section',{class:'ls-step',id:'ls-quiz'},
-    stepHead(nQuiz,'تمرين على الدرس','جاوب وشوف نتيجتك على طول'), quizMount);
+    stepHead(nQuiz,'تمرين على الدرس','حل الأسئلة وسلّم عشان تشوف نتيجتك ومراجعة كل سؤال'), quizMount);
   /* بوابة «التسميع بيفتح الدرس اللي بعده» مفعّلة على تالتة ثانوي بس
      (recitation_gate)، فالنص القديم كان بيوعد الطالب بحاجة مش موجودة في باقي
      الصفوف. النص دلوقتي بيتكتب حسب الصف. */
