@@ -1,1 +1,222 @@
-Ly8gRW5nbGlyaXNlIHNlcnZpY2Ugd29ya2VyCi8vINio2YrYrtiv2YUg2KfZhNij2LXZiNmEINin2YTYq9in2KjYqtipINio2LMg2YXZhiDZhtmB2LMg2KfZhNmF2YjZgti5IChIVE1ML0NTUy9KUy/YtdmI2LEv2K7Yt9mI2LcpLgovLyDYo9mKINi32YTYqCDZhNiz2YjYqNin2KjZitiyINij2Ygg2YTYo9mKINiv2YjZhdmK2YYg2KrYp9mG2Yog2KjZiti52K/ZiiDYudmE2Ykg2KfZhNi02KjZg9ipINiy2Yog2YXYpyDZh9mIIOKAlCDZhdmB2YrYtCDYo9mKINmD2KfYtAovLyDZhNi32YTYqNin2Kog2KfZhNiv2KfYqtin2KjZitiyINmI2YTYpyDZhNio2YrYp9mG2KfYqiDYt9in2YTYqC4g2KfZhNmD2KfYtCDZhdit2K/ZiNivINio2YA2MCDZhdmE2YEg2KjYp9mE2YPYqtmK2LHYjCDZiNij2Yog2KXYtdiv2KfYsQovLyDYrNiv2YrYryDYqNmK2KfYrtivINmF2YPYp9mGINin2YTZgtiv2YrZhSDYudmE2Ykg2LfZiNmEIChza2lwV2FpdGluZyArIGNsaWVudHMuY2xhaW0pLgp2YXIgVkVSU0lPTiA9ICJlbmdsaXJpc2Utdjg4Mi0yMDI2MTIyOSI7CnZhciBDQUNIRSA9IFZFUlNJT047CnZhciBNQVhfRU5UUklFUyA9IDYwOwovKiDZg9in2LQg2KfZhNmI2LPYp9im2LcgKG1wMy9wZGYg2YXZhiDYs9mI2KjYp9io2YrYsikg2KfYs9mF2Ycg2KvYp9io2Kog2YXYtCDZhdix2KjZiNi3INio2KfZhNil2LXYr9in2LE6INmD2KfZhiDYqNmK2KrYutmK2ZHYsQogICDZhdi5INmD2YQg2YbYtNix2Iwg2YHYp9mE2LfZhNin2Kgg2YPYp9mG2YjYpyDYqNmK2YbYstmR2YTZiNinINmG2YHYsyDYp9mE2YXZhNmB2KfYqiDZhdmGINin2YTYo9mI2YQg2YPZhCDZhdix2KkgKNiv2KfYqtinINi52YTZitmH2YUKICAg2YhlZ3Jlc3Mg2LnZhNmJINin2YTZhdi02LHZiNi5KS4g2YTZiCDZhdmE2YEg2YjYs9in2KbYtyDYp9iq2K3ZiNmR2YQg2YTZhtmB2LMg2KfZhNmE2YrZhtmD2Iwg2LrZitmR2LEg2KfZhNin2LPZhSDZhNmAbWVkaWEtdjIuICovCnZhciBNRURJQSA9ICJtZWRpYS12MSI7CnZhciBNRURJQV9NQVggPSA4MDsKdmFyIFNIRUxMID0gWwogICIuLyIsICIuL2luZGV4Lmh0bWwiLCAiLi9vZmZsaW5lLmh0bWwiLCAiLi9vZmZsaW5lLWRvd25sb2Fkcy5odG1sIiwgIi4vbWFuaWZlc3QuanNvbiIsCiAgIi4vY3NzL3N0eWxlcy5jc3MiLCAiLi9pY29uLTE5Mi5wbmciLCAiLi9pY29uLTUxMi5wbmciLCAiLi9mYXZpY29uLmljbyIKXTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiaW5zdGFsbCIsIGZ1bmN0aW9uIChlKSB7CiAgZS53YWl0VW50aWwoCiAgICBjYWNoZXMub3BlbihDQUNIRSkKICAgICAgLnRoZW4oZnVuY3Rpb24gKGMpIHsgcmV0dXJuIGMuYWRkQWxsKFNIRUxMKTsgfSkKICAgICAgLmNhdGNoKGZ1bmN0aW9uICgpIHt9KQogICAgICAudGhlbihmdW5jdGlvbiAoKSB7IHJldHVybiBzZWxmLnNraXBXYWl0aW5nKCk7IH0pCiAgKTsKfSk7CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImFjdGl2YXRlIiwgZnVuY3Rpb24gKGUpIHsKICBlLndhaXRVbnRpbCgKICAgIGNhY2hlcy5rZXlzKCkudGhlbihmdW5jdGlvbiAoa2V5cykgewogICAgICAvKiDYqNmG2YXYs9itINmD2KfYtCDYp9mE2KXYtdiv2KfYsdin2Kog2KfZhNmC2K/ZitmF2Kkg2YjYp9mE2YjYs9in2KbYtyDYp9mE2YLYr9mK2YXYqSDYqNizLgogICAgICAgICDYp9mE2K/YsdmI2LMg2KfZhNmE2Yog2KfZhNi32KfZhNioINmG2LLZkdmE2YfYpyDZhNmE2KPZiNmB2YTYp9mK2YYgKG9mZmxpbmUtbGVzc29ucykg2YXYp9mE2YfYp9i0INi52YTYp9mC2KkKICAgICAgICAg2KjYp9mE2KXYtdiv2KfYsdiMINmI2YPYp9mG2Kog2KjYqtiq2YXYs9itINmF2Lkg2YPZhCDZhti02LEg4oCUINmK2LnZhtmKINin2YTYt9in2YTYqCDZg9in2YYg2KjZitmB2YLYryDYr9ix2YjYs9mHCiAgICAgICAgINin2YTZhdit2YXZkdmE2Kkg2YPZhCDZhdix2Kkg2KfZhNmF2YbYtdipINiq2KrYrdiv2ZHYq9iMINmF2YYg2LrZitixINij2Yog2LHYs9in2YTYqS4gKi8KICAgICAgcmV0dXJuIFByb21pc2UuYWxsKGtleXMuZmlsdGVyKGZ1bmN0aW9uIChrKSB7CiAgICAgICAgcmV0dXJuIGsgIT09IENBQ0hFICYmIGsgIT09IE9GRkxJTkUgJiYgayAhPT0gTUVESUE7CiAgICAgIH0pLm1hcChmdW5jdGlvbiAoaykgeyByZXR1cm4gY2FjaGVzLmRlbGV0ZShrKTsgfSkpOwogICAgfSkudGhlbihmdW5jdGlvbiAoKSB7IHJldHVybiBzZWxmLmNsaWVudHMuY2xhaW0oKTsgfSkKICApOwp9KTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigibWVzc2FnZSIsIGZ1bmN0aW9uIChlKSB7CiAgaWYgKGUuZGF0YSA9PT0gIlNLSVBfV0FJVElORyIpIHsgc2VsZi5za2lwV2FpdGluZygpOyByZXR1cm47IH0KICB2YXIgZCA9IGUuZGF0YSB8fCB7fTsKICB2YXIgcG9ydCA9IGUucG9ydHMgJiYgZS5wb3J0c1swXTsKICBpZiAoZC50eXBlID09PSAiT0ZGTElORV9DQUNIRSIgJiYgQXJyYXkuaXNBcnJheShkLnVybHMpKSB7CiAgICBlLndhaXRVbnRpbChvZmZsaW5lQ2FjaGUoZC51cmxzLCBmdW5jdGlvbiAoZG9uZSwgdG90YWwsIGJ5dGVzKSB7CiAgICAgIGlmIChwb3J0KSBwb3J0LnBvc3RNZXNzYWdlKHsgdHlwZTogIk9GRkxJTkVfUFJPR1JFU1MiLCBkb25lOiBkb25lLCB0b3RhbDogdG90YWwsIGJ5dGVzOiBieXRlcyB9KTsKICAgIH0pLnRoZW4oZnVuY3Rpb24gKHN0KSB7CiAgICAgIGlmIChwb3J0KSBwb3J0LnBvc3RNZXNzYWdlKHsgdHlwZTogIk9GRkxJTkVfRE9ORSIsIG9rOiBzdC5vaywgYnl0ZXM6IHN0LmJ5dGVzLCBmYWlsZWQ6IHN0LmZhaWxlZCwgdG90YWw6IGQudXJscy5sZW5ndGggfSk7CiAgICB9KSk7CiAgICByZXR1cm47CiAgfQogIGlmIChkLnR5cGUgPT09ICJPRkZMSU5FX0RST1AiICYmIEFycmF5LmlzQXJyYXkoZC51cmxzKSkgewogICAgZS53YWl0VW50aWwob2ZmbGluZURyb3AoZC51cmxzKS50aGVuKGZ1bmN0aW9uICgpIHsKICAgICAgaWYgKHBvcnQpIHBvcnQucG9zdE1lc3NhZ2UoeyB0eXBlOiAiT0ZGTElORV9ET05FIiwgb2s6IHRydWUsIGJ5dGVzOiAwLCBmYWlsZWQ6IDAgfSk7CiAgICB9KSk7CiAgICByZXR1cm47CiAgfQp9KTsKCi8qIC0tLS0g2KfZhNij2YjZgdmE2KfZitmGOiDYqtiu2LLZitmGINiv2LHZiNizINmD2KfZhdmE2Kkg2KjYo9mF2LEg2KfZhNi32KfZhNioICsg2YXYs9it2YfYpyAtLS0tCiAgINmD2YQg2K/YsdizINio2YrYqtiu2LLZhiDZgdmKINmD2KfYtCDZhdmG2YHYtdmEIChvZmZsaW5lLWxlc3NvbnMpINi52LTYp9mGINmF2LPYrSDYr9ix2LMg2YXYpyDZitmF2LPYrdi0CiAgINio2KfZgtmKINin2YTZhdmI2YLYudiMINmI2KfZhNmAZmV0Y2gg2KjZitix2KzYudmE2Ycg2YLYqNmEINij2Yog2K3Yp9is2Kkg2KrYp9mG2YrYqSDZhNmF2Kcg2YrZg9mI2YYg2YXZiNis2YjYry4gKi8KdmFyIE9GRkxJTkUgPSAib2ZmbGluZS1sZXNzb25zIjsKZnVuY3Rpb24gb2ZmbGluZUNhY2hlKHVybHMsIG9uUHJvZ3Jlc3MpIHsKICB2YXIgYnl0ZXMgPSAwLCBmYWlsZWQgPSAwLCBkb25lID0gMDsKICByZXR1cm4gY2FjaGVzLm9wZW4oT0ZGTElORSkudGhlbihmdW5jdGlvbiAoYykgewogICAgcmV0dXJuIHVybHMucmVkdWNlKGZ1bmN0aW9uIChjaGFpbiwgdSkgewogICAgICByZXR1cm4gY2hhaW4udGhlbihmdW5jdGlvbiAoKSB7CiAgICAgICAgcmV0dXJuIGMubWF0Y2godSkudGhlbihmdW5jdGlvbiAoaGl0KSB7CiAgICAgICAgICBpZiAoaGl0KSB7IGRvbmUgKz0gMTsgcmV0dXJuOyB9CiAgICAgICAgICByZXR1cm4gZmV0Y2godSwgeyBjYWNoZTogIm5vLWNhY2hlIiwgY3JlZGVudGlhbHM6ICJzYW1lLW9yaWdpbiIgfSkudGhlbihmdW5jdGlvbiAocmVzKSB7CiAgICAgICAgICAgIGlmICghcmVzIHx8IHJlcy5zdGF0dXMgPj0gNDAwKSB7IGZhaWxlZCArPSAxOyByZXR1cm47IH0KICAgICAgICAgICAgdmFyIGxlbiA9IE51bWJlcihyZXMuaGVhZGVycy5nZXQoImNvbnRlbnQtbGVuZ3RoIikgfHwgMCk7CiAgICAgICAgICAgIHZhciBjb3B5ID0gcmVzLmNsb25lKCk7CiAgICAgICAgICAgIHJldHVybiBjLnB1dCh1LCBjb3B5KS50aGVuKGZ1bmN0aW9uICgpIHsgYnl0ZXMgKz0gbGVuOyB9KTsKICAgICAgICAgIH0pLmNhdGNoKGZ1bmN0aW9uICgpIHsgZmFpbGVkICs9IDE7IH0pLnRoZW4oZnVuY3Rpb24gKCkgewogICAgICAgICAgICBkb25lICs9IDE7CiAgICAgICAgICAgIGlmIChvblByb2dyZXNzKSBvblByb2dyZXNzKGRvbmUsIHVybHMubGVuZ3RoLCBieXRlcyk7CiAgICAgICAgICB9KTsKICAgICAgICB9KTsKICAgICAgfSk7CiAgICB9LCBQcm9taXNlLnJlc29sdmUoKSkudGhlbihmdW5jdGlvbiAoKSB7CiAgICAgIHJldHVybiB7IG9rOiBmYWlsZWQgPT09IDAgfHwgYnl0ZXMgPiAwLCBieXRlczogYnl0ZXMsIGZhaWxlZDogZmFpbGVkIH07CiAgICB9KTsKICB9KTsKfQpmdW5jdGlvbiBvZmZsaW5lRHJvcCh1cmxzKSB7CiAgcmV0dXJuIGNhY2hlcy5vcGVuKE9GRkxJTkUpLnRoZW4oZnVuY3Rpb24gKGMpIHsKICAgIHJldHVybiBQcm9taXNlLmFsbCh1cmxzLm1hcChmdW5jdGlvbiAodSkgeyByZXR1cm4gYy5kZWxldGUodSkuY2F0Y2goZnVuY3Rpb24gKCkge30pOyB9KSk7CiAgfSk7Cn0KCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigicHVzaCIsIGZ1bmN0aW9uIChldmVudCkgewogIHZhciBkYXRhID0ge307CiAgdHJ5IHsgZGF0YSA9IGV2ZW50LmRhdGEgPyBldmVudC5kYXRhLmpzb24oKSA6IHt9OyB9IGNhdGNoIChlKSB7IGRhdGEgPSB7IGJvZHk6IGV2ZW50LmRhdGEgPyBldmVudC5kYXRhLnRleHQoKSA6ICIiIH07IH0KICB2YXIgdGl0bGUgPSBkYXRhLnRpdGxlIHx8ICJFbmdsaXJpc2UiOwogIHZhciBvcHRpb25zID0gewogICAgYm9keTogZGF0YS5ib2R5IHx8ICIiLAogICAgaWNvbjogImljb24tMTkyLnBuZyIsCiAgICBiYWRnZTogImljb24tMTkyLnBuZyIsCiAgICBkaXI6ICJydGwiLAogICAgbGFuZzogImFyIiwKICAgIHRhZzogZGF0YS50YWcgfHwgImVuZ2xpcmlzZS1kYWlseSIsCiAgICBkYXRhOiB7IHVybDogZGF0YS51cmwgfHwgImNvdXJzZS5odG1sIiB9CiAgfTsKICBldmVudC53YWl0VW50aWwoc2VsZi5yZWdpc3RyYXRpb24uc2hvd05vdGlmaWNhdGlvbih0aXRsZSwgb3B0aW9ucykpOwp9KTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigibm90aWZpY2F0aW9uY2xpY2siLCBmdW5jdGlvbiAoZXZlbnQpIHsKIGV2ZW50Lm5vdGlmaWNhdGlvbi5jbG9zZSgpOwogdmFyIHRhcmdldCA9IGV2ZW50Lm5vdGlmaWNhdGlvbi5kYXRhICYmIGV2ZW50Lm5vdGlmaWNhdGlvbi5kYXRhLnVybAogPyBuZXcgVVJMKGV2ZW50Lm5vdGlmaWNhdGlvbi5kYXRhLnVybCwgc2VsZi5yZWdpc3RyYXRpb24uc2NvcGUpLmhyZWYKIDogc2VsZi5yZWdpc3RyYXRpb24uc2NvcGU7CiBldmVudC53YWl0VW50aWwoCiBzZWxmLmNsaWVudHMubWF0Y2hBbGwoeyB0eXBlOiAid2luZG93IiwgaW5jbHVkZVVuY29udHJvbGxlZDogdHJ1ZSB9KS50aGVuKGZ1bmN0aW9uIChjbGllbnRMaXN0KSB7CiB2YXIgY2xpZW50ID0gY2xpZW50TGlzdC5sZW5ndGggPyBjbGllbnRMaXN0WzBdIDogbnVsbDsKIGlmIChjbGllbnQgJiYgImZvY3VzIiBpbiBjbGllbnQpIHJldHVybiBjbGllbnQuZm9jdXMoKTsKIGlmIChzZWxmLmNsaWVudHMub3BlbldpbmRvdykgcmV0dXJuIHNlbGYuY2xpZW50cy5vcGVuV2luZG93KHRhcmdldCk7CiB9KQogKTsKfSk7CgovKiDYs9mC2YEg2KfZhNmD2KfYtDog2YTZiCDYstin2K8g2LnZhiBNQVhfRU5UUklFUyDYqNmG2YXYs9itINin2YTYo9mC2K/ZhSAqLwpmdW5jdGlvbiB0cmltKGNhY2hlKSB7CiAgcmV0dXJuIGNhY2hlLmtleXMoKS50aGVuKGZ1bmN0aW9uIChrZXlzKSB7CiAgICBpZiAoa2V5cy5sZW5ndGggPD0gTUFYX0VOVFJJRVMpIHJldHVybjsKICAgIHJldHVybiBQcm9taXNlLmFsbChrZXlzLnNsaWNlKDAsIGtleXMubGVuZ3RoIC0gTUFYX0VOVFJJRVMpLm1hcChmdW5jdGlvbiAoaykgeyByZXR1cm4gY2FjaGUuZGVsZXRlKGspOyB9KSk7CiAgfSk7Cn0KCi8qINin2YTYo9i12YjZhCDYp9mE2YTZiiDYqNmG2YPYp9i02YfYpzog2YXZhNmB2KfYqiDYq9in2KjYqtipINio2LMuINmF2YHZiti0IG1wMy9tcDQg2YfZhtinINmE2KPZhiDYp9mE2YjYs9in2KbYtyDYudmE2YkKICAg2LPZiNio2KfYqNmK2LIg2KPYtdmE2YvYpyDZiNio2KrYudiv2Yog2LnZhNmJINin2YTYtNio2YPYqS4gKi8KdmFyIFNUQVRJQ19SRSA9IC9cLig/OmNzc3xqc3xtanN8cG5nfGpwZT9nfHdlYnB8YXZpZnxnaWZ8c3ZnfGljb3x3b2ZmMj98dHRmfG90ZnxtcDN8bTRhfG1wNHx3ZWJtfG9nZ3xwZGYpJC9pOwoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJmZXRjaCIsIGZ1bmN0aW9uIChlKSB7CiAgdmFyIHJlcSA9IGUucmVxdWVzdDsKICBpZiAocmVxLm1ldGhvZCAhPT0gIkdFVCIpIHJldHVybjsKICB2YXIgdXJsID0gbmV3IFVSTChyZXEudXJsKTsKICAvKiDYr9ix2LMg2YXYrdmF2ZHZhCDYo9mI2YHZhNin2YrZhtifINio2YbYrtiv2YXZhyDZhdmGINmD2KfYtCDYp9mE2K/YsdmI2LMg2LnZhNmJINi32YjZhNiMINit2KrZiSDZhNmIINin2YTZhtiqINi02LrYp9mELiAqLwogIGUucmVzcG9uZFdpdGgoCiAgICBjYWNoZXMub3BlbihPRkZMSU5FKS50aGVuKGZ1bmN0aW9uIChjKSB7IHJldHVybiBjLm1hdGNoKHJlcSk7IH0pLnRoZW4oZnVuY3Rpb24gKGhpdCkgewogICAgICByZXR1cm4gaGl0IHx8IGhhbmRsZShyZXEsIHVybCk7CiAgICB9KQogICk7CiAgZnVuY3Rpb24gaGFuZGxlKHJlcSwgdXJsKSB7CiAgLyog2LPZiNio2KfYqNmK2LI6INio2YbYqtiv2K7ZkdmEINmB2Yog2YXZhNmB2KfYqiDYp9mE2LPYqtmI2LHZitisINio2LMgKNmD2KfYtCDZhNmE2YjYs9in2KbYtynYjCDZiNij2Yog2LfZhNioINiq2KfZhtmKINio2YrYudiv2Yog2LLZiiDZhdinINmH2YggKi8KICB2YXIgaXNTdG9yYWdlID0gdXJsLnBhdGhuYW1lLmluZGV4T2YoIi9zdG9yYWdlL3YxL29iamVjdC8iKSA+IC0xOwogIGlmICh1cmwub3JpZ2luICE9PSBzZWxmLmxvY2F0aW9uLm9yaWdpbiAmJiAhaXNTdG9yYWdlKSByZXR1cm4gZmV0Y2gocmVxKTsKICAvKiDZhdmE2YHYp9iqINin2YTYs9iq2YjYsdmK2KwgKG1wMy9wZGYv2LXZiNixKSDZhdmGINiz2YjYqNin2KjYp9izOiDYqNmG2YPYp9i02YfYpyDZhdit2YTZitmL2Kcg2LnYtNin2YYg2KrYqtmB2KrYrSDZhdmGCiAgICAg2LrZitixINmF2Kcg2KrYqtit2YXZkdmEINiq2KfZhtmK2Iwg2YjYr9mHINio2YrZgtmE2YQg2KfZhNmAZWdyZXNzINi52YTZiSDYp9mE2YXYtNix2YjYuS4gKi8KICBpZiAodXJsLnBhdGhuYW1lLmluZGV4T2YoIi9zdG9yYWdlL3YxL29iamVjdC8iKSA+IC0xKSB7CiAgICByZXR1cm4gKAogICAgICBjYWNoZXMub3BlbihNRURJQSkudGhlbihmdW5jdGlvbiAoYykgewogICAgICAgIHJldHVybiBjLm1hdGNoKHJlcSkudGhlbihmdW5jdGlvbiAoaGl0KSB7CiAgICAgICAgICBpZiAoaGl0KSByZXR1cm4gaGl0OwogICAgICAgICAgcmV0dXJuIGZldGNoKHJlcSkudGhlbihmdW5jdGlvbiAocmVzKSB7CiAgICAgICAgICAgIGlmIChyZXMgJiYgKHJlcy5zdGF0dXMgPT09IDIwMCB8fCByZXMuc3RhdHVzID09PSAyMDYpKSB7CiAgICAgICAgICAgICAgdmFyIGNvcHkgPSByZXMuY2xvbmUoKTsKICAgICAgICAgICAgICBjLnB1dChyZXEsIGNvcHkpLnRoZW4oZnVuY3Rpb24gKCkgewogICAgICAgICAgICAgICAgYy5rZXlzKCkudGhlbihmdW5jdGlvbiAoa2V5cykgewogICAgICAgICAgICAgICAgICBpZiAoa2V5cy5sZW5ndGggPiBNRURJQV9NQVgpIHsKICAgICAgICAgICAgICAgICAgICByZXR1cm4gUHJvbWlzZS5hbGwoa2V5cy5zbGljZSgwLCBrZXlzLmxlbmd0aCAtIE1FRElBX01BWCkubWFwKGZ1bmN0aW9uIChrKSB7IHJldHVybiBjLmRlbGV0ZShrKTsgfSkpOwogICAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICB9KTsKICAgICAgICAgICAgICB9KTsKICAgICAgICAgICAgfQogICAgICAgICAgICByZXR1cm4gcmVzOwogICAgICAgICAgfSk7CiAgICAgICAgfSk7CiAgICAgIH0pCiAgICApOwogIH0KCiAgdmFyIGlzU3RhdGljID0gU1RBVElDX1JFLnRlc3QodXJsLnBhdGhuYW1lKTsKICB2YXIgaXNOYXYgPSByZXEubW9kZSA9PT0gIm5hdmlnYXRlIjsKICBpZiAoIWlzU3RhdGljICYmICFpc05hdikgcmV0dXJuIGZldGNoKHJlcSk7CgogIGlmIChpc05hdikgewogICAgLyogSFRNTDog2KfZhNi02KjZg9ipINin2YTYo9mI2YQg2LnYtNin2YYg2KPZiiDZhti02LEg2KzYr9mK2K8g2YrYqNin2YYg2LnZhNmJINi32YjZhNiMINmI2KfZhNmD2KfYtCDZhNmF2Kcg2KfZhNmG2Kog2YrZgti5INio2LMuCiAgICAgICDZhdmH2YU6INio2YbYt9mE2Kgg2KjZgGNhY2hlOiJuby1jYWNoZSIg4oCUINmF2YYg2LrZitix2YfYpyDYp9mE2YXYqti12YHYrSDYqNmK2LHYryDZhdmGINmD2KfYtCBIVFRQINio2KrYp9i52YcKICAgICAgIChHaXRIdWIgUGFnZXMg2KjZitit2LcgbWF4LWFnZT02MDApINmB2KfZhNmG2LTYsSDYp9mE2KzYr9mK2K8g2KjZitmI2LXZhCDZhdiq2KPYrtixIDEwINiv2YLYp9mK2YLYjAogICAgICAg2YjYo9mI2YQgcmVsb2FkINio2LnYryDZhti02LEg2YPYp9mGINio2YrYsdis2Lkg2KjZhtmB2LMg2KfZhNi12YHYrdipINin2YTZgtiv2YrZhdipLiAqLwogICAgcmV0dXJuIGZldGNoKHJlcS51cmwsIHsgY2FjaGU6ICJuby1jYWNoZSIsIGNyZWRlbnRpYWxzOiAic2FtZS1vcmlnaW4iIH0pLnRoZW4oZnVuY3Rpb24gKHJlcykgewogICAgICAgIGlmIChyZXMgJiYgcmVzLnN0YXR1cyA9PT0gMjAwKSB7CiAgICAgICAgICB2YXIgY29weSA9IHJlcy5jbG9uZSgpOwogICAgICAgICAgY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oZnVuY3Rpb24gKGMpIHsgcmV0dXJuIGMucHV0KHJlcSwgY29weSkudGhlbihmdW5jdGlvbiAoKSB7IHJldHVybiB0cmltKGMpOyB9KTsgfSk7CiAgICAgICAgfQogICAgICAgIHJldHVybiByZXM7CiAgICAgIH0pLmNhdGNoKGZ1bmN0aW9uICgpIHsKICAgICAgICByZXR1cm4gY2FjaGVzLm1hdGNoKHJlcSkudGhlbihmdW5jdGlvbiAoaGl0KSB7IHJldHVybiBoaXQgfHwgY2FjaGVzLm1hdGNoKCIuL29mZmxpbmUuaHRtbCIpOyB9KTsKICAgICAgfSk7CiAgfQoKICAvKiDYp9mE2YPZiNivIChqcy9jc3MpINmF2YYg2KfZhNi02KjZg9ipINin2YTYo9mI2YQ6INij2Yog2KXYtdmE2KfYrSDYqNmK2YjYtdmEINmF2YYg2KPZiNmEINiq2K3Yr9mK2Ksg2YTZhNi12YHYrdipLgogICAgINmE2Ygg2KfZhNmG2Kog2YjZgti5INio2YbYsdis2Lkg2YTZhNmD2KfYtC4g2KfZhNi12YjYsSDZiNin2YTYrti32YjYtyDYqNiq2YHYttmEINmF2YYg2KfZhNmD2KfYtCDZgdmI2LHZi9inINmE2YTYs9ix2LnYqS4gKi8KICBpZiAoL1wuKD86anN8bWpzfGNzcykkL2kudGVzdCh1cmwucGF0aG5hbWUpKSB7CiAgICByZXR1cm4gZmV0Y2gocmVxLnVybCwgeyBjYWNoZTogIm5vLWNhY2hlIiwgY3JlZGVudGlhbHM6ICJzYW1lLW9yaWdpbiIgfSkudGhlbihmdW5jdGlvbiAocmVzKSB7CiAgICAgICAgaWYgKHJlcyAmJiByZXMuc3RhdHVzID09PSAyMDApIHsKICAgICAgICAgIHZhciBjb3B5ID0gcmVzLmNsb25lKCk7CiAgICAgICAgICBjYWNoZXMub3BlbihDQUNIRSkudGhlbihmdW5jdGlvbiAoYykgeyByZXR1cm4gYy5wdXQocmVxLCBjb3B5KS50aGVuKGZ1bmN0aW9uICgpIHsgcmV0dXJuIHRyaW0oYyk7IH0pOyB9KTsKICAgICAgICB9CiAgICAgICAgcmV0dXJuIHJlczsKICAgICAgfSkuY2F0Y2goZnVuY3Rpb24gKCkgewogICAgICAgIHJldHVybiBjYWNoZXMubWF0Y2gocmVxKS50aGVuKGZ1bmN0aW9uIChoaXQpIHsgcmV0dXJuIGhpdCB8fCBSZXNwb25zZS5lcnJvcigpOyB9KTsKICAgICAgfSk7CiAgfQoKICAvKiDYo9i12YjZhCDYq9in2KjYqtipICjYtdmI2LEv2K7Yt9mI2LcpOiDZhdmGINin2YTZg9in2LQg2YHZiNix2YvYpyDZhdi5INiq2K3Yr9mK2Ksg2YHZiiDYp9mE2K7ZhNmB2YrYqSAqLwogIHJldHVybiBjYWNoZXMubWF0Y2gocmVxKS50aGVuKGZ1bmN0aW9uIChoaXQpIHsKICAgICAgdmFyIG5ldCA9IGZldGNoKHJlcSkudGhlbihmdW5jdGlvbiAocmVzKSB7CiAgICAgICAgaWYgKHJlcyAmJiByZXMuc3RhdHVzID09PSAyMDApIHsKICAgICAgICAgIHZhciBjb3B5ID0gcmVzLmNsb25lKCk7CiAgICAgICAgICBjYWNoZXMub3BlbihDQUNIRSkudGhlbihmdW5jdGlvbiAoYykgeyByZXR1cm4gYy5wdXQocmVxLCBjb3B5KS50aGVuKGZ1bmN0aW9uICgpIHsgcmV0dXJuIHRyaW0oYyk7IH0pOyB9KTsKICAgICAgICB9CiAgICAgICAgcmV0dXJuIHJlczsKICAgICAgfSkuY2F0Y2goZnVuY3Rpb24gKCkgeyByZXR1cm4gaGl0OyB9KTsKICAgICAgcmV0dXJuIGhpdCB8fCBuZXQ7CiAgICB9KTsKICB9Cn0pOwo=
+// Englirise service worker
+// بيخدم الأصول الثابتة بس من نفس الموقع (HTML/CSS/JS/صور/خطوط).
+// أي طلب لسوبابيز أو لأي دومين تاني بيعدي على الشبكة زي ما هو — مفيش أي كاش
+// لطلبات الداتابيز ولا لبيانات طالب. الكاش محدود بـ60 ملف بالكتير، وأي إصدار
+// جديد بياخد مكان القديم على طول (skipWaiting + clients.claim).
+var VERSION = "englirise-v883-20261229";
+var CACHE = VERSION;
+var MAX_ENTRIES = 60;
+/* كاش الوسائط (mp3/pdf من سوبابيز) اسمه ثابت مش مربوط بالإصدار: كان بيتغيّر
+   مع كل نشر، فالطلاب كانوا بينزّلوا نفس الملفات من الأول كل مرة (داتا عليهم
+   وegress على المشروع). لو ملف وسائط اتحوّل لنفس اللينك، غيّر الاسم لـmedia-v2. */
+var MEDIA = "media-v1";
+var MEDIA_MAX = 80;
+var SHELL = [
+  "./", "./index.html", "./offline.html", "./offline-downloads.html", "./manifest.json",
+  "./css/styles.css", "./icon-192.png", "./icon-512.png", "./favicon.ico"
+];
+
+self.addEventListener("install", function (e) {
+  e.waitUntil(
+    caches.open(CACHE)
+      .then(function (c) { return c.addAll(SHELL); })
+      .catch(function () {})
+      .then(function () { return self.skipWaiting(); })
+  );
+});
+
+self.addEventListener("activate", function (e) {
+  e.waitUntil(
+    caches.keys().then(function (keys) {
+      /* بنمسح كاش الإصدارات القديمة والوسائط القديمة بس.
+         الدروس اللي الطالب نزّلها للأوفلاين (offline-lessons) مالهاش علاقة
+         بالإصدار، وكانت بتتمسح مع كل نشر — يعني الطالب كان بيفقد دروسه
+         المحمّلة كل مرة المنصة تتحدّث، من غير أي رسالة. */
+      return Promise.all(keys.filter(function (k) {
+        return k !== CACHE && k !== OFFLINE && k !== MEDIA;
+      }).map(function (k) { return caches.delete(k); }));
+    }).then(function () { return self.clients.claim(); })
+  );
+});
+
+self.addEventListener("message", function (e) {
+  if (e.data === "SKIP_WAITING") { self.skipWaiting(); return; }
+  var d = e.data || {};
+  var port = e.ports && e.ports[0];
+  if (d.type === "OFFLINE_CACHE" && Array.isArray(d.urls)) {
+    e.waitUntil(offlineCache(d.urls, function (done, total, bytes) {
+      if (port) port.postMessage({ type: "OFFLINE_PROGRESS", done: done, total: total, bytes: bytes });
+    }).then(function (st) {
+      if (port) port.postMessage({ type: "OFFLINE_DONE", ok: st.ok, bytes: st.bytes, failed: st.failed, total: d.urls.length });
+    }));
+    return;
+  }
+  if (d.type === "OFFLINE_DROP" && Array.isArray(d.urls)) {
+    e.waitUntil(offlineDrop(d.urls).then(function () {
+      if (port) port.postMessage({ type: "OFFLINE_DONE", ok: true, bytes: 0, failed: 0 });
+    }));
+    return;
+  }
+});
+
+/* ---- الأوفلاين: تخزين دروس كاملة بأمر الطالب + مسحها ----
+   كل درس بيتخزن في كاش منفصل (offline-lessons) عشان مسح درس ما يمسحش
+   باقي الموقع، والـfetch بيرجعله قبل أي حاجة تانية لما يكون موجود. */
+var OFFLINE = "offline-lessons";
+function offlineCache(urls, onProgress) {
+  var bytes = 0, failed = 0, done = 0;
+  return caches.open(OFFLINE).then(function (c) {
+    return urls.reduce(function (chain, u) {
+      return chain.then(function () {
+        return c.match(u).then(function (hit) {
+          if (hit) { done += 1; return; }
+          return fetch(u, { cache: "no-cache", credentials: "same-origin" }).then(function (res) {
+            if (!res || res.status >= 400) { failed += 1; return; }
+            var len = Number(res.headers.get("content-length") || 0);
+            var copy = res.clone();
+            return c.put(u, copy).then(function () { bytes += len; });
+          }).catch(function () { failed += 1; }).then(function () {
+            done += 1;
+            if (onProgress) onProgress(done, urls.length, bytes);
+          });
+        });
+      });
+    }, Promise.resolve()).then(function () {
+      return { ok: failed === 0 || bytes > 0, bytes: bytes, failed: failed };
+    });
+  });
+}
+function offlineDrop(urls) {
+  return caches.open(OFFLINE).then(function (c) {
+    return Promise.all(urls.map(function (u) { return c.delete(u).catch(function () {}); }));
+  });
+}
+
+self.addEventListener("push", function (event) {
+  var data = {};
+  try { data = event.data ? event.data.json() : {}; } catch (e) { data = { body: event.data ? event.data.text() : "" }; }
+  var title = data.title || "Englirise";
+  var options = {
+    body: data.body || "",
+    icon: "icon-192.png",
+    badge: "icon-192.png",
+    dir: "rtl",
+    lang: "ar",
+    tag: data.tag || "englirise-daily",
+    data: { url: data.url || "course.html" }
+  };
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener("notificationclick", function (event) {
+ event.notification.close();
+ var target = event.notification.data && event.notification.data.url
+ ? new URL(event.notification.data.url, self.registration.scope).href
+ : self.registration.scope;
+ event.waitUntil(
+ self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (clientList) {
+ var client = clientList.length ? clientList[0] : null;
+ if (client && "focus" in client) return client.focus();
+ if (self.clients.openWindow) return self.clients.openWindow(target);
+ })
+ );
+});
+
+/* سقف الكاش: لو زاد عن MAX_ENTRIES بنمسح الأقدم */
+function trim(cache) {
+  return cache.keys().then(function (keys) {
+    if (keys.length <= MAX_ENTRIES) return;
+    return Promise.all(keys.slice(0, keys.length - MAX_ENTRIES).map(function (k) { return cache.delete(k); }));
+  });
+}
+
+/* الأصول اللي بنكاشها: ملفات ثابتة بس. مفيش mp3/mp4 هنا لأن الوسائط على
+   سوبابيز أصلًا وبتعدي على الشبكة. */
+var STATIC_RE = /\.(?:css|js|mjs|png|jpe?g|webp|avif|gif|svg|ico|woff2?|ttf|otf|mp3|m4a|mp4|webm|ogg|pdf)$/i;
+
+self.addEventListener("fetch", function (e) {
+  var req = e.request;
+  if (req.method !== "GET") return;
+  var url = new URL(req.url);
+  /* درس محمّل أوفلاين؟ بنخدمه من كاش الدروس على طول، حتى لو النت شغال. */
+  e.respondWith(
+    caches.open(OFFLINE).then(function (c) { return c.match(req); }).then(function (hit) {
+      return hit || handle(req, url);
+    })
+  );
+  function handle(req, url) {
+  /* سوبابيز: بنتدخّل في ملفات الستوريج بس (كاش للوسائط)، وأي طلب تاني بيعدي زي ما هو */
+  var isStorage = url.pathname.indexOf("/storage/v1/object/") > -1;
+  if (url.origin !== self.location.origin && !isStorage) return fetch(req);
+  /* ملفات الستوريج (mp3/pdf/صور) من سوباباس: بنكاشها محليًا عشان تتفتح من
+     غير ما تتحمّل تاني، وده بيقلل الـegress على المشروع. */
+  if (url.pathname.indexOf("/storage/v1/object/") > -1) {
+    return (
+      caches.open(MEDIA).then(function (c) {
+        return c.match(req).then(function (hit) {
+          if (hit) return hit;
+          return fetch(req).then(function (res) {
+            if (res && (res.status === 200 || res.status === 206)) {
+              var copy = res.clone();
+              c.put(req, copy).then(function () {
+                c.keys().then(function (keys) {
+                  if (keys.length > MEDIA_MAX) {
+                    return Promise.all(keys.slice(0, keys.length - MEDIA_MAX).map(function (k) { return c.delete(k); }));
+                  }
+                });
+              });
+            }
+            return res;
+          });
+        });
+      })
+    );
+  }
+
+  var isStatic = STATIC_RE.test(url.pathname);
+  var isNav = req.mode === "navigate";
+  if (!isStatic && !isNav) return fetch(req);
+
+  if (isNav) {
+    /* HTML: الشبكة الأول عشان أي نشر جديد يبان على طول، والكاش لما النت يقع بس.
+       مهم: بنطلب بـcache:"no-cache" — من غيرها المتصفح بيرد من كاش HTTP بتاعه
+       (GitHub Pages بيحط max-age=600) فالنشر الجديد بيوصل متأخر 10 دقايق،
+       وأول reload بعد نشر كان بيرجع بنفس الصفحة القديمة. */
+    return fetch(req.url, { cache: "no-cache", credentials: "same-origin" }).then(function (res) {
+        if (res && res.status === 200) {
+          var copy = res.clone();
+          caches.open(CACHE).then(function (c) { return c.put(req, copy).then(function () { return trim(c); }); });
+        }
+        return res;
+      }).catch(function () {
+        return caches.match(req).then(function (hit) { return hit || caches.match("./offline.html"); });
+      });
+  }
+
+  /* الكود (js/css) من الشبكة الأول: أي إصلاح بيوصل من أول تحديث للصفحة.
+     لو النت وقع بنرجع للكاش. الصور والخطوط بتفضل من الكاش فورًا للسرعة. */
+  if (/\.(?:js|mjs|css)$/i.test(url.pathname)) {
+    return fetch(req.url, { cache: "no-cache", credentials: "same-origin" }).then(function (res) {
+        if (res && res.status === 200) {
+          var copy = res.clone();
+          caches.open(CACHE).then(function (c) { return c.put(req, copy).then(function () { return trim(c); }); });
+        }
+        return res;
+      }).catch(function () {
+        return caches.match(req).then(function (hit) { return hit || Response.error(); });
+      });
+  }
+
+  /* أصول ثابتة (صور/خطوط): من الكاش فورًا مع تحديث في الخلفية */
+  return caches.match(req).then(function (hit) {
+      var net = fetch(req).then(function (res) {
+        if (res && res.status === 200) {
+          var copy = res.clone();
+          caches.open(CACHE).then(function (c) { return c.put(req, copy).then(function () { return trim(c); }); });
+        }
+        return res;
+      }).catch(function () { return hit; });
+      return hit || net;
+    });
+  }
+});
