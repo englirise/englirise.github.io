@@ -45,6 +45,9 @@
       if (su) {
         const suVisible = !!(signupForm && !signupForm.hidden);
         su.textContent = suVisible ? (text || "") : "";
+        /* الرسالة القديمة تحت الفورم كانت بتكرر نفس النص — بنخليها فاضية
+           والطالب على تاب «حساب جديد». */
+        if (suVisible && text) { message.textContent = ""; }
         su.className = "auth-message" + (suVisible && type ? " " + type : "");
       }
     } catch (e) {}
