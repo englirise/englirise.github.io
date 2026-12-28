@@ -68,7 +68,8 @@
            الصفحة على الموبايل. دلوقتي الصفحة بتعرض صورة الفيديو وزرار،
            والإطار بيتحمّل بس لما الطالب يدوس. */
         var box = el("div", "lp-video");
-        var play = el("button", "lp-play", "▶ شغّل فيديو الدرس");
+        var play = el("button", "lp-play");
+        play.appendChild(el("span", "", "▶ شغّل فيديو الدرس"));
         play.type = "button";
         play.style.backgroundImage = "url(https://i.ytimg.com/vi/" + vid + "/hqdefault.jpg)";
         play.addEventListener("click", function () {
