@@ -319,13 +319,18 @@
     var tok = token(), uid = userId(), myGrade = null;
     var out = await Promise.all([
       (uid && tok) ? withTimeout(q("profiles?select=grade&id=eq." + uid, tok), 8000) : Promise.resolve(null),
-      (uid && tok) ? withTimeout(q("lessons?select=id,course_id&published=eq.true&course_id=in.(" + ids.join(",") + ")", tok), 8000) : Promise.resolve(null),
+      (uid && tok) ? withTimeout(q("lessons?select=id,course_id,unit&published=eq.true&course_id=in.(" + ids.join(",") + ")", tok), 8000) : Promise.resolve(null),
       (uid && tok) ? withTimeout(q("lesson_progress?select=lesson_id&user_id=eq." + uid, tok), 8000) : Promise.resolve(null),
       (uid && tok) ? withTimeout(q("course_access?select=course_id", tok), 8000) : Promise.resolve(null),
       withTimeout(rpc("public_counts", {}, tok), 8000),
       (uid && tok) ? withTimeout(Promise.all(ids.map(function (id) {
         return rpc("my_month_access", { p_course_id: id }, tok).catch(function () { return null; });
-      })), 8000) : Promise.resolve([])
+      })), 8000) : Promise.resolve([]),
+      /* امتحانات الصف نفسه. العدّاد القديم كان جاي من public_counts وبيعدّ
+         امتحانات مش بتاعت الصف (تالتة إعدادي كانت بتطلع ٦ وأولى ثانوي ٦).
+         هنا بنقرا امتحانات الصف المنشورة، ونحسب بس اللي وحدتها فيها دروس
+         منشورة — نفس قاعدة عرض الامتحان في صفحة الكورس. */
+      Promise.resolve(null)
     ]);
 
     myGrade = (out[0] && out[0][0] && out[0][0].grade) || null;
@@ -355,7 +360,18 @@
       });
     } catch (e) {}
     var months = out[5] || [];
-    var examsForGrade = (counts.exams && myGrade && counts.exams[myGrade]) || 0;
+    var unitsWithLessons = {};
+    lessons.forEach(function (l) { if (l.unit != null) unitsWithLessons[l.unit] = true; });
+    var gradeExams = [];
+    if (uid && tok && myGrade) {
+      try {
+        gradeExams = (await withTimeout(q("exams?select=id,grade,bank_unit&published=eq.true&grade=eq." + encodeURIComponent(myGrade), tok), 8000)) || [];
+      } catch (e) { gradeExams = []; }
+    }
+    var examsForGrade = gradeExams.filter(function (e) {
+      return e && (e.bank_unit == null || unitsWithLessons[e.bank_unit]);
+    }).length;
+    if (!myGrade) examsForGrade = 0;
 
     var grid = document.createElement("div");
     grid.className = "cc-grid";
