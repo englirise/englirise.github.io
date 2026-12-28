@@ -502,7 +502,7 @@
     /* كورس مفيهوش ولا درس منشور (زي تالتة ثانوي دلوقتي): كارت واحد صغير في
        صفحة فاضية بيبان مكسور. بنحط مكانه حالة فاضية واضحة — الكورس بيتجهّز،
        وزرار يرجّعه للكورسات. (كريم ٢٨ ديسمبر) */
-    var anyLessons = Object.keys(perCourse).some(function (k) { return (perCourse[k] || {}).total > 0; });
+    var anyLessons = ids.some(function (k) { return (perCourse[k] || {}).total > 0; });
     if (!anyLessons && rows.length === 1) {
       var gName = GRADES[(rows[0].getAttribute("data-grade") || "").toLowerCase()] || "";
       var emp = document.createElement("section");
