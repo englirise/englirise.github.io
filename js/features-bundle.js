@@ -751,6 +751,13 @@
     document.head.appendChild(st);
   }
 
+  function quizTabOpen() {
+    try {
+      var act = document.querySelector('[role="tab"][aria-selected="true"], .lesson-tab.active, .tabs button.active, .tab.active');
+      return !!(act && /تمرين/.test(act.textContent || ""));
+    } catch (e) { return false; }
+  }
+  document.addEventListener("click", function () { setTimeout(refresh, 80); }, true);
   function refresh() {
     var s = session();
     var id = lessonId();
@@ -764,7 +771,9 @@
       fab.addEventListener("click", open);
       document.body.appendChild(fab);
     }
-    fab.style.display = (s && id) ? "inline-block" : "none";
+    /* زرار «اسأل عن الدرس» العائم كان بيعدّي على آخر اختيار في تاب التمرين.
+       بنخبّيه وهو فاتح التمرين ويرجع في باقي التابات (كريم 28 ديسمبر). */
+    fab.style.display = (s && id && !quizTabOpen()) ? "inline-block" : "none";
     if (!id) close();
   }
 

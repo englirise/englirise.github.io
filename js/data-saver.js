@@ -348,7 +348,13 @@
       fired = true;
       try { obs.disconnect(); } catch (e) {}
       whenTourClosed(function () {
-        setTimeout(function () { if (!seenIntro()) showIntro(); }, 900);
+        /* كان بيفتح شيت كامل بيغطي الدرس لكل زائر جديد. بقى تنبيه صغير مش بيغطي
+           حاجة، وبيتسجل إنه اتشاف من أول مرة (كريم 28 ديسمبر). */
+        setTimeout(function () {
+          if (seenIntro()) return;
+          try { localStorage.setItem(INTRO_KEY, "1"); } catch (e) {}
+          toast("توفير النت شغال — الفيديو بيشتغل لما تدوس عليه، وملفات الدرس بتتحمّل مرة واحدة.");
+        }, 900);
       });
     }
     var obs = new MutationObserver(maybe);

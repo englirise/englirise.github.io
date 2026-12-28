@@ -37,6 +37,17 @@
     /* رسالة الخطأ كانت بتتكتب في عنصر فوق الفورم، فالطالب واقف عند خطوة 2
        مكانش يشوفها ويحس إن الزرار ميت. بنوديه عليها. */
     if (text) { try { message.scrollIntoView({ block: "nearest" }); } catch (e) {} }
+    /* عنصر الرسالة موجود جوه فورم الدخول، فلما الطالب واقف على «حساب جديد» الرسالة
+       كانت بتتكتب في عنصر مخفي ومحدش يشوفها (28 ديسمبر). بنكتبها في عنصر الفورم
+       الظاهر كمان. */
+    try {
+      const su = document.getElementById("su-message");
+      if (su) {
+        const suVisible = !!(signupForm && !signupForm.hidden);
+        su.textContent = suVisible ? (text || "") : "";
+        su.className = "auth-message" + (suVisible && type ? " " + type : "");
+      }
+    } catch (e) {}
   }
 
   function showTab(tab) {
