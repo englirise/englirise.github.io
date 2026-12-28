@@ -345,6 +345,21 @@
       c.total += 1;
       if (done[l.id]) c.done += 1;
     });
+    /* طالب مش مشترك: قراءة الدروس بترجع فاضي (RLS) فالكارت كان بيطلع ٠ درس.
+       public_curriculum بيرجّع عدد الدروس المنشورة للصف — أعداد بس، من غير أي
+       بيانات طلاب (كريم 28 ديسمبر). */
+    if (!lessons.length && myGrade) {
+      try {
+        var pcCur = await rpc("public_curriculum", { p_grade: myGrade }, tok);
+        var pcTot = Number((pcCur && pcCur.lessons) || 0);
+        if (pcTot > 0) {
+          var mineId = null;
+          rows.forEach(function (r) { if (r.getAttribute("data-mine") === "1") mineId = (r.getAttribute("href") || "").replace("#c-", ""); });
+          var targetId = mineId || ids[0];
+          if (targetId && !perCourse[targetId]) perCourse[targetId] = { total: pcTot, done: 0 };
+        }
+      } catch (e) {}
+    }
     if (!lessons.length && counts.lessons) {
       Object.keys(counts.lessons).forEach(function (k) { perCourse[k] = { total: counts.lessons[k], done: 0 }; });
     }

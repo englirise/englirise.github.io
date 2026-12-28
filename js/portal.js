@@ -755,6 +755,16 @@
           const lr = await client.from("lessons").select("unit").in("course_id", cids).eq("published", true);
           const units = {};
           ((lr && lr.data) || []).forEach(function (x) { if (x.unit != null) units[x.unit] = 1; });
+          /* طالب مش مشترك: قراءة الدروس بترجع فاضي (RLS)، فالقايمة كانت بتختفي
+             كلها. بناخد الوحدات من public_curriculum — عناوين وأعداد بس، من غير
+             أي بيانات طلاب. */
+          if (!Object.keys(units).length) {
+            try {
+              const pc = await client.rpc("public_curriculum", { p_grade: studentGrade });
+              const cu = (pc && pc.units) || [];
+              cu.forEach(function (u) { if (u && u.u != null) units[u.u] = 1; });
+            } catch (e) {}
+          }
           exams = (exams || []).filter(function (e) { return e.bank_unit == null || units[e.bank_unit]; });
         }
       } catch (e) {}
