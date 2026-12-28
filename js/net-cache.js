@@ -305,6 +305,7 @@
                      headers: new Headers({ "Content-Type": "application/json" }) });
   }
   var TTL = 30000;          // a read stays shared for 30s
+  var RPC_SHARE_TTL = 30000; // identical read-only rpc calls share one answer
   var AUTH_TTL = 10000;     // the signed-in identity stays shared for 10s
   var MAX = 400;            // hard cap on cached reads
 
@@ -587,7 +588,7 @@
      (60 مللي) ونبعتها مرة واحدة، وكل مستدعي بياخد رده. أي حاجة مش بسيطة
      (embeds، in.(...)، count=exact، single) بتروح بطريقها العادي، ولو الدالة
      رجّعت أي خطأ كل الطلبات بترجع للطريق العادي ومش بنحاول تاني. */
-  var BUNDLE_GAP = 120, BUNDLE_MAX = 10, BUNDLE_TIMEOUT = 12000, BUNDLE_ITEM_TIMEOUT = 6000;
+  var BUNDLE_GAP = 300, BUNDLE_MAX = 12, BUNDLE_TIMEOUT = 12000, BUNDLE_ITEM_TIMEOUT = 6000;
   /* الدفعة الواحدة لازم تكون كلها بنفس الجلسة: لو أول طلب فيها كان بلا توكن،
      الفانكشن كانت بتتنفّذ كـ anon وترجع [] لكل الجداول المحمية، والرد الفاضي
      ده كان بيتخزن تحت مفتاح الطالب المسجّل. عشان كده كل جلسة ليها طابور لوحدها. */
@@ -1177,7 +1178,25 @@
            تعيد قراءة نفس الجداول وتعمل طلبات مكررة. بنقارن بالمسار من غير
            الأصل، فالنداء بيتعرف عليه كقراءة ومابيمسحش حاجة. */
         var rpcPath = url.replace(/^https?:\/\/[^/]+/, "");
-        if (RPC_READ_ONLY.test(rpcPath)) return origFetch(input, init);
+        /* نداءات القراءة (rpc) كانت بتروح للسيرفر كل مرة من غير ما تتشارك:
+           في فتحة الكورس الواحدة my_month_access اتنادى 7 مرات وsite_images
+           5 مرات وread_bundle 10 مرات، وكلهم نفس الرد بالظبط. دلوقتي النداء
+           المتطابق (نفس المسار ونفس البادي ونفس الجلسة) بيتنفّذ مرة واحدة،
+           وأي مستدعي تاني بياخد نفس الرد وهو في الطريق أو خلال 30 ثانية. */
+        if (RPC_READ_ONLY.test(rpcPath)) {
+          var rkey = "rpc|" + rpcPath + "|" + authOf(init) + "|" +
+            (init && init.body ? String(init.body) : "");
+          var rnow = Date.now();
+          var rhit = cache.get(rkey);
+          if (rhit && rnow - rhit.t < RPC_SHARE_TTL) return rhit.p.then(function (r) { return r.clone(); });
+          var rp = origFetch(input, init).then(snapshot).then(function (snap) {
+            if (!(snap.status >= 200 && snap.status < 300)) cache.delete(rkey);
+            return rebuild(snap);
+          });
+          cache.set(rkey, { t: rnow, p: rp, sel: null });
+          rp.catch(function () { cache.delete(rkey); });
+          return rp.then(function (r) { return r.clone(); });
+        }
         if (!tname || rpcPath.indexOf("/rest/v1/rpc/") !== -1) cache.clear();
         else cache.forEach(function (v, k) { if (k.indexOf("/rest/v1/" + tname + "?") === 0) cache.delete(k); });
       }
