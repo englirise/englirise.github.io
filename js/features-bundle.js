@@ -715,6 +715,62 @@
  attachRow.appendChild(fileIn);
  attachRow.appendChild(shotNote);
  sheet.appendChild(attachRow);
+ /* 🎙 تسجيل صوتي للسؤال: تسجيل من الميكروفون (أقصى ٩٠ ثانية)، رفع على نفس bucket
+    التسجيلات، والرسالة بتحمل مساره — js/ticket-media.js بيعرضه مشغّل صوت. */
+ var voice = null, rec = null, recChunks = [], recT0 = 0, recTimer = null;
+ var voiceBtn = el("button", "", "🎙 سجّل صوتك");
+ voiceBtn.type = "button";
+ voiceBtn.style.cssText = "background:#0F2233;color:#5EE0F5;border:1px solid rgba(94,224,245,.4);border-radius:12px;padding:9px 13px;font:inherit;font-size:.84rem;font-weight:700;cursor:pointer";
+ var voiceNote = el("span", "", "");
+ voiceNote.style.cssText = "font-size:.8rem;color:#7C93A8";
+ attachRow.appendChild(voiceBtn);
+ attachRow.appendChild(voiceNote);
+ function stopRec() {
+   if (recTimer) { clearInterval(recTimer); recTimer = null; }
+   try { if (rec && rec.state !== "inactive") rec.stop(); } catch (e) {}
+ }
+ voiceBtn.addEventListener("click", function () {
+   if (rec && rec.state === "recording") { stopRec(); return; }
+   var s = session();
+   if (!s) { voiceNote.textContent = "سجّل دخولك الأول."; return; }
+   if (!navigator.mediaDevices || !window.MediaRecorder) { voiceNote.textContent = "المتصفح ده مش بيسجّل صوت."; return; }
+   navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+     recChunks = [];
+     var mime = "";
+     try { if (window.MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported("audio/webm;codecs=opus")) mime = "audio/webm;codecs=opus"; } catch (e) {}
+     rec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+     rec.ondataavailable = function (e) { if (e.data && e.data.size) recChunks.push(e.data); };
+     rec.onstop = function () {
+       try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+       voiceBtn.textContent = "🎙 سجّل صوتك";
+       var blob = new Blob(recChunks, { type: rec.mimeType || "audio/webm" });
+       if (!blob.size) { voiceNote.textContent = "التسجيل فاضي، جرّب تاني."; return; }
+       voiceNote.textContent = "بنرفع التسجيل…";
+       var ext = /mp4/.test(blob.type) ? "m4a" : /ogg/.test(blob.type) ? "ogg" : "webm";
+       var path = s.uid + "/ticket-voice-" + Date.now() + "." + ext;
+       fetch(URL + "/storage/v1/object/voice-recordings/" + path, {
+         method: "POST",
+         headers: { apikey: KEY, Authorization: "Bearer " + s.token, "Content-Type": blob.type || "audio/webm", "x-upsert": "false" },
+         body: blob
+       }).then(function (r) {
+         if (!r.ok) { voiceNote.textContent = "الرفع مش راضي يعدّي، جرّب تاني."; return; }
+         voice = { path: path };
+         voiceNote.textContent = "التسجيل جاهز ✓ (" + Math.max(1, Math.round(blob.size / 1024)) + " كيلو)";
+       }, function () { voiceNote.textContent = "الرفع مش راضي يعدّي، جرّب تاني."; });
+     };
+     rec.start();
+     recT0 = Date.now();
+     voiceBtn.textContent = "⏹ وقّف التسجيل";
+     voiceNote.textContent = "بنسجّل… 0s";
+     recTimer = setInterval(function () {
+       var sec = Math.round((Date.now() - recT0) / 1000);
+       voiceNote.textContent = "بنسجّل… " + sec + "s";
+       if (sec >= 90) stopRec();
+     }, 500);
+   }, function () {
+     voiceNote.textContent = "مش قادر أوصل للميكروفون. اسمح للمتصفح بالتسجيل وجرّب تاني.";
+   });
+ });
  function shrinkImg(file, cb) {
    var img = new Image();
    var u = window.URL.createObjectURL(file);
@@ -784,7 +840,7 @@
         var tid = r.data[0].id;
         return api("ticket_messages", {
           method: "POST",
-          body: { ticket_id: tid, sender: "student", body: text + (shot ? "\n#IMG:voice-recordings/" + shot.path : "") + (id ? "\n#L:" + id : "") }
+          body: { ticket_id: tid, sender: "student", body: text + (shot ? "\n#IMG:voice-recordings/" + shot.path : "") + (voice ? "\n#AUD:voice-recordings/" + voice.path : "") + (id ? "\n#L:" + id : "") }
         }).then(function (m) {
           send.disabled = false;
           if (m.error) { status.textContent = "التذكرة اتفتحت بس الرسالة ما اتبعتتش، جرّب تاني."; return; }
