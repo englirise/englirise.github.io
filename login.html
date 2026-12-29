@@ -678,5 +678,17 @@ window.addEventListener("load", function () {
 <script src="js/public-auth.js?v=914" defer></script>
 <script src="js/nav-compact.js?v=914" defer></script>
 <script src="js/passkey.js?v=953" defer></script>
+<script id="login-next-return">
+(function(){
+  var q=new URLSearchParams(location.search);
+  var n=q.get("next");
+  if(!n) return;
+  if(n.indexOf("://")>-1 || n.indexOf("//")===0) return;
+  function has(){ try{ for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(/^sb-.*-auth-token$/.test(k)){ var v=localStorage.getItem(k); if(v&&v.length>20) return true; } } }catch(e){} return false; }
+  if(has()){ location.replace(n); return; }
+  var t=setInterval(function(){ if(has()){ clearInterval(t); location.replace(n); } },800);
+  setTimeout(function(){ clearInterval(t); },180000);
+})();
+</script>
 </body>
 </html>
