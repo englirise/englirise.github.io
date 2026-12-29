@@ -1,57 +1,45 @@
 -- =====================================================================
 -- Englirise — قفل تعديل الطالب على بياناته الشخصية (٣٠ ديسمبر ٢٠٢٦)
--- القرار: الطالب بيشوف بياناته بس. تعديل الاسم/الصف/الموبايل/الإيميل من
--- لوحة الأدمن فقط. الحقول اللي الطالب فعلًا محتاج يعدّلها (قبول الشروط)
--- مسموحة بأعمدة محددة.
--- شغّل الملف كامل مرة واحدة في SQL Editor. التراجع: ملف *_rollback.sql
+-- الحالة قبل: profiles كان فيه سياستين UPDATE للطالب ("Students can update
+-- own profile" و"Students can update their own profile") + triggers
+-- (protect_grade / protect_approved / protect_content_admin) بتحمي بعض الحقول.
+-- الثغرة: full_name و contact_email و student_type كانوا مفتوحين للطالب.
+-- الحل: trigger واحد بيقفل حقول الهوية على أي تحديث من غير الأدمن، ويسيب
+-- الحقول اللي الطالب فعلًا محتاجها (policy_version, policy_accepted_at,
+-- tour_done, show_on_class_board).
+-- نُفِّذ فعليًا على المشروع muylazfwejossqxfxgis في ٢٩/١٢/٢٠٢٦ ٢٢:٤٣ UTC.
+-- التراجع: ملف *_rollback.sql
 -- =====================================================================
-
 begin;
 
--- 1) دالة الأدمن: نفس تعريف is_admin المستخدم في باقي السياسات
-do $$
+create or replace function public.profiles_guard_self_update()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
 begin
-  if not exists (
-    select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-    where p.proname = 'is_admin' and n.nspname = 'public'
-  ) then
-    raise notice 'is_admin() not found — the policies below will use auth.jwt() claim instead';
+  -- service role / سكربتات السيرفر (مفيش مستخدم) تعدي
+  if auth.uid() is null then return new; end if;
+  -- الأدمن يعدل كل حاجة
+  if coalesce(public.is_admin(), false) then return new; end if;
+  -- الطالب: حقول الهوية مقفولة
+  if new.full_name    is distinct from old.full_name
+     or new.grade       is distinct from old.grade
+     or new.approved    is distinct from old.approved
+     or new.student_type is distinct from old.student_type
+     or new.contact_email is distinct from old.contact_email
+     or new.content_admin is distinct from old.content_admin then
+    raise exception 'profile_fields_locked'
+      using errcode = '42501',
+            hint = 'identity fields are admin-only';
   end if;
+  return new;
 end $$;
 
--- 2) اقفل أي سياسة UPDATE مفتوحة على profiles للطالب
-do $$
-declare r record;
-begin
-  for r in
-    select policyname from pg_policies
-    where schemaname = 'public' and tablename = 'profiles' and cmd in ('UPDATE','ALL')
-  loop
-    execute format('drop policy if exists %I on public.profiles', r.policyname);
-  end loop;
-end $$;
-
--- 3) اسمح للتطبيق (service role / bypass) والأدمن فقط بالتعديل الكامل
-create policy "profiles_update_admin_only"
-  on public.profiles
-  for update
-  to authenticated
-  using (
-    coalesce((select public.is_admin()), false) = true
-    or coalesce((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin', false)
-  )
-  with check (
-    coalesce((select public.is_admin()), false) = true
-    or coalesce((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin', false)
-  );
-
--- 4) القراءة زي ما هي: صاحب الصف أو الأدمن
---    (لو فيه سياسة قراءة موجودة مش بنلمسها)
+drop trigger if exists profiles_guard_self_update on public.profiles;
+create trigger profiles_guard_self_update
+  before update on public.profiles
+  for each row execute function public.profiles_guard_self_update();
 
 commit;
-
--- =====================================================================
--- ملاحظة: لو ظهر خطأ "function public.is_admin() does not exist" شغّل
--- الملف بعد استبدال الشرطين بـ:
---   (auth.jwt() -> 'app_metadata' ->> 'role') = 'admin'
--- =====================================================================

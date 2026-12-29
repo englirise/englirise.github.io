@@ -1,14 +1,5 @@
 -- تراجع عن قفل تعديل بيانات الطالب — يرجّع سلوك ما قبل ٣٠ ديسمبر ٢٠٢٦
 begin;
-
-drop policy if exists "profiles_update_admin_only" on public.profiles;
-
--- السياسة الأصلية: الطالب يقدر يعدّل صفّه بنفسه
-create policy "profiles_update_own"
-  on public.profiles
-  for update
-  to authenticated
-  using (auth.uid() = id)
-  with check (auth.uid() = id);
-
+drop trigger if exists profiles_guard_self_update on public.profiles;
+drop function if exists public.profiles_guard_self_update();
 commit;

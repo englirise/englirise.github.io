@@ -2556,58 +2556,31 @@
   }
 
   function buildAccount(user, profile) {
-    /* كارت «بياناتي» بعد الدخول: عرض بس — الطالب مايعدّلش اسمه ولا صفه ولا
-       باسووره (قرار كريم ٣٠ ديسمبر). التعديل من لوحة الأدمن، وكلمة المرور
-       بتتغير عن طريق مستر كريم على واتساب. الشكل نفس فورم الدخول بالحرف. */
+    /* الحالة بعد الدخول: كارت واحد بسيط — «أهلًا {الاسم الأول}» + الصف +
+       تسجيل الخروج + سطر كلمة المرور. مفيش خانات بيانات (قرار كريم ٣٠ ديسمبر). */
     var details = h("div", "acc-card");
     details.id = "account-card";
 
-    try {
-      var copyEl = document.querySelector(".auth-copy");
-      if (copyEl && getComputedStyle(copyEl).display === "none") {
-        var head = h("div", "acc3-head");
-        head.style.cssText = "padding:0 0 10px;text-align:center";
-        var eb = h("span", "eyebrow", "STUDENT AREA");
-        eb.style.cssText = "display:inline-block;font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--cyan,#12C8DC);margin-bottom:6px";
-        var h3 = h("h3", "", "منطقة دخول الطالب");
-        h3.style.cssText = "margin:0 0 6px;font-size:20px;font-weight:800";
-        var pp = h("p", "", "أنشئ حسابك أو سجّل دخولك لمتابعة ملفك الدراسي.");
-        pp.style.cssText = "margin:0;font-size:13px;color:var(--muted,#8aa0b4)";
-        head.append(eb, h3, pp);
-        details.appendChild(head);
-      }
-    } catch (e) {}
-
-    /* نفس حاوية فورم الدخول البيضا بالحرف */
     var box = h("div", "acc3-box");
-    /* نفس شكل .auth-box بالحرف — كلاس تاني عشان .auth-box بيتخفي بعد الدخول */
-    box.style.cssText = "display:block;border:1px solid var(--edge);border-radius:18px;padding:20px;background:var(--bg)";
+    box.style.cssText = "display:block;border:1px solid var(--edge);border-radius:18px;padding:20px;background:var(--bg);text-align:center";
     details.appendChild(box);
-    var form = h("div", "auth-form acc3");
-    box.appendChild(form);
 
     var sessionName = (user && user.user_metadata && user.user_metadata.full_name) || "";
     var name = String(profile.full_name || sessionName || "").trim();
     var phone = phoneOf(user);
-    var email = String(profile.contact_email || "").trim();
     var gradeName = GRADE_NAMES[String(profile.grade || "").toLowerCase()] || "";
+    var first = name.split(/\s+/)[0] || "";
 
-    function ro(labelText, value, id) {
-      var l = h("label", "", labelText);
-      if (id) l.setAttribute("for", id);
-      var i = h("input", "");
-      i.type = "text";
-      if (id) i.id = id;
-      i.value = value || "";
-      i.readOnly = true;
-      i.tabIndex = -1;
-      i.setAttribute("aria-readonly", "true");
-      i.style.cssText = "cursor:default";
-      form.append(l, i);
-      return i;
+    var hi = h("h3", "", "أهلًا " + (first || "بك"));
+    hi.style.cssText = "margin:0 0 4px;font-size:21px;font-weight:800";
+    box.appendChild(hi);
+
+    if (gradeName) {
+      var gr = h("p", "", gradeName);
+      gr.style.cssText = "margin:0;font-size:13px;color:var(--muted,#8aa0b4)";
+      box.appendChild(gr);
     }
 
-    /* الهيدر القديم (أهلًا + الرقم) وعنوان «بياناتي» بيكرروا اللي تحت، فبيتخفوا. */
     try {
       var oldHead = document.querySelector("#student-dashboard .acct-head");
       if (oldHead) oldHead.style.display = "none";
@@ -2615,34 +2588,18 @@
       if (oldTitle) oldTitle.style.display = "none";
     } catch (e) {}
 
-    ro("الاسم بالكامل", name || "—", "acc3-name");
-    var phoneIn = ro("رقم الموبايل", phone || "—", "acc3-phone");
-    phoneIn.dir = "ltr";
-    phoneIn.style.textAlign = "left";
-    phoneIn.style.direction = "ltr";
-    ro("الصف", gradeName || "الصف مش محدد", "acc3-grade");
-    var emailIn = ro("الإيميل", email || "مش مضاف", "acc3-email");
-    /* الإيميل لاتيني: بنعرضه من الشمال لليمين ومن غير ما يتقص أوله */
-    emailIn.dir = "ltr";
-    emailIn.style.textAlign = "left";
-    emailIn.style.direction = "ltr";
-    emailIn.style.fontSize = "14px";
-    emailIn.style.textOverflow = "ellipsis";
-    emailIn.title = email || "";
-
-    /* كلمة المرور: مفيش خانة. التغيير عن طريق مستر كريم على واتساب. */
-    var note = h("p", "pf-note", "كلمة المرور بتتغير عن طريق مستر كريم.");
-    note.style.cssText = "margin:2px 0 0;font-size:12px;color:var(--muted,#8aa0b4)";
+    var note = h("p", "", "كلمة المرور بتتغير عن طريق مستر كريم.");
+    note.style.cssText = "margin:16px 0 0;font-size:12.5px;color:var(--muted,#8aa0b4)";
     var waBtn = h("button", "text-action", "اطلب كلمة مرور جديدة على واتساب");
     waBtn.type = "button";
-    waBtn.style.cssText = "justify-self:start;margin-top:0";
+    waBtn.style.cssText = "margin-top:2px;font-size:13px";
     waBtn.addEventListener("click", function () {
       var msg = "السلام عليكم مستر كريم، أنا طالب على Englirise وعايز أغير كلمة المرور بتاعتي."
         + (phone ? (" رقم الموبايل بتاعي: " + phone + ".") : "");
       var url = window.engWa ? window.engWa(msg) : "https://wa.me/201558582141?text=" + encodeURIComponent(msg);
       try { window.open(url, "_blank", "noopener"); } catch (e) { location.href = url; }
     });
-    form.append(note, waBtn);
+    box.append(note, waBtn);
 
     return details;
   }
