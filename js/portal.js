@@ -938,6 +938,12 @@
       if (isStale()) return;
       if (hasMonth) {
         examList.appendChild(mk("p", "exam-muted", t("مفيش امتحانات متاحة لصفك دلوقتي.", "No exams are available for your grade yet.")));
+        if (hiddenByUnits > 0) {
+          examList.appendChild(mk("p", "exam-muted", t(
+            "فيه " + AN(hiddenByUnits) + " امتحان على صفك بس وحداتهم لسه دروسها ما نزلتش — هتظهر أول ما الدروس تنزل.",
+            hiddenByUnits + " exams are for units whose lessons are not published yet — they appear once the lessons do."
+          )));
+        }
       } else {
         examList.appendChild(mk("p", "exam-muted", t("امتحانات صفك بتفتح مع الاشتراك. فعّل الشهر الأول من صفحة كورساتك، والامتحانات هتظهر هنا على طول.", "Your grade exams open with an active month. Activate the first month from your courses page and they will show up here.")));
         const go = mk("a", "btn", t("افتح كورساتي", "Open my courses"));
