@@ -918,7 +918,12 @@
     /* زرار «اسأل عن الدرس» العائم كان بيعدّي على آخر اختيار في تاب التمرين.
        بنخبّيه وهو فاتح التمرين ويرجع في باقي التابات (كريم 28 ديسمبر). */
     watchQuiz();
-    fab.style.display = (s && id && !quizInView()) ? "inline-block" : "none";
+    var __show = !!(s && id && !quizInView());
+    /* الكلاس ده هو اللي بيخلي الزرار يظهر على الموبايل (شوف ستايل
+       #ls-ask-fab في course.html): من غيره كان بيتفرض ظاهر كدايرة سودا
+       على أي صفحة حتى لو مفيش درس مفتوح. */
+    try { fab.classList.toggle("eng-on", __show); } catch (e) {}
+    fab.style.display = __show ? "inline-block" : "none";
     if (!id) close();
   }
 

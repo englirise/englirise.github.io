@@ -2533,7 +2533,7 @@ html[data-theme="dark"] .lp-on .lx-playerbar{border-color:#1E3B4B}
     HEAVY.forEach(function (f) {
       if (document.querySelector('script[data-heavy="' + f + '"]')) return;
       var s = document.createElement("script");
-      s.src = "js/" + f + ".js?v=966";
+      s.src = "js/" + f + ".js?v=992";
       s.defer = true;
       s.setAttribute("data-heavy", f);
       document.body.appendChild(s);
@@ -2894,11 +2894,20 @@ html[data-theme="dark"] .lp-on .lx-playerbar{border-color:#1E3B4B}
   .ls-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px!important}
   .ls-chips .ls-chip{border-radius:999px!important;border:1px solid #cfe0ea!important;background:#f7fbfd!important;padding:8px 13px!important;font-size:13px!important;font-weight:600}
   .ls-step{margin-top:14px!important}
+  /* شريط «جاري التحميل…» كان أسود غامق على الصفحة الفاتحة، فبيبان زي مستطيل
+     أسود وسط صفحة بيضا وقت التحميل. في الوضع الفاتح بقى أبيض بنص غامق. */
+  html:not([data-theme="dark"]) #route-pill{background:#FFFFFF;color:#0E2130;border-color:#CFE0EA;box-shadow:0 8px 22px rgba(11,26,40,.14)}
   @media (max-width:520px){
     #app{margin:10px 10px 84px!important;padding:14px 12px 18px!important;border-radius:16px}
     .ls-hero{padding:14px 12px!important;border-radius:16px!important}
     #ls-ask-fab{bottom:calc(env(safe-area-inset-bottom,0px) + 152px)!important;right:10px!important;padding:8px 12px!important;font-size:.82rem!important}
-    #ls-ask-fab{width:46px!important;height:46px!important;border-radius:50%!important;padding:0!important;font-size:0!important;display:grid!important;place-items:center!important;overflow:hidden}
+    /* زرار «اسأل عن الدرس» بتاع الدرس بس. كان على الموبايل display:grid!important
+       فبيتفرض ظاهر على أي صفحة (الأكسنت/المستويات/الكورسات) قبل ما الـJS يخبّيه،
+       فيطلع دايرة سودا صغيرة على صفحة فاتحة — «النقطة السودا» (كريم ٣٠ ديسمبر).
+       بقى يظهر بس لما الـJS يعلّمه eng-on، أي لما يكون فيه درس مفتوح فعلًا. */
+    #ls-ask-fab{width:46px!important;height:46px!important;border-radius:50%!important;padding:0!important;font-size:0!important;overflow:hidden}
+    #ls-ask-fab:not(.eng-on){display:none!important}
+    #ls-ask-fab.eng-on{display:grid!important;place-items:center!important}
     #ls-ask-fab::before{content:\201C\1F4AC\201D;font-size:20px;line-height:1}
   }
 </style>
