@@ -3436,10 +3436,28 @@ window.ENG_READING_COUNTS = {"A1": 13, "A2": 12, "B1": 12, "B2": 6, "C1": 6, "C2
     });
   }
 
+  function refreshReplies() {
+    var client = sb();
+    if (!client) return;
+    client.from("ticket_messages").select("id,ticket_id,created_at").eq("sender", "teacher").is("read_by_student_at", null).order("created_at", { ascending: false }).limit(10).then(function (reps) {
+      var rows = (reps && reps.data) || [];
+      var have = {};
+      items.forEach(function (it) { if (it.kind === "reply") have[it.id + "|" + it.at] = 1; });
+      rows.forEach(function (m) {
+        var key = m.ticket_id + "|" + m.created_at;
+        if (have[key]) return;
+        have[key] = 1;
+        items.push({ kind: "reply", id: m.ticket_id, title: NT("notify.kind.replyTitle", "ردّ مستر كريم على سؤالك — افتح «تذاكر الدعم»"), at: m.created_at });
+      });
+      items.sort(function (a, b) { return String(b.at).localeCompare(String(a.at)); });
+      items = items.slice(0, 12);
+      if (panel && !panel.hidden) render();
+  }
+
   function togglePanel() {
     buildPanel();
     panel.hidden = !panel.hidden;
-    if (!panel.hidden) { render(); markSeen(); Promise.resolve().then(function () { load().catch(function () {}); }); }
+    if (!panel.hidden) { render(); markSeen(); refreshReplies(); }
   }
 
   function openExam(id, title) {
