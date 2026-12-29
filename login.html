@@ -648,10 +648,11 @@ window.addEventListener("load", function () {
   /* features-bundle فيه زراير نتيجة الامتحان (نموذج الإجابة، أخطائي، ونموذجين
      الإجابة المقالية). من غيره الصفحة دي كانت بتعرض الزراير ميتة والزرارين
      المقاليين مبيظهروش خالص. */
-  var REST = ["features-bundle","student-admin","extras","extras2","extras3","monthly-export","extras4","extras5","extras6","ux1","admin-grades","admin-polish"];
+  /* الطالب اللي داخل بالفعل بيتبعت على «كورساتي» على طول، فمش محتاج حزم
+     الأدوات هنا: كانت بتحمّل extras* وتزرع كروت البحث والنقاط وألعاب المفردات
+     تحت بياناته في صفحة الدخول. الأدوات مكانها تاب «أدواتي» جوه الكورس. */
   var LATE = CORE;
   function load() {
-    try { if (window.engStoredSession && window.engStoredSession()) LATE = CORE.concat(REST); } catch (e) {}
     LATE.forEach(function (f) {
       if (document.querySelector('script[data-late="' + f + '"]')) return;
       var s = document.createElement("script");
