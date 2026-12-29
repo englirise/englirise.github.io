@@ -3419,9 +3419,9 @@ window.ENG_READING_COUNTS = {"A1": 13, "A2": 12, "B1": 12, "B2": 6, "C1": 6, "C2
       var row = el("a", null, "display:block;text-decoration:none;color:inherit;padding:10px;border-radius:10px;margin:0 0 6px;background:rgba(18,200,220,.08);border:1px solid var(--edge,var(--navy-700))");
       row.href = "#";
       var kLabel = it.kind === "exam" ? NT("notify.kind.exam", "امتحان جديد") : (it.kind === "reply" ? NT("notify.kind.reply", "رد على سؤالك") : NT("notify.kind.lesson", "درس جديد"));
-      var kBg = it.kind === "exam" ? "#3b2f6b" : (it.kind === "reply" ? "#4a2530" : "#123a3f");
-      var kFg = it.kind === "exam" ? "#c9b8ff" : (it.kind === "reply" ? "#ffb4c4" : "#7ff0ff");
-      var kind = el("span", kLabel, "display:inline-block;font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:999px;background:" + kBg + ";color:" + kFg);
+      var kBg = it.kind === "exam" ? "#3b2f6b" : "#123a3f";
+      var kFg = it.kind === "exam" ? "#c9b8ff" : "#7ff0ff";
+      var kind = el("span", kLabel, "display:inline-block;max-width:100%;font-size:.7rem;font-weight:700;line-height:1.5;padding:2px 8px;border-radius:999px;white-space:normal;background:" + kBg + ";color:" + kFg);
       row.appendChild(kind);
       row.appendChild(el("div", it.title, "margin:6px 0 2px;font-weight:700;font-size:.92rem;line-height:1.5"));
       row.appendChild(el("small", fmt(it.at), "color:var(--muted,#8fb2c4);font-size:.75rem"));
