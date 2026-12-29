@@ -137,7 +137,11 @@
       ".acc2-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}",
       ".acc2-actions .acc2-btn{flex:1 1 auto;min-width:118px;padding:11px 16px}",
       "@media(max-width:480px){.acc2-k{min-width:76px;font-size:.79rem}.acc2-v{font-size:.93rem}.acc2-btn{padding:8px 12px}}",
-      "#student-dashboard #account-card{margin:0;padding:0;border:0;background:transparent}",
+      "#student-dashboard #account-card{margin:0;padding:0;border:0;background:transparent;box-shadow:none}",
+      "#student-dashboard{padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}",
+      "#student-dashboard .acc3-box{display:block}",
+      "#student-dashboard .acc3 input{background:var(--panel);color:var(--ink);opacity:1;-webkit-text-fill-color:currentColor;font-weight:600}",
+      "#student-dashboard .acc3 input[readonly]{cursor:text}",
       "#student-dashboard .acct-head{display:none!important}",
       "#student-dashboard .acct-title{display:none!important}",
       "#student-dashboard .acc3{width:100%}",
@@ -172,8 +176,11 @@
       }
     } catch (e) {}
 
+    /* نفس حاوية فورم الدخول البيضا بالحرف */
+    var box = h("div", "auth-box acc3-box");
+    details.appendChild(box);
     var form = h("div", "auth-form acc3");
-    details.appendChild(form);
+    box.appendChild(form);
 
     var sessionName = (user && user.user_metadata && user.user_metadata.full_name) || "";
     var name = String(profile.full_name || sessionName || "").trim();

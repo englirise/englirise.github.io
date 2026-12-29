@@ -2578,8 +2578,11 @@
       }
     } catch (e) {}
 
+    /* نفس حاوية فورم الدخول البيضا بالحرف */
+    var box = h("div", "auth-box acc3-box");
+    details.appendChild(box);
     var form = h("div", "auth-form acc3");
-    details.appendChild(form);
+    box.appendChild(form);
 
     var sessionName = (user && user.user_metadata && user.user_metadata.full_name) || "";
     var name = String(profile.full_name || sessionName || "").trim();
