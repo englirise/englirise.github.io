@@ -343,8 +343,13 @@
     return n;
   }
 
+  /* كل واجبات الموديول ده مكتوبة لكورس واحد: تالتة ثانوي.
+     الدرس لازم يكون من نفس الكورس، وإلا التاب يختفي — واجب صف تاني أسوأ من مفيش واجب. */
+  var HW_COURSE = "grade12";
+
   function find(lesson) {
     if (!lesson) return null;
+    if (String(lesson.course_grade || "") !== HW_COURSE) return null;
     var pos = Number(lesson.position);
     for (var i = 0; i < HW.length; i++) {
       if (HW[i].pos === pos && (!lesson.unit || !HW[i].u || HW[i].u === Number(lesson.unit))) return HW[i];

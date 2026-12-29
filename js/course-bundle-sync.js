@@ -9656,7 +9656,17 @@ const fileLink = x => { if (!/^storage:/.test(x.url)) return h('a',{class:'file'
       await new Promise((_r) => setTimeout(_r, 100));
     }
   }
-  const hwEl = (window.EngLessonHW ? window.EngLessonHW.build(d) : null) || null;
+  /* درجة كورس الدرس: بنجيبها قبل بناء الواجب عشان الواجب مايظهرش لدرس من كورس تاني
+     حتى لو الموضع والوحدة اتطابقوا. مخزّنة لكل كورس على حدة، مش متغير عام واحد. */
+  window.__cgCache = window.__cgCache || {};
+  if (d.course_id && window.__cgCache[d.course_id] === undefined) {
+    try {
+      const _cg = await db.from('courses').select('grade').eq('id', d.course_id).maybeSingle();
+      window.__cgCache[d.course_id] = (_cg && _cg.data && _cg.data.grade) || '';
+    } catch (e) { window.__cgCache[d.course_id] = ''; }
+  }
+  if (d.course_id) window.__bizGrade = window.__cgCache[d.course_id] || '';
+  const hwEl = (window.EngLessonHW ? window.EngLessonHW.build(Object.assign({}, d, { course_grade: window.__bizGrade || '' })) : null) || null;
   /* درجة الكورس: الصفحة مش دايمًا بتبقى محمّلة الكورس لما الدرس يتفتح من لينك
      مباشر، فبنسأل الداتابيز قبل ما نرسم شكل الدرس. */
   if (!window.__bizGrade && d.course_id) {
