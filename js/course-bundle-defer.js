@@ -3439,7 +3439,7 @@ window.ENG_READING_COUNTS = {"A1": 13, "A2": 12, "B1": 12, "B2": 6, "C1": 6, "C2
   function togglePanel() {
     buildPanel();
     panel.hidden = !panel.hidden;
-    if (!panel.hidden) { render(); markSeen(); }
+    if (!panel.hidden) { render(); markSeen(); Promise.resolve().then(function () { load().catch(function () {}); }); }
   }
 
   function openExam(id, title) {
