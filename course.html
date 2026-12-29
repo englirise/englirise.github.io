@@ -2702,6 +2702,41 @@ html[data-theme="dark"] .lp-on .lx-playerbar{border-color:#1E3B4B}
   }catch(e){}
 })();
 </script>
+
+
+
+<script>
+(function(){
+  document.addEventListener("click",function(e){
+    var t=e.target;
+    while(t && t.tagName!=="BUTTON"){ t=t.parentNode; }
+    if(!t || !t.title) return;
+    if(t.title.indexOf("تنبيهات")!==0) return;
+    e.preventDefault(); e.stopPropagation();
+    location.href="notifications.html";
+  },true);
+  function liftFab(){
+    var f=document.getElementById("ls-ask-fab");
+    if(!f) return;
+    if(window.matchMedia("(max-width:520px)").matches){ f.style.setProperty("bottom","150px","important"); }
+    else { f.style.removeProperty("bottom"); }
+  }
+  setInterval(liftFab,600);
+  window.addEventListener("load",liftFab);
+})();
+</script>
+<script>
+(function(){
+  try{
+    var ok=false;
+    for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(/^sb-.*-auth-token$/.test(k)){ var v=localStorage.getItem(k); if(v&&v.length>20){ ok=true; break; } } }
+    if(ok) return;
+    if(location.pathname.indexOf("login")>-1) return;
+    var nx=location.pathname.replace(/^\//,"")+location.search;
+    location.replace("login.html?next="+encodeURIComponent(nx));
+  }catch(e){}
+})();
+</script>
 <style id="my-courses-simple">
   .wk-strip{display:none!important}
   #app{max-width:1040px;margin:14px auto 26px!important;padding:18px 18px 24px!important;background:#fff;border:1px solid #cfe0ea;border-radius:18px;box-shadow:0 12px 34px rgba(11,32,44,.07)}
@@ -2721,6 +2756,8 @@ html[data-theme="dark"] .lp-on .lx-playerbar{border-color:#1E3B4B}
     #app{margin:10px 10px 84px!important;padding:14px 12px 18px!important;border-radius:16px}
     .ls-hero{padding:14px 12px!important;border-radius:16px!important}
     #ls-ask-fab{bottom:calc(env(safe-area-inset-bottom,0px) + 152px)!important;right:10px!important;padding:8px 12px!important;font-size:.82rem!important}
+    #ls-ask-fab{width:46px!important;height:46px!important;border-radius:50%!important;padding:0!important;font-size:0!important;display:grid!important;place-items:center!important;overflow:hidden}
+    #ls-ask-fab::before{content:\201C\1F4AC\201D;font-size:20px;line-height:1}
   }
 </style>
 <script>
