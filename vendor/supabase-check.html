@@ -66,14 +66,20 @@ window.__loadErr = "";
     row("حجم الملف المحمّل", (function () {
       try {
         var es = performance.getEntriesByType("resource");
-        for (var i = 0; i < es.length; i++) { if (es[i].name.indexOf("supabase-2.121.0") > -1) { return Math.round(es[i].transferSize / 1024) + " KB"; } }
+        for (var i = 0; i < es.length; i++) {
+          if (es[i].name.indexOf("supabase-2.121.0") > -1) {
+            var bytes = es[i].encodedBodySize || es[i].decodedBodySize || 0;
+            if (!bytes) return "تم التحميل (الحجم غير متاح)";
+            return Math.round(bytes / 1024) + " KB";
+          }
+        }
       } catch (e) {}
       return "مش معروف";
     })());
     row("المتصفح", navigator.userAgent);
     row("المنصة", navigator.platform || "—");
     row("أخطاء", window.__err.join(" | ") || window.__loadErr || "مفيش");
-    row("الوقت", new Date().toISOString());
+    row("الوقت", new Date().toLocaleString("ar-EG", { timeZone: "Africa/Cairo" }));
   }
   setTimeout(finish, 2500);
 })();
