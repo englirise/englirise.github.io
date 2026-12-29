@@ -26,19 +26,31 @@
       if (!form) return;
       var btn = form.querySelector(".auth-submit");
       if (!btn || document.getElementById("pk-row")) return;
+      var sup = supported();
       var wrap = document.createElement("div");
       wrap.id = "pk-row";
       wrap.style.cssText = "margin-top:12px";
       wrap.innerHTML = '<div style="display:flex;align-items:center;gap:10px;margin:0 0 10px;color:#6b8794;font-size:.8rem"><span style="flex:1;height:1px;background:#d7e3e8"></span><span>أو</span><span style="flex:1;height:1px;background:#d7e3e8"></span></div>' +
-        '<button type="button" id="pk-signin" class="btn" style="width:100%;display:flex;align-items:center;justify-content:center;gap:8px;background:#fff;border:1.6px solid #0A7C8C;color:#0A7C8C;font-weight:800;font-size:1rem;border-radius:12px;padding:12px 14px;cursor:pointer">' + FP + '<span>الدخول بالبصمة</span></button>';
+        '<button type="button" id="pk-signin" class="btn"' + (sup ? '' : ' disabled aria-disabled="true"') + ' style="width:100%;display:flex;align-items:center;justify-content:center;gap:8px;background:#fff;border:1.6px solid #0A7C8C;color:#0A7C8C;font-weight:800;font-size:1rem;border-radius:12px;padding:12px 14px;cursor:' + (sup ? 'pointer' : 'not-allowed') + ';' + (sup ? '' : 'opacity:.5;') + '">' + FP + '<span>الدخول بالبصمة</span></button>' +
+        '<p id="pk-note" style="margin:8px 0 0;color:#6b8794;font-size:.78rem;line-height:1.7;text-align:center"></p>';
       btn.parentNode.insertBefore(wrap, btn.nextSibling);
+      var note = wrap.querySelector("#pk-note");
+      if (!sup) note.textContent = "المتصفح ده مش بيدعم الدخول بالبصمة — استخدم رقم الموبايل وكلمة المرور.";
+      function fail(msg) {
+        if (msg) { note.textContent = msg; return; }
+        note.innerHTML = 'مفيش بصمة مسجّلة على الجهاز ده. سجّلها الأول من حسابك بعد ما تدخل بكلمة المرور — <a href="course.html" style="color:#0A7C8C;font-weight:800">افتح حسابي</a>';
+      }
       wrap.querySelector("#pk-signin").addEventListener("click", function () {
+        if (!sup) return;
+        var b = wrap.querySelector("#pk-signin");
         var c = sb();
-        if (!c || !c.auth || !c.auth.signInWithPasskey) { toast("البصمة مش متاحة على المتصفح ده", true); return; }
+        if (!c || !c.auth || !c.auth.signInWithPasskey) { fail("خدمة الدخول لسه بتحمّل — استنى ثانية أو ادخل بكلمة المرور."); return; }
+        b.disabled = true;
         c.auth.signInWithPasskey().then(function (r) {
-          if (r && r.error) { toast("مقدرناش ندخل بالبصمة. جرّب كلمة السر.", true); return; }
+          b.disabled = false;
+          if (r && r.error) { fail(); return; }
           location.reload();
-        }).catch(function () { toast("مقدرناش ندخل بالبصمة. جرّب كلمة السر.", true); });
+        }).catch(function () { b.disabled = false; fail(); });
       });
     }
 
@@ -95,10 +107,12 @@
     }
 
     function init() {
+      addRow();
       if (!supported()) return;
       clientReady(function (ok) {
         if (!ok) return;
-        addRow();
+        var b = document.getElementById("pk-signin");
+        if (b && !b.getAttribute("data-lock")) b.disabled = false;
         maybeCard();
       }, 20);
     }
