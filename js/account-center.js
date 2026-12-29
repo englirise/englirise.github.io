@@ -150,16 +150,12 @@
   }
 
   function buildAccount(user, profile) {
-    var client = sb();
-    ensureCss();
-
-    /* كارت «بياناتي» بنفس لغة تصميم فورم الدخول/إنشاء الحساب بالحرف:
-       نفس الكلاسات (.auth-form / .btn.auth-submit) فالخطوط والمقاسات
-       والمسافات هي هي، ومفيش صفوف «تعديل» على الشمال ولا بانلات. */
+    /* كارت «بياناتي» بعد الدخول: عرض بس — الطالب مايعدّلش اسمه ولا صفه ولا
+       باسووره (قرار كريم ٣٠ ديسمبر). التعديل من لوحة الأدمن، وكلمة المرور
+       بتتغير عن طريق مستر كريم على واتساب. الشكل نفس فورم الدخول بالحرف. */
     var details = h("div", "acc-card");
     details.id = "account-card";
-    /* عنوان الصفحة (STUDENT AREA / منطقة دخول الطالب) بيتخفي بعد الدخول،
-       فبنحطه جوه الكارت بنفس شكل فورم الدخول. */
+
     try {
       var copyEl = document.querySelector(".auth-copy");
       if (copyEl && getComputedStyle(copyEl).display === "none") {
@@ -175,6 +171,7 @@
         details.appendChild(head);
       }
     } catch (e) {}
+
     var form = h("div", "auth-form acc3");
     details.appendChild(form);
 
@@ -184,167 +181,39 @@
     var email = String(profile.contact_email || "").trim();
     var gradeName = GRADE_NAMES[String(profile.grade || "").toLowerCase()] || "";
 
-    var status = h("p", "auth-message", "");
-    status.setAttribute("role", "status");
-    status.setAttribute("aria-live", "polite");
-    function say(text, ok) {
-      status.textContent = text || "";
-      status.className = "auth-message" + (ok ? " success" : (text ? " error" : ""));
-    }
-
-    function mk(parent, labelText, el, id) {
+    function ro(labelText, value, id) {
       var l = h("label", "", labelText);
       if (id) l.setAttribute("for", id);
-      parent.append(l, el);
-      return el;
-    }
-    function input(type, value, ph, id, extra) {
       var i = h("input", "");
-      i.type = type || "text";
+      i.type = "text";
       if (id) i.id = id;
-      i.value = value == null ? "" : value;
-      if (ph) i.placeholder = ph;
-      if (extra) for (var k in extra) i.setAttribute(k, extra[k]);
+      i.value = value || "";
+      i.readOnly = true;
+      i.tabIndex = -1;
+      i.setAttribute("aria-readonly", "true");
+      i.style.cssText = "cursor:default";
+      form.append(l, i);
       return i;
     }
 
-    var nameIn = mk(form, "الاسم بالكامل", input("text", name, "اسمك بالكامل", "acc3-name", { maxlength: "80", autocomplete: "name" }), "acc3-name");
-    var phoneIn = mk(form, "رقم الموبايل", input("tel", phone, "01xxxxxxxxx", "acc3-phone", { inputmode: "numeric", autocomplete: "tel" }), "acc3-phone");
-    var gradeIn = mk(form, "الصف", input("text", gradeName, "الصف مش محدد", "acc3-grade", { readonly: "readonly", tabindex: "-1" }), "acc3-grade");
-    gradeIn.style.opacity = ".7";
-    var emailIn = mk(form, "الإيميل", input("email", email, "example@gmail.com", "acc3-email", { autocomplete: "email" }), "acc3-email");
+    ro("الاسم بالكامل", name || "—", "acc3-name");
+    ro("رقم الموبايل", phone || "—", "acc3-phone");
+    ro("الصف", gradeName || "الصف مش محدد", "acc3-grade");
+    ro("الإيميل", email || "مش مضاف", "acc3-email");
 
-    /* كلمة المرور: خانة بنقط + زرار العين (js/pw-eye.js بيلقط أي باسوورد)،
-       ولينك «تغيير» تحتها بيفتح خانات التغيير. */
-    var passWrap = h("span", "");
-    passWrap.style.cssText = "position:relative;display:block;width:100%";
-    var passIn = input("password", "", "••••••••", "acc3-pass", { readonly: "readonly", tabindex: "-1" });
-    passIn.style.paddingInlineEnd = "46px";
-    passWrap.appendChild(passIn);
-    var eye = h("button", "", "");
-    eye.type = "button";
-    eye.className = "pw-eye";
-    eye.setAttribute("aria-label", "إظهار كلمة السر");
-    eye.title = "إظهار كلمة السر";
-    eye.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
-    eye.style.cssText = "position:absolute;inset-inline-end:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;display:grid;place-items:center;border:0;border-radius:9px;background:transparent;color:inherit;opacity:.75;cursor:pointer";
-    eye.addEventListener("click", function () {
-      var shown = passIn.getAttribute("type") === "text";
-      passIn.setAttribute("type", shown ? "password" : "text");
-      eye.style.opacity = shown ? ".75" : "1";
+    /* كلمة المرور: مفيش خانة. التغيير عن طريق مستر كريم على واتساب. */
+    var note = h("p", "pf-note", "كلمة المرور بتتغير عن طريق مستر كريم.");
+    note.style.cssText = "margin:2px 0 0;font-size:12px;color:var(--muted,#8aa0b4)";
+    var waBtn = h("button", "text-action", "اطلب كلمة مرور جديدة على واتساب");
+    waBtn.type = "button";
+    waBtn.style.cssText = "justify-self:start;margin-top:0";
+    waBtn.addEventListener("click", function () {
+      var msg = "السلام عليكم مستر كريم، أنا طالب على Englirise وعايز أغير كلمة المرور بتاعتي."
+        + (phone ? (" رقم الموبايل بتاعي: " + phone + ".") : "");
+      var url = window.engWa ? window.engWa(msg) : "https://wa.me/201558582141?text=" + encodeURIComponent(msg);
+      try { window.open(url, "_blank", "noopener"); } catch (e) { location.href = url; }
     });
-    passWrap.appendChild(eye);
-    passIn.__pwEye = true; /* pw-eye.js مايلفّوش تاني */
-    mk(form, "كلمة المرور", passWrap, "acc3-pass");
-    var changeBtn = h("button", "text-action", "تغيير");
-    changeBtn.type = "button";
-    changeBtn.style.cssText = "justify-self:start;margin-top:-2px";
-    form.appendChild(changeBtn);
-
-    var pwBox = h("div", "auth-form");
-    pwBox.hidden = true;
-    var curIn = mk(pwBox, "كلمة المرور الحالية", input("password", "", "كلمة المرور الحالية", "acc3-cur", { autocomplete: "current-password" }), "acc3-cur");
-    var newIn = mk(pwBox, "كلمة المرور الجديدة", input("password", "", "8 أحرف على الأقل", "acc3-new", { autocomplete: "new-password", minlength: "8" }), "acc3-new");
-    var confIn = mk(pwBox, "تأكيد كلمة المرور", input("password", "", "أكّد كلمة المرور الجديدة", "acc3-conf", { autocomplete: "new-password", minlength: "8" }), "acc3-conf");
-    var pwSave = h("button", "btn auth-submit");
-    pwSave.type = "button";
-    pwSave.appendChild(h("span", "", "حفظ كلمة المرور"));
-    pwBox.appendChild(pwSave);
-    form.appendChild(pwBox);
-
-    changeBtn.addEventListener("click", function () {
-      pwBox.hidden = !pwBox.hidden;
-      if (!pwBox.hidden) { try { curIn.focus({ preventScroll: true }); } catch (e) {} }
-    });
-
-    var save = h("button", "btn auth-submit");
-    save.type = "button";
-    save.appendChild(h("span", "", "حفظ التعديلات"));
-    form.appendChild(save);
-    form.appendChild(status);
-
-    function syncHead() {
-      var welcome = document.getElementById("student-welcome");
-      if (welcome) welcome.textContent = "أهلًا، " + (name.split(/\s+/)[0] || name || "بك");
-      var det = document.getElementById("student-details");
-      if (det) det.textContent = [gradeName, phone].filter(Boolean).join(" · ");
-    }
-    syncHead();
-
-    save.addEventListener("click", async function () {
-      var vName = String(nameIn.value || "").trim();
-      var vPhone = egPhone(phoneIn.value);
-      var vEmail = String(emailIn.value || "").trim().toLowerCase();
-      if (vName.length < 3) return say("اكتب اسمك بالكامل (3 حروف على الأقل).");
-      if (!vPhone) return say("اكتب رقم موبايل مصري صحيح (11 رقم يبدأ بـ 01).");
-      if (vEmail && !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(vEmail)) return say("اكتب إيميل صحيح.");
-      save.disabled = true;
-      say("بنحفظ…");
-      var changed = [];
-      if (vName !== name) {
-        var r1;
-        try { r1 = await client.from("profiles").update({ full_name: vName }).eq("id", user.id); }
-        catch (e) { save.disabled = false; return say("تعذر الاتصال. الاسم ما اتحفظش؛ جرّب تاني."); }
-        if (r1.error) { save.disabled = false; return say("ماحفظش الاسم: " + friendly(r1.error.message)); }
-        name = vName;
-        client.auth.updateUser({ data: { full_name: vName } }).catch(function () {});
-        changed.push("الاسم");
-      }
-      if (vEmail !== email) {
-        var r3;
-        try { r3 = await client.from("profiles").update({ contact_email: vEmail }).eq("id", user.id); }
-        catch (e) { save.disabled = false; return say("تعذر الاتصال. الإيميل ما اتحفظش؛ جرّب تاني."); }
-        if (r3.error) { save.disabled = false; return say("ماحفظش الإيميل: " + friendly(r3.error.message)); }
-        email = vEmail;
-        changed.push("الإيميل");
-      }
-      if (vPhone && vPhone !== phone) {
-        var r2;
-        try { r2 = await client.rpc("change_my_phone", { p_new_phone: vPhone }); }
-        catch (e) { save.disabled = false; return say("تعذر الاتصال. الرقم ما اتغيرش؛ جرّب تاني."); }
-        if (r2.error) {
-          var m = String(r2.error.message || "");
-          save.disabled = false;
-          if (m.indexOf("phone_taken") !== -1) return say("الرقم ده مستخدم على حساب تاني. جرّب رقم غيره أو كلّم أ/ كريم.");
-          if (m.indexOf("invalid_phone") !== -1) return say("الرقم مش مظبوط (11 رقم يبدأ بـ 01).");
-          return say("ماتغيرش الرقم: " + friendly(m));
-        }
-        phone = vPhone;
-        client.auth.refreshSession().catch(function () {});
-        changed.push("رقم الموبايل");
-      }
-      save.disabled = false;
-      syncHead();
-      say(changed.length ? ("اتحفظ: " + changed.join(" و") + " ✓") : "بياناتك محدّثة ✓", true);
-    });
-
-    pwSave.addEventListener("click", async function () {
-      var cur = String(curIn.value || "");
-      var next = String(newIn.value || "");
-      var conf = String(confIn.value || "");
-      if (cur.length < 1) return say("اكتب كلمة المرور الحالية الأول.");
-      if (next.length < 8) return say("كلمة المرور الجديدة لازم 8 أحرف على الأقل.");
-      if (next !== conf) return say("تأكيد كلمة المرور مش مطابق.");
-      if (next === cur) return say("كلمة المرور الجديدة هي نفسها القديمة.");
-      pwSave.disabled = true;
-      say("بتأكد من كلمة المرور الحالية...");
-      var check;
-      try { check = await client.auth.signInWithPassword({ email: (user.email || ""), password: cur }); }
-      catch (e) { pwSave.disabled = false; return say("تعذر الاتصال أثناء التحقق. جرّب تاني."); }
-      if (check.error) { pwSave.disabled = false; return say("كلمة المرور الحالية غلط."); }
-      var upd;
-      try { upd = await client.auth.updateUser({ password: next }); }
-      catch (e) { pwSave.disabled = false; return say("تعذر الاتصال. كلمة المرور ما اتغيرتش؛ جرّب تاني."); }
-      pwSave.disabled = false;
-      if (upd.error) {
-        var m = String(upd.error.message || "");
-        if (/password should be|weak/i.test(m)) return say("كلمة المرور ضعيفة. جرّب واحدة أقوى (8 أحرف على الأقل).");
-        return say("ماتغيرتش: " + friendly(m));
-      }
-      curIn.value = ""; newIn.value = ""; confIn.value = "";
-      pwBox.hidden = true;
-      say("اتغيرت كلمة المرور ✓", true);
-    });
+    form.append(note, waBtn);
 
     return details;
   }

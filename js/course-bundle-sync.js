@@ -2556,25 +2556,30 @@
   }
 
   function buildAccount(user, profile) {
-    var client = sb();
-    ensureCss();
-
-    var details = h("details", "acc-card");
+    /* كارت «بياناتي» بعد الدخول: عرض بس — الطالب مايعدّلش اسمه ولا صفه ولا
+       باسووره (قرار كريم ٣٠ ديسمبر). التعديل من لوحة الأدمن، وكلمة المرور
+       بتتغير عن طريق مستر كريم على واتساب. الشكل نفس فورم الدخول بالحرف. */
+    var details = h("div", "acc-card");
     details.id = "account-card";
-    details.style.cssText = "margin:14px 0;padding:14px 16px;border-radius:16px;border:1px solid var(--line,#243b53)";
-    var summary = h("summary", "", "بياناتي وإعدادات الحساب");
-    summary.style.cssText = "cursor:pointer;font-weight:700;padding:2px 0";
-    details.appendChild(summary);
 
-    var status = h("p", "exam-muted", "");
-    status.style.cssText = "margin:10px 0 0;font-size:13px;min-height:18px";
-    function say(text, ok) {
-      status.textContent = text || "";
-      status.style.color = ok ? "var(--cyan,#3ecfcf)" : (text ? "#e58b8b" : "");
-    }
+    try {
+      var copyEl = document.querySelector(".auth-copy");
+      if (copyEl && getComputedStyle(copyEl).display === "none") {
+        var head = h("div", "acc3-head");
+        head.style.cssText = "padding:0 0 10px;text-align:center";
+        var eb = h("span", "eyebrow", "STUDENT AREA");
+        eb.style.cssText = "display:inline-block;font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--cyan,#12C8DC);margin-bottom:6px";
+        var h3 = h("h3", "", "منطقة دخول الطالب");
+        h3.style.cssText = "margin:0 0 6px;font-size:20px;font-weight:800";
+        var pp = h("p", "", "أنشئ حسابك أو سجّل دخولك لمتابعة ملفك الدراسي.");
+        pp.style.cssText = "margin:0;font-size:13px;color:var(--muted,#8aa0b4)";
+        head.append(eb, h3, pp);
+        details.appendChild(head);
+      }
+    } catch (e) {}
 
-    var body = h("div", "acc2");
-    details.appendChild(body);
+    var form = h("div", "auth-form acc3");
+    details.appendChild(form);
 
     var sessionName = (user && user.user_metadata && user.user_metadata.full_name) || "";
     var name = String(profile.full_name || sessionName || "").trim();
@@ -2582,203 +2587,40 @@
     var email = String(profile.contact_email || "").trim();
     var gradeName = GRADE_NAMES[String(profile.grade || "").toLowerCase()] || "";
 
-    /* هيدر واحد للصفحة: حرف الطالب + الاسم + الصف ورقم الموبايل.
-       البيانات تحته سطور هادية، والتعديل رابط صغير — مش زرار لكل سطر. */
-    var idHead = h("div", "acc2-id");
-    var av = h("div", "acc2-av", (name || "ط").trim().charAt(0));
-    var nm = h("div", "acc2-nm");
-    nm.appendChild(h("b", "", name || "طالب Englirise"));
-    var subline = [gradeName, phone].filter(Boolean).join(" · ");
-    nm.appendChild(h("small", "", subline || "بياناتك على Englirise"));
-    idHead.append(av, nm);
-    body.appendChild(idHead);
-
-    function btn(text, primary) {
-      var b = h("button", "acc2-btn" + (primary ? " primary" : ""));
-      b.type = "button";
-      b.textContent = text;
-      return b;
-    }
-    function input(type, value, ph, extra) {
+    function ro(labelText, value, id) {
+      var l = h("label", "", labelText);
+      if (id) l.setAttribute("for", id);
       var i = h("input", "");
-      i.type = type || "text";
-      i.value = value == null ? "" : value;
-      if (ph) i.placeholder = ph;
-      if (extra) for (var k in extra) i.setAttribute(k, extra[k]);
+      i.type = "text";
+      if (id) i.id = id;
+      i.value = value || "";
+      i.readOnly = true;
+      i.tabIndex = -1;
+      i.setAttribute("aria-readonly", "true");
+      i.style.cssText = "cursor:default";
+      form.append(l, i);
       return i;
     }
-    function fld(labelText, el) {
-      var w = h("div", "fld");
-      var l = h("label", "", labelText);
-      w.append(l, el);
-      return w;
-    }
-    /* كل صف: عنوان + قيمة كنص + زرار. البانل بيتفتح تحته وبيقفل أي بانل تاني. */
-    var openPanel = null;
-    function infoRow(key, valueText, btnText, onOpen, dim, ltr) {
-      var rowEl = h("div", "acc2-row");
-      var k = h("div", "acc2-k", key);
-      var v = h("div", "acc2-v" + (dim ? " dim" : ""));
-      if (ltr) { v.dir = "ltr"; v.style.textAlign = "start"; }
-      v.textContent = valueText;
-      rowEl.append(k, v);
-      if (btnText) {
-        var b = btn(btnText);
-        b.addEventListener("click", function () { onOpen(rowEl, v); });
-        rowEl.appendChild(b);
-      }
-      body.appendChild(rowEl);
-      return { row: rowEl, value: v };
-    }
-    function panelFor(rowEl, build) {
-      if (openPanel) { openPanel.remove(); openPanel = null; }
-      var p = h("div", "acc2-panel");
-      build(p);
-      rowEl.after(p);
-      openPanel = p;
-      return p;
-    }
-    function closePanel() {
-      if (openPanel) { openPanel.remove(); openPanel = null; }
-    }
 
-    /* ---- الاسم ---- */
-    infoRow("الاسم", name || "—", "تعديل", function (rowEl, vEl) {
-      panelFor(rowEl, function (p) {
-        var i = input("text", name, "اسمك بالكامل", { maxlength: "80" });
-        var save = btn("حفظ", true), cancel = btn("إلغاء");
-        var acts = h("div", "acc2-actions"); acts.append(save, cancel);
-        p.append(fld("اسمك بالكامل", i), acts);
-        i.focus();
-        cancel.addEventListener("click", closePanel);
-        save.addEventListener("click", async function () {
-          var v = String(i.value || "").trim();
-          if (v.length < 3) return say("اكتب اسمك بالكامل (3 حروف على الأقل).");
-          save.disabled = true;
-          var r;
-          try { r = await client.from("profiles").update({ full_name: v }).eq("id", user.id); }
-          catch (e) { save.disabled = false; return say("تعذر الاتصال. الاسم ما اتحفظش؛ جرّب تاني."); }
-          save.disabled = false;
-          if (r.error) return say("ماحفظش الاسم: " + friendly(r.error.message));
-          name = v;
-          vEl.textContent = v;
-          client.auth.updateUser({ data: { full_name: v } }).catch(function () {});
-          var welcome = document.getElementById("student-welcome");
-          if (welcome) welcome.textContent = "أهلًا، " + (v.split(/\s+/)[0] || v);
-          closePanel();
-          say("اتحفظ اسمك ✓", true);
-        });
-      });
+    ro("الاسم بالكامل", name || "—", "acc3-name");
+    ro("رقم الموبايل", phone || "—", "acc3-phone");
+    ro("الصف", gradeName || "الصف مش محدد", "acc3-grade");
+    ro("الإيميل", email || "مش مضاف", "acc3-email");
+
+    /* كلمة المرور: مفيش خانة. التغيير عن طريق مستر كريم على واتساب. */
+    var note = h("p", "pf-note", "كلمة المرور بتتغير عن طريق مستر كريم.");
+    note.style.cssText = "margin:2px 0 0;font-size:12px;color:var(--muted,#8aa0b4)";
+    var waBtn = h("button", "text-action", "اطلب كلمة مرور جديدة على واتساب");
+    waBtn.type = "button";
+    waBtn.style.cssText = "justify-self:start;margin-top:0";
+    waBtn.addEventListener("click", function () {
+      var msg = "السلام عليكم مستر كريم، أنا طالب على Englirise وعايز أغير كلمة المرور بتاعتي."
+        + (phone ? (" رقم الموبايل بتاعي: " + phone + ".") : "");
+      var url = window.engWa ? window.engWa(msg) : "https://wa.me/201558582141?text=" + encodeURIComponent(msg);
+      try { window.open(url, "_blank", "noopener"); } catch (e) { location.href = url; }
     });
+    form.append(note, waBtn);
 
-    /* ---- رقم الموبايل ---- */
-    infoRow("رقم الموبايل", phone || "—", "تعديل", function (rowEl, vEl) {
-      panelFor(rowEl, function (p) {
-        var i = input("tel", phone, "01xxxxxxxxx", { inputmode: "numeric" });
-        var save = btn("حفظ", true), cancel = btn("إلغاء");
-        var acts = h("div", "acc2-actions"); acts.append(save, cancel);
-        p.append(fld("رقم الدخول — هتدخل بيه من المرة الجاية", i), acts);
-        i.focus();
-        cancel.addEventListener("click", closePanel);
-        save.addEventListener("click", async function () {
-          var v = egPhone(i.value);
-          if (!v) return say("اكتب رقم موبايل مصري صحيح (11 رقم يبدأ بـ 01).");
-          if (v === phone) return say("الرقم ده هو رقمك الحالي.", true);
-          save.disabled = true;
-          say("بغيّر الرقم...");
-          var r;
-          try { r = await client.rpc("change_my_phone", { p_new_phone: v }); }
-          catch (e) { save.disabled = false; return say("تعذر الاتصال. الرقم ما اتغيرش؛ جرّب تاني."); }
-          save.disabled = false;
-          if (r.error) {
-            var m = String(r.error.message || "");
-            if (m.indexOf("phone_taken") !== -1) return say("الرقم ده مستخدم على حساب تاني. جرّب رقم غيره أو كلّم أ/ كريم.");
-            if (m.indexOf("invalid_phone") !== -1) return say("الرقم مش مظبوط (11 رقم يبدأ بـ 01).");
-            return say("ماتغيرش: " + friendly(m));
-          }
-          phone = v;
-          vEl.textContent = v;
-          client.auth.refreshSession().catch(function () {});
-          var det = document.getElementById("student-details");
-          if (det) det.textContent = det.textContent.replace(/01\d{9}/, v);
-          closePanel();
-          say("اتغيّر رقمك. سجّل دخولك بالرقم الجديد من المرة الجاية ✓", true);
-        });
-      });
-    }, false, true);
-
-    /* ---- الصف (معلومة، بيتغير من مستر كريم) ---- */
-    if (gradeName) infoRow("الصف", gradeName, "");
-
-    /* ---- الإيميل للتواصل ---- */
-    infoRow("الإيميل", email || "مش مضاف", "تعديل", function (rowEl, vEl) {
-      panelFor(rowEl, function (p) {
-        var i = input("email", email, "example@gmail.com", { autocomplete: "email" });
-        var save = btn("حفظ", true), cancel = btn("إلغاء");
-        var acts = h("div", "acc2-actions"); acts.append(save, cancel);
-        p.append(fld("إيميل للتواصل معاك (اختياري)", i), acts);
-        i.focus();
-        cancel.addEventListener("click", closePanel);
-        save.addEventListener("click", async function () {
-          var v = String(i.value || "").trim().toLowerCase();
-          if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(v)) return say("اكتب إيميل صحيح.");
-          save.disabled = true;
-          var r;
-          try { r = await client.from("profiles").update({ contact_email: v }).eq("id", user.id); }
-          catch (e) { save.disabled = false; return say("تعذر الاتصال. الإيميل ما اتحفظش؛ جرّب تاني."); }
-          save.disabled = false;
-          if (r.error) return say("ماحفظش الإيميل: " + friendly(r.error.message));
-          email = v;
-          vEl.textContent = v;
-          closePanel();
-          say("اتحفظ إيميلك ✓", true);
-        });
-      });
-    }, false, true);
-
-    /* ---- كلمة المرور: مفيش خانات ظاهرة، بس زرار بيفتح الفورم ---- */
-    infoRow("كلمة المرور", "••••••••", "تغيير", function (rowEl) {
-      panelFor(rowEl, function (p) {
-        var curIn = input("password", "", "كلمة المرور الحالية", { autocomplete: "current-password" });
-        var newIn = input("password", "", "كلمة المرور الجديدة (8 أحرف+)", { autocomplete: "new-password", minlength: "8" });
-        var confIn = input("password", "", "أكّد كلمة المرور الجديدة", { autocomplete: "new-password", minlength: "8" });
-        var save = btn("حفظ", true), cancel = btn("إلغاء");
-        var acts = h("div", "acc2-actions"); acts.append(save, cancel);
-        p.append(fld("كلمة المرور الحالية", curIn), fld("كلمة المرور الجديدة", newIn), fld("تأكيد كلمة المرور", confIn), acts);
-        curIn.focus();
-        cancel.addEventListener("click", closePanel);
-        save.addEventListener("click", async function () {
-          var cur = String(curIn.value || "");
-          var next = String(newIn.value || "");
-          var conf = String(confIn.value || "");
-          if (cur.length < 1) return say("اكتب كلمة المرور الحالية الأول.");
-          if (next.length < 8) return say("كلمة المرور الجديدة لازم 8 أحرف على الأقل.");
-          if (next !== conf) return say("تأكيد كلمة المرور مش مطابق.");
-          if (next === cur) return say("كلمة المرور الجديدة هي نفسها القديمة.");
-          save.disabled = true;
-          say("بتأكد من كلمة المرور الحالية...");
-          var emailLogin = (user.email || "");
-          var check;
-          try { check = await client.auth.signInWithPassword({ email: emailLogin, password: cur }); }
-          catch (e) { save.disabled = false; return say("تعذر الاتصال أثناء التحقق. جرّب تاني."); }
-          if (check.error) { save.disabled = false; return say("كلمة المرور الحالية غلط."); }
-          var upd;
-          try { upd = await client.auth.updateUser({ password: next }); }
-          catch (e) { save.disabled = false; return say("تعذر الاتصال. كلمة المرور ما اتغيرتش؛ جرّب تاني."); }
-          save.disabled = false;
-          if (upd.error) {
-            var m = String(upd.error.message || "");
-            if (/password should be|weak/i.test(m)) return say("كلمة المرور ضعيفة. جرّب واحدة أقوى (8 أحرف على الأقل).");
-            return say("ماتغيرتش: " + friendly(m));
-          }
-          curIn.value = ""; newIn.value = ""; confIn.value = "";
-          closePanel();
-          say("اتغيرت كلمة المرور ✓", true);
-        });
-      });
-    });
-
-    details.append(body, status);
     return details;
   }
 
