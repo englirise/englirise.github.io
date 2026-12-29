@@ -2579,7 +2579,9 @@
     } catch (e) {}
 
     /* نفس حاوية فورم الدخول البيضا بالحرف */
-    var box = h("div", "auth-box acc3-box");
+    var box = h("div", "acc3-box");
+    /* نفس شكل .auth-box بالحرف — كلاس تاني عشان .auth-box بيتخفي بعد الدخول */
+    box.style.cssText = "display:block;border:1px solid var(--edge);border-radius:18px;padding:20px;background:var(--bg)";
     details.appendChild(box);
     var form = h("div", "auth-form acc3");
     box.appendChild(form);
