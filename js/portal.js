@@ -724,6 +724,56 @@
   function mk(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined && text !== null) e.textContent = text; return e; }
   function admBtn(label, cls, fn) { const b = mk("button", cls, label); b.type = "button"; b.addEventListener("click", fn); return b; }
 
+  /* ستايلات شاشة الامتحان: سؤال واحد في الشاشة، شريط تنقّل بالأرقام، ومراجعة
+     بالألوان بعد التسليم. مكتوبة هنا في JS عن قصد — ملفات CSS مش بنلمسها. */
+  function ensureExamStyles() {
+    if (document.getElementById("exam-ui-styles")) return;
+    const st = document.createElement("style");
+    st.id = "exam-ui-styles";
+    st.textContent = [
+      ".exam-form.exam-q1 .exam-question{display:none}",
+      ".exam-form.exam-q1 .exam-question.cur{display:block}",
+      ".exam-form.exam-q1.review .exam-question{display:block}",
+      ".exam-qbar{position:sticky;bottom:8px;z-index:6;display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--panel,#fff);border:1px solid var(--edge,#dbe6ef);border-radius:14px;padding:8px 10px;margin:12px 0}",
+      ".exam-qcount{font-weight:700;font-size:.9rem}",
+      ".exam-qprog{flex:1 1 70px;min-width:60px;height:6px;background:rgba(127,127,127,.2);border-radius:999px;overflow:hidden}",
+      ".exam-qprog i{display:block;height:100%;background:var(--cyan,#0f8a99);border-radius:999px;transition:width .2s}",
+      ".exam-qnav{min-height:42px;padding:6px 14px;border:1px solid var(--edge,#dbe6ef);border-radius:11px;background:var(--panel,#fff);color:inherit;font:inherit;font-weight:700;cursor:pointer}",
+      ".exam-qnav:disabled{opacity:.45;cursor:default}",
+      ".exam-qstrip{position:sticky;top:6px;z-index:6;display:flex;flex-wrap:wrap;gap:6px;background:var(--panel,#fff);border:1px solid var(--edge,#dbe6ef);border-radius:14px;padding:8px;margin:10px 0 14px}",
+      ".exam-qstrip button{min-width:38px;min-height:38px;border-radius:11px;border:1px solid var(--edge,#dbe6ef);background:var(--panel,#fff);color:inherit;font:inherit;font-weight:700;cursor:pointer;line-height:1}",
+      ".exam-qstrip button.ans{background:rgba(18,200,220,.16);border-color:rgba(18,200,220,.55)}",
+      ".exam-qstrip button.now{outline:2px solid var(--cyan,#0f8a99);outline-offset:1px}",
+      "@media(max-width:600px){.exam-qstrip button{flex:0 0 calc(20% - 5px);min-height:44px;font-size:.95rem}}",
+      ".exam-rv{display:grid;gap:12px}",
+      ".exam-rv-item{border:1px solid var(--edge,#dbe6ef);border-radius:14px;padding:12px;background:var(--panel,#fff)}",
+      ".exam-rv-item.ok{border-inline-start:4px solid #2f9e63}",
+      ".exam-rv-item.bad{border-inline-start:4px solid #d9534f}",
+      ".exam-rv-q{margin:0 0 8px;font-weight:700;line-height:1.7;display:flex;gap:6px;align-items:flex-start;flex-wrap:wrap}",
+      ".exam-rv-n{flex:0 0 auto}",
+      ".exam-rv-badge{margin-inline-start:auto;font-weight:800;border-radius:999px;padding:1px 9px;font-size:.9rem}",
+      ".exam-rv-badge.ok{color:#1d7a4a;background:rgba(47,158,99,.14)}",
+      ".exam-rv-badge.bad{color:#b23b37;background:rgba(217,83,79,.14)}",
+      ".exam-rv-opt{display:flex;gap:8px;align-items:flex-start;padding:7px 10px;border:1px solid var(--edge,#dbe6ef);border-radius:11px;margin-bottom:6px;font-size:.95rem}",
+      ".exam-rv-opt.correct{border-color:#2f9e63;background:rgba(47,158,99,.10)}",
+      ".exam-rv-opt.wrong{border-color:#d9534f;background:rgba(217,83,79,.10)}",
+      ".exam-rv-mark{flex:0 0 1.1em;font-weight:800;text-align:center}",
+      ".exam-rv-opt.correct .exam-rv-mark{color:#1d7a4a}",
+      ".exam-rv-opt.wrong .exam-rv-mark{color:#b23b37}",
+      ".exam-rv-text{flex:1 1 auto;line-height:1.6}",
+      ".exam-rv-you{flex:0 0 auto;font-size:.75rem;font-weight:700;color:#b23b37;background:rgba(217,83,79,.12);border-radius:999px;padding:1px 8px}",
+      ".exam-rv-skip{margin:6px 0 0;font-size:.85rem;color:var(--muted,#5b7183)}",
+      ".exam-tip{margin-top:10px;border:1px solid rgba(18,200,220,.45);border-radius:12px;padding:10px 12px;background:rgba(18,200,220,.08)}",
+      ".exam-tip-h{display:block;font-size:.85rem;color:#0f8a99;margin-bottom:2px}",
+      ".exam-tip-b{margin:0;font-size:.92rem;line-height:1.85}",
+      ".exam-rv-sum{margin:2px 0 0;font-weight:700;font-size:.92rem}",
+      ".exam-admin-explain{display:grid;gap:6px;margin-top:10px}",
+      ".exam-admin-explain-label{display:grid;gap:6px;font-size:.85rem;font-weight:700;color:var(--muted,#5b7183)}",
+      ".exam-admin-explain-text{width:100%;min-height:70px;padding:9px 11px;border:1px solid var(--edge,#dbe6ef);border-radius:11px;background:var(--panel,#fff);color:inherit;font:inherit;resize:vertical}"
+    ].join("\n");
+    document.head.appendChild(st);
+  }
+
   async function loadStudentExams(grade, generation, userId) {
     /* نفس الحكاية: لو الصفحة مفيهاش بلوك الامتحانات، منكملش بدل ما نرمي استثناء. */
     if (!studentExams || !examPlayer || !examList) return;
@@ -1235,6 +1285,8 @@
     /* سؤال واحد في الشاشة (كريم، ٢٦ ديسمبر): عدّاد «سؤال ٣ من ١٥» + شريط
        تقدّم + السابق/التالي، وزرار «مراجعة إجاباتي» قبل التسليم. الإجابات
        بتتحفظ زي ما هي، والمؤقت والتسليم والتصحيح ما اتغيروش. */
+    ensureExamStyles();
+    form.classList.add("exam-q1");
     const qFields = Array.prototype.slice.call(form.querySelectorAll(".exam-question"));
     let qIndex = 0, inReview = false;
     const qBar = mk("div", "exam-qbar");
@@ -1255,6 +1307,7 @@
       qProgFill.style.width = Math.round(((qIndex + 1) / qFields.length) * 100) + "%";
       qPrev.disabled = qIndex === 0;
       qNext.textContent = (qIndex === qFields.length - 1) ? t("مراجعة إجاباتي", "Review my answers") : t("التالي", "Next");
+      paintStrip();
       try { qBar.scrollIntoView({ block: "start", behavior: "smooth" }); } catch (e) {}
     }
     function reviewAll() {
@@ -1266,9 +1319,39 @@
       qNext.textContent = t("رجوع للسؤال الحالي", "Back to the current question");
       try { form.scrollIntoView({ block: "start", behavior: "smooth" }); } catch (e) {}
     }
+    /* شريط التنقّل بالأرقام (كريم، ٢٩ ديسمبر): لوحة أرقام فوق السؤال، كل رقم
+       سؤال، الضغط بينقلك عليه. بيدي حالة «متجاوب» بلون هادي وبس — مفيش أي
+       لون صح/غلط أثناء الحل، مفيش كشف للإجابة قبل التسليم. */
+    const qStrip = mk("div", "exam-qstrip");
+    qStrip.setAttribute("role", "group");
+    qStrip.setAttribute("aria-label", t("التنقّل بين الأسئلة", "Jump between questions"));
+    const stripBtns = qFields.map(function (field, i) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = String(i + 1);
+      b.addEventListener("click", function () { showQ(i); });
+      qStrip.appendChild(b);
+      return b;
+    });
+    function isAnswered(field) {
+      if (field.querySelector('input[type="radio"]:checked')) return true;
+      const typed = field.querySelector("input.exam-short");
+      return !!(typed && String(typed.value || "").trim());
+    }
+    function paintStrip() {
+      qFields.forEach(function (field, i) {
+        const answered = isAnswered(field);
+        stripBtns[i].classList.toggle("ans", answered);
+        stripBtns[i].classList.toggle("now", i === qIndex && !inReview);
+        stripBtns[i].setAttribute("aria-current", i === qIndex && !inReview ? "true" : "false");
+        stripBtns[i].setAttribute("aria-label", t("سؤال ", "Question ") + (i + 1) + (answered ? t(" — متجاوب", " — answered") : t(" — لسه", " — not answered")));
+      });
+    }
     qPrev.addEventListener("click", function () { showQ(qIndex - 1); });
     qNext.addEventListener("click", function () { if (inReview) showQ(qIndex); else if (qIndex === qFields.length - 1) reviewAll(); else showQ(qIndex + 1); });
     form.appendChild(qBar);
+    const firstQuestion = form.querySelector(".exam-question");
+    if (firstQuestion) form.insertBefore(qStrip, firstQuestion); else form.appendChild(qStrip);
     showQ(0);
     /* إجابات الطالب كانت عايشة في الصفحة بس: أي ريفريش أو قفل متصفح في نص
        الامتحان كان بيضيّعها والوقت بيفضل ماشي. بنحفظ الاختيار أول بأول في
@@ -1311,12 +1394,13 @@
 
     /* استرجاع الإجابات المحفوظة + تنبيه لو حاول يقفل الصفحة وهو بيحل */
     const restored = restoreDraft();
+    paintStrip();
     if (restored) {
       const note = mk("p", "exam-muted", t("رجّعنا إجاباتك المحفوظة (" + restored + " سؤال). كمّل من حيث ما وقفت.", "We restored your saved answers (" + restored + " questions). Carry on where you left off."));
       note.setAttribute("role", "status");
       form.insertBefore(note, controls);
     }
-    form.addEventListener("change", saveDraft);
+    form.addEventListener("change", function () { saveDraft(); paintStrip(); });
     const warnLeave = function (ev) {
       if (submissionStarted) return;
       const any = form.querySelector('input[type="radio"]:checked');
@@ -1506,57 +1590,77 @@
     examPlayer.appendChild(form);
   }
 
-  /* مراجعة كل سؤال بعد تسليم الامتحان، في نفس الصفحة: السؤال، إجابته، الإجابة الصح،
-     وسطر شرح لو الأستاذ كاتبه. الإجابات الصح والشرح بييجوا من get_exam_review اللي
-     بترجّع أخطاء المحاولة الأخيرة بس، فالسؤال اللي مش فيها معناه إنه جاوبه صح. */
+  /* المراجعة بعد التسليم (كريم، ٢٩ ديسمبر): كل سؤال بيبان بإجابته — الصح
+     أخضر ✓ والغلط أحمر ✗ — وتحت السؤال صندوق «نصيحة أستاذك» لو الأستاذ كتب
+     شرح. البيانات من get_exam_model_answers: كل أسئلة الامتحان لصاحب المحاولة
+     وبعد ما يسلّم بس. لو الدالة مش مثبتة بنرجع لـget_exam_review (الأخطاء بس). */
   async function showExamAnswerReview(output, exam, questions, answers) {
+    const mineByPos = {};
+    (answers || []).forEach(function (a) { mineByPos[String(a.position)] = a.selected_index; });
     let rows = [];
     try {
-      const res = await client.rpc("get_exam_review", { p_exam_id: exam.id });
-      if (!res.error) rows = res.data || [];
-    } catch (reviewError) {}
+      const res = await client.rpc("get_exam_model_answers", { p_exam_id: exam.id });
+      if (!res.error && Array.isArray(res.data) && res.data.length) rows = res.data;
+    } catch (modelError) {}
+    if (!rows.length) {
+      try {
+        const fallback = await client.rpc("get_exam_review", { p_exam_id: exam.id });
+        if (!fallback.error && Array.isArray(fallback.data)) rows = fallback.data;
+      } catch (reviewError) {}
+    }
     if (!rows.length) return;
-    const rev = {};
-    rows.forEach(function (x) { rev[x.question_id] = x; });
-    const mine = {};
-    (answers || []).forEach(function (a) { mine[a.question_id] = a.selected_index; });
-    const box = mk("div", "exam-review");
+    const box = mk("div", "exam-review exam-rv");
     box.id = "exam-answer-review";
     box.appendChild(mk("h5", "", t("مراجعة إجاباتك سؤال بسؤال", "Your answers, question by question")));
-    const letters = ["أ", "ب", "ج", "د", "هـ", "و"];
-    let wrong = 0;
-    (questions || []).forEach(function (q, i) {
-      const x = rev[q.id];
-      if (!x) return; /* جاوبه صح — مفيش حاجة نراجعها */
-      wrong++;
-      const opts = Array.isArray(q.options) ? q.options : [];
-      const card = mk("div", "review-item bad");
-      const qt = mk("p", "review-q", "");
-      qt.appendChild(mk("b", "", (i + 1) + ". "));
-      const qs = mk("span", "", q.question);
-      qs.setAttribute("dir", "ltr");
-      qt.appendChild(qs);
-      card.appendChild(qt);
-      const mineLine = mk("p", "review-line", "");
-      mineLine.appendChild(mk("b", "", t("إجابتك: ", "Your answer: ")));
-      const mineText = (mine[q.id] != null && opts[mine[q.id]] != null) ? (letters[mine[q.id]] || (mine[q.id] + 1)) + ") " + opts[mine[q.id]] : t("مش جاوبت", "not answered");
-      const ms = mk("span", "", mineText);
-      ms.setAttribute("dir", "ltr");
-      mineLine.appendChild(ms);
-      card.appendChild(mineLine);
-      if (x.correct_index != null && opts[x.correct_index] != null) {
-        const rightLine = mk("p", "review-line right", "");
-        rightLine.appendChild(mk("b", "", t("الإجابة الصح: ", "Correct answer: ")));
-        const rs = mk("span", "", (letters[x.correct_index] || (x.correct_index + 1)) + ") " + opts[x.correct_index]);
-        rs.setAttribute("dir", "ltr");
-        rightLine.appendChild(rs);
-        card.appendChild(rightLine);
+    let rightCount = 0, wrongCount = 0, skipCount = 0;
+    rows.forEach(function (row, index) {
+      const opts = Array.isArray(row.options) ? row.options : [];
+      const correctIndex = (row.correct_index === null || row.correct_index === undefined) ? null : Number(row.correct_index);
+      let mineIndex = (row.selected_index === null || row.selected_index === undefined) ? null : Number(row.selected_index);
+      if (mineIndex === null && row.question_position !== null && row.question_position !== undefined) {
+        const saved = mineByPos[String(row.question_position)];
+        if (saved !== undefined && saved !== null && Number(saved) >= 0) mineIndex = Number(saved);
       }
-      if (x.explanation) card.appendChild(mk("p", "review-why", x.explanation));
+      if (mineIndex !== null && mineIndex < 0) mineIndex = null;
+      const isRight = correctIndex !== null && mineIndex === correctIndex;
+      if (correctIndex === null) skipCount++;
+      else if (isRight) rightCount++;
+      else wrongCount++;
+      const card = mk("div", "exam-rv-item " + (correctIndex === null ? "" : isRight ? "ok" : "bad"));
+      const head = mk("p", "exam-rv-q");
+      head.appendChild(mk("b", "exam-rv-n", AN(index + 1) + "."));
+      const questionText = mk("span", "exam-rv-t", String(row.question || ""));
+      questionText.setAttribute("dir", "auto");
+      head.appendChild(questionText);
+      if (correctIndex !== null) {
+        head.appendChild(mk("span", "exam-rv-badge " + (isRight ? "ok" : "bad"), isRight ? "✓" : "✗"));
+      }
+      card.appendChild(head);
+      opts.forEach(function (optionText, optionIndex) {
+        const isCorrectOption = correctIndex === optionIndex;
+        const isMyWrong = mineIndex === optionIndex && !isCorrectOption;
+        const line = mk("div", "exam-rv-opt" + (isCorrectOption ? " correct" : "") + (isMyWrong ? " wrong" : ""));
+        line.appendChild(mk("span", "exam-rv-mark", isCorrectOption ? "✓" : isMyWrong ? "✗" : ""));
+        const textEl = mk("span", "exam-rv-text", String(optionText));
+        textEl.setAttribute("dir", "auto");
+        line.appendChild(textEl);
+        if (isMyWrong) line.appendChild(mk("span", "exam-rv-you", t("إجابتك", "your answer")));
+        card.appendChild(line);
+      });
+      if (mineIndex === null && correctIndex !== null) card.appendChild(mk("p", "exam-rv-skip", t("السؤال ده مش متجاوب.", "You did not answer this one.")));
+      if (row.explanation) {
+        const tip = mk("div", "exam-tip");
+        tip.appendChild(mk("b", "exam-tip-h", t("نصيحة أستاذك", "Your teacher's tip")));
+        const tipText = mk("p", "exam-tip-b", String(row.explanation));
+        tipText.setAttribute("dir", "auto");
+        tip.appendChild(tipText);
+        card.appendChild(tip);
+      }
       box.appendChild(card);
     });
-    if (!wrong) return;
-    box.appendChild(mk("p", "review-sum", t("غلطت في " + wrong + " سؤال. الإجابة الصح وسببها تحت كل سؤال.", "You missed " + wrong + " question(s). The correct answer and why are under each one.")));
+    const summary = t("صح " + AN(rightCount) + " · غلط " + AN(wrongCount), "Correct " + rightCount + " · wrong " + wrongCount)
+      + (skipCount ? t(" · مش متجاوب " + AN(skipCount), " · not answered " + skipCount) : "");
+    box.appendChild(mk("p", "exam-rv-sum", summary));
     output.appendChild(box);
   }
 
@@ -2751,6 +2855,13 @@
     if (isStale()) return;
     const answerMap = {};
     (answers || []).forEach(function (answer) { answerMap[answer.question_id] = answer.correct_index; });
+    /* شرح كل سؤال — ده اللي بيظهر للطالب بعد التسليم في «نصيحة أستاذك». */
+    const explanationMap = {};
+    try {
+      const { data: explRows } = await client.from("exam_question_explanations")
+        .select("question_id, explanation").in("question_id", ids);
+      (explRows || []).forEach(function (row) { explanationMap[row.question_id] = row.explanation || ""; });
+    } catch (explainError) {}
     if (answerError) examQuestionList.appendChild(mk("p", "exam-muted", t("تعذر تحميل مفاتيح الإجابة؛ تحقق من صلاحيات الإدارة.", "Could not load answer keys; check administrator permissions.")));
     currentAdminQuestions.forEach(function (question, index) {
       const card = mk("article", "exam-question-admin-card");
@@ -2782,6 +2893,41 @@
         choices.appendChild(choice);
       });
       card.appendChild(choices);
+      const explainBox = mk("div", "exam-admin-explain");
+      const explainLabel = mk("label", "exam-admin-explain-label", t("شرح السؤال — بيظهر للطالب بعد التسليم في «نصيحة أستاذك»", "Question explanation — shown to the student after submitting under \"your teacher's tip\""));
+      const explainArea = mk("textarea", "exam-admin-explain-text");
+      explainArea.rows = 2;
+      explainArea.maxLength = 1000;
+      explainArea.value = explanationMap[question.id] || "";
+      explainArea.placeholder = t("اكتب الشرح اللي الطالب يشوفه تحت السؤال بعد التسليم…", "Write the explanation the student sees under the question after submitting…");
+      explainArea.setAttribute("dir", "auto");
+      explainArea.disabled = Boolean(exam && exam.published);
+      explainLabel.appendChild(explainArea);
+      explainBox.appendChild(explainLabel);
+      const explainSave = admBtn(t("حفظ الشرح", "Save explanation"), "exam-text-button", async function () {
+        if (isStale()) return;
+        explainSave.disabled = true;
+        const text = String(explainArea.value || "").trim();
+        let saveError = null;
+        try {
+          const upd = await client.from("exam_question_explanations")
+            .update({ explanation: text || null }).eq("question_id", question.id).select("question_id");
+          saveError = upd.error || null;
+          if (!saveError && (!upd.data || !upd.data.length)) {
+            const ins = await client.from("exam_question_explanations")
+              .insert({ question_id: question.id, explanation: text || null });
+            saveError = ins.error || null;
+          }
+        } catch (e) { saveError = e; }
+        explainSave.disabled = false;
+        if (isStale()) return;
+        if (saveError) return admSay(t("تعذر حفظ الشرح: ", "Could not save the explanation: ") + (saveError.message || ""), "error");
+        explanationMap[question.id] = text;
+        admSay(t("تم حفظ شرح السؤال — الطالب هيشوفه بعد التسليم.", "Question explanation saved — the student sees it after submitting."), "success");
+      });
+      explainSave.disabled = Boolean(exam && exam.published);
+      explainBox.appendChild(explainSave);
+      card.appendChild(explainBox);
       if (!answerError && answerMap[question.id] === undefined) card.appendChild(mk("p", "exam-missing-answer", t("لم يُحفظ مفتاح إجابة لهذا السؤال.", "No answer key is saved for this question.")));
       const remove = admBtn(t("حذف السؤال", "Delete question"), "exam-delete-question", async function () {
         if (isStale()) return;

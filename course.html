@@ -2532,7 +2532,7 @@ html[data-theme="dark"] .lp-on .lx-playerbar{border-color:#1E3B4B}
     HEAVY.forEach(function (f) {
       if (document.querySelector('script[data-heavy="' + f + '"]')) return;
       var s = document.createElement("script");
-      s.src = "js/" + f + ".js";
+      s.src = "js/" + f + ".js?v=966";
       s.defer = true;
       s.setAttribute("data-heavy", f);
       document.body.appendChild(s);
