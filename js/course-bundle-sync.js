@@ -2616,9 +2616,19 @@
     } catch (e) {}
 
     ro("الاسم بالكامل", name || "—", "acc3-name");
-    ro("رقم الموبايل", phone || "—", "acc3-phone");
+    var phoneIn = ro("رقم الموبايل", phone || "—", "acc3-phone");
+    phoneIn.dir = "ltr";
+    phoneIn.style.textAlign = "left";
+    phoneIn.style.direction = "ltr";
     ro("الصف", gradeName || "الصف مش محدد", "acc3-grade");
-    ro("الإيميل", email || "مش مضاف", "acc3-email");
+    var emailIn = ro("الإيميل", email || "مش مضاف", "acc3-email");
+    /* الإيميل لاتيني: بنعرضه من الشمال لليمين ومن غير ما يتقص أوله */
+    emailIn.dir = "ltr";
+    emailIn.style.textAlign = "left";
+    emailIn.style.direction = "ltr";
+    emailIn.style.fontSize = "14px";
+    emailIn.style.textOverflow = "ellipsis";
+    emailIn.title = email || "";
 
     /* كلمة المرور: مفيش خانة. التغيير عن طريق مستر كريم على واتساب. */
     var note = h("p", "pf-note", "كلمة المرور بتتغير عن طريق مستر كريم.");
