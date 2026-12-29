@@ -6407,7 +6407,33 @@ const fileLink = x => { if (!/^storage:/.test(x.url)) return h('a',{class:'file'
       if (!rateCard.hidden) rateCard.scrollIntoView({behavior:'smooth', block:'center'});
     }
   });
-  const vidFrame = vid ? h('iframe',{class:'video',src:'https://www.youtube-nocookie.com/embed/'+vid+'?rel=0&enablejsapi=1',title:d.title,loading:'lazy',allowfullscreen:'',allow:'accelerometer; encrypted-media; picture-in-picture'}) : '';
+  /* الفيديو مش بيتحمّل غير لما الطالب يدوس: الغلاف من صورة يوتيوب نفسها + زرار تشغيل،
+     والمشغّل (ومعه سكربتات يوتيوب) بييجوا بعد الدوس — توفير نت على الموبايل
+     والفيديو مايبدأش لوحده (كريم ٢٩ ديسمبر). */
+  let vidFrame = null;
+  const vidBox = h('div',{class:'ls-vid-box'});
+  if (vid) {
+    var startVideo = function(){
+      if (vidFrame) return;
+      vidFrame = h('iframe',{class:'video',src:'https://www.youtube-nocookie.com/embed/'+vid+'?rel=0&enablejsapi=1&autoplay=1&playsinline=1',title:d.title,allowfullscreen:'',allow:'accelerometer; encrypted-media; picture-in-picture; autoplay'});
+      if (facade && facade.parentNode) facade.parentNode.replaceChild(vidFrame, facade);
+      else vidBox.appendChild(vidFrame);
+      attachResume(vidFrame, d.id);
+    };
+    var poster = h('img',{class:'ls-vid-poster',src:'https://i.ytimg.com/vi/'+vid+'/maxresdefault.jpg',alt:'',loading:'lazy',decoding:'async'});
+    poster.addEventListener('error', function(){
+      if (poster.dataset.fb) return;
+      poster.dataset.fb = '1';
+      poster.src = 'https://i.ytimg.com/vi/'+vid+'/hqdefault.jpg';
+    });
+    var facade = h('button',{class:'ls-vid-facade',type:'button','aria-label':'شغّل فيديو الدرس'},
+      poster,
+      h('span',{class:'ls-vid-play','aria-hidden':'true'},'\u25B6'),
+      h('span',{class:'ls-vid-play-lbl'},'دوس لتشغيل الفيديو'));
+    facade.addEventListener('click', startVideo);
+    vidBox.appendChild(h('style',{}, ".ls-vid-facade{position:relative;display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:10px;overflow:hidden;background:#04141C;padding:0;margin:0 0 12px;cursor:pointer}.ls-vid-poster{width:100%;height:100%;object-fit:cover;display:block}.ls-vid-play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:72px;height:72px;border-radius:50%;background:rgba(220,0,0,.92);color:#fff;font-size:28px;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(0,0,0,.45);padding-inline-start:5px}.ls-vid-play-lbl{position:absolute;top:calc(50% + 46px);left:50%;transform:translateX(-50%);background:rgba(4,20,28,.82);color:#fff;font-size:12px;font-weight:700;padding:5px 10px;border-radius:99px;white-space:nowrap}@media(max-width:620px){.ls-vid-play{width:58px;height:58px;font-size:22px}.ls-vid-play-lbl{top:calc(50% + 38px);font-size:11px}}"));
+    vidBox.appendChild(facade);
+  }
   /* الدرس كله في بلوك واحد: فيديو ← ملزمة ← تمرين ← تسميع ← ملاحظات.
      كل خطوة كارت برقمها، والشرايط فوق بتوديك عليها من غير ما تسيب الدرس. */
   const stepHead = (num, title, sub) => h('div',{class:'ls-step-h'},
@@ -6519,7 +6545,7 @@ const fileLink = x => { if (!/^storage:/.test(x.url)) return h('a',{class:'file'
     isBiz ? bizSlots : '',
     (hasVid && !isBiz) ? h('section',{class:'ls-step',id:'ls-video'},
       stepHead('1','فيديو الدرس',''),
-      vidFrame,
+      vidBox,
       h('p',{class:'resume-note',id:'resume-note',hidden:''},'كمّلنا الفيديو من آخر مكان وقفت عنده ⏯'),
       h('div',{id:'vtools',class:'vtools'})) : '',
     /* الشادوينج تدريب مش خطوة مرقّمة: مكانه بعد الفيديو اللي بيتدرّب عليه، مش قبله */
@@ -6572,7 +6598,7 @@ const fileLink = x => { if (!/^storage:/.test(x.url)) return h('a',{class:'file'
           const kind = def[0], row = by[kind] || null;
           let content = null, note = '';
           if (kind === 'video') {
-            if (hasVid) content = h('div',{class:'ls-video-box'}, vidFrame);
+            if (hasVid) content = h('div',{class:'ls-video-box'}, vidBox);
             note = hasVid ? 'الفيديو جاهز' : 'مستني تسجيل الفيديو';
           } else if (kind === 'words') {
             const items = (row && row.body && row.body.items) || [];
@@ -6726,7 +6752,6 @@ const fileLink = x => { if (!/^storage:/.test(x.url)) return h('a',{class:'file'
   renderRating(d.id, favMount);
   renderSummary(d.id, toolsMount);
   renderNotes(d.id, toolsMount);
-  if (vid) attachResume(vidFrame, d.id);
   renderTools(d, !!vid);
   Promise.resolve(renderQuiz(d.id, quizMount)).then(() => dropIfEmpty(quizMount, quizStep, 'ls-quiz')).catch(() => {});
   renderQA(d.id, toolsMount);
