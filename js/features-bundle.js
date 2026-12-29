@@ -696,6 +696,66 @@
     send.style.cssText = "width:100%;margin-top:10px;background:linear-gradient(135deg,#12C8DC,#0A93A6);color:#04222B;border:0;" +
       "border-radius:14px;padding:13px;font:inherit;font-size:.92rem;font-weight:800;cursor:pointer;transition:opacity .2s ease";
     sheet.appendChild(send);
+ /* 📷 إرفاق صورة السؤال: بنصغّرها في المتصفح (أقصى 1100px، JPEG) وبعدين بنرفعها
+    على نفس bucket التسجيلات اللي الطلبة بيرفعوا عليه أصلًا، والرسالة بتحمل مسارها.
+    الصورة بتظهر للطالب وللأدمن عن طريق js/ticket-media.js. */
+ var shot = null;
+ var attachRow = el("div", "");
+ attachRow.style.cssText = "display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px";
+ var pickBtn = el("button", "", "📷 صورة السؤال");
+ pickBtn.type = "button";
+ pickBtn.style.cssText = "background:#0F2233;color:#5EE0F5;border:1px solid rgba(94,224,245,.4);border-radius:12px;padding:9px 13px;font:inherit;font-size:.84rem;font-weight:700;cursor:pointer";
+ var fileIn = document.createElement("input");
+ fileIn.type = "file";
+ fileIn.accept = "image/*";
+ fileIn.style.display = "none";
+ var shotNote = el("span", "", "");
+ shotNote.style.cssText = "font-size:.8rem;color:#7C93A8";
+ attachRow.appendChild(pickBtn);
+ attachRow.appendChild(fileIn);
+ attachRow.appendChild(shotNote);
+ sheet.appendChild(attachRow);
+ function shrinkImg(file, cb) {
+   var img = new Image();
+   var u = URL.createObjectURL(file);
+   img.onload = function () {
+     var max = 1100, w = img.width, h = img.height;
+     if (w > max || h > max) { var sc = Math.min(max / w, max / h); w = Math.round(w * sc); h = Math.round(h * sc); }
+     var cv = document.createElement("canvas");
+     cv.width = w; cv.height = h;
+     try { cv.getContext("2d").drawImage(img, 0, 0, w, h); } catch (e) { URL.revokeObjectURL(u); cb(null); return; }
+     URL.revokeObjectURL(u);
+     try { cv.toBlob(function (b) { cb(b); }, "image/jpeg", 0.72); } catch (e) { cb(null); }
+   };
+   img.onerror = function () { URL.revokeObjectURL(u); cb(null); };
+   img.src = u;
+ }
+ pickBtn.addEventListener("click", function () { fileIn.click(); });
+ fileIn.addEventListener("change", function () {
+   var f = fileIn.files && fileIn.files[0];
+   if (!f) return;
+   var s = session();
+   if (!s) { shotNote.textContent = "سجّل دخولك الأول."; return; }
+   shotNote.textContent = "بنجهّز الصورة…";
+   pickBtn.disabled = true;
+   shrinkImg(f, function (blob) {
+     if (!blob) { shotNote.textContent = "الصورة مش راضية تتقري، جرّب صورة تانية."; pickBtn.disabled = false; return; }
+     var path = s.uid + "/ticket-" + Date.now() + ".jpg";
+     fetch(URL + "/storage/v1/object/voice-recordings/" + path, {
+       method: "POST",
+       headers: { apikey: KEY, Authorization: "Bearer " + s.token, "Content-Type": "image/jpeg", "x-upsert": "false" },
+       body: blob
+     }).then(function (r) {
+       pickBtn.disabled = false;
+       if (!r.ok) { shotNote.textContent = "الرفع مش راضي يعدّي، جرّب تاني."; return; }
+       shot = { path: path };
+       shotNote.textContent = "الصورة جاهزة ✓ هتتبعت مع سؤالك";
+     }, function () {
+       pickBtn.disabled = false;
+       shotNote.textContent = "الرفع مش راضي يعدّي، جرّب تاني.";
+     });
+   });
+ });
     var status = el("p", "", "");
     status.setAttribute("role", "status");
     status.style.cssText = "margin:8px 0 0;font-size:.8rem;color:#7C93A8;min-height:18px";
@@ -724,7 +784,7 @@
         var tid = r.data[0].id;
         return api("ticket_messages", {
           method: "POST",
-          body: { ticket_id: tid, sender: "student", body: text + (id ? "\n#L:" + id : "") }
+          body: { ticket_id: tid, sender: "student", body: text + (shot ? "\n#IMG:voice-recordings/" + shot.path : "") + (id ? "\n#L:" + id : "") }
         }).then(function (m) {
           send.disabled = false;
           if (m.error) { status.textContent = "التذكرة اتفتحت بس الرسالة ما اتبعتتش، جرّب تاني."; return; }
