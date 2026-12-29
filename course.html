@@ -2667,6 +2667,41 @@ html[data-theme="dark"] .lp-on .lx-playerbar{border-color:#1E3B4B}
   }catch(e){}
 })();
 </script>
+
+
+
+<script>
+(function(){
+  document.addEventListener("click",function(e){
+    var t=e.target;
+    while(t && t.tagName!=="BUTTON"){ t=t.parentNode; }
+    if(!t || !t.title) return;
+    if(t.title.indexOf("تنبيهات")!==0) return;
+    e.preventDefault(); e.stopPropagation();
+    location.href="notifications.html";
+  },true);
+  function liftFab(){
+    var f=document.getElementById("ls-ask-fab");
+    if(!f) return;
+    if(window.matchMedia("(max-width:520px)").matches){ f.style.setProperty("bottom","150px","important"); }
+    else { f.style.removeProperty("bottom"); }
+  }
+  setInterval(liftFab,600);
+  window.addEventListener("load",liftFab);
+})();
+</script>
+<script>
+(function(){
+  try{
+    var ok=false;
+    for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(/^sb-.*-auth-token$/.test(k)){ var v=localStorage.getItem(k); if(v&&v.length>20){ ok=true; break; } } }
+    if(ok) return;
+    if(location.pathname.indexOf("login")>-1) return;
+    var nx=location.pathname.replace(/^\//,"")+location.search;
+    location.replace("login.html?next="+encodeURIComponent(nx));
+  }catch(e){}
+})();
+</script>
 <style id="my-courses-simple">
   .wk-strip{display:none!important}
   #app{max-width:1040px;margin:14px auto 26px!important;padding:18px 18px 24px!important;background:#fff;border:1px solid #cfe0ea;border-radius:18px;box-shadow:0 12px 34px rgba(11,32,44,.07)}
@@ -2694,6 +2729,8 @@ html[data-theme="dark"] .lp-on .lx-playerbar{border-color:#1E3B4B}
   function shouldHide(c){
     var t=c.innerText||"";
     if(!t) return false;
+    if(t.indexOf("مش لصفّك")>-1) return true;
+    if(t.indexOf("مش مشترك")>-1) return true;
     var other=(t.indexOf("ثانوي")>-1||t.indexOf("إعدادي")>-1);
     return other && t.indexOf("صفّك")<0;
   }
