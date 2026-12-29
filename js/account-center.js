@@ -499,8 +499,37 @@
   // that pane appears, and keep it there across repaints.
   if (window.engOnChange) window.engOnChange(relocate); else relocate();
 
-  if (!RESET_ENABLED) {
+  /* زرار «نسيت كلمة المرور؟»: إعادة التعيين بالإيميل لسه مقفولة، لكن الاستعادة
+     بقت عن طريق واتساب مستر كريم — فالزرار بيظهر وبيجهّز رسالة جاهزة فيها رقم
+     الطالب (نفس سلوك js/portal.js). كان مخفي فمكانش فيه أي طريق للاستعادة. */
+  (function () {
     var forget = document.getElementById("forgot-password");
-    if (forget) forget.style.display = "none";
-  }
+    if (!forget || forget.__engForgotBound || window.__engForgotHandlerInstalled) return;
+    forget.__engForgotBound = true;
+    forget.addEventListener("click", function () {
+      var phoneInput = document.querySelector('#login-form input[name="phone"]');
+      var phone = phoneInput ? String(phoneInput.value || "").replace(/\D/g, "") : "";
+      if (phone.indexOf("20") === 0) phone = "0" + phone.slice(2);
+      var msg = "السلام عليكم مستر كريم، أنا طالب على Englirise ونسيت كلمة المرور بتاعتي."
+        + (phone ? (" رقم الموبايل بتاعي: " + phone + ".") : "")
+        + " ممكن تعملي كلمة مرور جديدة؟";
+      var wa = window.engWa ? window.engWa(msg) : "https://wa.me/201558582141?text=" + encodeURIComponent(msg);
+      var host = document.getElementById("auth-message") || document.querySelector(".auth-message");
+      if (host) {
+        host.textContent = "كلمة المرور بتتغير عن طريق مستر كريم. اضغط الزرار تحت وابعتله الرسالة الجاهزة وهو هيغيّرها لك.";
+        host.className = "auth-message success";
+      }
+      var old = document.getElementById("forgot-wa");
+      if (old) old.remove();
+      var a = document.createElement("a");
+      a.id = "forgot-wa";
+      a.className = "btn";
+      a.href = wa;
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.textContent = "اطلب كلمة مرور جديدة على واتساب";
+      a.style.cssText = "display:inline-block;margin-top:10px";
+      if (host && host.parentNode) host.parentNode.insertBefore(a, host.nextSibling);
+    });
+  })();
 })();

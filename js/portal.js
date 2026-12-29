@@ -4092,7 +4092,7 @@
     const password = String(new FormData(recoveryForm).get("password"));
     say("جارٍ حفظ كلمة المرور...");
     const { data, error } = await client.auth.updateUser({ password: password });
-    if (error) return say(error.message, "error");
+    if (error) return say(arErr(error.message), "error");
     recoveryForm.hidden = true;
     recoveryForm.reset();
     history.replaceState(null, "", window.location.pathname);
@@ -4150,7 +4150,11 @@
     if (/user not found|no user/i.test(msg)) return "الرقم ده مش مسجّل عندنا. اعمل حساب جديد.";
     if (/captcha/i.test(msg)) return "مشكلة في التحقق الأمني من السيرفر. كلّم الأستاذ.";
     if (/invalid/i.test(msg) && /email/i.test(msg)) return "تعذر إنشاء الحساب (خطأ في إعداد النظام). ابلغ الأستاذ.";
-    return msg;
+    if (/network|fetch|timeout|timed out|failed to fetch|offline/i.test(msg)) return "النت واقع عندك دلوقتي. اتأكد من الاتصال وجرّب تاني.";
+    /* أي رسالة تانية جاية من السيرفر بالإنجليزي مبتوصلش للطالب زي ما هي.
+       الرسالة العربي اللي بنبعتها إحنا بتفضل زي ما هي. */
+    if (/[\u0600-\u06FF]/.test(msg)) return msg;
+    return "حصلت مشكلة مؤقتة. جرّب تاني بعد لحظة، ولو فضلت كلّم مستر كريم على واتساب.";
   }
 
   loginForm.addEventListener("submit", async function (event) {
@@ -4290,6 +4294,7 @@
 
   /* الطلبة بيسجلوا بالموبايل ومفيش عندهم إيميل، فإعادة التعيين بالإيميل مش حل.
      بنعرض رسالة واضحة + زرار واتساب برسالة جاهزة فيها رقم الطالب. */
+  window.__engForgotHandlerInstalled = true;
   document.getElementById("forgot-password")?.addEventListener("click", function () {
     const phoneInput = loginForm.querySelector('input[name="phone"]');
     let phone = phoneInput ? String(phoneInput.value || "").replace(/\D/g, "") : "";
