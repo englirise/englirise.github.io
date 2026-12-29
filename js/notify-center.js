@@ -126,7 +126,10 @@
     items.slice(0, 12).forEach(function (it) {
       var row = el("a", null, "display:block;text-decoration:none;color:inherit;padding:10px;border-radius:10px;margin:0 0 6px;background:rgba(18,200,220,.08);border:1px solid var(--edge,var(--navy-700))");
       row.href = "#";
-      var kind = el("span", it.kind === "exam" ? NT("notify.kind.exam", "امتحان جديد") : NT("notify.kind.lesson", "درس جديد"), "display:inline-block;font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:999px;background:" + (it.kind === "exam" ? "#3b2f6b" : "#123a3f") + ";color:" + (it.kind === "exam" ? "#c9b8ff" : "#7ff0ff"));
+      var kLabel = it.kind === "exam" ? NT("notify.kind.exam", "امتحان جديد") : (it.kind === "reply" ? NT("notify.kind.reply", "رد على سؤالك") : NT("notify.kind.lesson", "درس جديد"));
+      var kBg = it.kind === "exam" ? "#3b2f6b" : (it.kind === "reply" ? "#4a2530" : "#123a3f");
+      var kFg = it.kind === "exam" ? "#c9b8ff" : (it.kind === "reply" ? "#ffb4c4" : "#7ff0ff");
+      var kind = el("span", kLabel, "display:inline-block;font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:999px;background:" + kBg + ";color:" + kFg);
       row.appendChild(kind);
       row.appendChild(el("div", it.title, "margin:6px 0 2px;font-weight:700;font-size:.92rem;line-height:1.5"));
       row.appendChild(el("small", fmt(it.at), "color:var(--muted,#8fb2c4);font-size:.75rem"));
@@ -134,6 +137,7 @@
         ev.preventDefault();
         panel.hidden = true;
         if (it.kind === "lesson") location.hash = "#l-" + it.id;
+        else if (it.kind === "reply") location.href = "/profile.html#tickets";
         else openExam(it.id, it.title);
       });
       panel.appendChild(row);
@@ -227,6 +231,15 @@
       var at = x.created_at || x.opens_at;
       if (at) out.push({ kind: "exam", id: x.id, title: x.title, at: at });
     });
+    /* ردود مستر كريم على أسئلة الطلبة: من ticket_messages مباشرة، عشان
+       الطالب يعرف إن فيه رد من غير ما يفتح صفحته (كريم ٢٩ ديسمبر). */
+    try {
+      var reps = await client.from("ticket_messages").select("id,ticket_id,created_at").eq("sender", "teacher").is("read_by_student_at", null).order("created_at", { ascending: false }).limit(10);
+      if (version !== loadVersion || activeUid !== uid) return;
+      ((reps && reps.data) || []).forEach(function (m) {
+        if (m.created_at) out.push({ kind: "reply", id: m.ticket_id, title: NT("notify.kind.replyTitle", "ردّ مستر كريم على سؤالك — افتح «تذاكر الدعم»"), at: m.created_at });
+      });
+    } catch (e) {}
     out.sort(function (a, b) { return String(b.at).localeCompare(String(a.at)); });
     items = out.slice(0, 12);
     seenKey = "engl-notif-seen:" + uid;

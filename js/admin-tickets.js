@@ -45,7 +45,7 @@
       var op = el("option", null, o[1]); op.value = o[0]; filter.appendChild(op);
     });
     filter.style.maxWidth = "220px";
-    host.appendChild(el("p", "adm-hint", "أسئلة الطلبة من جوه الدروس. الرد بيظهر للطالب في «المزيد» ← «تذاكر الدعم»."));
+    host.appendChild(el("p", "adm-hint", "أسئلة الطلبة من جوه الدروس. الطالب بيجيله إشعار في الجرس، والرد بيظهر له في «بياناتي» ← «تذاكر الدعم»."));
     host.appendChild(filter);
     var list = el("div", "adm-list");
     host.appendChild(list);
