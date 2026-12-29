@@ -163,11 +163,14 @@
     try {
       var copyEl = document.querySelector(".auth-copy");
       if (copyEl && getComputedStyle(copyEl).display === "none") {
-        var head = h("div", "auth-copy");
-        head.style.cssText = "padding:0 0 8px";
+        var head = h("div", "acc3-head");
+        head.style.cssText = "padding:0 0 10px;text-align:center";
         var eb = h("span", "eyebrow", "STUDENT AREA");
+        eb.style.cssText = "display:inline-block;font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--cyan,#12C8DC);margin-bottom:6px";
         var h3 = h("h3", "", "منطقة دخول الطالب");
+        h3.style.cssText = "margin:0 0 6px;font-size:20px;font-weight:800";
         var pp = h("p", "", "أنشئ حسابك أو سجّل دخولك لمتابعة ملفك الدراسي.");
+        pp.style.cssText = "margin:0;font-size:13px;color:var(--muted,#8aa0b4)";
         head.append(eb, h3, pp);
         details.appendChild(head);
       }
