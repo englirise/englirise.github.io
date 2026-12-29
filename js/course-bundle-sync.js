@@ -9474,6 +9474,21 @@ async function showLesson(id, routeToken){
     db.from('lesson_files').select('id,title,url,position').eq('lesson_id', id).order('position')
   ]);
   if (isStaleRoute()) return;
+  /* نفس الملف ممكن يكون متسجّل مرتين (رابط قديم من غير بادئة + رابط مطبّع).
+     بنطبّع الرابط ونشيل التكرار قبل أي عدّ أو عرض، فكارت الملزمة وقايمة الملفات
+     وسطر «ملف واحد / ملفات» كلهم بيقولوا نفس الرقم. قراءة بس — مفيش كتابة. */
+  if (f && Array.isArray(f.data) && f.data.length) {
+    const _seen = {}; const _rows = [];
+    f.data.forEach(function (row) {
+      let u = String((row && row.url) || '').trim();
+      if (!u) return;
+      if (!/^(storage:|https?:)/i.test(u)) u = /^lesson-files\//.test(u) ? 'storage:' + u : 'storage:lesson-files/' + u.replace(/^\/+/, '');
+      if (_seen[u]) return;
+      _seen[u] = 1;
+      _rows.push(Object.assign({}, row, { url: u }));
+    });
+    f = Object.assign({}, f, { data: _rows });
+  }
   /* الصفحة بترسم قبل ما الجلسة تتقري، فأول قراءة للدرس بترجع فاضية وبنطلع
      للطالب المشترك رسالة «الدرس ده بعد الاشتراك» وهو مشترك. بنستنى الجلسة
      ونجرب القراءة تاني قبل أي حكم على الاشتراك. */
@@ -9662,7 +9677,10 @@ const fileLink = x => { if (!/^storage:/.test(x.url)) return h('a',{class:'file'
     stepHead('1','محتويات الدرس','كل خانة بتتفتح لما محتواها ينزل'),
     bizBox);
   let _n = hasVid ? 2 : 1;
-  const nSheet = String(_n++);
+  const hasFiles = !!(files && files.length);
+  const hasText = !!(paras && paras.length);
+  const nSheet = hasFiles ? String(_n++) : '';
+  const nText = hasText ? String(_n++) : '';
   const nQuiz = String(_n++);
   const nVoice = String(_n++);
   const nHw = hasHW ? String(_n) : '';   /* واجب البيت آخر خطوة (طلب كريم 20 ديسمبر) */
@@ -9695,14 +9713,14 @@ const fileLink = x => { if (!/^storage:/.test(x.url)) return h('a',{class:'file'
       h('a',{class:'btn',href:'shadow.html',style:'display:inline-block'},'ابدأ تدريب الشادوينج'));
   }
   const shadowStep = mkShadowSection();
-  const hasSheet = !!(files.length || paras.length);
+  const hasSheet = !!(hasFiles || hasText);
   show(
     focusBar,
     h('div',{class:'ls-hero'},
       h('div',{class:'ls-hero-top'}, h('h1',{}, titleNodes(d.title)), doneOK ? btn : ''),
       h('nav',{class:'ls-chips','aria-label':'محتويات الدرس'},
         isBiz ? '' : (hasVid ? chip('1','فيديو','ls-video') : ''),
-        isBiz || !hasSheet ? '' : chip(nSheet,'ملزمة','ls-sheet'), isBiz ? '' : chip(nQuiz,'تمرين','ls-quiz'), isBiz ? '' : chip(nVoice,'تسميع','ls-voice'),
+        isBiz || !hasFiles ? '' : chip(nSheet,'ملزمة','ls-sheet'), isBiz || !hasText ? '' : chip(nText,'نص الدرس','ls-text'), isBiz ? '' : chip(nQuiz,'تمرين','ls-quiz'), isBiz ? '' : chip(nVoice,'تسميع','ls-voice'),
         isBiz ? '' : (hasHW ? chip(nHw,'واجب','ls-hw') : ''))),
     isBiz ? bizSlots : '',
     shadowStep,
@@ -9711,11 +9729,20 @@ const fileLink = x => { if (!/^storage:/.test(x.url)) return h('a',{class:'file'
       vidFrame,
       h('p',{class:'resume-note',id:'resume-note',hidden:''},'كمّلنا الفيديو من آخر مكان وقفت عنده ⏯'),
       h('div',{id:'vtools',class:'vtools'})) : '',
-    isBiz || !hasSheet ? '' : h('section',{class:'ls-step',id:'ls-sheet'},
+    isBiz || !hasFiles ? '' : h('section',{class:'ls-step',id:'ls-sheet'},
       stepHead(nSheet,'ملزمة الدرس', files.length === 1 ? 'ملف واحد' : files.length + ' ملفات'),
       files.length ? h('div',{class:'files'}, files.map(fileLink)) : '',
-      paras.length ? h('div',{class:'body'}, paras) : '',
       ),
+    /* نص الدرس تاب لوحده جنب الملزمة (كريم 29 ديسمبر): الطالب يلاقيه من غير ما يفتح الملف.
+       السطور اللي بتبدأ بـ# بتبقى عنوان، والباقي فقرات محاذية لليمين — مش متوسّطة. */
+    isBiz || !hasText ? '' : h('section',{class:'ls-step',id:'ls-text'},
+      stepHead(nText,'نص الدرس','نسخة مكتوبة من شرح الفيديو'),
+      h('style',{}, '#ls-text .body p{text-align:start;line-height:1.95;margin:0 0 12px}#ls-text .ls-text-h{text-align:center;font-weight:800;font-size:1.06rem;margin:20px 0 10px}#ls-text .body{text-align:start}'),
+      h('div',{class:'body'}, paras.map(function (pp) {
+        var s = String(pp || '').trim();
+        if (s.charAt(0) === '#') return h('h3',{class:'ls-text-h'}, s.slice(1).trim());
+        return h('p',{}, s);
+      }))),
     isBiz ? '' : quizStep,
     isBiz ? '' : voiceStep,
     (hasHW && !isBiz) ? h('section',{class:'ls-step',id:'ls-hw'},
