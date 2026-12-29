@@ -416,6 +416,10 @@
       /* المدير مش طالب: مفيش «مش لصفك» ولا «مش مشترك» على كروت الكورسات،
          وبيفتح أي كورس. بيانه بس شارة «صفّك» على كارت صفه. */
       var isAdminUser = !!window.__isAdmin;
+      /* قرار كريم ٣٠ ديسمبر: الطالب بيشوف كروت صفّه بس — الفلترة وقت الرندر
+         نفسه، مش شارة «مش لصفك» على كارت صف تاني. الأدمن لسه بيشوف الكل،
+         والكورسات المستقلة (المهارات/البزنس) بتفضل ظاهرة للكل. */
+      if (!isAdminUser && myGrade && !isMine) return;
       var state = isAdminUser ? "on" : (active ? "on" : (unknown ? "muted" : (isMine ? "off" : "muted")));
 
       var card = document.createElement("a");
