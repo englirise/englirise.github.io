@@ -87,10 +87,20 @@
       setTimeout(showCard, 1200);
     }
 
+    function clientReady(cb, tries) {
+      var c = sb();
+      if (c && c.auth && c.auth.signInWithPasskey) { cb(true); return; }
+      if (tries <= 0) { cb(false); return; }
+      setTimeout(function () { clientReady(cb, tries - 1); }, 400);
+    }
+
     function init() {
       if (!supported()) return;
-      addRow();
-      maybeCard();
+      clientReady(function (ok) {
+        if (!ok) return;
+        addRow();
+        maybeCard();
+      }, 20);
     }
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
     else init();
