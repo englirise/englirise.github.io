@@ -2582,8 +2582,9 @@ html[data-theme="dark"] .lp-on .lx-playerbar{border-color:#1E3B4B}
 </style>
 <script>
 (function(){
+  function isAdmin(){ try{ if(window.__engIsAdmin===true) return true; var b=document.body; return !!(b&&b.classList&&b.classList.contains("is-admin-view")); }catch(e){ return false; } }
   function shouldHide(c){
-    var t=(c.innerText||"");
+    var t=c.innerText||"";
     if(!t) return false;
     var other=(t.indexOf("ثانوي")>-1||t.indexOf("إعدادي")>-1);
     return other && t.indexOf("صفّك")<0;
@@ -2591,12 +2592,17 @@ html[data-theme="dark"] .lp-on .lx-playerbar{border-color:#1E3B4B}
   function clean(){
     var grid=document.querySelector("#app .cc-grid");
     if(!grid) return;
+    var adm=isAdmin();
     [].slice.call(grid.children).forEach(function(c){
-      if(shouldHide(c)){ if(c.style.display!=="none") c.style.display="none"; }
+      if(adm){
+        if(c.getAttribute("data-mcs")==="1"){ c.style.display=""; c.removeAttribute("data-mcs"); }
+      } else if(shouldHide(c)){
+        if(c.style.display!=="none"){ c.style.display="none"; c.setAttribute("data-mcs","1"); }
+      }
     });
   }
   var n=0;
-  var t=setInterval(function(){ n++; clean(); if(n>150) clearInterval(t); },400);
+  var t=setInterval(function(){ n++; clean(); if(n>200) clearInterval(t); },400);
   function start(){
     clean();
     try{ var mo=new MutationObserver(function(){ clean(); });
