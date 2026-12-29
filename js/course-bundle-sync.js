@@ -9644,10 +9644,9 @@ const fileLink = x => { if (!/^storage:/.test(x.url)) return h('a',{class:'file'
     });
     var facade = h('button',{class:'ls-vid-facade',type:'button','aria-label':'شغّل فيديو الدرس'},
       poster,
-      h('span',{class:'ls-vid-play','aria-hidden':'true'},'\u25B6'),
-      h('span',{class:'ls-vid-play-lbl'},'دوس لتشغيل الفيديو'));
+      h('span',{class:'ls-vid-play','aria-hidden':'true'}, h('span',{class:'ls-vid-ico'},'\u25B6'), h('span',{class:'ls-vid-txt'},'شغّل الفيديو')));
     facade.addEventListener('click', startVideo);
-    vidBox.appendChild(h('style',{}, ".ls-vid-facade{position:relative;display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:10px;overflow:hidden;background:#04141C;padding:0;margin:0 0 12px;cursor:pointer}.ls-vid-poster{width:100%;height:100%;object-fit:cover;display:block}.ls-vid-play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:72px;height:72px;border-radius:50%;background:rgba(220,0,0,.92);color:#fff;font-size:28px;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(0,0,0,.45);padding-inline-start:5px}.ls-vid-play-lbl{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:rgba(4,20,28,.82);color:#fff;font-size:12px;font-weight:700;padding:5px 10px;border-radius:99px;white-space:nowrap}@media(max-width:620px){.ls-vid-play{width:58px;height:58px;font-size:22px}.ls-vid-play-lbl{bottom:9px;font-size:11px}}"));
+    vidBox.appendChild(h('style',{}, ".ls-vid-facade{position:relative;display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:10px;overflow:hidden;background:#04141C;padding:0;margin:0 0 12px;cursor:pointer}.ls-vid-poster{width:100%;height:100%;object-fit:cover;display:block}.ls-vid-play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:inline-flex;align-items:center;justify-content:center;gap:9px;height:52px;padding:0 20px;border-radius:999px;background:rgba(220,0,0,.94);color:#fff;font-size:.98rem;font-weight:800;line-height:1;box-shadow:0 8px 24px rgba(0,0,0,.45)}.ls-vid-ico{font-size:1.05rem;line-height:1}.ls-vid-txt{white-space:nowrap}.vt-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.vt-row .vt-l{white-space:nowrap}@media(max-width:620px){.ls-vid-play{height:46px;padding:0 15px;font-size:.88rem}}"));
     vidBox.appendChild(facade);
   }
   /* الدرس كله في بلوك واحد: فيديو ← ملزمة ← تمرين ← تسميع ← ملاحظات.

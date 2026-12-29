@@ -913,17 +913,22 @@
   else setTimeout(refresh, 1200);
   setInterval(refresh, 4000);
 
-  /* الزرار العايم بيغطي صف من صفوف الدروس لو فضل ثابت: بنخفيه وهو بينزل
-     في الصفحة، وبنرجّعه أول ما يطلع فوق تاني. */
-  var lastY = window.scrollY || 0, fabHidden = false;
+  /* الزرار العايم مايغطيش محتوى: بيبان وقت الحركة، وبيختفي لوحده بعد ثانيتين
+     ونص من غير تمرير — بدل ما يقعد فوق صف سرعات الفيديو (كريم ٢٩ ديسمبر). */
+  var lastY = window.scrollY || 0, fabHidden = false, idleT = null;
+  function hideFab(){ if (!fab) return; fabHidden = true; fab.style.opacity = "0"; fab.style.pointerEvents = "none"; }
+  function showFab(){ if (!fab) return; fabHidden = false; fab.style.opacity = "1"; fab.style.pointerEvents = "auto"; }
+  function kickIdle(){ if (idleT) clearTimeout(idleT); idleT = setTimeout(hideFab, 2500); }
   window.addEventListener("scroll", function () {
     var y = window.scrollY || 0;
     var down = y > lastY + 8;
     lastY = y;
     if (!fab) return;
-    if (down && y > 120 && !fabHidden) { fabHidden = true; fab.style.opacity = "0"; fab.style.pointerEvents = "none"; }
-    else if ((!down || y <= 120) && fabHidden) { fabHidden = false; fab.style.opacity = "1"; fab.style.pointerEvents = "auto"; }
+    if (down && y > 120) hideFab(); else showFab();
+    kickIdle();
   }, { passive: true });
+  window.addEventListener("touchstart", function () { showFab(); kickIdle(); }, { passive: true });
+  kickIdle();
 })();
 
 /* ==== js/web-push.js ==== */
