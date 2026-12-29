@@ -158,6 +158,20 @@
        والمسافات هي هي، ومفيش صفوف «تعديل» على الشمال ولا بانلات. */
     var details = h("div", "acc-card");
     details.id = "account-card";
+    /* عنوان الصفحة (STUDENT AREA / منطقة دخول الطالب) بيتخفي بعد الدخول،
+       فبنحطه جوه الكارت بنفس شكل فورم الدخول. */
+    try {
+      var copyEl = document.querySelector(".auth-copy");
+      if (copyEl && getComputedStyle(copyEl).display === "none") {
+        var head = h("div", "auth-copy");
+        head.style.cssText = "padding:0 0 8px";
+        var eb = h("span", "eyebrow", "STUDENT AREA");
+        var h3 = h("h3", "", "منطقة دخول الطالب");
+        var pp = h("p", "", "أنشئ حسابك أو سجّل دخولك لمتابعة ملفك الدراسي.");
+        head.append(eb, h3, pp);
+        details.appendChild(head);
+      }
+    } catch (e) {}
     var form = h("div", "auth-form acc3");
     details.appendChild(form);
 
@@ -199,7 +213,26 @@
 
     /* كلمة المرور: خانة بنقط + زرار العين (js/pw-eye.js بيلقط أي باسوورد)،
        ولينك «تغيير» تحتها بيفتح خانات التغيير. */
-    var passIn = mk(form, "كلمة المرور", input("password", "", "••••••••", "acc3-pass", { readonly: "readonly", tabindex: "-1" }), "acc3-pass");
+    var passWrap = h("span", "");
+    passWrap.style.cssText = "position:relative;display:block;width:100%";
+    var passIn = input("password", "", "••••••••", "acc3-pass", { readonly: "readonly", tabindex: "-1" });
+    passIn.style.paddingInlineEnd = "46px";
+    passWrap.appendChild(passIn);
+    var eye = h("button", "", "");
+    eye.type = "button";
+    eye.className = "pw-eye";
+    eye.setAttribute("aria-label", "إظهار كلمة السر");
+    eye.title = "إظهار كلمة السر";
+    eye.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
+    eye.style.cssText = "position:absolute;inset-inline-end:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;display:grid;place-items:center;border:0;border-radius:9px;background:transparent;color:inherit;opacity:.75;cursor:pointer";
+    eye.addEventListener("click", function () {
+      var shown = passIn.getAttribute("type") === "text";
+      passIn.setAttribute("type", shown ? "password" : "text");
+      eye.style.opacity = shown ? ".75" : "1";
+    });
+    passWrap.appendChild(eye);
+    passIn.__pwEye = true; /* pw-eye.js مايلفّوش تاني */
+    mk(form, "كلمة المرور", passWrap, "acc3-pass");
     var changeBtn = h("button", "text-action", "تغيير");
     changeBtn.type = "button";
     changeBtn.style.cssText = "justify-self:start;margin-top:-2px";
