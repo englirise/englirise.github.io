@@ -2730,9 +2730,29 @@
     } catch (e) { return false; }
   }
 
+  /* بنسمع حدث الدخول من أول ما عميل سوبابيز يبقى موجود — مش بس لما يكون فيه
+     جلسة متخزنة وقت فتح الصفحة. الطالب اللي بيكتب رقمه وكلمة مروره بهدوء على
+     الموبايل (أكتر من ١٥ ثانية) كان المؤقت بيقف قبل ما يدخل، والكارت كان بيفضل
+     «بنجهّز بياناتك…» لحد ما يعمل ريفريش (كريم ٣٠ ديسمبر). */
+  function watchAuth(client) {
+    if (!client || !client.auth || client.__engAcctAuthWatch) return;
+    client.__engAcctAuthWatch = true;
+    client.auth.onAuthStateChange(function (event, session) {
+      if (session && session.user) {
+        if (event !== "TOKEN_REFRESHED") mount(session.user);
+      } else {
+        ++mountRequest;
+        mountedFor = null;
+        var c = document.getElementById("account-card");
+        if (c) c.remove();
+      }
+    });
+  }
+
   function boot() {
     var client = sb();
     if (!client) return false;
+    watchAuth(client);
     if (!hasStoredSession()) return false;
     /* التوكن ممكن يكون بايت أو الحساب نفسه اتشال: getSession بترجّع الجلسة
        المحفوظة على الجهاز من غير ما تسأل السيرفر، فالطالب كان بيشوف كارت
@@ -2754,23 +2774,16 @@
       if (u) mount(u);
       return;
     }).catch(function () {});
-    client.auth.onAuthStateChange(function (event, session) {
-      if (session && session.user) {
-        if (event !== "TOKEN_REFRESHED") mount(session.user);
-      } else {
-        ++mountRequest;
-        mountedFor = null;
-        var c = document.getElementById("account-card");
-        if (c) c.remove();
-      }
-    });
     return true;
   }
 
   var tries = 0;
   var timer = setInterval(function () {
     tries++;
-    if (boot() || tries > 60) clearInterval(timer);
+    var done = boot();
+    /* المؤقت بيقف لما الكارت يتركّب، أو بعد ١٥ ثانية لو المستمع اتعلّق (ساعتها
+       الدخول الجاي بيوصل من الحدث نفسه). */
+    if (done || (sb() && sb().__engAcctAuthWatch && tries > 60)) clearInterval(timer);
   }, 250);
 
   // The course page builds its tabs after login; move the card into "المزيد" when
