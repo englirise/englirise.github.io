@@ -1515,7 +1515,15 @@
         reviewOpened = true;
         actions.hidden = true;
         actionsNote.textContent = "";
-        if (!isBankExam) await showExamReview(output, exam, result);
+        /* المراجعة بالألوان لكل الامتحانات. زرار «شوف إجاباتك» كان بيستثني
+           امتحان البنك، وكل امتحانات المنصة امتحانات بنك — يعني الزرار كان
+           بيفتح صفحة فاضية. */
+        const alreadyShown = output.querySelector("#exam-answer-review");
+        if (alreadyShown) {
+          try { alreadyShown.scrollIntoView({ block: "start", behavior: "smooth" }); } catch (e) {}
+          return;
+        }
+        await showExamAnswerReview(output, exam, safeQuestions, answers);
       };
       const spendRetake = function () {
         answersSeen = true;
@@ -1609,6 +1617,15 @@
       } catch (reviewError) {}
     }
     if (!rows.length) return;
+    /* «أخطائي المحفوظة» بتتسجل من هنا بدل ما تكون مربوطة بالمراجعة القديمة. */
+    try {
+      const wrongRows = rows.filter(function (row) {
+        const ci = row.correct_index, mi = row.selected_index;
+        if (ci === null || ci === undefined) return false;
+        return (mi === null || mi === undefined || Number(mi) !== Number(ci));
+      });
+      if (wrongRows.length) saveMistakes(exam, wrongRows);
+    } catch (mistakeError) {}
     const box = mk("div", "exam-review exam-rv");
     box.id = "exam-answer-review";
     box.appendChild(mk("h5", "", t("مراجعة إجاباتك سؤال بسؤال", "Your answers, question by question")));
