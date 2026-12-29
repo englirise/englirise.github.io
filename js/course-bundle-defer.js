@@ -287,9 +287,9 @@
     "profile.lessons": "آخر الحصص",
     "profile.points": "النقاط",
     "profile.code.title": "عندك كود فاتورة؟",
-    "profile.code.intro": "دفعت بفودافون كاش ووصلك كود؟ اكتبه هنا وهيتفتح على طول.",
+    "profile.code.intro": "دفعت بفودافون كاش ووصلك كود؟ اكتبه هنا.",
     "profile.push.title": "الإشعارات",
-    "profile.push.intro": "إشعار واحد كل يوم فيه درس النهاردة من كورسك. محتاج تسمح بالإشعارات من المتصفح مرة واحدة.",
+    "profile.push.intro": "إشعار واحد كل يوم فيه درس النهاردة.",
 
     "contact.whatsapp": "201558582141",
     "contact.msg": "عايز أعرف تفاصيل الاشتراك في كورسات Englirise",
