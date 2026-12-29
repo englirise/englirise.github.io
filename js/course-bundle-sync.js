@@ -9739,9 +9739,9 @@ const fileLink = x => { if (!/^storage:/.test(x.url)) return h('a',{class:'file'
       stepHead(nText,'نص الدرس','نسخة مكتوبة من شرح الفيديو'),
       h('style',{}, '#ls-text .body p{text-align:start;line-height:1.95;margin:0 0 12px}#ls-text .ls-text-h{text-align:center;font-weight:800;font-size:1.06rem;margin:20px 0 10px}#ls-text .body{text-align:start}'),
       h('div',{class:'body'}, paras.map(function (pp) {
-        var s = String(pp || '').trim();
+        var s = String((pp && pp.textContent) || '').trim();
         if (s.charAt(0) === '#') return h('h3',{class:'ls-text-h'}, s.slice(1).trim());
-        return h('p',{}, s);
+        return pp;
       }))),
     isBiz ? '' : quizStep,
     isBiz ? '' : voiceStep,
