@@ -41,8 +41,20 @@
   function build(client, lid, rows) {
     var stale = document.getElementById("lpdf-grade-card");
     if (stale && stale.parentNode) stale.parentNode.removeChild(stale);
-    var pdfs = rows.filter(function (f) {
-      return /\.pdf($|\?)/i.test(String((f && f.url) || ""));
+    /* تطبيع الرابط: أي صف قديم من غير بادئة storage: بيتصلّح هنا، وبعدها بنشيل
+       التكرار (نفس الملف مرتين = كارت واحد) — من غير أي كتابة في الداتابيز. */
+    var seen = {};
+    var pdfs = [];
+    rows.forEach(function (f) {
+      var raw = String((f && f.url) || "").trim();
+      if (!/\.pdf($|\?)/i.test(raw)) return;
+      var u = raw;
+      if (!/^(storage:|https?:)/i.test(u)) {
+        u = /^lesson-files\//.test(u) ? "storage:" + u : "storage:lesson-files/" + u.replace(/^\/+/, "");
+      }
+      if (seen[u]) return;
+      seen[u] = 1;
+      pdfs.push({ title: (f && f.title) || "", url: u, position: (f && f.position) || 0 });
     });
     if (!pdfs.length) return;
     var c = el("section", null, "display:grid;gap:10px;margin:0 0 16px;padding:14px 16px;border:1px solid var(--edge,#22323f);border-radius:14px;background:var(--panel,#0f1b25)");
