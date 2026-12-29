@@ -207,7 +207,7 @@ function studentUI(box,user){
  db.rpc("my_exam_mistakes").then(function(r){var wrong={};(r.data||[]).forEach(function(x){if(x.lesson_id)wrong[x.lesson_id]=(wrong[x.lesson_id]||0)+1;});var dn={};C.prog.forEach(function(x){dn[x.lesson_id]=1;});
   var rest=C.lessons.filter(function(l){return !dn[l.id];}).sort(function(a,b){return(wrong[b.id]||0)-(wrong[a.id]||0)||(a.unit||99)-(b.unit||99);}).slice(0,3);
   if(!rest.length){nl.textContent=t("خلصت كل الدروس المتاحة 👏");return;}
-  rest.forEach(function(l){var p=h("p");var a=h("a",{href:"course.html#l-"+l.id,text:l.title});a.style.color="var(--brand-500)";p.appendChild(a);if(wrong[l.id])p.appendChild(document.createTextNode(" ("+t("غلطات فيه: ")+wrong[l.id]+")"));nl.appendChild(p);});});
+  rest.forEach(function(l){var p=h("p");var a=h("a",{href:"course.html?l="+l.id,text:l.title});a.style.color="var(--brand-500)";p.appendChild(a);if(wrong[l.id])p.appendChild(document.createTextNode(" ("+t("غلطات فيه: ")+wrong[l.id]+")"));nl.appendChild(p);});});
  // 12) my flashcards
  var fc=card("🃏 بطاقاتي");box.appendChild(fc);var ff=inp("الوجه الأمامي"),fb=inp("الوجه الخلفي"),fl=sel(),fm=h("p"),fr=h("div");opt(fl,"",t("اربطها بدرس (اختياري)"));C.lessons.forEach(function(l){opt(fl,l.id,l.title);});ff.maxLength=200;fb.maxLength=400;fc.appendChild(ff);fc.appendChild(fb);fc.appendChild(fl);
  fc.appendChild(btn("إضافة",function(){if(!ff.value.trim()||!fb.value.trim())return;var o={front:ff.value.trim(),back:fb.value.trim()};if(fl.value)o.lesson_id=fl.value;db.from("my_cards").insert(o).then(function(r){if(r.error)msg(fm,r.error.message,1);else{ff.value="";fb.value="";msg(fm,"تم الحفظ");}});}));

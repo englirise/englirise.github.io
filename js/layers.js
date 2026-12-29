@@ -45,7 +45,7 @@ function studentUI(u,box){
    return Promise.all([db.from("lessons").select("id,title"),vq]).then(function(a){cache={l:a[0].data||[],v:a[1].data||[]};return cache;});
   });}
  var tm;q.addEventListener("input",function(){clearTimeout(tm);tm=setTimeout(function(){var t=q.value.trim().toLowerCase();res.textContent="";if(t.length<2)return;load().then(function(c){
-  var n=0;c.l.filter(function(x){return(x.title||"").toLowerCase().indexOf(t)>=0;}).slice(0,10).forEach(function(x){n++;var a=h("a",{href:"course.html#l-"+x.id,text:"📘 "+x.title});a.style.display="block";a.style.margin="6px 0";res.appendChild(a);});
+  var n=0;c.l.filter(function(x){return(x.title||"").toLowerCase().indexOf(t)>=0;}).slice(0,10).forEach(function(x){n++;var a=h("a",{href:"course.html?l="+x.id,text:"📘 "+x.title});a.style.display="block";a.style.margin="6px 0";res.appendChild(a);});
   c.v.filter(function(x){return((x.word||"")+" "+(x.meaning||"")).toLowerCase().indexOf(t)>=0;}).slice(0,10).forEach(function(x){n++;res.appendChild(h("p",{text:"🔤 "+x.word+" = "+x.meaning}));});
   if(!n)res.appendChild(h("p",{text:"لا نتائج."}));});},250);});
  var fv=card("⭐ المفضلة");box.appendChild(fv);
@@ -53,7 +53,7 @@ function studentUI(u,box){
   if(r.error||!r.data||!r.data.length){fv.hidden=true;return;}
   var lids=r.data.filter(function(x){return x.kind==="lesson";}).map(function(x){return x.ref_id;});
   var vids=r.data.filter(function(x){return x.kind==="vocab";}).map(function(x){return x.ref_id;});
-  if(lids.length)db.from("lessons").select("id,title").in("id",lids).then(function(l){(l.data||[]).forEach(function(x){var a=h("a",{href:"course.html#l-"+x.id,text:"📘 "+x.title});a.style.display="block";fv.appendChild(a);});});
+  if(lids.length)db.from("lessons").select("id,title").in("id",lids).then(function(l){(l.data||[]).forEach(function(x){var a=h("a",{href:"course.html?l="+x.id,text:"📘 "+x.title});a.style.display="block";fv.appendChild(a);});});
   if(vids.length)db.from("vocab_words").select("word,meaning").in("id",vids).then(function(v){(v.data||[]).forEach(function(x){fv.appendChild(h("p",{text:"🔤 "+x.word+" = "+x.meaning}));});});});
  var wr=card("🎯 مراجعة الأسبوع");wr.hidden=true;box.appendChild(wr);
  db.from("mistake_notebook").select("question,correct_index,options").eq("reviewed",false).order("created_at",{ascending:false}).limit(5).then(function(r){
@@ -514,7 +514,7 @@ function studentUI(box,user){
  db.rpc("weekly_challenge_board").then(function(r){if(r.error){wl.textContent=r.error.message;return;}var d=r.data||[];if(!d.length){wl.textContent="محدش بدأ الأسبوع ده. كن الأول!";return;}d.forEach(function(x){var p=h("p",{text:x.rnk+". "+x.first_name+" — "+x.points+" نقطة"+(x.is_me?" (إنت)":"")});if(x.is_me)p.style.fontWeight="bold";wl.appendChild(p);});});
  // 6) mistakes to lessons
  var mc=card("🧭 غلطاتي في الامتحانات: راجع الدرس");box.appendChild(mc);var ml=h("div");mc.appendChild(ml);
- db.rpc("my_exam_mistakes").then(function(r){if(r.error){ml.textContent=r.error.message;return;}var d=r.data||[];if(!d.length){ml.textContent=(window.engText&&window.engText("empty.mistakes"))||"مفيش غلطات متسجلة.";return;}d.slice(0,12).forEach(function(x){var p=h("p");p.appendChild(h("span",{text:"❌ "+x.question+" "}));if(x.lesson_id){var a=h("a",{href:"course.html#l-"+x.lesson_id,text:"راجع: "+x.lesson_title});a.style.color="var(--brand-500)";p.appendChild(a);}else p.appendChild(h("small",{text:"(مفيش درس مراجعة مربوط)"}));ml.appendChild(p);});});
+ db.rpc("my_exam_mistakes").then(function(r){if(r.error){ml.textContent=r.error.message;return;}var d=r.data||[];if(!d.length){ml.textContent=(window.engText&&window.engText("empty.mistakes"))||"مفيش غلطات متسجلة.";return;}d.slice(0,12).forEach(function(x){var p=h("p");p.appendChild(h("span",{text:"❌ "+x.question+" "}));if(x.lesson_id){var a=h("a",{href:"course.html?l="+x.lesson_id,text:"راجع: "+x.lesson_title});a.style.color="var(--brand-500)";p.appendChild(a);}else p.appendChild(h("small",{text:"(مفيش درس مراجعة مربوط)"}));ml.appendChild(p);});});
  // 4) picture cards
  var vc=card("🖼️ بطاقات مفردات بالصور");box.appendChild(vc);var va=h("div");vc.appendChild(va);
  db.from("vocab_words").select("word,meaning,emoji,image_url").or("emoji.not.is.null,image_url.not.is.null").limit(60).then(function(r){var w=shuffle(r.data||[]);if(!w.length){va.textContent=(window.engText&&window.engText("empty.vocab"))||"مفيش بطاقات بصور. المدرس هيضيفها.";return;}w.slice(0,12).forEach(function(x){var c=h("div");c.style.cssText="display:inline-block;width:140px;margin:6px;padding:10px;border-radius:12px;background:#12202f;text-align:center;cursor:pointer;vertical-align:top";var pic;if(safeUrl(x.image_url)){pic=h("img",{src:x.image_url,alt:"",loading:"lazy"});pic.style.cssText="max-width:100%;height:80px;object-fit:contain";}else{pic=h("div",{text:x.emoji||"🔤"});pic.style.fontSize="3rem";}
@@ -866,7 +866,7 @@ function studentUI(box,user){
  db.rpc("my_exam_mistakes").then(function(r){var wrong={};(r.data||[]).forEach(function(x){if(x.lesson_id)wrong[x.lesson_id]=(wrong[x.lesson_id]||0)+1;});var dn={};C.prog.forEach(function(x){dn[x.lesson_id]=1;});
   var rest=C.lessons.filter(function(l){return !dn[l.id];}).sort(function(a,b){return(wrong[b.id]||0)-(wrong[a.id]||0)||(a.unit||99)-(b.unit||99);}).slice(0,3);
   if(!rest.length){nl.textContent=t("خلصت كل الدروس المتاحة 👏");return;}
-  rest.forEach(function(l){var p=h("p");var a=h("a",{href:"course.html#l-"+l.id,text:l.title});a.style.color="var(--brand-500)";p.appendChild(a);if(wrong[l.id])p.appendChild(document.createTextNode(" ("+t("غلطات فيه: ")+wrong[l.id]+")"));nl.appendChild(p);});});
+  rest.forEach(function(l){var p=h("p");var a=h("a",{href:"course.html?l="+l.id,text:l.title});a.style.color="var(--brand-500)";p.appendChild(a);if(wrong[l.id])p.appendChild(document.createTextNode(" ("+t("غلطات فيه: ")+wrong[l.id]+")"));nl.appendChild(p);});});
  // 12) my flashcards
  var fc=card("🃏 بطاقاتي");box.appendChild(fc);var ff=inp("الوجه الأمامي"),fb=inp("الوجه الخلفي"),fl=sel(),fm=h("p"),fr=h("div");opt(fl,"",t("اربطها بدرس (اختياري)"));C.lessons.forEach(function(l){opt(fl,l.id,l.title);});ff.maxLength=200;fb.maxLength=400;fc.appendChild(ff);fc.appendChild(fb);fc.appendChild(fl);
  fc.appendChild(btn("إضافة",function(){if(!ff.value.trim()||!fb.value.trim())return;var o={front:ff.value.trim(),back:fb.value.trim()};if(fl.value)o.lesson_id=fl.value;db.from("my_cards").insert(o).then(function(r){if(r.error)msg(fm,r.error.message,1);else{ff.value="";fb.value="";msg(fm,"تم الحفظ");}});}));

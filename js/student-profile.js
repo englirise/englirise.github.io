@@ -187,7 +187,7 @@
     var rows = el("div", "pf-rows");
     list.forEach(function (l) {
       var row = el("a", "pf-row");
-      row.href = "course.html#l-" + l.id;
+      row.href = "course.html?l=" + l.id;
       var t = el("div", "pf-rt");
       t.appendChild(el("b", "", l.title || "درس"));
       t.appendChild(el("span", "", (l.course ? l.course + " · " : "") + fmtDate(l.at)));

@@ -129,7 +129,7 @@
       if (!state.lesson) { preview.textContent = ""; return; }
       preview.textContent = "";
       var a = document.createElement("a");
-      a.href = "course.html#l-" + state.lesson.id;
+      a.href = "course.html?l=" + state.lesson.id;
       a.target = "_blank";
       a.rel = "noopener";
       a.textContent = "افتح الدرس على المنصة في تاب جديد ↗";

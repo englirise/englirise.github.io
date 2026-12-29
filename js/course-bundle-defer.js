@@ -3428,7 +3428,7 @@ window.ENG_READING_COUNTS = {"A1": 13, "A2": 12, "B1": 12, "B2": 6, "C1": 6, "C2
       row.addEventListener("click", function (ev) {
         ev.preventDefault();
         panel.hidden = true;
-        if (it.kind === "lesson") location.hash = "#l-" + it.id;
+        if (it.kind === "lesson") { location.href = "course.html?l=" + encodeURIComponent(it.id); return; }
         else if (it.kind === "reply") location.href = "/profile.html#tickets";
         else openExam(it.id, it.title);
       });
@@ -3730,7 +3730,7 @@ window.ENG_READING_COUNTS = {"A1": 13, "A2": 12, "B1": 12, "B2": 6, "C1": 6, "C2
 /* شارة «نوع الحصة» على الدروس: سنتر / تعويض.
    النوع بيتحفظ من محرر الدرس في site_images بمفتاح lesson.kind.<lesson_id>،
    وافتراضي «شرح» (من غير شارة). قراءة بس — مفيش أي كتابة من هنا.
-   بتشتغل على كروت الشهر (month.html: a.mp-row → course.html#l-…) وصفحة الكورس (a[href^="#l-"]). */
+   بتشتغل على كروت الشهر (month.html: a.mp-row → course.html?l=…) وصفحة الكورس (a[href^="#l-"]). */
 (function () {
   "use strict";
   var KEY = "sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp";

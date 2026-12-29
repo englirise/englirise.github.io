@@ -587,13 +587,15 @@
   });
 
   function playLesson(btn, id, lessonId) {
+    /* الدرس بيفتح صفحة لوحده (قرار كريم ٣٠ ديسمبر) — مفيش تشغيل جوّه الكارت */
+    if (lessonId) { location.href = "course.html?l=" + encodeURIComponent(lessonId); return; }
     if (typeof window.__openLesson === "function") { window.__openLesson(lessonId); return; }
     if (!id) {
       // The link comes from the server only when the lesson is open for this student;
       // a locked lesson sends him to the lesson page, which explains and offers the ask.
       client.rpc("lesson_video", { p_lesson: lessonId }).then(function (r) {
         const yid = youtubeId((!r.error && r.data) || "");
-        if (!yid) { location.href = "course.html#l-" + lessonId; return; }
+        if (!yid) { location.href = "course.html?l=" + lessonId; return; }
         playLesson(btn, yid, lessonId);
       });
       return;

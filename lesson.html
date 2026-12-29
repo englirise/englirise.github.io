@@ -132,7 +132,7 @@
     sum.textContent = l.summary || "الدرس ده جوه المنصة: شرح وملف وتدريب بتصحيح فوري. سجّل دخولك وافتحه من كورس صفك.";
     sum.classList.remove("pl-empty");
     var ob = document.getElementById("pl-open");
-    if (ob) { ob.href = "course.html#l-" + encodeURIComponent(id); ob.hidden = false; }
+    if (ob) { ob.href = "course.html?l=" + encodeURIComponent(id); ob.hidden = false; }
     jsonld({
       "@context": "https://schema.org",
       "@type": "LearningResource", "description": "صفحة درس من منصة Englirise — اسم الدرس والوحدة والصف، وازاي تفتح الدرس كامل في المنصة.",

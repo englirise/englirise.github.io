@@ -179,7 +179,7 @@
       document.getElementById('pt-here-h').textContent = 'إنت في ' + next.s.label + ' — درس ' + (next.l.position || '') + ' من ' + next.s.lessons.length;
       document.getElementById('pt-here-p').textContent = 'خلصت ' + doneCount + ' من ' + all.length + ' درس في المسار. الخطوة الجاية: «' + (next.l.title || 'الدرس') + '».';
       var btn = document.getElementById('pt-here-btn');
-      btn.href = 'course.html#l-' + next.l.id;
+      btn.href = 'course.html?l=' + next.l.id;
       btn.textContent = 'افتح «' + (next.l.title || 'الدرس') + '»';
     } else if (all.length) {
       here.hidden = false;
@@ -205,7 +205,7 @@
       s.lessons.forEach(function (l) {
         var row = document.createElement('a');
         row.className = 'pt-row';
-        row.href = 'course.html#l-' + l.id;
+        row.href = 'course.html?l=' + l.id;
         row.dataset.done = state.done[l.id] ? '1' : '0';
         row.dataset.here = (next && next.l.id === l.id) ? '1' : '0';
         var mark = el('span', 'pt-mark', state.done[l.id] ? '✓' : (next && next.l.id === l.id ? '▶' : ''));

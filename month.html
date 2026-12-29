@@ -216,7 +216,7 @@
     a.className = "mp-row" + (done ? " done" : "");
     a.href = lesson.locked
       ? (adminClosed ? "#" : "pricing.html")
-      : (lesson.id ? "course.html#l-" + lesson.id : ("login.html?grade=" + encodeURIComponent(grade || "")));
+      : (lesson.id ? "course.html?l=" + lesson.id : ("login.html?grade=" + encodeURIComponent(grade || "")));
     /* معرّف الدرس على الصف نفسه، عشان شارة «نوع الحصة» تظهر حتى لو الدرس مقفول */
     if (lesson.id) a.setAttribute("data-lesson-id", lesson.id);
     var n = document.createElement("span");
@@ -478,7 +478,7 @@
       if (!monthActive && !guestView) return;
       var tEl = document.getElementById("mp-next-title");
       if (window.egTitle) window.egTitle(tEl, nx.title); else tEl.textContent = nx.title;
-      box.href = "course.html#l-" + nx.id;
+      box.href = "course.html?l=" + nx.id;
       box.hidden = false;
     })();
 
@@ -545,7 +545,7 @@
 </script>
 <script src="js/term-gate.js?v=914"></script>
 <script src="js/ar-digits.js?v=914" defer></script>
-<script src="js/lesson-kind.js?v=914" defer></script>
+<script src="js/lesson-kind.js?v=988" defer></script>
 <script src="js/site-font.js?v=914"></script>
 </body>
 </html>

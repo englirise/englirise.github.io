@@ -1,10 +1,10 @@
 /* QR per lesson: adds one button beside the lesson picker in the admin lesson studio.
-   Read-only. It builds the lesson's own address (course.html#l-<lesson id>, which the
+   Read-only. It builds the lesson's own address (course.html?l=<lesson id>, which the
    course page already understands) and draws a QR code for it, with a PNG download.
    Nothing about the student page changes: without this button the site behaves exactly as before. */
 (function () {
   "use strict";
-  var BASE = "https://englirise.github.io/course.html#l-";
+  var BASE = "https://englirise.github.io/course.html?l=";
   var PANEL_ID = "lq-panel";
 
   function mk(tag, cls, text) {

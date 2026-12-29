@@ -44,7 +44,7 @@ function studentUI(u,box){
    return Promise.all([db.from("lessons").select("id,title"),vq]).then(function(a){cache={l:a[0].data||[],v:a[1].data||[]};return cache;});
   });}
  var tm;q.addEventListener("input",function(){clearTimeout(tm);tm=setTimeout(function(){var t=q.value.trim().toLowerCase();res.textContent="";if(t.length<2)return;load().then(function(c){
-  var n=0;c.l.filter(function(x){return(x.title||"").toLowerCase().indexOf(t)>=0;}).slice(0,10).forEach(function(x){n++;var a=h("a",{href:"course.html#l-"+x.id,text:"📘 "+x.title});a.style.display="block";a.style.margin="6px 0";res.appendChild(a);});
+  var n=0;c.l.filter(function(x){return(x.title||"").toLowerCase().indexOf(t)>=0;}).slice(0,10).forEach(function(x){n++;var a=h("a",{href:"course.html?l="+x.id,text:"📘 "+x.title});a.style.display="block";a.style.margin="6px 0";res.appendChild(a);});
   c.v.filter(function(x){return((x.word||"")+" "+(x.meaning||"")).toLowerCase().indexOf(t)>=0;}).slice(0,10).forEach(function(x){n++;res.appendChild(h("p",{text:"🔤 "+x.word+" = "+x.meaning}));});
   if(!n)res.appendChild(h("p",{text:"لا نتائج."}));});},250);});
  var fv=card("⭐ المفضلة");box.appendChild(fv);
@@ -52,7 +52,7 @@ function studentUI(u,box){
   if(r.error||!r.data||!r.data.length){fv.hidden=true;return;}
   var lids=r.data.filter(function(x){return x.kind==="lesson";}).map(function(x){return x.ref_id;});
   var vids=r.data.filter(function(x){return x.kind==="vocab";}).map(function(x){return x.ref_id;});
-  if(lids.length)db.from("lessons").select("id,title").in("id",lids).then(function(l){(l.data||[]).forEach(function(x){var a=h("a",{href:"course.html#l-"+x.id,text:"📘 "+x.title});a.style.display="block";fv.appendChild(a);});});
+  if(lids.length)db.from("lessons").select("id,title").in("id",lids).then(function(l){(l.data||[]).forEach(function(x){var a=h("a",{href:"course.html?l="+x.id,text:"📘 "+x.title});a.style.display="block";fv.appendChild(a);});});
   if(vids.length)db.from("vocab_words").select("word,meaning").in("id",vids).then(function(v){(v.data||[]).forEach(function(x){fv.appendChild(h("p",{text:"🔤 "+x.word+" = "+x.meaning}));});});});
  var wr=card("🎯 مراجعة الأسبوع");wr.hidden=true;box.appendChild(wr);
  db.from("mistake_notebook").select("question,correct_index,options").eq("reviewed",false).order("created_at",{ascending:false}).limit(5).then(function(r){

@@ -1,7 +1,7 @@
 /* شارة «نوع الحصة» على الدروس: سنتر / تعويض.
    النوع بيتحفظ من محرر الدرس في site_images بمفتاح lesson.kind.<lesson_id>،
    وافتراضي «شرح» (من غير شارة). قراءة بس — مفيش أي كتابة من هنا.
-   بتشتغل على كروت الشهر (month.html: a.mp-row → course.html#l-…) وصفحة الكورس (a[href^="#l-"]). */
+   بتشتغل على كروت الشهر (month.html: a.mp-row → course.html?l=…) وصفحة الكورس (a[href^="#l-"]). */
 (function () {
   "use strict";
   var KEY = "sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp";
