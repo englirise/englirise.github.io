@@ -291,7 +291,8 @@
 
   function start() {
     if (!g) { notFound(); return; }
-    if (!snapRestore()) paintShell();
+    var pre = root.getAttribute("data-pre") === "1";
+    if (!pre && !snapRestore()) paintShell();
     Promise.all([adminCheck(), G.load()]).then(function (a) {
       isAdmin = !!a[0];
       return Promise.all([G.curriculum(g.grade), G.pricing(), G.unitTitles(g.grade)]);
