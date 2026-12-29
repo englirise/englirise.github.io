@@ -62,8 +62,11 @@
   var done = false;
   function finish() {
     if (done) return; done = true;
-    if (root.parentNode) root.parentNode.removeChild(root);
-    if (style.parentNode) style.parentNode.removeChild(style);
+    /* بنخفيها بدل ما نشيلها من الـDOM: شيل العنصر كان بيعيد رسم الصفحة كلها،
+       والـLCP كان بيتسجل من جديد عند لحظة الشيل. */
+    root.style.opacity = "0";
+    root.style.visibility = "hidden";
+    root.style.pointerEvents = "none";
   }
   skip.addEventListener("click", finish);
   root.addEventListener("animationend", function (e) { if (e.animationName === "eiOut") finish(); });
