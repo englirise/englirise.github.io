@@ -802,6 +802,7 @@
       .eq("published", true);
     if (!adminView) examsQuery = examsQuery.eq("grade", studentGrade);
     let { data: exams, error } = await examsQuery.order("position");
+    let hiddenByUnits = 0;
     if (isStale()) return;
     examList.textContent = "";
     if (error) {
@@ -829,7 +830,9 @@
               cu.forEach(function (u) { if (u && u.u != null) units[u.u] = 1; });
             } catch (e) {}
           }
+          const beforeUnitFilter = (exams || []).length;
           exams = (exams || []).filter(function (e) { return e.bank_unit == null || units[e.bank_unit]; });
+          hiddenByUnits = Math.max(0, beforeUnitFilter - exams.length);
         }
       } catch (e) {}
       if (isStale()) return;
@@ -954,6 +957,16 @@
     [t("الامتحان", "Exam"), t("تاريخ الإضافة", "Added"), t("الوقت المستغرق", "Time spent"), t("عدد الأسئلة", "Questions"), t("النتيجة", "Result"), t("الحالة", "Status")].forEach(function (h) { hr.appendChild(mk("th", "", h)); });
     thead.appendChild(hr); table.appendChild(thead);
     const tbody = mk("tbody"); table.appendChild(tbody); tableWrap.appendChild(table);
+    /* امتحانات وحدات لسه دروسها ما نزلتش مش بتظهر (قاعدة ٢٨ ديسمبر). من غير
+       سطر توضيحي الطالب بيفتكر إن دي كل امتحاناته. */
+    if (hiddenByUnits > 0) {
+      const hiddenNote = mk("p", "exam-muted", t(
+        "فيه " + AN(hiddenByUnits) + " امتحان تاني لوحدات لسه دروسها ما نزلتش — هيظهروا أول ما الدروس تنزل.",
+        hiddenByUnits + " more exam(s) are for units whose lessons are not published yet — they appear once the lessons do."
+      ));
+      hiddenNote.style.marginTop = "10px";
+      examList.appendChild(hiddenNote);
+    }
     examList.appendChild(tableWrap);
     (exams || []).forEach(function (exam) {
       examTitleById[exam.id] = exam.title;
