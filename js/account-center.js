@@ -196,6 +196,14 @@
       return i;
     }
 
+    /* الهيدر القديم (أهلًا + الرقم) وعنوان «بياناتي» بيكرروا اللي تحت، فبيتخفوا. */
+    try {
+      var oldHead = document.querySelector("#student-dashboard .acct-head");
+      if (oldHead) oldHead.style.display = "none";
+      var oldTitle = document.querySelector("#student-dashboard .acct-title");
+      if (oldTitle) oldTitle.style.display = "none";
+    } catch (e) {}
+
     ro("الاسم بالكامل", name || "—", "acc3-name");
     ro("رقم الموبايل", phone || "—", "acc3-phone");
     ro("الصف", gradeName || "الصف مش محدد", "acc3-grade");
