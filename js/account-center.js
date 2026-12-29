@@ -140,7 +140,7 @@
       "#student-dashboard #account-card{margin:0;padding:0;border:0;background:transparent;box-shadow:none}",
       "#student-dashboard{padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}",
       "#student-dashboard .acc3-box{display:block}",
-      "#student-dashboard .acc3 input{background:var(--panel);color:var(--ink);opacity:1;-webkit-text-fill-color:currentColor;font-weight:600}",
+      "#student-dashboard .acc3 input{background:var(--panel);color:var(--ink);opacity:1;-webkit-text-fill-color:currentColor}",
       "#student-dashboard .acc3 input[readonly]{cursor:text}",
       "#student-dashboard .acct-head{display:none!important}",
       "#student-dashboard .acct-title{display:none!important}",
