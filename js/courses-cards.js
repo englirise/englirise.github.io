@@ -167,7 +167,13 @@
        تلات كروت فاضية. كورس فاضي بالكامل بيفضل زي ما هو. */
     var tGrade = (rows[0] && rows[0].getAttribute("data-grade")) || "";
     var tState = (window.engTerm && tGrade) ? window.engTerm.grade(tGrade) : null;
-    var visibleRows = rows;
+    /* صفوف بشهر ٠ أو رقم مش صالح = بيانات ناقصة، مش شهر حقيقي: كانت بتطلع
+       كروت «الشهر 0» فاضية تحت كورسات الطالب. بنستبعدها وقت الرندر. */
+    var visibleRows = rows.filter(function (r) {
+      var mm = Number(r.getAttribute('data-month'));
+      return isFinite(mm) && mm >= 1;
+    });
+    if (!visibleRows.length) visibleRows = rows;
     if (tState && tState.visible) {
       var inTerm = rows.filter(function (r) {
         return window.engTerm.monthVisible(tGrade, Number(r.getAttribute("data-month")));
