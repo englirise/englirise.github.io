@@ -154,30 +154,72 @@
   }
 
   function buildAccount(user, profile) {
-    /* الحالة بعد الدخول: كارت واحد بسيط — «أهلًا {الاسم الأول}» + الصف +
-       تسجيل الخروج + سطر كلمة المرور. مفيش خانات بيانات (قرار كريم ٣٠ ديسمبر). */
+    /* الحالة بعد الدخول — منطق More English بتصميم Englirise:
+       أفاتار + الاسم + شيب الصف، وتحته كروت صغيرة للنقاط والمستوى والترتيب.
+       مفيش موبايل ولا إيميل ولا خانات ولا لابلات. */
     var details = h("div", "acc-card");
     details.id = "account-card";
 
     var box = h("div", "acc3-box");
-    box.style.cssText = "display:block;border:1px solid var(--edge);border-radius:18px;padding:20px;background:var(--bg);text-align:center";
+    box.style.cssText = "display:block;border:1px solid var(--edge);border-radius:18px;padding:20px;background:var(--bg)";
     details.appendChild(box);
 
     var sessionName = (user && user.user_metadata && user.user_metadata.full_name) || "";
     var name = String(profile.full_name || sessionName || "").trim();
     var phone = phoneOf(user);
     var gradeName = GRADE_NAMES[String(profile.grade || "").toLowerCase()] || "";
-    var first = name.split(/\s+/)[0] || "";
+    var first = name.trim().charAt(0) || "E";
 
-    var hi = h("h3", "", "أهلًا " + (first || "بك"));
-    hi.style.cssText = "margin:0 0 4px;font-size:21px;font-weight:800";
-    box.appendChild(hi);
-
+    var head = h("div", "");
+    head.style.cssText = "display:flex;align-items:center;gap:12px;justify-content:flex-start";
+    var av = h("div", "", first);
+    av.style.cssText = "flex:0 0 auto;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:1.15rem;background:linear-gradient(135deg,#0A93A6,#0B2230);color:#fff";
+    var nm = h("div", "");
+    nm.style.cssText = "display:grid;gap:6px;min-width:0";
+    var nmB = h("b", "", name || "طالب Englirise");
+    nmB.style.cssText = "font-size:17px;font-weight:800;line-height:1.3";
+    nm.appendChild(nmB);
     if (gradeName) {
-      var gr = h("p", "", gradeName);
-      gr.style.cssText = "margin:0;font-size:13px;color:var(--muted,#8aa0b4)";
-      box.appendChild(gr);
+      var chip = h("span", "", gradeName);
+      chip.style.cssText = "justify-self:start;display:inline-block;padding:3px 10px;border-radius:999px;border:1px solid var(--edge);font-size:12px;font-weight:700;color:var(--muted,#8aa0b4)";
+      nm.appendChild(chip);
     }
+    head.append(av, nm);
+    box.appendChild(head);
+
+    var grid = h("div", "");
+    grid.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px";
+    function mini(label) {
+      var c = h("div", "");
+      c.style.cssText = "border:1px solid var(--edge);border-radius:14px;padding:12px;background:var(--panel);text-align:center";
+      var l = h("p", "", label);
+      l.style.cssText = "margin:0 0 6px;font-size:11.5px;font-weight:700;color:var(--muted,#8aa0b4)";
+      var v = h("div", "", "—");
+      v.style.cssText = "font-size:19px;font-weight:800;line-height:1.2";
+      c.append(l, v);
+      grid.appendChild(c);
+      return v;
+    }
+    var pointsV = mini("رصيد النقاط");
+    var levelV = mini("الترتيب على الصف");
+    box.appendChild(grid);
+
+    try {
+      var client = sb();
+      if (client && client.rpc) {
+        client.rpc("student_profile_bundle").then(function (r) {
+          var d = (r && r.data) || {};
+          var pts = d.points || {};
+          var rk = d.rank || {};
+          var available = Number(pts.available);
+          pointsV.textContent = isFinite(available) ? String(available) : "0";
+          var me = rk.me == null ? null : Number(rk.me);
+          var of = rk.of == null ? null : Number(rk.of);
+          if (me && of) levelV.textContent = "#" + me + " من " + of;
+          else levelV.textContent = "—";
+        }, function () { pointsV.textContent = "—"; levelV.textContent = "—"; });
+      }
+    } catch (e) {}
 
     try {
       var oldHead = document.querySelector("#student-dashboard .acct-head");
@@ -187,10 +229,10 @@
     } catch (e) {}
 
     var note = h("p", "", "كلمة المرور بتتغير عن طريق مستر كريم.");
-    note.style.cssText = "margin:16px 0 0;font-size:12.5px;color:var(--muted,#8aa0b4)";
+    note.style.cssText = "margin:16px 0 0;font-size:12.5px;color:var(--muted,#8aa0b4);text-align:center";
     var waBtn = h("button", "text-action", "اطلب كلمة مرور جديدة على واتساب");
     waBtn.type = "button";
-    waBtn.style.cssText = "margin-top:2px;font-size:13px";
+    waBtn.style.cssText = "display:block;margin:2px auto 0;font-size:13px";
     waBtn.addEventListener("click", function () {
       var msg = "السلام عليكم مستر كريم، أنا طالب على Englirise وعايز أغير كلمة المرور بتاعتي."
         + (phone ? (" رقم الموبايل بتاعي: " + phone + ".") : "");
