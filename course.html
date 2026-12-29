@@ -2612,6 +2612,39 @@ html[data-theme="dark"] .lp-on .lx-playerbar{border-color:#1E3B4B}
   window.addEventListener("load",clean);
 })();
 </script>
+<script>
+(function(){
+  var q=new URLSearchParams(location.search);
+  var lid=q.get("l"), cid=q.get("c");
+  if(lid||cid){
+    var h=(lid?"#l-":"#c-")+(lid||cid);
+    var go=function(){ if(location.hash!==h) location.hash=h; };
+    go(); setTimeout(go,700); setTimeout(go,1600); setTimeout(go,3000);
+  }
+  function fix(){
+    [].slice.call(document.querySelectorAll("a[href^=\"#l-\"],a[href^=\"#c-\"]")).forEach(function(a){
+      if(a.getAttribute("data-real")==="1") return;
+      if((a.className||"").indexOf("locked")>-1) return;
+      var hr=a.getAttribute("href")||"";
+      var id=hr.slice(3); if(!id) return;
+      a.setAttribute("data-real","1");
+      a.setAttribute("href","course.html?"+(hr.charAt(1)==="l"?"l":"c")+"="+encodeURIComponent(id));
+    });
+  }
+  document.addEventListener("click",function(e){
+    var t=e.target; while(t&&t.tagName!=="A"){ t=t.parentNode; }
+    if(!t||!t.getAttribute) return;
+    var hr=t.getAttribute("href")||"";
+    if(hr.indexOf("course.html?l=")!==0&&hr.indexOf("course.html?c=")!==0) return;
+    e.preventDefault(); e.stopPropagation();
+    location.href=hr;
+  },true);
+  var n=0,t=setInterval(function(){ n++; fix(); if(n>200) clearInterval(t); },400);
+  function start(){ fix(); try{ new MutationObserver(fix).observe(document.getElementById("app")||document.body,{childList:true,subtree:true}); }catch(e){} }
+  if(document.readyState==="loading"){ document.addEventListener("DOMContentLoaded",start); } else { start(); }
+  window.addEventListener("load",fix);
+})();
+</script>
 </body>
   </html>
 
