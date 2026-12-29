@@ -2573,12 +2573,28 @@ html[data-theme="dark"] .lp-on .lx-playerbar{border-color:#1E3B4B}
 
 <script src="js/ticket-media.js?v=914" defer></script>
 <script src="js/passkey.js?v=943" defer></script>
+
+
+
 <style id="my-courses-simple">
   .wk-strip{display:none!important}
   #app{max-width:1040px;margin:14px auto 26px!important;padding:18px 18px 24px!important;background:#fff;border:1px solid #cfe0ea;border-radius:18px;box-shadow:0 12px 34px rgba(11,32,44,.07)}
   #app h1{margin:2px 0 2px!important}
   #app p.sub{margin:0 0 16px!important}
-  @media (max-width:520px){ #app{margin:10px 10px 84px!important;padding:14px 12px 18px!important;border-radius:16px} }
+  .ls-focus-title{display:none!important}
+  .ls-focus-bar{display:flex;align-items:center;gap:10px;padding:2px 0 12px!important;margin:0 0 12px!important;border:0!important;background:transparent!important;box-shadow:none!important}
+  .ls-focus-bar>a{display:inline-flex;align-items:center;gap:6px;padding:8px 15px;border-radius:999px;background:#fff;border:1px solid #cfe0ea;color:#0f5b74!important;font-weight:700;font-size:14px;text-decoration:none!important;box-shadow:0 2px 8px rgba(11,32,44,.06)}
+  .ls-hero{background:#fff!important;border:1px solid #cfe0ea!important;border-radius:18px!important;box-shadow:0 12px 34px rgba(11,32,44,.07)!important;padding:18px 16px!important;margin:0 0 14px!important}
+  .ls-hero-top{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;justify-content:space-between}
+  .ls-hero h1{font-size:clamp(20px,5.2vw,27px)!important;line-height:1.35!important;margin:0!important;font-weight:800!important;color:#0b202c!important}
+  .ls-hero .done-btn{flex:0 0 auto;border-radius:999px!important;padding:10px 16px!important;font-size:14px!important;font-weight:700!important}
+  .ls-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px!important}
+  .ls-chips .ls-chip{border-radius:999px!important;border:1px solid #cfe0ea!important;background:#f7fbfd!important;padding:8px 13px!important;font-size:13px!important;font-weight:600}
+  .ls-step{margin-top:14px!important}
+  @media (max-width:520px){
+    #app{margin:10px 10px 84px!important;padding:14px 12px 18px!important;border-radius:16px}
+    .ls-hero{padding:14px 12px!important;border-radius:16px!important}
+  }
 </style>
 <script>
 (function(){
@@ -2603,11 +2619,7 @@ html[data-theme="dark"] .lp-on .lx-playerbar{border-color:#1E3B4B}
   }
   var n=0;
   var t=setInterval(function(){ n++; clean(); if(n>200) clearInterval(t); },400);
-  function start(){
-    clean();
-    try{ var mo=new MutationObserver(function(){ clean(); });
-      mo.observe(document.getElementById("app")||document.body,{childList:true,subtree:true}); }catch(e){}
-  }
+  function start(){ clean(); try{ new MutationObserver(clean).observe(document.getElementById("app")||document.body,{childList:true,subtree:true}); }catch(e){} }
   if(document.readyState==="loading"){ document.addEventListener("DOMContentLoaded",start); } else { start(); }
   window.addEventListener("load",clean);
 })();
@@ -2622,10 +2634,11 @@ html[data-theme="dark"] .lp-on .lx-playerbar{border-color:#1E3B4B}
     go(); setTimeout(go,700); setTimeout(go,1600); setTimeout(go,3000);
   }
   function fix(){
-    [].slice.call(document.querySelectorAll("a[href^=\"#l-\"],a[href^=\"#c-\"]")).forEach(function(a){
+    [].slice.call(document.querySelectorAll("a[href]")).forEach(function(a){
+      var hr=a.getAttribute("href")||"";
+      if(hr.indexOf("#l-")!==0 && hr.indexOf("#c-")!==0) return;
       if(a.getAttribute("data-real")==="1") return;
       if((a.className||"").indexOf("locked")>-1) return;
-      var hr=a.getAttribute("href")||"";
       var id=hr.slice(3); if(!id) return;
       a.setAttribute("data-real","1");
       a.setAttribute("href","course.html?"+(hr.charAt(1)==="l"?"l":"c")+"="+encodeURIComponent(id));
