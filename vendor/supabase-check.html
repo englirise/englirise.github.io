@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>فحص مكتبة Supabase — Englirise</title>
+<style>
+  :root { --ink:#0b3a44; --muted:#5b7b86; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; background:#eef7f9; color:var(--ink); }
+  .wrap { max-width:560px; margin:0 auto; padding:18px; }
+  h1 { font-size:1.1rem; margin:6px 0 14px; }
+  #big { border-radius:16px; padding:26px 16px; text-align:center; font-size:2rem; font-weight:900; color:#fff; background:#0A7C8C; letter-spacing:.5px; }
+  #sub { text-align:center; color:var(--muted); font-size:.85rem; margin:10px 0 16px; }
+  ul { list-style:none; padding:0; margin:0; background:#fff; border-radius:14px; overflow:hidden; }
+  li { padding:10px 12px; border-bottom:1px solid #e6eef1; font-size:.85rem; line-height:1.5; word-break:break-word; }
+  li:last-child { border-bottom:0; }
+  li b { color:var(--muted); font-weight:700; }
+  .btn { display:block; width:100%; margin-top:14px; padding:13px; border:0; border-radius:12px; background:#12b6c9; color:#fff; font-weight:800; font-size:1rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>فحص تحميل مكتبة Supabase (2.121.0)</h1>
+  <div id="big">…بيتحمّل</div>
+  <div id="sub">الصفحة دي بتختبر هل ملف المكتبة بيتحمّل وبيشتغل على الجهاز ده.</div>
+  <ul id="facts"></ul>
+  <button class="btn" onclick="location.reload()">إعادة الفحص</button>
+</div>
+<script>
+window.__err = [];
+window.addEventListener("error", function (e) { window.__err.push(String(e.message || e.type)); });
+window.__loadErr = "";
+</script>
+<script src="/vendor/supabase-2.121.0.min.js" onerror="window.__loadErr='script tag onerror'"></script>
+<script>
+(function () {
+  var big = document.getElementById("big");
+  var facts = document.getElementById("facts");
+  function row(k, v) {
+    var li = document.createElement("li");
+    var b = document.createElement("b");
+    b.textContent = k + ": ";
+    li.appendChild(b);
+    li.appendChild(document.createTextNode(String(v)));
+    facts.appendChild(li);
+  }
+  function finish() {
+    var sdk = window.supabase;
+    var ok = !!(sdk && sdk.createClient);
+    var pk = "—";
+    if (ok) {
+      try {
+        var c = sdk.createClient("https://muylazfwejossqxfxgis.supabase.co", "sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp", { auth: { experimental: { passkey: true } } });
+        pk = typeof c.auth.signInWithPasskey;
+      } catch (e) { pk = "خطأ: " + e.message; }
+    }
+    var pass = ok && pk === "function";
+    big.textContent = pass ? "PASS ✅" : "FAIL ❌";
+    big.style.background = pass ? "#0a7c3f" : "#8a1f2b";
+    row("الملف", "/vendor/supabase-2.121.0.min.js");
+    row("window.supabase", typeof sdk);
+    row("createClient", ok ? "موجود" : "مش موجود");
+    row("API البصمة", pk);
+    row("WebAuthn في المتصفح", window.PublicKeyCredential ? "مدعوم" : "غير مدعوم");
+    row("حجم الملف المحمّل", (function () {
+      try {
+        var es = performance.getEntriesByType("resource");
+        for (var i = 0; i < es.length; i++) { if (es[i].name.indexOf("supabase-2.121.0") > -1) { return Math.round(es[i].transferSize / 1024) + " KB"; } }
+      } catch (e) {}
+      return "مش معروف";
+    })());
+    row("المتصفح", navigator.userAgent);
+    row("المنصة", navigator.platform || "—");
+    row("أخطاء", window.__err.join(" | ") || window.__loadErr || "مفيش");
+    row("الوقت", new Date().toISOString());
+  }
+  setTimeout(finish, 2500);
+})();
+</script>
+</body>
+</html>
