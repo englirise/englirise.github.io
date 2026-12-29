@@ -2576,6 +2576,9 @@ html[data-theme="dark"] .lp-on .lx-playerbar{border-color:#1E3B4B}
 
 
 
+
+
+
 <style id="my-courses-simple">
   .wk-strip{display:none!important}
   #app{max-width:1040px;margin:14px auto 26px!important;padding:18px 18px 24px!important;background:#fff;border:1px solid #cfe0ea;border-radius:18px;box-shadow:0 12px 34px rgba(11,32,44,.07)}
@@ -2636,12 +2639,12 @@ html[data-theme="dark"] .lp-on .lx-playerbar{border-color:#1E3B4B}
   function fix(){
     [].slice.call(document.querySelectorAll("a[href]")).forEach(function(a){
       var hr=a.getAttribute("href")||"";
-      if(hr.indexOf("#l-")!==0 && hr.indexOf("#c-")!==0) return;
+      var mm=hr.match(/(?:^|\/)course\.html#([lc])-(.+)$/);
+      if(!mm) return;
       if(a.getAttribute("data-real")==="1") return;
       if((a.className||"").indexOf("locked")>-1) return;
-      var id=hr.slice(3); if(!id) return;
       a.setAttribute("data-real","1");
-      a.setAttribute("href","course.html?"+(hr.charAt(1)==="l"?"l":"c")+"="+encodeURIComponent(id));
+      a.setAttribute("href","course.html?"+mm[1]+"="+encodeURIComponent(mm[2]));
     });
   }
   document.addEventListener("click",function(e){
