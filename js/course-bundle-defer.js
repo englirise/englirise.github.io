@@ -3452,6 +3452,7 @@ window.ENG_READING_COUNTS = {"A1": 13, "A2": 12, "B1": 12, "B2": 6, "C1": 6, "C2
       items.sort(function (a, b) { return String(b.at).localeCompare(String(a.at)); });
       items = items.slice(0, 12);
       if (panel && !panel.hidden) render();
+    });
   }
 
   function togglePanel() {
