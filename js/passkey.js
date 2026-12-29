@@ -83,7 +83,7 @@
     function maybeCard() {
       if (!ls("sb-muylazfwejossqxfxgis-auth-token")) return;
       if (ls(DISMISS) || ls(DONE)) return;
-      if (document.getElementById("login-form")) return;
+      if (/login\.html?$/i.test(location.pathname)) return;
       setTimeout(showCard, 1200);
     }
 
