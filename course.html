@@ -2582,16 +2582,28 @@ html[data-theme="dark"] .lp-on .lx-playerbar{border-color:#1E3B4B}
 </style>
 <script>
 (function(){
+  function shouldHide(c){
+    var t=(c.innerText||"");
+    if(!t) return false;
+    var other=(t.indexOf("ثانوي")>-1||t.indexOf("إعدادي")>-1);
+    return other && t.indexOf("صفّك")<0;
+  }
   function clean(){
     var grid=document.querySelector("#app .cc-grid");
-    if(!grid) return false;
+    if(!grid) return;
     [].slice.call(grid.children).forEach(function(c){
-      var t=(c.innerText||"");
-      if((t.indexOf("ثانوي")>-1||t.indexOf("إعدادي")>-1) && t.indexOf("صفّك")<0) c.style.display="none";
+      if(shouldHide(c)){ if(c.style.display!=="none") c.style.display="none"; }
     });
-    return true;
   }
-  var n=0, t=setInterval(function(){ n++; if(clean()||n>80) clearInterval(t); },250);
+  var n=0;
+  var t=setInterval(function(){ n++; clean(); if(n>150) clearInterval(t); },400);
+  function start(){
+    clean();
+    try{ var mo=new MutationObserver(function(){ clean(); });
+      mo.observe(document.getElementById("app")||document.body,{childList:true,subtree:true}); }catch(e){}
+  }
+  if(document.readyState==="loading"){ document.addEventListener("DOMContentLoaded",start); } else { start(); }
+  window.addEventListener("load",clean);
 })();
 </script>
 </body>
