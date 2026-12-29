@@ -242,7 +242,8 @@
   var KEY = "sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp";
   var isAdminPage = /\/admin\.html$/.test(location.pathname);
   var isCoursePage = /\/course\.html$/.test(location.pathname);
-  if (!isAdminPage && !isCoursePage) return;
+  var isProfilePage = /\/profile\.html$/.test(location.pathname);
+  if (!isAdminPage && !isCoursePage && !isProfilePage) return;
 
   function session() {
     try {
@@ -313,6 +314,7 @@
       var n = (!r.error && r.data) ? r.data.length : 0;
       paintStudentTab(n);
       paintTicketCard(n);
+      paintFab(n);
     });
     /* الأدمن بيفتح صفحة الكورس كمان، وكارت «تذاكر الطلاب» موجود هناك. */
     api("ticket_messages?select=id&sender=eq.student&read_by_admin_at=is.null&limit=200").then(function (r2) {
@@ -342,6 +344,21 @@
       tab.classList.remove("eg-unread");
     }
   }
+  /* نقطة حمراء على زرار «اسأل عن الدرس» بعدد الردود اللي الطالب ماشفهاش. */
+  function paintFab(n) {
+    var fab = document.getElementById("ls-ask-fab");
+    if (!fab) return;
+    var b = fab.querySelector(".eg-fab-badge");
+    if (!b) {
+      b = el("span", "eg-fab-badge", "");
+      b.style.cssText = "position:absolute;top:-5px;inset-inline-start:-5px;min-width:18px;height:18px;line-height:18px;padding:0 5px;border-radius:999px;background:#FF4D4F;color:#fff;font-size:11px;font-weight:800;text-align:center";
+      fab.style.position = "fixed";
+      fab.appendChild(b);
+    }
+    b.textContent = n ? String(n) : "";
+    b.style.display = n ? "inline-block" : "none";
+  }
+
   function ticketCard() {
     var all = document.querySelectorAll("h2,h3,h4,b,strong");
     for (var i = 0; i < all.length; i++) {
