@@ -2579,6 +2579,9 @@ html[data-theme="dark"] .lp-on .lx-playerbar{border-color:#1E3B4B}
 
 
 
+
+
+
 <style id="my-courses-simple">
   .wk-strip{display:none!important}
   #app{max-width:1040px;margin:14px auto 26px!important;padding:18px 18px 24px!important;background:#fff;border:1px solid #cfe0ea;border-radius:18px;box-shadow:0 12px 34px rgba(11,32,44,.07)}
@@ -2597,6 +2600,7 @@ html[data-theme="dark"] .lp-on .lx-playerbar{border-color:#1E3B4B}
   @media (max-width:520px){
     #app{margin:10px 10px 84px!important;padding:14px 12px 18px!important;border-radius:16px}
     .ls-hero{padding:14px 12px!important;border-radius:16px!important}
+    #ls-ask-fab{bottom:calc(env(safe-area-inset-bottom,0px) + 152px)!important;right:10px!important;padding:8px 12px!important;font-size:.82rem!important}
   }
 </style>
 <script>
@@ -2659,6 +2663,18 @@ html[data-theme="dark"] .lp-on .lx-playerbar{border-color:#1E3B4B}
   function start(){ fix(); try{ new MutationObserver(fix).observe(document.getElementById("app")||document.body,{childList:true,subtree:true}); }catch(e){} }
   if(document.readyState==="loading"){ document.addEventListener("DOMContentLoaded",start); } else { start(); }
   window.addEventListener("load",fix);
+})();
+</script>
+<script>
+(function(){
+  document.addEventListener("click",function(e){
+    var t=e.target;
+    while(t && t.tagName!=="BUTTON"){ t=t.parentNode; }
+    if(!t || !t.title) return;
+    if(t.title.indexOf("تنبيهات")!==0) return;
+    e.preventDefault(); e.stopPropagation();
+    location.href="notifications.html";
+  },true);
 })();
 </script>
 </body>

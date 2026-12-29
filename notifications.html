@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>التنبيهات | Englirise</title>
+<meta name="description" content="تنبيهات منصة Englirise: الدروس والامتحانات الجديدة لصفك وردود مستر كريم على أسئلتك.">
+<meta name="robots" content="noindex,follow">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="css/styles.css?v=908">
+<link rel="stylesheet" href="css/app.css?v=908">
+<style>
+  :root{--bg:#f4f8fb;--panel:#fff;--edge:#dbe6ef;--ink:#12212e;--muted:#5b7183;--cyan:#0f8a99;--soft:#e3f4f5}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Cairo","Tajawal",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;line-height:1.9}
+  a{color:var(--cyan);text-decoration:none}
+  .n-wrap{max-width:680px;margin:0 auto;padding:16px 14px 80px}
+  .n-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 16px;min-height:44px}
+  .n-brand{font-weight:800;font-size:1.1rem;color:#0b3a4a}
+  .n-back{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;background:#fff;border:1px solid var(--edge);color:#0f5b74;font-weight:700;font-size:.88rem;box-shadow:0 2px 8px rgba(11,32,44,.06)}
+  h1{font-size:1.35rem;margin:0 0 4px}
+  .n-sub{color:var(--muted);font-size:.88rem;margin:0 0 14px}
+  .n-list{background:var(--panel);border:1px solid var(--edge);border-radius:16px;padding:10px;box-shadow:0 12px 34px rgba(11,32,44,.06)}
+  .n-row{display:block;padding:12px;border-radius:12px;border:1px solid transparent;margin:0 0 6px;color:inherit}
+  .n-row:last-child{margin-bottom:0}
+  .n-row:hover{border-color:var(--edge);background:#f7fbfd}
+  .n-kind{font-size:.72rem;font-weight:800;color:var(--cyan);background:var(--soft);border-radius:999px;padding:2px 9px;display:inline-block;margin-inline-end:8px}
+  .n-title{font-weight:700;font-size:.97rem}
+  .n-date{display:block;color:var(--muted);font-size:.76rem;margin-top:2px}
+  .n-empty{color:var(--muted);font-size:.92rem;padding:20px 6px;text-align:center;margin:0}
+  .n-cta{display:inline-block;margin-top:12px;padding:10px 18px;border-radius:12px;background:#0f8a99;color:#fff;font-weight:800;font-size:.92rem}
+  @media (max-width:520px){ .n-wrap{padding:12px 10px 84px} h1{font-size:1.2rem} }
+</style>
+</head>
+<body>
+<div class="n-wrap">
+  <div class="n-top"><span class="n-brand">Englirise</span><a class="n-back" href="course.html">→ رجوع للكورسات</a></div>
+  <h1>التنبيهات</h1>
+  <p class="n-sub">كل درس أو امتحان جديد ينزل لصفك، وردود مستر كريم على أسئلتك.</p>
+  <div class="n-list" id="n-list"><p class="n-empty">بنجيب التنبيهات…</p></div>
+</div>
+<script src="vendor/supabase-2.121.0.min.js?v=942" integrity="sha384-H5SGbUFqgIfvUHFBQEARjSPynS3hFD9hCLGTXLJs497R6mPdhM+amOXP42zcw6qP" crossorigin="anonymous"></script>
+<script>
+(function () {
+  var SB_URL = "https://muylazfwejossqxfxgis.supabase.co";
+  var SB_KEY = "sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp";
+  var list = document.getElementById("n-list");
+  function msg(html) { list.innerHTML = '<p class="n-empty">' + html + '</p>'; }
+  function fmtDate(iso) {
+    try {
+      var d = new Date(iso);
+      return d.toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric" });
+    } catch (e) { return ""; }
+  }
+  function row(it) {
+    var a = document.createElement("a");
+    a.className = "n-row";
+    a.href = it.href || "course.html";
+    var k = document.createElement("span");
+    k.className = "n-kind";
+    k.textContent = it.kind === "exam" ? "امتحان جديد" : (it.kind === "reply" ? "رد على سؤالك" : "درس جديد");
+    var t = document.createElement("span");
+    t.className = "n-title";
+    t.textContent = it.title || "";
+    var d = document.createElement("span");
+    d.className = "n-date";
+    d.textContent = fmtDate(it.at);
+    a.appendChild(k); a.appendChild(t); a.appendChild(d);
+    return a;
+  }
+  function render(items) {
+    if (!items.length) { msg("مفيش جديد دلوقتي. أي درس أو امتحان ينزل هيظهر هنا."); return; }
+    list.textContent = "";
+    items.slice(0, 30).forEach(function (it) { list.appendChild(row(it)); });
+  }
+  if (!window.supabase || !window.supabase.createClient) {
+    msg('مش قادرين نحمّل التنبيهات دلوقتي. <a href="course.html">ارجع للكورسات</a>');
+    return;
+  }
+  var client = window.supabase.createClient(SB_URL, SB_KEY);
+  client.auth.getSession().then(function (res) {
+    var s = res && res.data && res.data.session;
+    var uid = s && s.user && s.user.id;
+    if (!uid) {
+      msg('سجّل دخولك الأول عشان تشوف تنبيهات صفك.<br><a class="n-cta" href="login.html?next=notifications.html">تسجيل الدخول</a>');
+      return;
+    }
+    return Promise.all([
+      client.from("profiles").select("grade").eq("id", uid).maybeSingle(),
+      client.from("admins").select("user_id").eq("user_id", uid).maybeSingle()
+    ]).then(function (r) {
+      var grade = r[0] && r[0].data && r[0].data.grade;
+      var isAdmin = !!(r[1] && r[1].data);
+      if (!grade || isAdmin) { render([]); return; }
+      return client.from("courses").select("id").eq("published", true).eq("grade", grade).then(function (cs) {
+        var ids = ((cs && cs.data) || []).map(function (c) { return c.id; });
+        var lessonsP = ids.length
+          ? client.from("lessons").select("id,title,created_at").eq("published", true).in("course_id", ids).order("created_at", { ascending: false }).limit(20)
+          : Promise.resolve({ data: [] });
+        var examsP = client.from("exams").select("id,title,created_at,opens_at").eq("published", true).eq("grade", grade).limit(20);
+        return Promise.all([lessonsP, examsP]).then(function (both) {
+          var out = [];
+          ((both[0] && both[0].data) || []).forEach(function (l) {
+            if (l.created_at) out.push({ kind: "lesson", id: l.id, title: l.title, at: l.created_at, href: "course.html?l=" + encodeURIComponent(l.id) });
+          });
+          ((both[1] && both[1].data) || []).forEach(function (x) {
+            var at = x.created_at || x.opens_at;
+            if (at) out.push({ kind: "exam", id: x.id, title: x.title, at: at, href: "login.html?exam=" + encodeURIComponent(x.id) });
+          });
+          return client.from("ticket_messages").select("id,ticket_id,created_at").eq("sender", "teacher").is("read_by_student_at", null).order("created_at", { ascending: false }).limit(10)
+            .then(function (reps) {
+              ((reps && reps.data) || []).forEach(function (m) {
+                out.push({ kind: "reply", id: m.id, title: "مستر كريم رد على سؤالك", at: m.created_at, href: "course.html" });
+              });
+              return out;
+            }, function () { return out; });
+        });
+      }).then(function (out) {
+        out.sort(function (a, b) { return new Date(b.at) - new Date(a.at); });
+        render(out);
+      });
+    });
+  }).catch(function () {
+    msg('مش قادرين نحمّل التنبيهات دلوقتي. <a href="course.html">ارجع للكورسات</a>');
+  });
+})();
+</script>
+</body>
+</html>
