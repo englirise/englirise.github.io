@@ -6258,6 +6258,21 @@ async function showLesson(id, routeToken){
     db.from('lesson_files').select('id,title,url,position').eq('lesson_id', id).order('position')
   ]);
   if (isStaleRoute()) return;
+  /* نفس الملف ممكن يكون متسجّل مرتين (رابط قديم من غير بادئة + رابط مطبّع).
+     بنطبّع الرابط ونشيل التكرار قبل أي عدّ أو عرض، فكارت الملزمة وقايمة الملفات
+     وسطر «ملف واحد / ملفات» كلهم بيقولوا نفس الرقم. قراءة بس — مفيش كتابة. */
+  if (f && Array.isArray(f.data) && f.data.length) {
+    const _seen = {}; const _rows = [];
+    f.data.forEach(function (row) {
+      let u = String((row && row.url) || '').trim();
+      if (!u) return;
+      if (!/^(storage:|https?:)/i.test(u)) u = /^lesson-files\//.test(u) ? 'storage:' + u : 'storage:lesson-files/' + u.replace(/^\/+/, '');
+      if (_seen[u]) return;
+      _seen[u] = 1;
+      _rows.push(Object.assign({}, row, { url: u }));
+    });
+    f = Object.assign({}, f, { data: _rows });
+  }
   /* الصفحة بترسم قبل ما الجلسة تتقري، فأول قراءة للدرس بترجع فاضية وبنطلع
      للطالب المشترك رسالة «الدرس ده بعد الاشتراك» وهو مشترك. بنستنى الجلسة
      ونجرب القراءة تاني قبل أي حكم على الاشتراك. */
