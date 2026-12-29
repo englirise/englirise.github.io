@@ -79,13 +79,22 @@
   }
   function boot() {
     scan(document.body);
+    /* الصفحة بتتحرك باستمرار (عدّادات ورسايل بتتحدّث)، فمينفعش نأجّل كل دفعة
+       تغييرات ونصفّر المؤقّت — المؤقّت كان بيتصفّر للأبد والصورة ما كانتش تظهر.
+       بنجمع الموجود وبنجدول مسحة واحدة كل 250ms من غير ما نصفّر. */
+    var queue = [], pending = false;
+    function flush() {
+      pending = false;
+      var q = queue; queue = [];
+      q.forEach(function (n) { if (n && n.nodeType === 1 && n.isConnected) scan(n); });
+    }
     var obs = new MutationObserver(function (muts) {
-      clearTimeout(obs._t);
-      obs._t = setTimeout(function () {
-        muts.forEach(function (mu) {
-          Array.prototype.forEach.call(mu.addedNodes || [], function (n) { if (n.nodeType === 1) scan(n); });
-        });
-      }, 250);
+      muts.forEach(function (mu) {
+        Array.prototype.forEach.call(mu.addedNodes || [], function (n) { if (n.nodeType === 1) queue.push(n); });
+      });
+      if (!queue.length || pending) return;
+      pending = true;
+      setTimeout(flush, 250);
     });
     obs.observe(document.body, { childList: true, subtree: true });
   }
