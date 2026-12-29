@@ -717,17 +717,17 @@
  sheet.appendChild(attachRow);
  function shrinkImg(file, cb) {
    var img = new Image();
-   var u = URL.createObjectURL(file);
+   var u = window.URL.createObjectURL(file);
    img.onload = function () {
      var max = 1100, w = img.width, h = img.height;
      if (w > max || h > max) { var sc = Math.min(max / w, max / h); w = Math.round(w * sc); h = Math.round(h * sc); }
      var cv = document.createElement("canvas");
      cv.width = w; cv.height = h;
-     try { cv.getContext("2d").drawImage(img, 0, 0, w, h); } catch (e) { URL.revokeObjectURL(u); cb(null); return; }
-     URL.revokeObjectURL(u);
+     try { cv.getContext("2d").drawImage(img, 0, 0, w, h); } catch (e) { window.URL.revokeObjectURL(u); cb(null); return; }
+     window.URL.revokeObjectURL(u);
      try { cv.toBlob(function (b) { cb(b); }, "image/jpeg", 0.72); } catch (e) { cb(null); }
    };
-   img.onerror = function () { URL.revokeObjectURL(u); cb(null); };
+   img.onerror = function () { window.URL.revokeObjectURL(u); cb(null); };
    img.src = u;
  }
  pickBtn.addEventListener("click", function () { fileIn.click(); });
