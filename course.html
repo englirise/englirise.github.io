@@ -20,8 +20,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="var(--navy-900)">
-<script>try{var _th=localStorage.getItem('theme');if(_th==='light'||_th==='dark')document.documentElement.setAttribute('data-theme',_th);}catch(e){}</script>
+<meta name="theme-color" content="#F6FAFC">
+<style>/* eng-first-paint: أول رسم فاتح قبل ما ملفات الستايل توصل — يمنع فلاش أسود */html:not([data-theme="dark"]){background:#F6FAFC;color-scheme:light}html:not([data-theme="dark"]) body{background:#F6FAFC;color:#0E2130}</style>
+<script>try{var _th=localStorage.getItem('theme');if(_th==='light'||_th==='dark')document.documentElement.setAttribute('data-theme',_th);document.documentElement.style.colorScheme=(_th==='dark'?'dark':'light');}catch(e){}</script>
 <title>كورسات | Englirise</title>
 <meta name="description" content="بوابة Englirise للطلاب لمتابعة الكورسات والدروس والخطة الأسبوعية والامتحانات بعد تسجيل الدخول.">
 <meta name="robots" content="noindex,follow">
