@@ -3,6 +3,13 @@
    فالصفحات مابتستنّاش ٢١KB زيادة على أول رسم. */
 window.__ENG_DICT = (function () {
   var arToEn = {
+    "الاختبار":"Quiz",
+    "رجوع":"Back",
+    "السكريبت":"Script",
+    "الكلمات":"Words",
+    "مهمتك":"Your task",
+    "ابن الجملة واسمعها":"Build the sentence and hear it",
+    "ابن الجملة من الكلمات":"Build the sentence from the words",
     "المرحلة الإعدادية":"Preparatory stage",
     "المرحلة الثانوية":"Secondary stage",
     "مناهج إعدادي وثانوي":"Preparatory and secondary curricula",
