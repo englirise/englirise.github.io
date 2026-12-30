@@ -6974,13 +6974,18 @@ function engLiveSessions(){
   const cd = document.getElementById('live-countdown');
   const sb = window.__sb;
   if (!card || !body || !sb) return;
+  /* نداء واحد في المرة: النداء المتكرر كان بيرسم الحصة مرتين، ومرة منهم
+     بترجع فاضية فتخفي الكارت بعد ما اترسم صح. */
+  if (window.__liveRunning) return;
+  window.__liveRunning = 1;
   const mk = function (tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   sb.from('live_sessions').select('id,title,description,starts_at,duration_minutes,capacity,recording_url,lesson_id')
     .gte('starts_at', new Date(Date.now() - 86400000).toISOString()).order('starts_at').limit(5)
     .then(function (r) {
       /* علامة «اتحمّل» بتتحط بس لما نلاقي حصص: نتيجة فاضية مؤقتة (كاش/شبكة)
          كانت بتسيب الكارت مخفي للأبد. */
-      if (r.error || !r.data || !r.data.length) { card.hidden = true; return; }
+      window.__liveRunning = 0;
+      if (r.error || !r.data || !r.data.length) { if (!body.children.length) card.hidden = true; return; }
       card.setAttribute('data-eng-live', '1');
       card.hidden = false;
       body.textContent = '';
