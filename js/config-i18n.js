@@ -71,6 +71,10 @@ var CONFIG = {
     if (LN[t2]) return t.replace(t2, LN[t2]);
     if ((m = t2.match(/^([A-C][12])\s*·\s*(.+)$/)) && LN[m[2].trim()]) return t.replace(m[2].trim(), LN[m[2].trim()]);
     if ((m = t.match(/^الوحدة\s*(\d+)\s*[—-]\s*(.+)$/))) return "Unit " + m[1] + " — " + m[2];
+    if ((m = t.match(/^([0-9\d]+)\s*درس$/))) return (m[1] === "1" ? "1 lesson" : m[1] + " lessons");
+    if ((m = t.match(/^([0-9\d]+)\s*(وحدة|وحدات)$/))) return (m[1] === "1" ? "1 unit" : m[1] + " units");
+    if (/^افتح المرحلة\s*←$/.test(t.trim())) return "Open the stage →";
+    if (t.trim() === "افتح المرحلة") return "Open the stage";
     if ((m = t.match(/^الشهر\s*(الأول|الثاني|الثالث|الرابع|الخامس|السادس)$/))) return ({ "الأول": "Month one", "الثاني": "Month two", "الثالث": "Month three", "الرابع": "Month four", "الخامس": "Month five", "السادس": "Month six" })[m[1]];
     if ((m = t.match(/^الوحدتان\s*(\d+)\s*و\s*(\d+)$/))) return "Units " + m[1] + " and " + m[2];
     if ((m = t.match(/^([0-9\d]+)\s*دروس في الشهر$/))) return ARD(m[1]) + " lessons a month";
