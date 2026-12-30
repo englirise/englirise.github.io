@@ -3,6 +3,22 @@
    فالصفحات مابتستنّاش ٢١KB زيادة على أول رسم. */
 window.__ENG_DICT = (function () {
   var arToEn = {
+    "تثبيت":"Install",
+    "اسم المجموعة، مثال: صقور تالتة":"Group name, e.g. Falcons G10",
+    "اعمل":"Create",
+    "انضم":"Join",
+    "الكود (6 حروف/أرقام)":"Code (6 letters or numbers)",
+    "اختار مسارك وابدأ من مستواك.":"Pick your track and start at your level.",
+    "استماع · محادثة · قراءة · كتابة · تعبيرات اصطلاحية — على ٦ مستويات":"Listening · Speaking · Reading · Writing · Idioms — across 6 levels",
+    "استماع · محادثة · قراءة · كتابة — على A1 وA2 وB1":"Listening · Speaking · Reading · Writing — at A1, A2 and B1",
+    "مسارين للأكسنت: الأمريكي فيه 60 مقطع استماع، والبريطاني فيه مقاطع British Council على A1 وA2 وB1.":"Two accent tracks: the American one has 60 listening clips, and the British one has British Council clips at A1, A2 and B1.",
+    "الدخول بالبصمة":"Sign in with your fingerprint",
+    "تم تسجيل الدخول بنجاح.":"Signed in successfully.",
+    "تالتة إعدادي":"Grade 9",
+    "ثالثة ثانوي أزهر":"Grade 12 (Azhar)",
+    "مراجعة كلمات المنهج وليلة الامتحان على منهج الأزهر، بشرح مستر كريم فراج.":"Curriculum vocabulary revision and exam-eve review on the Azhar syllabus, taught by Mr Kareem Farrag.",
+    "توفير النت مقفول":"Lighter video is off",
+    "توفير النت معطّل":"Lighter video is off",
     "💬 اسأل عن الدرس":"💬 Ask about the lesson",
     "كلّم مستر كريم على واتساب":"Message Mr Kareem on WhatsApp",
     "خروج من الحساب":"Sign out",
