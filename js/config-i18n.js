@@ -65,6 +65,8 @@ var CONFIG = {
        المطابقة تفشل. بنشيلها قبل أي مطابقة. */
     t = t.replace(/[\u2066-\u2069\u200e\u200f]/g, "");
     var m;
+    if ((m = t.match(/^كتبت\s*([0-9\u0660-\u0669]+)\s*من\s*([0-9\u0660-\u0669]+)$/))) { var ax = function (v) { return v.replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); }); }; return "Typed " + ax(m[1]) + " of " + ax(m[2]); }
+    if ((m = t.match(/^(.*?)\s*·\s*جزء\s*([0-9\u0660-\u0669]+)$/))) { var pn = m[2].replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); }); return m[1] + " · Part " + pn; }
     /* اسم المستوى في هيدر صفحة المستوى: النص ممكن يجي «فوق المتوسط» لوحده أو « · فوق المتوسط» أو «B2 · فوق المتوسط». */
     var LN = { "مبتدئ":"Beginner", "أساسي":"Elementary", "متوسط":"Intermediate", "فوق المتوسط":"Upper-intermediate", "متقدم":"Advanced", "إتقان":"Mastery" };
     var t2 = t.replace(/^[\s·]+/, "").trim();
