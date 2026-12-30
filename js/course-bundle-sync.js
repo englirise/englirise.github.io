@@ -2896,6 +2896,7 @@ var CONFIG = {
        المطابقة تفشل. بنشيلها قبل أي مطابقة. */
     t = t.replace(/[\u2066-\u2069\u200e\u200f]/g, "");
     var m;
+    if ((m = t.match(/^([A-C][12])\s*·\s*(.+)$/))) { var LN = { "مبتدئ":"Beginner", "أساسي":"Elementary", "متوسط":"Intermediate", "فوق المتوسط":"Upper-intermediate", "متقدم":"Advanced", "إتقان":"Mastery" }; if (LN[m[2].trim()]) return m[1] + " · " + LN[m[2].trim()]; }
     if ((m = t.match(/^الوحدة\s*(\d+)\s*[—-]\s*(.+)$/))) return "Unit " + m[1] + " — " + m[2];
     if ((m = t.match(/^الشهر\s*(الأول|الثاني|الثالث|الرابع|الخامس|السادس)$/))) return ({ "الأول": "Month one", "الثاني": "Month two", "الثالث": "Month three", "الرابع": "Month four", "الخامس": "Month five", "السادس": "Month six" })[m[1]];
     if ((m = t.match(/^الوحدتان\s*(\d+)\s*و\s*(\d+)$/))) return "Units " + m[1] + " and " + m[2];
@@ -2907,6 +2908,7 @@ var CONFIG = {
     if ((m = t.match(/^([0-9\d]+)\s*جنيه$/))) return ARD(m[1]) + " EGP";
     if ((m = t.match(/^(\d+)\s*(درس|دروس|ملف|ملفات|تدريب|تدريبات|امتحان|امتحانات|سؤال|أسئلة|وحدة|وحدات|جزء|أجزاء)$/))) {
       var w = AR_NOUN[m[2]];
+      if (w && String(m[1]) !== "1" && !/s$/.test(w)) w += "s";
       return w ? (m[1] + " " + w) : null;
     }
     if ((m = t.match(/^خلّصت\s*(\d+)\s*من\s*(\d+)\s*درس$/))) return "Completed " + m[1] + " of " + m[2] + " lessons";
