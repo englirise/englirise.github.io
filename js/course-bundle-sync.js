@@ -4694,7 +4694,9 @@ function lsPlayer(series, p){
        «At home» و«At home 2» بدل صف واحد بيقول «جزء ١ من ٢». */
     const n = document.createElement('span'); n.className = 'ls-n ls-title';
     n.style.cssText = 'font-weight:800;font-size:.95rem;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
-    n.textContent = String(series.title || '') + ((p.part || 1) > 1 ? ' ' + (p.part || 1) : '');
+    var __t = String(series.title || '');
+    if (__t) __t = __t.charAt(0).toUpperCase() + __t.slice(1);
+    n.textContent = __t + ((p.part || 1) > 1 ? ' ' + (p.part || 1) : '');
     const ar = document.createElement('span'); ar.className = 'ls-arrow'; ar.setAttribute('aria-hidden', 'true'); ar.textContent = isEnUi() ? '→' : '←';
     /* حالة الجزء: متذاكر لو الطالب خلّصه، وغير كده متفتح. */
     const st = document.createElement('span'); st.className = 'ls-pstate';
