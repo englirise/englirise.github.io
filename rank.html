@@ -63,6 +63,8 @@
     if (me) {
       if (me.hidden) {
         html += '<div class="rk-me"><b>اسمك مخفي من اللوحة</b><span>إنت مختار إن اسمك ميبانش في ترتيب الصف. تقدر تغيّر ده من الإعدادات في أي وقت.</span></div>';
+      } else if (!me.rnk) {
+        html += '<div class="rk-me"><b>إنت لسه مش في الترتيب</b><span>أول امتحان تسلّمه يدخّلك ترتيب صفّك. النشاط بيتحسب من الدروس اللي خلّصتها والامتحانات اللي سلّمتها.</span></div>';
       } else if (me.rnk) {
         html += '<div class="rk-me"><b>إنت رقم ' + esc(me.rnk) + ' من ' + esc(me.of_total || 0) + '</b>' +
           '<span>متوسط درجاتك ' + esc(me.avg_pct || 0) + '٪ من ' + esc(me.exams || 0) + ' امتحان.</span></div>';
