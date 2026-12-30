@@ -54,8 +54,8 @@
 
   /* الزائر: دعوة لتسجيل الدخول — مش صفحة اشتراك. */
   function guest() {
-    out.innerHTML = '<div class="rk-empty">سجّل دخولك عشان تشوف ترتيبك بين طلبة صفّك.' +
-      '<a class="btn rk-cta" href="login.html?next=rank.html">تسجيل الدخول</a></div>';
+    out.innerHTML = '<div class="rk-empty"><div style="margin-bottom:12px">سجّل دخولك عشان تشوف ترتيبك بين طلبة صفّك.</div>' +
+      '<a class="btn" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:46px" href="login.html?next=rank.html">تسجيل الدخول</a></div>';
   }
 
   function render(me, rows, myId) {
