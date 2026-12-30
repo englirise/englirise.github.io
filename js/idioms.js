@@ -159,7 +159,7 @@
       'Words that sound the same but have different meanings, like see and sea.',
       'Which pair are homophones?',
       ['see / sea', 'see / saw', 'seat / sea'], 0,
-      '___ and ___ sound the same.', 'see, sea')
+      '___ and ___ sound the same.', 'see, sea'),
 
     L('', "The kids will love it.", '', 'A1',
       "the children will enjoy it very much",
