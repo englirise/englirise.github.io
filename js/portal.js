@@ -4292,7 +4292,9 @@
       /* الموافقة بتتسجل على البروفايل (الدالة على السيرفر بتكتبها من الميتاداتا،
          والسطر ده بيأكدها لو الطالب عنده جلسة على طول). */
       try {
-        await client.from("profiles").update({ policy_version: POLICY_VERSION, policy_accepted_at: new Date().toISOString() }).eq("id", data.user.id);
+        /* قرار كريم: الترتيب يظهر للكل من أول يوم، والطالب هو اللي يخفي نفسه.
+           العمود افتراضيًا false في قاعدة البيانات، فبنفتحه هنا وقت التسجيل. */
+        await client.from("profiles").update({ policy_version: POLICY_VERSION, policy_accepted_at: new Date().toISOString(), show_on_class_board: true }).eq("id", data.user.id);
       } catch (e) {}
       /* لو الحساب ده جاي من جوجل: بنحفظ الإيميل (ده اللي بيعرّف الحساب كـ«مربوط»)
          وبنبدأ ربط جوجل على طول. */
