@@ -6509,6 +6509,45 @@ function syncIdioms(){
 }
 syncIdioms();
 function idiomCount(){ return IDIOMS.reduce(function (n, g) { return n + (g.rows ? g.rows.length : 0); }, 0); }
+/* v1078 — كل تعبير صفحة لوحده (كريم ٣٠ ديسمبر): ?idiom=<التعبير>.
+   الكارت بقى لينك لصفحة فيها الفيديو والمعنى والسؤال والجملة الناقصة،
+   زي صفحة الجزء: لينك حقيقي، والرجوع بيرجّع القايمة زي ما كانت. */
+function idiomKeyOf(r){ return String(r[1] || '').trim(); }
+function idiomFind(key){
+  var k = String(key || '').trim().toLowerCase();
+  if (!k) return null;
+  for (var i = 0; i < IDIOMS.length; i++) {
+    var rows = (IDIOMS[i] && IDIOMS[i].rows) || [];
+    for (var j = 0; j < rows.length; j++) {
+      if (String(rows[j][1] || '').trim().toLowerCase() === k) return rows[j];
+    }
+  }
+  return null;
+}
+function openIdiomPage(r){
+  if (!r) return null;
+  var base = location.href.split('#')[0].replace(/([?&])idiom=[^&]*&?/, '$1').replace(/[?&]$/, '') + (location.hash || '');
+  try { history.replaceState(null, '', '?idiom=' + encodeURIComponent(idiomKeyOf(r)) + (location.hash || '')); } catch (e) {}
+  document.querySelectorAll('.ls-partpage').forEach(function (e) { try { e.remove(); } catch (x) {} });
+  var ov = lsPartPage(idiomKeyOf(r), function (body) {
+    var card = idiomCard(r);
+    card.style.margin = '0';
+    body.appendChild(card);
+  }, function () { try { history.replaceState(null, '', base); } catch (e) {} });
+  var lvc = ov.querySelector('.lp-lvl');
+  if (lvc) lvc.style.display = 'none';
+  return ov;
+}
+function tryOpenIdiomFromUrl(n){
+  n = (n == null) ? 40 : n;
+  var k = null;
+  try { k = new URLSearchParams(location.search).get('idiom'); } catch (e) { return; }
+  if (!k) return;
+  syncIdioms();
+  var r = idiomFind(k);
+  if (r) { openIdiomPage(r); return; }
+  if (n > 0) setTimeout(function () { tryOpenIdiomFromUrl(n - 1); }, 300);
+}
 document.addEventListener('eng-idioms-ready', function () {
   if (!syncIdioms()) return;
   try { var h = location.hash.slice(1); if (h.indexOf('level-') === 0 || h.indexOf('accent-') === 0 || h === 'idioms') route(); } catch (e) {}
@@ -6588,7 +6627,19 @@ function idiomCard(r){
   b.lang = isAr ? 'ar' : 'en'; b.dir = isAr ? 'rtl' : 'ltr'; b.textContent = main;
   const sp = document.createElement('span');
   sp.dir = 'auto'; sp.textContent = sub;
-  meta.append(b, sp);
+  /* v1078 — عنوان التعبير لينك لصفحته (?idiom=...)، والضغط العادي بيفتحها في
+     نفس الصفحة من غير إعادة تحميل؛ ctrl/cmd بيفتحوها في تاب جديد. */
+  const head = document.createElement('a');
+  head.className = 'id-open';
+  head.href = '?idiom=' + encodeURIComponent(String(main || ''));
+  head.style.cssText = 'display:block;text-decoration:none;color:inherit';
+  head.appendChild(b);
+  head.addEventListener('click', function (ev) {
+    if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button === 1) return;
+    ev.preventDefault();
+    openIdiomPage(r);
+  });
+  meta.append(head, sp);
   btn.addEventListener('click', function () {
     /* الزائر بيشوف العناوين والصور، والتشغيل بعد تسجيل الدخول — زي الاستماع. */
     if (lsGuest) {
@@ -6740,6 +6791,7 @@ function showIdioms(){
   const note = document.createElement('p'); note.className = 'id-note';
   note.textContent = 'المقاطع شغالة جوه المنصة، مفيش داعي تفتح يوتيوب. وكلها مفتوحة لكل الصفوف من غير اشتراك.';
   wrap.appendChild(note);
+  tryOpenIdiomFromUrl();
   show(
     h('a',{class:'back',href:'#skills'},'مهارات اللغة'),
     h('h1',{},'كلمات وتعبيرات'),
