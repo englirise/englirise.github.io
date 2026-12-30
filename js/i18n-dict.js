@@ -3,6 +3,20 @@
    فالصفحات مابتستنّاش ٢١KB زيادة على أول رسم. */
 window.__ENG_DICT = (function () {
   var arToEn = {
+    "المرحلة الإعدادية":"Preparatory stage",
+    "المرحلة الثانوية":"Secondary stage",
+    "مناهج إعدادي وثانوي":"Preparatory and secondary curricula",
+    "٣ صفوف":"3 grades",
+    "3 صفوف":"3 grades",
+    "٤ صفوف":"4 grades",
+    "4 صفوف":"4 grades",
+    "أولى إعدادي":"Grade 7",
+    "تانية إعدادي":"Grade 8",
+    "تالتة إعدادي":"Grade 9",
+    "أولى ثانوي":"Grade 10",
+    "تانية ثانوي":"Grade 11",
+    "تالتة ثانوي":"Grade 12",
+    "تالتة ثانوي أزهر":"Grade 12 (Azhar)",
     "المحادثة":"Speaking",
     "الجرامر":"Grammar",
     "كلمات وتعبيرات":"Words and expressions",
