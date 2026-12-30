@@ -4277,3 +4277,47 @@ window.ENG_READING_COUNTS = {"A1": 13, "A2": 12, "B1": 12, "B2": 6, "C1": 6, "C2
 })();
 
 ;
+/* v997 — «متابعة» في تمارين الاستماع (كريم 30 ديسمبر 2026)
+   زر .lsm-go كان بيترسم من غير أي معالج كليك خالص، فمفيش حاجة بتحصل عند الضغط.
+   الهاندلر هنا (واحد لكل صفحة) بينقل للتمرين اللي بعده في نفس الكارت،
+   ولو ده آخر تمرين بيمشي للخطوة اللي بعد الدرس. */
+(function () {
+  if (window.__lsmGoNext) return;
+  window.__lsmGoNext = 1;
+  function goNext(btn) {
+    var wrap = btn.closest ? btn.closest('.lsm') : null;
+    var all = Array.prototype.slice.call(document.querySelectorAll('.lsm'));
+    if (wrap) {
+      var i = all.indexOf(wrap);
+      for (var k = i + 1; k < all.length; k++) {
+        var nxt = all[k];
+        if (!nxt || nxt === wrap || nxt.classList.contains('is-min')) continue;
+        try { nxt.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { nxt.scrollIntoView(); }
+        var f = nxt.querySelector('.lsm-chip, .lsm-card, .lsm-opt, .lsm-slot, button');
+        if (f) setTimeout(function () { try { f.focus({ preventScroll: true }); } catch (e) {} }, 420);
+        return true;
+      }
+    }
+    var nx = document.querySelector('.lp-stepper .lp-next:not([disabled])') ||
+             document.querySelector('#ls-next .ls-next-btn') ||
+             document.querySelector('.ls-next-btn');
+    if (nx) {
+      var href = nx.getAttribute && nx.getAttribute('href');
+      if (nx.tagName === 'A' && href) { location.hash = href.replace(/^#/, '#'); }
+      else if (nx.click) { nx.click(); }
+      return true;
+    }
+    var end = document.getElementById('ls-next') || document.querySelector('.lp-end');
+    if (end) { try { end.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} return true; }
+    try { window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }); } catch (e) {}
+    return false;
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    var b = t && t.closest ? t.closest('.lsm-go') : null;
+    if (!b) return;
+    e.preventDefault();
+    e.stopPropagation();
+    goNext(b);
+  }, true);
+})();

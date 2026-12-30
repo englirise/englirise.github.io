@@ -2581,6 +2581,13 @@
     var nmB = h("b", "", name || "طالب Englirise");
     nmB.style.cssText = "font-size:17px;font-weight:800;line-height:1.3";
     nm.appendChild(nmB);
+    /* رقم الموبايل تحت الاسم على طول، سطر صغير رمادي من غير لابل (كريم ٣٠ ديسمبر). */
+    if (phone) {
+      var phEl = h("span", "", phone);
+      phEl.dir = "ltr";
+      phEl.style.cssText = "display:block;font-size:13px;font-weight:600;line-height:1.2;color:var(--muted,#8aa0b4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;unicode-bidi:plaintext;justify-self:start";
+      nm.appendChild(phEl);
+    }
     if (gradeName) {
       var chip = h("span", "", gradeName);
       chip.style.cssText = "justify-self:start;display:inline-block;padding:3px 10px;border-radius:999px;border:1px solid var(--edge);font-size:12px;font-weight:700;color:var(--muted,#8aa0b4)";
@@ -2617,7 +2624,7 @@
           pointsV.textContent = isFinite(available) ? String(available) : "0";
           var me = rk.me == null ? null : Number(rk.me);
           var of = rk.of == null ? null : Number(rk.of);
-          if (me && of) levelV.textContent = "#" + me + " من " + of;
+          if (me && of) levelV.textContent = me + " من " + of;
           else levelV.textContent = "—";
         }, function () { pointsV.textContent = "—"; levelV.textContent = "—"; });
       }
@@ -10558,3 +10565,47 @@ function clearSlowBootNote(){ const n = document.getElementById('slow-boot-note'
 })();
 
 ;
+/* v997 — «متابعة» في تمارين الاستماع (كريم 30 ديسمبر 2026)
+   زر .lsm-go كان بيترسم من غير أي معالج كليك خالص، فمفيش حاجة بتحصل عند الضغط.
+   الهاندلر هنا (واحد لكل صفحة) بينقل للتمرين اللي بعده في نفس الكارت،
+   ولو ده آخر تمرين بيمشي للخطوة اللي بعد الدرس. */
+(function () {
+  if (window.__lsmGoNext) return;
+  window.__lsmGoNext = 1;
+  function goNext(btn) {
+    var wrap = btn.closest ? btn.closest('.lsm') : null;
+    var all = Array.prototype.slice.call(document.querySelectorAll('.lsm'));
+    if (wrap) {
+      var i = all.indexOf(wrap);
+      for (var k = i + 1; k < all.length; k++) {
+        var nxt = all[k];
+        if (!nxt || nxt === wrap || nxt.classList.contains('is-min')) continue;
+        try { nxt.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { nxt.scrollIntoView(); }
+        var f = nxt.querySelector('.lsm-chip, .lsm-card, .lsm-opt, .lsm-slot, button');
+        if (f) setTimeout(function () { try { f.focus({ preventScroll: true }); } catch (e) {} }, 420);
+        return true;
+      }
+    }
+    var nx = document.querySelector('.lp-stepper .lp-next:not([disabled])') ||
+             document.querySelector('#ls-next .ls-next-btn') ||
+             document.querySelector('.ls-next-btn');
+    if (nx) {
+      var href = nx.getAttribute && nx.getAttribute('href');
+      if (nx.tagName === 'A' && href) { location.hash = href.replace(/^#/, '#'); }
+      else if (nx.click) { nx.click(); }
+      return true;
+    }
+    var end = document.getElementById('ls-next') || document.querySelector('.lp-end');
+    if (end) { try { end.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} return true; }
+    try { window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }); } catch (e) {}
+    return false;
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    var b = t && t.closest ? t.closest('.lsm-go') : null;
+    if (!b) return;
+    e.preventDefault();
+    e.stopPropagation();
+    goNext(b);
+  }, true);
+})();
