@@ -1122,7 +1122,7 @@
 
     function load() {
       list.textContent = "";
-      window.__sb.from("live_sessions").select("id,grade,title,starts_at,duration_minutes,capacity,published").order("starts_at", { ascending: false }).limit(20).then(function (r) {
+      window.__sb.from("live_sessions").select("id,grade,title,starts_at,duration_minutes,capacity,published,meeting_url,recording_url,lesson_id").order("starts_at", { ascending: false }).limit(20).then(function (r) {
         if (r.error) { list.appendChild(U.el("p", "adm-hint bad", "مش قادر أجيب الحصص: " + r.error.message)); return; }
         var rows = r.data || [];
         if (!rows.length) { list.appendChild(U.el("p", "adm-hint", "مفيش حصص.")); return; }
@@ -1139,11 +1139,29 @@
           c.appendChild(head);
           var seats = U.el("p", "adm-sub", "بجيب المحجوز…");
           c.appendChild(seats);
+          /* v1104 — تسجيل الحصة (كريم ٣١ ديسمبر): بنحفظ رابط التسجيل على الحصة،
+             وزرار واحد بيحوّله لدرس في نفس الصف والوحدة ويربطه بالحصة. */
+          var recWrap = U.el("div", "adm-live-rec");
+          var rec = U.input({ type: "url", value: s.recording_url || "", placeholder: "رابط تسجيل الحصة (يوتيوب / درايف)" });
+          recWrap.appendChild(rec);
+          var recSave = U.button("حفظ الرابط", "ghost", function () {
+            recSave.disabled = true;
+            window.__sb.from("live_sessions").update({ recording_url: rec.value.trim() || null }).eq("id", s.id).then(function (rr) {
+              recSave.disabled = false;
+              if (rr.error) { say("تعذر حفظ الرابط: " + rr.error.message, true); return; }
+              s.recording_url = rec.value.trim() || null;
+              say("اتحفظ رابط التسجيل.", false);
+            });
+          });
+          recWrap.appendChild(recSave);
+          c.appendChild(recWrap);
+          if (s.lesson_id) c.appendChild(U.el("p", "adm-sub", "الدرس اتعمل ومربوط بالحصة ✓"));
           window.__sb.rpc("live_session_seats", { p_session_id: s.id }).then(function (sr) {
             var n = (sr && !sr.error && sr.data != null) ? sr.data : "?";
             seats.textContent = "محجوز: " + n + (s.capacity ? " / " + s.capacity : "");
           });
           var acts = U.el("div", "adm-actions");
+          acts.appendChild(U.button(s.lesson_id ? "الدرس موجود ✓" : "اعمل درس من الحصة", "ghost", function () { makeLesson(s, c); }));
           acts.appendChild(U.button("تسجيل الحضور", "ghost", function () { attendance(s, c); }));
           acts.appendChild(U.button(s.published ? "إخفاء" : "نشر", "ghost", function () {
             window.__sb.from("live_sessions").update({ published: !s.published }).eq("id", s.id).then(function (ur) {
@@ -1161,6 +1179,43 @@
           }));
           c.appendChild(acts);
           list.appendChild(c);
+        });
+      });
+    }
+
+    /* بيحوّل تسجيل الحصة لدرس عادي في كورس نفس الصف، ويحط lesson_id على الحصة.
+       الوحدة بتاخد وحدة آخر درس في الكورس (المستر يقدر ينقل الدرس بعدها). */
+    function makeLesson(s, card) {
+      var recInput = card.querySelector(".adm-live-rec input");
+      var rec = String(s.recording_url || (recInput && recInput.value) || "").trim();
+      if (!rec) { say("حط رابط التسجيل الأول واضغط حفظ الرابط.", true); return; }
+      if (s.lesson_id) { say("الحصة مربوطة بدرس بالفعل.", true); return; }
+      window.__sb.from("courses").select("id,title").eq("grade", s.grade).order("position").limit(1).then(function (cr) {
+        if (cr.error) { say("تعذر قراءة كورسات الصف: " + cr.error.message, true); return; }
+        var course = (cr.data || [])[0];
+        if (!course) { say("مفيش كورس للصف ده — اعمل الكورس الأول.", true); return; }
+        window.__sb.from("lessons").select("position,unit").eq("course_id", course.id).order("position", { ascending: false }).limit(1).then(function (lr) {
+          var last = ((lr && lr.data) || [])[0] || {};
+          var newId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (ch) {
+            var r = Math.random() * 16 | 0, v = ch === "x" ? r : (r & 0x3 | 0x8); return v.toString(16);
+          });
+          window.__sb.from("lessons").insert({
+            id: newId,
+            course_id: course.id,
+            title: s.title,
+            youtube_url: rec,
+            position: Number(last.position || 0) + 1,
+            published: true,
+            unit: (last.unit === undefined ? null : last.unit),
+            description: "تسجيل حصة لايف — " + new Date(s.starts_at).toLocaleString("ar-EG-u-nu-latn")
+          }).then(function (ir) {
+            if (ir.error) { say("تعذر إنشاء الدرس: " + ir.error.message, true); return; }
+            window.__sb.from("live_sessions").update({ lesson_id: newId }).eq("id", s.id).then(function (ur) {
+              if (ur.error) { say("الدرس اتعمل بس الربط فشل: " + ur.error.message, true); return; }
+              say("اتعمل الدرس «" + s.title + "» واتربط بالحصة.", false);
+              load();
+            });
+          });
         });
       });
     }
