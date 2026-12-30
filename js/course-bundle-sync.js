@@ -7910,7 +7910,13 @@ function paintLevelSkeleton(){
     var m = /^#level-([a-z]+)-([a-c][12])/i.exec(location.hash || '');
     if (!m) return;
     var app = document.getElementById('app');
-    if (!app || app.querySelector('.lvl-tabs')) return;
+    if (!app) {
+      var tries = (window.__lvlSkelTries || 0) + 1;
+      window.__lvlSkelTries = tries;
+      if (tries < 60) setTimeout(paintLevelSkeleton, 50);
+      return;
+    }
+    if (app.querySelector('.lvl-tabs') || document.getElementById('lvl-skel')) return;
     var track = 'accent-' + (m[1] === 'uk' ? 'uk' : 'us');
     var code = m[2].toUpperCase();
     var cache = {};
