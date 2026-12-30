@@ -4633,9 +4633,12 @@ function lsOpenFromUrl(){
   var l = q.get('ls'), part = q.get('part');
   if (!l || !part) return false;
   var card = null;
-  document.querySelectorAll('.ls-card').forEach(function (c) { if (!card && c.dataset.series === l) card = c; });
+  document.querySelectorAll('.ls-card').forEach(function (c) {
+    if (!card && c.dataset.series === l && String(c.dataset.part || '1') === String(part)) card = c;
+  });
   if (!card) return false;
   var body = card.querySelector('.ls-body'); if (body) body.hidden = false;
+  if (card.__lsOpen) { try { card.__lsOpen(); return true; } catch (e) {} }
   /* الأجزاء بتتبني أول ما الكارت يتفتح. الكارت بقى لينك تنقّل لصفحة الجزء،
      فلو الأجزاء لسه مبنيّة بنشغّل نفس التهيئة اللي كانت بتشتغل وقت الفتح. */
   if (card.__lsFillAll) { try { card.__lsFillAll(); } catch (e) {} }
@@ -4756,6 +4759,7 @@ function lsPlayer(series, p){
     });
     target.append(btn, au);
   }
+  li.__fill = fill;
   /* الجزء بيفتح في صفحة لوحده. الدرس اللي جزء واحد بيفضل زي ما هو جوه القايمة
      عشان الكارت نفسه هو الدرس. */
   if (head) {
@@ -6257,84 +6261,87 @@ function listeningCards(levelFilter){
   bar.setAttribute('role', 'tablist'); bar.setAttribute('aria-label', 'سلاسل الاستماع');
   const grid = document.createElement('div'); grid.className = 'ls-grid';
   const chips = [];
+  /* v1098 — كل جزء كارت درس مستقل (كريم ٣٠ ديسمبر): «At home» و«At home 2»
+     بقوا كروت دروس عادية زي «صوري المفضلة» — أيقونة، رقم الدرس، الاسم، سطر
+     «كام كلمة · كام سؤال فهم»، وزرار «ابدأ». */
+  const flat = [];
+  list.forEach(function (s) { s.parts.forEach(function (p) { flat.push({ s: s, p: p }); }); });
+  function firstCardOf(key) {
+    for (let k = 0; k < flat.length; k++) { if (flat[k].s.key === key) return grid.children[k]; }
+    return null;
+  }
   function lsPick(i) {
-    const card = grid.children[i];
-    chips.forEach(function (c, k) { c.setAttribute('aria-selected', String(k === i)); });
+    const s = list[i];
+    const card = s ? firstCardOf(s.key) : null;
+    chips.forEach(function (c, k) { c.setAttribute("aria-selected", String(k === i)); });
     if (!card) return;
-    card.querySelectorAll('.ls-item').forEach(function (li) {
+    card.querySelectorAll(".ls-item").forEach(function (li) {
       const f = li.__lsFill; if (f) { li.__lsFill = null; f(); }
     });
-    /* قفزة على طول: السكرول الناعم بيدخل على سلاسل في السكة فبتبني وتزحزح الهدف. */
     const root = document.documentElement, prev = root.style.scrollBehavior;
-    root.style.scrollBehavior = 'auto';
+    root.style.scrollBehavior = "auto";
     window.scrollTo(0, card.getBoundingClientRect().top + window.scrollY - 8);
     root.style.scrollBehavior = prev;
   }
   list.forEach(function (s, i) {
-    const chip = document.createElement('button');
-    chip.type = 'button'; chip.className = 'ls-chip';
-    chip.setAttribute('role', 'tab'); chip.setAttribute('aria-selected', 'false');
-    chip.setAttribute('aria-label', s.title + ' — ' + (s.parts.length > 1 ? arDigits(s.parts.length) + ' أجزاء' : 'جزء واحد'));
-    const nm = document.createElement('span'); nm.dir = 'ltr'; nm.lang = 'en'; nm.textContent = s.title;
-    nm.style.textTransform = 'capitalize';
+    const chip = document.createElement("button");
+    chip.type = "button"; chip.className = "ls-chip";
+    chip.setAttribute("role", "tab"); chip.setAttribute("aria-selected", "false");
+    chip.setAttribute("aria-label", s.title + " — " + (s.parts.length > 1 ? arDigits(s.parts.length) + " أجزاء" : "جزء واحد"));
+    const nm = document.createElement("span"); nm.dir = "ltr"; nm.lang = "en"; nm.textContent = s.title;
+    nm.style.textTransform = "capitalize";
     chip.append(nm);
     if (s.parts.length > 1) {
-      const ct = document.createElement('b'); ct.textContent = arDigits(s.parts.length) + ' أجزاء';
+      const ct = document.createElement("b"); ct.textContent = arDigits(s.parts.length) + " أجزاء";
       chip.append(ct);
     }
-    chip.addEventListener('click', function () { lsPick(i); });
+    chip.addEventListener("click", function () { lsPick(i); });
     chips.push(chip);
-
-    const card = document.createElement('article'); card.className = 'ls-card'; card.dataset.series = s.key || '';
-    /* كارت الدرس: رقم + عنوان + سطر معلومة (كام كلمة وكام سؤال) + سهم،
-       والضغط عليه بيفتح الدرس تحته. */
-    /* كارت الدرس بينقّل لصفحة الجزء الأولى بلينك حقيقي (كريم ٣٠ ديسمبر):
-       التنقّل حقيقي في نفس التاب، والرابط يشتغل حتى بدون JS. */
-    const open = document.createElement('a');
-    open.className = 'ls-open';
-    open.href = 'course.html?ls=' + encodeURIComponent(s.key || '') + '&part=1#listen';
-    open.setAttribute('aria-expanded', 'true');
-    const num = document.createElement('span'); num.className = 'ls-num-badge';
+  });
+  flat.forEach(function (item, i) {
+    const s = item.s, p = item.p, partNo = p.part || 1;
+    const file = LSF[p.id];
+    const card = document.createElement("article");
+    card.className = "ls-card";
+    card.dataset.series = s.key || ""; card.dataset.part = String(partNo);
+    const open = document.createElement("a");
+    open.className = "ls-open";
+    open.href = "course.html?ls=" + encodeURIComponent(s.key || "") + "&part=" + partNo + "#listen";
+    open.setAttribute("aria-expanded", "false");
+    const icon = lsTopicIcon(s.title + " " + (lsArTitle(s.title) || ""));
+    const num = document.createElement("span"); num.className = "ls-num-badge";
     num.textContent = arDigits(i + 1);
-    const icon = lsTopicIcon(s.title + ' ' + (lsArTitle(s.title) || ''));
-    const col = document.createElement('span'); col.className = 'ls-oc';
-    /* العربي هو العنوان الكبير، والإنجليزي الأصلي سطر صغير تحته — الصوت
-       بالإنجليزي فالطالب لازم يشوف الاسم اللي هيسمعه. */
-    const enTitle = cleanLsTitle(s.title);
+    const col = document.createElement("span"); col.className = "ls-oc";
+    const enTitle = cleanLsTitle(s.title) + (partNo > 1 ? " " + partNo : "");
     const arTitle = lsArTitle(s.title);
-    const name = document.createElement('span'); name.className = 'ls-ot';
-    name.textContent = arTitle || enTitle;
-    if (arTitle) { name.lang = 'ar'; name.dir = 'rtl'; } else { name.lang = 'en'; name.dir = 'ltr'; }
-    const meta = document.createElement('span'); meta.className = 'ls-om';
-    meta.textContent = lsSeriesMeta(s);
+    const name = document.createElement("span"); name.className = "ls-ot";
+    name.textContent = arTitle ? (arTitle + (partNo > 1 ? " " + arDigits(partNo) : "")) : enTitle;
+    if (arTitle) { name.lang = "ar"; name.dir = "rtl"; } else { name.lang = "en"; name.dir = "ltr"; }
+    const meta = document.createElement("span"); meta.className = "ls-om";
+    meta.textContent = lsPartMeta(file);
     col.append(name);
-    if (arTitle) {
-      const en = document.createElement('span'); en.className = 'ls-oe'; en.lang = 'en'; en.dir = 'ltr';
-      en.textContent = enTitle;
-      col.append(en);
-    }
+    if (arTitle) { const en = document.createElement("span"); en.className = "ls-oe"; en.lang = "en"; en.dir = "ltr"; en.textContent = enTitle; col.append(en); }
     col.append(meta);
-    /* زرار صغير «ابدأ/كمّل» بدل السهم الشارد، وشريط تقدم رفيع تحت الكارت،
-       وعلامة ✓ في ركن الكارت بدل ما تتلخبط مع أرقام الدرس. */
-    const go = document.createElement('span'); go.className = 'ls-go';
-    let doneParts = 0;
-    s.parts.forEach(function (p) { const f = LSF[p.id]; if (f) { try { if (localStorage.getItem('lxDone:' + f)) doneParts++; } catch (e) {} } });
-    const allDone = doneParts >= s.parts.length;
-    go.textContent = allDone ? 'راجع' : (doneParts ? 'كمّل' : 'ابدأ');
+    const go = document.createElement("span"); go.className = "ls-go";
+    let pDone = false;
+    try { pDone = !!file && doneSet.has(file); } catch (e) {}
+    go.textContent = pDone ? (isEnUi() ? "Review" : "راجع") : (isEnUi() ? "Start" : "ابدأ");
     open.append(icon, num, col, go);
     card.appendChild(open);
-    if (allDone) { const tick = document.createElement('span'); tick.className = 'ls-done'; tick.textContent = '✓'; tick.setAttribute('aria-label', 'مكتمل'); card.appendChild(tick); }
-    const prog = document.createElement('span'); prog.className = 'ls-prog';
-    const fill = document.createElement('i');
-    fill.style.width = Math.round((doneParts / s.parts.length) * 100) + '%';
-    prog.appendChild(fill);
-    card.appendChild(prog);
-    const body = document.createElement('div'); body.className = 'ls-body'; body.hidden = true;
-    const ul = document.createElement('ul'); ul.className = 'ls-parts';
-    s.parts.forEach(function (p) { ul.appendChild(lsPlayer(s, p)); });
-    body.appendChild(ul);
-    card.appendChild(body);
-    /* نفس الكارت: تنقّل حقيقي لصفحة الجزء بدل الفتح جوه الصفحة. */
+    if (pDone) { const tick = document.createElement("span"); tick.className = "ls-done"; tick.textContent = "✓"; tick.setAttribute("aria-label", "مكتمل"); card.appendChild(tick); }
+    const prog = document.createElement("span"); prog.className = "ls-prog";
+    const fillBar = document.createElement("i"); fillBar.style.width = (pDone ? 100 : 0) + "%";
+    prog.appendChild(fillBar); card.appendChild(prog);
+    const body = document.createElement("div"); body.className = "ls-body"; body.hidden = true;
+    const ul = document.createElement("ul"); ul.className = "ls-parts";
+    const li = lsPlayer({ title: s.title, key: s.key, parts: [p] }, p);
+    ul.appendChild(li); body.appendChild(ul); card.appendChild(body);
+    card.__lsOpen = function () { lsOpenPart(s, p, li.__fill); };
+    open.addEventListener("click", function (e) {
+      if (e && (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1)) return;
+      e.preventDefault();
+      card.__lsOpen();
+    });
     grid.appendChild(card);
   });
   /* ملاحظة «مفيش داعي تفتح تليجرام» اتشالت: كريم مش عايز أي ذكر لتليجرام في
