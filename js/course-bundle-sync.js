@@ -7876,14 +7876,104 @@ function readingCountOf(code){
   const c = window.ENG_READING_COUNTS || {};
   return c[code] || 0;
 }
-function readingCard(r){
-  const card = h('article',{class:'id-card'});
-  const head = h('div',{class:'id-meta'},
-    h('b',{dir:'ltr',lang:'en'}, r.title),
-    h('span',{dir:'ltr',class:'id-lvl'}, r.level));
-  head.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px';
+/* v1102 — كارت المستوى الموحّد (كريم ٣١ ديسمبر): كل تابات المستوى (قراءة، جرامر،
+   كتابة، محادثة) بقت بنفس شكل كارت الاستماع بالحرف — أيقونة المهارة، رقم العنصر
+   في دايرة، الاسم، شرائح وصف صغيرة، وحالة بلون (مفتوح / مقفول / خلصت). */
+function lvlNumBadge(n){
+  const num = document.createElement('span');
+  num.className = 'ls-num-badge';
+  num.style.cssText = 'width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:.7rem;flex:0 0 auto;background:#EAF7FA;color:#0A7C8C;border:1px solid #D6ECF2';
+  num.textContent = arDigits(n);
+  return num;
+}
+function lvlStateChip(done, locked){
+  const st = document.createElement('span');
+  st.className = 'ls-state';
+  const map = done
+    ? { t: isEnUi() ? 'Done' : 'خلصت', bg: '#E8F7EE', fg: '#12784A', bd: '#CDEBDA' }
+    : (locked ? { t: isEnUi() ? 'Locked' : 'مقفول', bg: '#F1F4F7', fg: '#6B7C8C', bd: '#E1E8EE' }
+              : { t: isEnUi() ? 'Open' : 'مفتوح', bg: '#EAF7FA', fg: '#0A7C8C', bd: '#CFE9F0' });
+  st.style.cssText = 'font-size:.64rem;font-weight:800;padding:2px 8px;border-radius:999px;white-space:nowrap;background:' + map.bg + ';color:' + map.fg + ';border:1px solid ' + map.bd;
+  st.textContent = map.t;
+  return st;
+}
+function lvlMarkDone(card){
+  const st = card && card.querySelector('.ls-state');
+  if (!st) return;
+  st.style.background = '#E8F7EE'; st.style.color = '#12784A'; st.style.borderColor = '#CDEBDA';
+  st.textContent = isEnUi() ? 'Done' : 'خلصت';
+}
+function lvlLocalDone(key, val){
+  try {
+    const a = JSON.parse(localStorage.getItem(key) || '[]') || [];
+    if (a.indexOf(val) < 0) { a.push(val); localStorage.setItem(key, JSON.stringify(a.slice(-300))); }
+  } catch (e) {}
+}
+function lvlRowCard(o){
+  o = o || {};
+  const card = document.createElement('article');
+  card.className = 'ls-card lvl-card';
+  card.style.cssText = 'margin:6px 0;padding:0;border:0;background:transparent';
+  const open = document.createElement(o.tag === 'button' ? 'button' : 'a');
+  open.className = 'ls-open lvl-card-open';
+  if (o.tag === 'button') { open.type = 'button'; }
+  else { open.href = o.href || 'javascript:void(0)'; }
+  open.style.cssText = 'display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:8px;padding:8px 10px;border-radius:14px;background:var(--surface,#fff);border:1px solid var(--line,#E3EBF1);text-decoration:none;color:inherit;text-align:start;cursor:pointer;font:inherit;width:100%';
+  const ico = document.createElement('span');
+  ico.setAttribute('aria-hidden', 'true');
+  ico.style.cssText = 'width:28px;height:28px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;background:#F1F9FB;color:#0A7C8C;flex:0 0 auto;font-size:.9rem';
+  ico.textContent = o.icon || '\u2728';
+  const col = document.createElement('span');
+  col.style.cssText = 'display:flex;flex-direction:column;gap:1px;min-width:0';
+  const name = document.createElement('b');
+  name.style.cssText = 'font-size:.9rem;font-weight:800;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
+  name.textContent = o.title || '';
+  if (o.titleDir) { name.dir = o.titleDir; if (o.titleLang) name.lang = o.titleLang; }
+  col.appendChild(name);
+  if (o.sub) {
+    const sb = document.createElement('span');
+    sb.style.cssText = 'font-size:.64rem;color:#7A8FA1;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
+    if (o.subDir) { sb.dir = o.subDir; sb.lang = 'en'; }
+    sb.textContent = o.sub;
+    col.appendChild(sb);
+  }
+  if (o.chips && o.chips.length) {
+    const row = document.createElement('span');
+    row.style.cssText = 'display:flex;flex-wrap:wrap;gap:4px;margin-top:2px';
+    o.chips.forEach(function (t) {
+      const ch = document.createElement('span');
+      ch.style.cssText = 'font-size:.62rem;font-weight:700;color:#41586B;background:#F1F7FA;border:1px solid #E4EEF4;border-radius:999px;padding:1px 7px;line-height:1.45';
+      ch.textContent = t;
+      row.appendChild(ch);
+    });
+    col.appendChild(row);
+  }
+  open.append(ico, col, lvlNumBadge(o.num || 1), lvlStateChip(!!o.done, !!o.locked));
+  card.appendChild(open);
+  if (o.onOpen) open.addEventListener('click', function (e) {
+    if (e && (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1)) return;
+    e.preventDefault();
+    o.onOpen(open, card);
+  });
+  return card;
+}
+function readingCard(r, idx){
+  /* v1102 — القطعة بقت كارت مستوى عادي (رقم + عنوان + شرائح + حالة)، والنص
+     والأسئلة بتتفتح جواه لما الطالب يدوس على الكارت. */
+  const qN = (r.qs || []).length;
+  const doneKey = 'lvl-read-done';
+  let wasDone = false;
+  try { wasDone = (JSON.parse(localStorage.getItem(doneKey) || '[]') || []).indexOf(r.title) >= 0; } catch (e) {}
+  const qChip = !qN ? '' : (isEnUi()
+    ? (qN === 1 ? '1 question' : qN + ' questions')
+    : (qN === 1 ? 'سؤال فهم' : (qN === 2 ? 'سؤالين فهم' : arDigits(qN) + ' أسئلة فهم')));
+  const card = lvlRowCard({ tag:'button', icon:'\u{1F4D6}', num: idx || 1, title: r.title,
+    titleDir:'ltr', titleLang:'en', chips:[qChip, r.level].filter(Boolean), done: wasDone,
+    onOpen: function (op) { body.hidden = !body.hidden; op.setAttribute('aria-expanded', String(!body.hidden)); } });
+  let answered = 0;
   const body = h('div');
-  body.style.cssText = 'display:grid;gap:10px;padding:10px 12px 12px;border-top:1px solid var(--line)';
+  body.hidden = true;
+  body.style.cssText = 'display:grid;gap:10px;padding:10px 12px 12px;margin-top:4px;border:1px solid var(--line,#E3EBF1);border-radius:14px;background:var(--surface,#fff)';
   const pass = h('p',{dir:'ltr',lang:'en'}, r.passage);
   pass.style.cssText = 'margin:0;font-size:.86rem;line-height:1.75;color:var(--text)';
   body.appendChild(pass);
@@ -7902,6 +7992,8 @@ function readingCard(r){
         note.textContent = right ? '✓' : '✗';
         note.style.color = right ? '#0A93A6' : '#C0392B';
         b.style.borderColor = right ? '#0A93A6' : '#C0392B';
+        if (!q.__a) { q.__a = 1; answered += 1; }
+        if (qN && answered >= qN) { lvlLocalDone(doneKey, r.title); lvlMarkDone(card); }
       });
       row.appendChild(b);
     });
@@ -7916,7 +8008,7 @@ function readingCard(r){
     v.style.fontSize = '.8rem';
     body.appendChild(v);
   }
-  card.append(head, body);
+  card.appendChild(body);
   return card;
 }
 /* مرجع الجرامر: نفس جدول grammar.html (public.grammar_ref). الكارت في شبكة
@@ -8086,7 +8178,7 @@ function showLevel(track, code, wantTab){
           h('b',{},'قطع القراءة'),
           h('small',{}, readingWord(rows.length))));
         const grid = h('div',{class:'id-grid'});
-        rows.forEach(function (r) { grid.appendChild(readingCard(r)); });
+        rows.forEach(function (r, i) { grid.appendChild(readingCard(r, i + 1)); });
         sec.appendChild(grid);
         pane.appendChild(sec);
       }
@@ -8115,10 +8207,9 @@ function showLevel(track, code, wantTab){
         h('b',{},'جرامر'),
         h('small',{}, topicWord(gRows.length))));
       const grid = h('div',{class:'gr-grid'});
-      gRows.forEach(function (r) {
-        grid.appendChild(h('a',{class:'gr-card',href:'grammar.html#' + r.slug},
-          ...[h('b',{}, r.title || ''), r.summary ? h('small',{}, r.summary) : null,
-              h('span',{class:'gr-go'},'افتح القاعدة')].filter(Boolean)));
+      gRows.forEach(function (r, i) {
+        grid.appendChild(lvlRowCard({ href:'grammar.html#' + r.slug, icon:'\u{1F4D8}', num:i + 1,
+          title: r.title || '', sub: r.summary || '', chips: [lv[0]].filter(Boolean) }));
       });
       sec.appendChild(grid);
       pane.appendChild(sec);
@@ -8133,13 +8224,9 @@ function showLevel(track, code, wantTab){
         h('b',{},'تدريب المحادثة'),
         h('small',{}, lessonWord(shRows.length))));
       const grid = h('div',{class:'gr-grid'});
-      shRows.forEach(function (l) {
-        grid.appendChild(h('a',{class:'gr-card',href:'shadow.html#l-' + l.id},
-          ...[h('span',{class:'gr-hd'},
-                h('b',{}, l.title || ''),
-                l.level ? h('i',{class:'gr-lvl',dir:'ltr'}, l.level) : null),
-              l.subtitle ? h('small',{}, l.subtitle) : null,
-              h('span',{class:'gr-go'},'ابدأ التدريب')].filter(Boolean)));
+      shRows.forEach(function (l, i) {
+        grid.appendChild(lvlRowCard({ href:'shadow.html#l-' + l.id, icon:'\u{1F3A4}', num:i + 1,
+          title: l.title || '', sub: l.subtitle || '', chips: [l.level || ''].filter(Boolean) }));
       });
       sec.appendChild(grid);
       pane.appendChild(sec);
@@ -8154,13 +8241,10 @@ function showLevel(track, code, wantTab){
         h('b',{},'نماذج الكتابة'),
         h('small',{}, modelWord(wRows.length))));
       const grid = h('div',{class:'gr-grid'});
-      wRows.forEach(function (r) {
-        const meta = [WRITE_KIND[r.kind] || r.kind || '', r.words ? arDigits(r.words) + ' كلمة' : '']
-          .filter(Boolean).join(' · ');
-        grid.appendChild(h('a',{class:'gr-card',href:'writing.html#' + r.slug},
-          ...[h('b',{}, r.title || ''),
-              meta ? h('small',{}, meta) : null,
-              h('span',{class:'gr-go'},'افتح النموذج')].filter(Boolean)));
+      wRows.forEach(function (r, i) {
+        grid.appendChild(lvlRowCard({ href:'writing.html#' + r.slug, icon:'\u270D\uFE0F', num:i + 1,
+          title: r.title || '',
+          chips: [WRITE_KIND[r.kind] || r.kind || '', r.words ? arDigits(r.words) + ' كلمة' : '', r.level || ''].filter(Boolean) }));
       });
       sec.appendChild(grid);
       pane.appendChild(sec);
