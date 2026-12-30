@@ -57,7 +57,7 @@
     ico.style.cssText = "font-size:2rem;line-height:1;margin-bottom:10px";
     var ttl = document.createElement("b");
     ttl.textContent = "جلستك انتهت";
-    ttl.style.cssText = "display:block;font-size:1.15rem;margin-bottom:8px";
+    ttl.style.cssText = "display:block;font-size:1.15rem;margin-bottom:8px;color:#0B2230";
     var sub = document.createElement("p");
     sub.textContent = "سجّل دخول من جديد وكمّل من نفس المكان.";
     sub.style.cssText = "margin:0 0 18px;font-size:.95rem;line-height:1.6;color:#41586B";
