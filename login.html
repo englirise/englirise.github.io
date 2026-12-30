@@ -60,6 +60,10 @@
   /* قرار كريم (٣٠ ديسمبر): الحالة اللي بعد الدخول في الصفحة دي = بياناتك
      وتسجيل الخروج وبس. قايمة «كورساتي» وكروت الكورسات مكانها صفحة كورساتي. */
   #login-courses-holder{display:none!important}
+  .auth-submit.is-busy{opacity:.85;pointer-events:none;position:relative;padding-inline-end:44px}
+  .auth-submit.is-busy::after{content:"";position:absolute;inset-inline-end:16px;top:50%;width:16px;height:16px;margin-top:-8px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:eng-busy-spin .8s linear infinite}
+  @keyframes eng-busy-spin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion: reduce){.auth-submit.is-busy::after{animation-duration:2s}}
 </style>
 <link rel="stylesheet" href="css/dark.css?v=914">
 <link rel="stylesheet" href="css/video-fs.css?v=914">
@@ -660,7 +664,7 @@ window.addEventListener("load", function () {
     LATE.forEach(function (f) {
       if (document.querySelector('script[data-late="' + f + '"]')) return;
       var s = document.createElement("script");
-      s.src = "js/" + f + ".js?v=995";
+      s.src = "js/" + f + ".js?v=1011";
       s.defer = true;
       s.setAttribute("data-late", f);
       document.body.appendChild(s);
