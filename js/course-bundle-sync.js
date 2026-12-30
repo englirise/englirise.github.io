@@ -666,6 +666,15 @@
     if (/pgrst\.object/.test(acc)) return null;
     var q = url.indexOf("?") === -1 ? "" : url.slice(url.indexOf("?") + 1);
     var parts = q.split("&").filter(Boolean);
+    /* ٣١ ديسمبر: الدفعة كانت بترجّع صفوف سؤال تاني على نفس الجدول — الفلتر
+       والـlimit والـorder بيتوهوا في رد read_bundle، فالطالب بيشوف دروس أو
+       حجوزات مش بتاعته أو صفر. الدفعة بقت للقراءة الكاملة بس (select لوحده)،
+       وأي طلب فيه فلتر أو ترتيب أو حد بيروح لطلبه لوحده. */
+    for (var bp = 0; bp < parts.length; bp++) {
+      var bn = parts[bp].split("=")[0];
+      try { bn = decodeURIComponent(bn); } catch (e) {}
+      if (bn !== "select") return null;
+    }
     var filters = [], order = "", limit = null, offset = null;
     for (var i = 0; i < parts.length; i++) {
       var p = parts[i], eqi = p.indexOf("=");
@@ -1353,7 +1362,21 @@
     var isDir = /\/rest\/v1\/(profiles|admins)\b/.test(url);
     var isStable = STABLE_RE.test(url);
     var ttl = isDir ? DIRECTORY_TTL : (isStable ? STABLE_TTL : (CONTENT_RE.test(url) ? CONTENT_TTL : TTL));
-    var saved = loadRead(pk);
+    /* ٣١ ديسمبر: النسخة المحفوظة على الجهاز بتتخدم لقراءة الجدول الكاملة بس.
+       أي طلب فيه فلتر أو ترتيب أو limit أو offset بيقرأ من الشبكة، عشان ما
+       يتقدّمش ليه رد سؤال تاني على نفس الجدول (صفوف غلط أو فاضي). */
+    var plainRead = (function () {
+      var qi = url.indexOf("?");
+      if (qi === -1) return true;
+      var ps = url.slice(qi + 1).split("&").filter(Boolean);
+      for (var i2 = 0; i2 < ps.length; i2++) {
+        var nm = ps[i2].split("=")[0];
+        try { nm = decodeURIComponent(nm); } catch (e2) {}
+        if (nm !== "select") return false;
+      }
+      return true;
+    })();
+    var saved = plainRead ? loadRead(pk) : null;
     if (saved && !covers(saved.sel, want)) saved = null;
     /* دليل الأسماء والمحتوى: نسخة محفوظة طازة = صفر طلب. المحتوى اللي الأستاذ
        بيحرره (كورسات، دروس، ملفات، كلمات، خطة أسبوع) بقى داخل معاهم: النسخة
@@ -1386,7 +1409,7 @@
         rememberLastGood(key, snap);
         /* أسئلة الامتحانات ونتايجها مش بتتحفظ على الجهاز خالص: بتتشارك داخل
            الصفحة الواحدة بس، ولو الطالب قفل وفتح تاني بتتقرأ من جديد. */
-        if (!VOLATILE_RE.test(url)) saveRead(pk, snap, ask);
+        if (plainRead && !VOLATILE_RE.test(url)) saveRead(pk, snap, ask);
       }
       return rebuild(snap);
     });
