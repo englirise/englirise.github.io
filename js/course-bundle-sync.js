@@ -3567,7 +3567,7 @@ function lpTop(o) {
     var body = bar.closest('.ls-body');
     if (body) body.hidden = true;
   });
-  var ctx = document.createElement('span'); ctx.className = 'lp-ctx'; ctx.textContent = ((typeof lsArTitle === 'function' && lsArTitle(o.series)) || o.series || '');
+  var ctx = document.createElement('span'); ctx.className = 'lp-ctx'; ctx.textContent = o.series || '';
   bar.append(back, ctx);
   if (o.level) { var lv = document.createElement('span'); lv.className = 'lp-lvl'; lv.textContent = o.level; bar.appendChild(lv); }
   return bar;
