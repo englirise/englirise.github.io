@@ -7817,7 +7817,6 @@ function showLevel(track, code, wantTab){
   if (!SHADOW.rows) loadShadow().then(again);
   /* مقاطع الاستماع بتيجي متأخرة على النت البطيء؛ من غير السطر ده الصفحة كانت
      تفضل «المستوى فيه ٠ درس» والاستماع من غير رقم رغم إن الداتا وصلت. */
-  if (!(LISTEN && LISTEN.length)) lsLoadData().then(again).catch(function () {});
   const open = { frame: null };
   /* التابات: الأربع مهارات بالترتيب، وكلمات وتعبيرات في الآخر لما يكون فيها
      محتوى للمستوى ده. التاب الفاضي بيفتح على سطر واحد بيقول الحقيقة. */
