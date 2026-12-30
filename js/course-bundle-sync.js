@@ -4600,8 +4600,10 @@ function lsOpenPart(series, p, fill){
     if (!np) return;
     var nf = (series.fills && series.fills[np.part || 1]) || fill;
     if (ov) { ov.remove(); document.body.style.overflow = ''; }
+    document.querySelectorAll('.ls-partpage').forEach(function (e) { try { e.remove(); } catch (x) {} });
     try { history.replaceState(null, '', lsPartUrl(series, np)); } catch (e) {}
     ov = lsPartPage(series.title + (isEnUi() ? (' · Part ' + (np.part || 1)) : (' · جزء ' + arDigits(np.part || 1))), function (body) { nf(body); }, restore);
+    var lvc = ov.querySelector('.lp-lvl'); if (lvc && /^Part \d+$/.test(lvc.textContent)) lvc.textContent += ' of ' + series.parts.length;
     var nav = document.createElement('div'); nav.className = 'ls-ppnav';
     if (i > 0) {
       var pv = document.createElement('button'); pv.type = 'button'; pv.className = 'ls-ppnav-btn';
