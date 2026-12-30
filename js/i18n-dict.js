@@ -3,6 +3,10 @@
    فالصفحات مابتستنّاش ٢١KB زيادة على أول رسم. */
 window.__ENG_DICT = (function () {
   var arToEn = {
+    "توفير النت":"Data saver",
+    "مبتدئ":"Beginner",
+    "متوسط":"Intermediate",
+    "متقدم":"Advanced",
     "مستويات":"Levels",
     "مقطع استماع":"listening clips",
     "تعبير وكلمة":"expressions and words",
