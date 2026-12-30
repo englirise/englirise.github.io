@@ -3261,7 +3261,10 @@ function lsLoadData(){
       document.head.appendChild(s);
     });
   }
-  lsDataReq = lsLoadDbRows().then(function (res) {
+  /* الداتابيز ممكن تتأخر دقيقة كاملة على نت ضعيف وتمنع ملف الاستماع يتحمّل؛
+     بنستناها ٢.٥ ثانية وبعدها بنكمّل من الملف على طول. */
+  const dbOrTimeout = Promise.race([lsLoadDbRows(), new Promise(function (res) { setTimeout(function () { res(null); }, 2500); })]);
+  lsDataReq = dbOrTimeout.then(function (res) {
     window.__LS_DB = res || { ok: false, rows: [] };
     return attempt(1);
   }).then(function () {
