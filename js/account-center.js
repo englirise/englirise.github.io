@@ -235,18 +235,14 @@
       if (oldTitle) oldTitle.style.display = "none";
     } catch (e) {}
 
-    var note = h("p", "", "كلمة المرور بتتغير عن طريق مستر كريم.");
+    /* الطالب بيغيّر كلمة المرور بنفسه من «بياناتي» في الملف الشخصي (٣٠ ديسمبر).
+       السطر القديم كان بيقول إن مستر كريم هو اللي بيغيّرها — اتشال. */
+    var note = h("p", "", "تقدر تغيّر كلمة المرور بنفسك من ملفك الشخصي.");
     note.style.cssText = "margin:16px 0 0;font-size:12.5px;color:var(--muted,#8aa0b4);text-align:center";
-    var waBtn = h("button", "text-action", "اطلب كلمة مرور جديدة على واتساب");
-    waBtn.type = "button";
-    waBtn.style.cssText = "display:block;margin:2px auto 0;font-size:13px";
-    waBtn.addEventListener("click", function () {
-      var msg = "السلام عليكم مستر كريم، أنا طالب على Englirise وعايز أغير كلمة المرور بتاعتي."
-        + (phone ? (" رقم الموبايل بتاعي: " + phone + ".") : "");
-      var url = window.engWa ? window.engWa(msg) : "https://wa.me/201558582141?text=" + encodeURIComponent(msg);
-      try { window.open(url, "_blank", "noopener"); } catch (e) { location.href = url; }
-    });
-    box.append(note, waBtn);
+    var pwLink = h("a", "text-action", "غيّر كلمة المرور");
+    pwLink.href = "profile.html#pf-account";
+    pwLink.style.cssText = "display:block;margin:2px auto 0;font-size:13px;text-align:center";
+    box.append(note, pwLink);
 
     return details;
   }
@@ -406,13 +402,13 @@
       var phoneInput = document.querySelector('#login-form input[name="phone"]');
       var phone = phoneInput ? String(phoneInput.value || "").replace(/\D/g, "") : "";
       if (phone.indexOf("20") === 0) phone = "0" + phone.slice(2);
-      var msg = "السلام عليكم مستر كريم، أنا طالب على Englirise ونسيت كلمة المرور بتاعتي."
+      var msg = "السلام عليكم مستر كريم، أنا طالب على Englirise ومحتاج مساعدة في الدخول لحسابي."
         + (phone ? (" رقم الموبايل بتاعي: " + phone + ".") : "")
         + " ممكن تعملي كلمة مرور جديدة؟";
       var wa = window.engWa ? window.engWa(msg) : "https://wa.me/201558582141?text=" + encodeURIComponent(msg);
       var host = document.getElementById("auth-message") || document.querySelector(".auth-message");
       if (host) {
-        host.textContent = "كلمة المرور بتتغير عن طريق مستر كريم. اضغط الزرار تحت وابعتله الرسالة الجاهزة وهو هيغيّرها لك.";
+        host.textContent = "لو نسيت كلمة المرور: جرّب «الدخول بالبصمة» لو مفعّلة على جهازك، أو كلّم مستر كريم على واتساب.";
         host.className = "auth-message success";
       }
       var old = document.getElementById("forgot-wa");
@@ -423,7 +419,7 @@
       a.href = wa;
       a.target = "_blank";
       a.rel = "noopener";
-      a.textContent = "اطلب كلمة مرور جديدة على واتساب";
+      a.textContent = "كلّم مستر كريم على واتساب";
       a.style.cssText = "display:inline-block;margin-top:10px";
       if (host && host.parentNode) host.parentNode.insertBefore(a, host.nextSibling);
     });
