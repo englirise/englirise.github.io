@@ -7870,14 +7870,19 @@ function showLevel(track, code, wantTab){
   const gRows = gRowsAll.filter(function (r) { return grLevelOf(r.slug) === lv[0]; });
   /* الست خانات بتظهر كلها في كل مستوى: استماع · محادثة · كتابة · قراءة · جرامر ·
      تعبيرات. اللي مفيهوش محتوى بيفضل ظاهر من غير رقم ومن غير أي كلمة بديلة. */
+  /* الأرقام بتتحفظ بعد كل رسم ناجح، فالزيارة اللي بعدها بتعرضها فورًا. */
+  const __ck = 'lvl-nums:' + track + ':' + code;
+  let __c = {}; try { __c = JSON.parse(localStorage.getItem(__ck) || '{}') || {}; } catch (e) { __c = {}; }
+  const __n = function (real, key) { return (real === 0 || real) ? real : (__c[key] || 0); };
   const tabs = [
-    { id:'listen', n:s.listen, sub: (!s.listen && track === 'accent-uk') ? (isEnUi()?'Soon':'قريبًا') : null },
-    { id:'speak', n:shRows.length, sub:shRows.length ? lessonWord(shRows.length) : null },
-    { id:'read', n:s.read, sub: readingCountOf(lv[0]) ? readingWord(readingCountOf(lv[0])) : null },
-    { id:'write', n:wRows.length, sub:wRows.length ? modelWord(wRows.length) : null },
-    { id:'grammar', n:gRows.length, sub:gRows.length ? topicWord(gRows.length) : null },
-    { id:'words', n:idiomN, sub:idiomN ? exprWord(idiomN) : null }
+    { id:'listen', n:__n(s.listen,'listen'), sub: (!s.listen && track === 'accent-uk') ? (isEnUi()?'Soon':'قريبًا') : null },
+    { id:'speak', n:__n(shRows.length,'speak'), sub:shRows.length ? lessonWord(shRows.length) : null },
+    { id:'read', n:__n(s.read,'read'), sub: readingCountOf(lv[0]) ? readingWord(readingCountOf(lv[0])) : null },
+    { id:'write', n:__n(wRows.length,'write'), sub:wRows.length ? modelWord(wRows.length) : null },
+    { id:'grammar', n:__n(gRows.length,'grammar'), sub:gRows.length ? topicWord(gRows.length) : null },
+    { id:'words', n:__n(idiomN,'words'), sub:idiomN ? exprWord(idiomN) : null }
   ];
+  try { if (s.listen || shRows.length || wRows.length || gRows.length || idiomN) localStorage.setItem(__ck, JSON.stringify({listen: s.listen, speak: shRows.length, read: s.read, write: wRows.length, grammar: gRows.length, words: idiomN})); } catch (e) {}
   const has = tabs.filter(function (t) { return t.n; }).map(function (t) { return t.id; });
   const wanted = wantTab || LVL_TAB;
   let active = has.indexOf(wanted) >= 0 ? wanted : (has[0] || 'listen');
