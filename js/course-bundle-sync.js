@@ -4679,6 +4679,20 @@ function lsPartPage(title, build, onClose){
   body.scrollTop = 0;
   return ov;
 }
+/* v1096 — وصف الجزء تحت اسمه: كام كلمة وكام سؤال فهم (زي كارت الدرس). */
+function lsPartMeta(file){
+  const L = file ? LSLESS[file] : null;
+  const bits = [];
+  if (L) {
+    let d = {};
+    try { d = JSON.parse(lsDecode(L.m) || '{}'); } catch (e) {}
+    const v = (d.v || []).length, q = (L.q || []).length;
+    if (v) bits.push(arDigits(v) + ' كلمة');
+    if (q) bits.push(arDigits(q) + ' سؤال فهم');
+  }
+  if (!bits.length) bits.push(isEnUi() ? 'Listening' : 'استماع');
+  return bits.join(' · ');
+}
 function lsPlayer(series, p){
   const li = document.createElement('li'); li.className = 'ls-item';
   const file = LSF[p.id];
@@ -4692,18 +4706,29 @@ function lsPlayer(series, p){
     head.dataset.part = String(p.part || 1); head.dataset.series = series.key || '';
     /* v1093 — كل جزء صف لوحده بنفس اسم الدرس ورقمه (كريم ٣٠ ديسمبر):
        «At home» و«At home 2» بدل صف واحد بيقول «جزء ١ من ٢». */
-    const n = document.createElement('span'); n.className = 'ls-n ls-title';
-    n.style.cssText = 'font-weight:800;font-size:.95rem;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
+    /* v1096 — الجزء بقى كارت درس عادي (كريم ٣٠ ديسمبر): رقم، اسم، سطر
+       «كام كلمة · كام سؤال فهم»، وزرار «ابدأ» — زي «صوري المفضلة» بالظبط. */
+    head.style.cssText = 'display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;padding:12px 12px;border-radius:16px;background:var(--surface,#fff);border:1px solid var(--line,#E3EBF1);text-decoration:none;color:inherit;margin:8px 0;text-align:start';
+    var pDone = (typeof file !== 'undefined' && file) ? doneSet.has(file) : false;
+    const num = document.createElement('span'); num.className = 'ls-num';
+    num.style.cssText = 'width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:.85rem;' + (pDone ? 'background:#12C8DC;color:#04121C' : 'background:#EAF7FA;color:#0A7C8C');
+    num.textContent = isEnUi() ? String(p.part || 1) : arDigits(p.part || 1);
+    const body = document.createElement('span');
+    body.style.cssText = 'display:flex;flex-direction:column;gap:3px;min-width:0';
+    const tt = document.createElement('b');
+    tt.style.cssText = 'font-size:.95rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
     var __t = String(series.title || '');
     if (__t) __t = __t.charAt(0).toUpperCase() + __t.slice(1);
-    n.textContent = __t + ((p.part || 1) > 1 ? ' ' + (p.part || 1) : '');
-    const ar = document.createElement('span'); ar.className = 'ls-arrow'; ar.setAttribute('aria-hidden', 'true'); ar.textContent = isEnUi() ? '→' : '←';
-    /* حالة الجزء: متذاكر لو الطالب خلّصه، وغير كده متفتح. */
-    const st = document.createElement('span'); st.className = 'ls-pstate';
-    var pDone = (typeof file !== 'undefined' && file) ? doneSet.has(file) : false;
-    st.textContent = pDone ? (isEnUi() ? '✓ Done' : '✓ متذاكر') : (isEnUi() ? 'Open' : 'متفتح');
-    st.style.cssText = 'font-size:.72rem;font-weight:800;margin-inline-start:auto;padding:2px 8px;border-radius:999px;' + (pDone ? 'color:#04121C;background:#12C8DC;' : 'color:#8FB3C4;background:rgba(127,230,246,.16);');
-    head.append(n, st, ar);
+    tt.textContent = __t + ((p.part || 1) > 1 ? ' ' + (p.part || 1) : '');
+    const meta = document.createElement('small');
+    meta.style.cssText = 'font-size:.76rem;color:#5A7184';
+    meta.textContent = lsPartMeta(file);
+    body.append(tt, meta);
+    const go = document.createElement('span');
+    go.className = 'ls-start';
+    go.textContent = isEnUi() ? 'Start' : 'ابدأ';
+    go.style.cssText = 'padding:8px 14px;border-radius:999px;background:#0A7C8C;color:#fff;font-weight:800;font-size:.82rem;white-space:nowrap';
+    head.append(num, body, go);
     li.appendChild(head);
   }
   if (!file) return li;
