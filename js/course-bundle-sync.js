@@ -5933,8 +5933,12 @@ function ukCards(level){
   const grid = document.createElement('div'); grid.className = 'ls-grid';
   rows.forEach(function (x, i) {
     const card = document.createElement('article'); card.className = 'ls-card'; card.dataset.series = s.key || '';
-    const open = document.createElement('button');
-    open.type = 'button'; open.className = 'ls-open'; open.setAttribute('aria-expanded', 'false');
+    /* كارت الدرس بينقّل لصفحة الجزء الأولى بلينك حقيقي (كريم ٣٠ ديسمبر):
+       التنقّل حقيقي في نفس التاب، والرابط يشتغل حتى بدون JS. */
+    const open = document.createElement('a');
+    open.className = 'ls-open';
+    open.href = 'course.html?ls=' + encodeURIComponent(s.key || '') + '&part=1#listen';
+    open.setAttribute('aria-expanded', 'true');
     const num = document.createElement('span'); num.className = 'ls-num-badge';
     num.textContent = arDigits(i + 1);
     const icon = lsTopicIcon(x.t + ' ' + (lsArTitle(x.t) || ''));
@@ -5981,13 +5985,7 @@ function ukCards(level){
     holder.appendChild(li);
     body.appendChild(holder);
     card.appendChild(body);
-    open.addEventListener('click', function () {
-      const willOpen = body.hidden;
-      body.hidden = !willOpen;
-      card.classList.toggle('is-open', willOpen);
-      if (willOpen) card.classList.add('lp-on');
-      open.setAttribute('aria-expanded', String(willOpen));
-    });
+    /* مفيش فتح جوه الصفحة: الضغط على الكارت تنقّل حقيقي لصفحة الجزء. */
     grid.appendChild(card);
   });
   wrap.appendChild(grid);
@@ -6200,8 +6198,12 @@ function listeningCards(levelFilter){
     const card = document.createElement('article'); card.className = 'ls-card'; card.dataset.series = s.key || '';
     /* كارت الدرس: رقم + عنوان + سطر معلومة (كام كلمة وكام سؤال) + سهم،
        والضغط عليه بيفتح الدرس تحته. */
-    const open = document.createElement('button');
-    open.type = 'button'; open.className = 'ls-open'; open.setAttribute('aria-expanded', 'false');
+    /* كارت الدرس بينقّل لصفحة الجزء الأولى بلينك حقيقي (كريم ٣٠ ديسمبر):
+       التنقّل حقيقي في نفس التاب، والرابط يشتغل حتى بدون JS. */
+    const open = document.createElement('a');
+    open.className = 'ls-open';
+    open.href = 'course.html?ls=' + encodeURIComponent(s.key || '') + '&part=1#listen';
+    open.setAttribute('aria-expanded', 'true');
     const num = document.createElement('span'); num.className = 'ls-num-badge';
     num.textContent = arDigits(i + 1);
     const icon = lsTopicIcon(s.title + ' ' + (lsArTitle(s.title) || ''));
@@ -6242,18 +6244,7 @@ function listeningCards(levelFilter){
     s.parts.forEach(function (p) { ul.appendChild(lsPlayer(s, p)); });
     body.appendChild(ul);
     card.appendChild(body);
-    open.addEventListener('click', function () {
-      const willOpen = body.hidden;
-      body.hidden = !willOpen;
-      card.classList.toggle('is-open', willOpen);
-      if (willOpen) card.classList.add('lp-on');
-      open.setAttribute('aria-expanded', String(willOpen));
-      if (willOpen) {
-        ul.querySelectorAll('.ls-item').forEach(function (li) {
-          const f = li.__lsFill; if (f) { li.__lsFill = null; f(); }
-        });
-      }
-    });
+    /* نفس الكارت: تنقّل حقيقي لصفحة الجزء بدل الفتح جوه الصفحة. */
     grid.appendChild(card);
   });
   /* ملاحظة «مفيش داعي تفتح تليجرام» اتشالت: كريم مش عايز أي ذكر لتليجرام في
