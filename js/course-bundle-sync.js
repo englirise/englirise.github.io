@@ -7483,6 +7483,8 @@ function refreshWhenReady(hash, paint){
    محتوى. المحتوى بيتقسم على المستويات من غير تكرار: كل مقطع استماع وكل كتاب
    قراءة وكل مجموعة تعبيرات بيظهروا تحت مستوى واحد بس. ---- */
 const SKILL_LABEL = { listen:'الاستماع', speak:'المحادثة', read:'القراءة', write:'الكتابة', grammar:'الجرامر', words:'كلمات وتعبيرات' };
+const SKILL_LABEL_EN = { listen:'Listening', speak:'Speaking', read:'Reading', write:'Writing', grammar:'Grammar', words:'Words and expressions' };
+const SKILL_UNIT_EN = { listen:'clips', speak:'lessons', read:'clips', write:'model papers', grammar:'topics', words:'expressions' };
 /* كتب القراءة: طلب واحد للصفحة كلها، وكل كتاب بيتحسب على مستوى واحد بس (أول
    مستوى مكتوب في عمود level)، فمفيش كتاب بيتكرر في أكتر من مستوى. الكتب اللي
    من غير مستوى معروف مكانها مكتبة القراءة (read.html) وبس. */
@@ -7981,8 +7983,8 @@ function showLevel(track, code, wantTab){
   tabs.forEach(function (t) {
     const b = h('button',{class:'lvl-tab','type':'button','role':'tab','data-tab':t.id},
       h('span',{class:'lvl-ico','aria-hidden':'true'}, SKILL_ICO[t.id] || '\u2728'),
-      h('b',{},SKILL_LABEL[t.id]),
-      h('small',{}, t.sub != null ? t.sub : (t.n ? arDigits(t.n) + ' ' + SKILL_UNIT[t.id] : '')));
+      h('b',{},(isEnUi()?SKILL_LABEL_EN:SKILL_LABEL)[t.id]),
+      h('small',{}, t.sub != null ? t.sub : (t.n ? (isEnUi()? String(t.n) : arDigits(t.n)) + ' ' + (isEnUi()?SKILL_UNIT_EN:SKILL_UNIT)[t.id] : '')));
     b.addEventListener('click', function () { active = t.id; LVL_TAB = t.id; paintPane(); });
     buttons[t.id] = b;
     strip.appendChild(b);
