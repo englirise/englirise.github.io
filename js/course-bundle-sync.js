@@ -7968,12 +7968,19 @@ function readingCard(r, idx){
     ? (qN === 1 ? '1 question' : qN + ' questions')
     : (qN === 1 ? 'سؤال فهم' : (qN === 2 ? 'سؤالين فهم' : arDigits(qN) + ' أسئلة فهم')));
   const card = lvlRowCard({ tag:'button', icon:'\u{1F4D6}', num: idx || 1, title: r.title,
-    titleDir:'ltr', titleLang:'en', chips:[qChip, r.level].filter(Boolean), done: wasDone,
-    onOpen: function (op) { body.hidden = !body.hidden; op.setAttribute('aria-expanded', String(!body.hidden)); } });
+    titleDir:'ltr', titleLang:'en', chips:[qChip].filter(Boolean), done: wasDone,
+    onOpen: function (op) {
+      const open = body.style.display === 'none';
+      body.style.display = open ? 'grid' : 'none';
+      body.hidden = !open;
+      op.setAttribute('aria-expanded', String(open));
+    } });
   let answered = 0;
   const body = h('div');
   body.hidden = true;
-  body.style.cssText = 'display:grid;gap:10px;padding:10px 12px 12px;margin-top:4px;border:1px solid var(--line,#E3EBF1);border-radius:14px;background:var(--surface,#fff)';
+  /* v1103 — display:none صريح: خاصية hidden لوحدها بتخسر قدام display:grid،
+     فالنص كان بيفضل مفتوح على طول والتاب يبقى طويل. */
+  body.style.cssText = 'display:none;gap:10px;padding:10px 12px 12px;margin-top:4px;border:1px solid var(--line,#E3EBF1);border-radius:14px;background:var(--surface,#fff)';
   const pass = h('p',{dir:'ltr',lang:'en'}, r.passage);
   pass.style.cssText = 'margin:0;font-size:.86rem;line-height:1.75;color:var(--text)';
   body.appendChild(pass);
@@ -8209,7 +8216,7 @@ function showLevel(track, code, wantTab){
       const grid = h('div',{class:'gr-grid'});
       gRows.forEach(function (r, i) {
         grid.appendChild(lvlRowCard({ href:'grammar.html#' + r.slug, icon:'\u{1F4D8}', num:i + 1,
-          title: r.title || '', sub: r.summary || '', chips: [lv[0]].filter(Boolean) }));
+          title: r.title || '', sub: r.summary || '' }));
       });
       sec.appendChild(grid);
       pane.appendChild(sec);
@@ -8226,7 +8233,7 @@ function showLevel(track, code, wantTab){
       const grid = h('div',{class:'gr-grid'});
       shRows.forEach(function (l, i) {
         grid.appendChild(lvlRowCard({ href:'shadow.html#l-' + l.id, icon:'\u{1F3A4}', num:i + 1,
-          title: l.title || '', sub: l.subtitle || '', chips: [l.level || ''].filter(Boolean) }));
+          title: l.title || '', sub: l.subtitle || '' }));
       });
       sec.appendChild(grid);
       pane.appendChild(sec);
@@ -8244,7 +8251,7 @@ function showLevel(track, code, wantTab){
       wRows.forEach(function (r, i) {
         grid.appendChild(lvlRowCard({ href:'writing.html#' + r.slug, icon:'\u270D\uFE0F', num:i + 1,
           title: r.title || '',
-          chips: [WRITE_KIND[r.kind] || r.kind || '', r.words ? arDigits(r.words) + ' كلمة' : '', r.level || ''].filter(Boolean) }));
+          chips: [WRITE_KIND[r.kind] || r.kind || '', r.words ? arDigits(r.words) + ' كلمة' : ''].filter(Boolean) }));
       });
       sec.appendChild(grid);
       pane.appendChild(sec);
