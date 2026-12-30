@@ -6334,7 +6334,8 @@ function listeningCards(levelFilter){
     prog.appendChild(fillBar); card.appendChild(prog);
     const body = document.createElement("div"); body.className = "ls-body"; body.hidden = true;
     const ul = document.createElement("ul"); ul.className = "ls-parts";
-    const li = lsPlayer({ title: s.title, key: s.key, parts: [p] }, p);
+    const li = lsPlayer(s, p);
+    const headRow = li.querySelector(".ls-row"); if (headRow) headRow.remove();
     ul.appendChild(li); body.appendChild(ul); card.appendChild(body);
     card.__lsOpen = function () { lsOpenPart(s, p, li.__fill); };
     open.addEventListener("click", function (e) {
