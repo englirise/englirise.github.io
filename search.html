@@ -66,8 +66,11 @@
   var t = null, last = "";
 
 
-  var LABELS = { lesson: "دروس", exam: "امتحانات", word: "كلمات الوحدات", question: "أسئلة التمارين" };
-  var ORDER = ["lesson", "exam", "word", "question"];
+  /* v1117 — البحث بقى بيرجع كمان قواعد الجرامر ونماذج الكتابة وتدريب المحادثة،
+     ولازم يتعرضوا زي الباقي بدل ما يتجاهلهم الصفحة. */
+  var LABELS = { lesson: "دروس", exam: "امتحانات", word: "كلمات الوحدات", question: "أسئلة التمارين",
+                 grammar: "قواعد الجرامر", writing: "نماذج الكتابة", speaking: "تدريب المحادثة" };
+  var ORDER = ["lesson", "exam", "word", "question", "grammar", "writing", "speaking"];
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]; }); }
 
