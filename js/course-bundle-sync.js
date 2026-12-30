@@ -6531,7 +6531,7 @@ function openIdiomPage(r){
   document.querySelectorAll('.ls-partpage').forEach(function (e) { try { e.remove(); } catch (x) {} });
   var ov = lsPartPage(idiomKeyOf(r), function (body) {
     var card = idiomCard(r);
-    card.style.margin = '0';
+    card.style.cssText += ';max-width:520px;width:100%;margin:0 auto;display:block';
     body.appendChild(card);
   }, function () { try { history.replaceState(null, '', base); } catch (e) {} });
   var lvc = ov.querySelector('.lp-lvl');
