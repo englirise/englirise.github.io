@@ -6966,10 +6966,9 @@ putIn('assign', HUB['assign-card']);
      بنفسه لأنه مش جوه .cpane (اللي فيه ستايل .ach-card). */
   card.style.cssText = 'display:none;background:var(--surface,#fff);border:1px solid var(--line,#E3EBF1);border-radius:16px;padding:14px 16px;margin:0 0 14px';
   card.removeAttribute('hidden');
-  const host = document.getElementById('hub-host') || document.getElementById('student-hub');
+  const host = document.getElementById('hub-host');
   const app = document.getElementById('app') || document.body;
-  const anchor = (host && host.parentElement === app) ? host : (document.getElementById('student-hub') || app.firstChild);
-  if (anchor && anchor.parentElement) anchor.parentElement.insertBefore(card, anchor);
+  if (host && host.parentElement) host.parentElement.insertBefore(card, host);
   else app.insertBefore(card, app.firstChild);
 })();
 
