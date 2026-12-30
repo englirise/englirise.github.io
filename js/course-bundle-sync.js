@@ -5950,7 +5950,7 @@ function ukLesson(x){
   if (UK_SCRIPTS[x.u]) wrap.appendChild(ukScript(x.u));
   return wrap;
 }
-function isEnUi(){ return /^en/i.test(document.documentElement.lang || 'en'); }
+function isEnUi(){ try { var st = localStorage.getItem('site-language'); if (st === 'en' || st === 'ar') return st === 'en'; } catch (e) {} return /^en/i.test(document.documentElement.lang || 'en'); }
 function ukCards(level){
   /* نفس كارت المسار الأمريكي بالحرف (نفس .ls-card و.ls-grid و.ls-open):
      رقم في مربع + عنوان عربي وتحته الإنجليزي + سطر المعلومة + سهم، والضغط
