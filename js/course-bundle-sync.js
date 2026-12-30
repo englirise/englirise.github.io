@@ -6978,8 +6978,10 @@ function engLiveSessions(){
   sb.from('live_sessions').select('id,title,description,starts_at,duration_minutes,capacity,recording_url,lesson_id')
     .gte('starts_at', new Date(Date.now() - 86400000).toISOString()).order('starts_at').limit(5)
     .then(function (r) {
-      card.setAttribute('data-eng-live', '1');
+      /* علامة «اتحمّل» بتتحط بس لما نلاقي حصص: نتيجة فاضية مؤقتة (كاش/شبكة)
+         كانت بتسيب الكارت مخفي للأبد. */
       if (r.error || !r.data || !r.data.length) { card.hidden = true; return; }
+      card.setAttribute('data-eng-live', '1');
       card.hidden = false;
       body.textContent = '';
       sb.from('live_bookings').select('session_id').then(function (b) {
