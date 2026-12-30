@@ -225,6 +225,7 @@
       "to finish secondary school successfully",
       "Which expression means: to finish secondary school successfully?",
       ["graduate from high school", "Can I get you something to drink?", "first thing in the morning"], 0,
+      "to finish secondary school successfully → the expression is ___ .", "graduate from high school"),
     L('', "as a matter of fact", "في الحقيقة — تصحيح أو توضيح", 'B2',
       "Used to add a helpful fact.",
       "I'm not busy today. ___, I was just about to call you.",
@@ -315,7 +316,6 @@
       "The painters ___ — the walls look perfect.",
       ["did a good job", "did a good turn", "did a good deal"], 0,
       "If you ___, the customer will come back.", "do a good job"),
-      "to finish secondary school successfully → the expression is ___ .", "graduate from high school"),
   ];
   var LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   var NAMES = { A1: 'A1 · مبتدئ', A2: 'A2 · أساسي', B1: 'B1 · متوسط', B2: 'B2 · فوق المتوسط', C1: 'C1 · متقدم', C2: 'C2 · إتقان' };
