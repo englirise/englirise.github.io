@@ -7845,7 +7845,7 @@ function showLevel(track, code, wantTab){
   /* الست خانات بتظهر كلها في كل مستوى: استماع · محادثة · كتابة · قراءة · جرامر ·
      تعبيرات. اللي مفيهوش محتوى بيفضل ظاهر من غير رقم ومن غير أي كلمة بديلة. */
   const tabs = [
-    { id:'listen', n:s.listen },
+    { id:'listen', n:s.listen, sub: (!s.listen && track === 'accent-uk') ? (isEnUi()?'Soon':'قريبًا') : null },
     { id:'speak', n:shRows.length, sub:shRows.length ? lessonWord(shRows.length) : null },
     { id:'read', n:s.read, sub: readingCountOf(lv[0]) ? readingWord(readingCountOf(lv[0])) : null },
     { id:'write', n:wRows.length, sub:wRows.length ? modelWord(wRows.length) : null },
