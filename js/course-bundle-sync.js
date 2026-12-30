@@ -7815,6 +7815,9 @@ function showLevel(track, code, wantTab){
      لو الجدول فاضي، مش بيعرض رقم من دماغه. */
   if (!WRITING.rows) loadWriting().then(again);
   if (!SHADOW.rows) loadShadow().then(again);
+  /* مقاطع الاستماع بتيجي متأخرة على النت البطيء؛ من غير السطر ده الصفحة كانت
+     تفضل «المستوى فيه ٠ درس» والاستماع من غير رقم رغم إن الداتا وصلت. */
+  lsLoadData().then(again).catch(function () {});
   const open = { frame: null };
   /* التابات: الأربع مهارات بالترتيب، وكلمات وتعبيرات في الآخر لما يكون فيها
      محتوى للمستوى ده. التاب الفاضي بيفتح على سطر واحد بيقول الحقيقة. */
