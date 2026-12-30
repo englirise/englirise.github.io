@@ -6549,6 +6549,8 @@ function idiomCard(r){
   const card = document.createElement('article'); card.className = 'id-card';
   const btn = document.createElement('button');
   btn.type = 'button'; btn.className = 'id-thumb';
+  /* تعبير من غير فيديو (اتضاف من كلمات الدروس): مفيش صورة تشغيل، الكارت بيعرض الدرس بس. */
+  if (!id) btn.style.display = 'none';
   btn.setAttribute('aria-label', 'شغّل المقطع: ' + main);
   const img = document.createElement('img');
   img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
@@ -6559,7 +6561,7 @@ function idiomCard(r){
     shot += 1;
     if (shot < SHOTS.length) img.src = 'https://i.ytimg.com/vi/' + id + '/' + SHOTS[shot] + '.jpg';
   });
-  img.src = 'https://i.ytimg.com/vi/' + id + '/' + SHOTS[0] + '.jpg';
+  if (id) img.src = 'https://i.ytimg.com/vi/' + id + '/' + SHOTS[0] + '.jpg';
   const play = document.createElement('span');
   play.className = 'id-play'; play.setAttribute('aria-hidden', 'true'); play.textContent = '▶';
   btn.append(img, play);
@@ -6580,7 +6582,7 @@ function idiomCard(r){
       }
       return;
     }
-    openIdVideo(id, main, btn);
+    if (id) openIdVideo(id, main, btn);
   });
   /* الدرس نفسه: معنى بالإنجليزي، سؤال اختيار، وجملة ناقصة — كله جوه الكارت. */
   let les = null;
