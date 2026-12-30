@@ -2948,6 +2948,8 @@ var CONFIG = {
     if ((m = t.match(/^(US|UK)\s*(A\d|B\d|C\d)\s*[·•]\s*(مبتدئ|متوسط|متقدم)$/))) return m[1] + " " + m[2] + " · " + ({"مبتدئ":"Beginner","متوسط":"Intermediate","متقدم":"Advanced"}[m[3]]);
     if ((m = t.match(/^(A\d|B\d|C\d)\s*·\s*(مبتدئ|متوسط|متقدم)$/))) return m[1] + " · " + ({"مبتدئ":"Beginner","متوسط":"Intermediate","متقدم":"Advanced"}[m[2]]);
     if ((m = t.match(/^(\d+) من (\d+) درس$/))) return m[1] + " of " + m[2] + " lessons";
+    if ((m = t.match(/^(\d+) تعبيرات$/))) return m[1] + " expressions";
+    if ((m = t.match(/^(\d+) تعبير$/))) return m[1] + " expression";
     if ((m = weekdayDate(t))) return m;
     return null;
   }
