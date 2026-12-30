@@ -7446,7 +7446,10 @@ async function showSkills(){
    لـ A1، اللي بعدهم A2، وهكذا لحد C2. مفيش أي ترتيب حسب الصعوبة. */
 const LS_CODES = ['A1','A2','B1','B2','C1','C2'];
 let LS_LEVEL_MAP = {};
+/* توزيع المستويات المعتمد (كريم ٣٠ ديسمبر): ١٠ دروس لكل مستوى، أجزاء السلسلة
+   مع بعض، وصعوبة مقاسة من نص الدرس — مش ترتيب أرقام. */
 function buildLsLevels(){
+  if (Object.keys(LS_LEVEL_FIXED).length) { LS_LEVEL_MAP = Object.assign({}, LS_LEVEL_FIXED); return; }
   const ids = Object.keys(LSF || {}).map(Number).filter(function (n) { return !isNaN(n); }).sort(function (a, b) { return a - b; });
   const per = Math.max(1, Math.ceil(ids.length / LS_CODES.length));
   LS_LEVEL_MAP = {};
