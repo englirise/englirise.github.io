@@ -3,6 +3,7 @@
    فالصفحات مابتستنّاش ٢١KB زيادة على أول رسم. */
 window.__ENG_DICT = (function () {
   var arToEn = {
+    "دوس على الكلمات بالترتيب. الفراغ رقم ١ على الشمال.":"Tap the words in order. Blank 1 is on the left.",
     "ابنِ الجملة واسمعها":"Build the sentence and hear it",
     "رتّب الكلمات، وبعدها اسمعها واكتبها":"Put the words in order, then listen and write it",
     "جملة من المقطع نفسه: بترتّب كلماتها بالترتيب الصح، وبعدها بتسمعها وبتكتبها.":"A sentence from the clip itself: put its words in the right order, then listen to it and write it.",
