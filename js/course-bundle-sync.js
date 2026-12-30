@@ -2932,6 +2932,8 @@ var CONFIG = {
     if ((m = t.match(/^✍️ اختبر نفسك:\s*(.+)$/))) return "✍️ Test yourself: " + m[1];
     if ((m = t.match(/^كمّل مذاكرتك:\s*(.+)$/))) return "Carry on: " + m[1];
     if ((m = t.match(/^النهاردة\s*—\s*(.+)$/))) return "Today — " + (weekdayDate(m[1]) || m[1]);
+    if ((m = t.match(/^تقدّمك:\s*(\d+)\s*من\s*(\d+)\s*درس\s*\((\d+)%\)$/))) return "Your progress: " + m[1] + " of " + m[2] + " lessons (" + m[3] + "%)";
+    if ((m = t.match(/^الجزء\s*(\d+)\s*من\s*(\d+)$/))) return "Part " + m[1] + " of " + m[2];
     if ((m = weekdayDate(t))) return m;
     return null;
   }
