@@ -699,5 +699,35 @@ window.addEventListener("load", function () {
   setTimeout(function(){ clearInterval(t); },180000);
 })();
 </script>
+<script>
+/* رسائل التحقق بالعربي (٣٠ ديسمبر): رسائل المتصفح بتظهر بلغة المتصفح
+   («Please fill out this field»)، والطالب المصري بيلاقي نص إنجليزي في فورم عربي.
+   بنكتب رسالتنا بدل رسالة المتصفح للخانات الفاضية ولطول كلمة المرور. */
+(function () {
+  var MSG_EMPTY = "املا الخانة دي الأول.";
+  var MSG_SHORT = "كلمة المرور لازم 8 أحرف على الأقل.";
+  function msgOf(el) {
+    var v = el.validity;
+    if (v.valueMissing) return MSG_EMPTY;
+    if (v.tooShort) return MSG_SHORT;
+    if (v.typeMismatch) return "الرقم أو الرابط مش مظبوط.";
+    return "";
+  }
+  function attach(form) {
+    if (!form) return;
+    form.addEventListener("invalid", function (e) {
+      var el = e.target;
+      if (!el || !el.setCustomValidity) return;
+      el.setCustomValidity(msgOf(el));
+    }, true);
+    form.addEventListener("input", function (e) {
+      if (e.target && e.target.setCustomValidity) e.target.setCustomValidity("");
+    }, true);
+  }
+  attach(document.getElementById("login-form"));
+  attach(document.getElementById("signup-form"));
+  attach(document.getElementById("recovery-form"));
+})();
+</script>
 </body>
 </html>
