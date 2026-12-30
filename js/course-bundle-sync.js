@@ -10050,6 +10050,24 @@ function route(){
   return showCourses();
 }
 
+/* الشريط السفلي بيفتح #tab-rank من أي مكان. الهاندلر اللي جوه showLessons مش
+   مسجّل أصلًا لو الطالب واقف على «كورساتي» (قائمة الكورسات)، فالضغط على
+   «الترتيب» كان بيغيّر الهاش وبس ومفيش حاجة بتفتح (٣٠ ديسمبر). بنسجّل هنا مرة
+   واحدة، وبنستخدم توكن الراوت عشان ما يحصلش رسم مكرر لما الهاندلر الداخلي
+   يكون موجود. */
+if (!window.__courseTabHashOnce) {
+  window.__courseTabHashOnce = true;
+  window.addEventListener('hashchange', function () {
+    if (!/#tab-/.test(location.hash)) return;
+    var token = lessonRouteToken;
+    setTimeout(function () {
+      if (lessonRouteToken !== token) return;
+      if (document.getElementById('sec-rank')) return;
+      try { route(); } catch (e) {}
+    }, 80);
+  });
+}
+
 /* ---- اللي الزائر (أو الطالب اللي مش مشترك في الصف) بيشوفه قبل ما يشترك:
    أرقام وأسماء دروس حقيقية من الداتابيز عن طريق public_curriculum. الزائر مالوش
    قراءة على الجداول (anon مش عنده SELECT)، فالوظيفة دي هي الباب الوحيد، وبترجع
