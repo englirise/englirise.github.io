@@ -6990,8 +6990,7 @@ function engLiveSessions(){
     .then(function (r) {
       /* علامة «اتحمّل» بتتحط بس لما نلاقي حصص: نتيجة فاضية مؤقتة (كاش/شبكة)
          كانت بتسيب الكارت مخفي للأبد. */
-      window.__liveRunning = 0;
-      if (r.error || !r.data || !r.data.length) { if (!body.children.length) card.style.display = 'none'; return; }
+      if (r.error || !r.data || !r.data.length) { window.__liveRunning = 0; if (!body.children.length) card.style.display = 'none'; return; }
       card.setAttribute('data-eng-live', '1');
       card.style.display = 'block';
       body.textContent = '';
@@ -7046,6 +7045,7 @@ function engLiveSessions(){
             cd.textContent = 'الحصة الجاية بعد: ' + Math.floor(diff / 3600000) + ' ساعة ' + Math.floor(diff % 3600000 / 60000) + ' دقيقة ' + Math.floor(diff % 60000 / 1000) + ' ثانية';
           }, 1000);
         }
+        window.__liveRunning = 0;
       });
     });
 }
