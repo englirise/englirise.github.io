@@ -6234,7 +6234,7 @@ function listeningCards(levelFilter){
        التنقّل حقيقي في نفس التاب، والرابط يشتغل حتى بدون JS. */
     const open = document.createElement('a');
     open.className = 'ls-open';
-    open.href = 'course.html?ls=' + encodeURIComponent(x.u || '') + '&part=1#listen';
+    open.href = 'course.html?ls=' + encodeURIComponent(s.key || '') + '&part=1#listen';
     open.setAttribute('aria-expanded', 'true');
     const num = document.createElement('span'); num.className = 'ls-num-badge';
     num.textContent = arDigits(i + 1);
