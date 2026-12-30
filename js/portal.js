@@ -4184,10 +4184,10 @@
       if (waitTick) { clearInterval(waitTick); waitTick = null; }
       if (loginBtn) { loginBtn.disabled = false; loginBtn.classList.remove("is-busy"); loginBtn.setAttribute("aria-busy", "false"); }
     }
-    say("جارٍ تسجيل الدخول...");
-    startWait();
     const id = phoneToEmail(form.get("phone"));
     if (!id) return say("اكتب رقم موبايل مصري صحيح (11 رقم يبدأ بـ 01).", "error");
+    say("جارٍ تسجيل الدخول...");
+    startWait();
     /* The box is slow: on a busy minute the auth call can take 20s. Show that we
        are still working instead of failing at 12s, and only give up at 45s.
        A temporary failure (gateway 5xx, socket died, the database saying it could
