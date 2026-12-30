@@ -6532,6 +6532,10 @@ function openIdiomPage(r){
   var ov = lsPartPage(idiomKeyOf(r), function (body) {
     var card = idiomCard(r);
     card.style.cssText += ';max-width:520px;width:100%;margin:0 auto;display:block';
+    var th = card.querySelector('.id-thumb');
+    if (th) { th.style.height = '200px'; th.style.minHeight = '0'; th.style.maxHeight = '200px'; }
+    var thImg = card.querySelector('.id-thumb img');
+    if (thImg) { thImg.style.width = '100%'; thImg.style.height = '100%'; thImg.style.objectFit = 'cover'; }
     body.appendChild(card);
   }, function () { try { history.replaceState(null, '', base); } catch (e) {} });
   var lvc = ov.querySelector('.lp-lvl');
