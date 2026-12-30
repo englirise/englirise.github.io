@@ -6955,7 +6955,84 @@ function loadStudentExamsBlock(){
 })(0);
 function putIn(key, node){ if (node) PANES[key].sec.insertBefore(node, PANES[key].note); }
 putIn('exams', HUB['student-exams']);
-putIn('assign', HUB['assign-card']); putIn('assign', HUB['live-card']);
+putIn('assign', HUB['assign-card']);
+/* v1105 — كارت الحصة اللايف فوق الوحدات في أول تاب (كريم ٣١ ديسمبر): كان
+   بيتحط في تاب الواجبات وفاضي، فالطالب مكانش بيشوف الحصص خالص. */
+if (HUB['live-card'] && PANES.lessons && PANES.lessons.sec) PANES.lessons.sec.insertBefore(HUB['live-card'], PANES.lessons.sec.firstChild);
+else putIn('assign', HUB['live-card']);
+
+/* كارت الحصص اللايف عند الطالب: العنوان والميعاد والأماكن، حجز/إلغاء، رابط
+   الحصة بعد الحجز، وتسجيل الحصة والدرس بعد ما المستر يعملهم. */
+function engLiveSessions(){
+  const card = document.getElementById('live-card');
+  const body = document.getElementById('live-body');
+  const cd = document.getElementById('live-countdown');
+  const sb = window.__sb;
+  if (!card || !body || !sb) return;
+  const mk = function (tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  sb.from('live_sessions').select('id,title,description,starts_at,duration_minutes,capacity,recording_url,lesson_id')
+    .gte('starts_at', new Date(Date.now() - 86400000).toISOString()).order('starts_at').limit(5)
+    .then(function (r) {
+      card.setAttribute('data-eng-live', '1');
+      if (r.error || !r.data || !r.data.length) { card.hidden = true; return; }
+      card.hidden = false;
+      body.textContent = '';
+      sb.from('live_bookings').select('session_id').then(function (b) {
+        const mine = {};
+        ((b && b.data) || []).forEach(function (x) { mine[x.session_id] = 1; });
+        r.data.forEach(function (s) {
+          const item = mk('div', 'assign-item');
+          item.appendChild(mk('strong', '', s.title));
+          const when = new Date(s.starts_at).toLocaleString('ar-EG-u-nu-latn');
+          item.appendChild(mk('p', 'exam-muted', when + (s.duration_minutes ? ' — ' + s.duration_minutes + ' دقيقة' : '')));
+          if (s.description) item.appendChild(mk('p', 'exam-muted', s.description));
+          const booked = !!mine[s.id];
+          const btn = mk('button', 'ls-go', booked ? 'محجوز ليك ✓' : 'احجز مكانك');
+          btn.type = 'button';
+          if (booked) {
+            btn.addEventListener('click', function () {
+              btn.disabled = true;
+              sb.from('live_bookings').delete().eq('session_id', s.id).then(function () { engLiveSessions(); });
+            });
+          } else if (new Date(s.starts_at).getTime() > Date.now()) {
+            btn.addEventListener('click', function () {
+              btn.disabled = true;
+              sb.from('live_bookings').insert({ session_id: s.id }).then(function (br) {
+                if (br.error) { btn.disabled = false; btn.textContent = 'تعذر الحجز'; return; }
+                engLiveSessions();
+              });
+            });
+          } else { btn.disabled = true; btn.textContent = 'انتهت'; }
+          item.appendChild(btn);
+          if (booked) {
+            sb.rpc('live_session_meeting_url', { p_session_id: s.id }).then(function (mr) {
+              if (mr && mr.data) { const a = mk('a', '', 'رابط الحصة'); a.href = mr.data; a.target = '_blank'; a.rel = 'noopener'; item.appendChild(a); }
+            });
+          }
+          if (s.recording_url) { const ra = mk('a', '', 'تسجيل الحصة'); ra.href = s.recording_url; ra.target = '_blank'; ra.rel = 'noopener'; item.appendChild(ra); }
+          if (s.lesson_id) { const la = mk('a', '', 'الدرس'); la.href = '#l-' + s.lesson_id; item.appendChild(la); }
+          body.appendChild(item);
+        });
+        const next = r.data.map(function (s) { return s.starts_at; }).filter(function (d) { return new Date(d).getTime() > Date.now(); }).sort()[0];
+        if (cd && next) {
+          if (window.__liveCdTimer) clearInterval(window.__liveCdTimer);
+          window.__liveCdTimer = setInterval(function () {
+            const diff = new Date(next).getTime() - Date.now();
+            if (diff <= 0) { cd.textContent = 'الحصة بدأت!'; clearInterval(window.__liveCdTimer); return; }
+            cd.textContent = 'الحصة الجاية بعد: ' + Math.floor(diff / 3600000) + ' ساعة ' + Math.floor(diff % 3600000 / 60000) + ' دقيقة ' + Math.floor(diff % 60000 / 1000) + ' ثانية';
+          }, 1000);
+        }
+      });
+    });
+}
+(function watchLiveCard(n) {
+  setTimeout(function () {
+    const c = document.getElementById('live-card');
+    if (c && c.getAttribute('data-eng-live') === '1') return;
+    try { engLiveSessions(); } catch (e) {}
+    if (n < 40) watchLiveCard(n + 1);
+  }, 500);
+})(0);
 const ROUTES = [
   ['assign', ['إعلانات','تنبيهات الدروس','تصحيح الواجبات','جدولة نشر درس أو واجب']],
   ['exams', ['سنين سابقة','بنك أسئلة','امتحان تجريبي','غلطاتي في الامتحانات','تحدي الأسبوع','تحليل صعوبة الأسئلة']],
