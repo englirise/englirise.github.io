@@ -4620,7 +4620,9 @@ function lsOpenFromUrl(){
   return false;
 }
 function lsTryOpenFromUrl(n){
-  n = n == null ? 60 : n;
+  /* ١٢٠ محاولة (٣٦ ثانية) بدل ٦٠: على شبكة بطيئة الجدول بيتأخر عن نافذة الـ١٨ ثانية
+     فالطالب يوصل بلينك الجزء ويلاقي القائمة بس (كريم ٣٠ ديسمبر). */
+  n = n == null ? 120 : n;
   if (lsOpenFromUrl() || n <= 0) return;
   setTimeout(function () { lsTryOpenFromUrl(n - 1); }, 300);
 }
