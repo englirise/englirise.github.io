@@ -4609,8 +4609,14 @@ function lsOpenFromUrl(){
   /* محاولة تانية بعد ما الأجزاء تتبني (بتحصل في نفس اللحظة على الأجهزة البطيئة) */
   setTimeout(function () {
     var r2 = card.querySelector('.ls-row[data-part="' + part + '"]');
-    if (r2) r2.click();
+    if (r2) { r2.click(); return; }
+    /* دروس من غير أجزاء (زي My Favorite Photographs): بنشغّل أول زرار جوه الدرس
+       عشان الوصول بلينك مباشر يفتح حاجة مفيدة بدل صفحة فاضية. */
+    var alt = card.querySelector('.ls-item button, .ls-item a');
+    if (alt) alt.click();
   }, 150);
+  var alt0 = card.querySelector('.ls-item button, .ls-item a');
+  if (alt0) { alt0.click(); return true; }
   return false;
 }
 function lsTryOpenFromUrl(n){
