@@ -73,11 +73,38 @@
     }
     attach();
   }
+  /* v1087 — كاش قصير لنداءات القراءة الغالية (كريم ٣٠ ديسمبر، السرعة):
+     read_bundle_rpcs لوحده بياخد ٣.٥ ثانية على أول تحميل، وكل تنقّل بين
+     المستويات بيعيده. بنحفظ ردّه ٦٠ ثانية في sessionStorage عشان التنقّل
+     التاني يبقى فوري، ومن غير ما نلمس أي نداء بيكتب. */
+  var RPC_TTL = 60000;
+  function rpcCacheKey(url) {
+    if (!/\/rest\/v1\/rpc\/(read_bundle_rpcs|read_bundle|course_outline|public_counts)$/.test(url)) return null;
+    return "engrpc:" + url;
+  }
+  function readRpcCache(k) {
+    try {
+      var raw = sessionStorage.getItem(k);
+      if (!raw) return null;
+      var o = JSON.parse(raw);
+      if (!o || !o.t || (Date.now() - o.t) > RPC_TTL) return null;
+      return o;
+    } catch (e) { return null; }
+  }
+  function saveRpcCache(k, resp) {
+    try {
+      resp.clone().text().then(function (t) {
+        if (t && t.length < 200000) sessionStorage.setItem(k, JSON.stringify({ t: Date.now(), body: t }));
+      }, function () {});
+    } catch (e) {}
+  }
+
   /* أي 401 من سوبابيز (بيانات أو توكن) والجلسة لسه متخزنة = التوكن مرفوض. */
   function watch(p, url) {
     return p.then(function (r) {
       try {
         if (r && r.status === 401 && /\/rest\/v1\/|\/auth\/v1\//.test(url) && hasStoredSession()) showExpired();
+        if (r && r.ok) { var ck = rpcCacheKey(url); if (ck) saveRpcCache(ck, r); }
       } catch (e) {}
       return r;
     });
@@ -96,6 +123,11 @@
     try { url = typeof input === "string" ? input : (input && input.url) || ""; } catch (e) { url = ""; }
     var method = ((init && init.method) || (input && input.method) || "GET").toUpperCase();
     if (method !== "GET" && method !== "POST") return orig.apply(this, arguments);
+    var ck = rpcCacheKey(url);
+    if (ck) {
+      var hit = readRpcCache(ck);
+      if (hit) return Promise.resolve(new Response(hit.body, { status: 200, headers: { "Content-Type": "application/json" } }));
+    }
     var key = keyOf(url, init);
     if (!key) return watch(orig.apply(this, arguments), url);
     if (live[key]) return live[key].then(function (r) { return r.clone(); });
