@@ -4603,7 +4603,12 @@ function lsOpenPart(series, p, fill){
     document.querySelectorAll('.ls-partpage').forEach(function (e) { try { e.remove(); } catch (x) {} });
     try { history.replaceState(null, '', lsPartUrl(series, np)); } catch (e) {}
     ov = lsPartPage(series.title + (isEnUi() ? (' · Part ' + (np.part || 1)) : (' · جزء ' + arDigits(np.part || 1))), function (body) { nf(body); }, restore);
-    var lvc = ov.querySelector('.lp-lvl'); if (lvc && /^Part \d+$/.test(lvc.textContent)) lvc.textContent += ' of ' + series.parts.length;
+    /* الشيب بيفضل «Part 1» لأن الدروس بترسم بعد لحظة؛ بنعدّل النص أول ما يظهر. */
+    (function chipFix(tries) {
+      var lvc = ov.querySelector('.lp-lvl');
+      if (lvc && /^\s*Part\s+\d+\s*$/.test(lvc.textContent)) { lvc.textContent = 'Part ' + (np.part || 1) + ' of ' + series.parts.length; return; }
+      if (tries > 0) setTimeout(function () { chipFix(tries - 1); }, 250);
+    })(12);
     var nav = document.createElement('div'); nav.className = 'ls-ppnav';
     if (i > 0) {
       var pv = document.createElement('button'); pv.type = 'button'; pv.className = 'ls-ppnav-btn';
@@ -4660,7 +4665,7 @@ function lsPartPage(title, build, onClose){
   const ov = document.createElement('div'); ov.className = 'ls-partpage';
   const bar = document.createElement('div'); bar.className = 'ls-ppbar';
   const back = document.createElement('button'); back.type = 'button'; back.className = 'ls-ppback';
-  back.setAttribute('aria-label', 'رجوع'); back.textContent = '→';
+  back.setAttribute('aria-label', isEnUi() ? 'Back' : 'رجوع'); back.textContent = '→';
   const h = document.createElement('b'); h.className = 'ls-pptitle'; h.textContent = title || '';
   bar.append(back, h);
   const body = document.createElement('div'); body.className = 'ls-ppbody';
