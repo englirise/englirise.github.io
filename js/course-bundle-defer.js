@@ -2968,7 +2968,10 @@ window.ENG_READING_COUNTS = {"A1": 13, "A2": 12, "B1": 12, "B2": 6, "C1": 6, "C2
   }
   function installBtn() {
     var en = document.documentElement.lang === "en";
-    return tKey("pwa.install.btn", en ? "Install" : "تثبيت التطبيق");
+    var v = tKey("pwa.install.btn", en ? "Install" : "تثبيت التطبيق");
+    /* نص اللوحة محفوظ بالعربي — في الوضع الإنجليزي منعرضهوش. */
+    if (en && /[\u0600-\u06FF]/.test(v)) v = "Install";
+    return v;
   }
   /* نصوص الموقع بتوصل بعد تحميل الصفحة، فبنحدّث نص الشريط لو كان ظاهر. */
   document.addEventListener("eng-text-ready", function () {
