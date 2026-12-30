@@ -4727,7 +4727,7 @@ function lsPlayer(series, p){
     const go = document.createElement('span');
     go.className = 'ls-start';
     go.textContent = isEnUi() ? 'Start' : 'ابدأ';
-    go.style.cssText = 'padding:8px 14px;border-radius:999px;background:#0A7C8C;color:#fff;font-weight:800;font-size:.82rem;white-space:nowrap';
+    go.style.cssText = 'padding:7px 14px;border-radius:999px;background:#EAF7FA;color:#0A7C8C;border:1px solid #CFE9F0;font-weight:800;font-size:.82rem;white-space:nowrap';
     head.append(num, body, go);
     li.appendChild(head);
   }
