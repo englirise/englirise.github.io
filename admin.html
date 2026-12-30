@@ -169,5 +169,99 @@
 <script src="js/pwa.js?v=914" defer></script>
 <script src="js/ar-digits.js?v=914" defer></script>
 <script src="js/ticket-media.js?v=914" defer></script>
+<script>
+/* طلبات تعديل بيانات الطلبة (كريم ٣٠ ديسمبر ٢٠٢٦).
+   الطالب بيبعت طلب (اسم أو كلمة مرور)، وكريم بيوافق أو يرفض من هنا.
+   كلمة المرور بتتولّد على السيرفر وقت الموافقة وبتظهر هنا مرة واحدة بس —
+   مش بتتخزن في أي مكان. */
+(function () {
+  var API = "https://muylazfwejossqxfxgis.supabase.co";
+  var KEY = "sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp";
+  if (!window.supabase || !window.supabase.createClient) return;
+  var sb = window.supabase.createClient(API, KEY);
+  var host = null;
+
+  function el(tag, cls, txt) { var n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; }
+
+  function mount() {
+    var main = document.getElementById("adm-main");
+    if (!main || document.getElementById("adm-requests")) return;
+    var card = el("section", "adm-card");
+    card.id = "adm-requests";
+    card.style.cssText = "background:#fff;border:1px solid #DCE7EE;border-radius:16px;padding:14px 16px;margin:12px 16px";
+    var h = el("h2", "", "طلبات التعديل");
+    h.style.cssText = "font-size:1.05rem;font-weight:800;margin:0 0 4px";
+    var note = el("p", "", "طلبات الطلبة لتغيير الاسم أو كلمة المرور. كلمة المرور بتظهر مرة واحدة بعد الموافقة — ابعتها للطالب على واتساب.");
+    note.style.cssText = "color:#5B7183;font-size:.86rem;line-height:1.7;margin:0 0 10px";
+    var list = el("div", "");
+    list.id = "adm-req-list";
+    list.textContent = "بنحمّل الطلبات…";
+    card.append(h, note, list);
+    main.insertBefore(card, main.firstChild);
+    host = list;
+    load();
+  }
+
+  function fmt(iso) { try { return new Date(iso).toLocaleString("ar-EG-u-nu-latn", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); } catch (e) { return ""; } }
+
+  function load() {
+    if (!host) return;
+    sb.from("profile_change_requests").select("id,user_id,kind,new_name,created_at").eq("status", "pending").order("created_at").then(function (r) {
+      if (r.error) { host.textContent = "مش قادرين نجيب الطلبات دلوقتي."; return; }
+      var rows = r.data || [];
+      if (!rows.length) { host.textContent = "مفيش طلبات جديدة."; return; }
+      var ids = rows.map(function (x) { return x.user_id; });
+      sb.from("profiles").select("id,full_name,grade").in("id", ids).then(function (pr) {
+        var names = {};
+        (pr && pr.data ? pr.data : []).forEach(function (p) { names[p.id] = p; });
+        host.replaceChildren();
+        rows.forEach(function (row) {
+          var p = names[row.user_id] || {};
+          var item = el("div", "");
+          item.style.cssText = "border:1px solid #E6EEF4;border-radius:12px;padding:10px 12px;margin:8px 0";
+          var t = el("b", "", (p.full_name || "طالب") + " — " + (row.kind === "name" ? "تغيير الاسم" : "كلمة مرور جديدة"));
+          t.style.cssText = "display:block;font-size:.95rem;margin-bottom:4px";
+          var d = el("span", "", (row.kind === "name" ? ("الاسم الجديد: " + (row.new_name || "")) + " · " : "") + fmt(row.created_at));
+          d.style.cssText = "display:block;color:#5B7183;font-size:.84rem;margin-bottom:8px";
+          var ok = el("button", "", "موافقة"); var no = el("button", "", "رفض");
+          ok.style.cssText = "border:0;border-radius:10px;padding:8px 16px;font:inherit;font-weight:800;background:#0A7C8C;color:#fff;margin-inline-end:8px;cursor:pointer;min-height:40px";
+          no.style.cssText = "border:1px solid #E3B4B4;border-radius:10px;padding:8px 16px;font:inherit;font-weight:700;background:#fff;color:#B42318;cursor:pointer;min-height:40px";
+          var out = el("p", ""); out.style.cssText = "margin:8px 0 0;font-size:.86rem";
+          function decide(approve, btn) {
+            btn.disabled = true;
+            sb.rpc("decide_change_request", { p_id: row.id, p_approve: approve }).then(function (rr) {
+              btn.disabled = false;
+              if (rr.error) { out.style.color = "#B42318"; out.textContent = "مش قادرين ننفّذ الطلب: " + (rr.error.message || ""); return; }
+              var res = Array.isArray(rr.data) ? rr.data[0] : rr.data;
+              if (!approve) { out.style.color = "#5B7183"; out.textContent = "تم الرفض."; item.style.opacity = ".6"; return; }
+              if (res && res.new_password) {
+                out.style.color = "#0A7C8C";
+                out.textContent = "كلمة المرور الجديدة (تظهر مرة واحدة): " + res.new_password;
+                out.style.cssText += ";font-weight:800;font-size:1rem;background:#E6F6F9;border-radius:10px;padding:10px";
+                try { if (navigator.clipboard) navigator.clipboard.writeText(res.new_password); } catch (e) {}
+              } else {
+                out.style.color = "#0A7C8C"; out.textContent = "تمت الموافقة ✓";
+              }
+              item.style.opacity = ".6";
+            }, function () { btn.disabled = false; out.style.color = "#B42318"; out.textContent = "مش قادرين ننفّذ الطلب دلوقتي."; });
+          }
+          ok.addEventListener("click", function () { decide(true, ok); });
+          no.addEventListener("click", function () { decide(false, no); });
+          item.append(t, d, ok, no, out);
+          host.appendChild(item);
+        });
+      }, function () { host.textContent = "مش قادرين نجيب بيانات الطلبة."; });
+    }, function () { host.textContent = "مش قادرين نجيب الطلبات دلوقتي."; });
+  }
+
+  sb.auth.getSession().then(function (r) {
+    var s = r && r.data && r.data.session;
+    if (!s || !s.user) return;
+    sb.rpc("is_admin").then(function (a) {
+      if (a && a.data === true) setTimeout(mount, 800);
+    }, function () {});
+  });
+})();
+</script>
 </body>
 </html>
