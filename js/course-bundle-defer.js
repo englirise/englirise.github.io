@@ -2012,6 +2012,9 @@
   }).filter(function (g) { return g.rows.length; });
   window.ENG_IDIOMS = GROUPS;
   window.ENG_IDIOMS_ALL = ROWS;
+  /* الباندل الأساسي بيشتغل قبل الملف ده، فبنبلّغه إن التعبيرات وصلت عشان
+     يحدّث عدّاد «كلمات وتعبيرات» ويرسم المستوى تاني. */
+  try { document.dispatchEvent(new Event('eng-idioms-ready')); } catch (e) {}
 })();
 
 ;
