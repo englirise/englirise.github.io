@@ -275,7 +275,15 @@ h2.pf-h::after{display:none}
     if (v.length < 3) return say(nameMsg, "اكتب اسمك بالكامل (3 حروف على الأقل).", false);
     busy(nameBtn, true, "بنحفظ…");
     sb.from("profiles").update({ full_name: v }).eq("id", user.id).then(function (r) {
-      if (r.error) { busy(nameBtn, false); return say(nameMsg, "مش قادرين نحفظ الاسم دلوقتي. جرّب تاني.", false); }
+      if (r.error) {
+        busy(nameBtn, false);
+        /* المنصة مقفولة على تعديل الاسم من الطالب نفسه (identity fields are admin-only)
+           لحد ما يبقى فيه دالة تسمح بتغيير الاسم بس. بنقولها بصراحة بدل «جرّب تاني». */
+        if (/profile_fields_locked|admin-only/i.test(String(r.error.message || "") + " " + String(r.error.hint || ""))) {
+          return say(nameMsg, "تغيير الاسم مقفول من إعدادات المنصة — كلّم مستر كريم يعدّله لك.", false);
+        }
+        return say(nameMsg, "مش قادرين نحفظ الاسم دلوقتي. جرّب تاني.", false);
+      }
       try { sb.auth.updateUser({ data: { full_name: v } }); } catch (e) {}
       var head = document.querySelector(".pf-name");
       if (head) head.textContent = v;
@@ -318,24 +326,20 @@ h2.pf-h::after{display:none}
     if (nw.length < 8) return say(pwMsg, "كلمة المرور الجديدة لازم 8 أحرف على الأقل.", false);
     if (nw === cur) return say(pwMsg, "كلمة المرور الجديدة لازم تكون مختلفة عن القديمة.", false);
     busy(pwBtn, true, "بنغيّر…");
-    /* تحقق من كلمة المرور الحالية: تسجيل دخول بنفس الحساب. لو غلط، سوبابيز
-       بيرجّع invalid credentials — بنقولها بالعربي ومش بنغيّر حاجة. */
-    sb.auth.signInWithPassword({ email: user.email, password: cur }).then(function (r) {
-      if (r.error) {
-        busy(pwBtn, false);
-        return say(pwMsg, /invalid login credentials/i.test(r.error.message || "")
-          ? "كلمة المرور الحالية غلط." : "مش قادرين نتأكد من كلمة المرور دلوقتي. جرّب تاني.", false);
+    /* سوبابيز بيطلب كلمة المرور الحالية جوه نفس الطلب (current_password) —
+       يعني السيرفر هو اللي بيتحقق، مش الصفحة. لو غلط بيرجّع
+       current_password_mismatch ومش بيغيّر حاجة. */
+    sb.auth.updateUser({ password: nw, current_password: cur }).then(function (u) {
+      busy(pwBtn, false);
+      if (u.error) {
+        var m = String(u.error.message || "") + " " + String(u.error.code || "");
+        if (/current_password_mismatch|current password/i.test(m)) return say(pwMsg, "كلمة المرور الحالية غلط.", false);
+        if (/should be at least|weak_password|weak/i.test(m)) return say(pwMsg, "كلمة المرور ضعيفة. اكتب 8 أحرف على الأقل.", false);
+        return say(pwMsg, "مش قادرين نغيّر كلمة المرور دلوقتي. جرّب تاني.", false);
       }
-      return sb.auth.updateUser({ password: nw }).then(function (u) {
-        busy(pwBtn, false);
-        if (u.error) {
-          return say(pwMsg, /should be at least|weak/i.test(u.error.message || "")
-            ? "كلمة المرور ضعيفة. اكتب 8 أحرف على الأقل." : "مش قادرين نغيّر كلمة المرور دلوقتي. جرّب تاني.", false);
-        }
-        pwCur.value = ""; pwNew.value = "";
-        say(pwMsg, "كلمة المرور اتغيّرت ✓ — استخدمها في الدخول الجاي.", true);
-      });
-    }, function () { busy(pwBtn, false); say(pwMsg, "مش قادرين نتأكد من كلمة المرور دلوقتي. جرّب تاني.", false); });
+      pwCur.value = ""; pwNew.value = "";
+      say(pwMsg, "كلمة المرور اتغيّرت ✓ — استخدمها في الدخول الجاي.", true);
+    }, function () { busy(pwBtn, false); say(pwMsg, "مش قادرين نغيّر كلمة المرور دلوقتي. جرّب تاني.", false); });
   });
 })();
 </script>
