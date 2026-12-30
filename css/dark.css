@@ -64,3 +64,8 @@
    القاعدة العامة main a:not(.btn) بتتغلّب عليها، فبنجبر اللون الأغمق هنا. */
 :root[data-theme="light"] main a.back{color:#0A5F73!important;font-weight:700}
 :root[data-theme="light"] main a.back:hover{color:#084C5C!important}
+
+/* v1024: كارت المهارة المختار (.lvl-tab.on) خلفيته rgba شبه شفافة، ففي الوضع الغامق
+   كان بيطلع فاتح والنص الفاتح عليه مش مقروء. بنثبّت خلفية غامقة بلمسة تركواز. */
+:root[data-theme="dark"] .lvl-tabs.is-cards .lvl-tab.on{background:#10313F!important;border-color:#12C8DC!important;color:#EAF9FC!important}
+:root[data-theme="dark"] .lvl-tabs.is-cards .lvl-tab.on b,:root[data-theme="dark"] .lvl-tabs.is-cards .lvl-tab.on small{color:#EAF9FC!important}
