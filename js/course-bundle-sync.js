@@ -6958,8 +6958,13 @@ putIn('exams', HUB['student-exams']);
 putIn('assign', HUB['assign-card']);
 /* v1105 — كارت الحصة اللايف فوق الوحدات في أول تاب (كريم ٣١ ديسمبر): كان
    بيتحط في تاب الواجبات وفاضي، فالطالب مكانش بيشوف الحصص خالص. */
-if (HUB['live-card'] && PANES.lessons && PANES.lessons.sec) PANES.lessons.sec.insertBefore(HUB['live-card'], PANES.lessons.sec.firstChild);
-else putIn('assign', HUB['live-card']);
+/* فوق الـhub نفسه: تابات الـhub بتتعاد رسمها، فالكارت جوه تاب كان بيتمسح. */
+(function mountLiveCard() {
+  const card = HUB['live-card'];
+  const hub = document.getElementById('student-hub');
+  if (card && hub && hub.parentElement) hub.parentElement.insertBefore(card, hub);
+  else putIn('assign', card);
+})();
 
 /* كارت الحصص اللايف عند الطالب: العنوان والميعاد والأماكن، حجز/إلغاء، رابط
    الحصة بعد الحجز، وتسجيل الحصة والدرس بعد ما المستر يعملهم. */
