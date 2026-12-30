@@ -162,6 +162,13 @@
         .eq("user_id", uid).order("created_at", { ascending: false }).limit(10)
         .then(function (r) {
           var rows = (r && !r.error && r.data) || [];
+          /* v1118 — نفس السؤال كان بيتكرر في الكارت مرة لكل تسجيل صوتي،
+             فكارت واحد يطلع فيه ٦ سطور بنفس السؤال. بنعرض أحدث رد لكل سؤال. */
+          var seenQ = {};
+          rows = rows.filter(function (x) {
+            if (seenQ[x.question_id]) return false;
+            seenQ[x.question_id] = 1; return true;
+          });
           if (!rows.length) return;
           var qids = rows.map(function (x) { return x.question_id; });
           client.from("lesson_questions").select("id,question").in("id", qids).then(function (qr) {
