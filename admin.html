@@ -233,16 +233,17 @@
               btn.disabled = false;
               if (rr.error) { out.style.color = "#B42318"; out.textContent = "مش قادرين ننفّذ الطلب: " + (rr.error.message || ""); return; }
               var res = Array.isArray(rr.data) ? rr.data[0] : rr.data;
-              if (!approve) { out.style.color = "#5B7183"; out.textContent = "تم الرفض."; item.style.opacity = ".6"; return; }
+              if (!approve) { out.style.color = "#5B7183"; out.textContent = "تم الرفض."; item.style.opacity = ".6"; ok.remove(); no.remove(); return; }
               if (res && res.new_password) {
                 out.style.color = "#0A7C8C";
                 out.textContent = "كلمة المرور الجديدة (تظهر مرة واحدة): " + res.new_password;
                 out.style.cssText += ";font-weight:800;font-size:1rem;background:#E6F6F9;border-radius:10px;padding:10px";
-                try { if (navigator.clipboard) navigator.clipboard.writeText(res.new_password); } catch (e) {}
+                var cpCopy = el("button", "", "\u0627\u0646\u0633\u062e"); cpCopy.style.cssText = "border:1px solid #0A7C8C;border-radius:8px;padding:6px 12px;font:inherit;font-weight:700;background:#fff;color:#0A7C8C;margin-inline-start:8px;cursor:pointer;min-height:36px"; cpCopy.addEventListener("click", function () { try { if (navigator.clipboard) navigator.clipboard.writeText(res.new_password); } catch (e) {} cpCopy.textContent = "\u0627\u062a\u0646\u0633\u062e\u062a \u2713"; setTimeout(function () { cpCopy.textContent = "\u0627\u0646\u0633\u062e"; }, 2000); }); out.appendChild(cpCopy);
               } else {
                 out.style.color = "#0A7C8C"; out.textContent = "تمت الموافقة ✓";
               }
               item.style.opacity = ".6";
+              ok.remove(); no.remove();
             }, function () { btn.disabled = false; out.style.color = "#B42318"; out.textContent = "مش قادرين ننفّذ الطلب دلوقتي."; });
           }
           ok.addEventListener("click", function () { decide(true, ok); });
