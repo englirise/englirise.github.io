@@ -2946,6 +2946,8 @@ var CONFIG = {
     if ((m = t.match(/^USA1 · مبتدئ$/))) return "US A1 · Beginner";
     if ((m = t.match(/^UKA1 · مبتدئ$/))) return "UK A1 · Beginner";
     if ((m = t.match(/^(US|UK)\s*(A\d|B\d|C\d)\s*[·•]\s*(مبتدئ|متوسط|متقدم)$/))) return m[1] + " " + m[2] + " · " + ({"مبتدئ":"Beginner","متوسط":"Intermediate","متقدم":"Advanced"}[m[3]]);
+    if ((m = t.match(/^(A\d|B\d|C\d)\s*·\s*(مبتدئ|متوسط|متقدم)$/))) return m[1] + " · " + ({"مبتدئ":"Beginner","متوسط":"Intermediate","متقدم":"Advanced"}[m[2]]);
+    if ((m = t.match(/^(\d+) من (\d+) درس$/))) return m[1] + " of " + m[2] + " lessons";
     if ((m = weekdayDate(t))) return m;
     return null;
   }
