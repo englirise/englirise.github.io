@@ -65,6 +65,11 @@ var CONFIG = {
        المطابقة تفشل. بنشيلها قبل أي مطابقة. */
     t = t.replace(/[\u2066-\u2069\u200e\u200f]/g, "");
     var m;
+    /* اسم المستوى في هيدر صفحة المستوى: النص ممكن يجي «فوق المتوسط» لوحده أو « · فوق المتوسط» أو «B2 · فوق المتوسط». */
+    var LN = { "مبتدئ":"Beginner", "أساسي":"Elementary", "متوسط":"Intermediate", "فوق المتوسط":"Upper-intermediate", "متقدم":"Advanced", "إتقان":"Mastery" };
+    var t2 = t.replace(/^[\s·]+/, "").trim();
+    if (LN[t2]) return t.replace(t2, LN[t2]);
+    if ((m = t2.match(/^([A-C][12])\s*·\s*(.+)$/)) && LN[m[2].trim()]) return t.replace(m[2].trim(), LN[m[2].trim()]);
     if ((m = t.match(/^الوحدة\s*(\d+)\s*[—-]\s*(.+)$/))) return "Unit " + m[1] + " — " + m[2];
     if ((m = t.match(/^الشهر\s*(الأول|الثاني|الثالث|الرابع|الخامس|السادس)$/))) return ({ "الأول": "Month one", "الثاني": "Month two", "الثالث": "Month three", "الرابع": "Month four", "الخامس": "Month five", "السادس": "Month six" })[m[1]];
     if ((m = t.match(/^الوحدتان\s*(\d+)\s*و\s*(\d+)$/))) return "Units " + m[1] + " and " + m[2];
