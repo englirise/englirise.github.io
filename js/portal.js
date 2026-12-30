@@ -3812,6 +3812,9 @@
     activeProfileUid = user.id;
     const isStale = function () { return !isCurrentProfile(generation, user.id); };
     const adminPromise = withTimeout(isAdminAccount(user), "انتهت مهلة تحميل صلاحيات الحساب.", 12000).catch(function () { return false; });
+    const permPromise = window.EnglirisePerm
+      ? withTimeout(window.EnglirisePerm.load(user), "انتهت مهلة تحميل صلاحيات المنصة.", 12000).catch(function () { return null; })
+      : null;
     let profileResult = await withTimeout(
       client.from("profiles").select("full_name, grade, approved").eq("id", user.id).single(),
       "انتهت مهلة تحميل الملف الشخصي.", 12000
@@ -3840,7 +3843,7 @@
     if (user.user_metadata && (user.user_metadata.student_type || user.user_metadata.parent_phone)) {
       client.rpc("apply_signup_extras").then(function () {}, function () {});
     }
-    const perm = window.EnglirisePerm ? await withTimeout(window.EnglirisePerm.load(user), "انتهت مهلة تحميل صلاحيات المنصة.", 12000) : null;
+    const perm = permPromise ? await permPromise : null;
     if (isStale()) return;
     setDailyReminderAccount(user.id);
     examNotificationUserId = user.id;
@@ -4162,7 +4165,24 @@
   loginForm.addEventListener("submit", async function (event) {
     event.preventDefault();
     const form = new FormData(loginForm);
+    /* حالة تحميل واضحة: الزرار بيتقفل ويبان عليه سبينر، والرسالة بتعدّ الثواني. */
+    const loginBtn = loginForm.querySelector('button[type="submit"]');
+    let waitTick = null, waitFrom = 0;
+    function startWait() {
+      if (loginBtn) { loginBtn.disabled = true; loginBtn.classList.add("is-busy"); loginBtn.setAttribute("aria-busy", "true"); }
+      if (waitTick) return;
+      waitFrom = Date.now();
+      waitTick = setInterval(function () {
+        const s = Math.round((Date.now() - waitFrom) / 1000);
+        if (s >= 4) say("بندخّلك… لسه بنحاول (" + s + " ثانية). استنى ومتقفلش الصفحة.", "");
+      }, 1000);
+    }
+    function stopWait() {
+      if (waitTick) { clearInterval(waitTick); waitTick = null; }
+      if (loginBtn) { loginBtn.disabled = false; loginBtn.classList.remove("is-busy"); loginBtn.setAttribute("aria-busy", "false"); }
+    }
     say("جارٍ تسجيل الدخول...");
+    startWait();
     const id = phoneToEmail(form.get("phone"));
     if (!id) return say("اكتب رقم موبايل مصري صحيح (11 رقم يبدأ بـ 01).", "error");
     /* The box is slow: on a busy minute the auth call can take 20s. Show that we
@@ -4192,13 +4212,10 @@
        مؤقت في الشبكة (مش كلمة مرور غلط). */
     for (let attempt = 0; attempt < 3; attempt++) {
       try {
-        var slowNote = setTimeout(function () {
-          say("السيرفر بطيء دلوقتي… بنحاول، استنى شوية.", "");
-        }, 10000);
         signIn = await withTimeout(client.auth.signInWithPassword({
           email: id.email,
           password: String(form.get("password"))
-        }), "auth_timeout", 45000).finally(function () { clearTimeout(slowNote); });
+        }), "auth_timeout", 45000);
       } catch (e) {
         signIn = null;
         if (attempt >= 2) break;
@@ -4215,6 +4232,7 @@
       break;
     }
     if (!signIn) {
+      stopWait();
       say("السيرفر مش بيرد دلوقتي. جرّب تاني بعد شوية.", "error");
       return;
     }
@@ -4222,8 +4240,10 @@
     /* التوكن بيتصرف مرة واحدة: بعد أي محاولة فاشلة (كلمة مرور غلط مثلًا) لازم
        نجيب توكن جديد، وإلا المحاولة اللي بعدها تترفض كـ«captcha» وتستنى دورة
        إعادة محاولة كاملة. ده كان أهم سبب إن الدخول «بيتأخر». */
-    if (error) return say(arErr(error.message), "error");
-    await loadProfile(data.user);
+    if (error) { stopWait(); return say(arErr(error.message), "error"); }
+    say("تم الدخول ✓ — بنجهّز حسابك…", "success");
+    try { if (window.EnglirisePerm && window.EnglirisePerm.load) window.EnglirisePerm.load(data.user); } catch (e) {}
+    try { await loadProfile(data.user); } finally { stopWait(); }
     /* بعد الدخول بنفضل على كارت الحساب — مفيش تحويل تلقائي (قرار كريم). */
   });
 
