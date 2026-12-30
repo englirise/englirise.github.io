@@ -3,6 +3,13 @@
    فالصفحات مابتستنّاش ٢١KB زيادة على أول رسم. */
 window.__ENG_DICT = (function () {
   var arToEn = {
+    "مستويات":"Levels",
+    "مقطع استماع":"listening clips",
+    "تعبير وكلمة":"expressions and words",
+    "اشترك وابدأ":"Subscribe and start",
+    "المهارات جوه المستوى":"Skills in this level",
+    "افتح المستوى →":"Open the level →",
+    "إتقان":"Mastery",
     "تثبيت":"Install",
     "اسم المجموعة، مثال: صقور تالتة":"Group name, e.g. Falcons G10",
     "اعمل":"Create",
