@@ -4601,17 +4601,17 @@ function lsOpenPart(series, p, fill){
     var nf = (series.fills && series.fills[np.part || 1]) || fill;
     if (ov) { ov.remove(); document.body.style.overflow = ''; }
     try { history.replaceState(null, '', lsPartUrl(series, np)); } catch (e) {}
-    ov = lsPartPage(series.title + ' · جزء ' + arDigits(np.part || 1), function (body) { nf(body); }, restore);
+    ov = lsPartPage(series.title + (isEnUi() ? (' · Part ' + (np.part || 1)) : (' · جزء ' + arDigits(np.part || 1))), function (body) { nf(body); }, restore);
     var nav = document.createElement('div'); nav.className = 'ls-ppnav';
     if (i > 0) {
       var pv = document.createElement('button'); pv.type = 'button'; pv.className = 'ls-ppnav-btn';
-      pv.textContent = '→ الجزء ' + arDigits(series.parts[i - 1].part || 1);
+      pv.textContent = isEnUi() ? ('← Part ' + (series.parts[i - 1].part || 1)) : ('→ الجزء ' + arDigits(series.parts[i - 1].part || 1));
       pv.addEventListener('click', function () { openAt(i - 1); });
       nav.appendChild(pv);
     }
     if (i < series.parts.length - 1) {
       var nx = document.createElement('button'); nx.type = 'button'; nx.className = 'ls-ppnav-btn is-next';
-      nx.textContent = 'الجزء ' + arDigits(series.parts[i + 1].part || 1) + ' ←';
+      nx.textContent = isEnUi() ? ('Part ' + (series.parts[i + 1].part || 1) + ' →') : ('الجزء ' + arDigits(series.parts[i + 1].part || 1) + ' ←');
       nx.addEventListener('click', function () { openAt(i + 1); });
       nav.appendChild(nx);
     }
@@ -4679,7 +4679,9 @@ function lsPlayer(series, p){
      الدرس نفسه، فمفيش سطر فاضي مكرر. */
   let head = null;
   if (series.parts.length > 1) {
-    head = document.createElement('button'); head.type = 'button'; head.className = 'ls-row';
+    /* كل جزء ليه صفحته: لينك حقيقي (?ls=..&part=..) بيتفتح في صفحة الجزء. */
+    head = document.createElement('a'); head.className = 'ls-row';
+    head.href = 'course.html?ls=' + encodeURIComponent(series.key || '') + '&part=' + (p.part || 1) + '#listen';
     head.dataset.part = String(p.part || 1); head.dataset.series = series.key || '';
     const n = document.createElement('span'); n.className = 'ls-n';
     n.textContent = isEnUi() ? ('Part ' + (p.part || 1) + ' of ' + series.parts.length) : ('جزء ' + arDigits(p.part || 1) + ' من ' + arDigits(series.parts.length));
@@ -4720,7 +4722,11 @@ function lsPlayer(series, p){
   /* الجزء بيفتح في صفحة لوحده. الدرس اللي جزء واحد بيفضل زي ما هو جوه القايمة
      عشان الكارت نفسه هو الدرس. */
   if (head) {
-    head.addEventListener('click', function () {
+    head.addEventListener('click', function (e) {
+      /* اللينك شغال لوحده (يفتح في تاب جديد أو بدون JS)، والضغط العادي بيفتح
+         صفحة الجزء على طول من غير تحميل تاني للصفحة. */
+      if (e && (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1)) return;
+      e.preventDefault();
       lsOpenPart(series, p, fill);
     });
   } else if (LS_IO) { li.__lsFill = function () { fill(li); }; LS_IO.observe(li); }
