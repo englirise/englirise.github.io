@@ -4173,6 +4173,9 @@
       if (waitTick) return;
       waitFrom = Date.now();
       waitTick = setInterval(function () {
+        /* أول ما كارت الحساب يظهر الحالة خلصت: بنوقف العدّاد وبنرجّع الزرار
+           بدل ما الرسالة تفضل تقول «بندخّلك» والكارت ظاهر تحتها (٣٠ ديسمبر). */
+        if (dashboard && !dashboard.hidden) { stopWait(); return; }
         const s = Math.round((Date.now() - waitFrom) / 1000);
         if (s >= 4) say("بندخّلك… لسه بنحاول (" + s + " ثانية). استنى ومتقفلش الصفحة.", "");
       }, 1000);
