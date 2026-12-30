@@ -6466,8 +6466,23 @@ function showListening(){
    مفيش أقفال ولا امتحانات ولا تسلسل: المقاطع مفتوحة لكل الصفوف من غير اشتراك.
    العنصر الرابع في أي مقطع اختياري: 'ar' لما العنوان الأساسي عربي. */
 /* التعبيرات بقت في js/idioms.js — بيانات بس، وإضافة تعبير جديد سطر واحد هناك. */
-const IDIOMS = (window.ENG_IDIOMS || []);
-const IDIOM_COUNT = IDIOMS.reduce(function (n, g) { return n + g.rows.length; }, 0);
+/* التعبيرات بتوصل مع الباندل المتأخر (js/idioms.js)، والملف ده بيشتغل قبلها،
+   فلو خدنا نسخة وقت التحميل العدد بيفضل صفر والكارت بيبان من غير رقم.
+   بنخلي المصفوفة واحدة وبنعبّيها أول ما التعبيرات توصل. */
+const IDIOMS = [];
+function syncIdioms(){
+  var g = window.ENG_IDIOMS || [];
+  if (!g.length) return false;
+  IDIOMS.length = 0;
+  for (var i = 0; i < g.length; i++) IDIOMS.push(g[i]);
+  return true;
+}
+syncIdioms();
+function idiomCount(){ return IDIOMS.reduce(function (n, g) { return n + (g.rows ? g.rows.length : 0); }, 0); }
+document.addEventListener('eng-idioms-ready', function () {
+  if (!syncIdioms()) return;
+  try { var h = location.hash.slice(1); if (h.indexOf('level-') === 0 || h.indexOf('accent-') === 0 || h === 'idioms') route(); } catch (e) {}
+});
 /* مشغّل الشورت: طبقة فوق الصفحة بمقاس 9:16، بيتقفل بـ Esc أو بالضغط برّه.
    المقطع بيتشال من الصفحة عند القفل، فالصوت بيقف على طول. */
 let idModalEl = null, idModalReturn = null;
@@ -6678,7 +6693,7 @@ function showIdioms(){
       p2.textContent = st.q ? 'مفيش تعبير مطابق لـ«' + st.q + '».' : 'مفيش تعبيرات في المستوى ده.';
       body.appendChild(p2);
     }
-    lead.textContent = arDigits(shown) + ' من ' + arDigits(IDIOM_COUNT) + ' تعبير، كلهم مقاطع قصيرة بتشتغل هنا على طول.';
+    lead.textContent = arDigits(shown) + ' من ' + arDigits(idiomCount()) + ' تعبير، كلهم مقاطع قصيرة بتشتغل هنا على طول.';
   }
 
   let t = null;
@@ -7613,7 +7628,7 @@ function idiomsCard(){
   const img = (TRACK_IMGS || {}).idioms || 'assets/skill-levels/idioms.jpg';
   const kids = [];
   if (img) kids.push(h('img',{class:'words-thumb',src:img,alt:'',loading:'lazy',decoding:'async'}));
-  kids.push(h('span',{class:'read-code',dir:'ltr'},arDigits(IDIOM_COUNT)));
+  kids.push(h('span',{class:'read-code',dir:'ltr'},arDigits(idiomCount())));
   kids.push(h('span',{class:'read-body'},
     h('b',{},TXT('skills.words.title','كلمات وتعبيرات')),
     h('small',{},TXT('skills.words.sub','إيديومز ونطق واختصارات وكلمات بتتقال كل يوم — مقاطع قصيرة بتشتغل جوه المنصة.'))));
@@ -7994,7 +8009,7 @@ function showAccent(key){
   const lsReady = !!window.LS_DATA || !!(window.__LS_DB && window.__LS_DB.ok);
   const listenTxt = (uk || lsReady) ? arDigits(listenN) : '—';
   const stats = [[arDigits(CEFR_CODES.length), 'مستويات'], [listenTxt, 'مقطع استماع']];
-  if (!uk) stats.push([arDigits(IDIOM_COUNT), 'تعبير وكلمة']);
+  if (!uk) stats.push([arDigits(idiomCount()), 'تعبير وكلمة']);
   if (booksN) stats.push([arDigits(booksN), 'كتاب قراءة']);
   const firstLevel = CEFR_CODES.filter(function (code) {
     const s2 = levelSkills(key, code);
