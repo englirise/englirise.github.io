@@ -3556,6 +3556,8 @@ function lpTop(o) {
   back.type = 'button'; back.className = 'lp-back'; back.setAttribute('aria-label', 'رجوع للدروس');
   back.textContent = '→';
   back.addEventListener('click', function () {
+    var pp = bar.closest('.ls-partpage');
+    if (pp && pp.__lsClose) { pp.__lsClose(); return; }
     var card = bar.closest('.ls-card');
     if (card) {
       card.classList.remove('lp-on');
@@ -3565,7 +3567,7 @@ function lpTop(o) {
     var body = bar.closest('.ls-body');
     if (body) body.hidden = true;
   });
-  var ctx = document.createElement('span'); ctx.className = 'lp-ctx'; ctx.textContent = o.series || '';
+  var ctx = document.createElement('span'); ctx.className = 'lp-ctx'; ctx.textContent = ((typeof lsArTitle === 'function' && lsArTitle(o.series)) || o.series || '');
   bar.append(back, ctx);
   if (o.level) { var lv = document.createElement('span'); lv.className = 'lp-lvl'; lv.textContent = o.level; bar.appendChild(lv); }
   return bar;
@@ -4635,11 +4637,11 @@ function lsPartPage(title, build, onClose){
   bar.append(back, h);
   const body = document.createElement('div'); body.className = 'ls-ppbody';
   ov.append(bar, body);
-  function close(){ ov.remove(); document.body.style.overflow = ''; document.removeEventListener('keydown', onKey); if (onClose) { try { onClose(); } catch (e) {} } }
+  function close(){ ov.remove(); document.documentElement.classList.remove('ls-pp-on'); document.body.style.overflow = ''; document.removeEventListener('keydown', onKey); if (onClose) { try { onClose(); } catch (e) {} } }
   function onKey(e){ if (e.key === 'Escape') close(); }
   back.addEventListener('click', close);
   document.addEventListener('keydown', onKey);
-  document.body.appendChild(ov); document.body.style.overflow = 'hidden';
+  document.body.appendChild(ov); document.body.style.overflow = 'hidden'; ov.__lsClose = close; document.documentElement.classList.add('ls-pp-on');
   try { build(body); } catch (e) {}
   body.scrollTop = 0;
   return ov;
