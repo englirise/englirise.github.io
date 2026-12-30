@@ -6298,40 +6298,61 @@ function listeningCards(levelFilter){
     chip.addEventListener("click", function () { lsPick(i); });
     chips.push(chip);
   });
+  /* v1100 — شكل كارت الدرس بقى أخف وأوضح (كريم ٣١ ديسمبر): رقم الدرس دايرة
+     صغيرة على الشمال، سطر الوصف بقى شرائح صغيرة، وحالة على كل كارت
+     (مفتوح / مقفول / خلصت) بألوان مختلفة، وارتفاع أقل عشان يبان ٧ دروس. */
   flat.forEach(function (item, i) {
     const s = item.s, p = item.p, partNo = p.part || 1;
     const file = LSF[p.id];
     const card = document.createElement("article");
     card.className = "ls-card";
     card.dataset.series = s.key || ""; card.dataset.part = String(partNo);
+    card.style.cssText = "margin:6px 0;padding:0;border:0;background:transparent";
     const open = document.createElement("a");
     open.className = "ls-open";
     open.href = "course.html?ls=" + encodeURIComponent(s.key || "") + "&part=" + partNo + "#listen";
     open.setAttribute("aria-expanded", "false");
+    open.style.cssText = "display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:8px;padding:8px 10px;border-radius:14px;background:var(--surface,#fff);border:1px solid var(--line,#E3EBF1);text-decoration:none;color:inherit;text-align:start";
     const icon = lsTopicIcon(s.title + " " + (lsArTitle(s.title) || ""));
-    const num = document.createElement("span"); num.className = "ls-num-badge";
-    num.textContent = arDigits(i + 1);
-    const col = document.createElement("span"); col.className = "ls-oc";
+    if (icon && icon.style) { icon.style.width = "28px"; icon.style.height = "28px"; icon.style.borderRadius = "9px"; icon.style.display = "inline-flex"; icon.style.alignItems = "center"; icon.style.justifyContent = "center"; icon.style.background = "#F1F9FB"; icon.style.color = "#0A7C8C"; icon.style.flex = "0 0 auto"; }
+    const col = document.createElement("span");
+    col.style.cssText = "display:flex;flex-direction:column;gap:1px;min-width:0";
     const enTitle = cleanLsTitle(s.title) + (partNo > 1 ? " " + partNo : "");
     const arTitle = lsArTitle(s.title);
-    const name = document.createElement("span"); name.className = "ls-ot";
+    const name = document.createElement("b");
+    name.style.cssText = "font-size:.9rem;font-weight:800;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis";
     name.textContent = arTitle ? (arTitle + (partNo > 1 ? " " + arDigits(partNo) : "")) : enTitle;
     if (arTitle) { name.lang = "ar"; name.dir = "rtl"; } else { name.lang = "en"; name.dir = "ltr"; }
-    const meta = document.createElement("span"); meta.className = "ls-om";
-    meta.textContent = lsPartMeta(file);
-    col.append(name);
-    if (arTitle) { const en = document.createElement("span"); en.className = "ls-oe"; en.lang = "en"; en.dir = "ltr"; en.textContent = enTitle; col.append(en); }
-    col.append(meta);
-    const go = document.createElement("span"); go.className = "ls-go";
+    col.appendChild(name);
+    if (arTitle) { const en = document.createElement("span"); en.style.cssText = "font-size:.64rem;color:#7A8FA1;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"; en.lang = "en"; en.dir = "ltr"; en.textContent = enTitle; col.appendChild(en); }
+    const bits = String(lsPartMeta(file) || "").split(" · ").filter(Boolean);
+    const chipsRow = document.createElement("span");
+    chipsRow.style.cssText = "display:flex;flex-wrap:wrap;gap:4px;margin-top:2px";
+    bits.forEach(function (b) {
+      const ch = document.createElement("span");
+      ch.style.cssText = "font-size:.62rem;font-weight:700;color:#41586B;background:#F1F7FA;border:1px solid #E4EEF4;border-radius:999px;padding:1px 7px;line-height:1.45";
+      ch.textContent = b;
+      chipsRow.appendChild(ch);
+    });
+    col.appendChild(chipsRow);
     let pDone = false;
     try { pDone = !!file && doneSet.has(file); } catch (e) {}
-    go.textContent = pDone ? (isEnUi() ? "Review" : "راجع") : (isEnUi() ? "Start" : "ابدأ");
-    open.append(icon, num, col, go);
+    const num = document.createElement("span");
+    num.className = "ls-num-badge";
+    num.style.cssText = "width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:.7rem;flex:0 0 auto;background:#EAF7FA;color:#0A7C8C;border:1px solid #D6ECF2";
+    num.textContent = arDigits(i + 1);
+    num.setAttribute("aria-label", (isEnUi() ? "Lesson " : "الدرس ") + arDigits(i + 1));
+    const st = document.createElement("span");
+    st.className = "ls-state";
+    const locked = card.dataset.locked === "1";
+    const stMap = pDone
+      ? { t: isEnUi() ? "Done" : "خلصت", bg: "#E8F7EE", fg: "#12784A", bd: "#CDEBDA" }
+      : (locked ? { t: isEnUi() ? "Locked" : "مقفول", bg: "#F1F4F7", fg: "#6B7C8C", bd: "#E1E8EE" }
+                 : { t: isEnUi() ? "Open" : "مفتوح", bg: "#EAF7FA", fg: "#0A7C8C", bd: "#CFE9F0" });
+    st.style.cssText = "font-size:.64rem;font-weight:800;padding:2px 8px;border-radius:999px;white-space:nowrap;background:" + stMap.bg + ";color:" + stMap.fg + ";border:1px solid " + stMap.bd;
+    st.textContent = stMap.t;
+    open.append(icon, col, num, st);
     card.appendChild(open);
-    if (pDone) { const tick = document.createElement("span"); tick.className = "ls-done"; tick.textContent = "✓"; tick.setAttribute("aria-label", "مكتمل"); card.appendChild(tick); }
-    const prog = document.createElement("span"); prog.className = "ls-prog";
-    const fillBar = document.createElement("i"); fillBar.style.width = (pDone ? 100 : 0) + "%";
-    prog.appendChild(fillBar); card.appendChild(prog);
     const body = document.createElement("div"); body.className = "ls-body"; body.hidden = true;
     const ul = document.createElement("ul"); ul.className = "ls-parts";
     const li = lsPlayer(s, p);
