@@ -7005,8 +7005,14 @@ function engLiveSessions(){
           item.appendChild(mk('p', 'exam-muted', when + (s.duration_minutes ? ' — ' + s.duration_minutes + ' دقيقة' : '')));
           if (s.description) item.appendChild(mk('p', 'exam-muted', s.description));
           const booked = !!mine[s.id];
+          /* سطر أزرار منفصل بمسافات: الزرار واللينكات كانت بتلزق في بعض. */
+          const acts = mk('div');
+          acts.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px';
+          item.appendChild(acts);
+          const chip = function (a) { a.style.cssText = 'font-size:.8rem;font-weight:800;color:#0A7C8C;text-decoration:none;border:1px solid rgba(18,200,220,.5);background:rgba(18,200,220,.10);padding:5px 11px;border-radius:999px;white-space:nowrap'; return a; };
           const btn = mk('button', 'ls-go', booked ? 'محجوز ليك ✓' : 'احجز مكانك');
           btn.type = 'button';
+          btn.style.cssText = 'font:inherit;font-size:.8rem;font-weight:800;color:#0A7C8C;border:1px solid rgba(18,200,220,.5);background:rgba(18,200,220,.10);padding:5px 12px;border-radius:999px;cursor:pointer';
           if (booked) {
             btn.addEventListener('click', function () {
               btn.disabled = true;
@@ -7021,14 +7027,14 @@ function engLiveSessions(){
               });
             });
           } else { btn.disabled = true; btn.textContent = 'انتهت'; }
-          item.appendChild(btn);
+          acts.appendChild(btn);
           if (booked) {
             sb.rpc('live_session_meeting_url', { p_session_id: s.id }).then(function (mr) {
-              if (mr && mr.data) { const a = mk('a', '', 'رابط الحصة'); a.href = mr.data; a.target = '_blank'; a.rel = 'noopener'; item.appendChild(a); }
+              if (mr && mr.data) { const a = chip(mk('a', '', 'رابط الحصة')); a.href = mr.data; a.target = '_blank'; a.rel = 'noopener'; acts.appendChild(a); }
             });
           }
-          if (s.recording_url) { const ra = mk('a', '', 'تسجيل الحصة'); ra.href = s.recording_url; ra.target = '_blank'; ra.rel = 'noopener'; item.appendChild(ra); }
-          if (s.lesson_id) { const la = mk('a', '', 'الدرس'); la.href = '#l-' + s.lesson_id; item.appendChild(la); }
+          if (s.recording_url) { const ra = chip(mk('a', '', 'تسجيل الحصة')); ra.href = s.recording_url; ra.target = '_blank'; ra.rel = 'noopener'; acts.appendChild(ra); }
+          if (s.lesson_id) { const la = chip(mk('a', '', 'الدرس')); la.href = '#l-' + s.lesson_id; acts.appendChild(la); }
           body.appendChild(item);
         });
         const next = r.data.map(function (s) { return s.starts_at; }).filter(function (d) { return new Date(d).getTime() > Date.now(); }).sort()[0];
