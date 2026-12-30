@@ -7032,7 +7032,12 @@ function engLiveSessions(){
             btn.addEventListener('click', function () {
               btn.disabled = true;
               sb.from('live_bookings').insert({ session_id: s.id }).then(function (br) {
-                if (br.error) { btn.disabled = false; btn.textContent = 'تعذر الحجز'; return; }
+                /* لو الحجز موجود بالفعل (23505) يبقى الطالب محجوز خلاص — منعرضهوش
+                   كأنه فشل. ولو نجح بنقلب الزرار فورًا بدل ما نستنى قراءة تانية. */
+                const dup = br.error && (br.error.code === '23505' || /duplicate key/i.test(br.error.message || ''));
+                if (br.error && !dup) { btn.disabled = false; btn.textContent = 'تعذر الحجز'; return; }
+                btn.disabled = false;
+                btn.textContent = 'محجوز ليك ✓';
                 engLiveSessions();
               });
             });
