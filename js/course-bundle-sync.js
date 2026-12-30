@@ -2993,6 +2993,7 @@ var CONFIG = {
         if (translated) element.setAttribute(attribute, translated);
       });
     });
+    var langChanged = currentLang !== lang;
     currentLang = lang;
     document.documentElement.lang = toEnglish ? "en" : "ar";
     document.documentElement.dir = toEnglish ? "ltr" : "rtl";
@@ -3008,6 +3009,8 @@ var CONFIG = {
     try { localStorage.setItem("site-language", lang); } catch (e) {}
     /* نصوص الموقع اللي ليها ترجمة محفوظة من اللوحة بتتكتب بعد الترجمة. */
     try { if (window.engApplyText) window.engApplyText(); } catch (e) {}
+    /* تبديل اللغة بيعيد رسم الصفحة الحالية عشان النصوص المبنية في الكود تتولد بلغة الوضع الجديد. */
+    if (langChanged) { try { if (typeof route === 'function') route(); } catch (e) {} }
   }
   /* بعض الأجزاء بتترسم بعد تحميل الصفحة (زرار التثبيت مثلًا)، فبنعيد الترجمة بعد ما تظهر. */
   window.translatePage = translatePage;
