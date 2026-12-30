@@ -3,6 +3,16 @@
    فالصفحات مابتستنّاش ٢١KB زيادة على أول رسم. */
 window.__ENG_DICT = (function () {
   var arToEn = {
+    "اضغط على الأزواج المتطابقة":"Tap the matching pairs",
+    "متابعة":"Continue",
+    "بطيء":"Slow",
+    "ابنِ الجملة من الكلمات":"Build the sentence from the words",
+    "لا أستطيع الاستماع الآن":"I cannot listen right now",
+    "اسمع واكتب الجملة":"Listen and write the sentence",
+    "اسمع الجملة، وبعدين رتّب الكلمات زي ما سمعتها.":"Listen to the sentence, then put the words in the order you heard.",
+    "مش لاقي الصوت؟ اضغط «بطيء» أو اقرأ الجملة من زرار السماع.":"Cannot hear it? Tap Slow, or read the sentence from the listen button.",
+    "اسمع ببطء":"Listen slowly",
+    "١":"1", "٢":"2", "٣":"3", "٤":"4", "٥":"5", "٦":"6", "٧":"7", "٨":"8", "٩":"9", "٠":"0",
     "دوس على الكلمات بالترتيب. الفراغ رقم ١ على الشمال.":"Tap the words in order. Blank 1 is on the left.",
     "ابنِ الجملة واسمعها":"Build the sentence and hear it",
     "رتّب الكلمات، وبعدها اسمعها واكتبها":"Put the words in order, then listen and write it",
