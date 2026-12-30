@@ -1290,6 +1290,10 @@ html[data-theme="dark"] .lx-shbtn.is-on{background:#B3261E;color:#fff}
 .ls-skel-card{height:74px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(100deg,var(--surface) 30%,rgba(120,145,165,.14) 50%,var(--surface) 70%);background-size:220% 100%;animation:lsSkel 1.2s linear infinite}
 @keyframes lsSkel{0%{background-position:120% 0}100%{background-position:-120% 0}}
 @media(prefers-reduced-motion:reduce){.ls-skel-card{animation:none}}
+.boot-skel{display:grid;gap:12px;padding:6px 2px 0}
+.boot-skel-line{height:14px;border-radius:99px;background:rgba(120,145,165,.18)}
+.boot-skel-card{height:86px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(100deg,var(--surface) 30%,rgba(120,145,165,.14) 50%,var(--surface) 70%);background-size:220% 100%;animation:lsSkel 1.2s linear infinite}
+.boot-skel-note{margin:12px 0 0;font-size:.88rem;color:var(--muted);text-align:center}
 /* الخطوات صفوف */
 .lp-stepper{margin:16px 0 0}
 .lp-progbar{height:4px;border-radius:999px;background:#E3EEF4;overflow:hidden}
@@ -1416,7 +1420,18 @@ html[data-theme="dark"] .lp-on .lx-playerbar{border-color:#1E3B4B}
     <button class="themebtn" id="langButton" type="button" aria-label="EN — Switch to English" title="English">EN</button>
   </div>
 </header>
-<main id="app" aria-live="polite">جاري التحميل…</main>
+<main id="app" aria-live="polite">
+      <!-- v1026: سكيلتون ثابت بيبان قبل ما الـJS يشتغل خالص (كريم ٣٠ ديسمبر — نت ضعيف).
+           أول رسمة من التطبيق بتمسحه وترسم المحتوى الحقيقي. -->
+      <div class="boot-skel" aria-hidden="true">
+        <div class="boot-skel-line" style="width:38%"></div>
+        <div class="boot-skel-line" style="width:62%"></div>
+        <div class="boot-skel-card"></div>
+        <div class="boot-skel-card"></div>
+        <div class="boot-skel-card"></div>
+      </div>
+      <p class="boot-skel-note" role="status">بنجهّز صفحتك…</p>
+    </main>
 <!-- exam student-preview dialog: outside #hub-host so it is never inside a display:none subtree -->
 <dialog id="exam-preview-dialog" class="exam-preview-dialog" aria-labelledby="exam-preview-title">
   <div class="exam-preview-shell">
