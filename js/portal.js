@@ -3609,7 +3609,7 @@
     if (window.__liveCdTimer) { window.clearInterval(window.__liveCdTimer); window.__liveCdTimer = null; }
     cd.textContent = "";
     const { data: rows, error } = await client.from("live_sessions")
-      .select("id, title, description, starts_at, duration_minutes, capacity")
+      .select("id, title, description, starts_at, duration_minutes, capacity, recording_url, lesson_id")
       .gte("starts_at", new Date(Date.now() - 86400000).toISOString()).order("starts_at").limit(5);
     if (isStale()) return;
     if (error || !rows || !rows.length) return;
@@ -3655,6 +3655,17 @@
         });
         b.disabled = !!full;
         item.appendChild(b);
+      }
+      /* v1104 — بعد الحصة: رابط التسجيل، ولينك الدرس اللي اتعمل من الحصة. */
+      if (s.recording_url) {
+        const recLink = mk("a", "", "تسجيل الحصة");
+        recLink.href = s.recording_url; recLink.target = "_blank"; recLink.rel = "noopener";
+        item.appendChild(recLink);
+      }
+      if (s.lesson_id) {
+        const lessonLink = mk("a", "", "الدرس");
+        lessonLink.href = "course.html#l-" + s.lesson_id;
+        item.appendChild(lessonLink);
       }
       body.appendChild(item);
     }
