@@ -6200,7 +6200,11 @@ function listeningCards(levelFilter){
     series.get(key).parts.push({ id: row[0], part: part });
   });
   const list = [...series.values()].map(function (s) {
-    s.parts.sort(function (a, b) { return (a.part || 0) - (b.part || 0); });
+    /* v1094 — ترقيم الأجزاء كان بييجي من عمود level بعد ما الدروس انتقلت
+       للداتابيز، فكل الأجزاء بقت «١». بنرقّمهم بالترتيب حسب معرّف المقطع
+       (نفس ترتيب الملف الأصلي)، فالجزء التاني يبقى ٢ فعلًا. */
+    s.parts.sort(function (a, b) { return (a.id || 0) - (b.id || 0); });
+    s.parts.forEach(function (pp, ii) { pp.part = ii + 1; });
     s.first = Math.min.apply(null, s.parts.map(function (p) { return p.id; }));
     return s;
   }).sort(function (a, b) { return (a.first || 0) - (b.first || 0); });
