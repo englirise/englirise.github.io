@@ -6627,7 +6627,7 @@ function idiomCard(r){
     gap.style.cssText = 'display:flex;gap:6px;align-items:center;min-width:0';
     const gi = document.createElement('input');
     gi.type = 'text'; gi.dir = 'ltr'; gi.lang = 'en';
-    gi.placeholder = 'كمّل الجملة…';
+    gi.placeholder = 'اكتب التعبير هنا';
     gi.setAttribute('aria-label', 'كمّل الجملة الناقصة');
     gi.style.cssText = 'flex:1;min-width:0;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);font:inherit;font-size:.84rem';
     const gb = document.createElement('button');
@@ -6635,9 +6635,11 @@ function idiomCard(r){
     gb.style.cssText = 'padding:7px 12px;border:0;border-radius:10px;background:var(--accent);color:#fff;font:inherit;font-size:.8rem;font-weight:800;cursor:pointer';
     const gn = document.createElement('span');
     gn.style.cssText = 'font-size:.78rem;font-weight:700';
+    /* الحالة بتتفضّى أول ما الطالب يعدّل الإجابة، ومفيش علامة سايبة من غير كلام. */
+    gi.addEventListener('input', function () { gn.textContent = ''; });
     gb.addEventListener('click', function () {
       const ok = String(gi.value || '').trim().toLowerCase().replace(/\s+/g, ' ') === String(r[9] || '').toLowerCase();
-      gn.textContent = ok ? '✓' : '✗';
+      gn.textContent = ok ? '✓ صح' : '✗ غلط، جرّب تاني';
       gn.style.color = ok ? '#0A93A6' : '#C0392B';
     });
     gap.append(gi, gb, gn);
