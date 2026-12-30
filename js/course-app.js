@@ -1428,7 +1428,41 @@ function loadUsLessons(cb){
 /* صفحة الجزء: الجزء بيفتح لوحده على الشاشة كلها، وقايمة الأجزاء تفضل تحته.
    كريم (٢٦ ديسمبر): «كل حاجة أضغط عليها تفتح صفحة لوحدها، والدروس التانية
    متبانش». الرجوع بيرجّعك للقايمة زي ما هي. */
-function lsPartPage(title, build){
+
+/* v998 — كل جزء من الدرس صفحة لوحده بلينك خاص (كريم ٣٠ ديسمبر ٢٠٢٦)
+   course.html?l=<series>&part=<n>#listen يفتح نفس الجزء بعد الـrefresh،
+   والرجوع بيرجّع الرابط زي ما كان. */
+function lsPartUrl(series, p){
+  var h = location.hash || '#listen';
+  return '?l=' + encodeURIComponent(series.key || '') + '&part=' + (p.part || 1) + h;
+}
+function lsOpenPart(series, p, fill){
+  var url = lsPartUrl(series, p), pushed = false, base = location.href;
+  try { history.pushState({ lsPart: 1 }, '', url); pushed = true; } catch (e) {}
+  return lsPartPage(series.title + ' · جزء ' + arDigits(p.part || 1), function (body) { fill(body); }, function () {
+    if (!pushed) return;
+    try { history.replaceState(null, '', base); } catch (e) {}
+  });
+}
+function lsOpenFromUrl(){
+  var q; try { q = new URLSearchParams(location.search); } catch (e) { return false; }
+  var l = q.get('l'), part = q.get('part');
+  if (!l || !part) return false;
+  var card = null;
+  document.querySelectorAll('.ls-card').forEach(function (c) { if (!card && c.dataset.series === l) card = c; });
+  if (!card) return false;
+  var body = card.querySelector('.ls-body'); if (body) body.hidden = false;
+  var row = card.querySelector('.ls-row[data-part="' + part + '"]');
+  if (row) { row.click(); return true; }
+  return false;
+}
+function lsTryOpenFromUrl(n){
+  n = n == null ? 12 : n;
+  if (lsOpenFromUrl() || n <= 0) return;
+  setTimeout(function () { lsTryOpenFromUrl(n - 1); }, 250);
+}
+
+function lsPartPage(title, build, onClose){
   const ov = document.createElement('div'); ov.className = 'ls-partpage';
   const bar = document.createElement('div'); bar.className = 'ls-ppbar';
   const back = document.createElement('button'); back.type = 'button'; back.className = 'ls-ppback';
@@ -1437,7 +1471,7 @@ function lsPartPage(title, build){
   bar.append(back, h);
   const body = document.createElement('div'); body.className = 'ls-ppbody';
   ov.append(bar, body);
-  function close(){ ov.remove(); document.body.style.overflow = ''; document.removeEventListener('keydown', onKey); }
+  function close(){ ov.remove(); document.body.style.overflow = ''; document.removeEventListener('keydown', onKey); if (onClose) { try { onClose(); } catch (e) {} } }
   function onKey(e){ if (e.key === 'Escape') close(); }
   back.addEventListener('click', close);
   document.addEventListener('keydown', onKey);
@@ -1454,6 +1488,7 @@ function lsPlayer(series, p){
   let head = null;
   if (series.parts.length > 1) {
     head = document.createElement('button'); head.type = 'button'; head.className = 'ls-row';
+    head.dataset.part = String(p.part || 1); head.dataset.series = series.key || '';
     const n = document.createElement('span'); n.className = 'ls-n';
     n.textContent = 'جزء ' + arDigits(p.part || 1);
     const ar = document.createElement('span'); ar.className = 'ls-arrow'; ar.setAttribute('aria-hidden', 'true'); ar.textContent = '←';
@@ -1489,7 +1524,7 @@ function lsPlayer(series, p){
      عشان الكارت نفسه هو الدرس. */
   if (head) {
     head.addEventListener('click', function () {
-      lsPartPage(series.title + ' · جزء ' + arDigits(p.part || 1), function (body) { fill(body); });
+      lsOpenPart(series, p, fill);
     });
   } else if (LS_IO) { li.__lsFill = function () { fill(li); }; LS_IO.observe(li); }
   else { fill(li); }
@@ -2741,7 +2776,7 @@ function ukCards(level){
   }
   const grid = document.createElement('div'); grid.className = 'ls-grid';
   rows.forEach(function (x, i) {
-    const card = document.createElement('article'); card.className = 'ls-card';
+    const card = document.createElement('article'); card.className = 'ls-card'; card.dataset.series = s.key || '';
     const open = document.createElement('button');
     open.type = 'button'; open.className = 'ls-open'; open.setAttribute('aria-expanded', 'false');
     const num = document.createElement('span'); num.className = 'ls-num-badge';
@@ -2800,6 +2835,7 @@ function ukCards(level){
     grid.appendChild(card);
   });
   wrap.appendChild(grid);
+  setTimeout(lsTryOpenFromUrl, 200);
   return wrap;
 }
 function arDigits(n){ return String(n).replace(/[0-9]/g, function (d) { return '0123456789'[+d]; }); }
@@ -2947,7 +2983,7 @@ function listeningCards(levelFilter){
   rowsIn.forEach(function (row) {
     const title = row[1], part = row[2];
     const key = title.toLowerCase().replace(/[^a-z0-9]+/g, '');
-    if (!series.has(key)) series.set(key, { title: title, parts: [] });
+    if (!series.has(key)) series.set(key, { title: title, key: key, parts: [] });
     series.get(key).parts.push({ id: row[0], part: part });
   });
   const list = [...series.values()].map(function (s) {
@@ -3005,7 +3041,7 @@ function listeningCards(levelFilter){
     chip.addEventListener('click', function () { lsPick(i); });
     chips.push(chip);
 
-    const card = document.createElement('article'); card.className = 'ls-card';
+    const card = document.createElement('article'); card.className = 'ls-card'; card.dataset.series = s.key || '';
     /* كارت الدرس: رقم + عنوان + سطر معلومة (كام كلمة وكام سؤال) + سهم،
        والضغط عليه بيفتح الدرس تحته. */
     const open = document.createElement('button');
@@ -3067,6 +3103,7 @@ function listeningCards(levelFilter){
   /* ملاحظة «مفيش داعي تفتح تليجرام» اتشالت: كريم مش عايز أي ذكر لتليجرام في
      صفحة الاستماع — المقاطع كلها بتشتغل جوه المنصة أصلاً. */
   wrap.appendChild(grid);
+  setTimeout(lsTryOpenFromUrl, 200);
   return wrap;
 }
 
