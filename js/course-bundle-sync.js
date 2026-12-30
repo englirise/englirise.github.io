@@ -7909,34 +7909,47 @@ function paintLevelSkeleton(){
   try {
     var m = /^#level-([a-z]+)-([a-c][12])/i.exec(location.hash || '');
     if (!m) return;
-    var app = document.getElementById('app');
-    if (!app) {
-      var tries = (window.__lvlSkelTries || 0) + 1;
-      window.__lvlSkelTries = tries;
-      if (tries < 60) setTimeout(paintLevelSkeleton, 50);
-      return;
-    }
-    if (app.querySelector('.lvl-tabs') || document.getElementById('lvl-skel')) return;
+    if (document.getElementById('lvl-skel')) return;
     var track = 'accent-' + (m[1] === 'uk' ? 'uk' : 'us');
     var code = m[2].toUpperCase();
     var cache = {};
     try { cache = JSON.parse(localStorage.getItem('lvl-nums:' + track + ':' + code) || '{}') || {}; } catch (e) {}
     var box = document.createElement('div');
     box.id = 'lvl-skel';
-    box.className = 'lvl-tabs is-cards';
+    box.setAttribute('aria-hidden', 'true');
+    box.style.cssText = 'position:fixed;inset:0;z-index:40;background:#F4F9FB;overflow:hidden;padding:14px 12px 80px;pointer-events:none;transition:opacity .18s ease';
+    var wrap = document.createElement('div');
+    wrap.className = 'lvl-tabs is-cards';
+    wrap.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:520px;margin:0 auto';
     var ico = { listen:'\u{1F3A7}', speak:'\u{1F3A4}', read:'\u{1F4D6}', write:'\u270D\uFE0F', grammar:'\u{1F4D8}', words:'\u{1F4AC}' };
     var names = (typeof isEnUi === 'function' && isEnUi()) ? SKILL_LABEL_EN : SKILL_LABEL;
     ['listen','speak','read','write','grammar','words'].forEach(function (id) {
-      var b = document.createElement('button');
-      b.type = 'button'; b.className = 'lvl-tab'; b.disabled = true;
-      var i = document.createElement('span'); i.className = 'lvl-ico'; i.setAttribute('aria-hidden','true'); i.textContent = ico[id];
-      var nm = document.createElement('b'); nm.textContent = (names && names[id]) || '';
-      var s = document.createElement('small');
-      s.textContent = cache[id] ? String(cache[id]) : '\u2026';
+      var b = document.createElement('div');
+      b.className = 'lvl-tab';
+      b.style.cssText = 'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:18px 10px;border-radius:16px;background:#fff;border:1px solid #E3EBF1;color:#0B2230;font:inherit;min-height:96px';
+      var i = document.createElement('span'); i.className = 'lvl-ico'; i.style.fontSize = '20px'; i.textContent = ico[id];
+      var nm = document.createElement('b'); nm.style.fontSize = '.92rem'; nm.textContent = (names && names[id]) || '';
+      var s = document.createElement('small'); s.style.cssText = 'font-size:.78rem;color:#5A7184'; s.textContent = cache[id] ? String(cache[id]) : '\u2026';
       b.append(i, nm, s);
-      box.appendChild(b);
+      wrap.appendChild(b);
     });
-    app.appendChild(box);
+    box.appendChild(wrap);
+    (document.body || document.documentElement).appendChild(box);
+    var done = false;
+    function hide() {
+      if (done) return;
+      done = true;
+      try { box.style.opacity = '0'; } catch (e) {}
+      setTimeout(function () { try { box.remove(); } catch (e) {} }, 220);
+      try { mo.disconnect(); } catch (e) {}
+    }
+    var mo = new MutationObserver(function () {
+      if (location.hash.indexOf('#level-') !== 0) { hide(); return; }
+      var real = document.querySelector('.lvl-tabs:not(#lvl-skel .lvl-tabs)');
+      if (real && !box.contains(real)) hide();
+    });
+    mo.observe(document.body, { childList: true, subtree: true });
+    setTimeout(hide, 12000);
   } catch (e) {}
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paintLevelSkeleton);
