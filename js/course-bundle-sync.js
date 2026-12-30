@@ -7933,7 +7933,8 @@ function paintLevelSkeleton(){
     app.appendChild(box);
   } catch (e) {}
 }
-paintLevelSkeleton();
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paintLevelSkeleton);
+else paintLevelSkeleton();
 function showLevel(track, code, wantTab){
   const myHash = location.hash;
   paint();
