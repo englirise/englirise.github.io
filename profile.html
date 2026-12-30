@@ -89,6 +89,22 @@ h2.pf-h::after{display:none}
 .pf-pts{color:var(--accent);font-weight:700;white-space:nowrap}
 .pf-empty{margin:0;color:var(--muted);font-size:.9rem;background:var(--bg);border:1px dashed var(--line);border-radius:12px;padding:14px}
 .pf-skel{height:14px;border-radius:6px;background:var(--line);opacity:.5;margin:8px 0}
+  /* v1021: كارت «بياناتي» — كل الأزرار بنفس النظام (٤٤px، نفس نصف القطر والخط)،
+     الابتدائي مليان والتاني outline، وصف سويتش واضح للوحة الصدارة. */
+  #pf-account .pf-note{font-size:.86rem;line-height:1.6}
+  #pf-account .rc-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:6px}
+  #pf-account .rc-row input{flex:1 1 100%;min-height:46px;padding:11px 13px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:.95rem}
+  #pf-account .rc-row input:focus{outline:2px solid rgba(10,124,140,.35);outline-offset:1px}
+  #pf-account button{min-height:44px;padding:0 18px;border-radius:12px;font:inherit;font-size:.9rem;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+  #pf-account .rc-row button{background:var(--accent);border:1px solid var(--accent);color:#fff}
+  #pf-account #pf-pw-save{background:transparent;border:1px solid var(--accent);color:var(--accent);margin-top:10px}
+  #pf-account button:disabled{opacity:.6;cursor:default}
+  #pf-account .rc-msg{margin:8px 0 0;font-size:.86rem;min-height:1.3em;line-height:1.5}
+  #pf-account #pf-req-state{margin-top:10px;font-size:.84rem;font-weight:700}
+  #pf-account .pf-hr{margin:16px 0}
+  #pf-account .pf-boardrow{display:flex;flex-direction:row-reverse;align-items:center;justify-content:space-between;gap:12px;min-height:54px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);cursor:pointer;margin:0;font-size:.9rem;font-weight:700;color:var(--text)}
+  #pf-account .pf-boardrow input{width:22px;height:22px;margin:0;accent-color:var(--accent);flex:none}
+  #pf-account #pf-board-note{margin-top:8px}
   /* كارت الكود بقى جزء من الصفحة من أول رسمة، فمش بيتزقّ تحت باقي الكروت بعد التحميل */
   #rc-code .rc-row{display:flex;gap:8px;flex-wrap:wrap}
   #rc-code input{flex:1 1 190px;min-width:0;min-height:44px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:.95rem;letter-spacing:1px;text-transform:uppercase}
@@ -187,8 +203,8 @@ h2.pf-h::after{display:none}
     <p class="rc-msg" id="pf-pw-msg" role="status"></p>
     <p class="pf-note" id="pf-req-state" style="margin-top:6px"></p>
     <div class="pf-hr"></div>
-    <label class="pf-lbl" style="display:flex;align-items:center;gap:10px;margin:14px 0 0;cursor:pointer">
-      <input id="pf-board-toggle" type="checkbox" style="width:20px;height:20px;margin:0;accent-color:var(--accent)">
+    <label class="pf-lbl pf-boardrow" for="pf-board-toggle">
+      <input id="pf-board-toggle" type="checkbox">
       <span>اسمي يظهر في لوحة الصدارة</span>
     </label>
     <p class="pf-note" id="pf-board-note" style="margin-top:4px">شيل العلامة لو مش عايز اسمك يبان في ترتيب صفّك.</p>
