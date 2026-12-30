@@ -2637,18 +2637,13 @@
       if (oldTitle) oldTitle.style.display = "none";
     } catch (e) {}
 
-    var note = h("p", "", "كلمة المرور بتتغير عن طريق مستر كريم.");
+    /* تغيير كلمة المرور بقى من الملف الشخصي — مفيش سطر بيقول إن مستر كريم بيغيّرها. */
+    var note = h("p", "", "تقدر تغيّر كلمة المرور بنفسك من ملفك الشخصي.");
     note.style.cssText = "margin:16px 0 0;font-size:12.5px;color:var(--muted,#8aa0b4);text-align:center";
-    var waBtn = h("button", "text-action", "اطلب كلمة مرور جديدة على واتساب");
-    waBtn.type = "button";
-    waBtn.style.cssText = "display:block;margin:2px auto 0;font-size:13px";
-    waBtn.addEventListener("click", function () {
-      var msg = "السلام عليكم مستر كريم، أنا طالب على Englirise وعايز أغير كلمة المرور بتاعتي."
-        + (phone ? (" رقم الموبايل بتاعي: " + phone + ".") : "");
-      var url = window.engWa ? window.engWa(msg) : "https://wa.me/201558582141?text=" + encodeURIComponent(msg);
-      try { window.open(url, "_blank", "noopener"); } catch (e) { location.href = url; }
-    });
-    box.append(note, waBtn);
+    var pwLink = h("a", "text-action", "غيّر كلمة المرور");
+    pwLink.href = "profile.html#pf-account";
+    pwLink.style.cssText = "display:block;margin:2px auto 0;font-size:13px;text-align:center";
+    box.append(note, pwLink);
 
     return details;
   }
