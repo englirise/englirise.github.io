@@ -4601,8 +4601,16 @@ function lsOpenFromUrl(){
   document.querySelectorAll('.ls-card').forEach(function (c) { if (!card && c.dataset.series === l) card = c; });
   if (!card) return false;
   var body = card.querySelector('.ls-body'); if (body) body.hidden = false;
+  /* الأجزاء بتتبني أول ما الكارت يتفتح. الكارت بقى لينك تنقّل لصفحة الجزء،
+     فلو الأجزاء لسه مبنيّة بنشغّل نفس التهيئة اللي كانت بتشتغل وقت الفتح. */
+  if (card.__lsFillAll) { try { card.__lsFillAll(); } catch (e) {} }
   var row = card.querySelector('.ls-row[data-part="' + part + '"]');
   if (row) { row.click(); return true; }
+  /* محاولة تانية بعد ما الأجزاء تتبني (بتحصل في نفس اللحظة على الأجهزة البطيئة) */
+  setTimeout(function () {
+    var r2 = card.querySelector('.ls-row[data-part="' + part + '"]');
+    if (r2) r2.click();
+  }, 150);
   return false;
 }
 function lsTryOpenFromUrl(n){
@@ -6234,7 +6242,13 @@ function listeningCards(levelFilter){
     s.parts.forEach(function (p) { ul.appendChild(lsPlayer(s, p)); });
     body.appendChild(ul);
     card.appendChild(body);
-    /* نفس الكارت: تنقّل حقيقي لصفحة الجزء بدل الفتح جوه الصفحة. */
+    /* نفس الكارت: تنقّل حقيقي لصفحة الجزء بدل الفتح جوه الصفحة.
+       __lsFillAll بتجهّز الأجزاء لما الصفحة تتفتح بلينك مباشر. */
+    card.__lsFillAll = function () {
+      ul.querySelectorAll('.ls-item').forEach(function (li) {
+        const f = li.__lsFill; if (f) { li.__lsFill = null; f(); }
+      });
+    };
     grid.appendChild(card);
   });
   /* ملاحظة «مفيش داعي تفتح تليجرام» اتشالت: كريم مش عايز أي ذكر لتليجرام في
