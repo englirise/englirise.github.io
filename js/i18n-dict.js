@@ -728,7 +728,16 @@ window.__ENG_DICT = (function () {
     "افتح الدرس":"Open the lesson",
     "أوائل الأسبوع":"This week's top students",
     "أعلى 5 في صفك آخر 7 أيام (الاسم الأول والنسبة فقط).":"Top 5 in your class over the last 7 days (first name and percentage only).",
-    "لا تُظهر اسمي في اللوحة":"Do not show my name on the board"
+    "لا تُظهر اسمي في اللوحة":"Do not show my name on the board",
+    /* v1027: نصوص كانت بتفضل عربي في الوضع الإنجليزي */
+    "رجوع لكورساتي":"Back to my courses",
+    "رجوع لمهارات اللغة":"Back to Language skills",
+    "فيديو أخف وملفات أوفلاين":"Lighter video and offline files",
+    "توفير النت شغال":"Data saver is on",
+    "الملفات بتتحمّل مرة واحدة":"Files download once",
+    "مفتوح":"On",
+    "شغال":"On",
+    "بيتحمّل":"Loading"
   });
   return arToEn;
 })();
