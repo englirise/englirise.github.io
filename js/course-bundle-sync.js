@@ -6990,14 +6990,25 @@ function engLiveSessions(){
     .then(function (r) {
       /* علامة «اتحمّل» بتتحط بس لما نلاقي حصص: نتيجة فاضية مؤقتة (كاش/شبكة)
          كانت بتسيب الكارت مخفي للأبد. */
-      if (r.error || !r.data || !r.data.length) { window.__liveRunning = 0; if (!body.children.length) card.style.display = 'none'; return; }
+      /* صفوف سليمة بس: حصل إن الرد رجع صفوف مش بتاعة الجدول (مفيش عنوان ولا
+         ميعاد) فالكارت كان يرسم «Invalid Date». بنعيد المحاولة بدل ما نعرضه. */
+      const rows = (r.data || []).filter(function (x) {
+        return x && x.title && x.starts_at && !isNaN(new Date(x.starts_at).getTime());
+      });
+      if (r.error || !rows.length) {
+        window.__liveRunning = 0;
+        window.__liveTry = (window.__liveTry || 0) + 1;
+        if (window.__liveTry <= 3) { setTimeout(engLiveSessions, 700); return; }
+        if (!body.children.length) card.style.display = 'none';
+        return;
+      }
       card.setAttribute('data-eng-live', '1');
       card.style.display = 'block';
       body.textContent = '';
       sb.from('live_bookings').select('session_id').then(function (b) {
         const mine = {};
         ((b && b.data) || []).forEach(function (x) { mine[x.session_id] = 1; });
-        r.data.forEach(function (s) {
+        rows.forEach(function (s) {
           const item = mk('div', 'assign-item');
           item.appendChild(mk('strong', '', s.title));
           const when = new Date(s.starts_at).toLocaleString('ar-EG-u-nu-latn');
@@ -7036,7 +7047,7 @@ function engLiveSessions(){
           if (s.lesson_id) { const la = chip(mk('a', '', 'الدرس')); la.href = '#l-' + s.lesson_id; acts.appendChild(la); }
           body.appendChild(item);
         });
-        const next = r.data.map(function (s) { return s.starts_at; }).filter(function (d) { return new Date(d).getTime() > Date.now(); }).sort()[0];
+        const next = rows.map(function (s) { return s.starts_at; }).filter(function (d) { return new Date(d).getTime() > Date.now(); }).sort()[0];
         if (cd && next) {
           if (window.__liveCdTimer) clearInterval(window.__liveCdTimer);
           window.__liveCdTimer = setInterval(function () {
