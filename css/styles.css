@@ -2189,3 +2189,24 @@ html[data-theme="dark"] .lsm-live{color:#9BB0C2}
 /* أنواع الأسئلة: إجابة قصيرة */
 .exam-short,.q-short{display:block;width:100%;box-sizing:border-box;margin-top:8px;padding:12px 14px;border:1px solid var(--line,#DCE7EE);border-radius:12px;font:inherit;background:var(--surface,#fff);color:var(--text,#0B1A28);min-height:46px}
 .exam-short:focus,.q-short:focus{outline:2px solid rgba(18,200,220,.5);border-color:var(--accent,#0A7C8C)}
+/* ---- شريط تقدّم التمرين وزرار الإغلاق (كريم ٣٠ ديسمبر ٢٠٢٦) ----------------
+   الاتنين كانوا من غير أي تنسيق خالص: الزرار بيطلع ملزوق في العنوان وبيتداخل
+   معاه، والشريط بيسيب فراغ كبير تحت التابات. */
+.lx-prog{display:flex;align-items:center;gap:10px;margin:8px 0 0;min-height:40px}
+.lx-prog:empty{display:none}
+.lx-prog .lx-segs{display:flex;gap:4px;flex:1 1 auto;min-width:0}
+.lx-prog .lx-segs i{flex:1 1 0;height:6px;border-radius:99px;background:rgba(10,124,140,.14)}
+.lx-prog .lx-segs i.on{background:var(--accent,#0A7C8C)}
+.lx-prog .lx-count{flex:0 0 auto;font-size:.8rem;font-weight:800;color:var(--muted,#5B7183)}
+.lx-x{flex:0 0 auto;width:40px;height:40px;min-width:40px;display:inline-flex;align-items:center;justify-content:center;
+  border:0;background:transparent;color:var(--muted,#5B7183);font-size:1.05rem;line-height:1;border-radius:50%;cursor:pointer}
+.lx-x:hover,.lx-x:focus-visible{background:rgba(10,124,140,.10)}
+
+/* شريط صفحة الجزء: العنوان الطويل كان بيتداخل مع زرار الرجوع. */
+.ls-ppbar{flex-wrap:nowrap}
+.ls-ppback{flex:0 0 auto}
+.ls-pptitle{min-width:0;flex:1 1 auto;overflow-wrap:anywhere;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* أول عنصر تحت التابات يبدأ قريب منها، مش بعد فراغ كبير. */
+.ls-ppbody > *:first-child{margin-top:0}
+.ls-ppbody .ls-lesson{padding-top:8px}
