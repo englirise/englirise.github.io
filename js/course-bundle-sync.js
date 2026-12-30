@@ -2945,6 +2945,7 @@ var CONFIG = {
     if ((m = t.match(/^(\d+) مواضيع$/))) return m[1] + " topics";
     if ((m = t.match(/^USA1 · مبتدئ$/))) return "US A1 · Beginner";
     if ((m = t.match(/^UKA1 · مبتدئ$/))) return "UK A1 · Beginner";
+    if ((m = t.match(/^(US|UK)\s*(A\d|B\d|C\d)\s*[·•]\s*(مبتدئ|متوسط|متقدم)$/))) return m[1] + " " + m[2] + " · " + ({"مبتدئ":"Beginner","متوسط":"Intermediate","متقدم":"Advanced"}[m[3]]);
     if ((m = weekdayDate(t))) return m;
     return null;
   }
