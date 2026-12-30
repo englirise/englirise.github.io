@@ -2934,6 +2934,12 @@ var CONFIG = {
     if ((m = t.match(/^النهاردة\s*—\s*(.+)$/))) return "Today — " + (weekdayDate(m[1]) || m[1]);
     if ((m = t.match(/^تقدّمك:\s*(\d+)\s*من\s*(\d+)\s*درس\s*\((\d+)%\)$/))) return "Your progress: " + m[1] + " of " + m[2] + " lessons (" + m[3] + "%)";
     if ((m = t.match(/^الجزء\s*(\d+)\s*من\s*(\d+)$/))) return "Part " + m[1] + " of " + m[2];
+    if ((m = t.match(/^المستوى فيه (\d+) درس$/))) return "This level has " + m[1] + " lessons";
+    if ((m = t.match(/^(\d+) أجزاء · (\d+) كلمة · (\d+) سؤال فهم$/))) return m[1] + " parts · " + m[2] + " words · " + m[3] + " comprehension questions";
+    if ((m = t.match(/^(\d+) كلمة · (\d+) سؤال فهم$/))) return m[1] + " words · " + m[2] + " comprehension questions";
+    if ((m = t.match(/^جزء (\d+)$/))) return "Part " + m[1];
+    if ((m = t.match(/^مستوى (A\d|B\d|C\d) من مسار الأكسنت الأمريكي/))) return "Level " + m[1] + " of the American accent track — all the skills in one place.";
+    if ((m = t.match(/^مستوى (A\d|B\d|C\d) من مسار الأكسنت البريطاني/))) return "Level " + m[1] + " of the British accent track — all the skills in one place.";
     if ((m = weekdayDate(t))) return m;
     return null;
   }
