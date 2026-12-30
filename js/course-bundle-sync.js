@@ -6029,6 +6029,7 @@ function arDigits(n){ return String(n).replace(/[0-9]/g, function (d) { return '
 /* الجمع بالعربي: 1 تعبير، 2 تعبيرين، 3-10 تعبيرات، 11+ تعبير. */
 function exprWord(n){
   n = Number(n) || 0;
+  if (isEnUi()) return n === 1 ? '1 expression' : n + ' expressions';
   if (n === 1) return 'تعبير واحد';
   if (n === 2) return 'تعبيرين';
   if (n >= 3 && n <= 10) return arDigits(n) + ' تعبيرات';
@@ -7650,7 +7651,7 @@ function idiomsCard(){
 let LVL_TAB = '';
 /* تعبيرات المستوى: نفس مجموعات «كلمات وتعبيرات» بس كل مستوى بيشوف تعبيراته هو،
    من غير تكرار ولا فلتر — التجميع بالموضوع زي ما هو. */
-function readingWord(n){ return arDigits(n) + ' ' + (n === 1 ? 'قطعة' : n === 2 ? 'قطعتين' : 'قطع'); }
+function readingWord(n){ if (isEnUi()) { n = Number(n) || 0; return n === 1 ? '1 clip' : n + ' clips'; } return arDigits(n) + ' ' + (n === 1 ? 'قطعة' : n === 2 ? 'قطعتين' : 'قطع'); }
 function levelIdiomGroups(code){
   return IDIOMS.filter(function (g) { return g.level === code && g.rows.length; });
 }
@@ -7758,6 +7759,7 @@ function loadGrammar(){
 }
 function topicWord(n){
   n = Number(n) || 0;
+  if (isEnUi()) return n === 1 ? '1 topic' : n + ' topics';
   if (n === 1) return 'موضوع واحد';
   if (n === 2) return 'موضوعين';
   if (n >= 3 && n <= 10) return arDigits(n) + ' مواضيع';
@@ -7792,6 +7794,7 @@ function loadShadow(){
 }
 function lessonWord(n){
   n = Number(n) || 0;
+  if (isEnUi()) return n === 1 ? '1 lesson' : n + ' lessons';
   if (n === 1) return 'درس واحد';
   if (n === 2) return 'درسين';
   if (n >= 3 && n <= 10) return arDigits(n) + ' دروس';
@@ -7799,6 +7802,7 @@ function lessonWord(n){
 }
 function modelWord(n){
   n = Number(n) || 0;
+  if (isEnUi()) return n === 1 ? '1 model paper' : n + ' model papers';
   if (n === 1) return 'نموذج واحد';
   if (n === 2) return 'نموذجين';
   if (n >= 3 && n <= 10) return arDigits(n) + ' نماذج';
