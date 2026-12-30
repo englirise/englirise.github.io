@@ -1122,7 +1122,7 @@
 
     function load() {
       list.textContent = "";
-      window.__sb.from("live_sessions").select("id,grade,title,starts_at,duration_minutes,capacity,published,meeting_url,recording_url,lesson_id").order("starts_at", { ascending: false }).limit(20).then(function (r) {
+      window.__sb.from("live_sessions").select("id,grade,title,starts_at,duration_minutes,capacity,published,recording_url,lesson_id").order("starts_at", { ascending: false }).limit(20).then(function (r) {
         if (r.error) { list.appendChild(U.el("p", "adm-hint bad", "مش قادر أجيب الحصص: " + r.error.message)); return; }
         var rows = r.data || [];
         if (!rows.length) { list.appendChild(U.el("p", "adm-hint", "مفيش حصص.")); return; }
