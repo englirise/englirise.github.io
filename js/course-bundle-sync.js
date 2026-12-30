@@ -5925,8 +5925,11 @@ function ukCards(level){
   const grid = document.createElement('div'); grid.className = 'ls-grid';
   rows.forEach(function (x, i) {
     const card = document.createElement('article'); card.className = 'ls-card'; card.dataset.series = s.key || '';
-    const open = document.createElement('button');
-    open.type = 'button'; open.className = 'ls-open'; open.setAttribute('aria-expanded', 'false');
+    /* كارت الدرس بينقّل لصفحة الجزء الأولى بلينك حقيقي (كريم ٣٠ ديسمبر). */
+    const open = document.createElement('a');
+    open.className = 'ls-open';
+    open.href = 'course.html?ls=' + encodeURIComponent(s.key || '') + '&part=1#listen';
+    open.setAttribute('aria-expanded', 'true');
     const num = document.createElement('span'); num.className = 'ls-num-badge';
     num.textContent = arDigits(i + 1);
     const icon = lsTopicIcon(x.t + ' ' + (lsArTitle(x.t) || ''));
@@ -5973,13 +5976,7 @@ function ukCards(level){
     holder.appendChild(li);
     body.appendChild(holder);
     card.appendChild(body);
-    open.addEventListener('click', function () {
-      const willOpen = body.hidden;
-      body.hidden = !willOpen;
-      card.classList.toggle('is-open', willOpen);
-      if (willOpen) card.classList.add('lp-on');
-      open.setAttribute('aria-expanded', String(willOpen));
-    });
+    /* مفيش فتح جوه الصفحة: الضغط على الكارت تنقّل حقيقي لصفحة الجزء. */
     grid.appendChild(card);
   });
   wrap.appendChild(grid);
@@ -6192,8 +6189,11 @@ function listeningCards(levelFilter){
     const card = document.createElement('article'); card.className = 'ls-card'; card.dataset.series = s.key || '';
     /* كارت الدرس: رقم + عنوان + سطر معلومة (كام كلمة وكام سؤال) + سهم،
        والضغط عليه بيفتح الدرس تحته. */
-    const open = document.createElement('button');
-    open.type = 'button'; open.className = 'ls-open'; open.setAttribute('aria-expanded', 'false');
+    /* كارت الدرس بينقّل لصفحة الجزء الأولى بلينك حقيقي (كريم ٣٠ ديسمبر). */
+    const open = document.createElement('a');
+    open.className = 'ls-open';
+    open.href = 'course.html?ls=' + encodeURIComponent(s.key || '') + '&part=1#listen';
+    open.setAttribute('aria-expanded', 'true');
     const num = document.createElement('span'); num.className = 'ls-num-badge';
     num.textContent = arDigits(i + 1);
     const icon = lsTopicIcon(s.title + ' ' + (lsArTitle(s.title) || ''));
@@ -6234,18 +6234,7 @@ function listeningCards(levelFilter){
     s.parts.forEach(function (p) { ul.appendChild(lsPlayer(s, p)); });
     body.appendChild(ul);
     card.appendChild(body);
-    open.addEventListener('click', function () {
-      const willOpen = body.hidden;
-      body.hidden = !willOpen;
-      card.classList.toggle('is-open', willOpen);
-      if (willOpen) card.classList.add('lp-on');
-      open.setAttribute('aria-expanded', String(willOpen));
-      if (willOpen) {
-        ul.querySelectorAll('.ls-item').forEach(function (li) {
-          const f = li.__lsFill; if (f) { li.__lsFill = null; f(); }
-        });
-      }
-    });
+    /* نفس الكارت: تنقّل حقيقي لصفحة الجزء بدل الفتح جوه الصفحة. */
     grid.appendChild(card);
   });
   /* ملاحظة «مفيش داعي تفتح تليجرام» اتشالت: كريم مش عايز أي ذكر لتليجرام في
@@ -7017,38 +7006,6 @@ function courseRowsNode(rows, admG){
   return list;
 }
 
-/* ---- المفضلة في «كورساتي» -------------------------------------------------
-   الدروس اللي الطالب علّم عليها النجمة جوه الدرس (جدول favorites، kind=lesson).
-   بتظهر تحت كروت كورساتي، ولو مفيش حاجة بتقول له إزاي يضيف. */
-async function mountFavorites(host){
-  if (!host || host.__done) return;
-  host.__done = true;
-  if (!window.__sb) return;
-  const head = h('h2',{class:'cc-sec-h'},'المفضلة');
-  const box = h('div',{class:'fav-list'});
-  const row = (title, sub2, href) => h('a',{
-    class:'fav-item',
-    href: href || 'course.html',
-    style:'display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--panel,#fff);border:1px solid var(--edge,#dbe6ef);border-radius:14px;padding:12px 14px;margin:8px 0;text-decoration:none;color:inherit;min-height:52px'
-  }, h('b',{style:'font-size:.98rem'}, title), h('span',{style:'font-size:.85rem;color:#5b7183'}, sub2 || ''));
-  const note = (txt) => h('p',{class:'empty',style:'margin:6px 2px;color:#5b7183;line-height:1.8'}, txt);
-  host.appendChild(head);
-  host.appendChild(box);
-  box.appendChild(note('بنجهّز مفضلتك…'));
-  try {
-    const f = await window.__sb.from('favorites').select('ref_id').eq('kind','lesson');
-    if (f.error) throw f.error;
-    const ids = [...new Set((f.data || []).map(r => r.ref_id).filter(Boolean))];
-    if (!ids.length) { box.replaceChildren(note('لسه مضفتش دروس للمفضلة. افتح أي درس ودوس النجمة ☆ وهو هيظهر هنا.')); return; }
-    const ls = await window.__sb.from('lessons').select('id,title').in('id', ids);
-    const rows = (!ls.error && Array.isArray(ls.data)) ? ls.data : [];
-    if (!rows.length) { box.replaceChildren(note('الدروس اللي في مفضلتك مش متاحة دلوقتي.')); return; }
-    box.replaceChildren(...rows.map(l => row(l.title || 'درس', 'افتح الدرس ←', 'course.html?l=' + encodeURIComponent(l.id))));
-  } catch (e) {
-    box.replaceChildren(note('مش قادرين نجيب مفضلتك دلوقتي. جرّب تحديث الصفحة.'));
-  }
-}
-
 async function showCourses(){
   try { document.body.classList.add('on-courses'); } catch (e) {}
   const gq = new URLSearchParams(location.search).get('grade');
@@ -7126,12 +7083,8 @@ async function showCourses(){
           restRows.length ? rowsFor(restRows) : '');
       } else body = own;
     }
-    /* المفضلة تحت كروت كورساتي: الدروس اللي الطالب علّم عليها النجمة. */
-    const favHost = h('div',{class:'fav-host'});
-    body = (body && body.nodeType) ? h('div',{}, body, favHost) : h('div',{}, String(body || ''), favHost);
     show(head, sub, gradeBar, noGradeBar, body);
     placeGoal();
-    mountFavorites(favHost);
   }
 
   // A student with one course never sees this list: hand straight over to the course,
