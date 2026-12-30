@@ -5947,6 +5947,7 @@ function ukLesson(x){
   if (UK_SCRIPTS[x.u]) wrap.appendChild(ukScript(x.u));
   return wrap;
 }
+function isEnUi(){ return /^en/i.test(document.documentElement.lang || 'en'); }
 function ukCards(level){
   /* نفس كارت المسار الأمريكي بالحرف (نفس .ls-card و.ls-grid و.ls-open):
      رقم في مربع + عنوان عربي وتحته الإنجليزي + سطر المعلومة + سهم، والضغط
@@ -5963,12 +5964,12 @@ function ukCards(level){
   }
   const grid = document.createElement('div'); grid.className = 'ls-grid';
   rows.forEach(function (x, i) {
-    const card = document.createElement('article'); card.className = 'ls-card'; card.dataset.series = s.key || '';
+    const card = document.createElement('article'); card.className = 'ls-card'; card.dataset.series = x.u || '';
     /* كارت الدرس بينقّل لصفحة الجزء الأولى بلينك حقيقي (كريم ٣٠ ديسمبر):
        التنقّل حقيقي في نفس التاب، والرابط يشتغل حتى بدون JS. */
     const open = document.createElement('a');
     open.className = 'ls-open';
-    open.href = 'course.html?ls=' + encodeURIComponent(s.key || '') + '&part=1#listen';
+    open.href = 'course.html?ls=' + encodeURIComponent(x.u || '') + '&part=1#listen';
     open.setAttribute('aria-expanded', 'true');
     const num = document.createElement('span'); num.className = 'ls-num-badge';
     num.textContent = arDigits(i + 1);
@@ -6233,7 +6234,7 @@ function listeningCards(levelFilter){
        التنقّل حقيقي في نفس التاب، والرابط يشتغل حتى بدون JS. */
     const open = document.createElement('a');
     open.className = 'ls-open';
-    open.href = 'course.html?ls=' + encodeURIComponent(s.key || '') + '&part=1#listen';
+    open.href = 'course.html?ls=' + encodeURIComponent(x.u || '') + '&part=1#listen';
     open.setAttribute('aria-expanded', 'true');
     const num = document.createElement('span'); num.className = 'ls-num-badge';
     num.textContent = arDigits(i + 1);
