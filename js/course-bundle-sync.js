@@ -6539,7 +6539,10 @@ function openIdiomPage(r){
     body.appendChild(card);
   }, function () { try { history.replaceState(null, '', base); } catch (e) {} });
   var bar = ov.querySelector('.ls-ppbar');
-  if (bar) bar.style.cssText = 'display:flex;align-items:center;gap:10px;padding:12px 14px;position:sticky;top:0;background:var(--surface,#fff);z-index:2;border-bottom:1px solid var(--line,#e3ebf1)';
+  if (bar) {
+    bar.style.cssText = 'align-items:center;gap:10px;padding:12px 14px;position:sticky;top:0;background:var(--surface,#fff);z-index:2;border-bottom:1px solid var(--line,#e3ebf1)';
+    try { bar.style.setProperty('display', 'flex', 'important'); } catch (e) { bar.style.display = 'flex'; }
+  }
   var lvc = ov.querySelector('.lp-lvl');
   if (lvc) lvc.style.display = 'none';
   return ov;
