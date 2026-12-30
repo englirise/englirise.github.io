@@ -7901,11 +7901,45 @@ function modelWord(n){
   return arDigits(n) + ' نموذج';
 }
 const WRITE_KIND = { email:'إيميل', paragraph:'فقرة', essay:'مقال', story:'قصة' };
+/* v1088 — هيكل المستوى يظهر فورًا (كريم ٣٠ ديسمبر). أول رسم لصفحة المستوى كان
+   مستني bootstrap الجلسة والبروفايل (٣.٥ ثانية أو أكتر على الشبكة الضعيفة)،
+   فالطالب يشوف صفحة فاضية. بنحط الست كروت فورًا بأرقام محفوظة من آخر زيارة،
+   والرندر الحقيقي بيشيل الهيكل ده أول ما يشتغل. */
+function paintLevelSkeleton(){
+  try {
+    var m = /^#level-([a-z]+)-([a-c][12])/i.exec(location.hash || '');
+    if (!m) return;
+    var app = document.getElementById('app');
+    if (!app || app.querySelector('.lvl-tabs')) return;
+    var track = 'accent-' + (m[1] === 'uk' ? 'uk' : 'us');
+    var code = m[2].toUpperCase();
+    var cache = {};
+    try { cache = JSON.parse(localStorage.getItem('lvl-nums:' + track + ':' + code) || '{}') || {}; } catch (e) {}
+    var box = document.createElement('div');
+    box.id = 'lvl-skel';
+    box.className = 'lvl-tabs is-cards';
+    var ico = { listen:'\u{1F3A7}', speak:'\u{1F3A4}', read:'\u{1F4D6}', write:'\u270D\uFE0F', grammar:'\u{1F4D8}', words:'\u{1F4AC}' };
+    var names = (typeof isEnUi === 'function' && isEnUi()) ? SKILL_LABEL_EN : SKILL_LABEL;
+    ['listen','speak','read','write','grammar','words'].forEach(function (id) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'lvl-tab'; b.disabled = true;
+      var i = document.createElement('span'); i.className = 'lvl-ico'; i.setAttribute('aria-hidden','true'); i.textContent = ico[id];
+      var nm = document.createElement('b'); nm.textContent = (names && names[id]) || '';
+      var s = document.createElement('small');
+      s.textContent = cache[id] ? String(cache[id]) : '\u2026';
+      b.append(i, nm, s);
+      box.appendChild(b);
+    });
+    app.appendChild(box);
+  } catch (e) {}
+}
+paintLevelSkeleton();
 function showLevel(track, code, wantTab){
   const myHash = location.hash;
   paint();
   refreshWhenReady(myHash, paint);
   function paint(){
+  var __sk = document.getElementById('lvl-skel'); if (__sk) __sk.remove();
   const lv = CEFR_LEVELS.filter(function (x) { return x[0] === code; })[0] || CEFR_LEVELS[0];
   const a = ACCENTS[track] || ACCENTS['accent-us'];
   const s = levelSkills(track, lv[0]);
