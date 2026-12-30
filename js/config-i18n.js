@@ -72,6 +72,7 @@ var CONFIG = {
     if ((m = t2.match(/^([A-C][12])\s*·\s*(.+)$/)) && LN[m[2].trim()]) return t.replace(m[2].trim(), LN[m[2].trim()]);
     if ((m = t.match(/^الوحدة\s*(\d+)\s*[—-]\s*(.+)$/))) return "Unit " + m[1] + " — " + m[2];
     if ((m = t.match(/^([0-9\d\u0660-\u0669]+)\s*درس$/))) { var ln = m[1].replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); }); return ln === "1" ? "1 lesson" : ln + " lessons"; }
+    if ((m = t.match(/^([0-9\d\u0660-\u0669]+)\s*(مستوى|مستويات)$/))) { var lvn = m[1].replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); }); return lvn === "1" ? "1 level" : lvn + " levels"; }
     if ((m = t.match(/^([0-9\d\u0660-\u0669]+)\s*(وحدة|وحدات)$/))) { var un = m[1].replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); }); return un === "1" ? "1 unit" : un + " units"; }
     if (/^افتح المرحلة\s*←$/.test(t.trim())) return "Open the stage →";
     if (t.trim() === "افتح المرحلة") return "Open the stage";
