@@ -4684,7 +4684,12 @@ function lsPlayer(series, p){
     const n = document.createElement('span'); n.className = 'ls-n';
     n.textContent = isEnUi() ? ('Part ' + (p.part || 1) + ' of ' + series.parts.length) : ('جزء ' + arDigits(p.part || 1) + ' من ' + arDigits(series.parts.length));
     const ar = document.createElement('span'); ar.className = 'ls-arrow'; ar.setAttribute('aria-hidden', 'true'); ar.textContent = isEnUi() ? '→' : '←';
-    head.append(n, ar);
+    /* حالة الجزء: متذاكر لو الطالب خلّصه، وغير كده متفتح. */
+    const st = document.createElement('span'); st.className = 'ls-pstate';
+    var pDone = (typeof file !== 'undefined' && file) ? doneSet.has(file) : false;
+    st.textContent = pDone ? (isEnUi() ? '✓ Done' : '✓ متذاكر') : (isEnUi() ? 'Open' : 'متفتح');
+    st.style.cssText = 'font-size:.72rem;font-weight:800;margin-inline-start:auto;padding:2px 8px;border-radius:999px;' + (pDone ? 'color:#04121C;background:#12C8DC;' : 'color:#8FB3C4;background:rgba(127,230,246,.16);');
+    head.append(n, st, ar);
     li.appendChild(head);
   }
   if (!file) return li;
