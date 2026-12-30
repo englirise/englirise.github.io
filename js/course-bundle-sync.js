@@ -4672,8 +4672,8 @@ function lsPlayer(series, p){
     head = document.createElement('button'); head.type = 'button'; head.className = 'ls-row';
     head.dataset.part = String(p.part || 1); head.dataset.series = series.key || '';
     const n = document.createElement('span'); n.className = 'ls-n';
-    n.textContent = 'جزء ' + arDigits(p.part || 1);
-    const ar = document.createElement('span'); ar.className = 'ls-arrow'; ar.setAttribute('aria-hidden', 'true'); ar.textContent = '←';
+    n.textContent = isEnUi() ? ('Part ' + (p.part || 1) + ' of ' + series.parts.length) : ('جزء ' + arDigits(p.part || 1) + ' من ' + arDigits(series.parts.length));
+    const ar = document.createElement('span'); ar.className = 'ls-arrow'; ar.setAttribute('aria-hidden', 'true'); ar.textContent = isEnUi() ? '→' : '←';
     head.append(n, ar);
     li.appendChild(head);
   }
