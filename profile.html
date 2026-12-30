@@ -274,7 +274,9 @@ h2.pf-h::after{display:none}
     var v = String(nameIn.value || "").trim().replace(/\s+/g, " ");
     if (v.length < 3) return say(nameMsg, "اكتب اسمك بالكامل (3 حروف على الأقل).", false);
     busy(nameBtn, true, "بنحفظ…");
-    sb.from("profiles").update({ full_name: v }).eq("id", user.id).then(function (r) {
+    /* الاسم بيتغيّر من دالة على السيرفر (set_my_full_name) بتحدّث صف الطالب نفسه
+       بس — لأن جدول profiles محمي من تعديل بيانات الهوية من المتصفح. */
+    sb.rpc("set_my_full_name", { p_name: v }).then(function (r) {
       if (r.error) {
         busy(nameBtn, false);
         /* المنصة مقفولة على تعديل الاسم من الطالب نفسه (identity fields are admin-only)
