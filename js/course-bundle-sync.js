@@ -4690,8 +4690,11 @@ function lsPlayer(series, p){
     head = document.createElement('a'); head.className = 'ls-row';
     head.href = 'course.html?ls=' + encodeURIComponent(series.key || '') + '&part=' + (p.part || 1) + '#listen';
     head.dataset.part = String(p.part || 1); head.dataset.series = series.key || '';
-    const n = document.createElement('span'); n.className = 'ls-n';
-    n.textContent = isEnUi() ? ('Part ' + (p.part || 1) + ' of ' + series.parts.length) : ('جزء ' + arDigits(p.part || 1) + ' من ' + arDigits(series.parts.length));
+    /* v1093 — كل جزء صف لوحده بنفس اسم الدرس ورقمه (كريم ٣٠ ديسمبر):
+       «At home» و«At home 2» بدل صف واحد بيقول «جزء ١ من ٢». */
+    const n = document.createElement('span'); n.className = 'ls-n ls-title';
+    n.style.cssText = 'font-weight:800;font-size:.95rem;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
+    n.textContent = String(series.title || '') + ((p.part || 1) > 1 ? ' ' + (p.part || 1) : '');
     const ar = document.createElement('span'); ar.className = 'ls-arrow'; ar.setAttribute('aria-hidden', 'true'); ar.textContent = isEnUi() ? '→' : '←';
     /* حالة الجزء: متذاكر لو الطالب خلّصه، وغير كده متفتح. */
     const st = document.createElement('span'); st.className = 'ls-pstate';
