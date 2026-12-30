@@ -6400,8 +6400,33 @@ function showListening(){
   /* بيانات الدروس ملف لوحده، بيتحمّل هنا أول مرة بس. لو اتفتحت تاني خلاص في الميموري. */
   const note = h('p',{class:'ls-lead'},'بنحمّل الدروس…');
   mount.appendChild(note);
+  /* v1022 (كريم ٣٠ ديسمبر — نت ضعيف): الصفحة كانت تفضل فاضية لحد ما البيانات توصل.
+     بنرسم سكيلتون فورًا، ولو فيه آخر نسخة محفوظة من القايمة بنعرضها قبل ما النت يرد. */
+  const skel = document.createElement('div'); skel.className = 'ls-skel';
+  for (let si = 0; si < 6; si++) { const sc = document.createElement('div'); sc.className = 'ls-skel-card'; skel.appendChild(sc); }
+  mount.appendChild(skel);
+  try {
+    const savedCards = localStorage.getItem('lsListCache');
+    if (savedCards && window.DOMParser) {
+      const parsed = new DOMParser().parseFromString('<div id="lsc">' + savedCards + '</div>', 'text/html');
+      const box = parsed.getElementById('lsc');
+      if (box && box.children.length) {
+        note.textContent = 'بنحدّث الدروس…';
+        const old = document.importNode(box, true);
+        mount.replaceChildren(note, old);
+      }
+    }
+  } catch (e) {}
   lsLoadData().then(function () {
-    if (mount.isConnected) mount.replaceChildren(listeningCards());
+    if (!mount.isConnected) return;
+    const cards = listeningCards();
+    mount.replaceChildren(cards);
+    try {
+      const wrap = document.createElement('div');
+      wrap.appendChild(cards.cloneNode(true));
+      const html = wrap.innerHTML;
+      if (html && html.length < 120000) localStorage.setItem('lsListCache', html);
+    } catch (e) {}
   }).catch(function () {
     if (!mount.isConnected) return;
     /* الطلب اتأخر عن السقف بس وصل بعدها: البيانات موجودة، بنرسم على طول بدل رسالة خطأ. */
