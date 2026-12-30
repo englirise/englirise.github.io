@@ -3189,10 +3189,31 @@ function lsLoadDbRows(){
   if (lsDbReq) return lsDbReq;
   const sb = window.__sb;
   if (!sb) return Promise.resolve({ ok: false, rows: [] });
-  lsDbReq = sb.from('listening_clips').select('ext_id,title,level,position,published').eq('published', true).order('position')
+  /* v1101 — الصفوف لازم تبقى من جدول المقاطع نفسه: حصل إن الطلب رجع صفوف
+     جدول تاني (٥ صفوف مفيهاش ext_id ولا title)، فالتاب كان يطلع «مفيش مقاطع
+     استماع» رغم إن المقاطع موجودة. بنتحقق من شكل الصف، وبنعيد الطلب مرة،
+     وبعدها بنرجع للملف المتولّد بدل ما نعرض حالة فاضية غلط. */
+  const lsGoodRows = function (data) {
+    return (data || []).filter(function (x) {
+      return x && (typeof x.ext_id === "number" || /^\d+$/.test(String(x.ext_id || ""))) && x.title;
+    });
+  };
+  const lsRowsOf = function (data) {
+    return lsGoodRows(data).map(function (x) { return [Number(x.ext_id), x.title, x.level]; });
+  };
+  const lsRetryClips = function () {
+    return sb.from("listening_clips").select("ext_id,title,level").eq("published", true).order("position")
+      .then(function (r2) {
+        const rows2 = (r2 && !r2.error) ? lsRowsOf(r2.data) : [];
+        return rows2.length ? { ok: true, rows: rows2 } : { ok: false, rows: [] };
+      }, function () { return { ok: false, rows: [] }; });
+  };
+  lsDbReq = sb.from("listening_clips").select("ext_id,title,level,position,published").eq("published", true).order("position")
     .then(function (r) {
       if (r.error) return { ok: false, rows: [] };
-      return { ok: true, rows: (r.data || []).map(function (x) { return [x.ext_id, x.title, x.level]; }) };
+      const rows = lsRowsOf(r.data);
+      if (!rows.length && (r.data || []).length) return lsRetryClips();
+      return { ok: true, rows: rows };
     })
     .catch(function () { return { ok: false, rows: [] }; });
   return lsDbReq;
