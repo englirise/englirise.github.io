@@ -2940,6 +2940,11 @@ var CONFIG = {
     if ((m = t.match(/^جزء (\d+)$/))) return "Part " + m[1];
     if ((m = t.match(/^مستوى (A\d|B\d|C\d) من مسار الأكسنت الأمريكي/))) return "Level " + m[1] + " of the American accent track — all the skills in one place.";
     if ((m = t.match(/^مستوى (A\d|B\d|C\d) من مسار الأكسنت البريطاني/))) return "Level " + m[1] + " of the British accent track — all the skills in one place.";
+    if ((m = t.match(/^(\d+) مقطع$/))) return m[1] + " clips";
+    if ((m = t.match(/^(\d+) قطع$/))) return m[1] + " clips";
+    if ((m = t.match(/^(\d+) مواضيع$/))) return m[1] + " topics";
+    if ((m = t.match(/^USA1 · مبتدئ$/))) return "US A1 · Beginner";
+    if ((m = t.match(/^UKA1 · مبتدئ$/))) return "UK A1 · Beginner";
     if ((m = weekdayDate(t))) return m;
     return null;
   }
