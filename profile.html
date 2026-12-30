@@ -174,29 +174,27 @@ h2.pf-h::after{display:none}
   </section>
   <section class="pf-card" id="pf-account">
     <h2 class="pf-h">بياناتي</h2>
-    <p class="pf-note" style="margin-top:0">تقدر تغيّر اسمك أو كلمة المرور من هنا. الصف بيتغيّر عن طريق مستر كريم.</p>
+    <p class="pf-note" style="margin-top:0">تغيير الاسم أو كلمة المرور بيتبعت طلب لمستر كريم، وهو بيوافق عليه. الصف بيتغيّر من عنده كمان.</p>
     <label class="pf-lbl" for="pf-name-input">الاسم بالكامل</label>
     <div class="rc-row">
       <input id="pf-name-input" type="text" maxlength="80" autocomplete="name" aria-label="الاسم بالكامل">
-      <button id="pf-name-save" type="button">حفظ الاسم</button>
+      <button id="pf-name-save" type="button">ابعت طلب تغيير الاسم</button>
     </div>
     <p class="rc-msg" id="pf-name-msg" role="status"></p>
+    <div class="pf-hr"></div>
+    <p class="pf-note" style="margin-top:12px">لو عايز كلمة مرور جديدة، ابعت طلب ومستر كريم هيبعتهالك على واتساب بعد الموافقة.</p>
+    <button class="pf-btn" id="pf-pw-save" type="button">اطلب كلمة مرور جديدة</button>
+    <p class="rc-msg" id="pf-pw-msg" role="status"></p>
+    <p class="pf-note" id="pf-req-state" style="margin-top:6px"></p>
     <div class="pf-hr"></div>
     <label class="pf-lbl" style="display:flex;align-items:center;gap:10px;margin:14px 0 0;cursor:pointer">
       <input id="pf-board-toggle" type="checkbox" style="width:20px;height:20px;margin:0;accent-color:var(--accent)">
       <span>اسمي يظهر في لوحة الصدارة</span>
     </label>
     <p class="pf-note" id="pf-board-note" style="margin-top:4px">شيل العلامة لو مش عايز اسمك يبان في ترتيب صفّك.</p>
-    <div class="pf-hr"></div>
-    <label class="pf-lbl" for="pf-pw-current">كلمة المرور الحالية</label>
-    <input class="pf-inp" id="pf-pw-current" type="password" autocomplete="current-password" aria-label="كلمة المرور الحالية">
-    <label class="pf-lbl" for="pf-pw-new">كلمة المرور الجديدة (8 أحرف على الأقل)</label>
-    <input class="pf-inp" id="pf-pw-new" type="password" autocomplete="new-password" minlength="8" aria-label="كلمة المرور الجديدة">
-    <button class="pf-btn" id="pf-pw-save" type="button">تغيير كلمة المرور</button>
-    <p class="rc-msg" id="pf-pw-msg" role="status"></p>
   </section>
 
-    <section class="pf-card pf-minor" id="rc-code">
+  <section class="pf-card pf-minor" id="rc-code">
     <h2 class="pf-h" data-txt="profile.code.title">عندك كود فاتورة؟</h2>
     <p class="pf-note" style="margin-top:0" data-txt="profile.code.intro">دفعت بفودافون كاش ووصلك كود؟ اكتبه هنا.</p>
     <div class="rc-row">
@@ -226,10 +224,10 @@ h2.pf-h::after{display:none}
 <script src="js/view-cache.js?v=914"></script>
 <script src="vendor/supabase-2.121.0.min.js?v=942" integrity="sha384-H5SGbUFqgIfvUHFBQEARjSPynS3hFD9hCLGTXLJs497R6mPdhM+amOXP42zcw6qP" crossorigin="anonymous"></script>
 <script>
-/* بياناتي: تعديل الاسم وتغيير كلمة المرور (٣٠ ديسمبر).
-   تغيير كلمة المرور بيطلب كلمة المرور الحالية الأول — جهاز مسروق أو موبايل
-   واحد بين اتنين ما يقدرش يقفل صاحب الحساب بره. الصف مقفول عن قصد: الصف هو
-   مفتاح المحتوى المدفوع، وبيتغيّر من لوحة الأدمن بس. */
+/* بياناتي: طلبات تعديل الاسم وكلمة المرور (كريم ٣٠ ديسمبر ٢٠٢٦).
+   الطالب مبقاش بيغيّر حاجة بنفسه: بيبعت طلب، وكريم بيوافق أو يرفض من لوحة
+   الأدمن. كلمة المرور عمرها ما بتتخزن هنا — بتتولّد وقت الموافقة وبتظهر لكريم
+   مرة واحدة. */
 (function () {
   var API = "https://muylazfwejossqxfxgis.supabase.co";
   var KEY = "sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp";
@@ -238,23 +236,31 @@ h2.pf-h::after{display:none}
   var nameIn = document.getElementById("pf-name-input");
   var nameBtn = document.getElementById("pf-name-save");
   var nameMsg = document.getElementById("pf-name-msg");
-  var pwCur = document.getElementById("pf-pw-current");
-  var pwNew = document.getElementById("pf-pw-new");
   var pwBtn = document.getElementById("pf-pw-save");
   var pwMsg = document.getElementById("pf-pw-msg");
-  if (!nameIn || !pwNew) return;
+  var stateEl = document.getElementById("pf-req-state");
+  var boardT = document.getElementById("pf-board-toggle");
+  var boardN = document.getElementById("pf-board-note");
   var user = null;
 
-  function say(el, txt, ok) {
-    if (!el) return;
-    el.textContent = txt;
-    el.style.color = ok ? "var(--good)" : "var(--bad)";
-  }
+  function say(el, txt, ok) { if (!el) return; el.textContent = txt; el.style.color = ok ? "var(--good)" : "var(--bad)"; }
   function busy(btn, on, label) {
     if (!btn) return;
     btn.disabled = !!on;
-    if (on) { btn.dataset.label = btn.textContent; btn.textContent = label || "بنجهّز…"; }
-    else if (btn.dataset.label) { btn.textContent = btn.dataset.label; }
+    if (on) { btn.dataset.label = btn.textContent; btn.textContent = label || "بنبعت…"; }
+    else if (btn.dataset.label) btn.textContent = btn.dataset.label;
+  }
+  var KIND = { name: "تغيير الاسم", password: "كلمة مرور جديدة" };
+  var ST = { pending: "قيد المراجعة", approved: "تمت الموافقة", rejected: "مرفوض" };
+
+  function loadState() {
+    if (!user || !stateEl) return;
+    sb.from("profile_change_requests").select("kind,status,created_at,new_name").order("created_at", { ascending: false }).limit(4).then(function (r) {
+      if (r.error || !Array.isArray(r.data) || !r.data.length) { stateEl.textContent = ""; return; }
+      var last = r.data[0];
+      stateEl.textContent = "آخر طلب: " + (KIND[last.kind] || last.kind) + " — " + (ST[last.status] || last.status);
+      stateEl.style.color = last.status === "rejected" ? "var(--bad)" : (last.status === "approved" ? "var(--good)" : "var(--muted)");
+    }, function () {});
   }
 
   sb.auth.getSession().then(function (r) {
@@ -263,86 +269,61 @@ h2.pf-h::after{display:none}
     user = s.user;
     var nm = (s.user.user_metadata && s.user.user_metadata.full_name) || "";
     if (nm) nameIn.value = nm;
-    /* الاسم من البروفايل أدق من الميتاداتا لو الطالب عدّله قبل كده */
-    sb.from("profiles").select("full_name").eq("id", s.user.id).maybeSingle().then(function (pr) {
-      if (!pr.error && pr.data && pr.data.full_name) nameIn.value = pr.data.full_name;
+    sb.from("profiles").select("full_name,show_on_class_board").eq("id", s.user.id).maybeSingle().then(function (pr) {
+      if (!pr.error && pr.data) {
+        if (pr.data.full_name) nameIn.value = pr.data.full_name;
+        if (boardT) boardT.checked = pr.data.show_on_class_board !== false;
+      }
     }, function () {});
+    loadState();
   });
 
   if (nameBtn) nameBtn.addEventListener("click", function () {
     if (!user) return say(nameMsg, "سجّل دخولك الأول.", false);
     var v = String(nameIn.value || "").trim().replace(/\s+/g, " ");
     if (v.length < 3) return say(nameMsg, "اكتب اسمك بالكامل (3 حروف على الأقل).", false);
-    busy(nameBtn, true, "بنحفظ…");
-    /* الاسم بيتغيّر من دالة على السيرفر (set_my_full_name) بتحدّث صف الطالب نفسه
-       بس — لأن جدول profiles محمي من تعديل بيانات الهوية من المتصفح. */
-    sb.rpc("set_my_full_name", { p_name: v }).then(function (r) {
-      if (r.error) {
-        busy(nameBtn, false);
-        /* المنصة مقفولة على تعديل الاسم من الطالب نفسه (identity fields are admin-only)
-           لحد ما يبقى فيه دالة تسمح بتغيير الاسم بس. بنقولها بصراحة بدل «جرّب تاني». */
-        if (/profile_fields_locked|admin-only/i.test(String(r.error.message || "") + " " + String(r.error.hint || ""))) {
-          return say(nameMsg, "تغيير الاسم مقفول من إعدادات المنصة — كلّم مستر كريم يعدّله لك.", false);
-        }
-        return say(nameMsg, "مش قادرين نحفظ الاسم دلوقتي. جرّب تاني.", false);
-      }
-      try { sb.auth.updateUser({ data: { full_name: v } }); } catch (e) {}
-      var head = document.querySelector(".pf-name");
-      if (head) head.textContent = v;
+    busy(nameBtn, true, "بنبعت…");
+    sb.rpc("request_name_change", { p_name: v }).then(function (r) {
       busy(nameBtn, false);
-      say(nameMsg, "الاسم اتغيّر ✓", true);
-    }, function () { busy(nameBtn, false); say(nameMsg, "مش قادرين نحفظ الاسم دلوقتي. جرّب تاني.", false); });
+      if (r.error) {
+        if (/duplicate|unique/i.test(String(r.error.message || "") + String(r.error.details || ""))) {
+          return say(nameMsg, "عندك طلب تغيير اسم لسه قيد المراجعة.", false);
+        }
+        return say(nameMsg, "مش قادرين نبعت الطلب دلوقتي. جرّب تاني.", false);
+      }
+      say(nameMsg, "تم إرسال الطلب ✓ — مستر كريم هيراجعه.", true);
+      loadState();
+    }, function () { busy(nameBtn, false); say(nameMsg, "مش قادرين نبعت الطلب دلوقتي. جرّب تاني.", false); });
   });
 
-  var boardT = document.getElementById("pf-board-toggle");
-  var boardN = document.getElementById("pf-board-note");
+  if (pwBtn) pwBtn.addEventListener("click", function () {
+    if (!user) return say(pwMsg, "سجّل دخولك الأول.", false);
+    busy(pwBtn, true, "بنبعت…");
+    sb.rpc("request_password_change", {}).then(function (r) {
+      busy(pwBtn, false);
+      if (r.error) {
+        if (/duplicate|unique/i.test(String(r.error.message || "") + String(r.error.details || ""))) {
+          return say(pwMsg, "عندك طلب كلمة مرور لسه قيد المراجعة.", false);
+        }
+        return say(pwMsg, "مش قادرين نبعت الطلب دلوقتي. جرّب تاني.", false);
+      }
+      say(pwMsg, "تم إرسال الطلب ✓ — كلمة المرور الجديدة هتوصلك من مستر كريم على واتساب.", true);
+      loadState();
+    }, function () { busy(pwBtn, false); say(pwMsg, "مش قادرين نبعت الطلب دلوقتي. جرّب تاني.", false); });
+  });
+
   if (boardT) {
-    sb.from("profiles").select("show_on_class_board").eq("id", (user && user.id) || "").maybeSingle().then(function (r) {
-      if (!r.error && r.data) boardT.checked = r.data.show_on_class_board !== false;
-    }, function () {});
-    /* لو لسه مفيش جلسة وقت التحميل، بنقرا الحالة بعد ما نوصل للمستخدم */
-    setTimeout(function () {
-      if (!user || boardT.dataset.ready) return;
-      boardT.dataset.ready = "1";
-      sb.from("profiles").select("show_on_class_board").eq("id", user.id).maybeSingle().then(function (r) {
-        if (!r.error && r.data) boardT.checked = r.data.show_on_class_board !== false;
-      }, function () {});
-    }, 1200);
     boardT.addEventListener("change", function () {
       if (!user) return;
       var on = boardT.checked;
       boardT.disabled = true;
       sb.rpc("set_class_board_optin", { p_on: on }).then(function (r) {
         boardT.disabled = false;
-        if (r.error) { boardT.checked = !on; if (boardN) { boardN.textContent = "مش قادرين نحفظ الاختيار دلوقتي. جرّب تاني."; } return; }
+        if (r.error) { boardT.checked = !on; if (boardN) boardN.textContent = "مش قادرين نحفظ الاختيار دلوقتي. جرّب تاني."; return; }
         if (boardN) boardN.textContent = on ? "اسمك هيبان في لوحة الصدارة." : "اسمك مش هيبان في لوحة الصدارة.";
       }, function () { boardT.disabled = false; boardT.checked = !on; });
     });
   }
-
-  if (pwBtn) pwBtn.addEventListener("click", function () {
-    if (!user) return say(pwMsg, "سجّل دخولك الأول.", false);
-    var cur = String(pwCur.value || "");
-    var nw = String(pwNew.value || "");
-    if (!cur) return say(pwMsg, "اكتب كلمة المرور الحالية.", false);
-    if (nw.length < 8) return say(pwMsg, "كلمة المرور الجديدة لازم 8 أحرف على الأقل.", false);
-    if (nw === cur) return say(pwMsg, "كلمة المرور الجديدة لازم تكون مختلفة عن القديمة.", false);
-    busy(pwBtn, true, "بنغيّر…");
-    /* سوبابيز بيطلب كلمة المرور الحالية جوه نفس الطلب (current_password) —
-       يعني السيرفر هو اللي بيتحقق، مش الصفحة. لو غلط بيرجّع
-       current_password_mismatch ومش بيغيّر حاجة. */
-    sb.auth.updateUser({ password: nw, current_password: cur }).then(function (u) {
-      busy(pwBtn, false);
-      if (u.error) {
-        var m = String(u.error.message || "") + " " + String(u.error.code || "");
-        if (/current_password_mismatch|current password/i.test(m)) return say(pwMsg, "كلمة المرور الحالية غلط.", false);
-        if (/should be at least|weak_password|weak/i.test(m)) return say(pwMsg, "كلمة المرور ضعيفة. اكتب 8 أحرف على الأقل.", false);
-        return say(pwMsg, "مش قادرين نغيّر كلمة المرور دلوقتي. جرّب تاني.", false);
-      }
-      pwCur.value = ""; pwNew.value = "";
-      say(pwMsg, "كلمة المرور اتغيّرت ✓ — استخدمها في الدخول الجاي.", true);
-    }, function () { busy(pwBtn, false); say(pwMsg, "مش قادرين نغيّر كلمة المرور دلوقتي. جرّب تاني.", false); });
-  });
 })();
 </script>
 <script src="js/student-profile.js?v=996" defer></script>
