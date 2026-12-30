@@ -7005,7 +7005,7 @@ function engLiveSessions(){
       card.setAttribute('data-eng-live', '1');
       card.style.display = 'block';
       body.textContent = '';
-      sb.from('live_bookings').select('session_id').in('session_id', rows.map(function (x) { return x.id; })).then(function (b) {
+      sb.from('live_bookings').select('session_id').then(function (b) {
         const mine = {};
         ((b && b.data) || []).forEach(function (x) { mine[x.session_id] = 1; });
         rows.forEach(function (s) {
