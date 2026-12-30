@@ -6961,9 +6961,16 @@ putIn('assign', HUB['assign-card']);
 /* فوق الـhub نفسه: تابات الـhub بتتعاد رسمها، فالكارت جوه تاب كان بيتمسح. */
 (function mountLiveCard() {
   const card = HUB['live-card'];
-  const hub = document.getElementById('student-hub');
-  if (card && hub && hub.parentElement) hub.parentElement.insertBefore(card, hub);
-  else putIn('assign', card);
+  if (!card) return;
+  /* بره #hub-host: ده كان hidden فالكارت يطلع ارتفاعه صفر. وبياخد شكل الكارت
+     بنفسه لأنه مش جوه .cpane (اللي فيه ستايل .ach-card). */
+  card.style.cssText = 'display:none;background:var(--surface,#fff);border:1px solid var(--line,#E3EBF1);border-radius:16px;padding:14px 16px;margin:0 0 14px';
+  card.removeAttribute('hidden');
+  const host = document.getElementById('hub-host') || document.getElementById('student-hub');
+  const app = document.getElementById('app') || document.body;
+  const anchor = (host && host.parentElement === app) ? host : (document.getElementById('student-hub') || app.firstChild);
+  if (anchor && anchor.parentElement) anchor.parentElement.insertBefore(card, anchor);
+  else app.insertBefore(card, app.firstChild);
 })();
 
 /* كارت الحصص اللايف عند الطالب: العنوان والميعاد والأماكن، حجز/إلغاء، رابط
@@ -6985,9 +6992,9 @@ function engLiveSessions(){
       /* علامة «اتحمّل» بتتحط بس لما نلاقي حصص: نتيجة فاضية مؤقتة (كاش/شبكة)
          كانت بتسيب الكارت مخفي للأبد. */
       window.__liveRunning = 0;
-      if (r.error || !r.data || !r.data.length) { if (!body.children.length) card.hidden = true; return; }
+      if (r.error || !r.data || !r.data.length) { if (!body.children.length) card.style.display = 'none'; return; }
       card.setAttribute('data-eng-live', '1');
-      card.hidden = false;
+      card.style.display = 'block';
       body.textContent = '';
       sb.from('live_bookings').select('session_id').then(function (b) {
         const mine = {};
