@@ -618,6 +618,42 @@
           gBtn.type = "button";
           gBtn.addEventListener("click", function () { gradeSheet(p); });
           acts.appendChild(gBtn);
+          /* إعادة تعيين كلمة المرور: admin_set_student_password على السيرفر
+             (SECURITY DEFINER + تحقق أدمن)، فكريم مش محتاج مطوّر لو طالب نسيها. */
+          var pwBtn = el("button", "adm-btn ghost", "كلمة مرور جديدة");
+          pwBtn.type = "button";
+          pwBtn.addEventListener("click", function () {
+            var back = el("div", "adm-sheet-back");
+            var sheet = el("div", "adm-sheet");
+            sheet.appendChild(el("h3", null, "كلمة مرور جديدة"));
+            sheet.appendChild(el("p", null, "كلمة مرور جديدة لـ" + (p.full_name || "الطالب") + " (٨ حروف على الأقل). هيدخل بيها من المرة الجاية."));
+            var inp = el("input", "adm-input");
+            inp.type = "text";
+            inp.placeholder = "كلمة المرور الجديدة";
+            sheet.appendChild(inp);
+            var rowB = el("div", "adm-sheet-actions");
+            var no = el("button", "adm-btn ghost", "إلغاء");
+            var yes = el("button", "adm-btn go", "احفظ");
+            no.type = "button"; yes.type = "button";
+            no.addEventListener("click", function () { back.remove(); });
+            yes.addEventListener("click", function () {
+              var pw = inp.value || "";
+              if (pw.length < 8) { inp.style.borderColor = "#e74c3c"; return; }
+              yes.disabled = true;
+              c.rpc("admin_set_student_password", { p_user_id: p.id, p_password: pw }).then(function (r) {
+                yes.disabled = false;
+                var d2 = (r && r.data) || {};
+                if (r.error || d2.ok === false) { say("مقدرتش أغيّر كلمة المرور: " + (r.error ? r.error.message : d2.reason), 1); return; }
+                back.remove();
+                say("كلمة المرور اتغيرت لـ" + (p.full_name || "الطالب") + " ✓");
+              });
+            });
+            rowB.appendChild(no); rowB.appendChild(yes);
+            sheet.appendChild(rowB);
+            back.appendChild(sheet);
+            document.body.appendChild(back);
+          });
+          acts.appendChild(pwBtn);
           if (!p.approved) {
             var on = el("button", "adm-btn go", "تفعيل الحساب");
             on.type = "button";
