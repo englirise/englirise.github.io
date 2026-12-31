@@ -10981,6 +10981,9 @@ function paintCoursesEarly(){
       const me = (window.engStoredSession && window.engStoredSession()) || {};
       const myId = (me.user && me.user.id) || '';
       if (vc.__uid && vc.__uid !== myId) return false;
+      /* أول مرة بعد التحديث: بنختم الكاش بصاحبه، عشان أي حساب تاني على نفس
+         الموبايل يتحجب من أول زيارة مش من تاني زيارة. */
+      if (!vc.__uid && myId) { try { vc.__uid = myId; localStorage.setItem(VIEW_CACHE, JSON.stringify(vc)); } catch (e) {} }
     } catch (e) {}
     const c = vc['courses:' + b.grade];
     if (!c || !Array.isArray(c.rows) || !c.rows.length) return false;
