@@ -177,6 +177,8 @@
     var sessionRes = await client.auth.getSession();
     if (version !== loadVersion) return;
     var session = sessionRes && sessionRes.data && sessionRes.data.session;
+    /* جلسة منتهية = زائر: مش بنبعت admins/profiles على الفاضي ونجيب 401. */
+    if (session && session.expires_at && session.expires_at * 1000 <= Date.now() + 30000) session = null;
     var uid = session && session.user && session.user.id;
     if (!uid) {
       activeUid = "";

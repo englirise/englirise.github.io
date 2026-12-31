@@ -68,6 +68,12 @@
       var s = JSON.parse(raw);
       var tok = s.access_token || (s.currentSession && s.currentSession.access_token);
       var user = s.user || (s.currentSession && s.currentSession.user);
+      /* ٣١ ديسمبر: التوكن المتخزن ممكن يكون منتهي — كان بيتستخدم زي ما هو،
+         فالصفحة تبعت نداءات مرفوضة (support_replies / support_my_unread) لكل
+         زائر جلسه خلصت. بنتأكد من وقت الانتهاء قبل أي نداء، ولو منتهي بنتعامل
+         كزائر عادي من غير ما نبعت حاجة. */
+      var exp = Number(s.expires_at || (s.currentSession && s.currentSession.expires_at) || 0);
+      if (exp && exp * 1000 <= Date.now() + 30000) return null;
       return tok && user ? { token: tok, uid: user.id } : null;
     } catch (e) { return null; }
   }
