@@ -2,6 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://englirise.github.io/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
   <url><loc>https://englirise.github.io/courses.html</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://englirise.github.io/lessons.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://englirise.github.io/faq.html</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://englirise.github.io/stats.html</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://englirise.github.io/english-study-guide.html</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
