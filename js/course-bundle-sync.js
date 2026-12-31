@@ -1347,8 +1347,15 @@
           rp.catch(function () { cache.delete(rkey); });
           return rp.then(function (r) { return r.clone(); });
         }
-        if (!tname || rpcPath.indexOf("/rest/v1/rpc/") !== -1) cache.clear();
-        else cache.forEach(function (v, k) { if (k.indexOf("/rest/v1/" + tname + "?") === 0) cache.delete(k); });
+        /* ٣١ ديسمبر: الحجز الجديد ماكانش بيبان للطالب لأن الرد القديم (فاضي)
+           فضل في الكاش — مقارنة المفتاح كانت بتفترض عنوان نسبي، ولما بييجي
+           كامل (https://…) الاختبار بيفشل والكتابة مابتامسحش قراءة نفس الجدول.
+           وكمان بنمسح المحفوظ على الجهاز عشان أول قراءة بعد أي كتابة تروح للشبكة. */
+        if (!tname || rpcPath.indexOf("/rest/v1/rpc/") !== -1) { cache.clear(); clearLastGood(); clearSaved(); }
+        else {
+          cache.forEach(function (v, k) { if (k.indexOf("/rest/v1/" + tname + "?") !== -1) cache.delete(k); });
+          clearLastGood(); clearSaved();
+        }
       }
       return origFetch(input, init);
     }
