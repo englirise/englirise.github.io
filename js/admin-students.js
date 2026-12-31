@@ -21,6 +21,95 @@
     var list = el("div", "adm-list");
 
     host.appendChild(el("p", "adm-hint", "تفعيل الحساب بيفتح له المنصة. الحذف بيشيل حسابه وكل تقدّمه نهائيًا."));
+
+    /* إضافة طالب من غير ما يسجّل بنفسه (٣١ ديسمبر): بنعمل الحساب من نفس مسار
+       التسجيل (GoTrue signup) بنداء مباشر — مش من عميل supabase — عشان جلسة
+       الأدمن ما تتلمسش. بعدين بنظبط الصف والتفعيل ومنحة كورس الصف. */
+    var addCard = el("div", "adm-card");
+    addCard.appendChild(el("h3", null, "إضافة طالب"));
+    addCard.appendChild(el("p", "adm-sub", "اكتب بيانات الطالب وهو يدخل على طول برقمه وكلمة المرور دي. الحساب بياخد كورس صفه تلقائيًا."));
+    function field(ph, type) {
+      var i = el("input", "adm-input");
+      i.type = type || "text";
+      i.placeholder = ph;
+      addCard.appendChild(i);
+      return i;
+    }
+    var aPhone = field("رقم الموبايل (01xxxxxxxxx)", "tel");
+    var aName = field("اسم الطالب");
+    var aPass = field("كلمة مرور مبدئية (٦ حروف على الأقل)");
+    var aGrade = document.createElement("select");
+    aGrade.className = "adm-input";
+    Object.keys(GRADE).forEach(function (g) {
+      if (g === "skills") return;
+      var o = el("option", null, GRADE[g]);
+      o.value = g;
+      aGrade.appendChild(o);
+    });
+    addCard.appendChild(aGrade);
+    var aBtn = el("button", "adm-btn", "أضف الطالب");
+    aBtn.type = "button";
+    addCard.appendChild(aBtn);
+    host.appendChild(addCard);
+
+    function normPhone(v) {
+      var d = String(v || "").replace(/[\u0660-\u0669]/g, function (ch) { return String.fromCharCode(ch.charCodeAt(0) - 1632 + 48); })
+        .replace(/[\u06F0-\u06F9]/g, function (ch) { return String.fromCharCode(ch.charCodeAt(0) - 1776 + 48); })
+        .replace(/\D/g, "");
+      if (d.indexOf("0020") === 0) d = d.slice(4);
+      if (d.length === 12 && d.indexOf("20") === 0) d = "0" + d.slice(2);
+      if (d.length === 10 && d.charAt(0) === "1") d = "0" + d;
+      return d;
+    }
+
+    aBtn.addEventListener("click", function () {
+      var phone = normPhone(aPhone.value);
+      if (!/^01[0125][0-9]{8}$/.test(phone)) return say("رقم الموبايل مش مظبوط (١١ رقم يبدأ بـ01).", true);
+      var name = (aName.value || "").trim();
+      if (name.length < 3) return say("اكتب اسم الطالب.", true);
+      var pw = aPass.value || "";
+      if (pw.length < 6) return say("كلمة المرور ٦ حروف على الأقل.", true);
+      var grade = aGrade.value;
+      var email = "englirise." + phone + "@gmail.com";
+      var base = String(c.supabaseUrl || "").replace(/\/$/, "");
+      var key = c.supabaseKey || "";
+      if (!base || !key) return say("مش قادر أوصل لإعدادات الدخول.", true);
+      aBtn.disabled = true;
+      say("جارٍ إنشاء الحساب…");
+      fetch(base + "/auth/v1/signup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", apikey: key },
+        body: JSON.stringify({ email: email, password: pw, data: { full_name: name, grade: grade, phone: phone, policy_version: "2026-12-31" } })
+      }).then(function (r) {
+        return r.json().then(function (j) { return { ok: r.ok, status: r.status, j: j || {} }; }, function () { return { ok: r.ok, status: r.status, j: {} }; });
+      }).then(function (res) {
+        if (!res.ok) {
+          var msg = res.j.msg || res.j.message || res.j.error_description || ("خطأ " + res.status);
+          if (/already|exists|مسجل/i.test(msg)) msg = "الرقم ده مسجّل بالفعل.";
+          if (res.status === 429) msg = "التسجيل مشغول دلوقتي — استنى دقيقة وجرّب تاني.";
+          aBtn.disabled = false;
+          return say("تعذر إنشاء الحساب: " + msg, true);
+        }
+        var uid = res.j.id || (res.j.user && res.j.user.id);
+        if (!uid) { aBtn.disabled = false; return say("الحساب اتعمل بس محتاج تفعيل يدوي — دوّر عليه في القايمة.", true); }
+        return c.from("profiles").update({ full_name: name, grade: grade, approved: true, policy_version: "2026-12-31", policy_accepted_at: new Date().toISOString() }).eq("id", uid).then(function () {
+          return c.from("courses").select("id").eq("grade", grade).eq("published", true).order("position").limit(1);
+        }).then(function (cr) {
+          var courseId = ((cr && cr.data) || [])[0] && cr.data[0].id;
+          var after = courseId ? c.from("course_access").insert({ user_id: uid, course_id: courseId }) : Promise.resolve(null);
+          return after.then(function (ar) {
+            aBtn.disabled = false;
+            aPhone.value = ""; aName.value = ""; aPass.value = "";
+            if (ar && ar.error) say("الحساب اتعمل بس منحة الكورس فشلت: " + ar.error.message, true);
+            else say("تم: " + name + " — يدخل برقم " + phone + (courseId ? " وكورس صفه متفعّل." : " (مفيش كورس منشور للصف ده)."), false);
+            draw();
+          });
+        });
+      }, function () {
+        aBtn.disabled = false;
+        say("مش قادر أوصل للسيرفر. جرّب تاني.", true);
+      });
+    });
     host.appendChild(search);
     host.appendChild(list);
     host.appendChild(toast);
