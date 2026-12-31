@@ -7369,7 +7369,7 @@ function paneSnapSave(key, dyn){
 
 const VIEW_CACHE = 'eg:view-cache:v2';   /* v2: الدروس بقت فيها مجموعة (grp) — الكاش القديم ميفضلش يمنعها */
 function readViewCache(){ try { return JSON.parse(localStorage.getItem(VIEW_CACHE) || '{}') || {}; } catch (e) { return {}; } }
-function writeViewCache(key, val){ try { const c = readViewCache(); c[key] = val; localStorage.setItem(VIEW_CACHE, JSON.stringify(c)); } catch (e) {} }
+function writeViewCache(key, val){ try { const c = readViewCache(); c[key] = val; try { const s = window.engStoredSession && window.engStoredSession(); if (s && s.user && s.user.id) c.__uid = s.user.id; } catch (e) {} localStorage.setItem(VIEW_CACHE, JSON.stringify(c)); } catch (e) {} }
 /* هيكل التحميل بنفس شكل كارت الشهر النهائي (غلاف + سطور + شريط + زرار شبح)
    عشان الصفحة تقرا كشكل واحد من أول رسم لحد الكروت الحقيقية. */
 function skeletonList(n){
@@ -10974,15 +10974,16 @@ function paintCoursesEarly(){
     if (location.hash && location.hash !== '#') return false;
     const b = readBoot() || {};
     if (!b.grade) return false;
-    const c = readViewCache()['courses:' + b.grade];
-    if (!c || !Array.isArray(c.rows) || !c.rows.length) {
-      /* ٣١ ديسمبر: مفيش كروت محفوظة (أول زيارة أو أول زيارة بعد تعديل) — برضه
-         بنرسم العنوان فورًا بدل صفحة بيضا لحد ما الشبكة ترد، والباقي بييجي
-         لوحده لما البيانات توصل. على نت بطيء ده بيفرق ٢-٤ ثواني. */
-      show(h('h1',{},'كورساتي'), gradeSubLine(b.grade));
-      window.__earlyHeaderOnly = true;
-      return true;
-    }
+    /* هاتف مشترك: كاش العرض بتاع طالب تاني مايتعرضش ولا للحظة. الرسم بقى أسرع
+       من تأكيد الجلسة، فبنقارن صاحب الكاش بصاحب الجلسة المتخزنة قبل ما نرسم. */
+    const vc = readViewCache();
+    try {
+      const me = (window.engStoredSession && window.engStoredSession()) || {};
+      const myId = (me.user && me.user.id) || '';
+      if (vc.__uid && vc.__uid !== myId) return false;
+    } catch (e) {}
+    const c = vc['courses:' + b.grade];
+    if (!c || !Array.isArray(c.rows) || !c.rows.length) return false;
     show(h('h1',{},'كورساتي'),
          gradeSubLine(b.grade),
          courseRowsNode(c.rows, null));
@@ -11034,11 +11035,6 @@ function clearSlowBootNote(){ const n = document.getElementById('slow-boot-note'
      الكاش. المرحلة بتخلص أول ما الطالب يلمس الصفحة، أو بعد 90 ثانية كسقف.
      الوقت وحده مش مقياس كويس: فتح الصفحة على نت بطيء بيعدّي أي رقم ثابت. */
   window.__bootPhase = true;
-  /* ٣١ ديسمبر: أول رسم مابيستناش الجلسة ولا الشبكة. العنوان (والكروت المحفوظة
-     لو موجودة) بيترسموا هنا فورًا، وبعدين الجلسة والبروفايل بيظبطوا في الخلفية
-     وبيعيدوا الرسم لما يوصلوا. كان الرسم كله مستني bootstrap الجلسة، فالصفحة
-     تفضل بيضا ٢-٥ ثواني على نت ضعيف. */
-  paintCoursesEarly();
   const endBootPhase = function () { window.__bootPhase = false; };
   window.addEventListener('pointerdown', endBootPhase, { once: true, passive: true });
   window.addEventListener('keydown', endBootPhase, { once: true });
@@ -11070,9 +11066,7 @@ function clearSlowBootNote(){ const n = document.getElementById('slow-boot-note'
   let boot = null;
   /* سقف للانتظار: السيرفر لو اتأخر أكتر من كده الصفحة مابتقفش عليه. بنفتحها
      بآخر بيانات محفوظة وبنكمل نجيب الحقيقي في الخلفية. */
-  /* ٣١ ديسمبر: كان ٥ ثواني — على نت ضعيف الصفحة كانت تقف على الفاضي. الرسم
-     بقى فوري من الكاش، فالسقف هنا بقى مجرد حد أقصى للانتظار قبل ما نكمل بالكاش. */
-  const BOOT_CEILING_MS = 1500;
+  const BOOT_CEILING_MS = 5000;
   try {
     /* الصلاحيات مش مستنية البروفايل: بنطلبها في نفس اللحظة. load() بتخزّن
        نتيجتها، فالنداء اللي تحت (await window.EnglirisePerm.load) بيلاقيها
