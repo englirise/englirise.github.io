@@ -359,7 +359,7 @@
   if (window.__engCourseCards || document.getElementById('courses-cards-js')) return;
   var s = document.createElement('script');
   s.id = 'courses-cards-js';
-  s.src = 'js/courses-cards.js';
+  s.src = 'js/courses-cards.js?v=1104';
   s.defer = true;
   s.onerror = function () { /* القايمة القديمة بتشتغل عادي */ };
   document.head.appendChild(s);

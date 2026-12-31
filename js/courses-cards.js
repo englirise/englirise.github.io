@@ -38,6 +38,8 @@
     ".cc-empty p{margin:0;color:var(--muted,#5b7183);font-size:.9rem;line-height:1.8;max-width:44ch}",
     ".cc-empty a.cc-empty-btn{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:11px 22px;border-radius:12px;background:var(--brand-500,#0e8fa3)!important;color:#fff!important;font-weight:700!important;font-size:.9rem;line-height:1.2;font-family:inherit;text-decoration:none;opacity:1}",
     ".cc-empty a.cc-empty-btn:hover{filter:brightness(1.06);color:#fff}",
+    ".cc-empty-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:10px}",
+    ".cc-empty a.cc-empty-btn.ghost{background:transparent!important;color:var(--brand-500,#0e8fa3)!important;border:1px solid var(--edge,var(--line))}",
     "@media(min-width:720px){.cc-grid{grid-template-columns:repeat(2,1fr);gap:16px}}",
     "@media(min-width:1080px){.cc-grid{grid-template-columns:repeat(3,1fr)}}",
     ".cc-card{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--edge,var(--line));border-radius:18px;overflow:hidden;text-decoration:none;color:inherit;transition:border-color .18s,transform .18s,box-shadow .18s}",
@@ -517,7 +519,9 @@
        وزرار يرجّعه للكورسات. (كريم ٢٨ ديسمبر) */
     var anyLessons = ids.some(function (k) { return (perCourse[k] || {}).total > 0; });
     if (!anyLessons && rows.length === 1) {
-      var emp = emptyState(rows[0].getAttribute("data-grade"));
+      var ccGrade = rows[0].getAttribute("data-grade") || "";
+      var ccPub = await publishedLessonsForGrade(ccGrade, tok);
+      var emp = emptyState(ccGrade, ccPub > 0);
       list.dataset.ccDone = "1";
       try {
         if (list.parentNode) list.parentNode.replaceChild(emp, list);
@@ -542,22 +546,50 @@
 
   /* كورس مفيهوش ولا درس منشور: حالة فاضية واضحة بدل كارت صغير أو كروت شهور
      مضلّلة. بتستخدم في مسار الكروت ومسار الشهور (كريم ٢٨ ديسمبر). */
-  function emptyState(gradeAttr) {
+  /* عدد الدروس المنشورة للصف من غير ما نلمس بيانات الطالب — الدالة العامة
+     public_curriculum بترجّع أعداد بس. بنستخدمها عشان نفرّق بين كورس لسه
+     بيتجهّز (صفر دروس منشورة) وكورس فيه دروس بس الشهر مقفول على الطالب. */
+  async function publishedLessonsForGrade(grade, tok) {
+    if (!grade) return 0;
+    try {
+      var r = await withTimeout(rpc("public_curriculum", { p_grade: grade }, tok), 6000);
+      return Number((r && r.lessons) || 0);
+    } catch (e) { return 0; }
+  }
+
+  function emptyState(gradeAttr, locked) {
     var gName = GRADES[(gradeAttr || "").toLowerCase()] || "";
     var emp = document.createElement("section");
     emp.className = "cc-empty";
     var ico = document.createElement("div");
     ico.className = "cc-empty-ico";
-    ico.textContent = "📚";
+    ico.textContent = locked ? "\uD83D\uDD12" : "\uD83D\uDCDA";
     var h2 = document.createElement("h2");
-    h2.textContent = gName ? ("كورس " + gName + " بيتجهّز") : "الكورس ده بيتجهّز";
+    h2.textContent = locked
+      ? (gName ? ("كورس " + gName + " جاهز — الشهر مقفول") : "الشهر مقفول على حسابك")
+      : (gName ? ("كورس " + gName + " بيتجهّز") : "الكورس ده بيتجهّز");
     var p1 = document.createElement("p");
-    p1.textContent = "الدروس بتنزل أول بأول، وأول ما الكورس يفتح هتلاقيه هنا وفي صفحة كورساتك. مش محتاج تعمل حاجة.";
+    p1.textContent = locked
+      ? "الدروس موجودة على المنصة، بس الشهر مش مفتوح لحسابك. كلّم المستر يفتحلك الشهر وتدخل على طول."
+      : "الدروس بتنزل أول بأول، وأول ما الكورس يفتح هتلاقيه هنا وفي صفحة كورساتك. مش محتاج تعمل حاجة.";
+    emp.appendChild(ico); emp.appendChild(h2); emp.appendChild(p1);
+    var row = document.createElement("div");
+    row.className = "cc-empty-row";
+    if (locked) {
+      var wa = document.createElement("a");
+      wa.className = "cc-empty-btn";
+      wa.href = "https://wa.me/201558582141?text=" + encodeURIComponent("السلام عليكم، عايز أفتح شهر في كورس " + (gName || "") + " على Englirise.");
+      wa.target = "_blank";
+      wa.rel = "noopener";
+      wa.textContent = "كلّم المستر";
+      row.appendChild(wa);
+    }
     var back = document.createElement("a");
-    back.className = "cc-empty-btn";
+    back.className = "cc-empty-btn" + (locked ? " ghost" : "");
     back.href = "courses.html";
     back.textContent = "ارجع للكورسات";
-    emp.appendChild(ico); emp.appendChild(h2); emp.appendChild(p1); emp.appendChild(back);
+    row.appendChild(back);
+    emp.appendChild(row);
     return emp;
   }
 
@@ -635,7 +667,9 @@
     /* الكورس اللي مفيهوش ولا درس منشور: كروت الشهور مضلّلة، فنعرض الحالة
        الفاضية بدلها. لو القراءة نفسها فشلت منعرضهاش (مش معناه إن الكورس فاضي). */
     if (!d.failed && !(d.lessons && d.lessons.length)) {
-      var emp = emptyState(rows[0].getAttribute("data-grade"));
+      var pmGrade = rows[0].getAttribute("data-grade") || "";
+      var pmPub = await publishedLessonsForGrade(pmGrade, tok);
+      var emp = emptyState(pmGrade, pmPub > 0);
       list.dataset.ccDone = "1";
       try {
         var shownE = document.querySelector(".cc-grid:not(.cc-skel)");
