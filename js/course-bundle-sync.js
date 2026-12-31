@@ -10512,12 +10512,22 @@ async function openTabDeep(key, routeToken){
 
 function route(){
   const routeToken = ++lessonRouteToken;
+  /* لينك الدرس المباشر من صفحة الشهر: course.html?l=<id>. الراوتر مابيقراش
+     الكويري، فالطالب كان بيدوس الدرس ويوصل لصفحة الكورسات العامة (٣١ ديسمبر). */
+  if (!location.hash) {
+    var ql = null;
+    try { ql = new URLSearchParams(location.search).get('l'); } catch (e) {}
+    if (ql) { try { history.replaceState(null, '', location.pathname + '#l-' + ql); } catch (e) {} return route(); }
+  }
   const hash = location.hash.slice(1);
   /* وضع الدرس المستقل: الدرس بيتفتح كصفحة كاملة (هيدر الموقع مخفي + شريط رجوع
      لاصق) بدل ما يبان جوه هيكل الكورس. أي مسار تاني بيرجّع الوضع العادي. */
   document.body.classList.toggle('ls-focus', hash.indexOf('l-') === 0);
   if (hash.indexOf('tab-') === 0) return openTabDeep(hash.slice(4), routeToken);
   if (hash.startsWith('c-')) return showLessons(hash.slice(2), routeToken);
+  /* صفحة الدرس بتبعت «حل تمارين الدرس» على #lesson-<id>، والراوتر كان
+     بيعرفهاش فبيرجع لصفحة الكورسات (٣١ ديسمبر). #l-<id> و#lesson-<id> واحد. */
+  if (hash.startsWith('lesson-')) return showLesson(hash.slice(7), routeToken);
   if (hash.startsWith('l-')) return showLesson(hash.slice(2), routeToken);
   if (hash.startsWith('rv-')) return showUnitReview(Number(hash.slice(3)));
   if (hash === 'skills') return showSkills();
