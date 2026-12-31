@@ -58,8 +58,11 @@
     var sb = window.__sb;
     if (!sb) { cb(""); return; }
     sb.auth.getSession().then(function (s) {
-      var u = s && s.data && s.data.session && s.data.session.user;
+      var sess = s && s.data && s.data.session;
+      var u = sess && sess.user;
       if (!u) { cb(""); return; }
+      /* ٣١ ديسمبر: جلسة منتهية = زائر — مفيش داعي نسأل admins/profiles ونجيب 401. */
+      if (sess.expires_at && sess.expires_at * 1000 <= Date.now() + 30000) { cb(""); return; }
       sb.from("admins").select("user_id").eq("user_id", u.id).maybeSingle().then(function (a) {
         if (a && a.data && !a.error) { cb(""); return; }
         sb.from("profiles").select("grade").eq("id", u.id).maybeSingle().then(function (p) {
