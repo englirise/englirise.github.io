@@ -20,8 +20,12 @@
     if (!sb || !sb.auth) return false;
   try {
     sb.auth.getSession().then(function (r) {
-      var u = r && r.data && r.data.session && r.data.session.user;
+      var sess = r && r.data && r.data.session;
+      var u = sess && sess.user;
       if (!u) return;
+      /* ٣١ ديسمبر: جلسة منتهية = زائر. كان بيبعت admins ويرجع 401 على كل
+         فتحة للرئيسية بعد ما الجلسة تخلص. */
+      if (sess.expires_at && sess.expires_at * 1000 <= Date.now() + 30000) return;
       return sb.from("admins").select("user_id").eq("user_id", u.id).maybeSingle().then(function (a) {
         if (!a || a.error || !a.data) return;
         /* كريم رجّعها (٢٤ ديسمبر، مساءً): «لوحة التحكم» بند في قائمة الهامبرجر
