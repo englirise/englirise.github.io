@@ -69,6 +69,18 @@
 </style>
 <link rel="stylesheet" href="css/dark.css?v=914">
 <link rel="stylesheet" href="css/video-fs.css?v=914">
+<style>
+/* كروت اختيار الصف في التسجيل */
+.sg-cards{display:grid;gap:10px;margin:8px 0 2px}
+@media(min-width:520px){.sg-cards{grid-template-columns:1fr 1fr}}
+.sg-card{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:start;padding:14px 16px;border-radius:16px;border:1px solid var(--line,#E3EBF1);background:var(--surface,#fff);color:inherit;font:inherit;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.sg-card b{font-size:1rem;font-weight:800}
+.sg-card span{font-size:.8rem;opacity:.72;line-height:1.5}
+.sg-card:hover{border-color:#0A7C8C}
+.sg-card.on{border-color:#0A7C8C;box-shadow:0 0 0 2px rgba(10,124,140,.18);background:rgba(10,124,140,.07)}
+.sg-unsure{background:none;border:0;color:#0A7C8C;font:inherit;font-size:.86rem;font-weight:700;text-decoration:underline;cursor:pointer;padding:10px 0 0}
+.sg-unsure.on{color:#B45309;text-decoration:none}
+</style>
 </head>
 <body>
 <h1 class="sr-only">دخول الطالب | Englirise</h1>
@@ -117,15 +129,16 @@
         <form id="signup-form" class="auth-form" hidden method="post" onsubmit="return false">
           <div class="prog" aria-hidden="true"><i id="prog-bar"></i></div><p class="step-note" id="step-note">الخطوة 1 من 2</p><div id="su1"><label for="signup-name">الاسم بالكامل</label>
           <input id="signup-name" name="full_name" type="text" autocomplete="name" maxlength="80" required placeholder="اسم الطالب" data-txt-ph="signup.name.ph">
-          <label for="signup-grade" data-txt="signup.grade.label">الصف الدراسي</label>
-          <select id="signup-grade" name="grade" required>
-            <option value="" data-txt="signup.grade.ph">اختر الصف</option>
-            <option value="grade9">تالتة إعدادي</option>
-            <option value="grade10" data-txt="signup.grade10">أولى ثانوي</option>
-            <option value="grade11" data-txt="signup.grade11">تانية ثانوي</option>
-            <option value="grade12" data-txt="signup.grade12">تالتة ثانوي</option>
-            <option value="azhar3" data-txt="signup.azhar3">ثالثة ثانوي أزهر</option>
-          </select>
+          <label data-txt="signup.track.label">إيه اللي جاي عشانه؟</label>
+          <div class="sg-cards" id="sg-track">
+            <button type="button" class="sg-card" data-track="academic"><b>منهج دراسي</b><span>دروس وامتحانات صفك</span></button>
+            <button type="button" class="sg-card" data-track="skills"><b>مهارات وإنجليزي للشغل</b><span>Business English بمستوياته</span></button>
+          </div>
+          <div class="sg-cards" id="sg-options" hidden></div>
+          <button type="button" class="sg-unsure" id="sg-unsure">لسه مش متأكد</button>
+          <input type="hidden" id="signup-grade" name="grade" value="">
+          <input type="hidden" id="signup-level" name="level" value="">
+          <p class="auth-message" id="sg-msg" role="status" aria-live="polite"></p>
           <button class="btn" type="button" id="su-next"><span data-txt="signup.next">التالي</span></button></div><div id="su2" hidden><label for="signup-phone" data-txt="signup.phone.label">رقم الموبايل</label> <input id="signup-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" required placeholder="01xxxxxxxxx">
           <label for="signup-parent" data-txt="signup.parent.label">رقم ولي الأمر (اختياري)</label>
           <input id="signup-parent" name="parent_phone" type="tel" inputmode="numeric" autocomplete="off" placeholder="01xxxxxxxxx">
@@ -635,7 +648,8 @@ window.addEventListener("load", function () {
   }, 400);
 });
 </script>
-<script src="js/signup.js?v=914" defer></script>
+<script src="js/signup-cards.js?v=1" defer></script>
+<script src="js/signup.js?v=915" defer></script>
 <a id="wa-float" data-wa href="https://wa.me/201558582141?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B4%D8%AA%D8%B1%D9%83%20%D9%81%D9%8A%20%D9%83%D9%88%D8%B1%D8%B3%D8%A7%D8%AA%20Englirise" target="_blank" rel="noopener" aria-label="تواصل معنا على واتساب"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></a>
 <div id="pwa-tip" role="region" aria-label="تثبيت التطبيق" aria-live="polite" aria-atomic="false" dir="rtl"><span id="pwa-msg"></span><button type="button" id="pwa-install" hidden>تثبيت</button><button type="button" id="pwa-close" aria-label="إغلاق">✕</button></div>
 <script src="js/site-text.js?v=914" defer></script>
@@ -666,7 +680,7 @@ window.addEventListener("load", function () {
     LATE.forEach(function (f) {
       if (document.querySelector('script[data-late="' + f + '"]')) return;
       var s = document.createElement("script");
-      s.src = "js/" + f + ".js?v=1107";
+      s.src = "js/" + f + ".js?v=1108";
       s.defer = true;
       s.setAttribute("data-late", f);
       document.body.appendChild(s);
