@@ -92,6 +92,8 @@ body.adm-navopen{overflow:hidden}
 }
 /* لينك الموقع العام كان بيغلب لون نص الزرار، فكان بيطلع أزرق على أزرق في شاشة الدخول */
 a.adm-btn:not(.ghost):not(.danger){color:var(--adm-cyan-ink)!important}
+/* لينك «افتح الصفحة» كان بياخد لون اللينكات الافتراضي (غامق) على كارت غامق */
+a.adm-btn.ghost{color:inherit!important}
 
 /* ---------- إعادة تنسيق لوحة التحكم القديمة جوه الشِل الجديد ---------- */
 #admin-panel{display:block; width:100%; max-width:100%; border:0 !important; border-radius:0 !important; padding:0 !important; background:transparent !important}
