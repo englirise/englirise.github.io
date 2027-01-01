@@ -192,11 +192,11 @@
     if (!main || document.getElementById("adm-requests")) return;
     var card = el("section", "adm-card");
     card.id = "adm-requests";
-    card.style.cssText = "background:#fff;border:1px solid #DCE7EE;border-radius:16px;padding:14px 16px;margin:12px 16px";
+    card.style.cssText = "margin:12px 16px";
     var h = el("h2", "", "طلبات التعديل");
     h.style.cssText = "font-size:1.05rem;font-weight:800;margin:0 0 4px";
     var note = el("p", "", "طلبات الطلبة لتغيير الاسم أو كلمة المرور. كلمة المرور بتظهر مرة واحدة بعد الموافقة — ابعتها للطالب على واتساب.");
-    note.style.cssText = "color:#5B7183;font-size:.86rem;line-height:1.7;margin:0 0 10px";
+    note.style.cssText = "color:inherit;opacity:.85;font-size:.86rem;line-height:1.7;margin:0 0 10px";
     var list = el("div", "");
     list.id = "adm-req-list";
     list.textContent = "بنحمّل الطلبات…";
