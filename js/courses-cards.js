@@ -281,6 +281,7 @@
         note.textContent = readFailed ? "مش قادرين نحمّل دروس الشهور دلوقتي — حدّث الصفحة"
           : (active ? "الدروس هتنزل قريب" : "محتاج اشتراك");
         body.appendChild(note);
+        if (!active && !unknown) body.appendChild(priceLine());
       } else {
         var meta = document.createElement("div");
         meta.className = "cc-meta";
@@ -300,15 +301,55 @@
         var go = document.createElement("span");
         go.className = "cc-go" + (active || unknown ? "" : " ghost");
         go.textContent = active || unknown ? "افتح الشهر" : "اشترك وابدأ";
+        /* سعر الشهر على الكارت نفسه (كريم، ٢ يناير): ده المكان الوحيد اللي
+           الطالب يشوف فيه السعر بعد ما شيلنا صفحة الأسعار. الرقم من نفس
+           الباقات اللي في اللوحة (public_pricing)؛ لو مفيش سعر مسجّل بنقول
+           «كلّم المستر» بدل ما نسيب الخانة فاضية. */
+        if (!active && !unknown) body.appendChild(priceLine());
         body.appendChild(go);
       }
       card.appendChild(body);
       grid.appendChild(card);
     });
 
+    fillCcPrices(grid);
     list.dataset.ccDone = "1";
     if (!list.parentNode) return;
     list.parentNode.replaceChild(grid, list);
+  }
+
+  /* سعر الشهر: نفس أرقام الباقات اللي في اللوحة، مرة واحدة لكل صفحة. */
+  var CC_PRICES = null;
+  function priceLine() {
+    var n = document.createElement("span");
+    n.className = "cc-price";
+    n.setAttribute("data-cc-price", "1");
+    n.style.cssText = "display:block;margin:6px 0 2px;font-size:.82rem;font-weight:800;color:#0A7C8C";
+    n.textContent = "…";
+    return n;
+  }
+  function fillCcPrices(root) {
+    var nodes = root.querySelectorAll("[data-cc-price]");
+    if (!nodes.length) return;
+    var apply = function (vals) {
+      var txt = vals && vals.month1 ? ("الاشتراك: " + vals.month1) : "كلّم المستر على واتساب";
+      Array.prototype.forEach.call(nodes, function (n) {
+        n.textContent = txt;
+        n.classList.toggle("is-none", !(vals && vals.month1));
+      });
+    };
+    if (CC_PRICES) return apply(CC_PRICES);
+    var K = "sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp";
+    fetch("https://muylazfwejossqxfxgis.supabase.co/rest/v1/rpc/public_pricing", {
+      method: "POST", cache: "no-store",
+      headers: { apikey: K, Authorization: "Bearer " + K, "Content-Type": "application/json" },
+      body: "{}"
+    }).then(function (r) { return r.ok ? r.json() : null; }).then(function (rows) {
+      var m = {};
+      (Array.isArray(rows) ? rows : []).forEach(function (x) { if (x && x.slug) m[x.slug] = x.price_text; });
+      CC_PRICES = m;
+      apply(m);
+    }).catch(function () { apply(null); });
   }
 
   async function paint(list) {
