@@ -140,7 +140,9 @@
     var card = el("div", "inv-card");
     card.appendChild(el("h1", "inv-title", msg));
     var a = el("a", "inv-btn", "رجوع للكورسات");
-    a.href = "/pricing.html";
+    a.href = "https://wa.me/201558582141";
+    a.target = "_blank";
+    a.rel = "noopener";
     card.appendChild(a);
     root.appendChild(card);
   }

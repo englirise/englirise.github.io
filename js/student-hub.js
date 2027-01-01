@@ -262,7 +262,7 @@
       ["كتب القراءة", "read.html"],
       ["تدريب الشادوينج", "shadow.html"],
       ["امتحن مستواك", "diagnostic.html"],
-      ["الباقات والاشتراك", "pricing.html"]
+      ["الباقات والاشتراك", "https://wa.me/201558582141"]
     ].forEach(function (x) {
       var a = el("a", "hub-link", x[0]);
       a.href = x[1];

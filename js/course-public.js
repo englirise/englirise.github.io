@@ -103,7 +103,9 @@
     }
 
     var alt = el("a", "cp-alt", "شوف كل الكورسات والأسعار");
-    alt.href = "/pricing.html";
+    alt.href = "https://wa.me/201558582141";
+    alt.target = "_blank";
+    alt.rel = "noopener";
     body.appendChild(alt);
 
     body.appendChild(el("p", "cp-note", "الدفع والتفعيل بيتم مع مستر كريم. الاشتراك بيتفتح على حسابك بعد التأكيد."));
@@ -123,7 +125,7 @@
     body.appendChild(el("h1", "cp-title", "الكورس مش موجود"));
     body.appendChild(el("p", "cp-sub", "اللينك ده مش صح أو الكورس اتشال."));
     var a = el("a", "cp-cta", "شوف كل الكورسات");
-    a.href = "/pricing.html";
+    a.href = "courses.html";
     body.appendChild(a);
     card.appendChild(body);
     root.appendChild(card);
