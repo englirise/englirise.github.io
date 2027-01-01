@@ -9,7 +9,7 @@ const KEY = "sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp";
 
 const STATIC_PAGES = [
   "", "courses.html", "faq.html", "stats.html", "english-study-guide.html",
-  "free.html", "quiz.html", "pricing.html", "parent.html",
+  "free.html", "quiz.html", "parent.html",
   "library.html", "terms.html", "privacy.html", "policy.html", "verify.html"
 ];
 
