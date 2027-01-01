@@ -4811,7 +4811,7 @@ function showAccent(key){
         return h('div',{class:'tk-stat'}, h('b',{}, st[0]), h('span',{}, st[1]));
       })),
       h('div',{class:'tk-cta'},
-        h('a',{class:'btn',href:'pricing.html'},'اشترك وابدأ'))));
+        h('a',{class:'btn',href:'https://wa.me/201558582141',target:'_blank',rel:'noopener'},'اشترك وابدأ'))));
   fillTrackPrice();
   show(
     h('a',{class:'back',href:'#skills'},'مهارات اللغة'),
