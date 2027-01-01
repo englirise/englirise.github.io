@@ -7073,12 +7073,32 @@ function engLiveSessions(){
             });
           } else { btn.disabled = true; btn.textContent = 'انتهت'; }
           acts.appendChild(btn);
+          /* الحصة المباشرة (كريم، ١ يناير): زرار الدخول بيفتح من ١٠ دقايق قبل
+             البداية لحد نهاية الحصة. اللينك بييجي من السيرفر
+             (live_session_meeting_url) بعد التحقق من الكورس والوقت، مش من الجدول. */
+          const sStart = new Date(s.starts_at).getTime();
+          const sEnd = sStart + (Number(s.duration_minutes) || 60) * 60000;
+          const sOpen = sStart - 10 * 60000;
+          if (Date.now() >= sOpen && Date.now() <= sEnd) {
+            const jb = mk('button', 'ls-go', 'ادخل الحصة');
+            jb.type = 'button';
+            jb.style.cssText = 'font:inherit;font-size:.8rem;font-weight:800;color:#fff;border:1px solid #0A7C8C;background:#0A7C8C;padding:5px 12px;border-radius:999px;cursor:pointer';
+            jb.addEventListener('click', function () {
+              jb.disabled = true;
+              sb.rpc('live_session_meeting_url', { p_session_id: s.id }).then(function (jr) {
+                jb.disabled = false;
+                if (jr && jr.data) window.open(jr.data, '_blank', 'noopener');
+                else alert('اللينك مش متاح دلوقتي — كلّم المستر.');
+              });
+            });
+            acts.appendChild(jb);
+          }
           if (booked) {
             sb.rpc('live_session_meeting_url', { p_session_id: s.id }).then(function (mr) {
               if (mr && mr.data) { const a = chip(mk('a', '', 'رابط الحصة')); a.href = mr.data; a.target = '_blank'; a.rel = 'noopener'; acts.appendChild(a); }
             });
           }
-          if (s.recording_url) { const ra = chip(mk('a', '', 'تسجيل الحصة')); ra.href = s.recording_url; ra.target = '_blank'; ra.rel = 'noopener'; acts.appendChild(ra); }
+          if (s.recording_url) { const ra = chip(mk('a', '', 'شوف التسجيل')); ra.href = s.recording_url; ra.target = '_blank'; ra.rel = 'noopener'; acts.appendChild(ra); }
           if (s.lesson_id) { const la = chip(mk('a', '', 'الدرس')); la.href = '#l-' + s.lesson_id; acts.appendChild(la); }
           body.appendChild(item);
         });
