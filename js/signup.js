@@ -12,8 +12,19 @@
     document.getElementById("su-next").addEventListener("click", function () {
       if (s1.hidden) return;
       var n = document.getElementById("signup-name"), g = document.getElementById("signup-grade");
-      if (!shown(n) || !shown(g)) return;
-      if (n.reportValidity() && g.reportValidity()) go(2);
+      if (!shown(n)) return;
+      if (!n.reportValidity()) return;
+      /* الصف بقى كروت مش قايمة: الحقل المخفي مش بيتحقق منه المتصفح، فبنتأكد
+         إن الطالب اختار صف/مستوى أو ضغط «لسه مش متأكد» (كريم، ٢ يناير). */
+      var unsure = document.getElementById("sg-unsure");
+      var picked = unsure && unsure.getAttribute("data-picked") === "1";
+      var msg = document.getElementById("sg-msg");
+      if (!(g && String(g.value || "").length) && !picked) {
+        if (msg) msg.textContent = "اختار صفك من الكروت، أو اضغط «لسه مش متأكد».";
+        return;
+      }
+      if (msg) msg.textContent = "";
+      go(2);
     });
     document.getElementById("su-back").addEventListener("click", function () { go(1); });
     f.addEventListener("reset", function () { go(1); });
