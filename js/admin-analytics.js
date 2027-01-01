@@ -30,7 +30,7 @@
 
     var bar = el("div", "adm-actions");
     var range = el("select");
-    range.className = "adm-input";
+    range.style.cssText = "padding:10px 14px;border-radius:12px;border:1px solid var(--adm-edge);background:var(--adm-panel);color:inherit;font:inherit;min-height:46px";
     [["7", "آخر ٧ أيام"], ["30", "آخر ٣٠ يوم"], ["90", "آخر ٩٠ يوم"]].forEach(function (o) {
       var op = document.createElement("option");
       op.value = o[0]; op.textContent = o[1];
