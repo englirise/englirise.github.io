@@ -10044,7 +10044,7 @@ async function showLesson(id, routeToken){
       h('h1',{}, TXT('course.month.lockedLessonTitle','الدرس ده بعد الاشتراك 🔒')),
       h('div',{class:'gate'},
         h('p',{}, TXT('course.month.locked','اشتراكك في الشهر ده مش مفعّل — كلّم مستر كريم للتفعيل')),
-        h('a',{class:'gate-btn',href:waLink,target:'_blank',rel:'noopener noreferrer'}, TXT('course.month.subscribe','اشترك الآن')),
+        h('a',{class:'gate-btn',href:'subscribe.html'}, TXT('course.month.subscribe','اشترك الآن')),
         h('p',{class:'sub'},'لو الاشتراك مفعّل عندك بالفعل، حدّث الصفحة وجرّب تاني.')
       )
     );
