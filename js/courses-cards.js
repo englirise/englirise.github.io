@@ -185,17 +185,11 @@
         return lessons.some(function (l) { var u = Number(l.unit); return u === mm * 2 - 1 || u === mm * 2; });
       });
       if (!lessons.length) visibleRows = rows;
-      else if (!withContent.length) {
-        var panel = document.createElement("div");
-        panel.className = "tg-grid-empty";
-        panel.innerHTML = "<h3>محتوى " + window.engTerm.termName(tState.visible) + " بينزل</h3>" +
-          "<p>أول ما الدروس تتنزّل هتلاقيها هنا. لو محتاج حاجة من الترم اللي فات، كلّم مستر كريم.</p>" +
-          '<a href="' + (window.engWa ? window.engWa() : "https://wa.me/201558582141") + '" target="_blank" rel="noopener noreferrer">كلّم مستر كريم</a>';
-        grid.appendChild(panel);
-        list.dataset.ccDone = "1";
-        if (list.parentNode) list.parentNode.replaceChild(grid, list);
-        return grid;
-      } else visibleRows = withContent;
+      /* مفيش دروس منشورة في الترم الظاهر: مانعرضش بانل فاضي — بنعرض كروت
+         الشهور عادي وعليها السعر وزرار واتساب، ونقول بصراحة إن الدروس بتنزل
+         أول بأول (قرار كريم، ٢ يناير). */
+      else if (!withContent.length) visibleRows = inTerm.length ? inTerm : rows;
+      else visibleRows = withContent;
     }
     var lastTerm = 0;
     visibleRows.forEach(function (row) {
@@ -230,6 +224,10 @@
       if (_href.charAt(0) === "#") card.href = "course.html" + (_g ? ("?grade=" + encodeURIComponent(_g) + "&") : "?") + "month=" + m + _href;
       else card.href = _href + (_href.indexOf("?") >= 0 ? "&" : "?") + "month=" + m + (_g && _href.indexOf("grade=") < 0 ? ("&grade=" + encodeURIComponent(_g)) : "");
       card.dataset.title = (row.querySelector(".t") || {}).textContent || "";
+      /* كارت مش مشترك = دعوة اشتراك: الكارت كله يفتح واتساب زي باقي زراير
+         «اشترك» في الموقع بعد ما شيلنا صفحة الأسعار. */
+      var waHref = (window.engWa ? window.engWa() : "https://wa.me/201558582141");
+      if (!active && !unknown) { card.href = waHref; card.target = "_blank"; card.rel = "noopener noreferrer"; }
 
       var cover = document.createElement("div");
       cover.className = "cc-cover";
@@ -279,9 +277,15 @@
         var note = document.createElement("span");
         note.className = "cc-note";
         note.textContent = readFailed ? "مش قادرين نحمّل دروس الشهور دلوقتي — حدّث الصفحة"
-          : (active ? "الدروس هتنزل قريب" : "محتاج اشتراك");
+          : (active ? "الدروس هتنزل هنا أول بأول" : "الدروس هتنزل هنا أول بأول — الشهر بيتفتح لما تشترك");
         body.appendChild(note);
-        if (!active && !unknown) body.appendChild(priceLine());
+        if (!active && !unknown) {
+          body.appendChild(priceLine());
+          var go0 = document.createElement("span");
+          go0.className = "cc-go";
+          go0.textContent = "اشترك على واتساب";
+          body.appendChild(go0);
+        }
       } else {
         var meta = document.createElement("div");
         meta.className = "cc-meta";
@@ -300,7 +304,7 @@
         body.appendChild(p2);
         var go = document.createElement("span");
         go.className = "cc-go" + (active || unknown ? "" : " ghost");
-        go.textContent = active || unknown ? "افتح الشهر" : "اشترك وابدأ";
+        go.textContent = active || unknown ? "افتح الشهر" : "اشترك على واتساب";
         /* سعر الشهر على الكارت نفسه (كريم، ٢ يناير): ده المكان الوحيد اللي
            الطالب يشوف فيه السعر بعد ما شيلنا صفحة الأسعار. الرقم من نفس
            الباقات اللي في اللوحة (public_pricing)؛ لو مفيش سعر مسجّل بنقول
