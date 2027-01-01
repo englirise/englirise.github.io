@@ -4313,7 +4313,7 @@
       email: id.email,
       password: password,
       options: {
-        data: { full_name: fullName, grade: grade, phone: id.phone, parent_phone: parentId ? parentId.phone : undefined, policy_version: POLICY_VERSION }
+        data: { full_name: fullName, grade: grade, level: String(form.get("level") || "") || undefined, phone: id.phone, parent_phone: parentId ? parentId.phone : undefined, policy_version: POLICY_VERSION }
       }
     });
     const { data, error } = upRes;
