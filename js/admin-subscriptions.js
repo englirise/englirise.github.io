@@ -11,6 +11,9 @@
   window.ADM_SCREENS.subs = function (host) {
     var U = window.ADM_UI, el = U.el;
     host.innerHTML = "";
+    /* الفراغ الكبير اللي كان بين الوصف والكارت: الشبكة بتوزّع المساحة الزيادة
+       على الصفوف، فبنخلي الصفوف تبدأ من فوق. */
+    host.style.alignContent = "start";
     var toast = U.toastHost(host);
     host.appendChild(el("p", "adm-hint",
       "طلبات الاشتراك اللي الطلبة بعتوها بصور تحويل فودافون كاش. «فعّل» بيفتح الشهر على حساب الطالب ويبعتله كود وإشعار جوه المنصة. «ارفض» بيسأل عن السبب."));
