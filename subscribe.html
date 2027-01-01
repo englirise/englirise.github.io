@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>طلب اشتراك | Englirise</title>
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: blob:; connect-src 'self' https://muylazfwejossqxfxgis.supabase.co wss://muylazfwejossqxfxgis.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
+<script>try{var _th=localStorage.getItem("theme");if(_th==="light"||_th==="dark")document.documentElement.setAttribute("data-theme",_th);}catch(e){}</script>
+<script src="js/fetch-dedupe.js?v=914"></script>
+<style>
+:root{--bg:#0b1620;--card:#0f1e29;--line:#1e3a47;--ink:#e8f1f6;--muted:#9fb4c4;--teal:#0A7C8C;--teal2:#12C8DC}
+[data-theme="light"]{--bg:#f4f8fb;--card:#ffffff;--line:#e3ebf1;--ink:#0f2430;--muted:#5b7183}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,rgba(18,200,220,.14),transparent 60%),var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;padding:18px 14px 40px}
+.wrap{max-width:640px;margin:0 auto;display:grid;gap:14px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.top a{color:var(--muted);text-decoration:none;font-weight:700;font-size:.9rem}
+.brand{font-weight:900;font-size:1.1rem;letter-spacing:.5px}
+.brand i{color:var(--teal2);font-style:normal}
+.sb-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:12px}
+.sb-title{margin:0;font-size:1.25rem;font-weight:900}
+.sb-h2{margin:0;font-size:1rem;font-weight:900}
+.sb-sub{margin:0;color:var(--muted);font-size:.88rem;line-height:1.8}
+.sb-num{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:rgba(18,200,220,.08);border:1px solid rgba(18,200,220,.35);border-radius:14px;padding:10px 12px}
+.sb-num-label{color:var(--muted);font-size:.8rem;font-weight:700}
+.sb-num-val{font-size:1.05rem;font-weight:900;letter-spacing:.5px;direction:ltr}
+.sb-copy{background:none;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:6px 10px;font:inherit;font-size:.78rem;font-weight:800;cursor:pointer}
+.sb-form{display:grid;gap:12px}
+.sb-form label{font-size:.85rem;font-weight:800;color:var(--muted)}
+.sb-plans{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sb-plan{display:grid;gap:2px;text-align:start;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;cursor:pointer}
+.sb-plan b{font-size:.92rem;font-weight:800}
+.sb-plan span{font-size:.78rem;color:var(--muted)}
+.sb-plan.on{border-color:var(--teal);box-shadow:0 0 0 2px rgba(10,124,140,.2);background:rgba(10,124,140,.08)}
+.sb-field{display:grid;gap:6px}
+.sb-field input[type=text],.sb-field input[type=tel]{width:100%;padding:11px 13px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+.sb-field input[type=file]{width:100%;padding:9px;border-radius:12px;border:1px dashed var(--line);background:var(--bg);color:var(--muted);font:inherit}
+.sb-hint{color:var(--muted);font-size:.78rem}
+.sb-btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 18px;border-radius:12px;background:var(--teal2);color:#062026;font-weight:900;text-decoration:none;border:0;font:inherit;font-weight:900;cursor:pointer}
+.sb-btn:disabled{opacity:.6}
+.sb-msg{margin:0;font-size:.85rem;color:var(--teal2);min-height:1.2em}
+.sb-msg.bad{color:#ff8a8a}
+.sb-list{display:grid;gap:8px}
+.sb-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:8px;font-size:.86rem}
+.sb-chip{font-size:.74rem;font-weight:800;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.sb-chip.approved{color:#7ee7c7;border-color:rgba(126,231,199,.5)}
+.sb-chip.rejected{color:#ff8a8a;border-color:rgba(255,138,138,.5)}
+.sb-code{font-weight:900;letter-spacing:1px;direction:ltr;color:var(--teal2)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <span class="brand">Englirise<i>.</i></span>
+    <a href="course.html">← رجوع للكورس</a>
+  </div>
+  <main id="sb-app"></main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/sb-public.js?v=1"></script>
+<script src="js/subscribe.js?v=1" defer></script>
+</body>
+</html>
