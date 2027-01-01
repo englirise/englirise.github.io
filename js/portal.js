@@ -3656,9 +3656,31 @@
         b.disabled = !!full;
         item.appendChild(b);
       }
+      /* الحصة المباشرة (كريم، ١ يناير): الزرار بيفتح من ١٠ دقايق قبل البداية
+         وبيقفل بعد نهاية الحصة. اللينك نفسه مش بيتقري من الجدول — السيرفر
+         (live_session_meeting_url) هو اللي بيرجّعه بعد ما يتأكد إن الطالب مسجّل
+         ومعه كورس الصف، فمفيش تسريب للينك قبل ميعاده. */
+      const sStart = new Date(s.starts_at).getTime();
+      const sEnd = sStart + (Number(s.duration_minutes) || 60) * 60000;
+      const sOpen = sStart - 10 * 60000;
+      const sNow = Date.now();
+      if (sNow >= sOpen && sNow <= sEnd) {
+        const joinBtn = admBtn("ادخل الحصة", "", async function () {
+          if (isStale()) return;
+          joinBtn.disabled = true;
+          const { data: joinUrl, error: joinErr } = await client.rpc("live_session_meeting_url", { p_session_id: s.id });
+          if (isStale()) return;
+          joinBtn.disabled = false;
+          if (joinErr || !joinUrl) { alert("اللينك مش متاح دلوقتي — كلّم المستر."); return; }
+          window.open(joinUrl, "_blank", "noopener");
+        });
+        item.appendChild(joinBtn);
+      } else if (sNow < sOpen) {
+        item.appendChild(mk("p", "exam-muted", "زرار الدخول بيفتح قبل الحصة بـ١٠ دقايق."));
+      }
       /* v1104 — بعد الحصة: رابط التسجيل، ولينك الدرس اللي اتعمل من الحصة. */
       if (s.recording_url) {
-        const recLink = mk("a", "", "تسجيل الحصة");
+        const recLink = mk("a", "", "شوف التسجيل");
         recLink.href = s.recording_url; recLink.target = "_blank"; recLink.rel = "noopener";
         item.appendChild(recLink);
       }
