@@ -7071,7 +7071,13 @@ function engLiveSessions(){
                 engLiveSessions();
               });
             });
-          } else { btn.disabled = true; btn.textContent = 'انتهت'; }
+          } else {
+            /* الحصة اللي بتبدأ ومبتخلصش لسه متبقاش «انتهت» (كريم، ١ يناير):
+               كانت بتظهر «انتهت» مع زرار الدخول جنبها وهي شغالة. */
+            const _end = new Date(s.starts_at).getTime() + (Number(s.duration_minutes) || 60) * 60000;
+            btn.disabled = true;
+            btn.textContent = Date.now() > _end ? 'انتهت' : 'شغالة دلوقتي';
+          }
           acts.appendChild(btn);
           /* الحصة المباشرة (كريم، ١ يناير): زرار الدخول بيفتح من ١٠ دقايق قبل
              البداية لحد نهاية الحصة. اللينك بييجي من السيرفر
