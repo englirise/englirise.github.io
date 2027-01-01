@@ -117,13 +117,26 @@
   }
 
   /* بنستنى اللوحة تتبني (بترجع بعد ما تتأكد إن المستخدم أدمن) */
+  /* ٤٠ ثانية بدل ١٠: الصلاحيات بتيجي من الشبكة، ولما الاتصال يبطأ كانت اللوحة
+     تقول «مش من صلاحياتك» لحد الأدمن نفسه (كريم، ٢ يناير). ولو خلص الوقت
+     بنعرض زرار «حاول تاني» بدل رسالة نهائية. */
   var tries = 0;
   var timer = setInterval(function () {
     tries++;
-    if (ready() || tries > 40) {
+    if (ready() || tries > 160) {
       clearInterval(timer);
-      if (tries > 40) {
-        gateMsg.textContent = "الصفحة دي للمدرّس والمساعدين بس. سجّل دخولك بحساب ليه صلاحية على اللوحة.";
+      if (tries > 160) {
+        gateMsg.textContent = "الصفحة دي للمدرّس والمساعدين بس. لو أنت داخل بحساب ليه صلاحية، اضغط «حاول تاني».";
+        if (!document.getElementById("adm-gate-retry")) {
+          var again = document.createElement("button");
+          again.type = "button";
+          again.id = "adm-gate-retry";
+          again.className = "adm-btn";
+          again.textContent = "حاول تاني";
+          again.style.marginTop = "12px";
+          again.addEventListener("click", function () { location.reload(); });
+          gate.appendChild(again);
+        }
       }
     }
   }, 250);
