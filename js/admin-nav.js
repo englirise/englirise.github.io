@@ -10,7 +10,7 @@
     /* المساعدون والصلاحيات قسم لوحده: كريم كان بيدوّر عليهم جوه «الطلبة» وبيتلخبط.
        الفصل في التنقل بس — نفس الشاشة ونفس الأذونات (admin-access). */
     { id: "staff", title: "المساعدون والصلاحيات", screens: ["assistants"] },
-    { id: "money", title: "المال والاشتراكات", screens: ["invoices", "coupons", "books", "codes", "certificates"] },
+    { id: "money", title: "المال والاشتراكات", screens: ["subs", "invoices", "coupons", "books", "codes", "certificates"] },
     { id: "site", title: "الموقع", screens: ["texts", "covers", "branding", "announcements", "font"] },
     { id: "reports", title: "التقارير", screens: ["analytics", "numbers", "results", "report", "health", "weekly"] },
     { id: "system", title: "النظام", screens: ["features", "dailyPush", "unlock", "tools", "backup"] }
