@@ -262,6 +262,10 @@ body.adm #admin-panel[hidden], body.adm .adm-gate[hidden]{display:none !importan
 
 /* حقل ملف عربي مصمم بدل الشكل الافتراضي */
 .adm-filewrap{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+/* موبايل: خانة رفع الملفات الأصلية كانت أوسع من الكارت وتعمل سكرول أفقي */
+.adm-filewrap{max-width:100%; overflow:hidden}
+.adm-filewrap input[type=file]{min-width:0; max-width:100%}
+.adm-btn{max-width:100%}
 .adm-filewrap .adm-btn{flex:0 0 auto; padding-inline:16px}
 .adm-file-name{
   font-size:.85rem; color:var(--adm-muted); min-width:0; overflow:hidden;
