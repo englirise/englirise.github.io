@@ -1580,6 +1580,15 @@ html[data-theme="dark"] .lp-on .lx-playerbar{border-color:#1E3B4B}
     if (window.__ccTick) { try { window.__ccTick(); } catch (e) {} }
   });
 })();
+  /* آخر الدروس اللي نزلت: سكشن فوق كروت الشهور، بيظهر بس لو فيه دروس فعلًا. */
+  if (!document.getElementById("last-lessons-js")) {
+    var ll = document.createElement("script");
+    ll.id = "last-lessons-js";
+    ll.src = "js/last-lessons.js?v=1";
+    ll.defer = true;
+    document.head.appendChild(ll);
+  }
+
 </script>
 <!-- قفل الجهاز: كل حساب على جهاز واحد، والمدرس بيفكّه من اللوحة -->
 <!-- شارات «جديد» على التذاكر + زرار «اسأل عن الدرس» -->
