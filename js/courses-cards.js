@@ -709,21 +709,10 @@
     } catch (e) {}
     d.term = termSig;
     if (hadCache && JSON.stringify(cached.d) === JSON.stringify(d)) return;   /* نفس اللي على الشاشة */
-    /* الكورس اللي مفيهوش ولا درس منشور: كروت الشهور مضلّلة، فنعرض الحالة
-       الفاضية بدلها. لو القراءة نفسها فشلت منعرضهاش (مش معناه إن الكورس فاضي). */
-    if (!d.failed && !(d.lessons && d.lessons.length)) {
-      var pmGrade = rows[0].getAttribute("data-grade") || "";
-      var pmPub = await publishedLessonsForGrade(pmGrade, tok);
-      var emp = emptyState(pmGrade, pmPub > 0);
-      list.dataset.ccDone = "1";
-      try {
-        var shownE = document.querySelector(".cc-grid:not(.cc-skel)");
-        if (shownE && shownE.parentNode) shownE.parentNode.replaceChild(emp, shownE);
-        else if (current && current.parentNode) current.parentNode.replaceChild(emp, current);
-        else if (host) host.replaceChild(emp, list);
-      } catch (e) {}
-      return;
-    }
+    /* كورس مفيهوش ولا درس منشور: كروت الشهور بتتعرض عادي بدل الحالة الفاضية
+       (قرار كريم، ٢ يناير): كل شهر عليه أسماء وحداته، وسطر صريح إن الدروس
+       هتنزل أول بأول وإن الشهر بيتفتح بالاشتراك، وسطر السعر وزرار واتساب.
+       مفيش أي رقم دروس ولا علامة «متاح» على شهر فاضي. */
     var grid = buildMonthsGrid(list, rows, d);
     list.dataset.ccDone = "1";
     /* بنحفظ الأول: حتى لو الصفحة أعادت الرسم في النص، النسخة الجديدة بتفضل
