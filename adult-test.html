@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اختبار تحديد المستوى للكبار | Englirise</title>
+<meta name="description" content="اختبار إنجليزي قصير — ١٥ سؤال في ٥ دقايق — بيقولك مستواك من A1 لـ B2 بصراحة، وإيه اللي تبدأ بيه.">
+<link rel="canonical" href="https://englirise.github.io/adult-test.html">
+<meta name="theme-color" content="var(--brand-600,#0e8fa3)">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="stylesheet" href="css/styles.css?v=1000">
+<style>
+  :root{--bg:#f4f8fb;--panel:#fff;--edge:#dbe6ef;--ink:#12212e;--muted:#5b7183;--cyan:#0e8fa3}
+  @media (prefers-color-scheme:dark){:root{--bg:#0b1620;--panel:#101f2b;--edge:#1e3547;--ink:#e8f1f7;--muted:#9fb3c2;--cyan:#12c8dc}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Cairo","Tajawal",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;line-height:1.85}
+  .wrap{max-width:720px;margin:0 auto;padding:18px 16px 70px}
+  .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .brand{font-weight:800;font-size:1.05rem}
+  .brand span{color:var(--cyan)}
+  .bar a{color:var(--cyan);font-weight:700;font-size:.9rem;text-decoration:none}
+  h1{font-size:1.4rem;margin:.2em 0 .25em;line-height:1.5}
+  .lead{color:var(--muted);font-size:.95rem;margin:0 0 14px}
+  .card{background:var(--panel);border:1px solid var(--edge);border-radius:16px;padding:16px;margin-bottom:14px}
+  .qnum{color:var(--muted);font-size:.82rem;font-weight:700;margin-bottom:6px}
+  .qtext{font-size:1.05rem;font-weight:800;margin:0 0 12px;line-height:1.9}
+  .qtext b{color:var(--cyan)}
+  .opt{display:block;width:100%;text-align:start;font:inherit;background:var(--panel);color:var(--ink);border:1px solid var(--edge);border-radius:12px;padding:12px 14px;margin:8px 0;cursor:pointer;min-height:48px;transition:border-color .15s,background .15s}
+  .opt:hover{border-color:var(--cyan)}
+  .opt.correct{border-color:#12a05a;background:rgba(18,160,90,.1)}
+  .opt.wrong{border-color:#d24b4b;background:rgba(210,75,75,.1)}
+  .bar-prog{height:7px;border-radius:99px;background:var(--edge);overflow:hidden;margin:4px 0 16px}
+  .bar-prog i{display:block;height:100%;background:var(--cyan);width:0;transition:width .25s}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;padding:12px 22px;border-radius:12px;background:var(--cyan);color:#04121c;font-weight:800;text-decoration:none;border:0;cursor:pointer;font:inherit}
+  .btn.ghost{background:transparent;border:1px solid var(--edge);color:var(--ink);font-weight:700}
+  .lvl{font-size:2.4rem;font-weight:900;color:var(--cyan);line-height:1.1;margin:0}
+  .meta{color:var(--muted);font-size:.9rem}
+  ul{padding-inline-start:20px;margin:10px 0}
+  li{margin:6px 0}
+  .note{color:var(--muted);font-size:.85rem;margin-top:14px}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="bar">
+    <div class="brand">Englirise <span>·</span> Adult English</div>
+    <a href="index.html">الرئيسية</a>
+  </div>
+  <h1>اختبار تحديد المستوى للكبار</h1>
+  <p class="lead">١٥ سؤال في ٥ دقايق تقريبًا — بيقولك مستواك من <b>A1</b> لـ <b>B2</b> على مقياس CEFR، وإيه أول حاجة تبدأ بيها. من غير تسجيل ولا بيانات.</p>
+  <div class="bar-prog"><i id="p"></i></div>
+  <div id="app"></div>
+  <p class="note">الاختبار تقريبي — بيوجهك، مش شهادة. لو محتاج تقييم أدق كلّم مستر كريم على واتساب.</p>
+</main>
+<script>
+(function () {
+  "use strict";
+  var Q = [
+    { lvl: "A1", q: "She ____ a teacher.", o: ["is", "are", "am", "be"], a: 0 },
+    { lvl: "A1", q: "I have two ____.", o: ["brother", "brothers", "brother's", "a brother"], a: 1 },
+    { lvl: "A1", q: "____ you like coffee?", o: ["Are", "Do", "Does", "Is"], a: 1 },
+    { lvl: "A1", q: "He ____ to work by bus every day.", o: ["go", "goes", "going", "gone"], a: 1 },
+    { lvl: "A2", q: "Yesterday I ____ a new film.", o: ["see", "saw", "seen", "seeing"], a: 1 },
+    { lvl: "A2", q: "This bag is ____ than that one.", o: ["expensive", "more expensive", "most expensive", "expensiver"], a: 1 },
+    { lvl: "A2", q: "I'm looking ____ my keys.", o: ["after", "for", "at", "up"], a: 1 },
+    { lvl: "A2", q: "She's been here ____ 2020.", o: ["from", "since", "for", "at"], a: 1 },
+    { lvl: "B1", q: "If I ____ more time, I would travel.", o: ["have", "had", "will have", "having"], a: 1 },
+    { lvl: "B1", q: "The report ____ by the manager yesterday.", o: ["wrote", "was written", "has written", "is writing"], a: 1 },
+    { lvl: "B1", q: "He said he ____ finished the task.", o: ["has", "had", "have", "having"], a: 1 },
+    { lvl: "B1", q: "We had ____ time to finish, so we rushed.", o: ["a few", "little", "few", "a little"], a: 1 },
+    { lvl: "B2", q: "Had I known about the delay, I ____ differently.", o: ["would act", "would have acted", "will act", "acted"], a: 1 },
+    { lvl: "B2", q: "The proposal is ____ to approval by the board.", o: ["subject", "subjective", "subjected", "subjecting"], a: 0 },
+    { lvl: "B2", q: "She's not used ____ under pressure.", o: ["to work", "to working", "work", "working"], a: 1 }
+  ];
+  var app = document.getElementById("app");
+  var prog = document.getElementById("p");
+  var i = 0, score = 0, answered = false;
+
+  function el(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
+
+  function level(correct) {
+    if (correct <= 4) return { code: "A1", title: "مبتدئ", body: "أساسيات اللغة لسه بتتبني: الأزمنة البسيطة، الكلمات اليومية، وبناء الجملة." };
+    if (correct <= 8) return { code: "A2", title: "ما قبل المتوسط", body: "بتفهم المواقف اليومية، ومحتاج تثبيت الماضي والـ present perfect وحروف الجر." };
+    if (correct <= 12) return { code: "B1", title: "متوسط", body: "بتتعامل مع أغلب مواقف الشغل والحياة، ومحتاج تشتغل على الشرطية والمبني للمجهول والكتابة." };
+    return { code: "B2", title: "فوق المتوسط", body: "مستواك قوي — محتاج صقل: تراكيب متقدمة، كتابة رسمية، ومفردات شغل أدق." };
+  }
+
+  function next() {
+    answered = false;
+    prog.style.width = Math.round(i * 100 / Q.length) + "%";
+    if (i >= Q.length) return finish();
+    var item = Q[i];
+    app.textContent = "";
+    var card = el("div", "card");
+    card.appendChild(el("div", "qnum", "سؤال " + (i + 1) + " من " + Q.length));
+    var qt = el("p", "qtext");
+    qt.innerHTML = item.q.replace("____", "<b>____</b>");
+    card.appendChild(qt);
+    var opts = [];
+    item.o.forEach(function (txt, idx) {
+      var b = el("button", "opt", txt);
+      b.type = "button";
+      b.addEventListener("click", function () {
+        if (answered) return;
+        answered = true;
+        if (idx === item.a) { b.classList.add("correct"); score++; }
+        else {
+          b.classList.add("wrong");
+          if (opts[item.a]) opts[item.a].classList.add("correct");
+        }
+        setTimeout(function () { i++; next(); }, 550);
+      });
+      opts.push(b);
+      card.appendChild(b);
+    });
+    app.appendChild(card);
+  }
+
+  function finish() {
+    prog.style.width = "100%";
+    var L = level(score);
+    app.textContent = "";
+    var card = el("div", "card");
+    card.appendChild(el("div", "qnum", "نتيجتك"));
+    card.appendChild(el("p", "lvl", L.code));
+    card.appendChild(el("p", "meta", L.title + " · " + score + " صح من " + Q.length));
+    card.appendChild(el("p", null, L.body));
+    var ul = el("ul");
+    var tips = {
+      A1: ["ابدأ بالأزمنة البسيطة (present/past) + ٢٠ كلمة أسبوعيًا", "جملة واحدة كل يوم بسمعها بصوت عالي", "امتحان قصير كل أسبوعين تقيس بيه نفسك"],
+      A2: ["ثبّت الماضي البسيط والـ present perfect", "حروف الجر والكميات (much/many/a few)", "اقرا نص قصير كل يوم وجاوب عليه"],
+      B1: ["الحالات الشرطية والمبني للمجهول", "اكتب ٣ فقرات أسبوعيًا وحدّد أخطاءك", "اسمع بودكاست شغل ١٠ دقايق يوميًا"],
+      B2: ["تراكيب متقدمة (inversion, conditionals 3)", "إيميلات شغل رسمية بنماذج جاهزة", "مفردات اجتماعات وتفاوض"]
+    };
+    (tips[L.code] || []).forEach(function (t) { ul.appendChild(el("li", null, t)); });
+    card.appendChild(el("p", null, "أول ٣ حاجات تبدأ بيها:"));
+    card.appendChild(ul);
+    var row = el("div", "row");
+    var wa = el("a", "btn", "كلّم مستر كريم على واتساب");
+    wa.href = "https://wa.me/201558582141?text=" + encodeURIComponent("السلام عليكم، عملت اختبار تحديد المستوى وطلعت " + L.code + " (" + score + "/" + Q.length + "). عايز أعرف أبدأ إزاي.");
+    wa.target = "_blank"; wa.rel = "noopener";
+    row.appendChild(wa);
+    var again = el("button", "btn ghost", "أعد الاختبار");
+    again.type = "button";
+    again.addEventListener("click", function () { i = 0; score = 0; next(); });
+    row.appendChild(again);
+    card.appendChild(row);
+    app.appendChild(card);
+  }
+
+  next();
+})();
+</script>
+</body>
+</html>
