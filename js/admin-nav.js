@@ -6,7 +6,7 @@
   var SECTIONS = [
     { id: "content", title: "المحتوى", screens: ["courses", "content", "slots", "shadowing", "reading", "terms", "units", "homework", "exams", "transcripts", "quiz", "words", "weekplan", "voice", "recitation", "termplan"] },
     { id: "skills", title: "كورس المهارات", screens: ["listening", "listeningq", "listenscripts", "grammar", "writing", "skills"] },
-    { id: "students", title: "الطلبة", screens: ["students", "deviceRequests", "logins", "chat", "messagesHub", "tickets"] },
+    { id: "students", title: "الطلبة", screens: ["students", "followup", "deviceRequests", "logins", "chat", "messagesHub", "tickets"] },
     /* المساعدون والصلاحيات قسم لوحده: كريم كان بيدوّر عليهم جوه «الطلبة» وبيتلخبط.
        الفصل في التنقل بس — نفس الشاشة ونفس الأذونات (admin-access). */
     { id: "staff", title: "المساعدون والصلاحيات", screens: ["assistants"] },
