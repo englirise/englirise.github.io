@@ -1588,6 +1588,15 @@ html[data-theme="dark"] .lp-on .lx-playerbar{border-color:#1E3B4B}
     ll.defer = true;
     document.head.appendChild(ll);
   }
+  /* شهادة إتمام الوحدة: زرار بيظهر بس لما كل دروس الوحدة تخلص. */
+  if (!document.getElementById("unit-cert-js")) {
+    var uc = document.createElement("script");
+    uc.id = "unit-cert-js";
+    uc.src = "js/unit-certificate.js?v=1";
+    uc.defer = true;
+    document.head.appendChild(uc);
+  }
+
 
 </script>
 <!-- قفل الجهاز: كل حساب على جهاز واحد، والمدرس بيفكّه من اللوحة -->
