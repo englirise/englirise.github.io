@@ -4,6 +4,10 @@
    الكتابة للزوار مسموحة، والقراءة للأدمن بس (analytics_summary). */
 (function () {
   "use strict";
+  /* مرة واحدة بس لكل صفحة: بعض الصفحات بتحمّل العدّاد من سكربت مشترك
+     وبتحمّله كمان بوسم مباشر — الجارد ده بيمنع الزيارة تتعد مرتين. */
+  if (window.__engPV) return;
+  window.__engPV = true;
   var BASE = "https://muylazfwejossqxfxgis.supabase.co";
   var KEY = "sb_publishable_CCrNA7yRfTntloIHbgq_2g_m-oAdMZp";
   var VID = "eng_vid";

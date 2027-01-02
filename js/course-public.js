@@ -158,3 +158,14 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
   else start();
 })();
+
+/* عدّاد الزيارات: الصفحات اللي بتحمّل السكربت ده مالهاش وسم مباشر للعدّاد،
+   فبنحمّله من هنا مرة واحدة (الجارد في analytics.js بيمنع التكرار). */
+(function () {
+  if (window.__engPV) return;
+  if (document.querySelector('script[src*="analytics.js"]')) return;
+  var s = document.createElement("script");
+  s.src = "/js/analytics.js";
+  s.async = true;
+  document.head.appendChild(s);
+})();
